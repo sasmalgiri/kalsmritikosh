@@ -268,6 +268,9 @@ struct LiveActivityPanel: View {
                     .tint(Theme.brand)
             }
         }
+        // Deep-dive fix (2026-12-02): VoiceOver reads one row as one item — what runs and how far.
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text("\(a.title), \(a.statusLine(now: now))"))
     }
 
     /// A simple bar with a trailing "done/total · %" so the count is honest and

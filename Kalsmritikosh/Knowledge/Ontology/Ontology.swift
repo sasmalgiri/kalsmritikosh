@@ -11,7 +11,7 @@
 //    3. Add `BondRule`s in `rules` for every typed edge the new type
 //       can be on either end of
 //    4. Bump the version constant and document the change in
-//       ONTOLOGY_V1.md (or a future v2 doc)
+//       docs/internal/ONTOLOGY_V1.md (or a future v2 doc)
 //
 //  Removing a slot or rule from a SHIPPED ontology is a breaking
 //  change — backfills + slot data must be migrated. Don't do it

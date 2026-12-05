@@ -35,21 +35,22 @@ struct EmailAddressHygieneTests {
         }
     }
 
-    @Test("Real correspondents from the live archive all survive (innocence)")
+    @Test("Correspondent-shaped addresses all survive (innocence)")
     func realAddressesSurvive() {
         let real = [
-            "sasmalgiri@gmail.com",
-            "vishu_rani2821@yahoo.com",
-            "vijay@khuranaandkhurana.com",
-            "shirshendu.sasmal@fresenius.com",
-            "debarshi.samanta@fresenius-kabi.com",
-            "pankajrana.ipo@gov.in",
-            "kolkata-patent@nic.in",
-            "hr.apssgcare@gmail.com",
-            "parupalli.srihari@piramal.com",
-            "ta@vodafone.com",                       // very short local part
-            "Roshani.u@sequent.in",                  // mixed case, dotted
-            "noreply@travian.in"                     // role address, still real
+            // Fictional people and companies in the shapes the live archive showed (no real person or company).
+            "anil.verma@gmail.com",
+            "meera_k2817@yahoo.com",
+            "rohan@sharmaandsharma.com",
+            "priya.nair@northwind-pharma.com",
+            "karan.desai@northwind-oncology.com",
+            "examiner.ipo@gov.in",
+            "city-patent@nic.in",
+            "hr.greenfieldcare@gmail.com",
+            "lakshmi.rao@contoso-labs.com",
+            "ta@fabrikam.com",                       // very short local part
+            "Nisha.u@tailspin.in",                   // mixed case, dotted
+            "noreply@wingtipgames.in"                // role address, still real
         ]
         for address in real {
             #expect(!EmailAddressHygiene.isMachineGenerated(address),
@@ -69,32 +70,32 @@ struct EmailAddressHygieneTests {
     func truncatedVariantsCollapse() {
         // Exactly what the live ledger held for ONE real address.
         let observed = [
-            "sasmalgiri@gmail.com",
-            "asmalgiri@gmail.com", "smalgiri@gmail.com", "malgiri@gmail.com",
-            "algiri@gmail.com", "lgiri@gmail.com", "iri@gmail.com"
+            "anilverma@gmail.com",
+            "nilverma@gmail.com", "ilverma@gmail.com", "verma@gmail.com",
+            "lverma@gmail.com", "erma@gmail.com", "rma@gmail.com"
         ]
         let kept = EmailAddressHygiene.dropTruncatedVariants(observed)
-        #expect(kept == ["sasmalgiri@gmail.com"], "got \(kept)")
+        #expect(kept == ["anilverma@gmail.com"], "got \(kept)")
     }
 
     @Test("Fragments only collapse WITHIN a domain, never across domains")
     func collapseIsDomainScoped() {
-        // `ta@vodafone.com` must survive even though `srihari...` is longer —
+        // `ta@fabrikam.com` must survive even though `srihari...` is longer —
         // different domain, so no suffix relationship applies.
         let kept = EmailAddressHygiene.dropTruncatedVariants([
-            "parupalli.srihari@piramal.com", "ta@vodafone.com", "hari@piramal.com"
+            "lakshmi.srihari@contoso-labs.com", "ta@fabrikam.com", "hari@contoso-labs.com"
         ])
-        #expect(kept.contains("ta@vodafone.com"))
-        #expect(kept.contains("parupalli.srihari@piramal.com"))
-        // `hari@piramal.com` IS a suffix of `...srihari@piramal.com` → dropped.
-        #expect(!kept.contains("hari@piramal.com"))
+        #expect(kept.contains("ta@fabrikam.com"))
+        #expect(kept.contains("lakshmi.srihari@contoso-labs.com"))
+        // `hari@contoso-labs.com` IS a suffix of `...srihari@contoso-labs.com` → dropped.
+        #expect(!kept.contains("hari@contoso-labs.com"))
     }
 
     @Test("Two genuinely different addresses on one domain both survive")
     func distinctSameDomainSurvive() {
         let kept = EmailAddressHygiene.dropTruncatedVariants([
-            "vijay@khuranaandkhurana.com", "smita@khuranaandkhurana.com",
-            "lalan@khuranaandkhurana.com"
+            "rohan@sharmaandsharma.com", "smita@sharmaandsharma.com",
+            "lalan@sharmaandsharma.com"
         ])
         #expect(kept.count == 3, "got \(kept)")
     }
@@ -104,14 +105,14 @@ struct EmailAddressHygieneTests {
     @Test("clean() removes machine noise and fragments, keeping the real pair")
     func combinedClean() {
         let raw = [
-            "sasmalgiri@gmail.com",
-            "algiri@gmail.com",                                  // wrap fragment
-            "vishu_rani2821@yahoo.com",
+            "anilverma@gmail.com",
+            "lverma@gmail.com",                                  // wrap fragment
+            "meera_k2817@yahoo.com",
             "4fa27c09.5c91cc0a.7f04.7fb6@mx.google.com",         // Message-ID
             "image001.png@01CE304B.FCDAA"                        // inline image CID
         ]
         let kept = EmailAddressHygiene.clean(raw)
-        #expect(Set(kept) == ["sasmalgiri@gmail.com", "vishu_rani2821@yahoo.com"], "got \(kept)")
+        #expect(Set(kept) == ["anilverma@gmail.com", "meera_k2817@yahoo.com"], "got \(kept)")
     }
 
     @Test("clean() is order-stable and idempotent")
