@@ -398,6 +398,8 @@ struct ForensicSliceEditor: View {
     @State private var currency = ""
     @State private var sourceRef = ""
     @State private var currencyFix: [UUID: String] = [:]
+    /// Form standards §A3 — how a reversal in another currency is treated, typed before choosing "Reversal of…".
+    @State private var treatment: [UUID: String] = [:]
     @State private var showingSource: FAScheduleLine?
     @State private var openingSource: CaseMoneySourceTarget?
     /// CS5 follow-up — the case's documents, to tie a line with only a written reference to one ("Link to a document…").
@@ -431,6 +433,7 @@ struct ForensicSliceEditor: View {
                     Text(CaseContextText.text("slice.fa.col.source", "Source"))
                     Text(CaseContextText.text("slice.ui.fa.link", "Paired or reversed"))
                     Text(CaseContextText.text("slice.ui.fa.pairing", "Pairing expected"))
+                    Text(CaseContextText.text("slice.fa.col.inTotal", "In selected total"))
                 }
                 .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 ForEach(record.lines) { l in
@@ -438,17 +441,18 @@ struct ForensicSliceEditor: View {
                         Text(l.date)
                         Text(l.payee)
                         Text(l.amountAsWritten).textSelection(.enabled)
-                        Text(value(l)).foregroundStyle(exceptions.contains { $0.lineID == l.id && $0 != .unpaired(l.id) } ? Color.orange : Color.primary)
+                        Text(value(l)).foregroundStyle(exceptions.contains { $0.lineID == l.id && $0.isCurrencyProblem } ? Color.orange : Color.primary)
                         Text(l.sourceRef).lineLimit(1)
                         Text(link(l)).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                         Toggle(CaseContextText.text("slice.ui.fa.pairing", "Pairing expected"), isOn: Binding(
                             get: { record.expectsPairing.contains(l.id) },
                             set: { if $0 { record.expectsPairing.insert(l.id) } else { record.expectsPairing.remove(l.id) } }))
                             .labelsHidden().toggleStyle(.checkbox)
+                        Text(ForensicScheduleRecord.inclusionCell(record.status(of: l))).font(.caption).foregroundStyle(.secondary).lineLimit(3)
                     }
                     .font(.callout)
                     ForEach(exceptions.filter { $0.lineID == l.id }, id: \.lineID) { e in
-                        GridRow { exceptionRow(l, e).gridCellColumns(7) }
+                        GridRow { exceptionRow(l, e).gridCellColumns(8) }
                     }
                 }
             }
@@ -456,7 +460,7 @@ struct ForensicSliceEditor: View {
         }
     }
 
-    /// The line's pairing or reversal, in words (a reversal and its original are both left out of the totals).
+    /// The line's pairing or reversal, in words (whether it is in the selected totals is the last column).
     private func link(_ l: FAScheduleLine) -> String {
         func name(_ id: UUID) -> String { record.lines.first { $0.id == id }.map { "\($0.date) \($0.payee)" } ?? "—" }
         if let o = l.reversalOf {
@@ -507,7 +511,11 @@ struct ForensicSliceEditor: View {
                 ForEach(others) { o in Button { resolve(l.id, reversal: o.id) } label: { Text(verbatim: "\(o.date) \(o.payee) \(o.amountAsWritten)") } }   // l10n-exempt: the record's own date, payee and amount
             }
             .fixedSize().controlSize(.small)
-            if case .unpaired = e {} else {
+            TextField(CaseContextText.text("slice.ui.fa.treatment", "Currency treatment (a reversal in another currency)"),
+                      text: Binding(get: { treatment[l.id] ?? "" }, set: { treatment[l.id] = $0 }))
+                .frame(width: 220).controlSize(.small)
+                .help(CaseContextText.text("slice.ui.fa.treatment.help", "Only for a reversal in another currency than the movement it reverses: say how the difference is treated. Each line then stays in its own currency."))
+            if e.isCurrencyProblem {
                 TextField(CaseContextText.text("slice.ui.fa.currency", "Currency the source states"), text: Binding(get: { currencyFix[l.id] ?? "" }, set: { currencyFix[l.id] = $0 }))
                     .frame(width: 190).controlSize(.small)
                 Button(CaseContextText.text("slice.ui.fa.state", "Record")) { resolve(l.id, currency: currencyFix[l.id] ?? "") }
@@ -546,7 +554,8 @@ struct ForensicSliceEditor: View {
     private func resolve(_ id: UUID, pair: UUID? = nil, reversal: UUID? = nil, currency: String? = nil) {
         let wasApproved = record.isApproved
         do {
-            try record.resolve(lineID: id, pairWith: pair, reversalOf: reversal, statedCurrency: currency.flatMap(clean))
+            try record.resolve(lineID: id, pairWith: pair, reversalOf: reversal, statedCurrency: currency.flatMap(clean),
+                               crossCurrencyTreatment: reversal == nil ? nil : treatment[id])
             currencyFix[id] = nil
             act.note(wasApproved ? CaseContextText.text("slice.fa.invalidated", "Figures changed after the review; the review no longer applies.")
                                  : CaseContextText.text("slice.ui.fa.recalculated", "Resolved; the totals are recalculated. Save to keep it."))
@@ -561,10 +570,17 @@ struct ForensicSliceEditor: View {
                 HStack { Text(c).font(.callout.monospaced()); Text(ForensicScheduleRecord.format(v, locale: L10n.locale)).font(.callout.monospacedDigit()) }
                     .accessibilityElement(children: .combine)
             }
-            if !exceptions.isEmpty {
-                let exceptionCount = exceptions.count
-                Text(String(localized: "\(exceptionCount) exceptions open — totals exclude them.", bundle: L10n.bundle, comment: "Forensic schedule: open exceptions left out of the totals."))
-                    .font(.caption).foregroundStyle(.orange)
+            let unresolved = record.unresolvedTotals.sorted { $0.key < $1.key }
+            if !unresolved.isEmpty {
+                Text(CaseContextText.text("slice.fa.unresolvedTotals", "Unresolved subtotal (not in the selected totals)")).font(.caption.weight(.semibold))
+                ForEach(unresolved, id: \.key) { c, v in
+                    HStack { Text(c).font(.callout.monospaced()); Text(ForensicScheduleRecord.format(v, locale: L10n.locale)).font(.callout.monospacedDigit()) }
+                        .foregroundStyle(.orange)
+                        .accessibilityElement(children: .combine)
+                }
+            }
+            if let banner = record.banner {
+                Text(banner).font(.caption).foregroundStyle(.orange)
             }
         }
     }

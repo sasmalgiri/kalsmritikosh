@@ -60049,6 +60049,150 @@
         }
       }
     },
+    "slice.fa.banner" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld Zeile(n) sind nicht in den ausgewählten Summen; jede Zeile sagt, warum."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld line(s) are not in the selected totals; each line says why."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld línea(s) no están en los totales seleccionados; cada línea indica por qué."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld ligne(s) ne figurent pas dans les totaux retenus ; chaque ligne indique pourquoi."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld पंक्ति(याँ) चुने गए योग में नहीं हैं; हर पंक्ति कारण बताती है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld riga/e non sono nei totali selezionati; ogni riga dice perché."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 行が選択された合計に含まれていません。各行に理由があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld개 행이 선택된 합계에 포함되지 않습니다. 각 행에 이유가 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld linha(s) não estão nos totais selecionados; cada linha diz por quê."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 行未计入所选合计；每行都注明原因。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 行未計入所選合計；每行都註明原因。"
+          }
+        }
+      }
+    },
+    "slice.fa.bannerUnresolved" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ungepaarte oder nicht abgestimmte Bewegungen stehen in einer separaten Zwischensumme „ungeklärt“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unpaired or unreconciled movements are shown in a separate unresolved subtotal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los movimientos sin emparejar o sin conciliar figuran en un subtotal aparte de no resueltos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les mouvements non appariés ou non rapprochés figurent dans un sous-total distinct « non résolu »."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "बिना जोड़े या बिना मिलान वाले लेन-देन अलग अनसुलझे उप-योग में दिखाए गए हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "I movimenti non abbinati o non riconciliati sono in un subtotale separato dei non risolti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "対応付けのない取引や照合できない取引は、別の未解決小計に示します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "짝이 없거나 대사되지 않은 거래는 별도의 미해결 소계에 표시됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Movimentos sem par ou não conciliados aparecem em um subtotal separado de não resolvidos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未配对或未核对的款项列在单独的“未解决小计”中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未配對或未核對的款項列在單獨的「未解決小計」中。"
+          }
+        }
+      }
+    },
     "slice.fa.col.date" : {
       "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",
@@ -60117,6 +60261,78 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "日期"
+          }
+        }
+      }
+    },
+    "slice.fa.col.inTotal" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "In der ausgewählten Summe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In selected total"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En el total seleccionado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dans le total retenu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "चुने गए योग में"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nel totale selezionato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "選択された合計に含む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "선택된 합계 포함"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No total selecionado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "计入所选合计"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "計入所選合計"
           }
         }
       }
@@ -60553,6 +60769,150 @@
         }
       }
     },
+    "slice.fa.in.no" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nein"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "नहीं"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "いいえ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "아니요"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "否"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "否"
+          }
+        }
+      }
+    },
+    "slice.fa.in.yes" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ja"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "हाँ"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sì"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "はい"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "예"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sim"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "是"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "是"
+          }
+        }
+      }
+    },
     "slice.fa.invalidated" : {
       "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",
@@ -60697,74 +61057,866 @@
         }
       }
     },
-    "slice.fa.openExceptions" : {
+    "slice.fa.reconcileLine" : {
       "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld offene Ausnahme(n) — in den Summen nicht enthalten."
+            "value" : "%1$@: ausgewählt %2$@ + ungeklärt %3$@ = %4$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld exception(s) open — totals exclude them."
+            "value" : "%1$@: selected %2$@ + unresolved %3$@ = %4$@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld excepción(es) abierta(s): los totales las excluyen."
+            "value" : "%1$@: seleccionado %2$@ + no resuelto %3$@ = %4$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld exception(s) ouverte(s) — exclue(s) des totaux."
+            "value" : "%1$@ : retenu %2$@ + non résolu %3$@ = %4$@"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld अपवाद खुले हैं — योग में शामिल नहीं।"
+            "value" : "%1$@: चुना गया %2$@ + अनसुलझा %3$@ = %4$@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld eccezione/i aperta/e — esclusa/e dai totali."
+            "value" : "%1$@: selezionato %2$@ + non risolto %3$@ = %4$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "未解決の例外が %lld 件あります — 合計には含まれません。"
+            "value" : "%1$@: 選択 %2$@ + 未解決 %3$@ = %4$@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "미해결 예외 %lld건 — 합계에서 제외됩니다."
+            "value" : "%1$@: 선택 %2$@ + 미해결 %3$@ = %4$@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld exceção(ões) em aberto — excluída(s) dos totais."
+            "value" : "%1$@: selecionado %2$@ + não resolvido %3$@ = %4$@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 个例外未处理 — 合计中不含这些。"
+            "value" : "%1$@：所选 %2$@ + 未解决 %3$@ = %4$@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 個例外未處理 — 合計中不含這些。"
+            "value" : "%1$@：所選 %2$@ + 未解決 %3$@ = %4$@"
+          }
+        }
+      }
+    },
+    "slice.fa.reconciliation" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abstimmung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconciliation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conciliación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rapprochement"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "मिलान"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Riconciliazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "照合"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "대사"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conciliação"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "核对"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "核對"
+          }
+        }
+      }
+    },
+    "slice.fa.rev.already" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Zeile storniert bereits eine andere Bewegung; eine Stornierung wird nur einmal gezählt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This line already reverses another movement; one reversal is counted once."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta línea ya revierte otro movimiento; una reversión se cuenta una sola vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette ligne annule déjà un autre mouvement ; une annulation n’est comptée qu’une fois."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "यह पंक्ति पहले से दूसरे लेन-देन को उलटती है; एक उलटाव एक ही बार गिना जाता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Questa riga storna già un altro movimento; uno storno si conta una sola volta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この行は既に別の取引を取り消しています。取り消しは一度だけ計上されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 행은 이미 다른 거래를 취소합니다. 취소는 한 번만 계산됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta linha já estorna outro movimento; um estorno é contado uma só vez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此行已冲销另一笔款项；一笔冲销只计算一次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此行已沖銷另一筆款項；一筆沖銷只計算一次。"
+          }
+        }
+      }
+    },
+    "slice.fa.rev.chained" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eine Stornierung kann keine andere Stornierung stornieren oder selbst storniert werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reversal cannot reverse another reversal, or be reversed itself"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una reversión no puede revertir otra reversión ni ser revertida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Une annulation ne peut ni annuler une autre annulation ni être annulée elle-même"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "कोई उलटाव दूसरे उलटाव को नहीं उलट सकता, न ही स्वयं उलटा जा सकता है"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uno storno non può stornare un altro storno né essere stornato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取り消しは別の取り消しを取り消すことも、それ自体が取り消されることもできません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "취소는 다른 취소를 취소하거나 스스로 취소될 수 없습니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um estorno não pode estornar outro estorno nem ser estornado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "冲销不能冲销另一笔冲销，也不能被冲销"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "沖銷不能沖銷另一筆沖銷，也不能被沖銷"
+          }
+        }
+      }
+    },
+    "slice.fa.rev.currency" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Stornierung ist in einer anderen Währung — erfassen Sie, wie die Differenz behandelt wird, bevor sie etwas aufheben kann"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The reversal is in another currency — record how the difference is treated before it can cancel anything"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La reversión está en otra moneda: registre cómo se trata la diferencia antes de que pueda anular algo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’annulation est dans une autre devise — indiquez le traitement de l’écart avant qu’elle puisse annuler quoi que ce soit"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "उलटाव दूसरी मुद्रा में है — कुछ भी रद्द करने से पहले दर्ज करें कि अंतर को कैसे माना जाता है"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo storno è in un’altra valuta: registrate come si tratta la differenza prima che possa annullare qualcosa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取り消しが別の通貨です。相殺する前に差額の扱いを記録してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "취소가 다른 통화입니다. 상계하기 전에 차액 처리 방법을 기록하세요"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O estorno está em outra moeda — registre como a diferença é tratada antes que ele possa anular algo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "冲销为另一币种——须先记录差额的处理方式，才能抵销"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "沖銷為另一幣別——須先記錄差額的處理方式，才能抵銷"
+          }
+        }
+      }
+    },
+    "slice.fa.rev.direction" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Stornierung muss in die Gegenrichtung (mit umgekehrtem Vorzeichen) zur stornierten Bewegung laufen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The reversal must run in the opposite direction (opposite sign) to the movement it reverses"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La reversión debe ir en sentido contrario (signo opuesto) al movimiento que revierte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’annulation doit aller en sens inverse (signe opposé) du mouvement annulé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "उलटाव उलटे गए लेन-देन की विपरीत दिशा (विपरीत चिह्न) में होना चाहिए"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo storno deve andare in direzione opposta (segno opposto) al movimento stornato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取り消しは、対象取引と逆方向（逆符号）でなければなりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "취소는 대상 거래와 반대 방향(반대 부호)이어야 합니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O estorno deve correr no sentido oposto (sinal oposto) ao movimento estornado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "冲销方向（正负号）必须与被冲销的款项相反"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "沖銷方向（正負號）必須與被沖銷的款項相反"
+          }
+        }
+      }
+    },
+    "slice.fa.rev.exceeds" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Stornierung ist größer als der verbleibende Rest der stornierten Bewegung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The reversal is larger than what remains of the movement it reverses"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La reversión es mayor que lo que queda del movimiento que revierte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’annulation dépasse ce qui reste du mouvement annulé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "उलटाव उलटे गए लेन-देन की शेष राशि से बड़ा है"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo storno supera quanto resta del movimento stornato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取り消し額が、対象取引の残額を超えています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "취소 금액이 대상 거래의 남은 금액보다 큽니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O estorno é maior do que o que resta do movimento estornado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "冲销金额大于被冲销款项的剩余金额"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "沖銷金額大於被沖銷款項的剩餘金額"
+          }
+        }
+      }
+    },
+    "slice.fa.rev.ineligible" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die stornierte Bewegung hat keinen lesbaren Betrag in einer angegebenen Währung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The movement it reverses has no readable amount in a stated currency"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El movimiento que revierte no tiene un importe legible en una moneda indicada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le mouvement annulé n’a pas de montant lisible dans une devise indiquée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "जिस लेन-देन को यह उलटता है उसकी बताई गई मुद्रा में पढ़ने योग्य राशि नहीं है"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Il movimento stornato non ha un importo leggibile in una valuta indicata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取り消し対象の取引に、明記された通貨での読み取れる金額がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "취소 대상 거래에 명시된 통화로 읽을 수 있는 금액이 없습니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O movimento estornado não tem valor legível em uma moeda informada"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "被冲销的款项没有以注明币种表示的可读金额"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "被沖銷的款項沒有以註明幣別表示的可讀金額"
+          }
+        }
+      }
+    },
+    "slice.fa.rev.missing" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die stornierte Bewegung ist nicht in der Aufstellung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The movement it reverses is not in the schedule"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El movimiento que revierte no está en el cuadro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le mouvement qu’il annule ne figure pas dans le tableau"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "जिस लेन-देन को यह उलटता है वह अनुसूची में नहीं है"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Il movimento stornato non è nel prospetto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取り消し対象の取引が明細表にありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "취소 대상 거래가 명세표에 없습니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O movimento estornado não está no quadro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "被冲销的款项不在明细表中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "被沖銷的款項不在明細表中"
+          }
+        }
+      }
+    },
+    "slice.fa.rev.paired" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Zeile ist bereits mit einer anderen Zeile gepaart; sie würde doppelt gezählt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This line is already paired with another line; it would be counted twice"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta línea ya está emparejada con otra; se contaría dos veces"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette ligne est déjà appariée à une autre ; elle serait comptée deux fois"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "यह पंक्ति पहले से दूसरी पंक्ति से जोड़ी गई है; यह दो बार गिनी जाएगी"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Questa riga è già abbinata a un’altra; verrebbe contata due volte"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この行は既に別の行と対応付けられています。二重に計上されます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 행은 이미 다른 행과 짝지어져 있어 두 번 계산됩니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta linha já está pareada com outra; seria contada duas vezes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此行已与另一行配对，会被重复计算"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此行已與另一行配對，會被重複計算"
+          }
+        }
+      }
+    },
+    "slice.fa.rev.self" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eine Bewegung kann sich nicht selbst stornieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A movement cannot reverse itself"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un movimiento no puede revertirse a sí mismo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un mouvement ne peut pas s’annuler lui-même"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "कोई लेन-देन स्वयं को उलट नहीं सकता"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un movimento non può stornare se stesso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取引は自分自身を取り消すことはできません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "거래는 자기 자신을 취소할 수 없습니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um movimento não pode estornar a si mesmo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一笔款项不能冲销其自身"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一筆款項不能沖銷其自身"
+          }
+        }
+      }
+    },
+    "slice.fa.rev.unreadable" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Stornierung braucht zuerst einen lesbaren Betrag und eine angegebene Währung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The reversal needs a readable amount and a stated currency first"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La reversión necesita primero un importe legible y una moneda indicada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’annulation doit d’abord avoir un montant lisible et une devise indiquée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "उलटाव के लिए पहले पढ़ने योग्य राशि और बताई गई मुद्रा चाहिए"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo storno richiede prima un importo leggibile e una valuta indicata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取り消しには、まず読み取れる金額と明記された通貨が必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "취소에는 먼저 읽을 수 있는 금액과 명시된 통화가 필요합니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O estorno precisa primeiro de um valor legível e de uma moeda informada"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "冲销需先有可读金额和注明的币种"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "沖銷需先有可讀金額和註明的幣別"
           }
         }
       }
@@ -60913,6 +62065,78 @@
         }
       }
     },
+    "slice.fa.totalsBasis" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ausgewählte Summen: nur die als in der ausgewählten Summe markierten Zeilen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected totals: the lines marked as in the selected total only."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Totales seleccionados: solo las líneas marcadas como incluidas en el total seleccionado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Totaux retenus : uniquement les lignes marquées comme comprises dans le total retenu."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "चुने गए योग: केवल वे पंक्तियाँ जिन्हें चुने गए योग में चिह्नित किया गया है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Totali selezionati: solo le righe indicate come incluse nel totale selezionato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "選択された合計: 選択された合計に含むと示された行のみ。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "선택된 합계: 선택된 합계에 포함으로 표시된 행만."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Totais selecionados: apenas as linhas marcadas como incluídas no total selecionado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "所选合计：仅含标为计入所选合计的行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "所選合計：僅含標為計入所選合計的行。"
+          }
+        }
+      }
+    },
     "slice.fa.unpaired" : {
       "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",
@@ -61057,6 +62281,78 @@
         }
       }
     },
+    "slice.fa.unresolvedTotals" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zwischensumme ungeklärt (nicht in den ausgewählten Summen)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unresolved subtotal (not in the selected totals)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Subtotal no resuelto (fuera de los totales seleccionados)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sous-total non résolu (hors des totaux retenus)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "अनसुलझा उप-योग (चुने गए योग में नहीं)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Subtotale non risolto (fuori dai totali selezionati)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未解決小計（選択された合計には含まれません）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "미해결 소계(선택된 합계에 포함되지 않음)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Subtotal não resolvido (fora dos totais selecionados)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未解决小计（不计入所选合计）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未解決小計（不計入所選合計）"
+          }
+        }
+      }
+    },
     "slice.fa.unstated" : {
       "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",
@@ -61125,6 +62421,510 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "未註明幣別 — 不計入任何合計"
+          }
+        }
+      }
+    },
+    "slice.fa.why.crossCurrency" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Storniert %1$@ in einer anderen Währung; erfasste Behandlung: %2$@. Jede Zeile zählt in ihrer eigenen Währung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverses %1$@ in another currency; treatment recorded: %2$@. Each is counted in its own currency."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revierte %1$@ en otra moneda; tratamiento registrado: %2$@. Cada una cuenta en su propia moneda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Annule %1$@ dans une autre devise ; traitement indiqué : %2$@. Chacun compte dans sa propre devise."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दूसरी मुद्रा में %1$@ को उलटता है; दर्ज व्यवहार: %2$@। हर एक अपनी मुद्रा में गिना जाता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Storna %1$@ in un’altra valuta; trattamento registrato: %2$@. Ciascuno conta nella propria valuta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "別の通貨で %1$@ を取り消します。記録された扱い: %2$@。それぞれ自分の通貨で計上されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다른 통화로 %1$@을(를) 취소합니다. 기록된 처리: %2$@. 각각 자기 통화로 계산됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estorna %1$@ em outra moeda; tratamento registrado: %2$@. Cada um conta em sua própria moeda."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "以另一币种冲销 %1$@；已记录的处理方式：%2$@。各自按本身币种计入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "以另一幣別沖銷 %1$@；已記錄的處理方式：%2$@。各自按本身幣別計入。"
+          }
+        }
+      }
+    },
+    "slice.fa.why.fullReversal" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vollständige Stornierung von %@ — beide ergeben null und bleiben gemeinsam außen vor."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full reversal of %@ — the two net to zero and are left out together."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reversión total de %@: ambos suman cero y quedan fuera juntos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Annulation totale de %@ — les deux s’annulent et sont exclus ensemble."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ का पूर्ण उलटाव — दोनों मिलकर शून्य हैं और साथ में बाहर रखे गए हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Storno totale di %@ — i due si annullano e restano fuori insieme."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ の全額取り消し — 両者は相殺されてゼロとなり、ともに除外されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@의 전액 취소 — 둘이 상계되어 0이 되며 함께 제외됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estorno total de %@ — os dois somam zero e ficam de fora juntos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 的全额冲销——两者相抵为零，一并不计入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 的全額沖銷——兩者相抵為零，一併不計入。"
+          }
+        }
+      }
+    },
+    "slice.fa.why.fullyReversed" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vollständig storniert — die Zeile und ihre Stornierung ergeben null und bleiben gemeinsam außen vor."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fully reversed — it and its reversal net to zero and are left out together."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revertido por completo: la línea y su reversión suman cero y quedan fuera juntas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entièrement annulé — la ligne et son annulation s’annulent et sont exclues ensemble."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "पूरी तरह उलटा गया — यह और इसका उलटाव मिलकर शून्य हैं और साथ में बाहर रखे गए हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stornato per intero — la riga e il suo storno si annullano e restano fuori insieme."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "全額取り消し済み — この行と取り消しは相殺されてゼロとなり、ともに除外されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "전액 취소됨 — 이 행과 그 취소가 상계되어 0이 되며 함께 제외됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Totalmente estornado — a linha e seu estorno somam zero e ficam de fora juntos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已全额冲销——此行与其冲销相抵为零，一并不计入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已全額沖銷——此行與其沖銷相抵為零，一併不計入。"
+          }
+        }
+      }
+    },
+    "slice.fa.why.included" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lesbar in einer angegebenen Währung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readable in a stated currency."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Legible en una moneda indicada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lisible dans une devise indiquée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "बताई गई मुद्रा में पढ़ने योग्य।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leggibile in una valuta indicata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "明記された通貨で読み取り可能。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "명시된 통화로 읽을 수 있음."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Legível em uma moeda informada."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "以注明币种可读。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "以註明幣別可讀。"
+          }
+        }
+      }
+    },
+    "slice.fa.why.paired" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gepaart mit %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paired with %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Emparejado con %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apparié avec %@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ के साथ जोड़ा गया।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abbinato a %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ と対応付け済み。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@와(과) 짝지어짐."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pareado com %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已与 %@ 配对。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已與 %@ 配對。"
+          }
+        }
+      }
+    },
+    "slice.fa.why.partialReversal" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Teilstornierung von %@ — dagegen verrechnet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partial reversal of %@ — counted against it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reversión parcial de %@: se compensa con él."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Annulation partielle de %@ — imputée sur celui-ci."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ का आंशिक उलटाव — उसके विरुद्ध गिना गया।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Storno parziale di %@ — compensato con esso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ の一部取り消し — 対象と相殺して計上。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@의 부분 취소 — 해당 거래와 상계하여 계산."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estorno parcial de %@ — compensado com ele."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 的部分冲销——与其相抵计算。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 的部分沖銷——與其相抵計算。"
+          }
+        }
+      }
+    },
+    "slice.fa.why.partlyReversed" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Teilweise storniert; offen: %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partly reversed; outstanding %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revertido en parte; pendiente: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Partiellement annulé ; reste dû : %@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "आंशिक रूप से उलटा गया; शेष: %@।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stornato in parte; residuo: %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一部取り消し済み。残額: %@。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "부분 취소됨. 잔액: %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Parcialmente estornado; saldo em aberto: %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已部分冲销；未冲销余额：%@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已部分沖銷；未沖銷餘額：%@。"
           }
         }
       }
@@ -71853,6 +73653,150 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "註明的幣別（如有）"
+          }
+        }
+      }
+    },
+    "slice.ui.fa.treatment" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Währungsbehandlung (Stornierung in anderer Währung)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Currency treatment (a reversal in another currency)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tratamiento de moneda (reversión en otra moneda)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Traitement de devise (annulation dans une autre devise)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "मुद्रा व्यवहार (दूसरी मुद्रा में उलटाव)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trattamento valuta (storno in altra valuta)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "通貨の扱い（別通貨での取り消し）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "통화 처리(다른 통화로 된 취소)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tratamento de moeda (estorno em outra moeda)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "币种处理（以另一币种冲销）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "幣別處理（以另一幣別沖銷）"
+          }
+        }
+      }
+    },
+    "slice.ui.fa.treatment.help" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nur für eine Stornierung in einer anderen Währung als die stornierte Bewegung: sagen Sie, wie die Differenz behandelt wird. Jede Zeile bleibt dann in ihrer eigenen Währung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only for a reversal in another currency than the movement it reverses: say how the difference is treated. Each line then stays in its own currency."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo para una reversión en una moneda distinta del movimiento que revierte: indique cómo se trata la diferencia. Cada línea queda entonces en su propia moneda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uniquement pour une annulation dans une autre devise que le mouvement annulé : indiquez le traitement de l’écart. Chaque ligne reste alors dans sa propre devise."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "केवल उस उलटाव के लिए जो उलटे गए लेन-देन से अलग मुद्रा में है: बताएँ कि अंतर को कैसे माना जाता है। तब हर पंक्ति अपनी मुद्रा में रहती है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo per uno storno in una valuta diversa dal movimento stornato: indicate come si tratta la differenza. Ogni riga resta poi nella propria valuta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "対象取引と別の通貨での取り消しの場合のみ、差額の扱いを記入します。各行はそれぞれの通貨のまま計上されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "대상 거래와 다른 통화로 된 취소에만 해당: 차액 처리 방법을 적으세요. 각 행은 자기 통화로 남습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apenas para um estorno em moeda diferente do movimento estornado: diga como a diferença é tratada. Cada linha fica então em sua própria moeda."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仅适用于币种与被冲销款项不同的冲销：说明差额如何处理。各行随后保持各自币种。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "僅適用於幣別與被沖銷款項不同的沖銷：說明差額如何處理。各行隨後保持各自幣別。"
           }
         }
       }
