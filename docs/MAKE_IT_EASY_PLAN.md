@@ -74,7 +74,7 @@ suites that pin it.
 | R6/P1 | done (9c29c037) — the case's Add documents takes folders and drops, reads several files at once |
 | P2 | done (573bb9fa) — long recordings in overlapping pieces, retried alone, budget by length |
 | P3 | done (c9dd7f53) — chunk and event batches in one savepoint |
-| Open | Speech and OCR are English-only by the owner's earlier decision (English-only v1) — owner to confirm or widen |
+| Done | Speech and OCR beyond English — the owner said yes to other languages on 2026-12-06 (replacing the English-only v1 decision); done in the LANG work and CS3a: recordings are transcribed in the first language this Mac is set to use that it can transcribe on the Mac (otherwise English), scanned pages are read in English first, then each of this Mac's preferred languages that Apple's on-device text recognition can read (accuracy per language not measured; docs/localization/LANGUAGE_SUPPORT.md §3–4), and the interface is in 11 languages (owner instructions 2026-12-10) |
 | Next | P4 PST in parallel, P6 ZIP members extracted in parallel, P5 one hash per file in shard import; then A4–A12, Track B, Track C (automated UI check), Track D (release check-up) |
 | A4/A5 | done (c31d1a4b) — "People the AI found" with Add as… (roles in the AI's words, kept in notes); "Events the AI found" with Add to chronology |
 | A6 | done (audit 2026-12-08, v228 `case_approvals`) — “Who approved it…” on each payment in Money and “Record who approved a decision…” (Money, People in the case): the approver as the document names them, their role and the date as written, and the exact words checked in a case document (the passage kept, so its page is cited); withdraw-only. The map shows it on the payment; the case report prints a “Who approved” table |

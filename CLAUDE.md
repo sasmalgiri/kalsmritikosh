@@ -7,8 +7,22 @@ specialist experts behind an evidence gate — fully on-device.
 
 This is NOT a chat-with-files RAG app. The intelligence lives in the database, not the model.
 
-## Authority chain (updated 2026-10-30)
-The current completion mandate is the owner's
+## Authority chain (updated 2026-12-12)
+Current, newest first (each governs where it is more specific than what follows):
+1. **Owner decisions 2026-12-12** (`SHIP_DECISIONS.md`): publisher Shrabani Sasmal (display text only — identifiers such as
+   `ecosanskritiinnovation.*` never change); terms and in-app notices in the ten languages as machine translations, the
+   English text governing; `.avi`/`.mkv`/`.webm` read as far as macOS allows, no third-party dependency; Highest Precision
+   adds a text-only reading and the page-picture re-read cost is accepted; the app ships without counsel and without owner
+   checking (pilot, native/practitioner review, VoiceOver person check, 8 GB Mac, live blind run waived), with the honest
+   disclosures kept; accuracy bar 98 %.
+2. **Owner instructions 2026-12-10 — 11 languages and country context** (`docs/owner-instructions-2026-12-10/`: the
+   Final Language and Country Instructions, Deep Engineering Instructions, Nine Persona Workflows, Professional Workspace
+   Specification and the Persona Job Change Matrix; CS1–CS6 in that merge order; supersedes English-only v1).
+3. **The Lovable rule 2026-12-06** (`docs/LOVABLE_PROGRAM.md`): no publishing until every condition is met or the owner
+   waives it in writing; no new features outside the programme.
+
+Earlier, still in force where not superseded:
+The 2026-10-30 completion mandate is the owner's
 `Investigations_Made_Easy_App_Store_Completion_Instructions_2026-10-30-2.md` (outside the repo; the updated mandate with §11 subscriptions and §6 beginner help) plus the pricing/help strategy of the same date; its execution
 record is `docs/FINAL_BRIEF_EXECUTION.md` §E6, the candidate packet `docs/RELEASE_CANDIDATE.md`, the gates
 `ci/release-gates.json` (`bash scripts/release-check.sh`). Below it, the older chain (GOV-002, 2026-07-22) applies:
@@ -23,12 +37,12 @@ the legacy `TASKS.md`. Authority order:
 No claim of completion without the required verification level (see the pack's status
 vocabulary). A build passing is never release verification.
 
-## Prime directive (legacy — superseded by the Authority chain above)
+## Prime directive (LEGACY — superseded by the Authority chain above; "one task per session" and the T<n> commit format no longer apply)
 Execute the tasks in `TASKS.md`, strictly in order, **one task per session**.
 Do not start a task without reading its full spec. Do not do work outside the task's scope.
 When the task's acceptance checks pass, commit and stop.
 
-## Build & verify ritual (run after EVERY task, before commit)
+## Build & verify ritual (LEGACY form — today: build, the targeted test suites of every changed type, `bash ci/guards/run-all.sh`, the model-name grep below; commit each logical change separately)
 1. Build the `BuildProject` scheme — must be green.
 2. Grep guard — must return NOTHING:
    `grep -rniE "qwen|gemma|deepseek|llama|mistral|nomic|gpt" Experts/ Brain/ Knowledge/ Retrieval/ Ingestion/`

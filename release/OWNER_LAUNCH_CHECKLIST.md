@@ -7,6 +7,13 @@ decision 2026-11-04 (no paid live testing); the owner funds US$20 on the relay's
 Names used everywhere: seller / publisher / copyright **Shrabani Sasmal** (individual account) · support **sasmalgiri@gmail.com** ·
 bundle ID `ecosanskritiinnovation.Kalsmritikosh` · repository `github.com/sasmalgiri/kalsmritikosh` (public).
 
+**Owner decisions 2026-12-12** (recorded by the agent; `SHIP_DECISIONS.md`): the publisher is **Shrabani Sasmal**; the terms and
+in-app notices are shown in the ten interface languages as machine translations, with the English text governing; the app
+ships **without a lawyer's review** and **without owner checking** (pilot, native/practitioner review of the translations and
+packs, a VoiceOver check by a person, an 8 GB Mac run and a live blind run are waived) — the honest disclosures stay: the
+translations are unreviewed machine drafts and the procedure packs are not practitioner-checked; `.avi`/`.mkv`/`.webm` handled
+as far as macOS allows (below); Highest Precision adds a text-only reading and the page-picture re-read cost is accepted.
+
 ---
 
 ## 1. Apple Developer Program (individual)
@@ -119,7 +126,9 @@ both lines, re-run that guard and commit — a product-code change, so a **new c
 2. github.com/sasmalgiri/kalsmritikosh ▸ **Settings** ▸ **Pages** ▸ Source **Deploy from a branch** ▸ Branch `main`, folder
    **/docs** ▸ Save.
 3. After a minute, open https://sasmalgiri.github.io/kalsmritikosh/privacy.html, …/terms.html and …/support.html and check the
-   date line reads "4 November 2026" and "Shrabani Sasmal". (If the repository should not be public, use another host and
+   date line reads "7 December 2026" and "Shrabani Sasmal". The ten machine translations of the terms are published with them
+   (`terms-de.html`, `terms-es.html`, `terms-fr.html`, `terms-hi.html`, `terms-it.html`, `terms-ja.html`, `terms-ko.html`,
+   `terms-pt-BR.html`, `terms-zh-Hans.html`, `terms-zh-Hant.html`); the app's Terms link opens the one in its interface language. (If the repository should not be public, use another host and
    change the three URLs in `release/APP_STORE_LISTING.md`.)
 
 ## 8. Sign, archive and upload (Xcode)
@@ -186,10 +195,12 @@ App Store Connect ▸ the app ▸ macOS App ▸ version **1.0**:
 - Consider turning off the relay's Sandbox acceptance after review (today it accepts Sandbox and TestFlight transactions, which
   spend the real budget) — ask the agent for a flag.
 - Subscriber deletion requests: `relay/README.md` ▸ "Retention and requests".
-- **Lawyer review (optional, recommended before taking money).** The terms, privacy policy, privacy label and listing were
-  prepared and reviewed by agents, not counsel (`docs/agent-reviews/legal-privacy.md`). A lawyer's review is not required to
-  submit, but is recommended before the first paid subscription is sold — especially the India tax/GST position, the AI-provider
-  disclosures (App Review 5.1.2(i)) and the "not linked" privacy-label reading (`release/APP_PRIVACY_LABEL.md`, owner decision 1).
+- **Lawyer review — decided 2026-12-12: the owner ships without counsel.** The terms, privacy policy, privacy label and listing
+  were prepared and reviewed by agents, not counsel (`docs/agent-reviews/legal-privacy.md`); the open counsel item LN21 (how long
+  Anthropic keeps Message Batches results against the "within 30 days" wording) is accepted as is
+  (`release/approvals/legal-privacy.md`). A review stays possible later — the India tax/GST position, the AI-provider
+  disclosures (App Review 5.1.2(i)) and the "not linked" privacy-label reading (`release/APP_PRIVACY_LABEL.md`) are where it
+  would matter most.
 
 ## Decisions for the owner
 
