@@ -142,7 +142,9 @@ public struct CasesView: View {
                 ContentUnavailableView {
                     Label(rows.isEmpty ? "Nothing here yet" : "Nothing matches the filter", systemImage: "folder.badge.plus")
                 } description: {
-                    Text(rows.isEmpty ? "\(words.startLabel): type the question it is to answer, and the plan and tasks are set up for you." : "Change the filter or show closed ones.")
+                    // Gap review E07 — no promise of a setup the person can decline ("None — start empty").
+                    Text(rows.isEmpty ? String(format: CaseContextText.text("cases.empty.start", "%@: type the question it is to answer. Choose what it is about to have a plan and tasks set up, or start empty."), words.startLabel)
+                                      : String(localized: "Change the filter or show closed ones.", bundle: L10n.bundle))
                 } actions: {
                     if rows.isEmpty {
                         Button(words.newLabel) { showNew = true }.buttonStyle(.borderedProminent)
@@ -299,33 +301,28 @@ struct NewCaseSheet: View {
     @State private var title = ""
     @State private var workspaces: [Workspace] = []
     @State private var workspaceID: UUID?
-    /// Owner 2026-12-06: a new case starts with the person's subject (WorkProfile); any other can be chosen.
-    @State private var templateID = WorkProfile.subject(AppDefaults.store) ?? ""
+    /// Gap review E07 — one draft case context for the whole sheet: the profession chosen for THIS case decides the examples,
+    /// the reference fields, the template suggestion and the intake (it starts from the usual profile and subject).
+    @State private var draft = NewCaseDraft.start()
+    /// A profession change that would leave entered values unused: asked about before anything is dropped.
+    @State private var pendingProfession: PendingProfession?
     @State private var bringDocuments = true
     @State private var team = false
-    @State private var intake = CaseIntake(receivedAt: Date(), channel: .email)
-    /// Owner 2026-12-07 — the persona's reference numbers (claim and policy numbers, court number …).
-    @State private var references: [String: String] = [:]
     @State private var showIntake = false
     @State private var error: String?
     @State private var working = false
     /// Case workflow (owner 2026-12-10) — the person's own templates (latest versions, not withdrawn).
     @State private var userTemplates: [WorkflowTemplateSummary] = []
     @State private var showTemplates = false
-    /// CS2 (owner 2026-12-10) — the case's professional context, confirmed here: profession, assignment and country, pre-filled
-    /// from the person's preferences and recent work (an unconfirmed default country is only suggested, and said so).
-    @State private var context: CaseContextProposal = {
-        var p = CaseContextProposal.forNewWork(persona: nil)
-        if WorkingCountry.confirmed() == nil, let s = WorkingCountry.suggestion() { p.country = s }
-        return p
-    }()
+
+    struct PendingProfession: Identifiable { let persona: WorkPersona?; let conflicts: [String]; var id: String { persona?.rawValue ?? "-" } }
 
     private var trimmedQuestion: String { question.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var hasName: Bool { !trimmedQuestion.isEmpty || !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     private var intro: String {
         // GUI walk 2026-12-08: in the person's own word ("the matter", "the story") as the sheet's title already is.
         // CS3: complete phrases of the case concept (no article or noun spliced in).
-        let noun = ShellWords.current().noun
+        let noun = ShellWords.for(draft.persona).noun
         let lead = profession.map { String(localized: "cases.new.forProfession", defaultValue: "For \($0.professionName). ", table: "Shell", bundle: L10n.bundle, comment: "New case sheet: the profession the case is opened for. The argument is the profession's name.") } ?? ""
         return lead + noun.newSheetIntro()
     }
@@ -334,19 +331,22 @@ struct NewCaseSheet: View {
         return hasName ? nil : "Type the question the case is to answer, or a title."
     }
 
-    /// Owner 2026-12-07 — the person's own word for a case, and examples from their world.
-    private var word: String { WorkProfile.persona(AppDefaults.store)?.caseWord ?? "case" }
-    private var examples: (question: String, title: String) {
-        switch WorkProfile.persona(AppDefaults.store) {
-        case .lawyer?: return ("e.g. Did the contractor breach the delivery terms?", "e.g. Harbour v Wells")
-        case .journalist?, .contentCreator?: return ("e.g. Is the mayor's claim about the budget true?", "e.g. Budget claim check")
-        case .siu?: return ("e.g. Was the reported theft staged?", "e.g. Claim 4471 — vehicle theft")
-        case .forensicAccountant?: return ("e.g. Where did the missing 2 million go?", "e.g. Missing funds — FY2026")
-        case .researcher?: return ("e.g. Were the figures in the paper manipulated?", "e.g. Figure 3 integrity question")
-        case .genealogist?: return ("e.g. Is John Mills the son of Ann Reid?", "e.g. Mills–Reid descent")
-        case .individual?: return ("e.g. Is my landlord right to keep my deposit?", "e.g. Flat deposit dispute")
-        case .investigator?, .compliance?, nil: return ("e.g. Who approved the second payment to Supplier ABC?", "e.g. Complaint against the night-shift supervisor")
-        }
+    /// Owner 2026-12-07 — the case's own word, and examples from its world (gap review E07: of the profession chosen for it).
+    private var word: String { draft.word }
+    private var examples: (question: String, title: String) { draft.examples }
+
+    /// The draft with what is typed, for the preview.
+    private var typedDraft: NewCaseDraft {
+        var d = draft
+        d.question = question; d.title = title
+        return d
+    }
+
+    /// The profession picker: applied at once when nothing entered would be left unused; otherwise the person decides.
+    private func requestProfession(_ id: String?) {
+        let p = id.flatMap(WorkPersona.init(rawValue:))
+        let conflicts = draft.conflicts(changingTo: p)
+        if conflicts.isEmpty { draft.setProfession(p, keep: false) } else { pendingProfession = PendingProfession(persona: p, conflicts: conflicts) }
     }
 
     var body: some View {
@@ -356,17 +356,17 @@ struct NewCaseSheet: View {
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 20).padding(.top, 4)
             Form {
-                Section(WorkProfile.persona(AppDefaults.store)?.caseNoun.newSheetSection() ?? CaseNoun.case.newSheetSection()) {
+                Section(draft.sectionTitle) {
                     TextField("The question (optional)", text: $question, prompt: Text(examples.question), axis: .vertical)
                         .lineLimit(2...4)
                     TextField("Title (optional when you type a question)", text: $title, prompt: Text(examples.title))
                     Picker("Workspace", selection: $workspaceID) {
-                        Text(profession == nil ? ShellWords.current().noun.newWorkspace() : String(localized: "cases.new.generalWorkspace", defaultValue: "General (created if needed)", table: "Shell", bundle: L10n.bundle, comment: "New case sheet: the shared General workspace, made if it does not exist yet.")).tag(UUID?.none)
+                        Text(profession == nil ? ShellWords.for(draft.persona).noun.newWorkspace() : String(localized: "cases.new.generalWorkspace", defaultValue: "General (created if needed)", table: "Shell", bundle: L10n.bundle, comment: "New case sheet: the shared General workspace, made if it does not exist yet.")).tag(UUID?.none)
                         ForEach(workspaces) { Text($0.title).tag(Optional($0.id)) }
                     }
                     if profession == nil, workspaceID != nil { Toggle("Bring the workspace's documents into the case", isOn: $bringDocuments) }
                     if profession == nil {
-                        Picker("What it is about (optional)", selection: $templateID) {
+                        Picker("What it is about (optional)", selection: Binding(get: { draft.templateID }, set: { draft.chooseTemplate($0) })) {
                             Text("None — start empty").tag("")
                             Section("Built in") {
                                 ForEach(CaseTemplate.all) { Text($0.displayTitle).tag($0.id) }
@@ -389,39 +389,36 @@ struct NewCaseSheet: View {
                     }
                 }
                 Section("How this case is worked") {
-                    CaseContextFields(proposal: $context, professionFixed: profession != nil)
-                    if WorkingCountry.confirmed() == nil, let s = WorkingCountry.suggestion(), context.country == s {
+                    CaseContextFields(proposal: $draft.context, professionFixed: profession != nil,
+                                      onProfessionChange: { requestProfession($0) })
+                    if WorkingCountry.confirmed() == nil, let s = WorkingCountry.suggestion(), draft.context.country == s {
                         Text("The country is suggested from this Mac's region setting — check it. Set your usual one in Settings ▸ Your work.")
                             .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if profession == nil {
                     // Someone sorting out their own matter has no "intake": who reported it, a channel, anonymity.
-                    if let labels = WorkProfile.persona(AppDefaults.store)?.referenceLabels, !labels.isEmpty {
+                    let labels = draft.filedLabels
+                    if !labels.isEmpty {
                         Section("References") {
                             ForEach(labels, id: \.self) { label in
-                                TextField(label + " (optional)", text: Binding(get: { references[label] ?? "" }, set: { references[label] = $0 }))
+                                TextField(label + " (optional)", text: Binding(get: { draft.references[label] ?? "" }, set: { draft.references[label] = $0 }))
                             }
                         }
                     }
                     // A genealogist, researcher, journalist or someone with their own matter takes in no reports.
-                    if ShellWords.current().takesInReports {
+                    if draft.takesInReports {
                         Section {
                             DisclosureGroup("How it came in and what was reported (optional)", isExpanded: $showIntake) { intakeFields }
                         }
                     }
-                    if let t = CaseTemplate.template(id: templateID) {
-                        Section("Set up for you") {
-                            Text("\(t.tasks.count) tasks with due dates, a plan you can edit, and starter \(PersonaLanguage.for(WorkProfile.persona(AppDefaults.store)).issue) wording. Nothing is decided for you.")
-                                .font(.callout).foregroundStyle(.secondary)
-                        }
-                    } else if case .user(let versionID)? = WorkflowTemplateChoice(id: templateID),
-                              let v = userTemplates.compactMap(\.latest).first(where: { $0.id == versionID }) {
-                        Section("Set up for you") {
-                            Text("Your template “\(v.name)” (version \(v.version)): \(v.body.summary). Due dates are counted from today and proposed for you to confirm. Nothing is decided for you.")
-                                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    // Gap review E07 — what "Create" will make, before it is made (an empty start is said to be one).
+                    Section(CaseContextText.text("new.preview.heading", "What will be created")) {
+                        ForEach(typedDraft.preview(userTemplates: userTemplates.compactMap(\.latest)), id: \.self) { line in
+                            Text(line).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         }
                     }
+                    .accessibilityIdentifier("newCase.preview")
                 }
                 if let error { Text(error).foregroundStyle(.red) }
             }
@@ -442,12 +439,22 @@ struct NewCaseSheet: View {
             workspaces = (try? await appState.workspaces?.all(includeArchived: false)) ?? []
             if profession != nil { workspaceID = workspaces.first?.id }
             // Professional Jobs opens the case for its selected profession.
-            if let p = profession?.persona, context.personaID != p.rawValue {
+            if let p = profession?.persona, draft.context.personaID != p.rawValue {
                 let fresh = CaseContextProposal.forNewWork(persona: p)
-                context.personaID = fresh.personaID
-                context.assignmentID = fresh.assignmentID
+                draft.setProfession(p, keep: false)
+                draft.context.assignmentID = fresh.assignmentID
             }
             await loadTemplates()
+        }
+        .confirmationDialog(CaseContextText.text("new.change.title", "Change the profession of this case?"),
+                            isPresented: Binding(get: { pendingProfession != nil }, set: { if !$0 { pendingProfession = nil } }),
+                            presenting: pendingProfession) { change in
+            Button(CaseContextText.text("new.change.keep", "Change, and keep these values")) { draft.setProfession(change.persona, keep: true) }
+            Button(CaseContextText.text("new.change.drop", "Change, and drop these values"), role: .destructive) { draft.setProfession(change.persona, keep: false) }
+            Button(CaseContextText.text("new.change.cancel", "Keep the current profession"), role: .cancel) {}
+        } message: { change in
+            Text(String(format: CaseContextText.text("new.change.message", "The new profession does not use: %@. Kept values are filed under their own labels."),
+                        change.conflicts.joined(separator: "; ")))
         }
         .sheet(isPresented: $showTemplates, onDismiss: { Task { await loadTemplates() } }) {
             WorkflowTemplatesView { showTemplates = false }.environment(appState)
@@ -461,12 +468,12 @@ struct NewCaseSheet: View {
     }
 
     @ViewBuilder private var intakeFields: some View {
-        DatePicker("Received", selection: Binding(get: { intake.receivedAt ?? Date() }, set: { intake.receivedAt = $0 }), displayedComponents: .date)
-        Picker("Channel", selection: Binding(get: { intake.channel ?? .other }, set: { intake.channel = $0 })) {
+        DatePicker("Received", selection: Binding(get: { draft.intake.receivedAt ?? Date() }, set: { draft.intake.receivedAt = $0 }), displayedComponents: .date)
+        Picker("Channel", selection: Binding(get: { draft.intake.channel ?? .other }, set: { draft.intake.channel = $0 })) {
             ForEach(CaseIntakeChannel.allCases) { Text($0.label).tag($0) }
         }
-        Toggle("Anonymous — store no identity for the person reporting", isOn: $intake.anonymous)
-        if !intake.anonymous {
+        Toggle("Anonymous — store no identity for the person reporting", isOn: $draft.intake.anonymous)
+        if !draft.intake.anonymous {
             TextField("Reported by", text: binding(\.complainant))
             TextField("Their contact", text: binding(\.complainantContact))
         }
@@ -477,7 +484,7 @@ struct NewCaseSheet: View {
     }
 
     private func binding(_ kp: WritableKeyPath<CaseIntake, String?>) -> Binding<String> {
-        Binding(get: { intake[keyPath: kp] ?? "" }, set: { intake[keyPath: kp] = $0.isEmpty ? nil : $0 })
+        Binding(get: { draft.intake[keyPath: kp] ?? "" }, set: { draft.intake[keyPath: kp] = $0.isEmpty ? nil : $0 })
     }
 
     private func create() async {
@@ -485,7 +492,7 @@ struct NewCaseSheet: View {
         let asked = trimmedQuestion.isEmpty ? nil : trimmedQuestion
         working = true; defer { working = false }
         if let profession {
-            if let why = await profession.start(name, asked, workspaceID, context) { error = why } else { done(nil) }
+            if let why = await profession.start(name, asked, workspaceID, draft.context) { error = why } else { done(nil) }
             return
         }
         guard let cases = appState.investigationCases, let svc = appState.caseFiles, let wsRepo = appState.workspaces else {
@@ -502,22 +509,19 @@ struct NewCaseSheet: View {
             }
             guard let wsID else { return }
             // CS2 — the case and its professional context are written in one transaction.
-            let c = try await cases.createCase(workspaceID: wsID, title: name, purpose: asked ?? intake.allegationSummary, context: context, actor: actor, at: now)
+            let c = try await cases.createCase(workspaceID: wsID, title: name, purpose: asked ?? draft.intake.allegationSummary, context: draft.context, actor: actor, at: now)
             if bringDocuments, workspaceID != nil {
                 _ = try await appState.investigationWorkspaceIntake?.includeWorkspaceSources(caseID: c.id, actor: actor, at: now)
             }
             var profile = try await svc.file.profile(caseID: c.id)
-            var filed = intake
-            filed.references = (WorkProfile.persona(AppDefaults.store)?.referenceLabels ?? []).compactMap { label in
-                let v = (references[label] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-                return v.isEmpty ? nil : CaseReference(label: label, value: v)
-            }
+            var filed = draft.intake
+            filed.references = draft.filedReferences()
             profile.intake = filed
             profile.owner = actor
             try await svc.file.saveProfile(profile, actor: actor, at: now)
             // Case workflow (owner 2026-12-10): a template — built in or the person's own — is used through the way-of-working
             // service, which records which template and version the case started from.
-            if let wf = appState.caseWorkflow, let choice = WorkflowTemplateChoice(id: templateID) {
+            if let wf = appState.caseWorkflow, let choice = WorkflowTemplateChoice(id: draft.templateID) {
                 let report = try await wf.apply(choice, caseID: c.id, workspaceID: wsID, start: now, newCase: true, currentStoryLayout: nil, actor: actor, at: now)
                 if let layout = report.storyLayoutToSet {
                     var s = CaseWorkspaceStore.load(caseID: c.id, defaults: AppDefaults.store)
@@ -526,13 +530,13 @@ struct NewCaseSheet: View {
                     s.map = m
                     CaseWorkspaceStore.save(s, caseID: c.id, defaults: AppDefaults.store)
                 }
-            } else if let t = CaseTemplate.template(id: templateID) {
+            } else if let t = CaseTemplate.template(id: draft.templateID) {
                 try await svc.applyTemplate(t, caseID: c.id, workspaceID: wsID, actor: actor, at: now)
             }
             try await svc.file.recordTriage(caseID: c.id, CaseTriage(), actor: actor, at: now)   // intake → triage
             // The case works under the person's persona (its tools first, its words, its auto-fill steps).
             // (The case's profession is its recorded context; the older per-case preference is kept in step for compatibility.)
-            if let persona = context.persona ?? WorkProfile.persona(AppDefaults.store) { PersonaJobsModel.rememberPersona(persona.applicationID, for: c.id) }
+            if let persona = draft.persona ?? WorkProfile.persona(AppDefaults.store) { PersonaJobsModel.rememberPersona(persona.applicationID, for: c.id) }
             CaseReminders.scheduleSoon(svc: svc, caseID: c.id, caseTitle: c.title)
             if team { CaseMapWorkspaceMemoryHint.openTools(.people, caseID: c.id) }
             done(c.id)

@@ -24,6 +24,9 @@ struct CaseContextFields: View {
     @Binding var proposal: CaseContextProposal
     /// Whether the profession can be chosen here (Professional Jobs opens a case for its selected profession).
     var professionFixed = false
+    /// Gap review E07 — when given, a profession chosen in the picker is handed here (the New case sheet asks before entered
+    /// values the new profession does not use are dropped); otherwise it is applied at once.
+    var onProfessionChange: ((String?) -> Void)? = nil
     @State private var primaryText = ""
     @State private var secondaryText = ""
 
@@ -36,6 +39,7 @@ struct CaseContextFields: View {
     var body: some View {
         Group {
             Picker("Profession", selection: Binding(get: { proposal.personaID ?? "" }, set: { id in
+                if let onProfessionChange { onProfessionChange(id.isEmpty ? nil : id); return }
                 proposal.personaID = id.isEmpty ? nil : id
                 proposal.assignmentID = CaseAssignmentCatalog.defaultID(forPersona: proposal.personaID)
             })) {
