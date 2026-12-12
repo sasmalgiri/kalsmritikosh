@@ -1268,5 +1268,273 @@
  "map.story.namedOnProfile": "Im Profil einer Person genannt, aus einer Quelle",
  "map.story.asOnProfile": "Wie im Profil erfasst, aus einer Quelle",
  "map.story.eventRead": "Das Ereignis und sein Datum wurden aus diesem Dokument gelesen. Gelesen ist nicht geprüft.",
- "map.story.namedInEvent": "Das Dokument nennt diese Person bei dem Ereignis. Genannt zu werden heißt nicht, daran teilgenommen zu haben."
+ "map.story.namedInEvent": "Das Dokument nennt diese Person bei dem Ereignis. Genannt zu werden heißt nicht, daran teilgenommen zu haben.",
+ "map.story.case.belongs": "Gehört zu diesem Fall – aus der Akte",
+ "map.story.matter.belongs": "Gehört zu diesem Mandat – aus der Akte",
+ "map.story.story.belongs": "Gehört zu diesem Beitrag – aus der Akte",
+ "map.story.project.belongs": "Gehört zu diesem Projekt – aus der Akte",
+ "map.story.claim.belongs": "Gehört zu diesem Schadenfall – aus der Akte",
+ "map.story.engagement.belongs": "Gehört zu diesem Auftrag – aus der Akte",
+ "map.story.researchCase.belongs": "Gehört zu diesem Forschungsfall – aus der Akte",
+ "map.story.ownFile.belongs": "Gehört zu meiner Akte – aus der Akte",
+ "map.story.case.found": "In den Dokumenten gefunden – keine Person dieses Falls",
+ "map.story.matter.found": "In den Dokumenten gefunden – keine Person dieses Mandats",
+ "map.story.story.found": "In den Dokumenten gefunden – keine Person dieses Beitrags",
+ "map.story.project.found": "In den Dokumenten gefunden – keine Person dieses Projekts",
+ "map.story.claim.found": "In den Dokumenten gefunden – keine Person dieses Schadenfalls",
+ "map.story.engagement.found": "In den Dokumenten gefunden – keine Person dieses Auftrags",
+ "map.story.researchCase.found": "In den Dokumenten gefunden – keine Person dieses Forschungsfalls",
+ "map.story.ownFile.found": "In den Dokumenten gefunden – keine Person meiner Akte",
+ "map.story.case.allegation": "%@ ist in der Akte dieses Falls erfasst. Die Zugehörigkeit zu diesem Fall sagt nichts darüber aus, ob es wahr ist.",
+ "map.story.matter.allegation": "%@ ist in der Akte dieses Mandats erfasst. Die Zugehörigkeit zu diesem Mandat sagt nichts darüber aus, ob es wahr ist.",
+ "map.story.story.allegation": "%@ ist in der Akte dieses Beitrags erfasst. Die Zugehörigkeit zu diesem Beitrag sagt nichts darüber aus, ob es wahr ist.",
+ "map.story.project.allegation": "%@ ist in der Akte dieses Projekts erfasst. Die Zugehörigkeit zu diesem Projekt sagt nichts darüber aus, ob es wahr ist.",
+ "map.story.claim.allegation": "%@ ist in der Akte dieses Schadenfalls erfasst. Die Zugehörigkeit zu diesem Schadenfall sagt nichts darüber aus, ob es wahr ist.",
+ "map.story.engagement.allegation": "%@ ist in der Akte dieses Auftrags erfasst. Die Zugehörigkeit zu diesem Auftrag sagt nichts darüber aus, ob es wahr ist.",
+ "map.story.researchCase.allegation": "%@ ist in der Akte dieses Forschungsfalls erfasst. Die Zugehörigkeit zu diesem Forschungsfall sagt nichts darüber aus, ob es wahr ist.",
+ "map.story.ownFile.allegation": "%@ ist in meiner Akte erfasst. Die Zugehörigkeit zu meiner Akte sagt nichts darüber aus, ob es wahr ist.",
+ "map.story.case.hypothesis": "In der Akte dieses Falls als Hypothese erfasst. Eine Arbeitsidee, kein Befund.",
+ "map.story.matter.hypothesis": "In der Akte dieses Mandats als Hypothese erfasst. Eine Arbeitsidee, kein Befund.",
+ "map.story.story.hypothesis": "In der Akte dieses Beitrags als Hypothese erfasst. Eine Arbeitsidee, kein Befund.",
+ "map.story.project.hypothesis": "In der Akte dieses Projekts als Hypothese erfasst. Eine Arbeitsidee, kein Befund.",
+ "map.story.claim.hypothesis": "In der Akte dieses Schadenfalls als Hypothese erfasst. Eine Arbeitsidee, kein Befund.",
+ "map.story.engagement.hypothesis": "In der Akte dieses Auftrags als Hypothese erfasst. Eine Arbeitsidee, kein Befund.",
+ "map.story.researchCase.hypothesis": "In der Akte dieses Forschungsfalls als Hypothese erfasst. Eine Arbeitsidee, kein Befund.",
+ "map.story.ownFile.hypothesis": "In meiner Akte als Hypothese erfasst. Eine Arbeitsidee, kein Befund.",
+ "map.story.case.lead": "In der Akte dieses Falls als Spur erfasst. Eine Arbeitsidee, kein Befund.",
+ "map.story.matter.lead": "In der Akte dieses Mandats als Spur erfasst. Eine Arbeitsidee, kein Befund.",
+ "map.story.story.lead": "In der Akte dieses Beitrags als Spur erfasst. Eine Arbeitsidee, kein Befund.",
+ "map.story.project.lead": "In der Akte dieses Projekts als Spur erfasst. Eine Arbeitsidee, kein Befund.",
+ "map.story.claim.lead": "In der Akte dieses Schadenfalls als Spur erfasst. Eine Arbeitsidee, kein Befund.",
+ "map.story.engagement.lead": "In der Akte dieses Auftrags als Spur erfasst. Eine Arbeitsidee, kein Befund.",
+ "map.story.researchCase.lead": "In der Akte dieses Forschungsfalls als Spur erfasst. Eine Arbeitsidee, kein Befund.",
+ "map.story.ownFile.lead": "In meiner Akte als Spur erfasst. Eine Arbeitsidee, kein Befund.",
+ "map.story.case.task": "Arbeit dieses Falls; dafür ist noch keine Frage benannt.",
+ "map.story.matter.task": "Arbeit dieses Mandats; dafür ist noch keine Frage benannt.",
+ "map.story.story.task": "Arbeit dieses Beitrags; dafür ist noch keine Frage benannt.",
+ "map.story.project.task": "Arbeit dieses Projekts; dafür ist noch keine Frage benannt.",
+ "map.story.claim.task": "Arbeit dieses Schadenfalls; dafür ist noch keine Frage benannt.",
+ "map.story.engagement.task": "Arbeit dieses Auftrags; dafür ist noch keine Frage benannt.",
+ "map.story.researchCase.task": "Arbeit dieses Forschungsfalls; dafür ist noch keine Frage benannt.",
+ "map.story.ownFile.task": "Arbeit meiner Akte; dafür ist noch keine Frage benannt.",
+ "map.story.case.approvalPayment": "Eine in diesem Fall erfasste Genehmigung (Zahlung: %@).",
+ "map.story.matter.approvalPayment": "Eine in diesem Mandat erfasste Genehmigung (Zahlung: %@).",
+ "map.story.story.approvalPayment": "Eine in diesem Beitrag erfasste Genehmigung (Zahlung: %@).",
+ "map.story.project.approvalPayment": "Eine in diesem Projekt erfasste Genehmigung (Zahlung: %@).",
+ "map.story.claim.approvalPayment": "Eine in diesem Schadenfall erfasste Genehmigung (Zahlung: %@).",
+ "map.story.engagement.approvalPayment": "Eine in diesem Auftrag erfasste Genehmigung (Zahlung: %@).",
+ "map.story.researchCase.approvalPayment": "Eine in diesem Forschungsfall erfasste Genehmigung (Zahlung: %@).",
+ "map.story.ownFile.approvalPayment": "Eine in meiner Akte erfasste Genehmigung (Zahlung: %@).",
+ "map.story.case.approvalDecision": "Eine in diesem Fall erfasste Genehmigung (Entscheidung: %@).",
+ "map.story.matter.approvalDecision": "Eine in diesem Mandat erfasste Genehmigung (Entscheidung: %@).",
+ "map.story.story.approvalDecision": "Eine in diesem Beitrag erfasste Genehmigung (Entscheidung: %@).",
+ "map.story.project.approvalDecision": "Eine in diesem Projekt erfasste Genehmigung (Entscheidung: %@).",
+ "map.story.claim.approvalDecision": "Eine in diesem Schadenfall erfasste Genehmigung (Entscheidung: %@).",
+ "map.story.engagement.approvalDecision": "Eine in diesem Auftrag erfasste Genehmigung (Entscheidung: %@).",
+ "map.story.researchCase.approvalDecision": "Eine in diesem Forschungsfall erfasste Genehmigung (Entscheidung: %@).",
+ "map.story.ownFile.approvalDecision": "Eine in meiner Akte erfasste Genehmigung (Entscheidung: %@).",
+ "map.story.case.sameNameState": "Nur derselbe Name – kein Nachweis, dass die genehmigende Person diese Person dieses Falls ist",
+ "map.story.matter.sameNameState": "Nur derselbe Name – kein Nachweis, dass die genehmigende Person diese Person dieses Mandats ist",
+ "map.story.story.sameNameState": "Nur derselbe Name – kein Nachweis, dass die genehmigende Person diese Person dieses Beitrags ist",
+ "map.story.project.sameNameState": "Nur derselbe Name – kein Nachweis, dass die genehmigende Person diese Person dieses Projekts ist",
+ "map.story.claim.sameNameState": "Nur derselbe Name – kein Nachweis, dass die genehmigende Person diese Person dieses Schadenfalls ist",
+ "map.story.engagement.sameNameState": "Nur derselbe Name – kein Nachweis, dass die genehmigende Person diese Person dieses Auftrags ist",
+ "map.story.researchCase.sameNameState": "Nur derselbe Name – kein Nachweis, dass die genehmigende Person diese Person dieses Forschungsfalls ist",
+ "map.story.ownFile.sameNameState": "Nur derselbe Name – kein Nachweis, dass die genehmigende Person diese Person meiner Akte ist",
+ "map.story.case.sameNameBasis": "Die genehmigende Person heißt „%@“, derselbe Name wie diese Person dieses Falls. Ein Name allein macht sie nicht zur selben Person.",
+ "map.story.matter.sameNameBasis": "Die genehmigende Person heißt „%@“, derselbe Name wie diese Person dieses Mandats. Ein Name allein macht sie nicht zur selben Person.",
+ "map.story.story.sameNameBasis": "Die genehmigende Person heißt „%@“, derselbe Name wie diese Person dieses Beitrags. Ein Name allein macht sie nicht zur selben Person.",
+ "map.story.project.sameNameBasis": "Die genehmigende Person heißt „%@“, derselbe Name wie diese Person dieses Projekts. Ein Name allein macht sie nicht zur selben Person.",
+ "map.story.claim.sameNameBasis": "Die genehmigende Person heißt „%@“, derselbe Name wie diese Person dieses Schadenfalls. Ein Name allein macht sie nicht zur selben Person.",
+ "map.story.engagement.sameNameBasis": "Die genehmigende Person heißt „%@“, derselbe Name wie diese Person dieses Auftrags. Ein Name allein macht sie nicht zur selben Person.",
+ "map.story.researchCase.sameNameBasis": "Die genehmigende Person heißt „%@“, derselbe Name wie diese Person dieses Forschungsfalls. Ein Name allein macht sie nicht zur selben Person.",
+ "map.story.ownFile.sameNameBasis": "Die genehmigende Person heißt „%@“, derselbe Name wie diese Person meiner Akte. Ein Name allein macht sie nicht zur selben Person.",
+ "map.story.case.mentions": {
+  "one": "Im Dokument %lld Mal genannt, als %@; diese Person dieses Falls ist mit diesem Namen verknüpft. Genannt zu werden ist kein Nachweis für irgendetwas anderes.",
+  "other": "Im Dokument %lld Mal genannt, als %@; diese Person dieses Falls ist mit diesem Namen verknüpft. Genannt zu werden ist kein Nachweis für irgendetwas anderes."
+ },
+ "map.story.matter.mentions": {
+  "one": "Im Dokument %lld Mal genannt, als %@; diese Person dieses Mandats ist mit diesem Namen verknüpft. Genannt zu werden ist kein Nachweis für irgendetwas anderes.",
+  "other": "Im Dokument %lld Mal genannt, als %@; diese Person dieses Mandats ist mit diesem Namen verknüpft. Genannt zu werden ist kein Nachweis für irgendetwas anderes."
+ },
+ "map.story.story.mentions": {
+  "one": "Im Dokument %lld Mal genannt, als %@; diese Person dieses Beitrags ist mit diesem Namen verknüpft. Genannt zu werden ist kein Nachweis für irgendetwas anderes.",
+  "other": "Im Dokument %lld Mal genannt, als %@; diese Person dieses Beitrags ist mit diesem Namen verknüpft. Genannt zu werden ist kein Nachweis für irgendetwas anderes."
+ },
+ "map.story.project.mentions": {
+  "one": "Im Dokument %lld Mal genannt, als %@; diese Person dieses Projekts ist mit diesem Namen verknüpft. Genannt zu werden ist kein Nachweis für irgendetwas anderes.",
+  "other": "Im Dokument %lld Mal genannt, als %@; diese Person dieses Projekts ist mit diesem Namen verknüpft. Genannt zu werden ist kein Nachweis für irgendetwas anderes."
+ },
+ "map.story.claim.mentions": {
+  "one": "Im Dokument %lld Mal genannt, als %@; diese Person dieses Schadenfalls ist mit diesem Namen verknüpft. Genannt zu werden ist kein Nachweis für irgendetwas anderes.",
+  "other": "Im Dokument %lld Mal genannt, als %@; diese Person dieses Schadenfalls ist mit diesem Namen verknüpft. Genannt zu werden ist kein Nachweis für irgendetwas anderes."
+ },
+ "map.story.engagement.mentions": {
+  "one": "Im Dokument %lld Mal genannt, als %@; diese Person dieses Auftrags ist mit diesem Namen verknüpft. Genannt zu werden ist kein Nachweis für irgendetwas anderes.",
+  "other": "Im Dokument %lld Mal genannt, als %@; diese Person dieses Auftrags ist mit diesem Namen verknüpft. Genannt zu werden ist kein Nachweis für irgendetwas anderes."
+ },
+ "map.story.researchCase.mentions": {
+  "one": "Im Dokument %lld Mal genannt, als %@; diese Person dieses Forschungsfalls ist mit diesem Namen verknüpft. Genannt zu werden ist kein Nachweis für irgendetwas anderes.",
+  "other": "Im Dokument %lld Mal genannt, als %@; diese Person dieses Forschungsfalls ist mit diesem Namen verknüpft. Genannt zu werden ist kein Nachweis für irgendetwas anderes."
+ },
+ "map.story.ownFile.mentions": {
+  "one": "Im Dokument %lld Mal genannt, als %@; diese Person meiner Akte ist mit diesem Namen verknüpft. Genannt zu werden ist kein Nachweis für irgendetwas anderes.",
+  "other": "Im Dokument %lld Mal genannt, als %@; diese Person meiner Akte ist mit diesem Namen verknüpft. Genannt zu werden ist kein Nachweis für irgendetwas anderes."
+ },
+ "map.story.case.emails": {
+  "one": "%lld Nachricht in diesem Fall von einer Person an die andere (From zu To oder Cc). Blindkopien werden nie angezeigt.",
+  "other": "%lld Nachrichten in diesem Fall von einer Person an die andere (From zu To oder Cc). Blindkopien werden nie angezeigt."
+ },
+ "map.story.matter.emails": {
+  "one": "%lld Nachricht in diesem Mandat von einer Person an die andere (From zu To oder Cc). Blindkopien werden nie angezeigt.",
+  "other": "%lld Nachrichten in diesem Mandat von einer Person an die andere (From zu To oder Cc). Blindkopien werden nie angezeigt."
+ },
+ "map.story.story.emails": {
+  "one": "%lld Nachricht in diesem Beitrag von einer Person an die andere (From zu To oder Cc). Blindkopien werden nie angezeigt.",
+  "other": "%lld Nachrichten in diesem Beitrag von einer Person an die andere (From zu To oder Cc). Blindkopien werden nie angezeigt."
+ },
+ "map.story.project.emails": {
+  "one": "%lld Nachricht in diesem Projekt von einer Person an die andere (From zu To oder Cc). Blindkopien werden nie angezeigt.",
+  "other": "%lld Nachrichten in diesem Projekt von einer Person an die andere (From zu To oder Cc). Blindkopien werden nie angezeigt."
+ },
+ "map.story.claim.emails": {
+  "one": "%lld Nachricht in diesem Schadenfall von einer Person an die andere (From zu To oder Cc). Blindkopien werden nie angezeigt.",
+  "other": "%lld Nachrichten in diesem Schadenfall von einer Person an die andere (From zu To oder Cc). Blindkopien werden nie angezeigt."
+ },
+ "map.story.engagement.emails": {
+  "one": "%lld Nachricht in diesem Auftrag von einer Person an die andere (From zu To oder Cc). Blindkopien werden nie angezeigt.",
+  "other": "%lld Nachrichten in diesem Auftrag von einer Person an die andere (From zu To oder Cc). Blindkopien werden nie angezeigt."
+ },
+ "map.story.researchCase.emails": {
+  "one": "%lld Nachricht in diesem Forschungsfall von einer Person an die andere (From zu To oder Cc). Blindkopien werden nie angezeigt.",
+  "other": "%lld Nachrichten in diesem Forschungsfall von einer Person an die andere (From zu To oder Cc). Blindkopien werden nie angezeigt."
+ },
+ "map.story.ownFile.emails": {
+  "one": "%lld Nachricht in meiner Akte von einer Person an die andere (From zu To oder Cc). Blindkopien werden nie angezeigt.",
+  "other": "%lld Nachrichten in meiner Akte von einer Person an die andere (From zu To oder Cc). Blindkopien werden nie angezeigt."
+ },
+ "map.story.case.namedInDocs": {
+  "one": "In %lld Dokument dieses Falls genannt.",
+  "other": "In %lld Dokumenten dieses Falls genannt."
+ },
+ "map.story.matter.namedInDocs": {
+  "one": "In %lld Dokument dieses Mandats genannt.",
+  "other": "In %lld Dokumenten dieses Mandats genannt."
+ },
+ "map.story.story.namedInDocs": {
+  "one": "In %lld Dokument dieses Beitrags genannt.",
+  "other": "In %lld Dokumenten dieses Beitrags genannt."
+ },
+ "map.story.project.namedInDocs": {
+  "one": "In %lld Dokument dieses Projekts genannt.",
+  "other": "In %lld Dokumenten dieses Projekts genannt."
+ },
+ "map.story.claim.namedInDocs": {
+  "one": "In %lld Dokument dieses Schadenfalls genannt.",
+  "other": "In %lld Dokumenten dieses Schadenfalls genannt."
+ },
+ "map.story.engagement.namedInDocs": {
+  "one": "In %lld Dokument dieses Auftrags genannt.",
+  "other": "In %lld Dokumenten dieses Auftrags genannt."
+ },
+ "map.story.researchCase.namedInDocs": {
+  "one": "In %lld Dokument dieses Forschungsfalls genannt.",
+  "other": "In %lld Dokumenten dieses Forschungsfalls genannt."
+ },
+ "map.story.ownFile.namedInDocs": {
+  "one": "In %lld Dokument meiner Akte genannt.",
+  "other": "In %lld Dokumenten meiner Akte genannt."
+ },
+ "map.story.case.sameNameTail": "Eine Person dieses Falls trägt denselben Namen; ein Name allein macht sie nicht zur selben Person.",
+ "map.story.matter.sameNameTail": "Eine Person dieses Mandats trägt denselben Namen; ein Name allein macht sie nicht zur selben Person.",
+ "map.story.story.sameNameTail": "Eine Person dieses Beitrags trägt denselben Namen; ein Name allein macht sie nicht zur selben Person.",
+ "map.story.project.sameNameTail": "Eine Person dieses Projekts trägt denselben Namen; ein Name allein macht sie nicht zur selben Person.",
+ "map.story.claim.sameNameTail": "Eine Person dieses Schadenfalls trägt denselben Namen; ein Name allein macht sie nicht zur selben Person.",
+ "map.story.engagement.sameNameTail": "Eine Person dieses Auftrags trägt denselben Namen; ein Name allein macht sie nicht zur selben Person.",
+ "map.story.researchCase.sameNameTail": "Eine Person dieses Forschungsfalls trägt denselben Namen; ein Name allein macht sie nicht zur selben Person.",
+ "map.story.ownFile.sameNameTail": "Eine Person meiner Akte trägt denselben Namen; ein Name allein macht sie nicht zur selben Person.",
+ "map.story.case.foundMention": {
+  "one": "Im Dokument %lld Mal genannt, als „%@“. Keine Person dieses Falls.",
+  "other": "Im Dokument %lld Mal genannt, als „%@“. Keine Person dieses Falls."
+ },
+ "map.story.matter.foundMention": {
+  "one": "Im Dokument %lld Mal genannt, als „%@“. Keine Person dieses Mandats.",
+  "other": "Im Dokument %lld Mal genannt, als „%@“. Keine Person dieses Mandats."
+ },
+ "map.story.story.foundMention": {
+  "one": "Im Dokument %lld Mal genannt, als „%@“. Keine Person dieses Beitrags.",
+  "other": "Im Dokument %lld Mal genannt, als „%@“. Keine Person dieses Beitrags."
+ },
+ "map.story.project.foundMention": {
+  "one": "Im Dokument %lld Mal genannt, als „%@“. Keine Person dieses Projekts.",
+  "other": "Im Dokument %lld Mal genannt, als „%@“. Keine Person dieses Projekts."
+ },
+ "map.story.claim.foundMention": {
+  "one": "Im Dokument %lld Mal genannt, als „%@“. Keine Person dieses Schadenfalls.",
+  "other": "Im Dokument %lld Mal genannt, als „%@“. Keine Person dieses Schadenfalls."
+ },
+ "map.story.engagement.foundMention": {
+  "one": "Im Dokument %lld Mal genannt, als „%@“. Keine Person dieses Auftrags.",
+  "other": "Im Dokument %lld Mal genannt, als „%@“. Keine Person dieses Auftrags."
+ },
+ "map.story.researchCase.foundMention": {
+  "one": "Im Dokument %lld Mal genannt, als „%@“. Keine Person dieses Forschungsfalls.",
+  "other": "Im Dokument %lld Mal genannt, als „%@“. Keine Person dieses Forschungsfalls."
+ },
+ "map.story.ownFile.foundMention": {
+  "one": "Im Dokument %lld Mal genannt, als „%@“. Keine Person meiner Akte.",
+  "other": "Im Dokument %lld Mal genannt, als „%@“. Keine Person meiner Akte."
+ },
+ "map.story.mentionsInAll": {
+  "one": "Insgesamt %lld Mal genannt.",
+  "other": "Insgesamt %lld Mal genannt."
+ },
+ "map.story.related.worksWith": {
+  "one": "Das Dokument gibt an, dass die eine Person mit der anderen zusammenarbeitet (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft.",
+  "other": "Das Dokument gibt an, dass die eine Person mit der anderen zusammenarbeitet (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft."
+ },
+ "map.story.related.sent": {
+  "one": "Das Dokument gibt an, dass die eine Person der anderen etwas gesendet hat (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft.",
+  "other": "Das Dokument gibt an, dass die eine Person der anderen etwas gesendet hat (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft."
+ },
+ "map.story.related.received": {
+  "one": "Das Dokument gibt an, dass die eine Person von der anderen etwas erhalten hat (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft.",
+  "other": "Das Dokument gibt an, dass die eine Person von der anderen etwas erhalten hat (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft."
+ },
+ "map.story.related.paid": {
+  "one": "Das Dokument gibt an, dass die eine Person die andere bezahlt hat (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft.",
+  "other": "Das Dokument gibt an, dass die eine Person die andere bezahlt hat (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft."
+ },
+ "map.story.related.contracted": {
+  "one": "Das Dokument gibt an, dass die eine Person mit der anderen einen Vertrag geschlossen hat (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft.",
+  "other": "Das Dokument gibt an, dass die eine Person mit der anderen einen Vertrag geschlossen hat (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft."
+ },
+ "map.story.related.partOf": {
+  "one": "Das Dokument gibt an, dass die eine Person Teil der anderen ist (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft.",
+  "other": "Das Dokument gibt an, dass die eine Person Teil der anderen ist (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft."
+ },
+ "map.story.related.owns": {
+  "one": "Das Dokument gibt an, dass die eine Person die andere besitzt (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft.",
+  "other": "Das Dokument gibt an, dass die eine Person die andere besitzt (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft."
+ },
+ "map.story.related.manages": {
+  "one": "Das Dokument gibt an, dass die eine Person die andere leitet (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft.",
+  "other": "Das Dokument gibt an, dass die eine Person die andere leitet (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft."
+ },
+ "map.story.related.reportsTo": {
+  "one": "Das Dokument gibt an, dass die eine Person an die andere berichtet (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft.",
+  "other": "Das Dokument gibt an, dass die eine Person an die andere berichtet (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft."
+ },
+ "map.story.related.emailed": {
+  "one": "Das Dokument gibt an, dass die eine Person der anderen eine E-Mail gesendet hat (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft.",
+  "other": "Das Dokument gibt an, dass die eine Person der anderen eine E-Mail gesendet hat (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft."
+ },
+ "map.story.related.affiliated": {
+  "one": "Das Dokument gibt an, dass die eine Person mit der anderen verbunden ist (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft.",
+  "other": "Das Dokument gibt an, dass die eine Person mit der anderen verbunden ist (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft."
+ },
+ "map.story.related.other": {
+  "one": "Das Dokument gibt an, dass die eine Person mit der anderen in Verbindung steht (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft.",
+  "other": "Das Dokument gibt an, dass die eine Person mit der anderen in Verbindung steht (%lld Mal). Was ein Dokument angibt, wird hier nicht geprüft."
+ }
 }

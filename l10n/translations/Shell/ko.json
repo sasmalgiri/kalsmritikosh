@@ -1224,5 +1224,228 @@
  "map.story.namedOnProfile": "출처에 따라 인물 프로필에 기재됨",
  "map.story.asOnProfile": "출처에 따라 프로필에 기록된 그대로",
  "map.story.eventRead": "이 사건과 날짜는 이 문서에서 읽은 것입니다. 읽은 것은 확인한 것이 아닙니다.",
- "map.story.namedInEvent": "문서는 이 사건에서 이 인물을 언급합니다. 사건에 이름이 나오는 것은 참여한 것이 아닙니다."
+ "map.story.namedInEvent": "문서는 이 사건에서 이 인물을 언급합니다. 사건에 이름이 나오는 것은 참여한 것이 아닙니다.",
+ "map.story.case.belongs": "이 사건에 속함 — 사건 파일에서",
+ "map.story.matter.belongs": "이 법률 사건에 속함 — 사건 파일에서",
+ "map.story.story.belongs": "이 기사에 속함 — 사건 파일에서",
+ "map.story.project.belongs": "이 프로젝트에 속함 — 사건 파일에서",
+ "map.story.claim.belongs": "이 보험금 청구 건에 속함 — 사건 파일에서",
+ "map.story.engagement.belongs": "이 수임 업무에 속함 — 사건 파일에서",
+ "map.story.researchCase.belongs": "이 조사 과제에 속함 — 사건 파일에서",
+ "map.story.ownFile.belongs": "내 파일에 속함 — 사건 파일에서",
+ "map.story.case.found": "문서에서 발견됨 — 이 사건의 인물이 아님",
+ "map.story.matter.found": "문서에서 발견됨 — 이 법률 사건의 인물이 아님",
+ "map.story.story.found": "문서에서 발견됨 — 이 기사의 인물이 아님",
+ "map.story.project.found": "문서에서 발견됨 — 이 프로젝트의 인물이 아님",
+ "map.story.claim.found": "문서에서 발견됨 — 이 보험금 청구 건의 인물이 아님",
+ "map.story.engagement.found": "문서에서 발견됨 — 이 수임 업무의 인물이 아님",
+ "map.story.researchCase.found": "문서에서 발견됨 — 이 조사 과제의 인물이 아님",
+ "map.story.ownFile.found": "문서에서 발견됨 — 내 파일의 인물이 아님",
+ "map.story.case.allegation": "%@는 이 사건의 파일에 기록되어 있습니다. 사건에 속한다는 것은 사실 여부와 무관합니다.",
+ "map.story.matter.allegation": "%@는 이 법률 사건의 파일에 기록되어 있습니다. 법률 사건에 속한다는 것은 사실 여부와 무관합니다.",
+ "map.story.story.allegation": "%@는 이 기사의 파일에 기록되어 있습니다. 기사에 속한다는 것은 사실 여부와 무관합니다.",
+ "map.story.project.allegation": "%@는 이 프로젝트의 파일에 기록되어 있습니다. 프로젝트에 속한다는 것은 사실 여부와 무관합니다.",
+ "map.story.claim.allegation": "%@는 이 보험금 청구 건의 파일에 기록되어 있습니다. 보험금 청구 건에 속한다는 것은 사실 여부와 무관합니다.",
+ "map.story.engagement.allegation": "%@는 이 수임 업무의 파일에 기록되어 있습니다. 수임 업무에 속한다는 것은 사실 여부와 무관합니다.",
+ "map.story.researchCase.allegation": "%@는 이 조사 과제의 파일에 기록되어 있습니다. 조사 과제에 속한다는 것은 사실 여부와 무관합니다.",
+ "map.story.ownFile.allegation": "%@는 내 파일에 기록되어 있습니다. 내 파일에 속한다는 것은 사실 여부와 무관합니다.",
+ "map.story.case.hypothesis": "이 사건의 파일에 가설로 기록되어 있습니다. 작업 중인 아이디어일 뿐, 결론이 아닙니다.",
+ "map.story.matter.hypothesis": "이 법률 사건의 파일에 가설로 기록되어 있습니다. 작업 중인 아이디어일 뿐, 결론이 아닙니다.",
+ "map.story.story.hypothesis": "이 기사의 파일에 가설로 기록되어 있습니다. 작업 중인 아이디어일 뿐, 결론이 아닙니다.",
+ "map.story.project.hypothesis": "이 프로젝트의 파일에 가설로 기록되어 있습니다. 작업 중인 아이디어일 뿐, 결론이 아닙니다.",
+ "map.story.claim.hypothesis": "이 보험금 청구 건의 파일에 가설로 기록되어 있습니다. 작업 중인 아이디어일 뿐, 결론이 아닙니다.",
+ "map.story.engagement.hypothesis": "이 수임 업무의 파일에 가설로 기록되어 있습니다. 작업 중인 아이디어일 뿐, 결론이 아닙니다.",
+ "map.story.researchCase.hypothesis": "이 조사 과제의 파일에 가설로 기록되어 있습니다. 작업 중인 아이디어일 뿐, 결론이 아닙니다.",
+ "map.story.ownFile.hypothesis": "내 파일에 가설로 기록되어 있습니다. 작업 중인 아이디어일 뿐, 결론이 아닙니다.",
+ "map.story.case.lead": "이 사건의 파일에 단서로 기록되어 있습니다. 작업 중인 아이디어일 뿐, 결론이 아닙니다.",
+ "map.story.matter.lead": "이 법률 사건의 파일에 단서로 기록되어 있습니다. 작업 중인 아이디어일 뿐, 결론이 아닙니다.",
+ "map.story.story.lead": "이 기사의 파일에 단서로 기록되어 있습니다. 작업 중인 아이디어일 뿐, 결론이 아닙니다.",
+ "map.story.project.lead": "이 프로젝트의 파일에 단서로 기록되어 있습니다. 작업 중인 아이디어일 뿐, 결론이 아닙니다.",
+ "map.story.claim.lead": "이 보험금 청구 건의 파일에 단서로 기록되어 있습니다. 작업 중인 아이디어일 뿐, 결론이 아닙니다.",
+ "map.story.engagement.lead": "이 수임 업무의 파일에 단서로 기록되어 있습니다. 작업 중인 아이디어일 뿐, 결론이 아닙니다.",
+ "map.story.researchCase.lead": "이 조사 과제의 파일에 단서로 기록되어 있습니다. 작업 중인 아이디어일 뿐, 결론이 아닙니다.",
+ "map.story.ownFile.lead": "내 파일에 단서로 기록되어 있습니다. 작업 중인 아이디어일 뿐, 결론이 아닙니다.",
+ "map.story.case.task": "이 사건의 작업. 아직 지정된 질문이 없습니다.",
+ "map.story.matter.task": "이 법률 사건의 작업. 아직 지정된 질문이 없습니다.",
+ "map.story.story.task": "이 기사의 작업. 아직 지정된 질문이 없습니다.",
+ "map.story.project.task": "이 프로젝트의 작업. 아직 지정된 질문이 없습니다.",
+ "map.story.claim.task": "이 보험금 청구 건의 작업. 아직 지정된 질문이 없습니다.",
+ "map.story.engagement.task": "이 수임 업무의 작업. 아직 지정된 질문이 없습니다.",
+ "map.story.researchCase.task": "이 조사 과제의 작업. 아직 지정된 질문이 없습니다.",
+ "map.story.ownFile.task": "내 파일의 작업. 아직 지정된 질문이 없습니다.",
+ "map.story.case.approvalPayment": "이 사건에서 기록된 승인(지급: %@).",
+ "map.story.matter.approvalPayment": "이 법률 사건에서 기록된 승인(지급: %@).",
+ "map.story.story.approvalPayment": "이 기사에서 기록된 승인(지급: %@).",
+ "map.story.project.approvalPayment": "이 프로젝트에서 기록된 승인(지급: %@).",
+ "map.story.claim.approvalPayment": "이 보험금 청구 건에서 기록된 승인(지급: %@).",
+ "map.story.engagement.approvalPayment": "이 수임 업무에서 기록된 승인(지급: %@).",
+ "map.story.researchCase.approvalPayment": "이 조사 과제에서 기록된 승인(지급: %@).",
+ "map.story.ownFile.approvalPayment": "내 파일에서 기록된 승인(지급: %@).",
+ "map.story.case.approvalDecision": "이 사건에서 기록된 승인(결정: %@).",
+ "map.story.matter.approvalDecision": "이 법률 사건에서 기록된 승인(결정: %@).",
+ "map.story.story.approvalDecision": "이 기사에서 기록된 승인(결정: %@).",
+ "map.story.project.approvalDecision": "이 프로젝트에서 기록된 승인(결정: %@).",
+ "map.story.claim.approvalDecision": "이 보험금 청구 건에서 기록된 승인(결정: %@).",
+ "map.story.engagement.approvalDecision": "이 수임 업무에서 기록된 승인(결정: %@).",
+ "map.story.researchCase.approvalDecision": "이 조사 과제에서 기록된 승인(결정: %@).",
+ "map.story.ownFile.approvalDecision": "내 파일에서 기록된 승인(결정: %@).",
+ "map.story.case.sameNameState": "이름만 같음 — 승인자가 이 사건의 인물이라는 증거는 아님",
+ "map.story.matter.sameNameState": "이름만 같음 — 승인자가 이 법률 사건의 인물이라는 증거는 아님",
+ "map.story.story.sameNameState": "이름만 같음 — 승인자가 이 기사의 인물이라는 증거는 아님",
+ "map.story.project.sameNameState": "이름만 같음 — 승인자가 이 프로젝트의 인물이라는 증거는 아님",
+ "map.story.claim.sameNameState": "이름만 같음 — 승인자가 이 보험금 청구 건의 인물이라는 증거는 아님",
+ "map.story.engagement.sameNameState": "이름만 같음 — 승인자가 이 수임 업무의 인물이라는 증거는 아님",
+ "map.story.researchCase.sameNameState": "이름만 같음 — 승인자가 이 조사 과제의 인물이라는 증거는 아님",
+ "map.story.ownFile.sameNameState": "이름만 같음 — 승인자가 내 파일의 인물이라는 증거는 아님",
+ "map.story.case.sameNameBasis": "승인자의 이름은 “%@”이며, 이 사건의 인물과 같은 이름입니다. 이름만으로는 동일 인물이라고 할 수 없습니다.",
+ "map.story.matter.sameNameBasis": "승인자의 이름은 “%@”이며, 이 법률 사건의 인물과 같은 이름입니다. 이름만으로는 동일 인물이라고 할 수 없습니다.",
+ "map.story.story.sameNameBasis": "승인자의 이름은 “%@”이며, 이 기사의 인물과 같은 이름입니다. 이름만으로는 동일 인물이라고 할 수 없습니다.",
+ "map.story.project.sameNameBasis": "승인자의 이름은 “%@”이며, 이 프로젝트의 인물과 같은 이름입니다. 이름만으로는 동일 인물이라고 할 수 없습니다.",
+ "map.story.claim.sameNameBasis": "승인자의 이름은 “%@”이며, 이 보험금 청구 건의 인물과 같은 이름입니다. 이름만으로는 동일 인물이라고 할 수 없습니다.",
+ "map.story.engagement.sameNameBasis": "승인자의 이름은 “%@”이며, 이 수임 업무의 인물과 같은 이름입니다. 이름만으로는 동일 인물이라고 할 수 없습니다.",
+ "map.story.researchCase.sameNameBasis": "승인자의 이름은 “%@”이며, 이 조사 과제의 인물과 같은 이름입니다. 이름만으로는 동일 인물이라고 할 수 없습니다.",
+ "map.story.ownFile.sameNameBasis": "승인자의 이름은 “%@”이며, 내 파일의 인물과 같은 이름입니다. 이름만으로는 동일 인물이라고 할 수 없습니다.",
+ "map.story.case.mentions": {
+  "other": "문서에서 %lld회 %@(으)로 언급되었습니다. 이 사건의 인물은 그 이름과 연결되어 있습니다. 언급되었다는 것만으로는 다른 증거가 되지 않습니다."
+ },
+ "map.story.matter.mentions": {
+  "other": "문서에서 %lld회 %@(으)로 언급되었습니다. 이 법률 사건의 인물은 그 이름과 연결되어 있습니다. 언급되었다는 것만으로는 다른 증거가 되지 않습니다."
+ },
+ "map.story.story.mentions": {
+  "other": "문서에서 %lld회 %@(으)로 언급되었습니다. 이 기사의 인물은 그 이름과 연결되어 있습니다. 언급되었다는 것만으로는 다른 증거가 되지 않습니다."
+ },
+ "map.story.project.mentions": {
+  "other": "문서에서 %lld회 %@(으)로 언급되었습니다. 이 프로젝트의 인물은 그 이름과 연결되어 있습니다. 언급되었다는 것만으로는 다른 증거가 되지 않습니다."
+ },
+ "map.story.claim.mentions": {
+  "other": "문서에서 %lld회 %@(으)로 언급되었습니다. 이 보험금 청구 건의 인물은 그 이름과 연결되어 있습니다. 언급되었다는 것만으로는 다른 증거가 되지 않습니다."
+ },
+ "map.story.engagement.mentions": {
+  "other": "문서에서 %lld회 %@(으)로 언급되었습니다. 이 수임 업무의 인물은 그 이름과 연결되어 있습니다. 언급되었다는 것만으로는 다른 증거가 되지 않습니다."
+ },
+ "map.story.researchCase.mentions": {
+  "other": "문서에서 %lld회 %@(으)로 언급되었습니다. 이 조사 과제의 인물은 그 이름과 연결되어 있습니다. 언급되었다는 것만으로는 다른 증거가 되지 않습니다."
+ },
+ "map.story.ownFile.mentions": {
+  "other": "문서에서 %lld회 %@(으)로 언급되었습니다. 내 파일의 인물은 그 이름과 연결되어 있습니다. 언급되었다는 것만으로는 다른 증거가 되지 않습니다."
+ },
+ "map.story.case.emails": {
+  "other": "이 사건 내에서 한쪽이 다른 쪽에게 보낸 메시지가 %lld건 있습니다(From에서 To 또는 Cc로). Bcc 수신자는 표시되지 않습니다."
+ },
+ "map.story.matter.emails": {
+  "other": "이 법률 사건 내에서 한쪽이 다른 쪽에게 보낸 메시지가 %lld건 있습니다(From에서 To 또는 Cc로). Bcc 수신자는 표시되지 않습니다."
+ },
+ "map.story.story.emails": {
+  "other": "이 기사 내에서 한쪽이 다른 쪽에게 보낸 메시지가 %lld건 있습니다(From에서 To 또는 Cc로). Bcc 수신자는 표시되지 않습니다."
+ },
+ "map.story.project.emails": {
+  "other": "이 프로젝트 내에서 한쪽이 다른 쪽에게 보낸 메시지가 %lld건 있습니다(From에서 To 또는 Cc로). Bcc 수신자는 표시되지 않습니다."
+ },
+ "map.story.claim.emails": {
+  "other": "이 보험금 청구 건 내에서 한쪽이 다른 쪽에게 보낸 메시지가 %lld건 있습니다(From에서 To 또는 Cc로). Bcc 수신자는 표시되지 않습니다."
+ },
+ "map.story.engagement.emails": {
+  "other": "이 수임 업무 내에서 한쪽이 다른 쪽에게 보낸 메시지가 %lld건 있습니다(From에서 To 또는 Cc로). Bcc 수신자는 표시되지 않습니다."
+ },
+ "map.story.researchCase.emails": {
+  "other": "이 조사 과제 내에서 한쪽이 다른 쪽에게 보낸 메시지가 %lld건 있습니다(From에서 To 또는 Cc로). Bcc 수신자는 표시되지 않습니다."
+ },
+ "map.story.ownFile.emails": {
+  "other": "내 파일 내에서 한쪽이 다른 쪽에게 보낸 메시지가 %lld건 있습니다(From에서 To 또는 Cc로). Bcc 수신자는 표시되지 않습니다."
+ },
+ "map.story.case.namedInDocs": {
+  "other": "이 사건의 문서 %lld건에서 언급되었습니다."
+ },
+ "map.story.matter.namedInDocs": {
+  "other": "이 법률 사건의 문서 %lld건에서 언급되었습니다."
+ },
+ "map.story.story.namedInDocs": {
+  "other": "이 기사의 문서 %lld건에서 언급되었습니다."
+ },
+ "map.story.project.namedInDocs": {
+  "other": "이 프로젝트의 문서 %lld건에서 언급되었습니다."
+ },
+ "map.story.claim.namedInDocs": {
+  "other": "이 보험금 청구 건의 문서 %lld건에서 언급되었습니다."
+ },
+ "map.story.engagement.namedInDocs": {
+  "other": "이 수임 업무의 문서 %lld건에서 언급되었습니다."
+ },
+ "map.story.researchCase.namedInDocs": {
+  "other": "이 조사 과제의 문서 %lld건에서 언급되었습니다."
+ },
+ "map.story.ownFile.namedInDocs": {
+  "other": "내 파일의 문서 %lld건에서 언급되었습니다."
+ },
+ "map.story.case.sameNameTail": "이 사건에 이름이 같은 인물이 있습니다. 이름만으로는 동일 인물이라고 할 수 없습니다.",
+ "map.story.matter.sameNameTail": "이 법률 사건에 이름이 같은 인물이 있습니다. 이름만으로는 동일 인물이라고 할 수 없습니다.",
+ "map.story.story.sameNameTail": "이 기사에 이름이 같은 인물이 있습니다. 이름만으로는 동일 인물이라고 할 수 없습니다.",
+ "map.story.project.sameNameTail": "이 프로젝트에 이름이 같은 인물이 있습니다. 이름만으로는 동일 인물이라고 할 수 없습니다.",
+ "map.story.claim.sameNameTail": "이 보험금 청구 건에 이름이 같은 인물이 있습니다. 이름만으로는 동일 인물이라고 할 수 없습니다.",
+ "map.story.engagement.sameNameTail": "이 수임 업무에 이름이 같은 인물이 있습니다. 이름만으로는 동일 인물이라고 할 수 없습니다.",
+ "map.story.researchCase.sameNameTail": "이 조사 과제에 이름이 같은 인물이 있습니다. 이름만으로는 동일 인물이라고 할 수 없습니다.",
+ "map.story.ownFile.sameNameTail": "내 파일에 이름이 같은 인물이 있습니다. 이름만으로는 동일 인물이라고 할 수 없습니다.",
+ "map.story.case.foundMention": {
+  "other": "문서에서 %lld회 “%@”(으)로 언급되었습니다. 이 사건의 인물이 아닙니다."
+ },
+ "map.story.matter.foundMention": {
+  "other": "문서에서 %lld회 “%@”(으)로 언급되었습니다. 이 법률 사건의 인물이 아닙니다."
+ },
+ "map.story.story.foundMention": {
+  "other": "문서에서 %lld회 “%@”(으)로 언급되었습니다. 이 기사의 인물이 아닙니다."
+ },
+ "map.story.project.foundMention": {
+  "other": "문서에서 %lld회 “%@”(으)로 언급되었습니다. 이 프로젝트의 인물이 아닙니다."
+ },
+ "map.story.claim.foundMention": {
+  "other": "문서에서 %lld회 “%@”(으)로 언급되었습니다. 이 보험금 청구 건의 인물이 아닙니다."
+ },
+ "map.story.engagement.foundMention": {
+  "other": "문서에서 %lld회 “%@”(으)로 언급되었습니다. 이 수임 업무의 인물이 아닙니다."
+ },
+ "map.story.researchCase.foundMention": {
+  "other": "문서에서 %lld회 “%@”(으)로 언급되었습니다. 이 조사 과제의 인물이 아닙니다."
+ },
+ "map.story.ownFile.foundMention": {
+  "other": "문서에서 %lld회 “%@”(으)로 언급되었습니다. 내 파일의 인물이 아닙니다."
+ },
+ "map.story.mentionsInAll": {
+  "other": "전체 %lld회 언급되었습니다."
+ },
+ "map.story.related.worksWith": {
+  "other": "문서에는 한쪽이 다른 쪽과 함께 일한다고 적혀 있습니다(%lld회). 문서에 적힌 내용은 여기서 확인되지 않습니다."
+ },
+ "map.story.related.sent": {
+  "other": "문서에는 한쪽이 다른 쪽에게 보냈다고 적혀 있습니다(%lld회). 문서에 적힌 내용은 여기서 확인되지 않습니다."
+ },
+ "map.story.related.received": {
+  "other": "문서에는 한쪽이 다른 쪽으로부터 받았다고 적혀 있습니다(%lld회). 문서에 적힌 내용은 여기서 확인되지 않습니다."
+ },
+ "map.story.related.paid": {
+  "other": "문서에는 한쪽이 다른 쪽에게 지불했다고 적혀 있습니다(%lld회). 문서에 적힌 내용은 여기서 확인되지 않습니다."
+ },
+ "map.story.related.contracted": {
+  "other": "문서에는 한쪽이 다른 쪽과 계약했다고 적혀 있습니다(%lld회). 문서에 적힌 내용은 여기서 확인되지 않습니다."
+ },
+ "map.story.related.partOf": {
+  "other": "문서에는 한쪽이 다른 쪽의 일부라고 적혀 있습니다(%lld회). 문서에 적힌 내용은 여기서 확인되지 않습니다."
+ },
+ "map.story.related.owns": {
+  "other": "문서에는 한쪽이 다른 쪽을 소유하고 있다고 적혀 있습니다(%lld회). 문서에 적힌 내용은 여기서 확인되지 않습니다."
+ },
+ "map.story.related.manages": {
+  "other": "문서에는 한쪽이 다른 쪽을 관리하고 있다고 적혀 있습니다(%lld회). 문서에 적힌 내용은 여기서 확인되지 않습니다."
+ },
+ "map.story.related.reportsTo": {
+  "other": "문서에는 한쪽이 다른 쪽에게 보고하고 있다고 적혀 있습니다(%lld회). 문서에 적힌 내용은 여기서 확인되지 않습니다."
+ },
+ "map.story.related.emailed": {
+  "other": "문서에는 한쪽이 다른 쪽에게 이메일을 보냈다고 적혀 있습니다(%lld회). 문서에 적힌 내용은 여기서 확인되지 않습니다."
+ },
+ "map.story.related.affiliated": {
+  "other": "문서에는 한쪽이 다른 쪽과 제휴하고 있다고 적혀 있습니다(%lld회). 문서에 적힌 내용은 여기서 확인되지 않습니다."
+ },
+ "map.story.related.other": {
+  "other": "문서에는 한쪽이 다른 쪽과 관련되어 있다고 적혀 있습니다(%lld회). 문서에 적힌 내용은 여기서 확인되지 않습니다."
+ }
 }

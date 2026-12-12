@@ -1224,5 +1224,228 @@
  "map.story.namedOnProfile": "情報源に基づき人物のプロフィールに記載",
  "map.story.asOnProfile": "情報源に基づきプロフィールに記録されたとおり",
  "map.story.eventRead": "出来事とその日付はこの書類から読み取ったものです。読み取りは確認ではありません。",
- "map.story.namedInEvent": "書類はこの出来事にこの人物の名を挙げています。名前が挙がることは参加したことではありません。"
+ "map.story.namedInEvent": "書類はこの出来事にこの人物の名を挙げています。名前が挙がることは参加したことではありません。",
+ "map.story.case.belongs": "この案件に属する — 案件ファイルより",
+ "map.story.matter.belongs": "この事件に属する — 案件ファイルより",
+ "map.story.story.belongs": "この記事に属する — 案件ファイルより",
+ "map.story.project.belongs": "このプロジェクトに属する — 案件ファイルより",
+ "map.story.claim.belongs": "この請求案件に属する — 案件ファイルより",
+ "map.story.engagement.belongs": "この受託業務に属する — 案件ファイルより",
+ "map.story.researchCase.belongs": "この家系調査案件に属する — 案件ファイルより",
+ "map.story.ownFile.belongs": "自分の案件に属する — 案件ファイルより",
+ "map.story.case.found": "書類内で見つかった — この案件の人物ではない",
+ "map.story.matter.found": "書類内で見つかった — この事件の人物ではない",
+ "map.story.story.found": "書類内で見つかった — この記事の人物ではない",
+ "map.story.project.found": "書類内で見つかった — このプロジェクトの人物ではない",
+ "map.story.claim.found": "書類内で見つかった — この請求案件の人物ではない",
+ "map.story.engagement.found": "書類内で見つかった — この受託業務の人物ではない",
+ "map.story.researchCase.found": "書類内で見つかった — この家系調査案件の人物ではない",
+ "map.story.ownFile.found": "書類内で見つかった — 自分の案件の人物ではない",
+ "map.story.case.allegation": "%@はこの案件のファイルに記録されています。案件に属していることは、それが事実かどうかを示すものではありません。",
+ "map.story.matter.allegation": "%@はこの事件のファイルに記録されています。事件に属していることは、それが事実かどうかを示すものではありません。",
+ "map.story.story.allegation": "%@はこの記事のファイルに記録されています。記事に属していることは、それが事実かどうかを示すものではありません。",
+ "map.story.project.allegation": "%@はこのプロジェクトのファイルに記録されています。プロジェクトに属していることは、それが事実かどうかを示すものではありません。",
+ "map.story.claim.allegation": "%@はこの請求案件のファイルに記録されています。請求案件に属していることは、それが事実かどうかを示すものではありません。",
+ "map.story.engagement.allegation": "%@はこの受託業務のファイルに記録されています。受託業務に属していることは、それが事実かどうかを示すものではありません。",
+ "map.story.researchCase.allegation": "%@はこの家系調査案件のファイルに記録されています。家系調査案件に属していることは、それが事実かどうかを示すものではありません。",
+ "map.story.ownFile.allegation": "%@は自分の案件に記録されています。自分の案件に属していることは、それが事実かどうかを示すものではありません。",
+ "map.story.case.hypothesis": "この案件のファイルに仮説として記録されています。作業上の考えであり、結論ではありません。",
+ "map.story.matter.hypothesis": "この事件のファイルに仮説として記録されています。作業上の考えであり、結論ではありません。",
+ "map.story.story.hypothesis": "この記事のファイルに仮説として記録されています。作業上の考えであり、結論ではありません。",
+ "map.story.project.hypothesis": "このプロジェクトのファイルに仮説として記録されています。作業上の考えであり、結論ではありません。",
+ "map.story.claim.hypothesis": "この請求案件のファイルに仮説として記録されています。作業上の考えであり、結論ではありません。",
+ "map.story.engagement.hypothesis": "この受託業務のファイルに仮説として記録されています。作業上の考えであり、結論ではありません。",
+ "map.story.researchCase.hypothesis": "この家系調査案件のファイルに仮説として記録されています。作業上の考えであり、結論ではありません。",
+ "map.story.ownFile.hypothesis": "自分の案件に仮説として記録されています。作業上の考えであり、結論ではありません。",
+ "map.story.case.lead": "この案件のファイルに手がかりとして記録されています。作業上の考えであり、結論ではありません。",
+ "map.story.matter.lead": "この事件のファイルに手がかりとして記録されています。作業上の考えであり、結論ではありません。",
+ "map.story.story.lead": "この記事のファイルに手がかりとして記録されています。作業上の考えであり、結論ではありません。",
+ "map.story.project.lead": "このプロジェクトのファイルに手がかりとして記録されています。作業上の考えであり、結論ではありません。",
+ "map.story.claim.lead": "この請求案件のファイルに手がかりとして記録されています。作業上の考えであり、結論ではありません。",
+ "map.story.engagement.lead": "この受託業務のファイルに手がかりとして記録されています。作業上の考えであり、結論ではありません。",
+ "map.story.researchCase.lead": "この家系調査案件のファイルに手がかりとして記録されています。作業上の考えであり、結論ではありません。",
+ "map.story.ownFile.lead": "自分の案件に手がかりとして記録されています。作業上の考えであり、結論ではありません。",
+ "map.story.case.task": "この案件の作業。まだ対応する質問はありません。",
+ "map.story.matter.task": "この事件の作業。まだ対応する質問はありません。",
+ "map.story.story.task": "この記事の作業。まだ対応する質問はありません。",
+ "map.story.project.task": "このプロジェクトの作業。まだ対応する質問はありません。",
+ "map.story.claim.task": "この請求案件の作業。まだ対応する質問はありません。",
+ "map.story.engagement.task": "この受託業務の作業。まだ対応する質問はありません。",
+ "map.story.researchCase.task": "この家系調査案件の作業。まだ対応する質問はありません。",
+ "map.story.ownFile.task": "自分の案件の作業。まだ対応する質問はありません。",
+ "map.story.case.approvalPayment": "この案件で記録された承認（支払い: %@）。",
+ "map.story.matter.approvalPayment": "この事件で記録された承認（支払い: %@）。",
+ "map.story.story.approvalPayment": "この記事で記録された承認（支払い: %@）。",
+ "map.story.project.approvalPayment": "このプロジェクトで記録された承認（支払い: %@）。",
+ "map.story.claim.approvalPayment": "この請求案件で記録された承認（支払い: %@）。",
+ "map.story.engagement.approvalPayment": "この受託業務で記録された承認（支払い: %@）。",
+ "map.story.researchCase.approvalPayment": "この家系調査案件で記録された承認（支払い: %@）。",
+ "map.story.ownFile.approvalPayment": "自分の案件で記録された承認（支払い: %@）。",
+ "map.story.case.approvalDecision": "この案件で記録された承認（決定: %@）。",
+ "map.story.matter.approvalDecision": "この事件で記録された承認（決定: %@）。",
+ "map.story.story.approvalDecision": "この記事で記録された承認（決定: %@）。",
+ "map.story.project.approvalDecision": "このプロジェクトで記録された承認（決定: %@）。",
+ "map.story.claim.approvalDecision": "この請求案件で記録された承認（決定: %@）。",
+ "map.story.engagement.approvalDecision": "この受託業務で記録された承認（決定: %@）。",
+ "map.story.researchCase.approvalDecision": "この家系調査案件で記録された承認（決定: %@）。",
+ "map.story.ownFile.approvalDecision": "自分の案件で記録された承認（決定: %@）。",
+ "map.story.case.sameNameState": "名前が同じだけ — 承認者がこの案件の人物であることの証拠にはならない",
+ "map.story.matter.sameNameState": "名前が同じだけ — 承認者がこの事件の人物であることの証拠にはならない",
+ "map.story.story.sameNameState": "名前が同じだけ — 承認者がこの記事の人物であることの証拠にはならない",
+ "map.story.project.sameNameState": "名前が同じだけ — 承認者がこのプロジェクトの人物であることの証拠にはならない",
+ "map.story.claim.sameNameState": "名前が同じだけ — 承認者がこの請求案件の人物であることの証拠にはならない",
+ "map.story.engagement.sameNameState": "名前が同じだけ — 承認者がこの受託業務の人物であることの証拠にはならない",
+ "map.story.researchCase.sameNameState": "名前が同じだけ — 承認者がこの家系調査案件の人物であることの証拠にはならない",
+ "map.story.ownFile.sameNameState": "名前が同じだけ — 承認者が自分の案件の人物であることの証拠にはならない",
+ "map.story.case.sameNameBasis": "承認者の名前は「%@」で、この案件の人物と同じ名前です。名前だけでは同一人物であるとは限りません。",
+ "map.story.matter.sameNameBasis": "承認者の名前は「%@」で、この事件の人物と同じ名前です。名前だけでは同一人物であるとは限りません。",
+ "map.story.story.sameNameBasis": "承認者の名前は「%@」で、この記事の人物と同じ名前です。名前だけでは同一人物であるとは限りません。",
+ "map.story.project.sameNameBasis": "承認者の名前は「%@」で、このプロジェクトの人物と同じ名前です。名前だけでは同一人物であるとは限りません。",
+ "map.story.claim.sameNameBasis": "承認者の名前は「%@」で、この請求案件の人物と同じ名前です。名前だけでは同一人物であるとは限りません。",
+ "map.story.engagement.sameNameBasis": "承認者の名前は「%@」で、この受託業務の人物と同じ名前です。名前だけでは同一人物であるとは限りません。",
+ "map.story.researchCase.sameNameBasis": "承認者の名前は「%@」で、この家系調査案件の人物と同じ名前です。名前だけでは同一人物であるとは限りません。",
+ "map.story.ownFile.sameNameBasis": "承認者の名前は「%@」で、自分の案件の人物と同じ名前です。名前だけでは同一人物であるとは限りません。",
+ "map.story.case.mentions": {
+  "other": "書類内で%lld回、%@として名前が挙がっています。この案件の人物はその名前にリンクされています。名前が挙がることは、それ以外の証拠にはなりません。"
+ },
+ "map.story.matter.mentions": {
+  "other": "書類内で%lld回、%@として名前が挙がっています。この事件の人物はその名前にリンクされています。名前が挙がることは、それ以外の証拠にはなりません。"
+ },
+ "map.story.story.mentions": {
+  "other": "書類内で%lld回、%@として名前が挙がっています。この記事の人物はその名前にリンクされています。名前が挙がることは、それ以外の証拠にはなりません。"
+ },
+ "map.story.project.mentions": {
+  "other": "書類内で%lld回、%@として名前が挙がっています。このプロジェクトの人物はその名前にリンクされています。名前が挙がることは、それ以外の証拠にはなりません。"
+ },
+ "map.story.claim.mentions": {
+  "other": "書類内で%lld回、%@として名前が挙がっています。この請求案件の人物はその名前にリンクされています。名前が挙がることは、それ以外の証拠にはなりません。"
+ },
+ "map.story.engagement.mentions": {
+  "other": "書類内で%lld回、%@として名前が挙がっています。この受託業務の人物はその名前にリンクされています。名前が挙がることは、それ以外の証拠にはなりません。"
+ },
+ "map.story.researchCase.mentions": {
+  "other": "書類内で%lld回、%@として名前が挙がっています。この家系調査案件の人物はその名前にリンクされています。名前が挙がることは、それ以外の証拠にはなりません。"
+ },
+ "map.story.ownFile.mentions": {
+  "other": "書類内で%lld回、%@として名前が挙がっています。自分の案件の人物はその名前にリンクされています。名前が挙がることは、それ以外の証拠にはなりません。"
+ },
+ "map.story.case.emails": {
+  "other": "この案件内で一方から他方へのメッセージが%lld件あります（FromからToまたはCcへ）。Bccの宛先は表示されません。"
+ },
+ "map.story.matter.emails": {
+  "other": "この事件内で一方から他方へのメッセージが%lld件あります（FromからToまたはCcへ）。Bccの宛先は表示されません。"
+ },
+ "map.story.story.emails": {
+  "other": "この記事内で一方から他方へのメッセージが%lld件あります（FromからToまたはCcへ）。Bccの宛先は表示されません。"
+ },
+ "map.story.project.emails": {
+  "other": "このプロジェクト内で一方から他方へのメッセージが%lld件あります（FromからToまたはCcへ）。Bccの宛先は表示されません。"
+ },
+ "map.story.claim.emails": {
+  "other": "この請求案件内で一方から他方へのメッセージが%lld件あります（FromからToまたはCcへ）。Bccの宛先は表示されません。"
+ },
+ "map.story.engagement.emails": {
+  "other": "この受託業務内で一方から他方へのメッセージが%lld件あります（FromからToまたはCcへ）。Bccの宛先は表示されません。"
+ },
+ "map.story.researchCase.emails": {
+  "other": "この家系調査案件内で一方から他方へのメッセージが%lld件あります（FromからToまたはCcへ）。Bccの宛先は表示されません。"
+ },
+ "map.story.ownFile.emails": {
+  "other": "自分の案件内で一方から他方へのメッセージが%lld件あります（FromからToまたはCcへ）。Bccの宛先は表示されません。"
+ },
+ "map.story.case.namedInDocs": {
+  "other": "この案件の書類%lld件で名前が挙がっています。"
+ },
+ "map.story.matter.namedInDocs": {
+  "other": "この事件の書類%lld件で名前が挙がっています。"
+ },
+ "map.story.story.namedInDocs": {
+  "other": "この記事の書類%lld件で名前が挙がっています。"
+ },
+ "map.story.project.namedInDocs": {
+  "other": "このプロジェクトの書類%lld件で名前が挙がっています。"
+ },
+ "map.story.claim.namedInDocs": {
+  "other": "この請求案件の書類%lld件で名前が挙がっています。"
+ },
+ "map.story.engagement.namedInDocs": {
+  "other": "この受託業務の書類%lld件で名前が挙がっています。"
+ },
+ "map.story.researchCase.namedInDocs": {
+  "other": "この家系調査案件の書類%lld件で名前が挙がっています。"
+ },
+ "map.story.ownFile.namedInDocs": {
+  "other": "自分の案件の書類%lld件で名前が挙がっています。"
+ },
+ "map.story.case.sameNameTail": "この案件には同じ名前の人物がいます。名前だけでは同一人物であるとは限りません。",
+ "map.story.matter.sameNameTail": "この事件には同じ名前の人物がいます。名前だけでは同一人物であるとは限りません。",
+ "map.story.story.sameNameTail": "この記事には同じ名前の人物がいます。名前だけでは同一人物であるとは限りません。",
+ "map.story.project.sameNameTail": "このプロジェクトには同じ名前の人物がいます。名前だけでは同一人物であるとは限りません。",
+ "map.story.claim.sameNameTail": "この請求案件には同じ名前の人物がいます。名前だけでは同一人物であるとは限りません。",
+ "map.story.engagement.sameNameTail": "この受託業務には同じ名前の人物がいます。名前だけでは同一人物であるとは限りません。",
+ "map.story.researchCase.sameNameTail": "この家系調査案件には同じ名前の人物がいます。名前だけでは同一人物であるとは限りません。",
+ "map.story.ownFile.sameNameTail": "自分の案件には同じ名前の人物がいます。名前だけでは同一人物であるとは限りません。",
+ "map.story.case.foundMention": {
+  "other": "書類内で%lld回、「%@」として名前が挙がっています。この案件の人物ではありません。"
+ },
+ "map.story.matter.foundMention": {
+  "other": "書類内で%lld回、「%@」として名前が挙がっています。この事件の人物ではありません。"
+ },
+ "map.story.story.foundMention": {
+  "other": "書類内で%lld回、「%@」として名前が挙がっています。この記事の人物ではありません。"
+ },
+ "map.story.project.foundMention": {
+  "other": "書類内で%lld回、「%@」として名前が挙がっています。このプロジェクトの人物ではありません。"
+ },
+ "map.story.claim.foundMention": {
+  "other": "書類内で%lld回、「%@」として名前が挙がっています。この請求案件の人物ではありません。"
+ },
+ "map.story.engagement.foundMention": {
+  "other": "書類内で%lld回、「%@」として名前が挙がっています。この受託業務の人物ではありません。"
+ },
+ "map.story.researchCase.foundMention": {
+  "other": "書類内で%lld回、「%@」として名前が挙がっています。この家系調査案件の人物ではありません。"
+ },
+ "map.story.ownFile.foundMention": {
+  "other": "書類内で%lld回、「%@」として名前が挙がっています。自分の案件の人物ではありません。"
+ },
+ "map.story.mentionsInAll": {
+  "other": "合計%lld回、名前が挙がっています。"
+ },
+ "map.story.related.worksWith": {
+  "other": "書類には、一方が他方と協力していると記載されています（%lld回）。書類の記載内容は、ここでは確認していません。"
+ },
+ "map.story.related.sent": {
+  "other": "書類には、一方が他方に送ったと記載されています（%lld回）。書類の記載内容は、ここでは確認していません。"
+ },
+ "map.story.related.received": {
+  "other": "書類には、一方が他方から受け取ったと記載されています（%lld回）。書類の記載内容は、ここでは確認していません。"
+ },
+ "map.story.related.paid": {
+  "other": "書類には、一方が他方に支払ったと記載されています（%lld回）。書類の記載内容は、ここでは確認していません。"
+ },
+ "map.story.related.contracted": {
+  "other": "書類には、一方が他方と契約したと記載されています（%lld回）。書類の記載内容は、ここでは確認していません。"
+ },
+ "map.story.related.partOf": {
+  "other": "書類には、一方が他方の一部であると記載されています（%lld回）。書類の記載内容は、ここでは確認していません。"
+ },
+ "map.story.related.owns": {
+  "other": "書類には、一方が他方を所有していると記載されています（%lld回）。書類の記載内容は、ここでは確認していません。"
+ },
+ "map.story.related.manages": {
+  "other": "書類には、一方が他方を管理していると記載されています（%lld回）。書類の記載内容は、ここでは確認していません。"
+ },
+ "map.story.related.reportsTo": {
+  "other": "書類には、一方が他方に報告していると記載されています（%lld回）。書類の記載内容は、ここでは確認していません。"
+ },
+ "map.story.related.emailed": {
+  "other": "書類には、一方が他方にメールを送ったと記載されています（%lld回）。書類の記載内容は、ここでは確認していません。"
+ },
+ "map.story.related.affiliated": {
+  "other": "書類には、一方が他方と提携していると記載されています（%lld回）。書類の記載内容は、ここでは確認していません。"
+ },
+ "map.story.related.other": {
+  "other": "書類には、一方が他方と関連していると記載されています（%lld回）。書類の記載内容は、ここでは確認していません。"
+ }
 }

@@ -1268,5 +1268,273 @@
  "map.story.namedOnProfile": "Nommé dans le profil d’une personne, d’après une source",
  "map.story.asOnProfile": "Tel qu’enregistré dans le profil, d’après une source",
  "map.story.eventRead": "L’événement et sa date ont été lus dans ce document. Les lire n’est pas les vérifier.",
- "map.story.namedInEvent": "Le document nomme cette personne dans l’événement. Être nommé dans un événement n’est pas y avoir pris part."
+ "map.story.namedInEvent": "Le document nomme cette personne dans l’événement. Être nommé dans un événement n’est pas y avoir pris part.",
+ "map.story.case.belongs": "Appartient à cette affaire — d'après le dossier",
+ "map.story.matter.belongs": "Appartient à ce dossier — d'après le dossier",
+ "map.story.story.belongs": "Appartient à cet article — d'après le dossier",
+ "map.story.project.belongs": "Appartient à ce projet — d'après le dossier",
+ "map.story.claim.belongs": "Appartient à ce sinistre — d'après le dossier",
+ "map.story.engagement.belongs": "Appartient à ce mandat — d'après le dossier",
+ "map.story.researchCase.belongs": "Appartient à cette enquête généalogique — d'après le dossier",
+ "map.story.ownFile.belongs": "Appartient à mon dossier — d'après le dossier",
+ "map.story.case.found": "Trouvé dans les documents — n'est pas une personne de cette affaire",
+ "map.story.matter.found": "Trouvé dans les documents — n'est pas une personne de ce dossier",
+ "map.story.story.found": "Trouvé dans les documents — n'est pas une personne de cet article",
+ "map.story.project.found": "Trouvé dans les documents — n'est pas une personne de ce projet",
+ "map.story.claim.found": "Trouvé dans les documents — n'est pas une personne de ce sinistre",
+ "map.story.engagement.found": "Trouvé dans les documents — n'est pas une personne de ce mandat",
+ "map.story.researchCase.found": "Trouvé dans les documents — n'est pas une personne de cette enquête généalogique",
+ "map.story.ownFile.found": "Trouvé dans les documents — n'est pas une personne de mon dossier",
+ "map.story.case.allegation": "%@ est consigné dans le dossier de cette affaire. Appartenir à cette affaire ne dit rien sur sa véracité.",
+ "map.story.matter.allegation": "%@ est consigné dans ce dossier. Appartenir à ce dossier ne dit rien sur sa véracité.",
+ "map.story.story.allegation": "%@ est consigné dans le dossier de cet article. Appartenir à cet article ne dit rien sur sa véracité.",
+ "map.story.project.allegation": "%@ est consigné dans le dossier de ce projet. Appartenir à ce projet ne dit rien sur sa véracité.",
+ "map.story.claim.allegation": "%@ est consigné dans le dossier de ce sinistre. Appartenir à ce sinistre ne dit rien sur sa véracité.",
+ "map.story.engagement.allegation": "%@ est consigné dans le dossier de ce mandat. Appartenir à ce mandat ne dit rien sur sa véracité.",
+ "map.story.researchCase.allegation": "%@ est consigné dans le dossier de cette enquête généalogique. Appartenir à cette enquête généalogique ne dit rien sur sa véracité.",
+ "map.story.ownFile.allegation": "%@ est consigné dans mon dossier. Appartenir à mon dossier ne dit rien sur sa véracité.",
+ "map.story.case.hypothesis": "Consigné dans le dossier de cette affaire comme hypothèse. Une idée de travail, pas une conclusion.",
+ "map.story.matter.hypothesis": "Consigné dans ce dossier comme hypothèse. Une idée de travail, pas une conclusion.",
+ "map.story.story.hypothesis": "Consigné dans le dossier de cet article comme hypothèse. Une idée de travail, pas une conclusion.",
+ "map.story.project.hypothesis": "Consigné dans le dossier de ce projet comme hypothèse. Une idée de travail, pas une conclusion.",
+ "map.story.claim.hypothesis": "Consigné dans le dossier de ce sinistre comme hypothèse. Une idée de travail, pas une conclusion.",
+ "map.story.engagement.hypothesis": "Consigné dans le dossier de ce mandat comme hypothèse. Une idée de travail, pas une conclusion.",
+ "map.story.researchCase.hypothesis": "Consigné dans le dossier de cette enquête généalogique comme hypothèse. Une idée de travail, pas une conclusion.",
+ "map.story.ownFile.hypothesis": "Consigné dans mon dossier comme hypothèse. Une idée de travail, pas une conclusion.",
+ "map.story.case.lead": "Consigné dans le dossier de cette affaire comme piste. Une idée de travail, pas une conclusion.",
+ "map.story.matter.lead": "Consigné dans ce dossier comme piste. Une idée de travail, pas une conclusion.",
+ "map.story.story.lead": "Consigné dans le dossier de cet article comme piste. Une idée de travail, pas une conclusion.",
+ "map.story.project.lead": "Consigné dans le dossier de ce projet comme piste. Une idée de travail, pas une conclusion.",
+ "map.story.claim.lead": "Consigné dans le dossier de ce sinistre comme piste. Une idée de travail, pas une conclusion.",
+ "map.story.engagement.lead": "Consigné dans le dossier de ce mandat comme piste. Une idée de travail, pas une conclusion.",
+ "map.story.researchCase.lead": "Consigné dans le dossier de cette enquête généalogique comme piste. Une idée de travail, pas une conclusion.",
+ "map.story.ownFile.lead": "Consigné dans mon dossier comme piste. Une idée de travail, pas une conclusion.",
+ "map.story.case.task": "Travail de cette affaire ; aucune question ne lui est encore associée.",
+ "map.story.matter.task": "Travail de ce dossier ; aucune question ne lui est encore associée.",
+ "map.story.story.task": "Travail de cet article ; aucune question ne lui est encore associée.",
+ "map.story.project.task": "Travail de ce projet ; aucune question ne lui est encore associée.",
+ "map.story.claim.task": "Travail de ce sinistre ; aucune question ne lui est encore associée.",
+ "map.story.engagement.task": "Travail de ce mandat ; aucune question ne lui est encore associée.",
+ "map.story.researchCase.task": "Travail de cette enquête généalogique ; aucune question ne lui est encore associée.",
+ "map.story.ownFile.task": "Travail de mon dossier ; aucune question ne lui est encore associée.",
+ "map.story.case.approvalPayment": "Une approbation consignée dans cette affaire (paiement : %@).",
+ "map.story.matter.approvalPayment": "Une approbation consignée dans ce dossier (paiement : %@).",
+ "map.story.story.approvalPayment": "Une approbation consignée dans cet article (paiement : %@).",
+ "map.story.project.approvalPayment": "Une approbation consignée dans ce projet (paiement : %@).",
+ "map.story.claim.approvalPayment": "Une approbation consignée dans ce sinistre (paiement : %@).",
+ "map.story.engagement.approvalPayment": "Une approbation consignée dans ce mandat (paiement : %@).",
+ "map.story.researchCase.approvalPayment": "Une approbation consignée dans cette enquête généalogique (paiement : %@).",
+ "map.story.ownFile.approvalPayment": "Une approbation consignée dans mon dossier (paiement : %@).",
+ "map.story.case.approvalDecision": "Une approbation consignée dans cette affaire (décision : %@).",
+ "map.story.matter.approvalDecision": "Une approbation consignée dans ce dossier (décision : %@).",
+ "map.story.story.approvalDecision": "Une approbation consignée dans cet article (décision : %@).",
+ "map.story.project.approvalDecision": "Une approbation consignée dans ce projet (décision : %@).",
+ "map.story.claim.approvalDecision": "Une approbation consignée dans ce sinistre (décision : %@).",
+ "map.story.engagement.approvalDecision": "Une approbation consignée dans ce mandat (décision : %@).",
+ "map.story.researchCase.approvalDecision": "Une approbation consignée dans cette enquête généalogique (décision : %@).",
+ "map.story.ownFile.approvalDecision": "Une approbation consignée dans mon dossier (décision : %@).",
+ "map.story.case.sameNameState": "Même nom seulement — ne prouve pas que l'approbateur est la personne de cette affaire",
+ "map.story.matter.sameNameState": "Même nom seulement — ne prouve pas que l'approbateur est la personne de ce dossier",
+ "map.story.story.sameNameState": "Même nom seulement — ne prouve pas que l'approbateur est la personne de cet article",
+ "map.story.project.sameNameState": "Même nom seulement — ne prouve pas que l'approbateur est la personne de ce projet",
+ "map.story.claim.sameNameState": "Même nom seulement — ne prouve pas que l'approbateur est la personne de ce sinistre",
+ "map.story.engagement.sameNameState": "Même nom seulement — ne prouve pas que l'approbateur est la personne de ce mandat",
+ "map.story.researchCase.sameNameState": "Même nom seulement — ne prouve pas que l'approbateur est la personne de cette enquête généalogique",
+ "map.story.ownFile.sameNameState": "Même nom seulement — ne prouve pas que l'approbateur est la personne de mon dossier",
+ "map.story.case.sameNameBasis": "L'approbateur se nomme « %@ », le même nom que la personne de cette affaire. Un nom seul ne fait pas qu'il s'agisse de la même personne.",
+ "map.story.matter.sameNameBasis": "L'approbateur se nomme « %@ », le même nom que la personne de ce dossier. Un nom seul ne fait pas qu'il s'agisse de la même personne.",
+ "map.story.story.sameNameBasis": "L'approbateur se nomme « %@ », le même nom que la personne de cet article. Un nom seul ne fait pas qu'il s'agisse de la même personne.",
+ "map.story.project.sameNameBasis": "L'approbateur se nomme « %@ », le même nom que la personne de ce projet. Un nom seul ne fait pas qu'il s'agisse de la même personne.",
+ "map.story.claim.sameNameBasis": "L'approbateur se nomme « %@ », le même nom que la personne de ce sinistre. Un nom seul ne fait pas qu'il s'agisse de la même personne.",
+ "map.story.engagement.sameNameBasis": "L'approbateur se nomme « %@ », le même nom que la personne de ce mandat. Un nom seul ne fait pas qu'il s'agisse de la même personne.",
+ "map.story.researchCase.sameNameBasis": "L'approbateur se nomme « %@ », le même nom que la personne de cette enquête généalogique. Un nom seul ne fait pas qu'il s'agisse de la même personne.",
+ "map.story.ownFile.sameNameBasis": "L'approbateur se nomme « %@ », le même nom que la personne de mon dossier. Un nom seul ne fait pas qu'il s'agisse de la même personne.",
+ "map.story.case.mentions": {
+  "one": "Nommé %lld fois dans le document, sous le nom %@ ; la personne de cette affaire est liée à ce nom. Être nommé n'est pas la preuve d'autre chose.",
+  "other": "Nommé %lld fois dans le document, sous le nom %@ ; la personne de cette affaire est liée à ce nom. Être nommé n'est pas la preuve d'autre chose."
+ },
+ "map.story.matter.mentions": {
+  "one": "Nommé %lld fois dans le document, sous le nom %@ ; la personne de ce dossier est liée à ce nom. Être nommé n'est pas la preuve d'autre chose.",
+  "other": "Nommé %lld fois dans le document, sous le nom %@ ; la personne de ce dossier est liée à ce nom. Être nommé n'est pas la preuve d'autre chose."
+ },
+ "map.story.story.mentions": {
+  "one": "Nommé %lld fois dans le document, sous le nom %@ ; la personne de cet article est liée à ce nom. Être nommé n'est pas la preuve d'autre chose.",
+  "other": "Nommé %lld fois dans le document, sous le nom %@ ; la personne de cet article est liée à ce nom. Être nommé n'est pas la preuve d'autre chose."
+ },
+ "map.story.project.mentions": {
+  "one": "Nommé %lld fois dans le document, sous le nom %@ ; la personne de ce projet est liée à ce nom. Être nommé n'est pas la preuve d'autre chose.",
+  "other": "Nommé %lld fois dans le document, sous le nom %@ ; la personne de ce projet est liée à ce nom. Être nommé n'est pas la preuve d'autre chose."
+ },
+ "map.story.claim.mentions": {
+  "one": "Nommé %lld fois dans le document, sous le nom %@ ; la personne de ce sinistre est liée à ce nom. Être nommé n'est pas la preuve d'autre chose.",
+  "other": "Nommé %lld fois dans le document, sous le nom %@ ; la personne de ce sinistre est liée à ce nom. Être nommé n'est pas la preuve d'autre chose."
+ },
+ "map.story.engagement.mentions": {
+  "one": "Nommé %lld fois dans le document, sous le nom %@ ; la personne de ce mandat est liée à ce nom. Être nommé n'est pas la preuve d'autre chose.",
+  "other": "Nommé %lld fois dans le document, sous le nom %@ ; la personne de ce mandat est liée à ce nom. Être nommé n'est pas la preuve d'autre chose."
+ },
+ "map.story.researchCase.mentions": {
+  "one": "Nommé %lld fois dans le document, sous le nom %@ ; la personne de cette enquête généalogique est liée à ce nom. Être nommé n'est pas la preuve d'autre chose.",
+  "other": "Nommé %lld fois dans le document, sous le nom %@ ; la personne de cette enquête généalogique est liée à ce nom. Être nommé n'est pas la preuve d'autre chose."
+ },
+ "map.story.ownFile.mentions": {
+  "one": "Nommé %lld fois dans le document, sous le nom %@ ; la personne de mon dossier est liée à ce nom. Être nommé n'est pas la preuve d'autre chose.",
+  "other": "Nommé %lld fois dans le document, sous le nom %@ ; la personne de mon dossier est liée à ce nom. Être nommé n'est pas la preuve d'autre chose."
+ },
+ "map.story.case.emails": {
+  "one": "%lld message dans cette affaire d'une personne à l'autre (From vers To ou Cc). Les copies cachées ne sont jamais affichées.",
+  "other": "%lld messages dans cette affaire d'une personne à l'autre (From vers To ou Cc). Les copies cachées ne sont jamais affichées."
+ },
+ "map.story.matter.emails": {
+  "one": "%lld message dans ce dossier d'une personne à l'autre (From vers To ou Cc). Les copies cachées ne sont jamais affichées.",
+  "other": "%lld messages dans ce dossier d'une personne à l'autre (From vers To ou Cc). Les copies cachées ne sont jamais affichées."
+ },
+ "map.story.story.emails": {
+  "one": "%lld message dans cet article d'une personne à l'autre (From vers To ou Cc). Les copies cachées ne sont jamais affichées.",
+  "other": "%lld messages dans cet article d'une personne à l'autre (From vers To ou Cc). Les copies cachées ne sont jamais affichées."
+ },
+ "map.story.project.emails": {
+  "one": "%lld message dans ce projet d'une personne à l'autre (From vers To ou Cc). Les copies cachées ne sont jamais affichées.",
+  "other": "%lld messages dans ce projet d'une personne à l'autre (From vers To ou Cc). Les copies cachées ne sont jamais affichées."
+ },
+ "map.story.claim.emails": {
+  "one": "%lld message dans ce sinistre d'une personne à l'autre (From vers To ou Cc). Les copies cachées ne sont jamais affichées.",
+  "other": "%lld messages dans ce sinistre d'une personne à l'autre (From vers To ou Cc). Les copies cachées ne sont jamais affichées."
+ },
+ "map.story.engagement.emails": {
+  "one": "%lld message dans ce mandat d'une personne à l'autre (From vers To ou Cc). Les copies cachées ne sont jamais affichées.",
+  "other": "%lld messages dans ce mandat d'une personne à l'autre (From vers To ou Cc). Les copies cachées ne sont jamais affichées."
+ },
+ "map.story.researchCase.emails": {
+  "one": "%lld message dans cette enquête généalogique d'une personne à l'autre (From vers To ou Cc). Les copies cachées ne sont jamais affichées.",
+  "other": "%lld messages dans cette enquête généalogique d'une personne à l'autre (From vers To ou Cc). Les copies cachées ne sont jamais affichées."
+ },
+ "map.story.ownFile.emails": {
+  "one": "%lld message dans mon dossier d'une personne à l'autre (From vers To ou Cc). Les copies cachées ne sont jamais affichées.",
+  "other": "%lld messages dans mon dossier d'une personne à l'autre (From vers To ou Cc). Les copies cachées ne sont jamais affichées."
+ },
+ "map.story.case.namedInDocs": {
+  "one": "Nommé dans %lld document de cette affaire.",
+  "other": "Nommé dans %lld documents de cette affaire."
+ },
+ "map.story.matter.namedInDocs": {
+  "one": "Nommé dans %lld document de ce dossier.",
+  "other": "Nommé dans %lld documents de ce dossier."
+ },
+ "map.story.story.namedInDocs": {
+  "one": "Nommé dans %lld document de cet article.",
+  "other": "Nommé dans %lld documents de cet article."
+ },
+ "map.story.project.namedInDocs": {
+  "one": "Nommé dans %lld document de ce projet.",
+  "other": "Nommé dans %lld documents de ce projet."
+ },
+ "map.story.claim.namedInDocs": {
+  "one": "Nommé dans %lld document de ce sinistre.",
+  "other": "Nommé dans %lld documents de ce sinistre."
+ },
+ "map.story.engagement.namedInDocs": {
+  "one": "Nommé dans %lld document de ce mandat.",
+  "other": "Nommé dans %lld documents de ce mandat."
+ },
+ "map.story.researchCase.namedInDocs": {
+  "one": "Nommé dans %lld document de cette enquête généalogique.",
+  "other": "Nommé dans %lld documents de cette enquête généalogique."
+ },
+ "map.story.ownFile.namedInDocs": {
+  "one": "Nommé dans %lld document de mon dossier.",
+  "other": "Nommé dans %lld documents de mon dossier."
+ },
+ "map.story.case.sameNameTail": "Une personne de cette affaire porte le même nom ; un nom seul ne fait pas qu'il s'agisse de la même personne.",
+ "map.story.matter.sameNameTail": "Une personne de ce dossier porte le même nom ; un nom seul ne fait pas qu'il s'agisse de la même personne.",
+ "map.story.story.sameNameTail": "Une personne de cet article porte le même nom ; un nom seul ne fait pas qu'il s'agisse de la même personne.",
+ "map.story.project.sameNameTail": "Une personne de ce projet porte le même nom ; un nom seul ne fait pas qu'il s'agisse de la même personne.",
+ "map.story.claim.sameNameTail": "Une personne de ce sinistre porte le même nom ; un nom seul ne fait pas qu'il s'agisse de la même personne.",
+ "map.story.engagement.sameNameTail": "Une personne de ce mandat porte le même nom ; un nom seul ne fait pas qu'il s'agisse de la même personne.",
+ "map.story.researchCase.sameNameTail": "Une personne de cette enquête généalogique porte le même nom ; un nom seul ne fait pas qu'il s'agisse de la même personne.",
+ "map.story.ownFile.sameNameTail": "Une personne de mon dossier porte le même nom ; un nom seul ne fait pas qu'il s'agisse de la même personne.",
+ "map.story.case.foundMention": {
+  "one": "Nommé %lld fois dans le document, sous le nom « %@ ». Pas une personne de cette affaire.",
+  "other": "Nommé %lld fois dans le document, sous le nom « %@ ». Pas une personne de cette affaire."
+ },
+ "map.story.matter.foundMention": {
+  "one": "Nommé %lld fois dans le document, sous le nom « %@ ». Pas une personne de ce dossier.",
+  "other": "Nommé %lld fois dans le document, sous le nom « %@ ». Pas une personne de ce dossier."
+ },
+ "map.story.story.foundMention": {
+  "one": "Nommé %lld fois dans le document, sous le nom « %@ ». Pas une personne de cet article.",
+  "other": "Nommé %lld fois dans le document, sous le nom « %@ ». Pas une personne de cet article."
+ },
+ "map.story.project.foundMention": {
+  "one": "Nommé %lld fois dans le document, sous le nom « %@ ». Pas une personne de ce projet.",
+  "other": "Nommé %lld fois dans le document, sous le nom « %@ ». Pas une personne de ce projet."
+ },
+ "map.story.claim.foundMention": {
+  "one": "Nommé %lld fois dans le document, sous le nom « %@ ». Pas une personne de ce sinistre.",
+  "other": "Nommé %lld fois dans le document, sous le nom « %@ ». Pas une personne de ce sinistre."
+ },
+ "map.story.engagement.foundMention": {
+  "one": "Nommé %lld fois dans le document, sous le nom « %@ ». Pas une personne de ce mandat.",
+  "other": "Nommé %lld fois dans le document, sous le nom « %@ ». Pas une personne de ce mandat."
+ },
+ "map.story.researchCase.foundMention": {
+  "one": "Nommé %lld fois dans le document, sous le nom « %@ ». Pas une personne de cette enquête généalogique.",
+  "other": "Nommé %lld fois dans le document, sous le nom « %@ ». Pas une personne de cette enquête généalogique."
+ },
+ "map.story.ownFile.foundMention": {
+  "one": "Nommé %lld fois dans le document, sous le nom « %@ ». Pas une personne de mon dossier.",
+  "other": "Nommé %lld fois dans le document, sous le nom « %@ ». Pas une personne de mon dossier."
+ },
+ "map.story.mentionsInAll": {
+  "one": "Nommé %lld fois au total.",
+  "other": "Nommé %lld fois au total."
+ },
+ "map.story.related.worksWith": {
+  "one": "Le document indique que l'un travaille avec l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici.",
+  "other": "Le document indique que l'un travaille avec l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici."
+ },
+ "map.story.related.sent": {
+  "one": "Le document indique que l'un a envoyé à l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici.",
+  "other": "Le document indique que l'un a envoyé à l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici."
+ },
+ "map.story.related.received": {
+  "one": "Le document indique que l'un a reçu de l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici.",
+  "other": "Le document indique que l'un a reçu de l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici."
+ },
+ "map.story.related.paid": {
+  "one": "Le document indique que l'un a payé l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici.",
+  "other": "Le document indique que l'un a payé l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici."
+ },
+ "map.story.related.contracted": {
+  "one": "Le document indique que l'un a contracté avec l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici.",
+  "other": "Le document indique que l'un a contracté avec l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici."
+ },
+ "map.story.related.partOf": {
+  "one": "Le document indique que l'un fait partie de l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici.",
+  "other": "Le document indique que l'un fait partie de l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici."
+ },
+ "map.story.related.owns": {
+  "one": "Le document indique que l'un possède l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici.",
+  "other": "Le document indique que l'un possède l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici."
+ },
+ "map.story.related.manages": {
+  "one": "Le document indique que l'un dirige l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici.",
+  "other": "Le document indique que l'un dirige l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici."
+ },
+ "map.story.related.reportsTo": {
+  "one": "Le document indique que l'un rend compte à l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici.",
+  "other": "Le document indique que l'un rend compte à l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici."
+ },
+ "map.story.related.emailed": {
+  "one": "Le document indique que l'un a envoyé un courriel à l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici.",
+  "other": "Le document indique que l'un a envoyé un courriel à l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici."
+ },
+ "map.story.related.affiliated": {
+  "one": "Le document indique que l'un est affilié à l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici.",
+  "other": "Le document indique que l'un est affilié à l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici."
+ },
+ "map.story.related.other": {
+  "one": "Le document indique que l'un est en relation avec l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici.",
+  "other": "Le document indique que l'un est en relation avec l'autre (%lld fois). Ce qu'indique un document n'est pas vérifié ici."
+ }
 }

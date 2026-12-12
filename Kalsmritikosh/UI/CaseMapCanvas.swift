@@ -1449,7 +1449,7 @@ struct CaseMapList: View {
                                 Label("\(projection.node(l.from)?.title ?? "?") — \(words) → \(projection.node(l.to)?.title ?? "?")",
                                       systemImage: l.type.stroke == .solid ? "line.diagonal" : "line.diagonal.arrow")
                                     .lineLimit(2)
-                                Text(CaseMapHoverCard.worded(l.status.text, caseWord: caseWord)).foregroundStyle(.secondary).lineLimit(1)
+                                Text(CaseMapHoverCard.worded(CaseMapStoredText.display(l.status.text, caseWord: caseWord), caseWord: caseWord)).foregroundStyle(.secondary).lineLimit(1)
                             }
                             .font(.caption)
                             .tag(CaseMapWorkspaceModel.Selection.link(lid))

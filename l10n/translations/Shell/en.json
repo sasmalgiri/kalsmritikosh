@@ -178,5 +178,185 @@
  "history.count.autofill.statement": {
   "one": "Auto-fill added %lld bank statement",
   "other": "Auto-fill added %lld bank statements"
+ },
+ "map.story.case.mentions": {
+  "one": "Named %lld time in the document, as %@; this case person is linked to that name. Being named is not evidence of anything else.",
+  "other": "Named %lld times in the document, as %@; this case person is linked to that name. Being named is not evidence of anything else."
+ },
+ "map.story.matter.mentions": {
+  "one": "Named %lld time in the document, as %@; this matter person is linked to that name. Being named is not evidence of anything else.",
+  "other": "Named %lld times in the document, as %@; this matter person is linked to that name. Being named is not evidence of anything else."
+ },
+ "map.story.story.mentions": {
+  "one": "Named %lld time in the document, as %@; this story person is linked to that name. Being named is not evidence of anything else.",
+  "other": "Named %lld times in the document, as %@; this story person is linked to that name. Being named is not evidence of anything else."
+ },
+ "map.story.project.mentions": {
+  "one": "Named %lld time in the document, as %@; this project person is linked to that name. Being named is not evidence of anything else.",
+  "other": "Named %lld times in the document, as %@; this project person is linked to that name. Being named is not evidence of anything else."
+ },
+ "map.story.claim.mentions": {
+  "one": "Named %lld time in the document, as %@; this claim person is linked to that name. Being named is not evidence of anything else.",
+  "other": "Named %lld times in the document, as %@; this claim person is linked to that name. Being named is not evidence of anything else."
+ },
+ "map.story.engagement.mentions": {
+  "one": "Named %lld time in the document, as %@; this engagement person is linked to that name. Being named is not evidence of anything else.",
+  "other": "Named %lld times in the document, as %@; this engagement person is linked to that name. Being named is not evidence of anything else."
+ },
+ "map.story.researchCase.mentions": {
+  "one": "Named %lld time in the document, as %@; this research case person is linked to that name. Being named is not evidence of anything else.",
+  "other": "Named %lld times in the document, as %@; this research case person is linked to that name. Being named is not evidence of anything else."
+ },
+ "map.story.ownFile.mentions": {
+  "one": "Named %lld time in the document, as %@; this person in my file is linked to that name. Being named is not evidence of anything else.",
+  "other": "Named %lld times in the document, as %@; this person in my file is linked to that name. Being named is not evidence of anything else."
+ },
+ "map.story.case.emails": {
+  "one": "%lld message in this case from one to the other (From to To or Cc). Blind copies are never shown.",
+  "other": "%lld messages in this case from one to the other (From to To or Cc). Blind copies are never shown."
+ },
+ "map.story.matter.emails": {
+  "one": "%lld message in this matter from one to the other (From to To or Cc). Blind copies are never shown.",
+  "other": "%lld messages in this matter from one to the other (From to To or Cc). Blind copies are never shown."
+ },
+ "map.story.story.emails": {
+  "one": "%lld message in this story from one to the other (From to To or Cc). Blind copies are never shown.",
+  "other": "%lld messages in this story from one to the other (From to To or Cc). Blind copies are never shown."
+ },
+ "map.story.project.emails": {
+  "one": "%lld message in this project from one to the other (From to To or Cc). Blind copies are never shown.",
+  "other": "%lld messages in this project from one to the other (From to To or Cc). Blind copies are never shown."
+ },
+ "map.story.claim.emails": {
+  "one": "%lld message in this claim from one to the other (From to To or Cc). Blind copies are never shown.",
+  "other": "%lld messages in this claim from one to the other (From to To or Cc). Blind copies are never shown."
+ },
+ "map.story.engagement.emails": {
+  "one": "%lld message in this engagement from one to the other (From to To or Cc). Blind copies are never shown.",
+  "other": "%lld messages in this engagement from one to the other (From to To or Cc). Blind copies are never shown."
+ },
+ "map.story.researchCase.emails": {
+  "one": "%lld message in this research case from one to the other (From to To or Cc). Blind copies are never shown.",
+  "other": "%lld messages in this research case from one to the other (From to To or Cc). Blind copies are never shown."
+ },
+ "map.story.ownFile.emails": {
+  "one": "%lld message in my file from one to the other (From to To or Cc). Blind copies are never shown.",
+  "other": "%lld messages in my file from one to the other (From to To or Cc). Blind copies are never shown."
+ },
+ "map.story.case.namedInDocs": {
+  "one": "Named in %lld document of this case.",
+  "other": "Named in %lld documents of this case."
+ },
+ "map.story.matter.namedInDocs": {
+  "one": "Named in %lld document of this matter.",
+  "other": "Named in %lld documents of this matter."
+ },
+ "map.story.story.namedInDocs": {
+  "one": "Named in %lld document of this story.",
+  "other": "Named in %lld documents of this story."
+ },
+ "map.story.project.namedInDocs": {
+  "one": "Named in %lld document of this project.",
+  "other": "Named in %lld documents of this project."
+ },
+ "map.story.claim.namedInDocs": {
+  "one": "Named in %lld document of this claim.",
+  "other": "Named in %lld documents of this claim."
+ },
+ "map.story.engagement.namedInDocs": {
+  "one": "Named in %lld document of this engagement.",
+  "other": "Named in %lld documents of this engagement."
+ },
+ "map.story.researchCase.namedInDocs": {
+  "one": "Named in %lld document of this research case.",
+  "other": "Named in %lld documents of this research case."
+ },
+ "map.story.ownFile.namedInDocs": {
+  "one": "Named in %lld document of my file.",
+  "other": "Named in %lld documents of my file."
+ },
+ "map.story.case.foundMention": {
+  "one": "Named %lld time in the document, as “%@”. Not a person of this case.",
+  "other": "Named %lld times in the document, as “%@”. Not a person of this case."
+ },
+ "map.story.matter.foundMention": {
+  "one": "Named %lld time in the document, as “%@”. Not a person of this matter.",
+  "other": "Named %lld times in the document, as “%@”. Not a person of this matter."
+ },
+ "map.story.story.foundMention": {
+  "one": "Named %lld time in the document, as “%@”. Not a person of this story.",
+  "other": "Named %lld times in the document, as “%@”. Not a person of this story."
+ },
+ "map.story.project.foundMention": {
+  "one": "Named %lld time in the document, as “%@”. Not a person of this project.",
+  "other": "Named %lld times in the document, as “%@”. Not a person of this project."
+ },
+ "map.story.claim.foundMention": {
+  "one": "Named %lld time in the document, as “%@”. Not a person of this claim.",
+  "other": "Named %lld times in the document, as “%@”. Not a person of this claim."
+ },
+ "map.story.engagement.foundMention": {
+  "one": "Named %lld time in the document, as “%@”. Not a person of this engagement.",
+  "other": "Named %lld times in the document, as “%@”. Not a person of this engagement."
+ },
+ "map.story.researchCase.foundMention": {
+  "one": "Named %lld time in the document, as “%@”. Not a person of this research case.",
+  "other": "Named %lld times in the document, as “%@”. Not a person of this research case."
+ },
+ "map.story.ownFile.foundMention": {
+  "one": "Named %lld time in the document, as “%@”. Not a person of my file.",
+  "other": "Named %lld times in the document, as “%@”. Not a person of my file."
+ },
+ "map.story.mentionsInAll": {
+  "one": "Named %lld time in all.",
+  "other": "Named %lld times in all."
+ },
+ "map.story.related.worksWith": {
+  "one": "The document states that one works with the other (%lld time). What a document states is not checked here.",
+  "other": "The document states that one works with the other (%lld times). What a document states is not checked here."
+ },
+ "map.story.related.sent": {
+  "one": "The document states that one sent to the other (%lld time). What a document states is not checked here.",
+  "other": "The document states that one sent to the other (%lld times). What a document states is not checked here."
+ },
+ "map.story.related.received": {
+  "one": "The document states that one received from the other (%lld time). What a document states is not checked here.",
+  "other": "The document states that one received from the other (%lld times). What a document states is not checked here."
+ },
+ "map.story.related.paid": {
+  "one": "The document states that one paid the other (%lld time). What a document states is not checked here.",
+  "other": "The document states that one paid the other (%lld times). What a document states is not checked here."
+ },
+ "map.story.related.contracted": {
+  "one": "The document states that one contracted with the other (%lld time). What a document states is not checked here.",
+  "other": "The document states that one contracted with the other (%lld times). What a document states is not checked here."
+ },
+ "map.story.related.partOf": {
+  "one": "The document states that one part of the other (%lld time). What a document states is not checked here.",
+  "other": "The document states that one part of the other (%lld times). What a document states is not checked here."
+ },
+ "map.story.related.owns": {
+  "one": "The document states that one owns the other (%lld time). What a document states is not checked here.",
+  "other": "The document states that one owns the other (%lld times). What a document states is not checked here."
+ },
+ "map.story.related.manages": {
+  "one": "The document states that one manages the other (%lld time). What a document states is not checked here.",
+  "other": "The document states that one manages the other (%lld times). What a document states is not checked here."
+ },
+ "map.story.related.reportsTo": {
+  "one": "The document states that one reports to the other (%lld time). What a document states is not checked here.",
+  "other": "The document states that one reports to the other (%lld times). What a document states is not checked here."
+ },
+ "map.story.related.emailed": {
+  "one": "The document states that one emailed the other (%lld time). What a document states is not checked here.",
+  "other": "The document states that one emailed the other (%lld times). What a document states is not checked here."
+ },
+ "map.story.related.affiliated": {
+  "one": "The document states that one affiliated with the other (%lld time). What a document states is not checked here.",
+  "other": "The document states that one affiliated with the other (%lld times). What a document states is not checked here."
+ },
+ "map.story.related.other": {
+  "one": "The document states that one related to the other (%lld time). What a document states is not checked here.",
+  "other": "The document states that one related to the other (%lld times). What a document states is not checked here."
  }
 }

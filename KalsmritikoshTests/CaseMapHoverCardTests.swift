@@ -110,4 +110,77 @@ struct CaseMapHoverCardTests {
             }
         }
     }
+
+    /// GUI walk 2026-12-12 remaining 1: the map story's recorded sentences that name the case. Recorded in English with
+    /// "this case" (the record never changes); on screen one whole sentence per case noun in the interface language.
+    static let namedRecords: [String] = [
+        CaseMapStoryRules.belongsText,
+        CaseMapStoryRules.foundText,
+        "A1 — the invoices were altered is recorded in this case's file. Belonging to the case says nothing about whether it is true.",
+        "Recorded in this case's file as a hypothesis. A working idea, not a finding.",
+        "Recorded in this case's file as a lead. A working idea, not a finding.",
+        "Work of this case; no question is named for it yet.",
+        "An approval recorded in this case (payment: GBP 4,000 to Acme Ltd).",
+        "An approval recorded in this case (decision: Close the Leeds office).",
+        "Same name only — not evidence that the approver is this case person",
+        "The approver is named “Vikram Rao”, the same name as this case person. A name alone does not make them the same person.",
+        "The document names “Asha Rao”, “A. Rao” 3 time(s); this case person is linked to that name. Being named is not evidence of anything else.",
+        "4 message(s) in this case from one to the other (From to To or Cc). Blind copies are never shown.",
+        "Named in 2 document(s) of this case, 3 time(s). A person of this case has the same name; a name alone does not make them the same person.",
+        "The document names “Carla Ruiz” 1 time(s). Not a person of this case.",
+        "The document states that one paid the other (2 time(s)). What a document states is not checked here.",
+    ]
+
+    @Test("The map story's sentences that name the case: one whole sentence per case noun in German, Hindi and Chinese; the record keeps its English; names stay as recorded")
+    func storySentencesPerCaseNoun() throws {
+        // The rules still write these words (a drift here would leave a sentence unrecognised, so English on screen).
+        let rules = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Kalsmritikosh/Investigate/CaseFile/CaseMapStoryRules.swift"), encoding: .utf8)
+        for fragment in ["is recorded in this case's file. Belonging to the case says nothing about whether it is true.",
+                         "Recorded in this case's file as a \\(", "Work of this case; no question is named for it yet.", "An approval recorded in this case (",
+                         "Same name only — not evidence that the approver is this case person", "the same name as this case person. A name alone",
+                         "time(s); this case person is linked to that name.", "message(s) in this case from one to the other (From to To or Cc).",
+                         "Named in \\(docs) document(s) of this case, \\(ms.count) time(s).", "A person of this case has the same name;",
+                         "time(s). Not a person of this case.", "The document states that one \\(g.verb) the other (\\(rows.count) time(s))."] {
+            #expect(rules.contains(fragment), "\(fragment)")
+        }
+        // English: the record's words in the profession's word (as CaseMapHoverCard.worded gave), counts with real plurals.
+        let en = L10n.withLanguage(.en) { CaseMapStoredText.display(CaseMapStoryRules.belongsText, caseWord: "matter") }
+        #expect(en == "Belongs to this matter — from the case file")
+        #expect(L10n.withLanguage(.en) { CaseMapStoredText.display(CaseMapStoryRules.belongsText) } == CaseMapStoryRules.belongsText)
+        #expect(L10n.withLanguage(.en) { CaseMapStoredText.display(Self.namedRecords[12], caseWord: "file") }
+                == "Named in 2 documents of my file. Named 3 times in all. A person of my file has the same name; a name alone does not make them the same person.")
+        #expect(L10n.withLanguage(.en) { CaseMapStoredText.display(Self.namedRecords[13]) } == "Named 1 time in the document, as “Carla Ruiz”. Not a person of this case.")
+        // German, Hindi, Chinese: every sentence for every noun is translated; names and quotations stay as recorded.
+        for lang in [AppLanguage.de, .hi, .zhHans] {
+            for noun in CaseNoun.allCases {
+                for record in Self.namedRecords {
+                    let shown = L10n.withLanguage(lang) { CaseMapStoredText.display(record, caseWord: noun.conceptWord) }
+                    #expect(shown != record && !shown.contains("this case") && !shown.contains("time(s)") && !shown.contains("document"),
+                            "\(lang.rawValue) \(noun.rawValue): \(shown)")
+                    for kept in ["Vikram Rao", "Asha Rao", "Carla Ruiz", "GBP 4,000 to Acme Ltd", "A1 — the invoices were altered"] where record.contains(kept) {
+                        #expect(shown.contains(kept), "\(lang.rawValue): \(shown)")
+                    }
+                }
+            }
+        }
+        // One sentence per noun: the noun's own form in the language, never another noun's.
+        let de = L10n.withLanguage(.de) { CaseMapStoredText.display(CaseMapStoryRules.belongsText, caseWord: "matter") }
+        #expect(de.contains("Mandat") && !de.contains("Fall"), "\(de)")
+        let hi = L10n.withLanguage(.hi) { CaseMapStoredText.display(CaseMapStoryRules.foundText, caseWord: "file") }
+        #expect(hi.contains("मेरी फ़ाइल") && !hi.contains("केस का"), "\(hi)")
+        let zh = L10n.withLanguage(.zhHans) { CaseMapStoredText.display(Self.namedRecords[12], caseWord: "case") }
+        #expect(zh.contains("2") && zh.contains("3") && !zh.contains("。 "), "Chinese sentences follow one another without a space: \(zh)")
+        // A hover card on a lawyer's line: the state in German, in the matter's word.
+        let c = UUID()
+        let caseNode = CaseMapNodeID(caseID: c, kind: .caseFile, id: c), task = CaseMapNodeID(caseID: c, kind: .task, id: UUID())
+        let link = CaseMapLink(id: "l", caseID: c, from: caseNode, to: task, type: .partOfCase, origins: [CaseMapOrigin(.task, task.recordID)], sources: [],
+                               assertedBy: .rule("the case file"), review: .notApplicable, status: .recorded(CaseMapStoryRules.belongsText),
+                               basis: "Work of this case; no question is named for it yet.")
+        #expect(link.status.text == CaseMapStoryRules.belongsText, "the record keeps its English")
+        let p = CaseMapProjection(caseID: c, title: "t", stage: .intake, isClosed: false, question: nil, nodes: [], links: [link], groups: [], parts: [:],
+                                  danglingLinks: 0, withdrawnLinks: 0)
+        let card = L10n.withLanguage(.de) { CaseMapHoverCard.link(link, in: p, caseWord: "matter") }
+        #expect(card.text.contains("Mandat") && !card.text.contains("this case") && !card.text.contains("this matter"), "\(card.text)")
+    }
 }

@@ -1268,5 +1268,273 @@
  "map.story.namedOnProfile": "Mencionado no perfil de uma pessoa, a partir de uma fonte",
  "map.story.asOnProfile": "Como registrado no perfil, a partir de uma fonte",
  "map.story.eventRead": "O evento e sua data foram lidos deste documento. Ler não é verificar.",
- "map.story.namedInEvent": "O documento menciona esta pessoa no evento. Ser mencionado em um evento não é ter participado dele."
+ "map.story.namedInEvent": "O documento menciona esta pessoa no evento. Ser mencionado em um evento não é ter participado dele.",
+ "map.story.case.belongs": "Pertence a este caso — do arquivo do caso",
+ "map.story.matter.belongs": "Pertence a esta demanda — do arquivo do caso",
+ "map.story.story.belongs": "Pertence a esta matéria — do arquivo do caso",
+ "map.story.project.belongs": "Pertence a este projeto — do arquivo do caso",
+ "map.story.claim.belongs": "Pertence a este sinistro — do arquivo do caso",
+ "map.story.engagement.belongs": "Pertence a este trabalho — do arquivo do caso",
+ "map.story.researchCase.belongs": "Pertence a este caso de pesquisa — do arquivo do caso",
+ "map.story.ownFile.belongs": "Pertence ao meu assunto — do arquivo do caso",
+ "map.story.case.found": "Encontrado nos documentos — não é uma pessoa deste caso",
+ "map.story.matter.found": "Encontrado nos documentos — não é uma pessoa desta demanda",
+ "map.story.story.found": "Encontrado nos documentos — não é uma pessoa desta matéria",
+ "map.story.project.found": "Encontrado nos documentos — não é uma pessoa deste projeto",
+ "map.story.claim.found": "Encontrado nos documentos — não é uma pessoa deste sinistro",
+ "map.story.engagement.found": "Encontrado nos documentos — não é uma pessoa deste trabalho",
+ "map.story.researchCase.found": "Encontrado nos documentos — não é uma pessoa deste caso de pesquisa",
+ "map.story.ownFile.found": "Encontrado nos documentos — não é uma pessoa do meu assunto",
+ "map.story.case.allegation": "%@ está registrado no arquivo deste caso. Pertencer ao caso não diz nada sobre se é verdadeiro.",
+ "map.story.matter.allegation": "%@ está registrado no arquivo desta demanda. Pertencer à demanda não diz nada sobre se é verdadeiro.",
+ "map.story.story.allegation": "%@ está registrado no arquivo desta matéria. Pertencer à matéria não diz nada sobre se é verdadeiro.",
+ "map.story.project.allegation": "%@ está registrado no arquivo deste projeto. Pertencer ao projeto não diz nada sobre se é verdadeiro.",
+ "map.story.claim.allegation": "%@ está registrado no arquivo deste sinistro. Pertencer ao sinistro não diz nada sobre se é verdadeiro.",
+ "map.story.engagement.allegation": "%@ está registrado no arquivo deste trabalho. Pertencer ao trabalho não diz nada sobre se é verdadeiro.",
+ "map.story.researchCase.allegation": "%@ está registrado no arquivo deste caso de pesquisa. Pertencer ao caso de pesquisa não diz nada sobre se é verdadeiro.",
+ "map.story.ownFile.allegation": "%@ está registrado no meu assunto. Pertencer ao meu assunto não diz nada sobre se é verdadeiro.",
+ "map.story.case.hypothesis": "Registrado no arquivo deste caso como hipótese. Uma ideia de trabalho, não uma conclusão.",
+ "map.story.matter.hypothesis": "Registrado no arquivo desta demanda como hipótese. Uma ideia de trabalho, não uma conclusão.",
+ "map.story.story.hypothesis": "Registrado no arquivo desta matéria como hipótese. Uma ideia de trabalho, não uma conclusão.",
+ "map.story.project.hypothesis": "Registrado no arquivo deste projeto como hipótese. Uma ideia de trabalho, não uma conclusão.",
+ "map.story.claim.hypothesis": "Registrado no arquivo deste sinistro como hipótese. Uma ideia de trabalho, não uma conclusão.",
+ "map.story.engagement.hypothesis": "Registrado no arquivo deste trabalho como hipótese. Uma ideia de trabalho, não uma conclusão.",
+ "map.story.researchCase.hypothesis": "Registrado no arquivo deste caso de pesquisa como hipótese. Uma ideia de trabalho, não uma conclusão.",
+ "map.story.ownFile.hypothesis": "Registrado no meu assunto como hipótese. Uma ideia de trabalho, não uma conclusão.",
+ "map.story.case.lead": "Registrado no arquivo deste caso como pista. Uma ideia de trabalho, não uma conclusão.",
+ "map.story.matter.lead": "Registrado no arquivo desta demanda como pista. Uma ideia de trabalho, não uma conclusão.",
+ "map.story.story.lead": "Registrado no arquivo desta matéria como pista. Uma ideia de trabalho, não uma conclusão.",
+ "map.story.project.lead": "Registrado no arquivo deste projeto como pista. Uma ideia de trabalho, não uma conclusão.",
+ "map.story.claim.lead": "Registrado no arquivo deste sinistro como pista. Uma ideia de trabalho, não uma conclusão.",
+ "map.story.engagement.lead": "Registrado no arquivo deste trabalho como pista. Uma ideia de trabalho, não uma conclusão.",
+ "map.story.researchCase.lead": "Registrado no arquivo deste caso de pesquisa como pista. Uma ideia de trabalho, não uma conclusão.",
+ "map.story.ownFile.lead": "Registrado no meu assunto como pista. Uma ideia de trabalho, não uma conclusão.",
+ "map.story.case.task": "Atividade deste caso; ainda não há uma pergunta definida para ela.",
+ "map.story.matter.task": "Atividade desta demanda; ainda não há uma pergunta definida para ela.",
+ "map.story.story.task": "Atividade desta matéria; ainda não há uma pergunta definida para ela.",
+ "map.story.project.task": "Atividade deste projeto; ainda não há uma pergunta definida para ela.",
+ "map.story.claim.task": "Atividade deste sinistro; ainda não há uma pergunta definida para ela.",
+ "map.story.engagement.task": "Atividade deste trabalho; ainda não há uma pergunta definida para ela.",
+ "map.story.researchCase.task": "Atividade deste caso de pesquisa; ainda não há uma pergunta definida para ela.",
+ "map.story.ownFile.task": "Atividade do meu assunto; ainda não há uma pergunta definida para ela.",
+ "map.story.case.approvalPayment": "Uma aprovação registrada neste caso (pagamento: %@).",
+ "map.story.matter.approvalPayment": "Uma aprovação registrada nesta demanda (pagamento: %@).",
+ "map.story.story.approvalPayment": "Uma aprovação registrada nesta matéria (pagamento: %@).",
+ "map.story.project.approvalPayment": "Uma aprovação registrada neste projeto (pagamento: %@).",
+ "map.story.claim.approvalPayment": "Uma aprovação registrada neste sinistro (pagamento: %@).",
+ "map.story.engagement.approvalPayment": "Uma aprovação registrada neste trabalho (pagamento: %@).",
+ "map.story.researchCase.approvalPayment": "Uma aprovação registrada neste caso de pesquisa (pagamento: %@).",
+ "map.story.ownFile.approvalPayment": "Uma aprovação registrada no meu assunto (pagamento: %@).",
+ "map.story.case.approvalDecision": "Uma aprovação registrada neste caso (decisão: %@).",
+ "map.story.matter.approvalDecision": "Uma aprovação registrada nesta demanda (decisão: %@).",
+ "map.story.story.approvalDecision": "Uma aprovação registrada nesta matéria (decisão: %@).",
+ "map.story.project.approvalDecision": "Uma aprovação registrada neste projeto (decisão: %@).",
+ "map.story.claim.approvalDecision": "Uma aprovação registrada neste sinistro (decisão: %@).",
+ "map.story.engagement.approvalDecision": "Uma aprovação registrada neste trabalho (decisão: %@).",
+ "map.story.researchCase.approvalDecision": "Uma aprovação registrada neste caso de pesquisa (decisão: %@).",
+ "map.story.ownFile.approvalDecision": "Uma aprovação registrada no meu assunto (decisão: %@).",
+ "map.story.case.sameNameState": "Apenas o mesmo nome — não é evidência de que o aprovador seja esta pessoa deste caso",
+ "map.story.matter.sameNameState": "Apenas o mesmo nome — não é evidência de que o aprovador seja esta pessoa desta demanda",
+ "map.story.story.sameNameState": "Apenas o mesmo nome — não é evidência de que o aprovador seja esta pessoa desta matéria",
+ "map.story.project.sameNameState": "Apenas o mesmo nome — não é evidência de que o aprovador seja esta pessoa deste projeto",
+ "map.story.claim.sameNameState": "Apenas o mesmo nome — não é evidência de que o aprovador seja esta pessoa deste sinistro",
+ "map.story.engagement.sameNameState": "Apenas o mesmo nome — não é evidência de que o aprovador seja esta pessoa deste trabalho",
+ "map.story.researchCase.sameNameState": "Apenas o mesmo nome — não é evidência de que o aprovador seja esta pessoa deste caso de pesquisa",
+ "map.story.ownFile.sameNameState": "Apenas o mesmo nome — não é evidência de que o aprovador seja esta pessoa do meu assunto",
+ "map.story.case.sameNameBasis": "O aprovador se chama “%@”, o mesmo nome desta pessoa deste caso. Um nome, por si só, não faz deles a mesma pessoa.",
+ "map.story.matter.sameNameBasis": "O aprovador se chama “%@”, o mesmo nome desta pessoa desta demanda. Um nome, por si só, não faz deles a mesma pessoa.",
+ "map.story.story.sameNameBasis": "O aprovador se chama “%@”, o mesmo nome desta pessoa desta matéria. Um nome, por si só, não faz deles a mesma pessoa.",
+ "map.story.project.sameNameBasis": "O aprovador se chama “%@”, o mesmo nome desta pessoa deste projeto. Um nome, por si só, não faz deles a mesma pessoa.",
+ "map.story.claim.sameNameBasis": "O aprovador se chama “%@”, o mesmo nome desta pessoa deste sinistro. Um nome, por si só, não faz deles a mesma pessoa.",
+ "map.story.engagement.sameNameBasis": "O aprovador se chama “%@”, o mesmo nome desta pessoa deste trabalho. Um nome, por si só, não faz deles a mesma pessoa.",
+ "map.story.researchCase.sameNameBasis": "O aprovador se chama “%@”, o mesmo nome desta pessoa deste caso de pesquisa. Um nome, por si só, não faz deles a mesma pessoa.",
+ "map.story.ownFile.sameNameBasis": "O aprovador se chama “%@”, o mesmo nome desta pessoa do meu assunto. Um nome, por si só, não faz deles a mesma pessoa.",
+ "map.story.case.mentions": {
+  "one": "Mencionado %lld vez no documento, como %@; esta pessoa deste caso está vinculada a esse nome. Ser mencionado não é evidência de mais nada.",
+  "other": "Mencionado %lld vezes no documento, como %@; esta pessoa deste caso está vinculada a esse nome. Ser mencionado não é evidência de mais nada."
+ },
+ "map.story.matter.mentions": {
+  "one": "Mencionado %lld vez no documento, como %@; esta pessoa desta demanda está vinculada a esse nome. Ser mencionado não é evidência de mais nada.",
+  "other": "Mencionado %lld vezes no documento, como %@; esta pessoa desta demanda está vinculada a esse nome. Ser mencionado não é evidência de mais nada."
+ },
+ "map.story.story.mentions": {
+  "one": "Mencionado %lld vez no documento, como %@; esta pessoa desta matéria está vinculada a esse nome. Ser mencionado não é evidência de mais nada.",
+  "other": "Mencionado %lld vezes no documento, como %@; esta pessoa desta matéria está vinculada a esse nome. Ser mencionado não é evidência de mais nada."
+ },
+ "map.story.project.mentions": {
+  "one": "Mencionado %lld vez no documento, como %@; esta pessoa deste projeto está vinculada a esse nome. Ser mencionado não é evidência de mais nada.",
+  "other": "Mencionado %lld vezes no documento, como %@; esta pessoa deste projeto está vinculada a esse nome. Ser mencionado não é evidência de mais nada."
+ },
+ "map.story.claim.mentions": {
+  "one": "Mencionado %lld vez no documento, como %@; esta pessoa deste sinistro está vinculada a esse nome. Ser mencionado não é evidência de mais nada.",
+  "other": "Mencionado %lld vezes no documento, como %@; esta pessoa deste sinistro está vinculada a esse nome. Ser mencionado não é evidência de mais nada."
+ },
+ "map.story.engagement.mentions": {
+  "one": "Mencionado %lld vez no documento, como %@; esta pessoa deste trabalho está vinculada a esse nome. Ser mencionado não é evidência de mais nada.",
+  "other": "Mencionado %lld vezes no documento, como %@; esta pessoa deste trabalho está vinculada a esse nome. Ser mencionado não é evidência de mais nada."
+ },
+ "map.story.researchCase.mentions": {
+  "one": "Mencionado %lld vez no documento, como %@; esta pessoa deste caso de pesquisa está vinculada a esse nome. Ser mencionado não é evidência de mais nada.",
+  "other": "Mencionado %lld vezes no documento, como %@; esta pessoa deste caso de pesquisa está vinculada a esse nome. Ser mencionado não é evidência de mais nada."
+ },
+ "map.story.ownFile.mentions": {
+  "one": "Mencionado %lld vez no documento, como %@; esta pessoa do meu assunto está vinculada a esse nome. Ser mencionado não é evidência de mais nada.",
+  "other": "Mencionado %lld vezes no documento, como %@; esta pessoa do meu assunto está vinculada a esse nome. Ser mencionado não é evidência de mais nada."
+ },
+ "map.story.case.emails": {
+  "one": "%lld mensagem neste caso de uma pessoa para a outra (From para To ou Cc). Cópias ocultas nunca são mostradas.",
+  "other": "%lld mensagens neste caso de uma pessoa para a outra (From para To ou Cc). Cópias ocultas nunca são mostradas."
+ },
+ "map.story.matter.emails": {
+  "one": "%lld mensagem nesta demanda de uma pessoa para a outra (From para To ou Cc). Cópias ocultas nunca são mostradas.",
+  "other": "%lld mensagens nesta demanda de uma pessoa para a outra (From para To ou Cc). Cópias ocultas nunca são mostradas."
+ },
+ "map.story.story.emails": {
+  "one": "%lld mensagem nesta matéria de uma pessoa para a outra (From para To ou Cc). Cópias ocultas nunca são mostradas.",
+  "other": "%lld mensagens nesta matéria de uma pessoa para a outra (From para To ou Cc). Cópias ocultas nunca são mostradas."
+ },
+ "map.story.project.emails": {
+  "one": "%lld mensagem neste projeto de uma pessoa para a outra (From para To ou Cc). Cópias ocultas nunca são mostradas.",
+  "other": "%lld mensagens neste projeto de uma pessoa para a outra (From para To ou Cc). Cópias ocultas nunca são mostradas."
+ },
+ "map.story.claim.emails": {
+  "one": "%lld mensagem neste sinistro de uma pessoa para a outra (From para To ou Cc). Cópias ocultas nunca são mostradas.",
+  "other": "%lld mensagens neste sinistro de uma pessoa para a outra (From para To ou Cc). Cópias ocultas nunca são mostradas."
+ },
+ "map.story.engagement.emails": {
+  "one": "%lld mensagem neste trabalho de uma pessoa para a outra (From para To ou Cc). Cópias ocultas nunca são mostradas.",
+  "other": "%lld mensagens neste trabalho de uma pessoa para a outra (From para To ou Cc). Cópias ocultas nunca são mostradas."
+ },
+ "map.story.researchCase.emails": {
+  "one": "%lld mensagem neste caso de pesquisa de uma pessoa para a outra (From para To ou Cc). Cópias ocultas nunca são mostradas.",
+  "other": "%lld mensagens neste caso de pesquisa de uma pessoa para a outra (From para To ou Cc). Cópias ocultas nunca são mostradas."
+ },
+ "map.story.ownFile.emails": {
+  "one": "%lld mensagem no meu assunto de uma pessoa para a outra (From para To ou Cc). Cópias ocultas nunca são mostradas.",
+  "other": "%lld mensagens no meu assunto de uma pessoa para a outra (From para To ou Cc). Cópias ocultas nunca são mostradas."
+ },
+ "map.story.case.namedInDocs": {
+  "one": "Mencionado em %lld documento deste caso.",
+  "other": "Mencionado em %lld documentos deste caso."
+ },
+ "map.story.matter.namedInDocs": {
+  "one": "Mencionado em %lld documento desta demanda.",
+  "other": "Mencionado em %lld documentos desta demanda."
+ },
+ "map.story.story.namedInDocs": {
+  "one": "Mencionado em %lld documento desta matéria.",
+  "other": "Mencionado em %lld documentos desta matéria."
+ },
+ "map.story.project.namedInDocs": {
+  "one": "Mencionado em %lld documento deste projeto.",
+  "other": "Mencionado em %lld documentos deste projeto."
+ },
+ "map.story.claim.namedInDocs": {
+  "one": "Mencionado em %lld documento deste sinistro.",
+  "other": "Mencionado em %lld documentos deste sinistro."
+ },
+ "map.story.engagement.namedInDocs": {
+  "one": "Mencionado em %lld documento deste trabalho.",
+  "other": "Mencionado em %lld documentos deste trabalho."
+ },
+ "map.story.researchCase.namedInDocs": {
+  "one": "Mencionado em %lld documento deste caso de pesquisa.",
+  "other": "Mencionado em %lld documentos deste caso de pesquisa."
+ },
+ "map.story.ownFile.namedInDocs": {
+  "one": "Mencionado em %lld documento do meu assunto.",
+  "other": "Mencionado em %lld documentos do meu assunto."
+ },
+ "map.story.case.sameNameTail": "Uma pessoa deste caso tem o mesmo nome; um nome, por si só, não faz deles a mesma pessoa.",
+ "map.story.matter.sameNameTail": "Uma pessoa desta demanda tem o mesmo nome; um nome, por si só, não faz deles a mesma pessoa.",
+ "map.story.story.sameNameTail": "Uma pessoa desta matéria tem o mesmo nome; um nome, por si só, não faz deles a mesma pessoa.",
+ "map.story.project.sameNameTail": "Uma pessoa deste projeto tem o mesmo nome; um nome, por si só, não faz deles a mesma pessoa.",
+ "map.story.claim.sameNameTail": "Uma pessoa deste sinistro tem o mesmo nome; um nome, por si só, não faz deles a mesma pessoa.",
+ "map.story.engagement.sameNameTail": "Uma pessoa deste trabalho tem o mesmo nome; um nome, por si só, não faz deles a mesma pessoa.",
+ "map.story.researchCase.sameNameTail": "Uma pessoa deste caso de pesquisa tem o mesmo nome; um nome, por si só, não faz deles a mesma pessoa.",
+ "map.story.ownFile.sameNameTail": "Uma pessoa do meu assunto tem o mesmo nome; um nome, por si só, não faz deles a mesma pessoa.",
+ "map.story.case.foundMention": {
+  "one": "Mencionado %lld vez no documento, como “%@”. Não é uma pessoa deste caso.",
+  "other": "Mencionado %lld vezes no documento, como “%@”. Não é uma pessoa deste caso."
+ },
+ "map.story.matter.foundMention": {
+  "one": "Mencionado %lld vez no documento, como “%@”. Não é uma pessoa desta demanda.",
+  "other": "Mencionado %lld vezes no documento, como “%@”. Não é uma pessoa desta demanda."
+ },
+ "map.story.story.foundMention": {
+  "one": "Mencionado %lld vez no documento, como “%@”. Não é uma pessoa desta matéria.",
+  "other": "Mencionado %lld vezes no documento, como “%@”. Não é uma pessoa desta matéria."
+ },
+ "map.story.project.foundMention": {
+  "one": "Mencionado %lld vez no documento, como “%@”. Não é uma pessoa deste projeto.",
+  "other": "Mencionado %lld vezes no documento, como “%@”. Não é uma pessoa deste projeto."
+ },
+ "map.story.claim.foundMention": {
+  "one": "Mencionado %lld vez no documento, como “%@”. Não é uma pessoa deste sinistro.",
+  "other": "Mencionado %lld vezes no documento, como “%@”. Não é uma pessoa deste sinistro."
+ },
+ "map.story.engagement.foundMention": {
+  "one": "Mencionado %lld vez no documento, como “%@”. Não é uma pessoa deste trabalho.",
+  "other": "Mencionado %lld vezes no documento, como “%@”. Não é uma pessoa deste trabalho."
+ },
+ "map.story.researchCase.foundMention": {
+  "one": "Mencionado %lld vez no documento, como “%@”. Não é uma pessoa deste caso de pesquisa.",
+  "other": "Mencionado %lld vezes no documento, como “%@”. Não é uma pessoa deste caso de pesquisa."
+ },
+ "map.story.ownFile.foundMention": {
+  "one": "Mencionado %lld vez no documento, como “%@”. Não é uma pessoa do meu assunto.",
+  "other": "Mencionado %lld vezes no documento, como “%@”. Não é uma pessoa do meu assunto."
+ },
+ "map.story.mentionsInAll": {
+  "one": "Mencionado %lld vez ao todo.",
+  "other": "Mencionado %lld vezes ao todo."
+ },
+ "map.story.related.worksWith": {
+  "one": "O documento afirma que um trabalha com o outro (%lld vez). O que um documento afirma não é verificado aqui.",
+  "other": "O documento afirma que um trabalha com o outro (%lld vezes). O que um documento afirma não é verificado aqui."
+ },
+ "map.story.related.sent": {
+  "one": "O documento afirma que um enviou ao outro (%lld vez). O que um documento afirma não é verificado aqui.",
+  "other": "O documento afirma que um enviou ao outro (%lld vezes). O que um documento afirma não é verificado aqui."
+ },
+ "map.story.related.received": {
+  "one": "O documento afirma que um recebeu do outro (%lld vez). O que um documento afirma não é verificado aqui.",
+  "other": "O documento afirma que um recebeu do outro (%lld vezes). O que um documento afirma não é verificado aqui."
+ },
+ "map.story.related.paid": {
+  "one": "O documento afirma que um pagou ao outro (%lld vez). O que um documento afirma não é verificado aqui.",
+  "other": "O documento afirma que um pagou ao outro (%lld vezes). O que um documento afirma não é verificado aqui."
+ },
+ "map.story.related.contracted": {
+  "one": "O documento afirma que um contratou com o outro (%lld vez). O que um documento afirma não é verificado aqui.",
+  "other": "O documento afirma que um contratou com o outro (%lld vezes). O que um documento afirma não é verificado aqui."
+ },
+ "map.story.related.partOf": {
+  "one": "O documento afirma que um faz parte do outro (%lld vez). O que um documento afirma não é verificado aqui.",
+  "other": "O documento afirma que um faz parte do outro (%lld vezes). O que um documento afirma não é verificado aqui."
+ },
+ "map.story.related.owns": {
+  "one": "O documento afirma que um é dono do outro (%lld vez). O que um documento afirma não é verificado aqui.",
+  "other": "O documento afirma que um é dono do outro (%lld vezes). O que um documento afirma não é verificado aqui."
+ },
+ "map.story.related.manages": {
+  "one": "O documento afirma que um gerencia o outro (%lld vez). O que um documento afirma não é verificado aqui.",
+  "other": "O documento afirma que um gerencia o outro (%lld vezes). O que um documento afirma não é verificado aqui."
+ },
+ "map.story.related.reportsTo": {
+  "one": "O documento afirma que um se reporta ao outro (%lld vez). O que um documento afirma não é verificado aqui.",
+  "other": "O documento afirma que um se reporta ao outro (%lld vezes). O que um documento afirma não é verificado aqui."
+ },
+ "map.story.related.emailed": {
+  "one": "O documento afirma que um enviou e-mail ao outro (%lld vez). O que um documento afirma não é verificado aqui.",
+  "other": "O documento afirma que um enviou e-mail ao outro (%lld vezes). O que um documento afirma não é verificado aqui."
+ },
+ "map.story.related.affiliated": {
+  "one": "O documento afirma que um é afiliado ao outro (%lld vez). O que um documento afirma não é verificado aqui.",
+  "other": "O documento afirma que um é afiliado ao outro (%lld vezes). O que um documento afirma não é verificado aqui."
+ },
+ "map.story.related.other": {
+  "one": "O documento afirma que um está relacionado ao outro (%lld vez). O que um documento afirma não é verificado aqui.",
+  "other": "O documento afirma que um está relacionado ao outro (%lld vezes). O que um documento afirma não é verificado aqui."
+ }
 }

@@ -75,11 +75,11 @@ public extension CaseMapHoverCard {
         let kind = found ? String(localized: "map.card.foundName", defaultValue: "Name found in the documents", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map.") : (kindLabel ?? n.kind.label)
         var lines: [Line] = [Line(title: String(localized: "map.card.kind", defaultValue: "Kind", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: kind)]
         if let w = n.wording?.trimmingCharacters(in: .whitespacesAndNewlines), !w.isEmpty, w != n.title {
-            lines.append(Line(title: String(localized: "map.card.summary", defaultValue: "Summary", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: { let d = CaseMapStoredText.display(w); return d.count > 240 ? String(d.prefix(239)) + "…" : d }()))
+            lines.append(Line(title: String(localized: "map.card.summary", defaultValue: "Summary", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: { let d = CaseMapStoredText.display(w, caseWord: caseWord); return d.count > 240 ? String(d.prefix(239)) + "…" : d }()))
         }
-        lines.append(Line(title: String(localized: "map.card.state", defaultValue: "State", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded("\(n.status.kind.label) — \(CaseMapStoredText.display(n.status.text))", caseWord: caseWord)))
+        lines.append(Line(title: String(localized: "map.card.state", defaultValue: "State", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded("\(n.status.kind.label) — \(CaseMapStoredText.display(n.status.text, caseWord: caseWord))", caseWord: caseWord)))
         lines.append(Line(title: String(localized: "map.card.review", defaultValue: "Review", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: n.review.label))
-        if let d = n.dateLabel { lines.append(Line(title: String(localized: "map.card.date", defaultValue: "Date", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: CaseMapStoredText.display(d))) }
+        if let d = n.dateLabel { lines.append(Line(title: String(localized: "map.card.date", defaultValue: "Date", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: CaseMapStoredText.display(d, caseWord: caseWord))) }
         if let m = n.money { lines.append(Line(title: String(localized: "map.card.amount", defaultValue: "Amount", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: m.display)) }
         lines.append(Line(title: String(localized: "map.card.sources", defaultValue: "Sources", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: sourcesText(n.sources, places: places)))
         let who = n.author?.label ?? String(localized: "map.card.notRecorded", defaultValue: "Not recorded", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map.")
@@ -108,7 +108,7 @@ public extension CaseMapHoverCard {
         } else {
             hint = String(localized: "map.card.hint.item", defaultValue: "Click to open it in the details · Space shows this card for the selected item", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map.")
         }
-        return CaseMapHoverCard(symbol: n.kind.symbol, heading: "\(kind): \(CaseMapStoredText.display(n.title))", lines: lines, hint: hint)
+        return CaseMapHoverCard(symbol: n.kind.symbol, heading: "\(kind): \(CaseMapStoredText.display(n.title, caseWord: caseWord))", lines: lines, hint: hint)
     }
 
     static func familyWord(_ f: CaseMapLinkType.Family) -> String {
@@ -143,11 +143,11 @@ public extension CaseMapHoverCard {
         let verb = CaseMapStyle.label(l, in: p)
         let heading = l.directed ? "\(a) —\(verb)→ \(b)" : "\(a) — \(verb) — \(b)"
         var lines: [Line] = [Line(title: String(localized: "map.card.kind", defaultValue: "Kind", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded(l.type.label, caseWord: caseWord))]
-        lines.append(Line(title: String(localized: "map.card.why", defaultValue: "Why", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded(CaseMapStoredText.display(l.basis), caseWord: caseWord)))
+        lines.append(Line(title: String(localized: "map.card.why", defaultValue: "Why", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded(CaseMapStoredText.display(l.basis, caseWord: caseWord), caseWord: caseWord)))
         lines.append(Line(title: String(localized: "map.card.sources", defaultValue: "Sources", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: sourcesText(l.sources, places: places)))
         lines.append(Line(title: String(localized: "map.card.comesfrom", defaultValue: "Comes from", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: originsText(l)))
         lines.append(Line(title: String(localized: "map.card.asserted", defaultValue: "Asserted", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded(l.assertedBy.label, caseWord: caseWord)))
-        lines.append(Line(title: String(localized: "map.card.state", defaultValue: "State", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded("\(l.status.kind.label) — \(CaseMapStoredText.display(l.status.text))", caseWord: caseWord)))
+        lines.append(Line(title: String(localized: "map.card.state", defaultValue: "State", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded("\(l.status.kind.label) — \(CaseMapStoredText.display(l.status.text, caseWord: caseWord))", caseWord: caseWord)))
         lines.append(Line(title: String(localized: "map.card.review", defaultValue: "Review", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: l.review.label))
         lines.append(Line(title: String(localized: "map.card.certainty", defaultValue: "Certainty", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: l.certainty.label))
         if let v = l.validity { lines.append(Line(title: String(localized: "map.card.whenitholds", defaultValue: "When it holds", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: v.label)) }
@@ -215,19 +215,21 @@ public extension CaseMapHoverCard {
 /// (CaseHistoryService) and the rules compare them. Nothing recorded changes; on screen the English is recognised — a
 /// fixed sentence by its words, a sentence with values by its fixed parts — and shown in the interface language. Anything
 /// not recognised (other recorded text, the names and quotations inside these sentences) stays as recorded.
-/// Not covered yet: the sentences that name the case in the profession's word ("this case", "this matter"…), which need
-/// one sentence per case noun.
+/// The sentences that name the case ("this case") are shown as one whole sentence per case noun, in the profession's
+/// word (`caseWord`, the persona's concept word; CaseMapStoredNounText).
 public nonisolated enum CaseMapStoredText {
-    /// One recorded text (one or more lines) for the screen.
-    public static func display(_ english: String) -> String {
-        english.split(separator: "\n", omittingEmptySubsequences: false).map { line(String($0)) }.joined(separator: "\n")
+    /// One recorded text (one or more lines) for the screen, the case named in the profession's word.
+    public static func display(_ english: String, caseWord: String = "case") -> String {
+        let noun = CaseNoun.from(conceptWord: caseWord)
+        return english.split(separator: "\n", omittingEmptySubsequences: false).map { line(String($0), noun: noun) }.joined(separator: "\n")
     }
 
     static let approvalBasisTail = ". An approval is what the source records — not a finding that the payment was proper."
     static let asWrittenTail = "” (as written; not placed in order)"
 
-    static func line(_ s: String) -> String {
+    static func line(_ s: String, noun: CaseNoun = .case) -> String {
         if let fixed = fixed(s) { return fixed }
+        if let named = CaseMapStoredNounText.line(s, noun) { return named }
         if s.hasPrefix("Approved by "), s.hasSuffix(approvalBasisTail) {
             let who = approvedBy(String(s.dropLast(approvalBasisTail.count)))
             return String(localized: "map.story.approvalBasis", defaultValue: "\(who). An approval is what the source records — not a finding that the payment was proper.", table: "Shell", bundle: L10n.bundle, comment: "Case map: why an approval's line exists. The argument is “Approved by …” (already in the interface language).")
