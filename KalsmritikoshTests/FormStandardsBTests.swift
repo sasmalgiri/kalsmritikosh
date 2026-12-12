@@ -338,4 +338,48 @@ struct FormStandardsBTests {
         report = try fa.expertReport(locale: Locale(identifier: "en_US"))
         #expect(report.contains("**Status:** Signed") && report.contains("signature: signed — Wet-ink signature page"))
     }
+
+    // MARK: B5 SIU
+
+    @Test("B5: the official submission is pending until its confirmation is recorded")
+    func b5() throws {
+        var rec = SIUReferralRecord(caseID: UUID(), title: "Claim 77", claimNumber: "C-77",
+                                    origin: SIUReferralOrigin(originatingHandler: "M. Lopez", externalReportSource: nil, referredOn: "2026-11-01", scope: "Invoices", response: nil),
+                                    scheme: .us, claimStatusAsReported: nil)
+        let s = try rec.addSearch(.localRecords, source: "Claims system", date: "2026-11-02", result: "Two prior claims")
+        rec.priorClaims = [SIUPriorClaim(claimRef: "INV-1 duplicate", foundBy: s.id, explanation: "Same invoice resubmitted after a portal error"),
+                           SIUPriorClaim(claimRef: "Prior claim C-12", foundBy: s.id, explanation: nil)]
+        #expect(rec.markdown().contains("Official submission: pending"))
+        // The explained duplicate invoice is closed; the unexplained prior claim survives.
+        #expect(rec.closedIndicators.map(\.claimRef) == ["INV-1 duplicate"] && rec.indicators.map(\.claimRef) == ["Prior claim C-12"])
+        let back = rec.returnToHandler()
+        #expect(back.contains("Indicators closed (explained)\n- INV-1 duplicate — Same invoice resubmitted after a portal error"))
+        #expect(back.contains("Indicators still unresolved (for review, not findings)\n- Prior claim C-12") && back.contains("The decision on the claim stays with the claims handler"))
+        // The California eFD-1 worksheet: the five questions mapped to supported answers; the unresolved indicator only.
+        #expect(throws: PersonaWorkError.self) { _ = try rec.submissionWorksheet() }
+        var sub = SIUSubmission(form: .californiaEFD1)
+        sub.allegationSource = "Two claims for the same repair; match report from the industry database"
+        sub.allegedMisrepresentation = "Repair invoice claimed twice"; sub.attributedTo = "The insured, J. Doe"
+        sub.materialEffect = "Would increase the payment by USD 4,200"; sub.witnessesAndDocuments = "Body shop manager; invoices 1 and 2"
+        sub.competingExplanation = "The insured says the second claim covers a later repair"; sub.reportingContact = "M. Lopez, SIU, 555-0100"
+        sub.reviewDate = "2026-12-12"; sub.investigationComplete = false
+        sub.deadline = SIUFilingDeadline(dueDate: "2027-01-30", rule: "Within the period the regulation sets after the suspicion is formed",
+                                         authority: "The insurer's SIU manual, chapter 7", version: "SIU manual 2026-2", enteredBy: "M. Lopez")
+        rec.submission = sub
+        let ws = try rec.submissionWorksheet()
+        for words in ["What facts caused the reporting party to believe insurance fraud occurred or may have occurred?", "Repair invoice claimed twice — attributed to The insured, J. Doe",
+                      "How is the alleged misrepresentation(s) material", "Would increase the payment by USD 4,200", "The investigation is not complete.",
+                      "Competing explanation\nThe insured says", "Reporting contact: M. Lopez", "Review date: 2026-12-12",
+                      "Filing deadline: 2027-01-30 — Within the period", "version SIU manual 2026-2; entered by M. Lopez", "Unresolved indicator: Prior claim C-12",
+                      "Official submission: pending — no confirmation recorded", "not reviewed by a practitioner; check the current official form before filing", "read 2026-12-13"] {
+            #expect(ws.contains(words), "the worksheet holds “\(words)”")
+        }
+        #expect(!ws.contains("INV-1 duplicate"), "an explained indicator is closed and stays out of the referral")
+        // Filing is logged only when evidenced.
+        #expect(throws: PersonaWorkError.self) { try rec.submission?.recordFiling(acknowledgment: "CDI 2026-55", evidence: " ", by: "M. Lopez") }
+        #expect(rec.submission?.isFiled == false && rec.markdown().contains("Official submission: pending"))
+        try rec.submission?.recordFiling(acknowledgment: "CDI case 2026-55871", evidence: "Portal confirmation email of 14 Dec 2026", by: "M. Lopez",
+                                         at: ProcedurePack.day(2026, 12, 14))
+        #expect(rec.markdown().contains("Official submission: submitted — acknowledgment CDI case 2026-55871 (evidence: Portal confirmation email of 14 Dec 2026; recorded by M. Lopez, 2026-12-14)"))
+    }
 }

@@ -995,6 +995,9 @@ struct SIUSliceEditor: View {
     @State private var foundBy: UUID?
     @State private var claimStatus = ""
     @State private var disposition: SIUDisposition = .returnToClaims
+    // Form standards §B5 — the submission worksheet and its filing.
+    @State private var ack = ""
+    @State private var ackEvidence = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -1002,6 +1005,73 @@ struct SIUSliceEditor: View {
             searches
             priorClaims
             closure
+            submissionBox
+        }
+    }
+
+    // MARK: Form standards §B5 — the jurisdiction's submission worksheet, its versioned deadline and its evidenced filing
+
+    private func sub(_ kp: WritableKeyPath<SIUSubmission, String>) -> Binding<String> {
+        Binding(get: { record.submission?[keyPath: kp] ?? "" }, set: { record.submission?[keyPath: kp] = $0 })
+    }
+
+    private func deadline(_ kp: WritableKeyPath<SIUFilingDeadline, String>) -> Binding<String> {
+        Binding(get: { record.submission?.deadline?[keyPath: kp] ?? "" }, set: { v in
+            var d = record.submission?.deadline ?? SIUFilingDeadline(dueDate: "", rule: "", authority: "", version: "", enteredBy: act.actor)
+            d[keyPath: kp] = v
+            record.submission?.deadline = d
+        })
+    }
+
+    private var submissionBox: some View {
+        SliceBox(title: CaseContextText.text("slice.siu.ws.title", "Referral submission worksheet")) {
+            Picker(CaseContextText.text("slice.siu.ws.form", "Form"), selection: Binding(get: { record.submission?.form }, set: { f in
+                if let f { if record.submission == nil { record.submission = SIUSubmission(form: f) } else { record.submission?.form = f } }
+            })) {
+                Text(CaseContextText.text("slice.ui.choose", "Choose…")).tag(SIUSubmissionForm?.none)
+                ForEach(SIUSubmissionForm.allCases, id: \.self) { Text($0.label).tag(SIUSubmissionForm?.some($0)) }
+            }
+            .frame(maxWidth: 520)
+            if let current = record.submission {
+                VStack(alignment: .leading, spacing: 4) {
+                    TextField(CaseContextText.text("slice.siu.ws.g1", "Source of the allegation"), text: sub(\.allegationSource), axis: .vertical).lineLimit(1...3)
+                    HStack {
+                        TextField(CaseContextText.text("slice.ui.siu.misrep", "Alleged misrepresentation"), text: sub(\.allegedMisrepresentation))
+                        TextField(CaseContextText.text("slice.siu.ws.by", "attributed to"), text: sub(\.attributedTo))
+                    }
+                    TextField(CaseContextText.text("slice.siu.ws.g3", "Material effect on the claim"), text: sub(\.materialEffect))
+                    TextField(CaseContextText.text("slice.siu.ws.g4", "Witnesses and documentation"), text: sub(\.witnessesAndDocuments))
+                    TextField(CaseContextText.text("slice.siu.ws.competing", "Competing explanation"), text: sub(\.competingExplanation))
+                    Picker(CaseContextText.text("slice.siu.ws.g5", "Whether the investigation is complete"), selection: Binding(get: { record.submission?.investigationComplete }, set: { record.submission?.investigationComplete = $0 })) {
+                        Text(CaseContextText.text("slice.siu.notAnswered", "not answered yet")).tag(Bool?.none)
+                        Text(CaseContextText.text("slice.siu.ws.complete", "The investigation is complete.")).tag(Bool?.some(true))
+                        Text(CaseContextText.text("slice.siu.ws.incomplete", "The investigation is not complete.")).tag(Bool?.some(false))
+                    }
+                    HStack {
+                        TextField(CaseContextText.text("slice.siu.ws.contact", "Reporting contact"), text: sub(\.reportingContact))
+                        TextField(CaseContextText.text("slice.siu.ws.review", "Review date"), text: sub(\.reviewDate)).frame(width: 140)
+                    }
+                    Text(CaseContextText.text("slice.siu.ws.deadline", "Filing deadline")).font(.caption.weight(.semibold))
+                    HStack {
+                        TextField(CaseContextText.text("slice.ui.siu.due", "Due date"), text: deadline(\.dueDate)).frame(width: 120)
+                        TextField(CaseContextText.text("slice.ui.siu.rule", "Rule"), text: deadline(\.rule))
+                        TextField(CaseContextText.text("slice.ui.siu.authority", "Authority"), text: deadline(\.authority))
+                        TextField(CaseContextText.text("slice.ui.siu.version", "Version"), text: deadline(\.version)).frame(width: 110)
+                    }
+                    Text(SIUSubmissionText.filingLine(current)).font(.caption.weight(.semibold)).foregroundStyle(current.isFiled ? .green : .orange)
+                    if !current.isFiled {
+                        HStack {
+                            TextField(CaseContextText.text("slice.ui.siu.ack", "Acknowledgment or case number"), text: $ack)
+                            TextField(CaseContextText.text("slice.ui.siu.ackEvidence", "Evidence of it (confirmation email, portal receipt)"), text: $ackEvidence)
+                            Button(CaseContextText.text("slice.ui.siu.recordFiling", "Record the submission")) {
+                                do { try record.submission?.recordFiling(acknowledgment: ack, evidence: ackEvidence, by: act.actor); ack = ""; ackEvidence = "" }
+                                catch { act.fail(error) }
+                            }
+                        }
+                    }
+                }
+                .font(.caption)
+            }
         }
     }
 

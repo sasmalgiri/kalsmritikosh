@@ -174,7 +174,9 @@ struct PersonaSliceSheet: View {
                 return SIUReferralRecord(caseID: c, title: "", claimNumber: "",
                                          origin: SIUReferralOrigin(originatingHandler: "", externalReportSource: nil, referredOn: "", scope: "", response: nil),
                                          scheme: .forCountry(country), claimStatusAsReported: nil)
-            }, outputs: [SliceOutput(id: "siu.referral", label: CaseContextText.text("slice.siu.title", "SIU referral report")) { $0.markdown() }]) {
+            }, outputs: [SliceOutput(id: "siu.referral", label: CaseContextText.text("slice.siu.title", "SIU referral report")) { $0.markdown() },
+                         SliceOutput(id: "siu.return", label: CaseContextText.text("slice.siu.return.title", "Return to the claims handler")) { $0.returnToHandler() },
+                         SliceOutput(id: "siu.submission", label: CaseContextText.text("slice.siu.ws.title", "Referral submission worksheet")) { try $0.submissionWorksheet() }]) {
                 SIUSliceEditor(record: $0, act: $1)
             }
         case .journalist:

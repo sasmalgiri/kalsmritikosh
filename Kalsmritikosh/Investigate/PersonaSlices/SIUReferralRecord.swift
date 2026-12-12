@@ -92,6 +92,8 @@ public nonisolated struct SIUReferralRecord: PersonaCaseWork, Equatable {
     /// The insurance claim's own status as the claims system states it — read-only here; closing SIU never sets it.
     public let claimStatusAsReported: String?
     public var decisions: [PersonaDecision]
+    /// Form standards §B5 (2026-12-12) — the jurisdiction-specific submission worksheet and its filing (SIUSubmission.swift).
+    public var submission: SIUSubmission?
 
     public init(caseID: UUID, title: String, claimNumber: String, origin: SIUReferralOrigin, scheme: SIUDispositionScheme, claimStatusAsReported: String?) {
         self.caseID = caseID; self.title = title; self.claimNumber = claimNumber; self.origin = origin; self.scheme = scheme
@@ -139,6 +141,7 @@ public nonisolated struct SIUReferralRecord: PersonaCaseWork, Equatable {
         o += "- " + (disposition.map { scheme.label($0) } ?? CaseContextText.text("slice.siu.none", "None yet")) + "\n"
         o += "- " + CaseContextText.text("slice.siu.status", "SIU investigation") + ": " + (status == .closed ? CaseContextText.text("slice.siu.closed", "closed") : CaseContextText.text("slice.siu.open", "open")) + "\n"
         o += "- " + CaseContextText.text("slice.siu.claimStatus", "Claim status (from the claims system, not set by SIU)") + ": " + (claimStatusAsReported ?? "—") + "\n"
+        o += "- " + SIUSubmissionText.filingLine(submission) + "\n"
         return o + PersonaSliceText.decisions(decisions)
     }
 }
