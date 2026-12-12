@@ -125,10 +125,19 @@ public actor SpeechTranscriber: AudioTranscribing {
 
     public init() {}
 
+    /// Gap review E08 — the language a recording is transcribed in on this Mac (said beside each recording).
+    public nonisolated static var languageCode: String {
+        #if canImport(Speech)
+        return recognizer()?.locale.identifier ?? "en-US"
+        #else
+        return "en-US"
+        #endif
+    }
+
     #if canImport(Speech)
     /// LANG (owner 2026-12-06): the first language this Mac is set to use that can be transcribed ON this Mac; English
     /// otherwise (recognition never leaves the Mac).
-    static func recognizer() -> SFSpeechRecognizer? {
+    nonisolated static func recognizer() -> SFSpeechRecognizer? {
         // CS3: the Mac's own languages, never the app's interface language (declared separately from the interface).
         for pref in InterfaceLanguage.systemLanguages {
             if let r = SFSpeechRecognizer(locale: Locale(identifier: pref)), r.supportsOnDeviceRecognition { return r }

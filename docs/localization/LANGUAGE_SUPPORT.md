@@ -33,7 +33,7 @@ was checked; nothing here is a marketing claim.
 | | |
 |---|---|
 | Engine | Apple Vision (`VNRecognizeTextRequest`), on this Mac only |
-| Languages | English first, then each of **this Mac's** preferred languages (System Settings ▸ Language & Region) that Vision can read, pinned in that order, never guessed (`VisionOCR.defaultLanguages`). Vision's own list on macOS includes, among others, German, Spanish, French, Italian, Portuguese, Japanese, Korean and both Chinese scripts; Hindi depends on the macOS version |
+| Languages | English first, then each of **this Mac's** preferred languages (System Settings ▸ Language & Region) that Vision can read, then (gap review E08, 2026-12-13) each language the person **confirmed for a source** that Vision can read — pinned in that order, never guessed (`VisionOCR.defaultLanguages`, read at each recognition so "Retry reading" after a confirmation uses it). Vision's own list on macOS includes, among others, German, Spanish, French, Italian, Portuguese, Japanese, Korean and both Chinese scripts; Hindi depends on the macOS version |
 | Interface language | **Does not change it.** Since CS3 the OCR languages come from the Mac's global language list (`InterfaceLanguage.systemLanguages`), not from the app's own `AppleLanguages`, so choosing French menus does not change which scripts a scan is read in |
 | Checked by | `LovableProgramTests.ocrLanguages` (English first, then supported Mac languages). Recognition accuracy per language is **not measured** |
 
@@ -70,7 +70,18 @@ was checked; nothing here is a marketing claim.
 |---|---|
 | Translation of documents or quotations | **None.** The app never translates a document, a passage or a quotation. Source text is always shown as written (owner §1: "Preserve original names, source text, quotations, identifiers"). Showing a translated excerpt beside its original is a later change set |
 
-## 8. Country workflows (a separate list)
+## 8. Per-source status in a case (gap review E08, 2026-12-13)
+
+| | |
+|---|---|
+| Where | Case ▸ Evidence ▸ Languages: four separate lines — menus (interface), evidence (languages of the case's sources), reports (export language) and procedure — then each source with a short status |
+| A source's status | Its language (detected by `NLLanguageRecognizer` over a sample of its stored text, never below its confidence; or **confirmed by the person**, which wins), what exact search, meaning search and the English extraction rules do with it (the facts of §5), the languages its scan was read in (§3) or the language its recording was transcribed in (§4), and why it is not searchable when it was not read (`EvidenceLanguage.status`) |
+| Confirm and retry | "Confirm language" keeps the language per source version (identifiers and a language code only, a preference on this Mac; the source's text is never changed). For a scan, "Retry reading" reads the same original again; the confirmed language is then among the scan languages when Vision has it |
+| Before a negative result | Case search states, under "nothing found", every source search reaches less well than an English one, and why (`EvidenceLanguage.negativeResultLimits`) |
+| Interface language | Changes none of it: the same statuses, confirmations, case context and procedure in every interface language (`GapReviewE08Tests.interfaceLanguageChangesNothing`) |
+| Not measured | Whether each expected passage is found in a real Hindi scan, a mixed English/Japanese/Chinese text or a recording — the status states the tools' limits; recognition accuracy per language is still not measured |
+
+## 9. Country workflows (a separate list)
 
 Validated country/procedure workflows are published separately from the interface languages (CS4). Today every case runs
 the **general workflow**: no country pack is validated (`docs/owner-instructions-2026-12-10/CS2_RESULT.md`).

@@ -183,6 +183,21 @@ public actor KnowledgeObjectRepository {
         return (rows.compactMap { $0.uuid(0) }, searched)
     }
 
+    /// Gap review E08 — a bounded sample of each object's text (start and middle), for telling its language. Chunked ≤500 ids.
+    public func languageSamples(ids: Set<KnowledgeObject.ID>, length: Int = 3000) async throws -> [KnowledgeObject.ID: String] {
+        let unique = Array(ids)
+        var out: [KnowledgeObject.ID: String] = [:]
+        for chunk in stride(from: 0, to: unique.count, by: 500).map({ Array(unique[$0..<min($0 + 500, unique.count)]) }) {
+            let placeholders = chunk.map { _ in "?" }.joined(separator: ",")
+            let rows = try await database.query("""
+                SELECT id, substr(content, 1, ?) || ' ' || substr(content, max(1, length(content) / 2), ?)
+                FROM knowledge_objects WHERE id IN (\(placeholders));
+                """, [.integer(Int64(length)), .integer(Int64(length))] + chunk.map { SQLValue.uuid($0) })
+            for r in rows { if let id = r.uuid(0) { out[id] = r.string(1) ?? "" } }
+        }
+        return out
+    }
+
     public func fetchContent(id: KnowledgeObject.ID) async throws -> String? {
         let rows = try await database.query("""
         SELECT content FROM knowledge_objects WHERE id = ? LIMIT 1;

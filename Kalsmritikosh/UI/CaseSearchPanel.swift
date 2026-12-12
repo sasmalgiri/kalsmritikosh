@@ -35,6 +35,8 @@ struct CaseSearchPanel: View {
     @State private var openSource: CitationOpenTarget?
     @State private var openedPassage: OpenedSource?
     @State private var chronologyPassage: ChronologyPassage?
+    /// Gap review E08 — the sources search reaches less than an English one, said before "nothing found" is relied on.
+    @State private var languageLimits: [String] = []
     @Environment(\.personaOverride) private var personaOverride
     @AppStorage(WorkProfile.personaKey, store: AppDefaults.store) private var personaRaw = ""
 
@@ -83,6 +85,7 @@ struct CaseSearchPanel: View {
             await model.loadSaved()
             await model.checkPolicies()
             takeSeed()
+            languageLimits = EvidenceLanguage.negativeResultLimits(await appState.caseLanguageStatuses(caseID: caseID))
         }
         .onChange(of: seed) { _, _ in takeSeed() }
         .sheet(isPresented: $saving) { saveSheet }
@@ -238,7 +241,19 @@ struct CaseSearchPanel: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("case.search.scope")
                 Text(run.countsLine).font(.callout.monospacedDigit()).accessibilityIdentifier("case.search.counts")
-                if let z = run.zeroMatchStatement { Text(z).font(.callout).fixedSize(horizontal: false, vertical: true) }
+                if let z = run.zeroMatchStatement {
+                    Text(z).font(.callout).fixedSize(horizontal: false, vertical: true)
+                    if !languageLimits.isEmpty {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(CaseContextText.text("lang.negative.head", "Before relying on “nothing found” — search reaches these sources less well:"))
+                                .font(.caption.weight(.semibold))
+                            ForEach(languageLimits, id: \.self) { Text($0).font(.caption).fixedSize(horizontal: false, vertical: true) }
+                        }
+                        .foregroundStyle(.orange)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("case.search.languageLimits")
+                    }
+                }
                 if let s = run.stoppedEarly {
                     HStack {
                         Label(s, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)

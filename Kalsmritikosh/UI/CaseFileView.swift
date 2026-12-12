@@ -2345,6 +2345,8 @@ struct CaseEvidenceTab: View {
                 if s.custody.count > 200 { Text("…and \(s.custody.count - 200) more").font(.caption).foregroundStyle(.secondary) }
             }
             CaseEvidenceRequestsSection(model: model, s: s)
+            // Gap review E08 — the languages of the case's sources and what the tools can do with them.
+            CaseEvidenceLanguageSection(model: model)
             CaseSection(title: "Exhibit register") {
                 HStack {
                     TextField("Physical or other exhibit (description)", text: $exDesc)

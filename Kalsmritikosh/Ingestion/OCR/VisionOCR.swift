@@ -49,7 +49,10 @@ public actor VisionOCR: OCREngine {
     /// Latin "A" became "А", whole document came out as a Latin /
     /// Cyrillic mix). Set ["en-US", "hi-IN"] etc. for genuinely
     /// multilingual archives.
-    private let recognitionLanguages: [String]
+    /// Gap review E08: nil = the default list, read at each recognition, so a language the person confirms for a source
+    /// applies to the next read (Retry reading) without restarting the reader.
+    private let explicitLanguages: [String]?
+    private nonisolated var recognitionLanguages: [String] { explicitLanguages ?? Self.defaultLanguages }
 
     /// U-4 — domain vocabulary seeded into Vision so party names, firm
     /// names, and domain terms from the registry survive recognition
@@ -60,11 +63,19 @@ public actor VisionOCR: OCREngine {
     /// (System Settings ▸ Language & Region) that Vision can read — e.g. Hindi. Languages are still pinned (never
     /// guessed), so a Latin scan does not drift into Cyrillic.
     public nonisolated static var defaultLanguages: [String] {
-        let supported = Set((try? VNRecognizeTextRequest().supportedRecognitionLanguages()) ?? ["en-US"])
+        languages(system: InterfaceLanguage.systemLanguages, confirmed: EvidenceLanguageStore.confirmedLanguages(), supported: supportedLanguages)
+    }
+
+    /// Vision's own list on this Mac (read once).
+    nonisolated static let supportedLanguages: Set<String> = Set((try? VNRecognizeTextRequest().supportedRecognitionLanguages()) ?? ["en-US"])
+
+    /// English first, then the Mac's languages, then the languages the person confirmed for a source (gap review E08) —
+    /// each only when Vision reads it, pinned, never guessed.
+    nonisolated static func languages(system: [String], confirmed: [String], supported: Set<String>) -> [String] {
         var out = ["en-US"]
         // CS3: the Mac's own languages, never the app's interface language (choosing French for the menus must not change
         // which scripts a scan is read in; reading languages are declared separately — docs/localization/LANGUAGE_SUPPORT.md).
-        for pref in InterfaceLanguage.systemLanguages {
+        for pref in system + confirmed {
             let base = pref.split(separator: "-").first.map(String.init) ?? pref
             if let match = supported.first(where: { $0 == pref }) ?? supported.sorted().first(where: { $0.hasPrefix(base + "-") || $0 == base }),
                !out.contains(match) { out.append(match) }
@@ -72,8 +83,8 @@ public actor VisionOCR: OCREngine {
         return out
     }
 
-    public init(recognitionLanguages: [String] = VisionOCR.defaultLanguages, customWords: [String] = []) {
-        self.recognitionLanguages = recognitionLanguages
+    public init(recognitionLanguages: [String]? = nil, customWords: [String] = []) {
+        self.explicitLanguages = recognitionLanguages
         self.customWords = customWords
     }
 
