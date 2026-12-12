@@ -29,6 +29,9 @@ public nonisolated protocol PersonaCaseWork: Codable, Sendable, Identifiable whe
     /// Form standards §A6 — the fields that rest on a source: linked to a case document (version + locator) or supplied by
     /// hand (locator only). An issue cites every linked one (re-checked at prepare and at write) and records all of them.
     var sourceReferences: [CaseOutputSourceReference] { get }
+    /// Form standards §B6 — identities that may never appear anywhere in an outgoing package of this work (body, title,
+    /// file name, attachments, metadata). Empty by default.
+    var protectedTerms: [String] { get }
 }
 
 /// A decision on a work product: who decided, who recorded it, on what authority, and whether it sends the work back.
@@ -53,6 +56,7 @@ public nonisolated struct PersonaDecision: Codable, Sendable, Equatable, Identif
 nonisolated public extension PersonaCaseWork {
     /// None by default: a work whose references are typed text only (see A_RESULT for the slices that declare theirs).
     var sourceReferences: [CaseOutputSourceReference] { [] }
+    var protectedTerms: [String] { [] }
 
     /// Add a decision once (a retry with the same id changes nothing).
     mutating func record(_ d: PersonaDecision) {

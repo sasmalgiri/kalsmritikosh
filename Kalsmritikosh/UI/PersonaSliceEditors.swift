@@ -1241,6 +1241,7 @@ struct StorySliceEditor: View {
             newReply
             paragraphs
             sources
+            StoryPublicationEditor(story: $story, act: act)
             Text(CaseContextText.text("slice.ui.jrn.outputs", "Issue… files the internal memo, or the public copy once the editor's approval is recorded below; a public copy that would name a protected source is refused."))
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }

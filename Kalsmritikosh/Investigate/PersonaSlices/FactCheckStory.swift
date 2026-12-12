@@ -65,6 +65,13 @@ public nonisolated struct FactCheckStory: PersonaCaseWork, Equatable {
     public var sources: [StorySource]
     public var replies: [StoryReply]
     public var decisions: [PersonaDecision]
+    // Form standards §B6 (FactCheckCorrections.swift) — optional so a story saved earlier still decodes.
+    public var publications: [StoryPublication]?
+    public var corrections: [StoryCorrection]?
+    public var outletPolicy: StoryOutletPolicy?
+    public var permissions: StoryPermissions?
+    public var attributionStyle: StoryAttributionStyle?
+    public var attachments: [StoryAttachment]?
 
     public init(caseID: UUID, title: String, paragraphs: [StoryParagraph], claims: [StoryClaim], sources: [StorySource]) {
         self.caseID = caseID; self.title = title; self.paragraphs = paragraphs; self.claims = claims; self.sources = sources
@@ -86,6 +93,7 @@ public nonisolated struct FactCheckStory: PersonaCaseWork, Equatable {
 
     /// The protected identities (anything not on the record).
     public var privateIdentities: [String] { sources.filter { $0.permission != .onRecord }.map(\.identity) }
+    public var protectedTerms: [String] { privateIdentities }
 
     /// The internal memo: every claim, its state, its sources by identity and permission, and the replies verbatim.
     public func internalMemo() -> String {
@@ -94,7 +102,13 @@ public nonisolated struct FactCheckStory: PersonaCaseWork, Equatable {
             o += "> \(p.text)\n\n"
             for c in claims where p.claimIDs.contains(c.id) {
                 o += "- “\(c.wording)” — " + (c.status?.label ?? CaseContextText.text("slice.jrn.unchecked", "not yet checked")) + "\n"
-                for s in sources where c.sourceIDs.contains(s.id) { o += "  - \(s.identity) · \(s.permission.label)\n" }
+                for s in sources where c.sourceIDs.contains(s.id) {
+                    o += "  - \(s.identity) · \(s.permission.label)"
+                    if let who = permissions?.identityKnownTo[s.id], !who.isEmpty {
+                        o += " · " + CaseContextText.text("jrn.knownTo", "identity known to") + " " + who.joined(separator: ", ")
+                    }
+                    o += "\n"
+                }
             }
             o += "\n"
         }
@@ -105,20 +119,37 @@ public nonisolated struct FactCheckStory: PersonaCaseWork, Equatable {
         return o + PersonaSliceText.decisions(decisions)
     }
 
-    /// The public copy: the paragraphs as approved, attribution in its public form; never a private identity.
-    /// Refused until approved, and refused when a private identity would appear.
+    /// The public copy: the paragraphs as approved, attribution as the editor phrased and placed it; never a private
+    /// identity. Refused until approved, once withdrawn, while a paragraph or an attribution is not cleared (§B6), and
+    /// when a private identity would appear in the title, body or an attachment.
     public func publicCopy() throws -> String {
         guard isApproved else { throw PersonaWorkError.invalid(CaseContextText.text("slice.jrn.notApproved", "The public copy needs the editor's approval first.")) }
+        guard !isWithdrawn else { throw PersonaWorkError.invalid(CaseContextText.text("jrn.withdrawn", "The story has been withdrawn; only the notice is published.")) }
+        let gaps = permissionGaps
+        guard gaps.isEmpty else { throw PersonaWorkError.invalid(gaps.joined(separator: "; ")) }
+        let atEnd = attributionStyle?.placement == .endOfStory
         var o = "# \(title)\n\n"
-        for p in paragraphs {
+        var endNotes: [String] = []
+        for (n, p) in paragraphs.enumerated() {
             o += p.text + "\n"
-            let attributions = sources.filter { s in claims.contains { p.claimIDs.contains($0.id) && $0.sourceIDs.contains(s.id) } }
-                .map { $0.permission == .onRecord ? $0.identity : $0.publicAttribution }
-            if !attributions.isEmpty { o += "_" + CaseContextText.text("slice.jrn.according", "According to") + " " + attributions.joined(separator: "; ") + "_\n" }
+            let used = sources.filter { s in claims.contains { p.claimIDs.contains($0.id) && $0.sourceIDs.contains(s.id) } }
+            let attributions = used.map { attributionText($0) }
+            if !attributions.isEmpty {
+                if atEnd { endNotes.append("\(n + 1). " + attributions.joined(separator: "; ")) }
+                else { o += "_" + attributions.joined(separator: "; ") + "_\n" }
+            }
             o += "\n"
         }
-        let leaks = RedactionVerifier().leaks(in: o, protectedTerms: privateIdentities, artifact: "public copy")
-        guard leaks.isEmpty else {
+        if !endNotes.isEmpty { o += "## " + CaseContextText.text("jrn.sources", "Sources") + "\n\n" + endNotes.joined(separator: "\n") + "\n\n" }
+        for c in correctionHistory {
+            o += "_\(c.kind.label), \(c.correctedAt): " + CaseContextText.text("jrn.notice.original", "It said") + " “\(c.originalWording)”"
+            o += (c.correctedWording.map { "; " + CaseContextText.text("jrn.notice.corrected", "It now says") + " “\($0)”" } ?? "") + "._\n"
+        }
+        if let files = attachments, !files.isEmpty {
+            o += "\n## " + CaseContextText.text("jrn.attachments", "Attachments") + "\n"
+            for a in files { o += "- \(a.filename) — \(a.caption)\n" }
+        }
+        guard packageLeaks(body: o, filename: nil, metadata: [:]).isEmpty else {
             throw PersonaWorkError.invalid(CaseContextText.text("slice.jrn.leak", "The public copy names a protected source; it was not filed."))
         }
         return o

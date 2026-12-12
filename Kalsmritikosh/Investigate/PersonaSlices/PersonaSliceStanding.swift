@@ -60,7 +60,9 @@ extension SIUReferralRecord: nonisolated PersonaWorkStanding {
 extension FactCheckStory: nonisolated PersonaWorkStanding {
     public var openItems: [String] {
         let n = claims.filter { $0.status != .verified }.count
-        return n > 0 ? [String(format: CaseContextText.text("slice.open.jrn.claims", "%lld claim(s) not verified"), n)] : []
+        var o = n > 0 ? [String(format: CaseContextText.text("slice.open.jrn.claims", "%lld claim(s) not verified"), n)] : []
+        o += permissionGaps
+        return o
     }
 }
 

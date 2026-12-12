@@ -184,7 +184,9 @@ struct PersonaSliceSheet: View {
                 if case .factCheck(let m)? = prior { return FactCheckStory(from: m, caseID: c) }
                 return FactCheckStory(caseID: c, title: "", paragraphs: [], claims: [], sources: [])
             }, outputs: [SliceOutput(id: "jrn.memo", label: CaseContextText.text("slice.jrn.memo", "Fact-check memo (internal)")) { $0.internalMemo() },
-                         SliceOutput(id: "jrn.public", label: CaseContextText.text("slice.ui.jrn.public", "Approved public copy")) { try $0.publicCopy() }]) {
+                         SliceOutput(id: "jrn.public", label: CaseContextText.text("slice.ui.jrn.public", "Approved public copy")) { try $0.publicCopy() },
+                         SliceOutput(id: "jrn.correction", label: CaseContextText.text("jrn.notice.title", "Corrections and clarifications")) { try $0.correctionNotice() },
+                         SliceOutput(id: "jrn.history", label: CaseContextText.text("jrn.history.title", "Publication history (internal)")) { $0.publicationRecord() }]) {
                 StorySliceEditor(story: $0, act: $1)
             }
         case .researcher:
@@ -542,6 +544,11 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
         panel.nameFieldStringValue = "\(pending.output.label) - \(base).\(pending.format.rawValue)"
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }   // cancelled: nothing written, nothing recorded
+        // Form standards §B6 — the file name is part of the package: a protected identity in it refuses the issue.
+        if !RedactionVerifier().leaks(in: url.lastPathComponent, protectedTerms: w.protectedTerms, artifact: "file name").isEmpty {
+            refusal = CaseContextText.text("jrn.leak.filename", "The file name names a protected source; choose another name. Nothing was written.")
+            return
+        }
         let caseID = caseID, actor = actor, render = pending.output.render, request = requestID
         unfinished = (pending.output.id, pending.format, request)
         alreadyIssued = nil
