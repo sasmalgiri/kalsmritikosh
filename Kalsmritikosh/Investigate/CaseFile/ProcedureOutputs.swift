@@ -41,7 +41,8 @@ public actor ProcedureOutputService {
 
     /// The template's text for the case, in the language lookups speak now.
     public func render(caseID: UUID, templateID: String) async throws -> String {
-        try await compose(caseID: caseID, templateID: templateID).text
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        return try await compose(caseID: caseID, templateID: templateID).text
     }
 
     /// The text and the source references it prints. Form standards §A6 — the four pack templates print sources only as

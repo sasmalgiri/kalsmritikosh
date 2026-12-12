@@ -841,6 +841,7 @@ extension CaseProcedureService {
     /// Form standards §B1 — from a printed reference back to its record: an enquiry ("ENQ-…") or an action ("ACT-…", with
     /// its enquiry). Nil when the case holds no record with that reference.
     public func resolveReference(caseID: UUID, reference: String) async throws -> (enquiryID: UUID, actionID: UUID?)? {
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
         let wanted = reference.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         for e in try await register(caseID: caseID) {
             if e.reference == wanted { return (e.id, nil) }
