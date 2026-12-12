@@ -11,7 +11,18 @@ import Foundation
 nonisolated public extension WorkplaceProcessRecord {
     init(from wi: WorkplaceInvestigation, caseID: UUID) {
         self.init(caseID: caseID, title: wi.title, standard: wi.standardOfProof ?? .balanceOfProbabilities,
-                  allegations: wi.allegations.map { WIAllegationResult(allegation: $0.question, response: $0.response ?? .notYetPut) })
+                  allegations: wi.allegations.map { a in
+                      var r = WIAllegationResult(allegation: a.question, response: a.response ?? .notYetPut)
+                      r.mitigation = a.contraryAndMitigation.flatMap { $0.isEmpty ? nil : $0 }
+                      return r
+                  })
+        // Form standards §B3 — template parity: the studio's mandate, method and (when its mandate authorises them)
+        // recommendations carry over to the complete report.
+        mandate = wi.mandate.isEmpty ? nil : wi.mandate
+        method = wi.methodologyNote.isEmpty ? nil : wi.methodologyNote
+        let recs = wi.recommendations.map(\.text).filter { !$0.isEmpty }
+        if !recs.isEmpty { recommendations = recs }
+        if wi.recommendationsAuthorised, !wi.mandate.isEmpty { recommendationsAuthorisedBy = wi.mandate }
     }
 }
 

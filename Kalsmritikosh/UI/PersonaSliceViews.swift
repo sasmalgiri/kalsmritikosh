@@ -154,7 +154,10 @@ struct PersonaSliceSheet: View {
             PersonaSliceHost<WorkplaceProcessRecord, WorkplaceSliceEditor>(caseID: caseID, slice: slice, actorName: actorName, done: done, make: { c, _ in
                 if case .workplace(let w)? = prior { return WorkplaceProcessRecord(from: w, caseID: c) }
                 return WorkplaceProcessRecord(caseID: c, title: "", standard: .balanceOfProbabilities, allegations: [])
-            }, outputs: [SliceOutput(id: "hr.outcome", label: CaseContextText.text("slice.hr.title", "Workplace investigation outcome")) { $0.markdown() }]) {
+            }, outputs: [SliceOutput(id: "hr.outcome", label: CaseContextText.text("slice.hr.title", "Workplace investigation outcome")) { $0.markdown() },
+                         SliceOutput(id: "hr.report", label: CaseContextText.text("slice.hr.report", "Investigation report")) { $0.investigationReport() },
+                         SliceOutput(id: "hr.summary", label: CaseContextText.text("slice.hr.summary", "Outcome summary")) { try $0.outcomeSummary() },
+                         SliceOutput(id: "hr.process", label: CaseContextText.text("slice.hr.processTitle", "Hearing and appeal record (restricted)")) { $0.processRecord() }]) {
                 WorkplaceSliceEditor(record: $0, act: $1)
             }
         case .forensic:

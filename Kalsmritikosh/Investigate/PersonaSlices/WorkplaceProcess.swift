@@ -46,6 +46,15 @@ public nonisolated struct WIAllegationResult: Codable, Sendable, Equatable, Iden
     public var outcome: WIAllegationOutcome?
     public var reasoning: String
     public var response: WIResponseState
+    // Form standards §B3 (2026-12-12) — the complete report's fields per allegation (optional: older records read
+    // unchanged): the people it concerns, facts established and still unestablished, mitigating circumstances, the
+    // evidence relied on, and how the respondent was treated (told of it, shown the evidence, heard, accompanied).
+    public var parties: [String]?
+    public var establishedFacts: [String]?
+    public var unestablishedFacts: [String]?
+    public var mitigation: String?
+    public var evidenceRefs: [String]?
+    public var respondentTreatment: String?
     public init(allegation: String, response: WIResponseState = .notYetPut) {
         self.allegation = allegation; self.outcome = nil; self.reasoning = ""; self.response = response
     }
@@ -53,7 +62,8 @@ public nonisolated struct WIAllegationResult: Codable, Sendable, Equatable, Iden
 
 /// The three process events, each its own record with its own person.
 public nonisolated struct WIProcessEvent: Codable, Sendable, Equatable, Identifiable {
-    public enum Kind: String, Codable, Sendable { case reportDelivered, hearingDecision, appealReview }
+    /// Form standards §B3 — `appealLodged`: the appeal arrives (it freezes the investigator's report).
+    public enum Kind: String, Codable, Sendable { case reportDelivered, hearingDecision, appealReview, appealLodged }
     public var id = UUID()
     public let kind: Kind
     /// The recipient of the report / the decision-maker / the appeal reviewer.
@@ -64,6 +74,8 @@ public nonisolated struct WIProcessEvent: Codable, Sendable, Equatable, Identifi
     public let authorityEvidence: String?
     public let summary: String
     public let at: Date
+    /// Form standards §B3 — the decision-maker's documented independence (and any permitted exception relied on).
+    public var independence: String? = nil
 }
 
 public nonisolated struct WorkplaceProcessRecord: PersonaCaseWork, Equatable {
@@ -78,6 +90,18 @@ public nonisolated struct WorkplaceProcessRecord: PersonaCaseWork, Equatable {
     public var terms: [WITermBinding]
     public var events: [WIProcessEvent]
     public var decisions: [PersonaDecision]
+    // Form standards §B3 — the complete report, the recipient-filtered summary and the restricted process record.
+    public var mandate: String?
+    public var method: String?
+    public var witnesses: [WIWitnessNote]?
+    public var recommendations: [String]?
+    /// Who authorised recommendations in this report (nil: not authorised — none are printed).
+    public var recommendationsAuthorisedBy: String?
+    public var decisionMakerRule: WIDecisionMakerRule?
+    /// The person the outcome summary is for (it holds only the allegations concerning them).
+    public var summaryRecipient: String?
+    /// The investigator's report as it stood when the appeal arrived (never changed afterwards).
+    public private(set) var frozenReport: WIFrozenReport?
 
     public init(caseID: UUID, title: String, standard: WIStandard, allegations: [WIAllegationResult]) {
         self.caseID = caseID; self.title = title; self.standard = standard; self.allegations = allegations
@@ -86,27 +110,44 @@ public nonisolated struct WorkplaceProcessRecord: PersonaCaseWork, Equatable {
 
     /// Record an event. The report recipient, the hearing decision-maker and the appeal reviewer must be different people;
     /// a decision recorded by someone other than the decision-maker needs the evidence of authority.
+    /// Form standards §B3 — the decision-makers must be different people unless the procedure's rule permits an
+    /// exception, and then only with the person's independence documented on the event. An appeal arriving
+    /// (`appealLodged`) freezes the investigator's report.
     public mutating func add(_ kind: WIProcessEvent.Kind, person: String, recordedBy: String, authorityEvidence: String? = nil,
-                             summary: String, at: Date = Date()) throws -> WIProcessEvent {
+                             summary: String, independence: String? = nil, at: Date = Date()) throws -> WIProcessEvent {
         let p = person.trimmingCharacters(in: .whitespaces)
         guard !p.isEmpty else { throw PersonaWorkError.invalid(CaseContextText.text("slice.hr.personNeeded", "Name the person.")) }
-        let others = events.filter { $0.kind != kind }.map { $0.person.lowercased() }
-        if others.contains(p.lowercased()) {
-            throw PersonaWorkError.invalid(CaseContextText.text("slice.hr.distinct", "The report recipient, the hearing decision-maker and the appeal reviewer must be different people."))
+        let roles: [WIProcessEvent.Kind] = [.reportDelivered, .hearingDecision, .appealReview]
+        let others = events.filter { $0.kind != kind && roles.contains($0.kind) }.map { $0.person.lowercased() }
+        let why = independence?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if roles.contains(kind), others.contains(p.lowercased()) {
+            let exception = decisionMakerRule?.permittedException?.trimmingCharacters(in: .whitespaces) ?? ""
+            if exception.isEmpty || why.isEmpty {
+                throw PersonaWorkError.invalid(CaseContextText.text("slice.hr.distinct", "The report recipient, the hearing decision-maker and the appeal reviewer must be different people."))
+            }
         }
-        if kind == .appealReview, !events.contains(where: { $0.kind == .hearingDecision }) {
+        if kind == .appealLodged || kind == .appealReview, !events.contains(where: { $0.kind == .hearingDecision }) {
             throw PersonaWorkError.invalid(CaseContextText.text("slice.hr.appealFirst", "An appeal reviews a recorded hearing decision; record the decision first."))
         }
-        if kind != .reportDelivered, recordedBy.lowercased() != p.lowercased(), (authorityEvidence ?? "").trimmingCharacters(in: .whitespaces).isEmpty {
+        let isDecision = kind == .hearingDecision || kind == .appealReview
+        if isDecision, recordedBy.lowercased() != p.lowercased(), (authorityEvidence ?? "").trimmingCharacters(in: .whitespaces).isEmpty {
             throw PersonaWorkError.invalid(CaseContextText.text("slice.hr.authority", "A decision recorded by someone else needs the evidence of the decision-maker's authority."))
         }
-        let e = WIProcessEvent(kind: kind, person: p, recordedBy: recordedBy, authorityEvidence: authorityEvidence, summary: summary, at: at)
+        var e = WIProcessEvent(kind: kind, person: p, recordedBy: recordedBy, authorityEvidence: authorityEvidence, summary: summary, at: at)
+        e.independence = why.isEmpty ? nil : why
+        if kind == .appealLodged, frozenReport == nil {
+            let text = investigationReport()
+            frozenReport = WIFrozenReport(text: text, sha256: StudioRecordRepository.sha256(Data(text.utf8)), frozenAt: at, appealBy: p)
+        }
         events.append(e)
         return e
     }
 
     /// Set one allegation's outcome (each allegation keeps its own).
     public mutating func decide(allegation id: UUID, outcome: WIAllegationOutcome, reasoning: String) throws {
+        if let f = frozenReport {
+            throw PersonaWorkError.invalid(String(format: CaseContextText.text("slice.hr.frozen", "The investigation report is frozen: an appeal arrived on %@. Record further findings in the appeal."), ProcedureOutputService.day(f.frozenAt)))
+        }
         guard let i = allegations.firstIndex(where: { $0.id == id }) else { throw PersonaWorkError.notFound }
         guard !reasoning.trimmingCharacters(in: .whitespaces).isEmpty else { throw PersonaWorkError.reasonRequired }
         guard allegations[i].response != .notYetPut else {
@@ -120,6 +161,7 @@ public nonisolated struct WorkplaceProcessRecord: PersonaCaseWork, Equatable {
         case .reportDelivered: return CaseContextText.text("slice.hr.event.report", "Report delivered to")
         case .hearingDecision: return CaseContextText.text("slice.hr.event.hearing", "Hearing decision by")
         case .appealReview: return CaseContextText.text("slice.hr.event.appeal", "Appeal reviewed by")
+        case .appealLodged: return CaseContextText.text("slice.hr.event.lodged", "Appeal lodged by")
         }
     }
 
@@ -127,11 +169,12 @@ public nonisolated struct WorkplaceProcessRecord: PersonaCaseWork, Equatable {
         var o = "# " + CaseContextText.text("slice.hr.title", "Workplace investigation outcome") + " — \(title)\n\n"
         let undecided = allegations.filter { $0.outcome == nil }.count
         if undecided > 0 { o += "_" + String(format: CaseContextText.text("slice.common.partial", "Partial: %lld item(s) not yet done."), undecided) + "_\n\n" }
+        o += "- " + CaseContextText.text("slice.hr.standard", "Standard of proof applied") + ": " + WIText.standard(standard) + "\n\n"
         o += "## " + CaseContextText.text("slice.hr.allegations", "Allegations") + "\n"
         for (n, a) in allegations.enumerated() {
             o += "\(n + 1). \(a.allegation) — **\(a.outcome?.label ?? CaseContextText.text("slice.hr.undecided", "Not yet decided"))**"
             if !a.reasoning.isEmpty { o += " — \(a.reasoning)" }
-            o += "\n"
+            o += "\n   - " + CaseContextText.text("slice.hr.responseState", "Response") + ": " + WIText.response(a.response) + "\n"
         }
         if !terms.isEmpty {
             o += "\n## " + CaseContextText.text("slice.hr.terms", "Local terms") + "\n"
@@ -143,7 +186,7 @@ public nonisolated struct WorkplaceProcessRecord: PersonaCaseWork, Equatable {
         if !events.isEmpty {
             o += "\n## " + CaseContextText.text("slice.hr.process", "Process") + "\n"
             for e in events {
-                o += "- \(eventLabel(e.kind)) \(e.person)"
+                o += "- \(ProcedureOutputService.day(e.at)) · \(eventLabel(e.kind)) \(e.person)"
                 if e.recordedBy != e.person { o += "; " + CaseContextText.text("slice.common.recordedBy", "recorded by") + " \(e.recordedBy)" }
                 if let a = e.authorityEvidence { o += "; " + CaseContextText.text("slice.common.authority", "evidence of authority") + ": \(a)" }
                 o += " — \(e.summary)\n"

@@ -191,4 +191,77 @@ struct FormStandardsBTests {
         let us = PrivilegeReview(caseID: UUID(), title: "t", scheme: .usFRCP, items: [])
         #expect(throws: PersonaWorkError.self) { _ = try us.certificateWorksheets() }
     }
+
+    // MARK: B3 HR
+
+    @Test("B3: the process record prints each event's date")
+    func b3() throws {
+        var rec = WorkplaceProcessRecord(caseID: UUID(), title: "Grievance", standard: .balanceOfProbabilities,
+                                         allegations: [WIAllegationResult(allegation: "Shouted at a colleague", response: .responded)])
+        _ = try rec.add(.reportDelivered, person: "HR Director", recordedBy: "HR Director", summary: "Report sent", at: ProcedurePack.day(2026, 11, 2))
+        #expect(rec.markdown().contains("2026-11-02"))
+        #expect(rec.markdown().contains("Standard of proof applied: Balance of probabilities") && rec.markdown().contains("Response: Responded"))
+    }
+
+    @Test("B3: two allegations, one unresolved fact and an appeal — the investigator's report stays frozen when the appeal arrives; the restricted record shows who did what and when; the employee's summary leaves out unrelated witnesses; recommendations only when authorised; decision-makers per the procedure's rule")
+    func b3Appeal() throws {
+        var a1 = WIAllegationResult(allegation: "Shouted at Ana Ruiz", response: .responded)
+        a1.parties = ["Sam Lee", "Ana Ruiz"]; a1.establishedFacts = ["Voice raised in the 3 March meeting"]
+        a1.unestablishedFacts = ["Whether the words were aimed at Ana"]; a1.mitigation = "First incident in nine years"
+        a1.evidenceRefs = ["Meeting notes 3 March"]; a1.respondentTreatment = "Told in writing; shown the notes; accompanied by a colleague"
+        var a2 = WIAllegationResult(allegation: "Changed Tom Hill's rota without notice", response: .responded)
+        a2.parties = ["Sam Lee", "Tom Hill"]; a2.establishedFacts = ["Rota changed on 5 March"]
+        var rec = WorkplaceProcessRecord(caseID: UUID(), title: "Night shift", standard: .balanceOfProbabilities, allegations: [a1, a2])
+        rec.mandate = "Investigate two grievances against Sam Lee"
+        rec.witnesses = [WIWitnessNote(name: "Priya Shah", allegationIDs: [a1.id], summary: "Heard the raised voice"),
+                         WIWitnessNote(name: "Dev Patel", allegationIDs: [a2.id], summary: "Saw the rota change")]
+        rec.recommendations = ["Mediation between the teams"]
+        try rec.decide(allegation: a1.id, outcome: .partlySubstantiated, reasoning: "Raised voice established; target unclear")
+        try rec.decide(allegation: a2.id, outcome: .substantiated, reasoning: "Rota log shows the change")
+        var report = rec.investigationReport()
+        for words in ["Mandate: Investigate two grievances against Sam Lee", "Standard of proof applied: Balance of probabilities", "Response: Responded",
+                      "Facts established:", "Voice raised in the 3 March meeting", "Facts not established:", "Whether the words were aimed at Ana",
+                      "Mitigating circumstances: First incident in nine years", "Meeting notes 3 March", "Respondent's treatment: Told in writing", "Priya Shah", "Dev Patel"] {
+            #expect(report.contains(words), "the report holds “\(words)”")
+        }
+        #expect(!report.contains("Mediation between the teams"), "recommendations only when authorised")
+        rec.recommendationsAuthorisedBy = "Head of People (terms of reference)"
+        report = rec.investigationReport()
+        #expect(report.contains("Recommendations authorised by Head of People (terms of reference).") && report.contains("Mediation between the teams"))
+        // Decision-makers: the report recipient cannot decide the hearing — unless the procedure permits it, with independence documented.
+        _ = try rec.add(.reportDelivered, person: "Ops Manager", recordedBy: "Ops Manager", summary: "Report sent", at: ProcedurePack.day(2026, 11, 2))
+        #expect(throws: PersonaWorkError.self) { _ = try rec.add(.hearingDecision, person: "Ops Manager", recordedBy: "Ops Manager", summary: "x") }
+        rec.decisionMakerRule = WIDecisionMakerRule(procedure: "Disciplinary procedure 2025 §4", permittedException: "Fewer than 10 staff: the manager may hear it")
+        #expect(throws: PersonaWorkError.self) { _ = try rec.add(.hearingDecision, person: "Ops Manager", recordedBy: "Ops Manager", summary: "x") }
+        _ = try rec.add(.hearingDecision, person: "Ops Manager", recordedBy: "HR Advisor", authorityEvidence: "Delegation 2026-01", summary: "Final written warning",
+                        independence: "Not involved in either incident; exception §4 relied on", at: ProcedurePack.day(2026, 11, 10))
+        // The appeal arrives: the report freezes; later findings are refused and later edits do not reach it.
+        _ = try rec.add(.appealLodged, person: "Sam Lee", recordedBy: "HR Advisor", summary: "Appeal against the warning", at: ProcedurePack.day(2026, 11, 14))
+        #expect(rec.isReportFrozen)
+        #expect(throws: PersonaWorkError.self) { try rec.decide(allegation: a1.id, outcome: .substantiated, reasoning: "Changed") }
+        rec.allegations[0].establishedFacts = ["Edited after the appeal"]
+        let frozen = rec.investigationReport()
+        #expect(frozen.hasPrefix(report) && !frozen.contains("Edited after the appeal") && frozen.contains("Frozen on 2026-11-14 when an appeal by Sam Lee arrived"))
+        _ = try rec.add(.appealReview, person: "Regional Director", recordedBy: "Regional Director", summary: "Warning upheld",
+                        independence: "Senior to and outside the Ops line", at: ProcedurePack.day(2026, 11, 28))
+        // The restricted record: who did what and when.
+        let process = rec.processRecord()
+        for words in ["2026-11-02 · Report delivered to Ops Manager", "2026-11-10 · Hearing decision by Ops Manager", "recorded by HR Advisor",
+                      "evidence of authority: Delegation 2026-01", "Independence: Not involved in either incident", "2026-11-14 · Appeal lodged by Sam Lee",
+                      "2026-11-28 · Appeal reviewed by Regional Director", "Investigation report frozen on 2026-11-14", "permitted exception: Fewer than 10 staff"] {
+            #expect(process.contains(words), "the process record holds “\(words)”")
+        }
+        // The employee-facing summary for Tom Hill: his allegation and its witness only.
+        #expect(throws: PersonaWorkError.self) { _ = try rec.outcomeSummary() }
+        rec.summaryRecipient = "Tom Hill"
+        let summary = try rec.outcomeSummary()
+        #expect(summary.contains("Changed Tom Hill's rota without notice") && summary.contains("Dev Patel"))
+        #expect(!summary.contains("Ana") && !summary.contains("Priya Shah") && !summary.contains("Heard the raised voice"))
+        rec.summaryRecipient = "Someone Else"
+        #expect(throws: PersonaWorkError.self) { _ = try rec.outcomeSummary() }
+        // An older record (no new fields) still decodes.
+        let old = #"{"id":"7C0A5E8E-1111-4C2B-9F0A-000000000001","caseID":"7C0A5E8E-1111-4C2B-9F0A-000000000002","title":"t","standard":"balanceOfProbabilities","allegations":[{"id":"7C0A5E8E-1111-4C2B-9F0A-000000000003","allegation":"a","reasoning":"","response":"responded"}],"terms":[],"events":[],"decisions":[]}"#
+        let decoded = try JSONDecoder().decode(WorkplaceProcessRecord.self, from: Data(old.utf8))
+        #expect(decoded.allegations.first?.parties == nil && !decoded.isReportFrozen)
+    }
 }

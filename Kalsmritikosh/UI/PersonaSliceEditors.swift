@@ -370,6 +370,11 @@ struct WorkplaceSliceEditor: View {
     @State private var concept: WIConcept = .writtenWarning
     @State private var meaningsMatch = false
     @State private var termNote = ""
+    @State private var independence = ""
+    @State private var witnessName = ""
+    @State private var witnessSummary = ""
+    @State private var witnessFor: Set<UUID> = []
+    @State private var newRecommendation = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -377,7 +382,9 @@ struct WorkplaceSliceEditor: View {
                 ForEach(WIStandard.allCases, id: \.self) { Text($0.label).tag($0) }
             }
             .frame(maxWidth: 420)
+            reportFields
             allegations
+            witnessesBox
             events
             terms
         }
@@ -400,6 +407,7 @@ struct WorkplaceSliceEditor: View {
                     }
                     .frame(maxWidth: 460)
                     if !a.reasoning.isEmpty { Text(a.reasoning).font(.caption).foregroundStyle(.secondary) }
+                    allegationDetails(i)
                     if a.response == .notYetPut {
                         Text(CaseContextText.text("slice.hr.response", "Put the allegation to the respondent before deciding it."))
                             .font(.caption).foregroundStyle(.orange)
@@ -436,6 +444,96 @@ struct WorkplaceSliceEditor: View {
 
     private func kindLabel(_ k: WIProcessEvent.Kind) -> String { record.eventLabel(k) }
 
+    // MARK: Form standards §B3 — the complete report's fields, witnesses, recommendations and the decision-maker rule
+
+    private func opt(_ kp: WritableKeyPath<WorkplaceProcessRecord, String?>) -> Binding<String> {
+        Binding(get: { record[keyPath: kp] ?? "" }, set: { record[keyPath: kp] = $0.isEmpty ? nil : $0 })
+    }
+
+    private func lines(_ i: Int, _ kp: WritableKeyPath<WIAllegationResult, [String]?>) -> Binding<String> {
+        Binding(get: { (record.allegations[i][keyPath: kp] ?? []).joined(separator: "\n") },
+                set: { record.allegations[i][keyPath: kp] = $0.split(separator: "\n").map(String.init) })
+    }
+
+    private func field(_ i: Int, _ kp: WritableKeyPath<WIAllegationResult, String?>) -> Binding<String> {
+        Binding(get: { record.allegations[i][keyPath: kp] ?? "" }, set: { record.allegations[i][keyPath: kp] = $0.isEmpty ? nil : $0 })
+    }
+
+    private func ruleBinding(_ exception: Bool) -> Binding<String> {
+        Binding(get: { exception ? (record.decisionMakerRule?.permittedException ?? "") : (record.decisionMakerRule?.procedure ?? "") }, set: { v in
+            var r = record.decisionMakerRule ?? WIDecisionMakerRule(procedure: "")
+            if exception { r.permittedException = v.isEmpty ? nil : v } else { r.procedure = v }
+            record.decisionMakerRule = (r.procedure.isEmpty && r.permittedException == nil) ? nil : r
+        })
+    }
+
+    private var reportFields: some View {
+        DisclosureGroup(CaseContextText.text("slice.hr.report", "Investigation report")) {
+            VStack(alignment: .leading, spacing: 4) {
+                if record.isReportFrozen {
+                    Label(CaseContextText.text("slice.ui.hr.frozen", "Frozen: an appeal arrived. The report is issued as it stood then."), systemImage: "lock")
+                        .font(.caption).foregroundStyle(.orange)
+                }
+                TextField(CaseContextText.text("slice.hr.mandate", "Mandate"), text: opt(\.mandate), axis: .vertical).lineLimit(1...3)
+                TextField(CaseContextText.text("slice.hr.method", "Method"), text: opt(\.method), axis: .vertical).lineLimit(1...3)
+                TextField(CaseContextText.text("slice.hr.rule", "Decision-maker rule"), text: ruleBinding(false))
+                TextField(CaseContextText.text("slice.hr.exception", "permitted exception"), text: ruleBinding(true))
+                TextField(CaseContextText.text("slice.ui.hr.summaryFor", "Outcome summary for (a person an allegation concerns)"), text: opt(\.summaryRecipient))
+                ForEach(record.recommendations ?? [], id: \.self) { Text("• " + $0).font(.caption) }   // l10n-exempt: a bullet and the person's own words
+                HStack {
+                    TextField(CaseContextText.text("slice.hr.recommendations", "Recommendations"), text: $newRecommendation)
+                    Button(CaseContextText.text("slice.ui.add", "Add")) {
+                        record.recommendations = (record.recommendations ?? []) + [newRecommendation]; newRecommendation = ""
+                    }
+                    .disabled(reason: blank(newRecommendation) ? CaseContextText.text("slice.ui.hr.recFirst", "Write the recommendation.") : nil)
+                }
+                TextField(CaseContextText.text("slice.ui.hr.recBy", "Recommendations authorised by (empty: none are printed)"), text: opt(\.recommendationsAuthorisedBy))
+            }
+            .font(.caption)
+        }
+    }
+
+    @ViewBuilder
+    private func allegationDetails(_ i: Int) -> some View {
+        DisclosureGroup(CaseContextText.text("slice.ui.hr.details", "Facts, evidence and treatment")) {
+            VStack(alignment: .leading, spacing: 4) {
+                TextField(CaseContextText.text("slice.ui.hr.parties", "Concerns (people, separated by ;)"), text: Binding(
+                    get: { (record.allegations[i].parties ?? []).joined(separator: "; ") },
+                    set: { record.allegations[i].parties = $0.split(separator: ";").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } }))
+                TextField(CaseContextText.text("slice.hr.treatment", "Respondent's treatment"), text: field(i, \.respondentTreatment))
+                TextField(CaseContextText.text("slice.ui.hr.established", "Facts established (one per line)"), text: lines(i, \.establishedFacts), axis: .vertical).lineLimit(1...4)
+                TextField(CaseContextText.text("slice.ui.hr.unestablished", "Facts not established (one per line)"), text: lines(i, \.unestablishedFacts), axis: .vertical).lineLimit(1...4)
+                TextField(CaseContextText.text("slice.hr.mitigation", "Mitigating circumstances"), text: field(i, \.mitigation))
+                TextField(CaseContextText.text("slice.ui.hr.evidence", "Evidence relied on (one per line)"), text: lines(i, \.evidenceRefs), axis: .vertical).lineLimit(1...4)
+            }
+            .font(.caption)
+        }
+    }
+
+    private var witnessesBox: some View {
+        SliceBox(title: CaseContextText.text("slice.hr.witnesses", "Witnesses")) {
+            ForEach(record.witnesses ?? []) { w in
+                Text(w.name + " — " + record.numbers(w.allegationIDs) + " — " + w.summary).font(.caption)
+            }
+            HStack {
+                TextField(CaseContextText.text("slice.ui.hr.witness", "Witness"), text: $witnessName).frame(maxWidth: 180)
+                TextField(CaseContextText.text("slice.ui.hr.witnessSaid", "What their evidence was"), text: $witnessSummary)
+            }
+            HStack {
+                ForEach(Array(record.allegations.enumerated()), id: \.element.id) { n, a in
+                    Toggle(String(n + 1), isOn: Binding(get: { witnessFor.contains(a.id) }, set: { on in if on { witnessFor.insert(a.id) } else { witnessFor.remove(a.id) } }))   // l10n-exempt: an allegation's number
+                        .toggleStyle(.checkbox).font(.caption)
+                }
+                Button(CaseContextText.text("slice.ui.add", "Add")) {
+                    let ids = record.allegations.map(\.id).filter { witnessFor.contains($0) }
+                    record.witnesses = (record.witnesses ?? []) + [WIWitnessNote(name: witnessName, allegationIDs: ids, summary: witnessSummary)]
+                    witnessName = ""; witnessSummary = ""; witnessFor = []
+                }
+                .disabled(reason: blank(witnessName) || witnessFor.isEmpty ? CaseContextText.text("slice.ui.hr.witnessFirst", "Name the witness and the allegations their evidence concerns.") : nil)
+            }
+        }
+    }
+
     private func eventDetail(_ e: WIProcessEvent) -> String {
         var parts: [String] = []
         if e.recordedBy != e.person {
@@ -462,25 +560,31 @@ struct WorkplaceSliceEditor: View {
             Picker(CaseContextText.text("slice.ui.hr.event", "Event"), selection: $eventKind) {
                 Text(kindLabel(.reportDelivered)).tag(WIProcessEvent.Kind.reportDelivered)
                 Text(kindLabel(.hearingDecision)).tag(WIProcessEvent.Kind.hearingDecision)
+                Text(kindLabel(.appealLodged)).tag(WIProcessEvent.Kind.appealLodged)
                 Text(kindLabel(.appealReview)).tag(WIProcessEvent.Kind.appealReview)
             }
             .frame(maxWidth: 360)
             HStack {
                 TextField(eventKind == .reportDelivered ? CaseContextText.text("slice.ui.hr.recipient", "Report recipient")
                           : eventKind == .hearingDecision ? CaseContextText.text("slice.ui.hr.decisionMaker", "Decision-maker")
+                          : eventKind == .appealLodged ? CaseContextText.text("slice.ui.hr.appellant", "Appellant")
                           : CaseContextText.text("slice.ui.hr.appealReviewer", "Appeal reviewer"), text: $person)
                 Text(CaseContextText.text("slice.ui.recordedBy", "Recorded by")).foregroundStyle(.secondary)
                 TextField(CaseContextText.text("slice.ui.recordedBy", "Recorded by"), text: $recordedBy).frame(maxWidth: 200)
             }
-            if eventKind != .reportDelivered && person.trimmingCharacters(in: .whitespaces).lowercased() != recordedBy.trimmingCharacters(in: .whitespaces).lowercased() {
+            if eventKind == .hearingDecision || eventKind == .appealReview {
+                TextField(CaseContextText.text("slice.ui.hr.independence", "Their independence (and any permitted exception relied on)"), text: $independence)
+            }
+            if (eventKind == .hearingDecision || eventKind == .appealReview) && person.trimmingCharacters(in: .whitespaces).lowercased() != recordedBy.trimmingCharacters(in: .whitespaces).lowercased() {
                 TextField(CaseContextText.text("slice.ui.authority", "Evidence of their authority (a minute, a delegation letter…)"), text: $authority)
             }
             HStack {
                 TextField(CaseContextText.text("slice.ui.hr.summary", "What was delivered or decided"), text: $summary)
                 Button(CaseContextText.text("slice.ui.hr.record", "Record event")) {
                     do {
-                        _ = try record.add(eventKind, person: person, recordedBy: recordedBy, authorityEvidence: clean(authority), summary: summary)
-                        person = ""; authority = ""; summary = ""
+                        _ = try record.add(eventKind, person: person, recordedBy: recordedBy, authorityEvidence: clean(authority), summary: summary,
+                                           independence: clean(independence))
+                        person = ""; authority = ""; summary = ""; independence = ""
                     } catch { act.fail(error) }
                 }
             }
