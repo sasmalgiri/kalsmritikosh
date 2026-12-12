@@ -27,7 +27,7 @@ struct LegalPositionTests {
         let d = LegalNotice.reportDisclaimer
         #expect(d.contains("Conclusions in it are the investigator's"))
         #expect(d.contains("responsible for checking it against the sources"))
-        #expect(LegalNotice.termsVersion.hasPrefix("1.15"))
+        #expect(LegalNotice.termsVersion.hasPrefix("1.16"))
     }
 
     @Test("Highest Precision is sold as more checks, not certainty, and the second reading is never called independent")

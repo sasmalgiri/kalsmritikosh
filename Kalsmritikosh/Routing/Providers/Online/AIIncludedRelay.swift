@@ -60,12 +60,20 @@ public nonisolated enum AIIncludedRelay {
         }
     }
 
-    /// `subscription` is the AI period's signed transaction (JWS); nil only for the public sellable check.
-    static func request(_ path: String, subscription: String?, body: [String: Any] = [:]) throws -> OutboundHTTPRequest {
+    /// Review 2026-12-12 (stranded packs): a pay-as-you-go pack's signed transaction sent beside an AI plan's credential, so
+    /// the relay may spend packs bought without a plan after the plan's allowance and its own packs. Mirror of
+    /// PACK_TRANSACTION_HEADER in relay/src/index.ts.
+    static let packTransactionHeader = "x-kals-pack-transaction"
+
+    /// `subscription` is the AI period's signed transaction (JWS); nil only for the public sellable check. `linkedPack` is
+    /// this Mac's pay-as-you-go pack credential while an AI plan is the credential (`AIIncludedAccess.linkedPackCredential`).
+    static func request(_ path: String, subscription: String?, body: [String: Any] = [:],
+                        linkedPack: String? = AIIncludedAccess.linkedPackCredential) throws -> OutboundHTTPRequest {
         var headers = ["content-type": "application/json"]
         if let subscription {
             guard isValidSignedTransaction(subscription) else { throw RelayError.notSubscribed }
             headers[subscriptionHeader] = subscription
+            if let pack = linkedPack, pack != subscription, isValidSignedTransaction(pack) { headers[packTransactionHeader] = pack }
         }
         // Unified path AI-24 (owner 2026-11-22): a batch case read is a confirmed large read too.
         if path == "/v1/messages" || path == "/v1/batch/create", confirmedLargeRead { headers[largeReadHeader] = "confirmed" }

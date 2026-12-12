@@ -189,7 +189,7 @@ public nonisolated enum LegalNotice {
         "Conformance means this run satisfied the app's encoded rules at the stated version — not certification, endorsement, or legal compliance by any governing body."
 
     /// Version of these notices — bump on any material change, keep the date.
-    public static let termsVersion = "1.15 (2026-12-07)"
+    public static let termsVersion = "1.16 (2026-12-12)"
 
     /// Payment terms (owner decisions 2026-11-04; pay as you go 2026-11-15): one subscription group, four levels (Highest Precision 2026-11-30); credit packs.
     public static let subscriptionStatement = """

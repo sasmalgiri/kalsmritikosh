@@ -66,6 +66,27 @@ struct PayAsYouGoTests {
         #expect(PayAsYouGo.credential(packs: [Self.pack(3, Self.mine, daysAgo: 0, revoked: true)], token: Self.mine) == nil)
     }
 
+    @Test("Stranded packs (2026-12-12): a lapsed plan's newest usable pack is the credential when there is no pay-as-you-go pack")
+    func lapsedPlanCredential() {
+        let derived = AIIncludedRelay.accountToken(subscription: Self.sub)
+        let packs = [Self.pack(1, derived, daysAgo: 5), Self.pack(2, derived, daysAgo: 1), Self.pack(3, derived, daysAgo: 0, revoked: true),
+                     Self.pack(4, derived, daysAgo: 0, finished: false), Self.pack(5, Self.other, daysAgo: 0)]
+        #expect(PayAsYouGo.lapsedPlanCredential(packs: packs, subscriptionIDs: [Self.sub])?.transactionID == 2)
+        #expect(PayAsYouGo.lapsedPlanCredential(packs: packs, subscriptionIDs: ["2000000999999999"]) == nil, "another subscription's packs are not this plan's")
+        #expect(PayAsYouGo.lapsedPlanCredential(packs: [Self.pack(5, Self.other, daysAgo: 0)], subscriptionIDs: [Self.sub]) == nil)
+    }
+
+    @Test("Stranded packs (2026-12-12): the pay-as-you-go pack goes beside an AI plan's credential, never alone and never twice")
+    func linkedPackHeader() throws {
+        let plan = "aaa.bbb.ccc", pack = "ddd.eee.fff"
+        let both = try AIIncludedRelay.request("/v1/messages", subscription: plan, linkedPack: pack)
+        #expect(both.headers[AIIncludedRelay.subscriptionHeader] == plan && both.headers[AIIncludedRelay.packTransactionHeader] == pack)
+        #expect(try AIIncludedRelay.request("/v1/messages", subscription: plan, linkedPack: nil).headers[AIIncludedRelay.packTransactionHeader] == nil)
+        #expect(try AIIncludedRelay.request("/v1/messages", subscription: pack, linkedPack: pack).headers[AIIncludedRelay.packTransactionHeader] == nil)
+        #expect(try AIIncludedRelay.request("/v1/messages", subscription: plan, linkedPack: "not a jws").headers[AIIncludedRelay.packTransactionHeader] == nil)
+        #expect(try AIIncludedRelay.request("/v1/sellable", subscription: nil, linkedPack: pack).headers[AIIncludedRelay.packTransactionHeader] == nil)
+    }
+
     @Test("Restore says plainly what it found: pay-as-you-go credits back, a Keychain failure, packs that belong to a plan, or nothing")
     func restoreNote() {
         #expect(PayAsYouGo.restoreNote(packs: [], recovered: true, keychainFailed: false)?.hasPrefix("Restored: your pay-as-you-go credits.") == true)

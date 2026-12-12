@@ -89576,67 +89576,67 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ein Paket bleibt bei dem, wofür es gekauft wurde: Eines, das bei aktivem AI-Tarif gekauft wurde, wird verwendet, wann immer dieser Tarif aktiv ist (nicht als Pay as you go); eines, das ohne AI-Tarif gekauft wurde, wird verwendet, solange kein AI-Tarif aktiv ist."
+            "value" : "Ein Paket bleibt Ihres, wie auch immer Sie KI nutzen: Ein mit einem KI-Abo gekauftes Paket wird nach den Monatsguthaben des Abos verbraucht und nach dem Ende des Abos als Pay-as-you-go; ein ohne KI-Abo gekauftes Paket wird als Pay-as-you-go verbraucht und, sobald Sie ein Abo haben, nach dessen Monatsguthaben."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A pack stays with what it was bought for: one bought while an AI plan is active is used whenever that plan is active (not as pay as you go); one bought with no AI plan is used while no AI plan is active."
+            "value" : "A pack stays yours however you use AI: one bought with an AI plan is used after the plan's monthly credits, and after the plan ends as pay as you go; one bought with no AI plan is used as pay as you go, and after your plan's monthly credits once you have a plan."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Un paquete se queda con aquello para lo que se compró: uno comprado mientras hay un plan de AI activo se usa siempre que ese plan esté activo (no como pago por uso); uno comprado sin plan de AI se usa mientras no haya ningún plan de AI activo."
+            "value" : "Un paquete sigue siendo suyo use como use la IA: uno comprado con un plan de IA se usa después de los créditos mensuales del plan y, cuando el plan termina, como pago por uso; uno comprado sin plan de IA se usa como pago por uso y, cuando tenga un plan, después de los créditos mensuales del plan."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Un pack reste lié à ce pour quoi il a été acheté : un pack acheté pendant qu’une formule AI est active est utilisé chaque fois que cette formule est active (pas comme paiement à l’usage) ; un pack acheté sans formule AI est utilisé tant qu’aucune formule AI n’est active."
+            "value" : "Un pack reste à vous, quelle que soit votre façon d'utiliser l'IA : un pack acheté avec un forfait IA est utilisé après les crédits mensuels du forfait, puis, à la fin du forfait, en paiement à l'usage ; un pack acheté sans forfait IA est utilisé en paiement à l'usage et, une fois que vous avez un forfait, après les crédits mensuels de ce forfait."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "पैक उसी के साथ रहता है जिसके लिए वह ख़रीदा गया था: AI प्लान सक्रिय रहते हुए ख़रीदा गया पैक तब उपयोग होता है जब वह प्लान सक्रिय हो (पे-एज़-यू-गो के रूप में नहीं); बिना AI प्लान के ख़रीदा गया पैक तब उपयोग होता है जब कोई AI प्लान सक्रिय न हो।"
+            "value" : "पैक आपका ही रहता है, आप AI का उपयोग किसी भी तरह करें: AI प्लान के साथ खरीदा गया पैक प्लान के मासिक क्रेडिट के बाद उपयोग होता है, और प्लान समाप्त होने के बाद पे-ऐज़-यू-गो के रूप में; बिना AI प्लान के खरीदा गया पैक पे-ऐज़-यू-गो के रूप में उपयोग होता है, और प्लान लेने के बाद प्लान के मासिक क्रेडिट के बाद।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Un pacchetto resta legato a ciò per cui è stato acquistato: uno acquistato mentre un piano AI è attivo viene usato ogni volta che quel piano è attivo (non a consumo); uno acquistato senza piano AI viene usato quando nessun piano AI è attivo."
+            "value" : "Un pacchetto resta tuo comunque usi l'IA: uno acquistato con un piano IA viene usato dopo i crediti mensili del piano e, quando il piano termina, a consumo; uno acquistato senza piano IA viene usato a consumo e, quando hai un piano, dopo i crediti mensili del piano."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "パックは購入時の目的に紐付きます。AIプランが有効な間に購入したパックは、そのプランが有効なときに使われます（従量課金としては使われません）。AIプランなしで購入したパックは、AIプランが有効でない間に使われます。"
+            "value" : "パックはAIの使い方にかかわらずお客様のものです。AIプランで購入したパックはプランの月間クレジットの後に使われ、プラン終了後は従量課金として使われます。AIプランなしで購入したパックは従量課金として使われ、プランを契約した後はプランの月間クレジットの後に使われます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "팩은 구입 목적에 따라 사용됩니다. AI 요금제가 활성 상태일 때 구입한 팩은 그 요금제가 활성 상태일 때마다 사용되며(종량제로는 사용되지 않음), AI 요금제 없이 구입한 팩은 AI 요금제가 활성 상태가 아닐 때 사용됩니다."
+            "value" : "팩은 AI를 어떻게 사용하든 회원님의 것입니다. AI 플랜으로 구입한 팩은 플랜의 월간 크레딧 다음에 사용되며, 플랜이 끝난 뒤에는 종량제로 사용됩니다. AI 플랜 없이 구입한 팩은 종량제로 사용되며, 플랜을 이용하게 되면 플랜의 월간 크레딧 다음에 사용됩니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Um pacote fica vinculado ao fim para o qual foi comprado: um comprado enquanto um plano de AI está ativo é usado sempre que esse plano estiver ativo (não como pré-pago); um comprado sem plano de AI é usado enquanto nenhum plano de AI estiver ativo."
+            "value" : "Um pacote continua sendo seu, seja qual for a forma de usar a IA: um pacote comprado com um plano de IA é usado depois dos créditos mensais do plano e, quando o plano termina, como pagamento por uso; um pacote comprado sem plano de IA é usado como pagamento por uso e, quando você tiver um plano, depois dos créditos mensais do plano."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "点数包归属于购买时的用途：在 AI 方案有效期间购买的点数包，会在该方案有效时使用（而不是按用量付费）；在没有 AI 方案时购买的点数包，会在没有有效 AI 方案时使用。"
+            "value" : "无论您如何使用 AI，点数包始终属于您：随 AI 方案购买的点数包在方案的每月点数之后使用，方案结束后按用量付费使用；未订阅 AI 方案时购买的点数包按用量付费使用，订阅方案后则在方案的每月点数之后使用。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "點數包會跟著其購買時的用途：在 AI 方案有效期間購買的點數包，會在該方案有效時使用（而不是作為隨用隨付）；沒有 AI 方案時購買的點數包，則在沒有有效 AI 方案時使用。"
+            "value" : "無論您如何使用 AI，點數包始終屬於您：隨 AI 方案購買的點數包在方案的每月點數之後使用，方案結束後以按用量付費方式使用；未訂閱 AI 方案時購買的點數包以按用量付費方式使用，訂閱方案後則在方案的每月點數之後使用。"
           }
         }
       }

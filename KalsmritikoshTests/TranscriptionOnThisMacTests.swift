@@ -35,6 +35,6 @@ struct TranscriptionOnThisMacTests {
         }
         #expect(LegalNotice.privacyStatement.contains("Recordings are transcribed on this Mac"))
         #expect(OnlineToolDocuments.transcriptionNotOffered.contains("transcribed on this Mac by Apple's on-device speech recognition"))
-        #expect(LegalNotice.termsVersion.hasPrefix("1.15"))
+        #expect(LegalNotice.termsVersion.hasPrefix("1.16"))
     }
 }

@@ -524,6 +524,9 @@ nonisolated enum AIIncludedAccess {
     /// What the relay is sent: the AI plan's signed transaction while a plan stands (its credits and packs are used),
     /// otherwise the pay-as-you-go pack's.
     static var relayCredential: String? { signedTransaction ?? payAsYouGoSignedTransaction }
+    /// Review 2026-12-12 (stranded packs): while the AI plan is the credential, this Mac's pay-as-you-go pack goes beside it
+    /// so its credits are spent after the plan's (nil while no plan stands — the pack is then the credential itself).
+    static var linkedPackCredential: String? { signedTransaction == nil ? nil : payAsYouGoSignedTransaction }
 }
 
 /// The paid-use boundary any layer can ask, on or off the main actor (N2/N4, mandate 2026-11-01).
@@ -1003,7 +1006,8 @@ final class PurchaseCenter {
         if token == nil, let found = PayAsYouGo.recoverToken(packs: packs, subscriptionIDs: subscriptionIDs) {
             if AIAccountToken.adopt(found) { token = found; recoveredAccountToken = true } else { accountTokenNotKept = true }
         }
-        payAsYouGoSignedTransaction = PayAsYouGo.credential(packs: packs, token: token)?.signedTransaction
+        payAsYouGoSignedTransaction = (PayAsYouGo.credential(packs: packs, token: token)
+            ?? PayAsYouGo.lapsedPlanCredential(packs: packs, subscriptionIDs: subscriptionIDs))?.signedTransaction
     }
 
     /// Subscribe to a plan (StoreKit applies the introductory offer only to the eligible).

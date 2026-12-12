@@ -62,7 +62,7 @@ struct LegalNoticeTranslationTests {
         let sections = L10n.withLanguage(.de) { LegalNoticeText.sections(inEnglish: true) }
         for s in sections { #expect(s.body == Self.english[s.id], Comment(rawValue: s.id)) }
         #expect(L10n.withLanguage(.de) { LegalNoticeText.headline(inEnglish: true) } == LegalNotice.disclaimerHeadline)
-        #expect(LegalNotice.termsVersion == "1.15 (2026-12-07)")
+        #expect(LegalNotice.termsVersion == "1.16 (2026-12-12)")
     }
 
     @Test("Plan amounts and names survive translation of the payment terms")

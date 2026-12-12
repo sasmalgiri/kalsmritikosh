@@ -94,6 +94,15 @@ nonisolated enum PayAsYouGo {
         return newest(mine.filter(\.finished)) ?? newest(mine)
     }
 
+    /// Review 2026-12-12 (stranded packs): with no pay-as-you-go pack, the newest unrefunded pack bought with one of this
+    /// Apple account's AI subscriptions (its derived token). While no plan stands it is the credential, and the relay
+    /// spends that plan's remaining packs (never its allowance); while a plan stands the plan's own credential is sent.
+    static func lapsedPlanCredential(packs: [PackRecord], subscriptionIDs: [String]) -> PackRecord? {
+        let derived = Set(subscriptionIDs.filter(AIIncludedRelay.isValidSubscription).map { AIIncludedRelay.accountToken(subscription: $0) })
+        let plan = packs.filter { p in p.appAccountToken.map(derived.contains) == true && !p.revoked && p.finished && p.signedTransaction != nil }
+        return plan.max { $0.purchaseDate < $1.purchaseDate }
+    }
+
     /// What Restore says about pay as you go when no AI plan stands (nil = nothing to add).
     static func restoreNote(packs: [PackRecord], recovered: Bool, keychainFailed: Bool) -> String? {
         if recovered { return "Restored: your pay-as-you-go credits. The balance is shown once the AI service has answered (Settings ▸ Online ▸ Check credits)." }
