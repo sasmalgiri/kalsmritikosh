@@ -170,3 +170,82 @@ struct StoryPublicationEditor: View {
         }
     }
 }
+
+// MARK: - B7 Researcher
+
+/// The structured locator (each part when relevant) and the editor's interventions, kept apart from the transcription.
+struct ArchivalLocatorEditor: View {
+    @Binding var item: ArchivalItem
+    @State private var kind: EditorialInterventionKind = .expansion
+    @State private var asInSource = ""
+    @State private var reading = ""
+    @State private var note = ""
+
+    private func part(_ kp: WritableKeyPath<ArchivalLocator, String?>) -> Binding<String> {
+        Binding(get: { item.locator?[keyPath: kp] ?? "" },
+                set: { var l = item.locator ?? ArchivalLocator(); l[keyPath: kp] = blank($0) ? nil : $0; item.locator = l })
+    }
+
+    var body: some View {
+        DisclosureGroup(CaseContextText.text("res.loc.title", "Where to find it")) {
+            VStack(alignment: .leading, spacing: 4) {
+                SliceField(CaseContextText.text("res.loc.collection", "Collection"), text: part(\.collection))
+                SliceField(CaseContextText.text("res.loc.series", "Series"), text: part(\.series))
+                SliceField(CaseContextText.text("res.loc.box", "Box"), text: part(\.box))
+                SliceField(CaseContextText.text("res.loc.folder", "Folder"), text: part(\.folder))
+                SliceField(CaseContextText.text("res.loc.item", "Item"), text: part(\.item))
+                SliceField(CaseContextText.text("res.loc.creator", "Creator"), text: part(\.creator))
+                SliceField(CaseContextText.text("res.loc.date", "Date"), text: part(\.date))
+                SliceField(CaseContextText.text("res.loc.digital", "Digital locator"), text: part(\.digitalLocator))
+                SliceField(CaseContextText.text("res.loc.access", "Access conditions"), text: part(\.accessConditions))
+            }
+        }
+        DisclosureGroup(CaseContextText.text("res.iv.title", "Editorial interventions (the editor's, not in the source)")) {
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(item.interventions ?? []) { v in
+                    Text(verbatim: "\(v.kind.label): “\(v.asInSource)” → [\(v.reading)]").font(.caption)   // l10n-exempt: recorded words
+                }
+                ForEach(item.interventionProblems, id: \.self) { Text($0).font(.caption).foregroundStyle(.orange) }
+                HStack {
+                    Picker(CaseContextText.text("jrn.ui.kind", "Kind"), selection: $kind) {
+                        ForEach(EditorialInterventionKind.allCases, id: \.self) { Text($0.label).tag($0) }
+                    }
+                    .frame(width: 230)
+                    TextField(CaseContextText.text("res.iv.asInSource", "As in the source"), text: $asInSource)
+                    TextField(CaseContextText.text("res.iv.reading", "Editor's reading"), text: $reading)
+                    TextField(CaseContextText.text("slice.ui.hr.termNote", "Note"), text: $note).frame(width: 120)
+                    Button(CaseContextText.text("slice.ui.add", "Add")) {
+                        item.interventions = (item.interventions ?? []) + [EditorialIntervention(kind: kind, asInSource: asInSource, reading: reading, note: note)]
+                        asInSource = ""; reading = ""; note = ""
+                    }
+                    .disabled(blank(asInSource))
+                }
+            }
+        }
+    }
+}
+
+/// The PRISMA 2020 checklist of a systematic review: where each item is reported, or why it does not apply.
+struct PRISMAChecklistEditor: View {
+    @Binding var review: ResearchReview
+
+    private func entry(_ id: String, _ kp: WritableKeyPath<PRISMAEntry, String?>) -> Binding<String> {
+        Binding(get: { review.prismaChecklist?[id]?[keyPath: kp] ?? "" },
+                set: { var all = review.prismaChecklist ?? [:]; var e = all[id] ?? PRISMAEntry(); e[keyPath: kp] = blank($0) ? nil : $0; all[id] = e; review.prismaChecklist = all })
+    }
+
+    var body: some View {
+        DisclosureGroup(String(format: CaseContextText.text("res.prisma.gaps", "%lld applicable item(s) not yet reported"), review.prismaGaps.count)) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(PRISMA2020.source).font(.caption2).foregroundStyle(.secondary)
+                ForEach(PRISMA2020.items, id: \.id) { item in
+                    HStack {
+                        Text(verbatim: "\(item.id) \(item.topic)").font(.caption).frame(width: 300, alignment: .leading)   // l10n-exempt: the checklist's own words
+                        TextField(review.prismaLocation(item.id) ?? CaseContextText.text("res.prisma.where", "Reported at"), text: entry(item.id, \.location))
+                        TextField(CaseContextText.text("res.prisma.na", "Not applicable"), text: entry(item.id, \.notApplicable)).frame(width: 160)
+                    }
+                }
+            }
+        }
+    }
+}

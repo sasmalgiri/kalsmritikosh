@@ -1463,6 +1463,7 @@ struct ArchivalSliceEditor: View {
                 .disabled(reason: blank(span[it.id] ?? "") ? CaseContextText.text("slice.ui.res.spanFirst", "Copy the doubtful passage as read.") : nil)
             }
             SliceField(CaseContextText.text("slice.res.citation", "Citation"), text: field(i, \.citation))
+            ArchivalLocatorEditor(item: $research.items[i])
         }
     }
 }

@@ -111,4 +111,50 @@ struct FormStandardsB6B9Tests {
         let old = try JSONEncoder().encode(FactCheckStory(caseID: UUID(), title: "t", paragraphs: [], claims: [], sources: []))
         #expect(try JSONDecoder().decode(FactCheckStory.self, from: old).publications == nil)
     }
+
+    // MARK: B7 Researcher
+
+    @Test("B7: a second researcher locates the folio from the export — structured locator, verbatim text apart from the editor's interventions; a review with a completed flow diagram but missing disclosures still shows its PRISMA 2020 gaps; no PRISMA duty on archival work")
+    func b7() throws {
+        var r = ArchivalResearch(caseID: UUID(), title: "Consular letters")
+        var item = ArchivalItem(repository: "National Archives at College Park", shelfMark: "RG 59", folio: "12r", transcription: "Recd yr lettr of the 3d inst.",
+                                uncertain: [], citation: "c", interpretation: "The consul acknowledges the March letter")
+        item.locator = ArchivalLocator(collection: "General Records of the Department of State", series: "Despatches from U.S. Consuls in Bombay",
+                                       box: "Box 4", folder: "Folder 1898", item: "Despatch no. 57", creator: "U.S. Consul, Bombay", date: "1898-04-03",
+                                       digitalLocator: "https://catalog.archives.gov/id/0000000", accessConditions: "Unrestricted; originals by appointment")
+        item.interventions = [EditorialIntervention(kind: .expansion, asInSource: "Recd yr lettr", reading: "Received your letter", note: ""),
+                              EditorialIntervention(kind: .expansion, asInSource: "3d inst.", reading: "third instant", note: "this month")]
+        r.items = [item]
+        let md = r.markdown()
+        let found = try #require(md.components(separatedBy: "**Where to find it**").last)
+        for words in ["Repository: National Archives at College Park", "Collection: General Records of the Department of State",
+                      "Series: Despatches from U.S. Consuls in Bombay", "Box: Box 4", "Folder: Folder 1898", "Item: Despatch no. 57", "Folio: 12r",
+                      "Creator: U.S. Consul, Bombay", "Date: 1898-04-03", "Digital locator: https://catalog.archives.gov/id/0000000",
+                      "Access conditions: Unrestricted"] {
+            #expect(found.contains(words), "the export locates the folio: “\(words)”")
+        }
+        #expect(md.contains("> Recd yr lettr of the 3d inst."), "the transcription stays verbatim")
+        #expect(md.contains("Editorial interventions (the editor's, not in the source)") && md.contains("“Recd yr lettr” → [Received your letter]"))
+        #expect(!md.contains("Received your letter of"), "an intervention is never written into the transcription")
+        r.items[0].interventions?.append(EditorialIntervention(kind: .sic, asInSource: "not there", reading: "x", note: ""))
+        #expect(r.openItems.contains("Intervention on “not there” does not match the transcription"))
+        // Archival work: no systematic-review obligation.
+        #expect(!md.contains("PRISMA") && !ResearchRoute.archival.obligations.contains { $0.lowercased().contains("prisma") })
+        // A systematic review with a completed flow diagram but missing support, competing interests and data availability.
+        var review = ResearchReview(title: "Remote work", now: Date())
+        var a = RSRecord(); a.citation = "A 2021"; a.decision = .included
+        var b = RSRecord(); b.citation = "B 2022"; b.decision = .excludedOnTitle
+        review.records = [a, b]
+        var entries: [String: PRISMAEntry] = [:]
+        for i in PRISMA2020.items where !["16a", "25", "26", "27"].contains(i.id) { entries[i.id] = PRISMAEntry(location: "Methods, p.\(i.id)") }
+        entries["13e"] = PRISMAEntry(notApplicable: "No meta-analysis")
+        review.prismaChecklist = entries
+        #expect(PRISMA2020.items.count == 42)
+        #expect(review.prismaLocation("16a") != nil, "the completed flow diagram reports item 16a")
+        #expect(review.prismaGaps.map(\.id) == ["25", "26", "27"])
+        let rmd = ResearchReviewRenderer.markdown(review, generatedAt: Date())
+        #expect(rmd.contains("PRISMA 2020 checklist") && rmd.contains("3 applicable item(s) not yet reported:** 25 Support; 26 Competing interests; 27 Availability of data, code and other materials"))
+        #expect(rmd.contains("| 13e | Methods: Synthesis methods — heterogeneity | Not applicable — No meta-analysis |") && rmd.contains("| 26 | Other information: Competing interests | NOT REPORTED |"))
+        #expect(rmd.contains("BMJ 2021;372:n71") && rmd.contains("Not reviewed by a practitioner"))
+    }
 }

@@ -108,6 +108,8 @@ public struct ResearchReview: Codable, Identifiable, Hashable, Sendable {
     public var searches: [RSSearch]?
     public var records: [RSRecord]?
     public var outcomeCertainty: [RSOutcomeCertainty]?
+    /// Form standards §B7 — PRISMA 2020 item id → where it is reported (ResearchReporting.swift).
+    public var prismaChecklist: [String: PRISMAEntry]?
 
     public init(title: String, now: Date) { self.title = title; createdAt = now; updatedAt = now }
 
@@ -239,6 +241,7 @@ public enum ResearchReviewRenderer {
             out += "**Certainty of evidence: \(r.certainty?.label ?? "—")** — \(r.certainty?.detail ?? "")\n\n"
         }
         if !r.limitations.trimmed.isEmpty { out += "**Limitations:** \(r.limitations)\n\n" }
+        out += r.prismaChecklistMarkdown()
         out += "---\n\nPrepared by **\(r.reviewer.dash)**\n"
         out += StudioExportGate.provenanceAppendix(r.gateValues, provenance: r.provenance)
         out += StudioAudit.appendix(r.history)

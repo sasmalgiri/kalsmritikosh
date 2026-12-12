@@ -108,6 +108,7 @@ public struct ResearcherStudioView: View {
                     Button { m.wrappedValue.outcomeCertainty = (m.wrappedValue.outcomeCertainty ?? []) + [RSOutcomeCertainty()] } label: { Label("Rate an outcome", systemImage: "plus") }
                     Text("PRISMA describes how a review is reported; it is not a quality score.").font(.caption2).foregroundStyle(.secondary)
                     StudioField("Limitations", m.limitations)
+                    PRISMAChecklistEditor(review: m)
                     Text("Report preview").font(.callout.weight(.semibold))
                     StudioReportPreview(text: ResearchReviewRenderer.markdown(m.wrappedValue, generatedAt: Date()))
                 }

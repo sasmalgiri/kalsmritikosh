@@ -47,6 +47,9 @@ public nonisolated struct ArchivalItem: Codable, Sendable, Equatable, Identifiab
     public var citation: String
     /// The scholar's interpretation, kept apart from the transcription.
     public var interpretation: String
+    /// Form standards §B7 — the structured locator and the editor's interventions (ResearchReporting.swift).
+    public var locator: ArchivalLocator?
+    public var interventions: [EditorialIntervention]?
 }
 
 public nonisolated struct ArchivalResearch: PersonaCaseWork, Equatable {
@@ -72,6 +75,7 @@ public nonisolated struct ArchivalResearch: PersonaCaseWork, Equatable {
             if i.folio.isEmpty { m.append("\(i.shelfMark): folio") }
             if i.transcription.isEmpty { m.append("\(i.shelfMark): transcription") }
             if i.citation.isEmpty { m.append("\(i.shelfMark): citation") }
+            m += i.interventionProblems
             return m
         }
     }
@@ -81,7 +85,17 @@ public nonisolated struct ArchivalResearch: PersonaCaseWork, Equatable {
         if !missing.isEmpty { o += "_" + String(format: CaseContextText.text("slice.common.partial", "Partial: %lld item(s) not yet done."), missing.count) + "_\n\n" }
         for i in items {
             o += "## \(i.repository), \(i.shelfMark), fol. \(i.folio)\n\n"
-            o += "**" + CaseContextText.text("slice.res.transcription", "Transcription") + "**\n\n> \(i.transcription)\n\n"
+            if i.locator != nil {
+                o += "**" + CaseContextText.text("res.loc.title", "Where to find it") + "**\n\n"
+                for (label, value) in i.locatorLines { o += "- \(label): \(value)\n" }
+                o += "\n"
+            }
+            o += "**" + CaseContextText.text("res.verbatim", "Transcription (verbatim, as in the source)") + "**\n\n> \(i.transcription)\n\n"
+            if let ivs = i.interventions, !ivs.isEmpty {
+                o += "**" + CaseContextText.text("res.iv.title", "Editorial interventions (the editor's, not in the source)") + "**\n\n"
+                for v in ivs { o += "- \(v.kind.label): “\(v.asInSource)” → [\(v.reading)]" + (v.note.isEmpty ? "" : " — \(v.note)") + "\n" }
+                o += "\n"
+            }
             for u in i.uncertain {
                 o += "- " + CaseContextText.text("slice.res.uncertain", "Uncertain reading") + ": “\(u.span)” — " + u.alternatives.joined(separator: " / ") + " — \(u.note)\n"
             }
