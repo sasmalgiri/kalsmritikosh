@@ -61921,6 +61921,78 @@
         }
       }
     },
+    "slice.fa.rounding" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beträge stehen mit den Dezimalstellen ihrer Währung (ISO 4217: JPY 0, INR 2, KWD 3) und werden nie gerundet — ein Betrag mit mehr Stellen zeigt sie alle; eine Währung ohne bekannte Genauigkeit zeigt genau die gelesenen Stellen. Jeder Betrag wie geschrieben steht neben seinem Wert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amounts are shown at each currency's own decimal places (ISO 4217: JPY 0, INR 2, KWD 3) and never rounded — an amount with more digits shows them all; a currency with no known precision shows exactly the digits interpreted. Each amount as written is kept beside its value."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los importes se muestran con los decimales propios de cada moneda (ISO 4217: JPY 0, INR 2, KWD 3) y nunca se redondean: un importe con más cifras las muestra todas; una moneda sin precisión conocida muestra exactamente las cifras interpretadas. Cada importe tal como está escrito figura junto a su valor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les montants sont affichés avec les décimales propres à chaque devise (ISO 4217 : JPY 0, INR 2, KWD 3) et ne sont jamais arrondis — un montant comportant plus de chiffres les affiche tous ; une devise sans précision connue affiche exactement les chiffres interprétés. Chaque montant tel qu’écrit figure à côté de sa valeur."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "राशियाँ हर मुद्रा के अपने दशमलव स्थानों (ISO 4217: JPY 0, INR 2, KWD 3) में दिखाई जाती हैं और कभी पूर्णांकित नहीं होतीं — अधिक अंकों वाली राशि सभी अंक दिखाती है; जिस मुद्रा की परिशुद्धता ज्ञात नहीं, वह ठीक वही अंक दिखाती है जो पढ़े गए। हर राशि लिखे अनुसार उसके मान के साथ रखी जाती है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gli importi sono mostrati con i decimali propri di ciascuna valuta (ISO 4217: JPY 0, INR 2, KWD 3) e mai arrotondati — un importo con più cifre le mostra tutte; una valuta senza precisione nota mostra esattamente le cifre interpretate. Ogni importo come scritto è riportato accanto al suo valore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "金額は各通貨の小数桁（ISO 4217: JPY 0、INR 2、KWD 3）で表示し、丸めることはありません。桁数の多い金額はすべての桁を表示し、精度が不明な通貨は読み取った桁をそのまま表示します。記載どおりの金額を値の横に残します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "금액은 각 통화의 소수 자릿수(ISO 4217: JPY 0, INR 2, KWD 3)로 표시하며 반올림하지 않습니다. 자릿수가 더 많은 금액은 모두 표시하고, 정밀도를 모르는 통화는 읽은 자릿수를 그대로 표시합니다. 적힌 그대로의 금액을 값 옆에 둡니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Os valores são mostrados com as casas decimais de cada moeda (ISO 4217: JPY 0, INR 2, KWD 3) e nunca arredondados — um valor com mais dígitos mostra todos; uma moeda sem precisão conhecida mostra exatamente os dígitos interpretados. Cada valor como escrito fica ao lado do seu valor interpretado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "金额按各币种自身的小数位显示（ISO 4217：JPY 0、INR 2、KWD 3），从不四舍五入——位数更多的金额全部显示；精度未知的币种按所读取的位数原样显示。每笔金额的原文写法保留在其数值旁。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "金額按各幣別自身的小數位顯示（ISO 4217：JPY 0、INR 2、KWD 3），從不四捨五入——位數更多的金額全部顯示；精度未知的幣別按所讀取的位數原樣顯示。每筆金額的原文寫法保留在其數值旁。"
+          }
+        }
+      }
+    },
     "slice.fa.title" : {
       "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",

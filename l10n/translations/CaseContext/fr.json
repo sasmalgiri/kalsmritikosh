@@ -1238,5 +1238,6 @@
  "slice.fa.in.yes": "Oui",
  "slice.fa.in.no": "Non",
  "slice.ui.fa.treatment": "Traitement de devise (annulation dans une autre devise)",
- "slice.ui.fa.treatment.help": "Uniquement pour une annulation dans une autre devise que le mouvement annulé : indiquez le traitement de l’écart. Chaque ligne reste alors dans sa propre devise."
+ "slice.ui.fa.treatment.help": "Uniquement pour une annulation dans une autre devise que le mouvement annulé : indiquez le traitement de l’écart. Chaque ligne reste alors dans sa propre devise.",
+ "slice.fa.rounding": "Les montants sont affichés avec les décimales propres à chaque devise (ISO 4217 : JPY 0, INR 2, KWD 3) et ne sont jamais arrondis — un montant comportant plus de chiffres les affiche tous ; une devise sans précision connue affiche exactement les chiffres interprétés. Chaque montant tel qu’écrit figure à côté de sa valeur."
 }

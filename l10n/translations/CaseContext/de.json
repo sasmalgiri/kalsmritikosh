@@ -1238,5 +1238,6 @@
  "slice.fa.in.yes": "Ja",
  "slice.fa.in.no": "Nein",
  "slice.ui.fa.treatment": "Währungsbehandlung (Stornierung in anderer Währung)",
- "slice.ui.fa.treatment.help": "Nur für eine Stornierung in einer anderen Währung als die stornierte Bewegung: sagen Sie, wie die Differenz behandelt wird. Jede Zeile bleibt dann in ihrer eigenen Währung."
+ "slice.ui.fa.treatment.help": "Nur für eine Stornierung in einer anderen Währung als die stornierte Bewegung: sagen Sie, wie die Differenz behandelt wird. Jede Zeile bleibt dann in ihrer eigenen Währung.",
+ "slice.fa.rounding": "Beträge stehen mit den Dezimalstellen ihrer Währung (ISO 4217: JPY 0, INR 2, KWD 3) und werden nie gerundet — ein Betrag mit mehr Stellen zeigt sie alle; eine Währung ohne bekannte Genauigkeit zeigt genau die gelesenen Stellen. Jeder Betrag wie geschrieben steht neben seinem Wert."
 }

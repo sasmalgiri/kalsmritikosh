@@ -1238,5 +1238,6 @@
  "slice.fa.in.yes": "是",
  "slice.fa.in.no": "否",
  "slice.ui.fa.treatment": "币种处理（以另一币种冲销）",
- "slice.ui.fa.treatment.help": "仅适用于币种与被冲销款项不同的冲销：说明差额如何处理。各行随后保持各自币种。"
+ "slice.ui.fa.treatment.help": "仅适用于币种与被冲销款项不同的冲销：说明差额如何处理。各行随后保持各自币种。",
+ "slice.fa.rounding": "金额按各币种自身的小数位显示（ISO 4217：JPY 0、INR 2、KWD 3），从不四舍五入——位数更多的金额全部显示；精度未知的币种按所读取的位数原样显示。每笔金额的原文写法保留在其数值旁。"
 }

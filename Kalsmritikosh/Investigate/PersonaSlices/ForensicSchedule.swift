@@ -326,25 +326,27 @@ public nonisolated struct ForensicScheduleRecord: PersonaCaseWork, Equatable {
         o += CaseContextText.text("slice.fa.col.source", "Source") + " |\n|---|---|---|---|---|---|\n"
         for (l, s) in zip(lines, st) {
             let value: String
-            if let r = l.reading, !l.currency.isEmpty { value = "\(l.currency) " + Self.format(r.value, locale: locale) }
+            if let r = l.reading, !l.currency.isEmpty { value = "\(l.currency) " + Self.format(r.value, currency: l.currency, locale: locale) }
             else { value = ex.first { $0.lineID == l.id }?.label ?? "—" }
             o += "| \(l.date) | \(l.payee) | \(l.amountAsWritten) | \(value) | \(Self.inclusionCell(s)) | \(l.sourceRef) |\n"
         }
         let selected = totals, unresolved = unresolvedTotals
         o += "\n## " + CaseContextText.text("slice.fa.totals", "Totals by currency") + "\n"
         o += "_" + CaseContextText.text("slice.fa.totalsBasis", "Selected totals: the lines marked as in the selected total only.") + "_\n"
-        for (c, v) in selected.sorted(by: { $0.key < $1.key }) { o += "- \(c): " + Self.format(v, locale: locale) + "\n" }
+        for (c, v) in selected.sorted(by: { $0.key < $1.key }) { o += "- \(c): " + Self.format(v, currency: c, locale: locale) + "\n" }
         if !unresolved.isEmpty {
             o += "\n## " + CaseContextText.text("slice.fa.unresolvedTotals", "Unresolved subtotal (not in the selected totals)") + "\n"
-            for (c, v) in unresolved.sorted(by: { $0.key < $1.key }) { o += "- \(c): " + Self.format(v, locale: locale) + "\n" }
+            for (c, v) in unresolved.sorted(by: { $0.key < $1.key }) { o += "- \(c): " + Self.format(v, currency: c, locale: locale) + "\n" }
             o += "\n## " + CaseContextText.text("slice.fa.reconciliation", "Reconciliation") + "\n"
             for c in Set(selected.keys).union(unresolved.keys).sorted() {
                 let a = selected[c] ?? 0, b = unresolved[c] ?? 0
                 let line = String(format: CaseContextText.text("slice.fa.reconcileLine", "%1$@: selected %2$@ + unresolved %3$@ = %4$@"),
-                                  c, Self.format(a, locale: locale), Self.format(b, locale: locale), Self.format(a + b, locale: locale))
+                                  c, Self.format(a, currency: c, locale: locale), Self.format(b, currency: c, locale: locale),
+                                  Self.format(a + b, currency: c, locale: locale))
                 o += "- " + line + "\n"
             }
         }
+        o += "\n_" + CaseContextText.text("slice.fa.rounding", "Amounts are shown at each currency's own decimal places (ISO 4217: JPY 0, INR 2, KWD 3) and never rounded — an amount with more digits shows them all; a currency with no known precision shows exactly the digits interpreted. Each amount as written is kept beside its value.") + "_\n"
         if !ex.isEmpty {
             o += "\n## " + CaseContextText.text("slice.fa.exceptions", "Exceptions to review") + "\n"
             for e in ex { o += "- " + (lines.first { $0.id == e.lineID }.map { "\($0.date) \($0.payee) “\($0.amountAsWritten)”" } ?? "") + " — \(e.label)\n" }
@@ -358,7 +360,22 @@ public nonisolated struct ForensicScheduleRecord: PersonaCaseWork, Equatable {
         return word + " — " + s.reason
     }
 
-    /// An interpreted exact value formatted for display (grouping and decimal mark of `locale`); never re-parsed.
+    /// Form standards §A4 — an interpreted exact value in its currency's own precision (the shared money reader's ISO 4217
+    /// minor units, FAMoney.minorUnits: JPY 0, INR 2, KWD 3), in the grouping and decimal mark of `locale`. Never rounded:
+    /// an amount with more digits than its currency's minor units shows them all; a currency with no known precision shows
+    /// exactly the digits interpreted. Never re-parsed.
+    public static func format(_ v: Decimal, currency: String, locale: Locale) -> String {
+        let plain = NSDecimalNumber(decimal: v).stringValue
+        let exact = plain.split(separator: ".").dropFirst().first?.count ?? 0
+        let minimum = FAMoney.minorUnits(currency) ?? 0
+        let f = NumberFormatter()
+        f.locale = locale; f.numberStyle = .decimal
+        f.minimumFractionDigits = minimum; f.maximumFractionDigits = max(minimum, exact)
+        f.generatesDecimalNumbers = true
+        return f.string(from: NSDecimalNumber(decimal: v)) ?? plain
+    }
+
+    /// An interpreted exact value at two decimals (kept for callers without a currency; a schedule uses `format(_:currency:locale:)`).
     public static func format(_ v: Decimal, locale: Locale) -> String {
         let f = NumberFormatter(); f.locale = locale; f.numberStyle = .decimal; f.minimumFractionDigits = 2; f.maximumFractionDigits = 2
         return f.string(from: v as NSDecimalNumber) ?? "\(v)"

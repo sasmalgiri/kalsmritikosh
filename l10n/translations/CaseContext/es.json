@@ -1238,5 +1238,6 @@
  "slice.fa.in.yes": "Sí",
  "slice.fa.in.no": "No",
  "slice.ui.fa.treatment": "Tratamiento de moneda (reversión en otra moneda)",
- "slice.ui.fa.treatment.help": "Solo para una reversión en una moneda distinta del movimiento que revierte: indique cómo se trata la diferencia. Cada línea queda entonces en su propia moneda."
+ "slice.ui.fa.treatment.help": "Solo para una reversión en una moneda distinta del movimiento que revierte: indique cómo se trata la diferencia. Cada línea queda entonces en su propia moneda.",
+ "slice.fa.rounding": "Los importes se muestran con los decimales propios de cada moneda (ISO 4217: JPY 0, INR 2, KWD 3) y nunca se redondean: un importe con más cifras las muestra todas; una moneda sin precisión conocida muestra exactamente las cifras interpretadas. Cada importe tal como está escrito figura junto a su valor."
 }

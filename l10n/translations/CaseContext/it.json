@@ -1238,5 +1238,6 @@
  "slice.fa.in.yes": "Sì",
  "slice.fa.in.no": "No",
  "slice.ui.fa.treatment": "Trattamento valuta (storno in altra valuta)",
- "slice.ui.fa.treatment.help": "Solo per uno storno in una valuta diversa dal movimento stornato: indicate come si tratta la differenza. Ogni riga resta poi nella propria valuta."
+ "slice.ui.fa.treatment.help": "Solo per uno storno in una valuta diversa dal movimento stornato: indicate come si tratta la differenza. Ogni riga resta poi nella propria valuta.",
+ "slice.fa.rounding": "Gli importi sono mostrati con i decimali propri di ciascuna valuta (ISO 4217: JPY 0, INR 2, KWD 3) e mai arrotondati — un importo con più cifre le mostra tutte; una valuta senza precisione nota mostra esattamente le cifre interpretate. Ogni importo come scritto è riportato accanto al suo valore."
 }

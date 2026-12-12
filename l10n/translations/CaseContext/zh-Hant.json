@@ -1238,5 +1238,6 @@
  "slice.fa.in.yes": "是",
  "slice.fa.in.no": "否",
  "slice.ui.fa.treatment": "幣別處理（以另一幣別沖銷）",
- "slice.ui.fa.treatment.help": "僅適用於幣別與被沖銷款項不同的沖銷：說明差額如何處理。各行隨後保持各自幣別。"
+ "slice.ui.fa.treatment.help": "僅適用於幣別與被沖銷款項不同的沖銷：說明差額如何處理。各行隨後保持各自幣別。",
+ "slice.fa.rounding": "金額按各幣別自身的小數位顯示（ISO 4217：JPY 0、INR 2、KWD 3），從不四捨五入——位數更多的金額全部顯示；精度未知的幣別按所讀取的位數原樣顯示。每筆金額的原文寫法保留在其數值旁。"
 }

@@ -84,4 +84,26 @@ struct FormStandardsATests {
         #expect(f.totals["USD"] == nil && f.status(of: p).inclusion == .reversedOut && f.status(of: full).inclusion == .reversedOut)
     }
 
+    @Test("A4: KWD 1.001 + KWD 2.002 is KWD 3.003 in a three-decimal schedule in Markdown, PDF and Word; JPY at no decimals, INR at two; more digits than the currency's are kept, never rounded; the amount as written stays")
+    func a4() async throws {
+        let k1 = FAScheduleLine(date: "2026-03-01", payee: "Gulf Trading", amountAsWritten: "1.001", statedCurrency: "KWD", sourceRef: "Statement p.1")
+        let k2 = FAScheduleLine(date: "2026-03-02", payee: "Gulf Trading", amountAsWritten: "2.002", statedCurrency: "KWD", sourceRef: "Statement p.2")
+        let y = FAScheduleLine(date: "2026-03-03", payee: "Tokyo KK", amountAsWritten: "1,500", statedCurrency: "JPY", sourceRef: "Invoice 7")
+        let i = FAScheduleLine(date: "2026-03-04", payee: "Northside", amountAsWritten: "₹12,34,567.5", sourceRef: "Bank stmt p.2")
+        let odd = FAScheduleLine(date: "2026-03-05", payee: "Fuel", amountAsWritten: "0.125", statedCurrency: "USD", sourceRef: "Receipt")
+        let s = try await SliceRig.make(); defer { s.cleanup() }
+        let fa = ForensicScheduleRecord(caseID: s.caseID, title: "Gulf payments", lines: [k1, k2, y, i, odd])
+        #expect(fa.totals["KWD"] == Decimal(string: "3.003") && fa.totals["JPY"] == Decimal(1500))
+        #expect(ForensicScheduleRecord.format(Decimal(string: "3.003")!, currency: "KWD", locale: Locale(identifier: "de_DE")) == "3,003")
+        #expect(ForensicScheduleRecord.format(Decimal(string: "3")!, currency: "KWD", locale: Locale(identifier: "en_US")) == "3.000")
+        #expect(ForensicScheduleRecord.format(Decimal(string: "1234567.5")!, currency: "INR", locale: Locale(identifier: "en_IN")) == "12,34,567.50")
+        try await s.store.save(fa, actor: "Ada")
+        for format in [CaseIssuedFormat.markdown, .pdf, .docx] {
+            let (_, text) = try await s.issue(fa, template: "fa.schedule.kwd.\(format.rawValue)", format: format) { [fa] in fa.markdown(locale: Locale(identifier: "en_US")) }
+            #expect(text.contains("KWD: 3.003") && text.contains("KWD 1.001") && text.contains("KWD 2.002"), "\(format.rawValue)")
+            #expect(text.contains("JPY 1,500") && text.contains("JPY: 1,500") && !text.contains("JPY 1,500.00"), "\(format.rawValue)")
+            #expect(text.contains("INR 1,234,567.50") && text.contains("USD 0.125"), "\(format.rawValue)")
+            #expect(text.contains("₹12,34,567.5") && text.contains("never rounded"), "the amount as written and the declared rounding policy (\(format.rawValue))")
+        }
+    }
 }

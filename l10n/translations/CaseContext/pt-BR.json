@@ -1238,5 +1238,6 @@
  "slice.fa.in.yes": "Sim",
  "slice.fa.in.no": "Não",
  "slice.ui.fa.treatment": "Tratamento de moeda (estorno em outra moeda)",
- "slice.ui.fa.treatment.help": "Apenas para um estorno em moeda diferente do movimento estornado: diga como a diferença é tratada. Cada linha fica então em sua própria moeda."
+ "slice.ui.fa.treatment.help": "Apenas para um estorno em moeda diferente do movimento estornado: diga como a diferença é tratada. Cada linha fica então em sua própria moeda.",
+ "slice.fa.rounding": "Os valores são mostrados com as casas decimais de cada moeda (ISO 4217: JPY 0, INR 2, KWD 3) e nunca arredondados — um valor com mais dígitos mostra todos; uma moeda sem precisão conhecida mostra exatamente os dígitos interpretados. Cada valor como escrito fica ao lado do seu valor interpretado."
 }
