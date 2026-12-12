@@ -1915,6 +1915,8 @@ struct CasePeopleTab: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            // Gap review E09 — the uncertain names, dates and amounts an entry relies on, first.
+            CaseUncertainReadingsSection(model: model, s: s)
             CaseSection(title: "People in the case") {
                 HStack {
                     TextField("Name", text: $name)

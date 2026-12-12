@@ -50,6 +50,25 @@ public actor TranscriptRepository {
         ])
     }
 
+    /// Gap review E09 — the segments of the recordings behind these source versions (a version's file is its logical source).
+    public func segments(forSourceVersions versions: Set<UUID>) async throws -> [TranscriptSegment] {
+        let ids = Array(versions)
+        guard !ids.isEmpty else { return [] }
+        var out: [TranscriptSegment] = []
+        for chunk in stride(from: 0, to: ids.count, by: 500).map({ Array(ids[$0..<min($0 + 500, ids.count)]) }) {
+            let marks = chunk.map { _ in "?" }.joined(separator: ",")
+            let rows = try await database.query("""
+            SELECT ts.id, ts.source_file_id, ts.source_url, ts.ordinal, ts.start_time, ts.end_time, ts.speaker,
+                   ts.speaker_confidence, ts.text, ts.asr_confidence, ts.review_state, ts.marked_quote, ts.engine, ts.created_at
+            FROM transcript_segments ts
+            WHERE ts.source_file_id IN (SELECT logical_source_id FROM source_versions WHERE id IN (\(marks)))
+            ORDER BY ts.source_file_id, ts.ordinal ASC;
+            """, chunk.map { SQLValue.uuid($0) })
+            out += rows.compactMap(decode)
+        }
+        return out
+    }
+
     public func segments(forSource fileID: UUID) async throws -> [TranscriptSegment] {
         let rows = try await database.query("""
         SELECT id, source_file_id, source_url, ordinal, start_time, end_time, speaker,

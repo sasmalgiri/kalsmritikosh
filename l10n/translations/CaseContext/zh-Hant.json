@@ -1382,5 +1382,22 @@
  "lang.confirm": "確認語言",
  "lang.confirm.clear": "不確定——使用偵測結果",
  "lang.confirm.hint": "在這台 Mac 上記錄此來源的語言。來源的文字不會改變。",
- "lang.negative.head": "在依賴「未找到」之前——搜尋對這些來源的涵蓋較弱："
+ "lang.negative.head": "在依賴「未找到」之前——搜尋對這些來源的涵蓋較弱：",
+ "uncertain.lowConfidence": "以低信心度轉寫（%@ %%）",
+ "uncertain.alike": "「%@」和「%@」拼寫相近——僅憑這一點不算相符",
+ "uncertain.surname": "「%@」和「%@」姓氏相同——僅憑這一點不算相符",
+ "uncertain.title": "需要核對的姓名、日期和金額",
+ "uncertain.subtitle": "從錄音中以低信心度讀取的內容，或拼寫相近的姓名，且此案件的某筆記錄依賴它們。拼寫相近或姓氏相同絕不會使兩個人成為同一人。",
+ "uncertain.none": "沒有記錄所依賴的不確定內容。要在此核對，請在案件工具中轉寫錄音。",
+ "uncertain.open": "在 %@ 開啟",
+ "uncertain.affects": "依賴它的記錄：%@",
+ "uncertain.unresolved": "保持未解決——仍需核對",
+ "uncertain.correction": "應為",
+ "uncertain.record": "記錄更正",
+ "uncertain.same": "同一人",
+ "uncertain.separate": "不同的人",
+ "uncertain.correct": "更正…",
+ "uncertain.keep": "依讀取保留",
+ "uncertain.leave": "保持未解決",
+ "uncertain.updated": "已依更正更新的記錄：%@。先前的措辭保留在案件歷史中。"
 }

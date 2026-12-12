@@ -1382,5 +1382,22 @@
  "lang.confirm": "Confirmer la langue",
  "lang.confirm.clear": "Pas sûr — utiliser la langue détectée",
  "lang.confirm.hint": "Enregistre la langue de cette source sur ce Mac. Le texte de la source n’est pas modifié.",
- "lang.negative.head": "Avant de vous fier à « rien trouvé » — la recherche atteint moins bien ces sources :"
+ "lang.negative.head": "Avant de vous fier à « rien trouvé » — la recherche atteint moins bien ces sources :",
+ "uncertain.lowConfidence": "transcrit avec une faible confiance (%@ %%)",
+ "uncertain.alike": "« %@ » et « %@ » s’écrivent de façon proche — pas une correspondance à elle seule",
+ "uncertain.surname": "« %@ » et « %@ » partagent un nom de famille — pas une correspondance à elle seule",
+ "uncertain.title": "Noms, dates et montants à vérifier",
+ "uncertain.subtitle": "Lus avec une faible confiance dans un enregistrement, ou noms qui s’écrivent de façon proche, sur lesquels s’appuie une entrée de ce dossier. Une orthographe proche ou un nom de famille commun ne font jamais de deux personnes une seule.",
+ "uncertain.none": "Rien d’incertain sur quoi s’appuie une entrée. Transcrivez un enregistrement dans Outils du dossier pour le vérifier ici.",
+ "uncertain.open": "Ouvrir à %@",
+ "uncertain.affects": "Entrées qui s’y appuient : %@",
+ "uncertain.unresolved": "Laissé non résolu — encore à vérifier",
+ "uncertain.correction": "Ce que cela devrait dire",
+ "uncertain.record": "Consigner la correction",
+ "uncertain.same": "Même personne",
+ "uncertain.separate": "Personnes distinctes",
+ "uncertain.correct": "Corriger…",
+ "uncertain.keep": "Garder tel que lu",
+ "uncertain.leave": "Laisser non résolu",
+ "uncertain.updated": "Entrées mises à jour avec la correction : %@. L’ancienne formulation reste dans l’historique du dossier."
 }

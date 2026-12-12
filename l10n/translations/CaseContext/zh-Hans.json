@@ -1382,5 +1382,22 @@
  "lang.confirm": "确认语言",
  "lang.confirm.clear": "不确定——使用检测结果",
  "lang.confirm.hint": "在这台 Mac 上记录此来源的语言。来源的文本不会改变。",
- "lang.negative.head": "在依赖“未找到”之前——搜索对这些来源的覆盖较弱："
+ "lang.negative.head": "在依赖“未找到”之前——搜索对这些来源的覆盖较弱：",
+ "uncertain.lowConfidence": "以低置信度转写（%@ %%）",
+ "uncertain.alike": "“%@”和“%@”拼写相近——仅凭这一点不算匹配",
+ "uncertain.surname": "“%@”和“%@”姓氏相同——仅凭这一点不算匹配",
+ "uncertain.title": "需要核对的姓名、日期和金额",
+ "uncertain.subtitle": "从录音中以低置信度读取的内容，或拼写相近的姓名，且此案件的某条记录依赖它们。拼写相近或姓氏相同绝不会使两个人成为同一人。",
+ "uncertain.none": "没有记录所依赖的不确定内容。要在此核对，请在案件工具中转写录音。",
+ "uncertain.open": "在 %@ 打开",
+ "uncertain.affects": "依赖它的记录：%@",
+ "uncertain.unresolved": "保持未解决——仍需核对",
+ "uncertain.correction": "应为",
+ "uncertain.record": "记录更正",
+ "uncertain.same": "同一人",
+ "uncertain.separate": "不同的人",
+ "uncertain.correct": "更正…",
+ "uncertain.keep": "按读取保留",
+ "uncertain.leave": "保持未解决",
+ "uncertain.updated": "已按更正更新的记录：%@。之前的措辞保留在案件历史中。"
 }

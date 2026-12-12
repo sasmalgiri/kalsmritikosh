@@ -1382,5 +1382,22 @@
  "lang.confirm": "言語を確認",
  "lang.confirm.clear": "わからない — 検出結果を使う",
  "lang.confirm.hint": "このMacにこのソースの言語を記録します。ソースの本文は変わりません。",
- "lang.negative.head": "「何も見つからない」に頼る前に — 検索はこれらのソースに十分届きません："
+ "lang.negative.head": "「何も見つからない」に頼る前に — 検索はこれらのソースに十分届きません：",
+ "uncertain.lowConfidence": "低い確信度で書き起こし（%@ %%）",
+ "uncertain.alike": "「%@」と「%@」は綴りが似ています — それだけでは一致とはしません",
+ "uncertain.surname": "「%@」と「%@」は姓が同じです — それだけでは一致とはしません",
+ "uncertain.title": "確認が必要な名前・日付・金額",
+ "uncertain.subtitle": "録音から低い確信度で読み取られたもの、または綴りの似た名前で、この案件の記載が根拠にしているもの。綴りが似ている、姓が同じというだけで2人を同一人物にすることはありません。",
+ "uncertain.none": "記載が根拠にしている不確かなものはありません。ここで確認するには、案件ツールで録音を書き起こしてください。",
+ "uncertain.open": "%@ で開く",
+ "uncertain.affects": "これを根拠にしている記載：%@",
+ "uncertain.unresolved": "未解決のまま — 要確認",
+ "uncertain.correction": "正しい読み",
+ "uncertain.record": "訂正を記録",
+ "uncertain.same": "同一人物",
+ "uncertain.separate": "別人",
+ "uncertain.correct": "訂正…",
+ "uncertain.keep": "読み取りどおり残す",
+ "uncertain.leave": "未解決のままにする",
+ "uncertain.updated": "訂正で更新した記載：%@。以前の表現は案件の履歴に残ります。"
 }

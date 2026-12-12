@@ -1382,5 +1382,22 @@
  "lang.confirm": "Confirmar idioma",
  "lang.confirm.clear": "No estoy seguro: usar lo detectado",
  "lang.confirm.hint": "Registra el idioma de esta fuente en este Mac. El texto de la fuente no cambia.",
- "lang.negative.head": "Antes de confiar en «no se encontró nada»: la búsqueda llega peor a estas fuentes:"
+ "lang.negative.head": "Antes de confiar en «no se encontró nada»: la búsqueda llega peor a estas fuentes:",
+ "uncertain.lowConfidence": "transcrito con poca confianza (%@ %%)",
+ "uncertain.alike": "«%@» y «%@» se escriben de forma parecida; eso solo no es una coincidencia",
+ "uncertain.surname": "«%@» y «%@» comparten apellido; eso solo no es una coincidencia",
+ "uncertain.title": "Nombres, fechas e importes por comprobar",
+ "uncertain.subtitle": "Leídos con poca confianza de una grabación, o nombres que se escriben parecido, en los que se apoya una entrada de este caso. Una grafía parecida o un apellido compartido nunca convierten a dos personas en una.",
+ "uncertain.none": "Nada incierto en lo que se apoye una entrada. Transcriba una grabación en Herramientas del caso para comprobarla aquí.",
+ "uncertain.open": "Abrir en %@",
+ "uncertain.affects": "Entradas que se apoyan en esto: %@",
+ "uncertain.unresolved": "Sin resolver: aún por comprobar",
+ "uncertain.correction": "Cómo debería decir",
+ "uncertain.record": "Registrar la corrección",
+ "uncertain.same": "La misma persona",
+ "uncertain.separate": "Personas distintas",
+ "uncertain.correct": "Corregir…",
+ "uncertain.keep": "Mantener como se leyó",
+ "uncertain.leave": "Dejar sin resolver",
+ "uncertain.updated": "Entradas actualizadas con la corrección: %@. La redacción anterior queda en el historial del caso."
 }

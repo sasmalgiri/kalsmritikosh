@@ -1382,5 +1382,22 @@
  "lang.confirm": "Sprache bestätigen",
  "lang.confirm.clear": "Nicht sicher — Erkanntes verwenden",
  "lang.confirm.hint": "Hält die Sprache dieser Quelle auf diesem Mac fest. Der Text der Quelle wird nicht geändert.",
- "lang.negative.head": "Bevor Sie sich auf „nichts gefunden“ verlassen — die Suche erreicht diese Quellen schlechter:"
+ "lang.negative.head": "Bevor Sie sich auf „nichts gefunden“ verlassen — die Suche erreicht diese Quellen schlechter:",
+ "uncertain.lowConfidence": "mit geringer Sicherheit transkribiert (%@ %%)",
+ "uncertain.alike": "„%@“ und „%@“ werden ähnlich geschrieben — für sich allein keine Übereinstimmung",
+ "uncertain.surname": "„%@“ und „%@“ haben denselben Nachnamen — für sich allein keine Übereinstimmung",
+ "uncertain.title": "Zu prüfende Namen, Daten und Beträge",
+ "uncertain.subtitle": "Mit geringer Sicherheit aus einer Aufnahme gelesen oder ähnlich geschriebene Namen, auf die sich ein Eintrag dieses Falls stützt. Ähnliche Schreibweise oder gleicher Nachname machen zwei Personen nie zu einer.",
+ "uncertain.none": "Nichts Unsicheres, auf das sich ein Eintrag stützt. Transkribieren Sie eine Aufnahme unter „Fallwerkzeuge“, um sie hier zu prüfen.",
+ "uncertain.open": "Öffnen bei %@",
+ "uncertain.affects": "Einträge, die sich darauf stützen: %@",
+ "uncertain.unresolved": "Offen gelassen — noch zu prüfen",
+ "uncertain.correction": "Wie es lauten sollte",
+ "uncertain.record": "Korrektur festhalten",
+ "uncertain.same": "Dieselbe Person",
+ "uncertain.separate": "Verschiedene Personen",
+ "uncertain.correct": "Korrigieren…",
+ "uncertain.keep": "Wie gelesen behalten",
+ "uncertain.leave": "Offen lassen",
+ "uncertain.updated": "Mit der Korrektur aktualisierte Einträge: %@. Die frühere Formulierung bleibt im Verlauf des Falls."
 }

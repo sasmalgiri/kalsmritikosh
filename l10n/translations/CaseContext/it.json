@@ -1382,5 +1382,22 @@
  "lang.confirm": "Conferma la lingua",
  "lang.confirm.clear": "Non sono sicuro: usa quella rilevata",
  "lang.confirm.hint": "Registra la lingua di questa fonte su questo Mac. Il testo della fonte non cambia.",
- "lang.negative.head": "Prima di fidarti di «nessun risultato»: la ricerca raggiunge peggio queste fonti:"
+ "lang.negative.head": "Prima di fidarti di «nessun risultato»: la ricerca raggiunge peggio queste fonti:",
+ "uncertain.lowConfidence": "trascritto con bassa affidabilità (%@ %%)",
+ "uncertain.alike": "«%@» e «%@» si scrivono in modo simile: da solo non è una corrispondenza",
+ "uncertain.surname": "«%@» e «%@» hanno lo stesso cognome: da solo non è una corrispondenza",
+ "uncertain.title": "Nomi, date e importi da verificare",
+ "uncertain.subtitle": "Letti con bassa affidabilità da una registrazione, o nomi scritti in modo simile, su cui si basa una voce di questo caso. Una grafia simile o un cognome condiviso non rendono mai due persone una sola.",
+ "uncertain.none": "Niente di incerto su cui si basi una voce. Trascrivi una registrazione in Strumenti del caso per verificarla qui.",
+ "uncertain.open": "Apri a %@",
+ "uncertain.affects": "Voci che vi si basano: %@",
+ "uncertain.unresolved": "Lasciato irrisolto: ancora da verificare",
+ "uncertain.correction": "Come dovrebbe dire",
+ "uncertain.record": "Registra la correzione",
+ "uncertain.same": "Stessa persona",
+ "uncertain.separate": "Persone diverse",
+ "uncertain.correct": "Correggi…",
+ "uncertain.keep": "Mantieni come letto",
+ "uncertain.leave": "Lascia irrisolto",
+ "uncertain.updated": "Voci aggiornate con la correzione: %@. La formulazione precedente resta nella cronologia del caso."
 }
