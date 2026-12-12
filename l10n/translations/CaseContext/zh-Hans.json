@@ -1284,5 +1284,21 @@
  "report.reads.name.references": "证据引用检查",
  "report.reads.name.money": "资金记录",
  "report.reads.name.named": "文档中的姓名和日期",
- "report.reads.heading": "生成本报告时未检查的内容"
+ "report.reads.heading": "生成本报告时未检查的内容",
+ "next.headline.arrived": "检查“%@”已收到的内容",
+ "next.order.tasks": "最早到期的排在前面。",
+ "next.headline.missing": "查看缺少的：%@",
+ "next.headline.overdue": "跟进“%@”",
+ "next.headline.overdueMany": "查看逾期的请求（%@）",
+ "next.order.requests": "最早到期的排在前面；同一日期时，缺少项目较多的请求排在前面。",
+ "next.resolved": "“%@”已不再待处理——已在别处处理（另一个窗口或之后的更改）。已重新读取案件。",
+ "next.a11y.label": "下一步：%@",
+ "next.a11y.hint": "打开此步骤涉及的记录。",
+ "next.opened": "已打开：%@",
+ "next.orderLine": "顺序：%@",
+ "next.back": "返回原处",
+ "next.then": "下一个未解决：%@",
+ "next.bar.a11y": "下一步",
+ "next.filter.showing": "正在显示 %@ 个逾期请求。",
+ "next.filter.all": "显示所有请求"
 }

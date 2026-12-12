@@ -1284,5 +1284,21 @@
  "report.reads.name.references": "Prüfung der Beweisverweise",
  "report.reads.name.money": "Geldaufzeichnungen",
  "report.reads.name.named": "Namen und Daten in den Dokumenten",
- "report.reads.heading": "Beim Erstellen dieses Berichts nicht geprüft"
+ "report.reads.heading": "Beim Erstellen dieses Berichts nicht geprüft",
+ "next.headline.arrived": "Prüfen, was für „%@“ eingegangen ist",
+ "next.order.tasks": "Früheste Fälligkeit zuerst.",
+ "next.headline.missing": "Fehlendes prüfen: %@",
+ "next.headline.overdue": "„%@“ nachverfolgen",
+ "next.headline.overdueMany": "Überfällige Anforderungen prüfen (%@)",
+ "next.order.requests": "Früheste Fälligkeit zuerst; am selben Tag die Anforderung mit mehr fehlenden Positionen zuerst.",
+ "next.resolved": "„%@“ ist nicht mehr offen — es wurde anderswo erledigt (in einem anderen Fenster oder durch eine spätere Änderung). Der Fall wurde erneut gelesen.",
+ "next.a11y.label": "Nächster Schritt: %@",
+ "next.a11y.hint": "Öffnet den Eintrag, um den es bei diesem Schritt geht.",
+ "next.opened": "Geöffnet: %@",
+ "next.orderLine": "Reihenfolge: %@",
+ "next.back": "Zurück, wo Sie waren",
+ "next.then": "Nächster offener Punkt: %@",
+ "next.bar.a11y": "Nächster Schritt",
+ "next.filter.showing": "Die %@ überfälligen Anforderungen werden angezeigt.",
+ "next.filter.all": "Alle Anforderungen zeigen"
 }

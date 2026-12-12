@@ -1284,5 +1284,21 @@
  "report.reads.name.references": "Controllo dei riferimenti alle prove",
  "report.reads.name.money": "Movimenti di denaro",
  "report.reads.name.named": "Nomi e date nei documenti",
- "report.reads.heading": "Non verificato alla redazione di questo rapporto"
+ "report.reads.heading": "Non verificato alla redazione di questo rapporto",
+ "next.headline.arrived": "Controllare cosa è arrivato per «%@»",
+ "next.order.tasks": "Prima la scadenza più vicina.",
+ "next.headline.missing": "Esaminare ciò che manca: %@",
+ "next.headline.overdue": "Sollecitare «%@»",
+ "next.headline.overdueMany": "Esaminare le richieste scadute (%@)",
+ "next.order.requests": "Prima la scadenza più vecchia; a parità di data, prima la richiesta con più elementi mancanti.",
+ "next.resolved": "«%@» non è più in sospeso: è stato gestito altrove (un’altra finestra o una modifica successiva). Il caso è stato riletto.",
+ "next.a11y.label": "Azione successiva: %@",
+ "next.a11y.hint": "Apre il record a cui si riferisce questo passo.",
+ "next.opened": "Aperto: %@",
+ "next.orderLine": "Ordine: %@",
+ "next.back": "Torna dove eri",
+ "next.then": "Prossimo non risolto: %@",
+ "next.bar.a11y": "Azione successiva",
+ "next.filter.showing": "Sono mostrate le %@ richieste scadute.",
+ "next.filter.all": "Mostra tutte le richieste"
 }

@@ -1284,5 +1284,21 @@
  "report.reads.name.references": "증거 참조 확인",
  "report.reads.name.money": "금전 기록",
  "report.reads.name.named": "문서 속 이름과 날짜",
- "report.reads.heading": "이 보고서를 작성할 때 확인하지 못한 항목"
+ "report.reads.heading": "이 보고서를 작성할 때 확인하지 못한 항목",
+ "next.headline.arrived": "“%@”에 도착한 자료 확인",
+ "next.order.tasks": "마감일이 이른 순서.",
+ "next.headline.missing": "누락된 항목 검토: %@",
+ "next.headline.overdue": "“%@” 후속 조치",
+ "next.headline.overdueMany": "기한이 지난 요청 검토(%@)",
+ "next.order.requests": "마감일이 이른 순서이며, 같은 날짜에서는 누락 항목이 더 많은 요청이 먼저입니다.",
+ "next.resolved": "“%@”은(는) 더 이상 미결이 아닙니다. 다른 곳(다른 창 또는 이후 변경)에서 처리되었습니다. 사건을 다시 읽었습니다.",
+ "next.a11y.label": "다음 작업: %@",
+ "next.a11y.hint": "이 단계가 가리키는 기록을 엽니다.",
+ "next.opened": "열림: %@",
+ "next.orderLine": "순서: %@",
+ "next.back": "있던 곳으로 돌아가기",
+ "next.then": "다음 미해결 항목: %@",
+ "next.bar.a11y": "다음 작업",
+ "next.filter.showing": "기한이 지난 요청 %@건을 표시합니다.",
+ "next.filter.all": "모든 요청 보기"
 }

@@ -69,10 +69,29 @@ struct CaseEvidenceRequestsSection: View {
                 newRequestForm.disabled(closed)
             }
             .accessibilityIdentifier("case.requests.new")
-            ForEach(model.requests) { file in
+            // Gap review E05 — several overdue requests opened from a next action: only those, in the stated order.
+            if let filter = model.requestFilter {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(format: CaseContextText.text("next.filter.showing", "Showing the %@ overdue requests."), String(filter.ids.count)))
+                            .font(.caption.weight(.semibold))
+                        if let why = filter.reason {
+                            Text(String(format: CaseContextText.text("next.orderLine", "Order: %@"), why)).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    Spacer()
+                    Button(CaseContextText.text("next.filter.all", "Show all requests")) { model.requestFilter = nil }
+                        .buttonStyle(.borderless).font(.caption)
+                        .accessibilityIdentifier("case.requests.showAll")
+                }
+                .accessibilityElement(children: .combine)
+            }
+            ForEach(model.visibleRequests) { file in
                 EvidenceRequestRow(model: model, s: s, file: file, closed: closed) { text in draft = DraftText(text: text) }
+                    .caseNextRecord(model, file.id)
             }
         }
+        .id(CaseFileModel.requestsAnchor)
         .sheet(item: $draft) { d in
             VStack(alignment: .leading, spacing: 10) {
                 Text("Draft request").font(.headline)
@@ -163,6 +182,24 @@ struct EvidenceRequestRow: View {
     @State private var withdrawReason = ""
     /// ADAPT-10: documents waiting in the case's intake (not yet in the case).
     @State private var waiting: [PendingCaseSource] = []
+    /// Gap review E05 — the first control to use when a next action opened this request.
+    @FocusState private var linkFocused: Bool
+
+    /// The item a next action opened this request for (nil: none, or another request).
+    private var focusedItem: UUID? {
+        if case .request(let id, let item)? = model.nextFocus, id == file.id { return item }
+        return nil
+    }
+
+    /// Opened by a next action: the missing item is chosen and the document picker focused.
+    private func takeFocus() {
+        guard case .request(let id, let item)? = model.nextFocus, id == file.id else { return }
+        if let item { linkItem = item }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(250))
+            linkFocused = true
+        }
+    }
 
     var body: some View {
         let r = file.request
@@ -170,6 +207,8 @@ struct EvidenceRequestRow: View {
         DisclosureGroup(isExpanded: Binding(get: { model.workspace.state.selectedRequestID == r.id },
                                              set: { model.workspace.state.selectedRequestID = $0 ? r.id : nil })) {
             details(r, progress).padding(.top, 6).task { await loadWaiting() }
+                .onAppear { takeFocus() }
+                .onChange(of: model.nextFocus) { _, _ in takeFocus() }
         } label: {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
@@ -233,11 +272,14 @@ struct EvidenceRequestRow: View {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Image(systemName: got.contains(where: \.counts) ? "checkmark.circle.fill" : "circle")
                                 .foregroundStyle(got.contains(where: \.counts) ? .green : .secondary).accessibilityHidden(true)
-                            Text(item.label).font(.caption)
+                            Text(item.label).font(.caption.weight(focusedItem == item.id ? .semibold : .regular))
                             Text(receivedLine(got))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
+                        .padding(.horizontal, focusedItem == item.id ? 4 : 0)
+                        .background(focusedItem == item.id ? Color.orange.opacity(0.18) : Color.clear, in: RoundedRectangle(cornerRadius: 4))
                         .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(focusedItem == item.id ? .isSelected : [])
                     }
                 }
             }
@@ -290,6 +332,7 @@ struct EvidenceRequestRow: View {
                     }
                 }
                 .frame(maxWidth: 320)
+                .focused($linkFocused)
                 if !file.items.isEmpty {
                     Picker("For item", selection: $linkItem) {
                         Text("No particular item").tag(UUID?.none)

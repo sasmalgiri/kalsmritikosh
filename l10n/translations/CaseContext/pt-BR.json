@@ -1284,5 +1284,21 @@
  "report.reads.name.references": "Verificação de referências de provas",
  "report.reads.name.money": "Registros financeiros",
  "report.reads.name.named": "Nomes e datas nos documentos",
- "report.reads.heading": "Não verificado ao elaborar este relatório"
+ "report.reads.heading": "Não verificado ao elaborar este relatório",
+ "next.headline.arrived": "Verificar o que chegou para “%@”",
+ "next.order.tasks": "Prazo mais antigo primeiro.",
+ "next.headline.missing": "Revisar o que falta: %@",
+ "next.headline.overdue": "Cobrar “%@”",
+ "next.headline.overdueMany": "Revisar as solicitações atrasadas (%@)",
+ "next.order.requests": "Prazo mais antigo primeiro; na mesma data, primeiro a solicitação com mais itens faltando.",
+ "next.resolved": "“%@” não está mais pendente — foi resolvido em outro lugar (outra janela ou uma alteração posterior). O caso foi lido novamente.",
+ "next.a11y.label": "Próxima ação: %@",
+ "next.a11y.hint": "Abre o registro a que esta etapa se refere.",
+ "next.opened": "Aberto: %@",
+ "next.orderLine": "Ordem: %@",
+ "next.back": "Voltar para onde você estava",
+ "next.then": "Próximo pendente: %@",
+ "next.bar.a11y": "Próxima ação",
+ "next.filter.showing": "Mostrando as %@ solicitações atrasadas.",
+ "next.filter.all": "Mostrar todas as solicitações"
 }

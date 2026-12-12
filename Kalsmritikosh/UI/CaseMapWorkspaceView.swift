@@ -349,7 +349,9 @@ struct CaseMapWorkspaceView: View {
                     .buttonStyle(.borderless)
                     .help("Read the case again from the library. Nothing is sent anywhere.")
             }
+            // Gap review E05 — one compact next action at every size: below 900 pt, where Case details folds, it stays here.
             if compactChrome {
+                compactNextAction(compact: true)
                 // The folded controls' keyboard shortcuts keep working.
                 Button("What haven't we considered?") {
                     methodReview = CaseMethodReviewTarget(caseID: model.caseID, question: nil, title: map.projection?.title ?? "This case")
@@ -411,7 +413,16 @@ struct CaseMapWorkspaceView: View {
             .frame(width: 0, height: 0).opacity(0).accessibilityHidden(true)
     }
 
+    /// Gap review E05 — the next action with its reason (one line when the header is folded).
+    private func compactNextAction(compact: Bool) -> some View {
+        CaseCompactNextAction(model: model, compact: compact) { step in
+            CaseNextNavigator.openChecked(step, model: model, app: appState, fromMap: true)
+        }
+        .buttonStyle(.borderless)
+    }
+
     @ViewBuilder private func fullHeaderDetails(_ counts: CaseMapWorkspaceModel.HeaderCounts) -> some View {
+            compactNextAction(compact: false)
             HStack(alignment: .top, spacing: 6) {
                 Image(systemName: "questionmark.circle").foregroundStyle(.secondary).accessibilityHidden(true)
                 if let q = map.projection?.question {
@@ -488,11 +499,8 @@ struct CaseMapWorkspaceView: View {
 
     private func nextAction() {
         guard let step = model.glance?.nextStep else { return }
-        // The step is done in the case sections; the map is kept where it was.
-        var m = model.workspace.state.map ?? CaseMapWorkspaceMemory()
-        m.showsSections = true
-        model.workspace.state.map = m
-        CaseGlanceSection.follow(step, model: model)
+        // The step is done in the case sections; the map is kept where it was (Back returns to it — gap review E05).
+        CaseNextNavigator.openChecked(step, model: model, app: appState, fromMap: true)
     }
 
     // MARK: View strip, breadcrumb, Back

@@ -1284,5 +1284,21 @@
  "report.reads.name.references": "Comprobación de referencias de pruebas",
  "report.reads.name.money": "Registros de dinero",
  "report.reads.name.named": "Nombres y fechas de los documentos",
- "report.reads.heading": "No comprobado al elaborar este informe"
+ "report.reads.heading": "No comprobado al elaborar este informe",
+ "next.headline.arrived": "Revisar lo recibido para «%@»",
+ "next.order.tasks": "Primero la fecha límite más próxima.",
+ "next.headline.missing": "Revisar lo que falta: %@",
+ "next.headline.overdue": "Hacer seguimiento de «%@»",
+ "next.headline.overdueMany": "Revisar las solicitudes vencidas (%@)",
+ "next.order.requests": "Primero la fecha límite más antigua; en la misma fecha, primero la solicitud con más elementos pendientes.",
+ "next.resolved": "«%@» ya no está pendiente: se resolvió en otro lugar (otra ventana o un cambio posterior). El caso se ha vuelto a leer.",
+ "next.a11y.label": "Siguiente acción: %@",
+ "next.a11y.hint": "Abre el registro al que se refiere este paso.",
+ "next.opened": "Abierto: %@",
+ "next.orderLine": "Orden: %@",
+ "next.back": "Volver a donde estaba",
+ "next.then": "Siguiente pendiente: %@",
+ "next.bar.a11y": "Siguiente acción",
+ "next.filter.showing": "Se muestran las %@ solicitudes vencidas.",
+ "next.filter.all": "Mostrar todas las solicitudes"
 }

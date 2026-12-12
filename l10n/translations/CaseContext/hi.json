@@ -1284,5 +1284,21 @@
  "report.reads.name.references": "साक्ष्य-संदर्भ जाँच",
  "report.reads.name.money": "धन रिकॉर्ड",
  "report.reads.name.named": "दस्तावेज़ों में नाम और तारीखें",
- "report.reads.heading": "यह रिपोर्ट बनाते समय जाँचा नहीं गया"
+ "report.reads.heading": "यह रिपोर्ट बनाते समय जाँचा नहीं गया",
+ "next.headline.arrived": "“%@” के लिए जो आया है उसे जाँचें",
+ "next.order.tasks": "सबसे पहले की नियत तिथि पहले।",
+ "next.headline.missing": "छूटी हुई चीज़ देखें: %@",
+ "next.headline.overdue": "“%@” का फ़ॉलो-अप करें",
+ "next.headline.overdueMany": "समय-सीमा पार अनुरोध देखें (%@)",
+ "next.order.requests": "सबसे पहले की नियत तिथि पहले; एक ही तिथि पर, जिस अनुरोध में अधिक आइटम बाकी हैं वह पहले।",
+ "next.resolved": "“%@” अब बाकी नहीं है — इसे कहीं और निपटाया गया (किसी दूसरी विंडो में या बाद के बदलाव से)। केस फिर से पढ़ा गया।",
+ "next.a11y.label": "अगला कदम: %@",
+ "next.a11y.hint": "वह रिकॉर्ड खोलता है जिसके बारे में यह कदम है।",
+ "next.opened": "खोला गया: %@",
+ "next.orderLine": "क्रम: %@",
+ "next.back": "जहाँ थे वहाँ लौटें",
+ "next.then": "अगला अनसुलझा: %@",
+ "next.bar.a11y": "अगला कदम",
+ "next.filter.showing": "समय-सीमा पार %@ अनुरोध दिखाए जा रहे हैं।",
+ "next.filter.all": "सभी अनुरोध दिखाएँ"
 }

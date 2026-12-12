@@ -1284,5 +1284,21 @@
  "report.reads.name.references": "Contrôle des références aux pièces",
  "report.reads.name.money": "Mouvements d’argent",
  "report.reads.name.named": "Noms et dates dans les documents",
- "report.reads.heading": "Non vérifié lors de l’établissement de ce rapport"
+ "report.reads.heading": "Non vérifié lors de l’établissement de ce rapport",
+ "next.headline.arrived": "Vérifier ce qui est arrivé pour « %@ »",
+ "next.order.tasks": "Échéance la plus ancienne d’abord.",
+ "next.headline.missing": "Examiner l’élément manquant : %@",
+ "next.headline.overdue": "Relancer « %@ »",
+ "next.headline.overdueMany": "Examiner les demandes en retard (%@)",
+ "next.order.requests": "Échéance la plus ancienne d’abord ; à date égale, la demande avec le plus d’éléments manquants d’abord.",
+ "next.resolved": "« %@ » n’est plus en attente : cela a été traité ailleurs (une autre fenêtre ou une modification ultérieure). Le dossier a été relu.",
+ "next.a11y.label": "Action suivante : %@",
+ "next.a11y.hint": "Ouvre l’enregistrement concerné par cette étape.",
+ "next.opened": "Ouvert : %@",
+ "next.orderLine": "Ordre : %@",
+ "next.back": "Revenir où vous étiez",
+ "next.then": "Point suivant non résolu : %@",
+ "next.bar.a11y": "Action suivante",
+ "next.filter.showing": "Affichage des %@ demandes en retard.",
+ "next.filter.all": "Afficher toutes les demandes"
 }

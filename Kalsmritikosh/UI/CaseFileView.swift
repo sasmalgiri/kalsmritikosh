@@ -72,6 +72,13 @@ final class CaseFileModel {
     /// A section of the open tab to scroll to (the overview's counts point at the contradiction list).
     var scrollTarget: String?
     static let contradictionsAnchor = "case.contradictions.section"
+    static let requestsAnchor = "case.requests.section"
+    /// Gap review E05 — the record a next action opened (highlighted, its first control focused), what was opened with where
+    /// to go Back to, the requests shown as a list in a stated order, and "resolved elsewhere".
+    var nextFocus: CaseNextTarget?
+    var nextOpened: CaseNextOpened?
+    var requestFilter: CaseRequestFilter?
+    var nextNotice: String?
 
     /// Living case map (M2) — the map workspace over the same workspace preference and the same review model.
     let map: CaseMapWorkspaceModel
@@ -843,6 +850,7 @@ public struct CaseFileView: View {
                 .padding(.horizontal, 20).padding(.top, 8)
             }
             Divider().padding(.top, 10)
+            if !model.showsMap(previewOn: mapPreview) { CaseNextActionBar(model: model) }
             if model.showsMap(previewOn: mapPreview), let s = model.snapshot {
                 // GUI walk 2026-11-13 D2 — pinned to the space it is given. Unpinned, the map workspace (no scroll view
                 // of its own) reported the height its wrapping text needs at the split view's narrow sizing probe —
@@ -875,6 +883,15 @@ public struct CaseFileView: View {
                             guard let target else { return }
                             withAnimation { proxy.scrollTo(target, anchor: .top) }
                             model.scrollTarget = nil
+                        }
+                        .onAppear {
+                            // Gap review E05 — opened from the map: the sections appear with the record to scroll to.
+                            guard let target = model.scrollTarget else { return }
+                            Task { @MainActor in
+                                try? await Task.sleep(for: .milliseconds(150))
+                                withAnimation { proxy.scrollTo(target, anchor: .top) }
+                                model.scrollTarget = nil
+                            }
                         }
                     }
                 }
@@ -1404,7 +1421,7 @@ struct CaseGlanceSection: View {
                 .accessibilityIdentifier("case.glance.limits")
             }
             if let next = glance.nextStep {
-                Button { Self.follow(next, model: model) } label: {
+                Button { CaseNextNavigator.openChecked(next, model: model, app: appState, fromMap: false) } label: {
                     Label("Next: \(CaseOverviewTab.worded(next, caseID: model.caseID))", systemImage: "arrow.right.circle.fill").multilineTextAlignment(.leading)
                 }
                 .buttonStyle(.borderless)
@@ -1477,10 +1494,10 @@ struct CaseGlanceSection: View {
         }
     }
 
-    /// Follow a next step: its tab, or — for the contradictions waiting on the overview — the list itself.
+    /// Follow a next step. Gap review E05: the precise record it names — the request and its missing item, the overdue
+    /// requests as an ordered list, the contradiction list, the task, interview, allegation or hold — else its tab.
     static func follow(_ step: CaseNextStep, model: CaseFileModel) {
-        if step.place == .overview, step.id.hasPrefix("contradictions-") { go(.contradictions, model: model) }
-        else { model.tab = CaseOverviewTab.tab(step.place) }
+        CaseNextNavigator.open(step, model: model)
     }
 
     /// Follow a count: the contradiction list on the overview, Professional Jobs, or a case tab.
@@ -1646,7 +1663,7 @@ struct CasePlanTab: View {
                     }.disabled(reason: newAllegation.trimmingCharacters(in: .whitespaces).isEmpty ? "No \(lang.issue) typed." : nil,
                                remedy: "Type the \(lang.issue) first.")
                 }
-                ForEach(s.allegations) { a in allegationRow(a) }
+                ForEach(s.allegations) { a in allegationRow(a).caseNextRecord(model, a.id) }
             }
     }
 
@@ -1797,7 +1814,7 @@ struct CaseTasksTab: View {
             }
             CaseSection(title: "Tasks", subtitle: "\(s.tasks.filter { $0.task.status == .completed }.count) of \(s.tasks.count) done") {
                 if s.tasks.isEmpty { Text("No tasks yet — add one below.").foregroundStyle(.secondary) }
-                ForEach(s.tasks) { item in row(item) }
+                ForEach(s.tasks) { item in row(item).caseNextRecord(model, item.id) }
             }
             // ACTION-06 / ACTION-07: dates with their basis, and one change to several tasks.
             CaseTaskDatesBulkSection(model: model, tasks: s.tasks)
@@ -1984,6 +2001,7 @@ struct CasePeopleTab: View {
                         Spacer()
                         Button("Open") { editing = iv }
                     }
+                    .caseNextRecord(model, iv.id)
                 }
             }
         }
@@ -2403,6 +2421,7 @@ struct CaseEvidenceTab: View {
                             }.buttonStyle(.borderless)
                         }
                     }
+                    .caseNextRecord(model, h.id)
                 }
             }
             CaseSection(title: "Redaction log", subtitle: "What was redacted, where and why — produced with any redacted set.") {

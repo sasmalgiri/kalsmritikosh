@@ -1284,5 +1284,21 @@
  "report.reads.name.references": "證據引用檢查",
  "report.reads.name.money": "資金紀錄",
  "report.reads.name.named": "文件中的姓名和日期",
- "report.reads.heading": "產生本報告時未檢查的內容"
+ "report.reads.heading": "產生本報告時未檢查的內容",
+ "next.headline.arrived": "檢查「%@」已收到的內容",
+ "next.order.tasks": "最早到期的排在前面。",
+ "next.headline.missing": "檢視缺少的：%@",
+ "next.headline.overdue": "跟進「%@」",
+ "next.headline.overdueMany": "檢視逾期的請求（%@）",
+ "next.order.requests": "最早到期的排在前面；同一日期時，缺少項目較多的請求排在前面。",
+ "next.resolved": "「%@」已不再待處理——已在別處處理（另一個視窗或之後的變更）。已重新讀取案件。",
+ "next.a11y.label": "下一步：%@",
+ "next.a11y.hint": "開啟此步驟涉及的記錄。",
+ "next.opened": "已開啟：%@",
+ "next.orderLine": "順序：%@",
+ "next.back": "返回原處",
+ "next.then": "下一個未解決：%@",
+ "next.bar.a11y": "下一步",
+ "next.filter.showing": "正在顯示 %@ 個逾期請求。",
+ "next.filter.all": "顯示所有請求"
 }

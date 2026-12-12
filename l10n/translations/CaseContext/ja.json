@@ -1284,5 +1284,21 @@
  "report.reads.name.references": "証拠参照のチェック",
  "report.reads.name.money": "金銭記録",
  "report.reads.name.named": "書類中の名前と日付",
- "report.reads.heading": "この報告書の作成時に確認できなかった項目"
+ "report.reads.heading": "この報告書の作成時に確認できなかった項目",
+ "next.headline.arrived": "「%@」に届いたものを確認",
+ "next.order.tasks": "期限の早い順。",
+ "next.headline.missing": "不足分を確認：%@",
+ "next.headline.overdue": "「%@」を催促",
+ "next.headline.overdueMany": "期限切れの依頼を確認（%@）",
+ "next.order.requests": "期限の早い順。同じ日付では、不足項目の多い依頼を先に表示。",
+ "next.resolved": "「%@」は未処理ではなくなりました。別の場所（別のウインドウまたは後の変更）で対応されました。案件を読み直しました。",
+ "next.a11y.label": "次のアクション：%@",
+ "next.a11y.hint": "このステップが対象とする記録を開きます。",
+ "next.opened": "開いた項目：%@",
+ "next.orderLine": "並び順：%@",
+ "next.back": "元の場所に戻る",
+ "next.then": "次の未解決：%@",
+ "next.bar.a11y": "次のアクション",
+ "next.filter.showing": "期限切れの依頼 %@ 件を表示しています。",
+ "next.filter.all": "すべての依頼を表示"
 }
