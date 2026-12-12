@@ -1243,5 +1243,15 @@
  "slice.ui.verifiedCopy.help": "Scegliete il file emesso: viene verificato con la sua ricevuta e salvato di nuovo come copia di quell’emissione, non come nuova emissione.",
  "slice.ui.verifiedCopy.pick": "Scegliete il file emesso.",
  "slice.ui.verifiedCopy.saved": "Verificato con la ricevuta e salvato come copia dell’emissione: %@",
- "slice.ui.reusedRetry": "Questa richiesta è già stata emessa con esattamente queste scelte; l’emissione già registrata resta (nessun secondo rapporto). Per salvarne un altro file, usate «Salva di nuovo una copia verificata…»."
+ "slice.ui.reusedRetry": "Questa richiesta è già stata emessa con esattamente queste scelte; l’emissione già registrata resta (nessun secondo rapporto). Per salvarne un altro file, usate «Salva di nuovo una copia verificata…».",
+ "search.hold.missing.line": "Il caso a cui si riferisce questa ricerca non è in questa libreria. Non è stato cercato nulla; la ricerca resta conservata finché non sceglie.",
+ "search.hold.unreadable.line": "Non è stato possibile leggere il caso a cui si riferisce questa ricerca. Non è stato cercato nulla; la ricerca resta conservata finché non sceglie.",
+ "search.hold.switched.line": "Questa ricerca è stata avviata in un caso diverso da quello aperto ora. Non è stato cercato nulla; la ricerca resta conservata finché non sceglie.",
+ "search.hold.title": "La sua ricerca è in attesa",
+ "search.hold.query": "Conservata, non eseguita: «%@»",
+ "search.hold.case": "Caso: %@",
+ "search.hold.retry": "Riprova",
+ "search.hold.choose": "Scegli caso…",
+ "search.hold.widen": "Cerca in tutta la libreria",
+ "search.hold.note": "«Cerca in tutta la libreria» cerca in ogni documento aggiunto, non solo in un caso."
 }

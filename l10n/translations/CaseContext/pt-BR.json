@@ -1243,5 +1243,15 @@
  "slice.ui.verifiedCopy.help": "Escolha o arquivo emitido: ele é conferido com o recibo e salvo de novo como cópia dessa emissão — não uma nova emissão.",
  "slice.ui.verifiedCopy.pick": "Escolha o arquivo emitido.",
  "slice.ui.verifiedCopy.saved": "Conferido com o recibo e salvo como cópia da emissão: %@",
- "slice.ui.reusedRetry": "Esta solicitação já foi emitida com exatamente estas escolhas; a emissão já registrada permanece (sem segundo relatório). Para salvar outro arquivo dela, use “Salvar de novo uma cópia verificada…”."
+ "slice.ui.reusedRetry": "Esta solicitação já foi emitida com exatamente estas escolhas; a emissão já registrada permanece (sem segundo relatório). Para salvar outro arquivo dela, use “Salvar de novo uma cópia verificada…”.",
+ "search.hold.missing.line": "O caso desta pesquisa não está nesta biblioteca. Nada foi pesquisado; sua pesquisa fica guardada até você escolher.",
+ "search.hold.unreadable.line": "Não foi possível ler o caso desta pesquisa. Nada foi pesquisado; sua pesquisa fica guardada até você escolher.",
+ "search.hold.switched.line": "Esta pesquisa foi iniciada em um caso diferente do que está aberto agora. Nada foi pesquisado; sua pesquisa fica guardada até você escolher.",
+ "search.hold.title": "Sua pesquisa está aguardando",
+ "search.hold.query": "Guardada, não executada: “%@”",
+ "search.hold.case": "Caso: %@",
+ "search.hold.retry": "Tentar novamente",
+ "search.hold.choose": "Escolher caso…",
+ "search.hold.widen": "Pesquisar em toda a biblioteca",
+ "search.hold.note": "“Pesquisar em toda a biblioteca” procura em todos os documentos que você adicionou, não apenas em um caso."
 }

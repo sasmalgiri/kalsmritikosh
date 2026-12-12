@@ -1243,5 +1243,15 @@
  "slice.ui.verifiedCopy.help": "Wählen Sie die ausgegebene Datei: Sie wird mit ihrem Beleg abgeglichen und als Kopie dieser Ausgabe erneut gesichert — keine neue Ausgabe.",
  "slice.ui.verifiedCopy.pick": "Wählen Sie die ausgegebene Datei.",
  "slice.ui.verifiedCopy.saved": "Mit dem Beleg abgeglichen und als Kopie der Ausgabe gesichert: %@",
- "slice.ui.reusedRetry": "Diese Anfrage wurde mit genau diesen Angaben bereits ausgegeben; die schon erfasste Ausgabe bleibt bestehen (kein zweiter Bericht). Für eine weitere Datei davon verwenden Sie „Geprüfte Kopie erneut sichern…“."
+ "slice.ui.reusedRetry": "Diese Anfrage wurde mit genau diesen Angaben bereits ausgegeben; die schon erfasste Ausgabe bleibt bestehen (kein zweiter Bericht). Für eine weitere Datei davon verwenden Sie „Geprüfte Kopie erneut sichern…“.",
+ "search.hold.missing.line": "Der Fall, für den diese Suche gilt, ist nicht in dieser Bibliothek. Es wurde nichts durchsucht; Ihre Suche bleibt erhalten, bis Sie entscheiden.",
+ "search.hold.unreadable.line": "Der Fall, für den diese Suche gilt, konnte nicht gelesen werden. Es wurde nichts durchsucht; Ihre Suche bleibt erhalten, bis Sie entscheiden.",
+ "search.hold.switched.line": "Diese Suche wurde in einem anderen Fall begonnen als dem jetzt geöffneten. Es wurde nichts durchsucht; Ihre Suche bleibt erhalten, bis Sie entscheiden.",
+ "search.hold.title": "Ihre Suche wartet",
+ "search.hold.query": "Aufbewahrt, nicht ausgeführt: „%@“",
+ "search.hold.case": "Fall: %@",
+ "search.hold.retry": "Erneut versuchen",
+ "search.hold.choose": "Fall wählen…",
+ "search.hold.widen": "Ganze Bibliothek durchsuchen",
+ "search.hold.note": "„Ganze Bibliothek durchsuchen“ sucht in jedem Dokument, das Sie hinzugefügt haben, nicht nur in einem Fall."
 }

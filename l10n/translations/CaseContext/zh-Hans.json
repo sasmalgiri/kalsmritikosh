@@ -1243,5 +1243,15 @@
  "slice.ui.verifiedCopy.help": "选择已签发的文件：先与其收据核对，再作为该次签发的副本重新保存——不是新的签发。",
  "slice.ui.verifiedCopy.pick": "选择已签发的文件。",
  "slice.ui.verifiedCopy.saved": "已与收据核对，并作为签发副本保存：%@",
- "slice.ui.reusedRetry": "此请求已按完全相同的选项签发；已记录的输出保持不变（不另出报告）。如需另存一个文件，请使用“再次保存经核验的副本…”。"
+ "slice.ui.reusedRetry": "此请求已按完全相同的选项签发；已记录的输出保持不变（不另出报告）。如需另存一个文件，请使用“再次保存经核验的副本…”。",
+ "search.hold.missing.line": "此搜索所属的案件不在此资料库中。未进行任何搜索；在您作出选择前，搜索内容会保留。",
+ "search.hold.unreadable.line": "无法读取此搜索所属的案件。未进行任何搜索；在您作出选择前，搜索内容会保留。",
+ "search.hold.switched.line": "此搜索是在另一个案件中发起的，而不是当前打开的案件。未进行任何搜索；在您作出选择前，搜索内容会保留。",
+ "search.hold.title": "您的搜索正在等待",
+ "search.hold.query": "已保留，未运行：“%@”",
+ "search.hold.case": "案件：%@",
+ "search.hold.retry": "重试",
+ "search.hold.choose": "选择案件…",
+ "search.hold.widen": "搜索整个资料库",
+ "search.hold.note": "“搜索整个资料库”会在您添加的所有文档中搜索，而不只是一个案件。"
 }

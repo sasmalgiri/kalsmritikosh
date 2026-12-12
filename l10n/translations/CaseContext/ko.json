@@ -1243,5 +1243,15 @@
  "slice.ui.verifiedCopy.help": "발행한 파일을 선택하세요. 영수 기록과 대조한 뒤 그 발행의 사본으로 다시 저장합니다(새 발행이 아님).",
  "slice.ui.verifiedCopy.pick": "발행한 파일을 선택하세요.",
  "slice.ui.verifiedCopy.saved": "영수 기록과 대조하여 발행의 사본으로 저장했습니다: %@",
- "slice.ui.reusedRetry": "이 요청은 정확히 같은 선택으로 이미 발행되었습니다. 이미 기록된 출력이 그대로 유지됩니다(두 번째 보고서 없음). 다른 파일로 저장하려면 ‘검증된 사본 다시 저장…’을 사용하세요."
+ "slice.ui.reusedRetry": "이 요청은 정확히 같은 선택으로 이미 발행되었습니다. 이미 기록된 출력이 그대로 유지됩니다(두 번째 보고서 없음). 다른 파일로 저장하려면 ‘검증된 사본 다시 저장…’을 사용하세요.",
+ "search.hold.missing.line": "이 검색의 대상 사건이 이 라이브러리에 없습니다. 아무것도 검색하지 않았으며, 선택할 때까지 검색어가 보관됩니다.",
+ "search.hold.unreadable.line": "이 검색의 대상 사건을 읽을 수 없었습니다. 아무것도 검색하지 않았으며, 선택할 때까지 검색어가 보관됩니다.",
+ "search.hold.switched.line": "이 검색은 지금 열린 사건이 아닌 다른 사건에서 시작되었습니다. 아무것도 검색하지 않았으며, 선택할 때까지 검색어가 보관됩니다.",
+ "search.hold.title": "검색이 대기 중입니다",
+ "search.hold.query": "보관됨, 실행 안 함: “%@”",
+ "search.hold.case": "사건: %@",
+ "search.hold.retry": "다시 시도",
+ "search.hold.choose": "사건 선택…",
+ "search.hold.widen": "전체 라이브러리 검색",
+ "search.hold.note": "“전체 라이브러리 검색”은 한 사건이 아니라 추가한 모든 문서에서 검색합니다."
 }

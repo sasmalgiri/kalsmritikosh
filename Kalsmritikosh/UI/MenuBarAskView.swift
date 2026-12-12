@@ -36,14 +36,15 @@ struct MenuBarAskView: View {
     }
 
     private func ask() {
-        appState.pendingAskQuestion = text
+        // Gap review E01 (menu route): the question carries the case open when it was asked.
+        appState.pendingSearchHandoff = SearchHandoff(caseID: ActiveCaseContext.caseID(), query: text, mode: .ask)
         SurfaceOpener.open(.ask)
         text = ""
         activate()
     }
 
     private func search() {
-        appState.pendingSearchQuery = text
+        appState.pendingSearchHandoff = SearchHandoff(caseID: ActiveCaseContext.caseID(), query: text, mode: .find)
         SurfaceOpener.open(.search)
         text = ""
         activate()

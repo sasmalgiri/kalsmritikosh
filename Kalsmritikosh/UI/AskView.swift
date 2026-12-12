@@ -95,7 +95,12 @@ public struct AskView: View {
     @AppStorage(WorkProfile.personaKey, store: AppDefaults.store) private var personaRaw = ""
     @Environment(\.personaOverride) private var personaOverride
 
-    public init(caseScope: AskCaseScope? = nil) { self.caseScope = caseScope }
+    /// Gap review E01 — told the question being typed (the case's Ask sheet carries it to "Open in Search").
+    let onDraftChange: ((String) -> Void)?
+
+    public init(caseScope: AskCaseScope? = nil, onDraftChange: ((String) -> Void)? = nil) {
+        self.caseScope = caseScope; self.onDraftChange = onDraftChange
+    }
 
     public var body: some View {
         // The middle is ALWAYS a ScrollView (empty-state hero centered via
@@ -149,6 +154,7 @@ public struct AskView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task(id: caseScope?.caseID) { await loadOrCreateConversation() }
+        .onChange(of: question) { _, new in onDraftChange?(new) }
         .onAppear {
             inputFocused = true
             // Seed from a Home persona "try asking" example, if any.

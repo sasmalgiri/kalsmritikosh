@@ -1390,7 +1390,8 @@ public struct RootView: View {
     private func runHeaderSearch() {
         let q = headerSearch.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return }
-        appState.pendingSearchQuery = q
+        // Gap review E01 (keyboard route): the query carries the case open when it was typed.
+        appState.pendingSearchHandoff = SearchHandoff(caseID: ActiveCaseContext.caseID(), query: q, mode: .find)
         navigate(to: .search)
     }
 

@@ -605,6 +605,8 @@ public struct CaseFileView: View {
     @State private var searchingEvidence = false
     /// L2 (owner 2026-12-06): the case's question asked over the case, without leaving it.
     @State private var askingHere = false
+    /// Gap review E01 — the question typed in the Ask sheet, carried to "Open in Search" with this case.
+    @State private var askDraft = ""
     /// Living case map — the reversible "Case maps" switch (on by default since 2026-11-15; a person's OFF is kept).
     @AppStorage(CaseMapPreview.key, store: AppDefaults.store) private var mapPreview = CaseMapPreview.defaultOn
     let onBack: () -> Void
@@ -823,14 +825,20 @@ public struct CaseFileView: View {
                     HStack {
                         Text("Ask about “\(s.caseHeader.title)”").font(.headline)
                         Spacer()
-                        Button("Open in Search") { askingHere = false; SurfaceOpener.open(.ask) }
+                        Button("Open in Search") {
+                            // Gap review E01: Search opens on THIS case with the question typed here (never the library).
+                            appState.pendingSearchHandoff = SearchHandoff(caseID: s.caseHeader.id, query: askDraft, mode: .ask)
+                            askingHere = false
+                            SurfaceOpener.open(.ask)
+                        }
                             .help("Opens Search ▸ Ask a question on this case, on the full screen.")
                         Button("Done") { askingHere = false }.keyboardShortcut(.cancelAction)
                             .accessibilityIdentifier("case.ask.done")
                     }
                     .padding(12)
                     Divider()
-                    AskView(caseScope: AskCaseScope(caseID: s.caseHeader.id, workspaceID: s.caseHeader.workspaceID, title: s.caseHeader.title))
+                    AskView(caseScope: AskCaseScope(caseID: s.caseHeader.id, workspaceID: s.caseHeader.workspaceID, title: s.caseHeader.title),
+                            onDraftChange: { askDraft = $0 })
                 }
                 .frame(minWidth: 880, idealWidth: 980, minHeight: 640, idealHeight: 760)
             }

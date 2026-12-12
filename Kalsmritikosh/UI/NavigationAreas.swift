@@ -25,23 +25,58 @@ final class ActiveCaseModel {
     /// The case last open is no longer in this ledger (erased, or the sample ledger is open).
     private(set) var missing = false
     private(set) var loaded = false
+    /// Gap review E01 — the case the last read was for, and what came of it (nil: no case asked for).
+    private(set) var outcome: Outcome?
+    /// Gap review E01 — each read's number: a slower earlier read that finishes last is discarded, never shown.
+    private var generation = 0
+
+    enum Outcome: Equatable { case ready(UUID), missing(UUID), unreadable(UUID) }
+
+    /// What a case read gives the Search area: the case's workspace and its facts (nil: not in the ledger).
+    struct Read: Sendable {
+        let workspaceID: UUID
+        let facts: ContextLabel.CaseFacts
+    }
 
     func load(_ app: AppState, raw: String) async {
-        defer { loaded = true }
-        loaded = false; loadError = nil; missing = false
-        guard let id = ActiveCaseContext.caseID(raw: raw) else { clear(); await app.notePriorityCase(nil); return }
-        guard let repo = app.investigationCases else { clear(); return }
+        guard let id = ActiveCaseContext.caseID(raw: raw) else {
+            await load(raw: raw) { _ in nil }
+            await app.notePriorityCase(nil)
+            return
+        }
         // Speed PERF-36 torrent (owner 2026-11-23) — not tested yet: the open case's documents go first in every queue.
         Task { await app.notePriorityCase(id) }
-        do {
-            guard let record = try await repo.fetch(caseID: id) else { clear(); missing = true; return }
-            caseID = id
-            workspaceID = record.caseHeader.workspaceID
-            facts = .init(title: record.caseHeader.title, inScope: record.authorizedSourceRefs.count,
-                          excluded: record.excludedSourceRefs.count, closed: record.caseHeader.status == .closed)
-        } catch {
+        let repo = app.investigationCases
+        await load(raw: raw) { id in
+            guard let repo else { throw CaseReadUnavailable() }
+            guard let record = try await repo.fetch(caseID: id) else { return nil }
+            return Read(workspaceID: record.caseHeader.workspaceID,
+                        facts: .init(title: record.caseHeader.title, inScope: record.authorizedSourceRefs.count,
+                                     excluded: record.excludedSourceRefs.count, closed: record.caseHeader.status == .closed))
+        }
+    }
+
+    struct CaseReadUnavailable: Error {}
+
+    /// The read itself, with the fetch given (tests pass a stub). Only the latest call's result is kept.
+    func load(raw: String, fetch: @escaping (UUID) async throws -> Read?) async {
+        generation += 1
+        let mine = generation
+        loaded = false; loadError = nil; missing = false
+        guard let id = ActiveCaseContext.caseID(raw: raw) else { clear(); outcome = nil; loaded = true; return }
+        let result: Result<Read?, Error>
+        do { result = .success(try await fetch(id)) } catch { result = .failure(error) }
+        guard mine == generation else { return }   // a later read was asked for: this one is out of date
+        defer { loaded = true }
+        switch result {
+        case .success(let read?):
+            caseID = id; workspaceID = read.workspaceID; facts = read.facts; outcome = .ready(id)
+        case .success(nil):
+            clear(); missing = true; outcome = .missing(id)
+        case .failure(let error):
             KalsmritikoshLog.ui.error("Open case read failed: \(error.localizedDescription, privacy: .public)")
-            clear()
+            clear(); outcome = .unreadable(id)
+            // Evidence and Outputs list the library either way; Search holds instead (SearchHoldPanel).
             loadError = String(localized: "The open case could not be read, so this shows the whole library.", bundle: L10n.bundle)
         }
     }
@@ -259,7 +294,7 @@ struct SearchAreaView: View {
                         Label("Whole library", systemImage: "books.vertical").font(.caption).foregroundStyle(.secondary)
                     }
                 }
-                Text(context.loadError ?? ContextLabel.searchDetail(effectiveScope, mode: mode, caseTitle: context.facts?.title))
+                Text(detailLine)
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("nav.search.detail")
             }
@@ -268,30 +303,40 @@ struct SearchAreaView: View {
             content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .task(id: activeRaw) {
-            state.caseChanged(ActiveCaseContext.caseID(raw: activeRaw))
-            await context.load(appState, raw: activeRaw)
-            // The stored case is gone or unreadable: say so and search the library (shown in the label);
-            // a query handed over meanwhile goes to the library search, which the label names.
-            if context.caseID == nil {
-                state.caseChanged(nil)
-                if let q = caseSeed { caseSeed = nil; appState.pendingSearchQuery = q }
-            }
+            let id = ActiveCaseContext.caseID(raw: activeRaw)
+            state.caseChanged(id)
+            await reload()
         }
         .onAppear(perform: takePendingQuery)
         .onChange(of: appState.pendingSearchQuery) { _, _ in takePendingQuery() }
+        .onChange(of: appState.pendingSearchHandoff) { _, _ in takePendingQuery() }
+        .onChange(of: appState.pendingAskQuestion) { _, _ in takePendingQuery() }
     }
 
-    /// The scope actually used: a case scope only once the case is known to be readable.
-    private var effectiveScope: SearchScope {
-        if let id = state.scope.caseID, context.caseID == id || !context.loaded { return .activeCase(id) }
-        return .library
+    /// The scope used: the case scope stays the case scope (held or loading); the library only when no case is open or
+    /// the person chose it.
+    private var effectiveScope: SearchScope { state.scope }
+
+    private var detailLine: String {
+        if let hold = state.hold { return SearchHoldText.line(hold, mode: mode) }
+        return ContextLabel.searchDetail(effectiveScope, mode: mode, caseTitle: context.facts?.title)
     }
 
     @ViewBuilder
     private var content: some View {
+        if let hold = state.hold {
+            SearchHoldPanel(hold: hold, query: state.waiting?.query, caseTitle: context.facts?.title,
+                            onRetry: retry, onChooseCase: chooseCase, onWiden: { state.widen(); takePendingQuery() })
+        } else {
+            scopedContent
+        }
+    }
+
+    @ViewBuilder
+    private var scopedContent: some View {
         switch (effectiveScope, mode) {
         case (.activeCase(let id), .find):
-            if context.caseID == id {
+            if context.caseID == id, state.caseReady {
                 CaseSearchPanel(caseID: id, actor: InvestigatorProfile.name, closed: context.facts?.closed ?? false,
                                 embedded: true, seed: $caseSeed) {}
                     .id(id)
@@ -299,7 +344,7 @@ struct SearchAreaView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         case (.activeCase(let id), .ask):
-            if context.caseID == id, let ws = context.workspaceID, let facts = context.facts {
+            if context.caseID == id, state.caseReady, let ws = context.workspaceID, let facts = context.facts {
                 AskView(caseScope: AskCaseScope(caseID: id, workspaceID: ws, title: facts.title))
                     .id(id)
             } else {
@@ -312,12 +357,112 @@ struct SearchAreaView: View {
         }
     }
 
-    /// A query from the header search box or the menu bar: in a case it runs as a case search.
+    private func retry() {
+        guard let target = state.retry() else { return }
+        if ActiveCaseContext.caseID(raw: activeRaw) == target {
+            Task { await reload() }
+        } else {
+            activeRaw = target.uuidString   // the case the query was asked in: the task above reads it
+        }
+    }
+
+    /// Gap review E01: a case that is gone or unreadable HOLDS the search (Retry / Choose case / Search whole library);
+    /// nothing widens to the library and nothing handed over is run until the person chooses.
+    private func reload() async {
+        await context.load(appState, raw: activeRaw)
+        switch context.outcome {
+        case .ready(let c)?: state.caseLoaded(c)
+        case .missing(let c)?: state.caseLoadFailed(c, missing: true)
+        case .unreadable(let c)?: state.caseLoadFailed(c, missing: false)
+        case nil: break
+        }
+        takePendingQuery()
+    }
+
+    private func chooseCase() {
+        state.chooseCase()
+        onNavigate(.cases)
+    }
+
+    /// Gap review E01 — every query handed to Search: one carrying its case (the case's Ask sheet, the header box, the menu
+    /// bar), or a plain one from a library screen. A plain query or question in a case scope runs in the case; in the library
+    /// scope the library screens take it themselves. Held queries stay unsubmitted.
     private func takePendingQuery() {
-        guard mode == .find, effectiveScope.caseID != nil,
-              let q = appState.pendingSearchQuery?.trimmingCharacters(in: .whitespacesAndNewlines), !q.isEmpty else { return }
-        appState.pendingSearchQuery = nil
-        caseSeed = q
+        if let h = appState.pendingSearchHandoff {
+            appState.pendingSearchHandoff = nil
+            state.receive(h)
+        }
+        if state.scope.caseID != nil {
+            if let q = appState.pendingSearchQuery?.trimmingCharacters(in: .whitespacesAndNewlines), !q.isEmpty {
+                appState.pendingSearchQuery = nil
+                state.receive(SearchHandoff(caseID: nil, query: q, mode: .find))
+            }
+            // A question for the case's Ask is taken by it once the case is read; until then (or while held) it waits here.
+            if state.hold != nil || !state.caseReady, let q = appState.pendingAskQuestion, !q.isEmpty {
+                appState.pendingAskQuestion = nil
+                state.receive(SearchHandoff(caseID: nil, query: q, mode: .ask))
+            }
+        }
+        guard let ready = state.release(mode: mode) else { return }
+        switch (state.scope, ready.mode) {
+        case (.activeCase, .find): caseSeed = ready.query
+        case (_, .ask): appState.pendingAskQuestion = ready.query
+        case (.library, .find): appState.pendingSearchQuery = ready.query
+        }
+    }
+}
+
+/// Gap review E01 — the words of a held search.
+enum SearchHoldText {
+    static func line(_ hold: SearchHold, mode: SearchMode) -> String {
+        switch hold {
+        case .missing:
+            return CaseContextText.text("search.hold.missing.line", "The case this search is for is not in this library. Nothing was searched; your search is kept until you choose.")
+        case .unreadable:
+            return CaseContextText.text("search.hold.unreadable.line", "The case this search is for could not be read. Nothing was searched; your search is kept until you choose.")
+        case .caseSwitched:
+            return CaseContextText.text("search.hold.switched.line", "This search was started in another case than the one open now. Nothing was searched; your search is kept until you choose.")
+        }
+    }
+}
+
+/// Gap review E01 — what Search shows instead of results while a case search is held: the kept query (not run), why, and
+/// the three choices. No library results, answers or suggestions are shown here.
+struct SearchHoldPanel: View {
+    let hold: SearchHold
+    let query: String?
+    let caseTitle: String?
+    let onRetry: () -> Void
+    let onChooseCase: () -> Void
+    let onWiden: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(CaseContextText.text("search.hold.title", "Your search is waiting"), systemImage: "pause.circle")
+                .font(.headline)
+            if let query, !query.isEmpty {
+                Text(String(format: CaseContextText.text("search.hold.query", "Kept, not run: “%@”"), query))
+                    .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("nav.search.hold.query")
+            }
+            if let caseTitle, hold == .unreadable || hold == .missing {
+                Text(String(format: CaseContextText.text("search.hold.case", "Case: %@"), caseTitle)).foregroundStyle(.secondary)
+            }
+            HStack(spacing: 10) {
+                Button(CaseContextText.text("search.hold.retry", "Retry"), action: onRetry)
+                    .keyboardShortcut(.defaultAction)
+                    .accessibilityIdentifier("nav.search.hold.retry")
+                Button(CaseContextText.text("search.hold.choose", "Choose case…"), action: onChooseCase)
+                    .accessibilityIdentifier("nav.search.hold.choose")
+                Button(CaseContextText.text("search.hold.widen", "Search whole library"), action: onWiden)
+                    .accessibilityIdentifier("nav.search.hold.widen")
+            }
+            Text(CaseContextText.text("search.hold.note", "“Search whole library” looks in every document you added, not only one case."))
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(20)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("nav.search.hold")
     }
 }
 

@@ -391,11 +391,45 @@ extension Destination {
     }
 }
 
+/// Gap review E01 (2026-12-12) — a search or a question handed to the Search area from elsewhere: the case's Ask sheet
+/// ("Open in Search"), the header search box (keyboard) or the menu bar. It carries the case it was asked in, so it can
+/// never land in another case or in the whole library by accident.
+public nonisolated struct SearchHandoff: Equatable, Sendable {
+    /// The case it was asked in (nil: asked with no case open — the plain library search).
+    public var caseID: UUID?
+    public var query: String
+    public var mode: SearchMode
+    public init(caseID: UUID?, query: String, mode: SearchMode) {
+        self.caseID = caseID; self.query = query; self.mode = mode
+    }
+}
+
+/// Gap review E01 — why a search for a case is waiting instead of running. The query is kept, not submitted; the person
+/// chooses Retry, Choose case or Search whole library.
+public nonisolated enum SearchHold: Equatable, Sendable {
+    /// The case is no longer in this ledger (erased, or another ledger is open).
+    case missing
+    /// The case could not be read.
+    case unreadable
+    /// The query was asked in another case than the one open now (the case changed while it was on its way).
+    case caseSwitched(intended: UUID)
+}
+
 /// The Search area's scope: the active case by default, the whole library only when the person chooses
 /// it. A change of active case starts again from that case; widening is never automatic.
+/// Gap review E01: a case that cannot be read, is missing, or changed while a query was on its way HOLDS the query — the
+/// scope stays the case and nothing is searched until the person chooses.
 public nonisolated struct SearchAreaState: Equatable, Sendable {
     public private(set) var activeCase: UUID?
     public private(set) var scope: SearchScope
+    /// Why a case search is waiting (nil: nothing waits for a choice).
+    public private(set) var hold: SearchHold?
+    /// The query handed over and not yet run (kept, unsubmitted, while held or while the case is read).
+    public private(set) var waiting: SearchHandoff?
+    /// The open case was read and may be searched.
+    public private(set) var caseReady = false
+    /// The person chose "Choose case…": the next case opened is where the waiting query runs.
+    public private(set) var choosingCase = false
 
     public init(activeCase: UUID?) {
         self.activeCase = activeCase
@@ -407,14 +441,71 @@ public nonisolated struct SearchAreaState: Equatable, Sendable {
         guard id != activeCase else { return }
         activeCase = id
         scope = .initial(activeCase: id)
+        caseReady = false
+        hold = nil
+        if choosingCase, let id, var w = waiting {
+            w.caseID = id; waiting = w; choosingCase = false
+        }
+        holdIfForAnotherCase()
     }
 
-    /// The person chose "Whole library".
-    public mutating func widen() { scope = .library }
+    /// The open case was read.
+    public mutating func caseLoaded(_ id: UUID) {
+        guard id == activeCase else { return }
+        caseReady = true
+        if hold == .missing || hold == .unreadable { hold = nil }
+    }
+
+    /// The open case could not be read, or is no longer in the ledger: hold, never widen.
+    public mutating func caseLoadFailed(_ id: UUID, missing: Bool) {
+        guard id == activeCase else { return }
+        caseReady = false
+        if case .caseSwitched = hold { return }
+        hold = missing ? .missing : .unreadable
+    }
+
+    /// A query handed over. Asked in another case: held. Asked in this case: runs here (back in the case if the person had
+    /// widened). Asked with no case: the current scope, as before.
+    public mutating func receive(_ handoff: SearchHandoff) {
+        let q = handoff.query.trimmingCharacters(in: .whitespacesAndNewlines)
+        waiting = SearchHandoff(caseID: handoff.caseID, query: q, mode: handoff.mode)
+        guard let c = handoff.caseID else { return }
+        if c != activeCase { hold = .caseSwitched(intended: c); return }
+        if scope.caseID == nil { narrow() }
+    }
+
+    /// The query that may run now in `mode` (and forget it), or nil: none, held, or the case not read yet.
+    public mutating func release(mode: SearchMode) -> SearchHandoff? {
+        guard let w = waiting, w.mode == mode, hold == nil else { return nil }
+        if scope.caseID != nil && !caseReady { return nil }
+        if w.query.isEmpty { waiting = nil; return nil }
+        waiting = nil
+        return w
+    }
+
+    /// "Retry": read the case again (missing / unreadable), or the case the query was asked in (switched).
+    /// Returns the case to open (nil: none).
+    public mutating func retry() -> UUID? {
+        switch hold {
+        case .caseSwitched(let intended): return intended
+        case .missing, .unreadable: hold = nil; caseReady = false; return activeCase
+        case nil: return activeCase
+        }
+    }
+
+    /// "Choose case…": the next case the person opens is where the waiting query runs.
+    public mutating func chooseCase() { choosingCase = true }
+
+    /// The person chose "Whole library" ("Search whole library" when held): the only way a search widens.
+    public mutating func widen() { scope = .library; hold = nil; choosingCase = false }
 
     /// The person chose "This case" (only when a case is open).
     public mutating func narrow() {
         if let activeCase { scope = .activeCase(activeCase) }
+    }
+
+    private mutating func holdIfForAnotherCase() {
+        if let c = waiting?.caseID, c != activeCase { hold = .caseSwitched(intended: c) }
     }
 
     /// The case a question is asked in (nil: the whole library).

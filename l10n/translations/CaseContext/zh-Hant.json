@@ -1243,5 +1243,15 @@
  "slice.ui.verifiedCopy.help": "選擇已簽發的檔案：先與其收據核對，再作為該次簽發的副本重新儲存——不是新的簽發。",
  "slice.ui.verifiedCopy.pick": "選擇已簽發的檔案。",
  "slice.ui.verifiedCopy.saved": "已與收據核對，並作為簽發副本儲存：%@",
- "slice.ui.reusedRetry": "此請求已按完全相同的選項簽發；已記錄的輸出保持不變（不另出報告）。如需另存一個檔案，請使用「再次儲存經核驗的副本…」。"
+ "slice.ui.reusedRetry": "此請求已按完全相同的選項簽發；已記錄的輸出保持不變（不另出報告）。如需另存一個檔案，請使用「再次儲存經核驗的副本…」。",
+ "search.hold.missing.line": "此搜尋所屬的案件不在此資料庫中。未進行任何搜尋；在您作出選擇前，搜尋內容會保留。",
+ "search.hold.unreadable.line": "無法讀取此搜尋所屬的案件。未進行任何搜尋；在您作出選擇前，搜尋內容會保留。",
+ "search.hold.switched.line": "此搜尋是在另一個案件中發起的，而不是目前開啟的案件。未進行任何搜尋；在您作出選擇前，搜尋內容會保留。",
+ "search.hold.title": "您的搜尋正在等待",
+ "search.hold.query": "已保留，未執行：「%@」",
+ "search.hold.case": "案件：%@",
+ "search.hold.retry": "重試",
+ "search.hold.choose": "選擇案件…",
+ "search.hold.widen": "搜尋整個資料庫",
+ "search.hold.note": "「搜尋整個資料庫」會在您加入的所有文件中搜尋，而不只是一個案件。"
 }

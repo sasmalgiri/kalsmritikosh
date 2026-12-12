@@ -311,8 +311,10 @@ struct LovableProgramTests {
         // Persona walk follow-up 2026-12-08: in the case's own word ("Ask about this matter"); "Ask about this case" for an investigator.
         #expect(view.contains("Button { askingHere = true } label: { Label(caseWords.askCaseLabel"))
         #expect(ShellWords.for(.investigator).askCaseLabel == "Ask about this case")
-        #expect(view.contains("AskView(caseScope: AskCaseScope(caseID: s.caseHeader.id, workspaceID: s.caseHeader.workspaceID, title: s.caseHeader.title))"))
-        #expect(view.contains("Button(\"Open in Search\") { askingHere = false; SurfaceOpener.open(.ask) }"))
+        #expect(view.contains("AskView(caseScope: AskCaseScope(caseID: s.caseHeader.id, workspaceID: s.caseHeader.workspaceID, title: s.caseHeader.title),"))
+        // Gap review E01: "Open in Search" carries this case and the question typed (GapReviewE01Tests).
+        #expect(view.contains("Button(\"Open in Search\") {"))
+        #expect(view.contains("appState.pendingSearchHandoff = SearchHandoff(caseID: s.caseHeader.id, query: askDraft, mode: .ask)"))
     }
 
     @Test("L5: 'This answer is wrong' is kept beside the answer (fixed, removed with it), needs what is wrong, and exports as a safe CSV")

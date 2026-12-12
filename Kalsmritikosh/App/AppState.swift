@@ -851,6 +851,9 @@ public final class AppState {
     /// picks it up on appear / change, runs it, then clears this. Lets the
     /// user search from anywhere without first navigating to Search.
     public var pendingSearchQuery: String?
+    /// Gap review E01 — a search or question handed to Search WITH the case it was asked in (the case's "Open in Search",
+    /// the header box, the menu bar). Search runs it only in that case, or holds it until the person chooses.
+    public var pendingSearchHandoff: SearchHandoff?
     /// W1-5 — a source opened from a kalsmritikosh:// link, and any message about a link that could not open.
     public var deepLinkTarget: CitationOpenTarget?
     /// S14 (SRC-01) — a linked passage whose cited version cannot be opened: the passage from the ledger, with why.

@@ -1243,5 +1243,15 @@
  "slice.ui.verifiedCopy.help": "Choisissez le fichier émis : il est comparé à son reçu et enregistré à nouveau comme copie de cette émission — pas comme une nouvelle émission.",
  "slice.ui.verifiedCopy.pick": "Choisissez le fichier émis.",
  "slice.ui.verifiedCopy.saved": "Vérifié par rapport au reçu et enregistré comme copie de l’émission : %@",
- "slice.ui.reusedRetry": "Cette demande a déjà été émise avec exactement ces choix ; l’émission déjà enregistrée demeure (pas de second rapport). Pour enregistrer un autre fichier, utilisez « Enregistrer à nouveau une copie vérifiée… »."
+ "slice.ui.reusedRetry": "Cette demande a déjà été émise avec exactement ces choix ; l’émission déjà enregistrée demeure (pas de second rapport). Pour enregistrer un autre fichier, utilisez « Enregistrer à nouveau une copie vérifiée… ».",
+ "search.hold.missing.line": "Le dossier visé par cette recherche n’est pas dans cette bibliothèque. Rien n’a été recherché ; votre recherche est conservée jusqu’à votre choix.",
+ "search.hold.unreadable.line": "Le dossier visé par cette recherche n’a pas pu être lu. Rien n’a été recherché ; votre recherche est conservée jusqu’à votre choix.",
+ "search.hold.switched.line": "Cette recherche a été lancée dans un autre dossier que celui ouvert maintenant. Rien n’a été recherché ; votre recherche est conservée jusqu’à votre choix.",
+ "search.hold.title": "Votre recherche est en attente",
+ "search.hold.query": "Conservée, non lancée : « %@ »",
+ "search.hold.case": "Dossier : %@",
+ "search.hold.retry": "Réessayer",
+ "search.hold.choose": "Choisir un dossier…",
+ "search.hold.widen": "Rechercher dans toute la bibliothèque",
+ "search.hold.note": "« Rechercher dans toute la bibliothèque » cherche dans tous les documents que vous avez ajoutés, pas seulement dans un dossier."
 }
