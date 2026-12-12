@@ -566,9 +566,11 @@ public actor InvestigationAnswerService {
         await report(.queued(reason: start.reason))
         guard let caseID = start.caseID else { return }
         let question = start.question
-        let documents = prepared.documents
-        // One reading with its own task note, purpose and agent run; nil = it failed (the reason).
-        func read(note: String, purpose: String) async -> (reading: AnswerCheck.Reading, text: String, failure: String?) {
+        // One reading with its own task note, purpose and agent run; nil = it failed (the reason). `prepared` is the case as
+        // this reading sees it (the text-only reading: the documents' own text, without the AI page readings).
+        func read(note: String, purpose: String, prepared: CaseWholeReading.Prepared) async
+            -> (reading: AnswerCheck.Reading, text: String, failure: String?) {
+            let documents = prepared.documents
             let agent = plan.agentTools(caseID: caseID, question: question, documents: documents)
             let runStamp = agent == nil ? nil : await plan.openRun(caseID: caseID, kind: .question, task: "\(purpose): \(question)",
                                                                    prepared: prepared, parts: prepared.parts.count)
@@ -609,13 +611,35 @@ public actor InvestigationAnswerService {
             }
         }
         await report(.secondReading)
-        let second = await read(note: AnswerCheck.secondReadingNote, purpose: "case.second")
+        let second = await read(note: AnswerCheck.secondReadingNote, purpose: "case.second", prepared: prepared)
         // Deep-dive fix (2026-12-02): a stopped check says so (its line and activity end) instead of spinning forever.
         guard !Task.isCancelled else { await report(.finished(.failed, summary: "stopped", decided: nil)); return }
         if let failure = second.failure { await report(.finished(.failed, summary: failure, decided: nil)); return }
+        // Owner decision 2026-12-12 — Highest Precision also reads the case from the documents' own text only (no AI page
+        // readings), so the comparison sets readings of different inputs against each other. Its own run records it.
+        var textOnly: AnswerCheck.TextOnlyResult?
+        var textOnlyReading: AnswerCheck.Reading?
+        if start.level == .full {
+            if let plain = CaseWholeReading.withoutPageReadings(prepared) {
+                let r = await read(note: AnswerCheck.textOnlyReadingNote, purpose: "case.textOnly", prepared: plain)
+                guard !Task.isCancelled else { await report(.finished(.failed, summary: "stopped", decided: nil)); return }
+                if let failure = r.failure {
+                    textOnly = .failed(failure)
+                } else {
+                    textOnlyReading = r.reading
+                    let (same, why) = AnswerCheck.compare(first, r.reading, question: question)
+                    textOnly = same ? .agrees : .differs(note: why)
+                }
+            } else {
+                textOnly = .notNeeded
+            }
+        }
+        let textOnlyLine = textOnly.map(AnswerCheck.textOnlySummary) ?? ""
         await report(.comparing)
         let (agree, note) = AnswerCheck.compare(first, second.reading, question: question)
-        if agree { await report(.finished(.agrees, summary: note, decided: nil)); return }
+        var differsTextOnly = false
+        if case .differs = textOnly { differsTextOnly = true }
+        if agree && !differsTextOnly { await report(.finished(.agrees, summary: note + textOnlyLine, decided: nil)); return }
         await report(.deciding)
         func shown(_ r: AnswerCheck.Reading) -> String {
             switch r {
@@ -624,17 +648,22 @@ public actor InvestigationAnswerService {
             case .none: return "(no reading)"
             }
         }
-        let decision = await read(note: AnswerCheck.decisionNote(first: shown(first), second: shown(second.reading)), purpose: "case.decide")
+        let third = textOnlyReading.map(shown)
+        let decisionText = AnswerCheck.decisionNote(first: shown(first), second: shown(second.reading), textOnly: third)
+        let decision = await read(note: decisionText, purpose: "case.decide", prepared: prepared)
         guard !Task.isCancelled else { await report(.finished(.failed, summary: "stopped", decided: nil)); return }
         let choice = AnswerCheck.decision(in: decision.text).map { " The AI chose: \($0)." } ?? ""
+        let found = note + textOnlyLine
+        let readings = third == nil ? "two readings" : "three readings"
         switch decision.reading {
         case .answered(let a):
-            await report(.finished(.decided, summary: note + choice, decided: a.body))
+            await report(.finished(.decided, summary: found + choice, decided: a.body))
         case .notStated:
-            await report(.finished(.decided, summary: note + choice + " The decision: the documents do not state the answer.",
-                                   decided: "The documents do not state the answer (the AI decision after two readings)."))
+            await report(.finished(.decided, summary: found + choice + " The decision: the documents do not state the answer.",
+                                   decided: "The documents do not state the answer (the AI decision after \(readings))."))
         case .none:
-            await report(.finished(.differs, summary: note + (decision.failure.map { " The decision could not finish: \($0)." } ?? ""), decided: nil))
+            let failed = decision.failure.map { " The decision could not finish: \($0)." } ?? ""
+            await report(.finished(.differs, summary: found + failed, decided: nil))
         }
     }
 

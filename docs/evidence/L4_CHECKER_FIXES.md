@@ -87,7 +87,8 @@ re-run — the recorded AI replies of the last fair run played through the old a
 
 ## Still open
 
-- The deep dive's other page-reading cost — on Highest Precision a document longer than 60 pages is read in several passes and
+- **Decided 2026-12-12 (owner): the cost is accepted** and the behaviour stays as it is. The deep dive's other page-reading
+  cost — on Highest Precision a document longer than 60 pages is read in several passes and
   each pass changes the document's text, so the case picture re-reads that document after each pass — is not changed here.
   Proposal (owner decision): attach a document's AI page readings to its text only once its planned pages are all read (one
   picture re-read per document), or keep the picture's fingerprint over the document's own text and give the page readings

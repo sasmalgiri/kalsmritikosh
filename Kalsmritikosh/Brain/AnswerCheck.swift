@@ -10,6 +10,10 @@
 //  It runs in the BACKGROUND after the first answer is shown (the person keeps working), in steps that report their status
 //  (AnswerCheck.Status), and resumes from the kept part replies (CasePartReplies) after a stop.
 //
+//  Owner decision 2026-12-12: on Highest Precision a TEXT-ONLY reading runs as well — the documents' own text without the AI
+//  page readings the other readings see — so readings with different inputs are compared; where any differs, the decision
+//  gets all three.
+//
 //  When it runs (PrecisionChecks.level):
 //  • full (Highest Precision): every answer.
 //  • standard: only a RISKY answer — the AI found no statement, its conclusion was withheld, statements were dropped, the
@@ -158,6 +162,59 @@ public nonisolated enum AnswerCheck {
         """
     }
 
+    /// Owner decision 2026-12-12 — on Highest Precision a further reading with DIFFERENT input: the documents' own text only,
+    /// without the AI's page readings (the text the AI read from page pictures). The second reading sees the case with those
+    /// page readings attached; this one does not, so the comparison sets readings of different inputs against each other. Its
+    /// own wording gives it its own kept part replies.
+    public static let textOnlyReadingNote = """
+    Text-only reading: answer this question afresh from the documents' own text only, as if no one had answered it before. \
+    This copy of the case carries no AI page readings (no text read from page pictures); rely only on what each document's \
+    own text states. Check every date, amount and name against its document; work out sums and relative dates with the \
+    app's tools. Do not rely on the case briefing's summaries where a document says otherwise.
+    """
+
+    /// The decider's note with the text-only reading as a third (Highest Precision). nil text-only: the two-reading note.
+    public static func decisionNote(first: String, second: String, textOnly: String?) -> String {
+        guard let textOnly else { return decisionNote(first: first, second: second) }
+        return """
+        Decision between three readings of this question. Each reading below was already checked against its quotes; they do \
+        not all give the same answer. The third was read from the documents' own text only, without the AI page readings (text \
+        read from page pictures) the first two had. Decide from the documents which is right — the first, the second, the third, \
+        parts of several, or none — using the rest of each document and what the question asks; where a page reading and the \
+        document's own text differ, say which one the document's page supports. Then answer the question yourself in the usual \
+        reply format (claims with exact quotes, a conclusion), and add "decision": "first" | "second" | "third" | "several" | \
+        "neither" and "why": one sentence. Never copy a claim from a reading without its quote; never record what the documents \
+        do not state.
+        First reading: \(String(first.prefix(2_500)))
+        Second reading: \(String(second.prefix(2_500)))
+        Third reading (documents' own text only): \(String(textOnly.prefix(2_500)))
+        """
+    }
+
+    /// The summary's sentence about the text-only reading (Highest Precision), from its comparison with the first answer.
+    public static func textOnlySummary(_ result: TextOnlyResult) -> String {
+        switch result {
+        case .agrees:
+            return " The text-only reading (the documents' own text, without page readings) agrees too."
+        case .differs(let note):
+            let n = note.replacingOccurrences(of: "The second reading", with: "The text-only reading")
+            return " The text-only reading (the documents' own text, without page readings) differs: \(n)"
+        case .failed(let why):
+            return " The text-only reading could not finish (\(why))."
+        case .notNeeded:
+            return " No separate text-only reading: no page of the case had been read from its picture, so the second reading already had the documents' own text only."
+        }
+    }
+
+    /// How the text-only reading ended.
+    public enum TextOnlyResult: Sendable, Equatable {
+        case agrees
+        case differs(note: String)
+        case failed(String)
+        /// No document carried a page reading: the second reading's input was already the documents' own text.
+        case notNeeded
+    }
+
     /// The decider's choice in its reply, if it gave one.
     public static func decision(in reply: String) -> String? {
         // The JSON object of the reply (a reply may carry text or fences around it).
@@ -165,7 +222,7 @@ public nonisolated enum AnswerCheck {
               let o = (try? JSONSerialization.jsonObject(with: Data(reply[open...close].utf8))) as? [String: Any],
               let d = o["decision"] as? String else { return nil }
         let k = d.lowercased().trimmingCharacters(in: .whitespaces)
-        return ["first", "second", "both", "neither"].contains(k) ? k : nil
+        return ["first", "second", "third", "both", "several", "neither"].contains(k) ? k : nil
     }
 
     // MARK: - Comparing two checked readings (mechanical: values and yes/no, never meaning)

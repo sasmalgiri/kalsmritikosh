@@ -156,6 +156,26 @@ public nonisolated struct CaseWholeReading: Sendable {
         public let parts: [[String]]
     }
 
+    /// Owner 2026-12-12 — the same cleared case with each document's own text only, without the AI page readings attached
+    /// to it, in parts built the same way (the same briefing, limit, clearance and permission fingerprint). nil when no
+    /// document carries a page reading: the case's text is then already the documents' own.
+    public static func withoutPageReadings(_ p: Prepared) -> Prepared? {
+        let docs = p.documents.map { d in
+            CaseReader.Document(objectID: d.objectID, sourceVersionID: d.sourceVersionID, fileName: d.fileName,
+                                text: AIPageReadingPlan.ownText(d.text))
+        }
+        guard docs != p.documents else { return nil }
+        let budget = CaseReader.partBudget(limit: p.limit, briefingTokens: CaseReader.estimatedTokens([p.briefing]))
+        let pieces = CaseReader.parts(docs, budgetTokens: budget)
+        let parts = pieces.enumerated().map { i, part in
+            CaseReader.partPrefix(briefing: p.briefing, documents: docs, part: part, index: i, count: pieces.count)
+        }
+        let tokens = parts.reduce(0) { $0 + CaseReader.estimatedTokens($1) }
+        return Prepared(documents: docs, prefix: parts.first ?? [], tokens: tokens, clearance: p.clearance,
+                        fingerprint: p.fingerprint, excluded: p.excluded, caseDocuments: p.caseDocuments,
+                        fits: parts.count <= 1, limit: p.limit, briefing: p.briefing, parts: parts)
+    }
+
     /// Load, clear and assemble the case. nil: nothing of the case may be sent (no gate, or every
     /// document denied) — the excluded list says why.
     public func prepare(caseID: UUID, versions: Set<UUID>, binding: CloudScopeBinding) async -> (prepared: Prepared?, excluded: [CaseReadConsentRequest.Item]) {

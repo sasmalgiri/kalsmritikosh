@@ -1209,9 +1209,10 @@ enum AgentEval {
                 kind = send.suffix.hasPrefix("Task: a check of an answer already given") ? "look" : "q"
                 question = exchange.question
                 exchange.prefix(send.prefix)
-            } else if send.purpose == "case.second" || send.purpose == "case.decide" {
-                // Owner decision 2026-11-30 — the second AI check's readings belong to their question.
-                kind = send.purpose == "case.second" ? "second" : "decide"
+            } else if ["case.second", "case.textOnly", "case.decide"].contains(send.purpose) {
+                // Owner decision 2026-11-30 — the second AI check's readings belong to their question (2026-12-12: also the
+                // text-only reading of Highest Precision).
+                kind = send.purpose.replacingOccurrences(of: "case.", with: "")
                 question = exchange.question
             } else {
                 kind = send.purpose.replacingOccurrences(of: "case.", with: "")

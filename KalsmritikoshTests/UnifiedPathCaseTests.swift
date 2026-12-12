@@ -55,7 +55,8 @@ struct UnifiedPathCaseTests {
     }
 
     /// A ledger with one case over `docs`; the reader replies `reply(request)`; `configure` adjusts the plan.
-    static func fixture(_ docs: [Doc], limit: Int = 300_000,
+    /// `checks`: the agent records and the answer ledger are wired, so the second AI check runs after an answer.
+    static func fixture(_ docs: [Doc], limit: Int = 300_000, checks: Bool = false,
                         configure: (inout CaseWholeReading, Recorder) -> Void = { _, _ in },
                         reply: @escaping @Sendable (CaseReadSend) -> String = { _ in CaseWholeReadingTests.answered() }) async throws -> Fixture {
         let db = try await MigrationFixtureBuilder.database(atVersion: SchemaMigrations.latestVersion)
@@ -85,10 +86,12 @@ struct UnifiedPathCaseTests {
             permissions: CaseReadPermissionStore.inMemory(),
             askConsent: { _ in true },
             wholeCaseLimit: { limit })
+        if checks { plan.aiRecords = CaseAIRecordRepository(database: db) }
         configure(&plan, recorder)
+        let ledger = checks ? AnswerLedgerRepository(database: db) : nil
         let service = InvestigationAnswerService(
             cases: cases, resolver: CaseRetrievalScopeResolver(evidence: evidence), baseRetriever: CaseWholeReadingTests.EmptyRetriever(),
-            evidence: evidence, makeBrain: { MasterBrain(retriever: $0) },
+            evidence: evidence, makeBrain: { MasterBrain(retriever: $0, answerLedger: ledger) },
             objectVersions: { versions in
                 Dictionary(uniqueKeysWithValues: versions.compactMap { byVersion[$0] }.map { ($0.object, Set([$0.version])) })
             },

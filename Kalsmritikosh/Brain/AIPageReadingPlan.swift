@@ -80,6 +80,17 @@ public nonisolated enum AIPageReadingPlan {
         "[AI page reading — page \(page), read by the AI from the page image; the document's own text above may differ: compare them]"
     }
 
+    /// The fixed start of every page reading's heading.
+    static let headingStart = "[AI page reading — page "
+
+    /// Owner 2026-12-12 — the document's own text, without the AI page readings `attaching` put after it (unchanged when
+    /// there are none). The text-only reading of Highest Precision reads this.
+    public static func ownText(_ text: String) -> String {
+        let marker = text.hasPrefix(headingStart) ? text.range(of: headingStart) : text.range(of: "\n\n" + headingStart)
+        guard let marker else { return text }
+        return String(text[..<marker.lowerBound])
+    }
+
     /// The document's text with its AI page readings after it, in page order (unchanged when there are none).
     /// A page read as empty (stored so it is not sent again) adds nothing.
     public static func attaching(_ readings: [Int: String], to text: String) -> String {
