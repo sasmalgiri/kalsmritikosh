@@ -158,6 +158,26 @@ public nonisolated struct CaseEnquiryAction: Identifiable, Sendable, Equatable {
     public let requestIDs: [UUID]
     /// Expected items of the linked requests with no counted receipt.
     public let missingItems: [String]
+    // Form standards §B1 (2026-12-12) — the action-return annex: the action's stable printed reference (from its id, so
+    // it never changes when other actions are added or withdrawn), when and by whom it was raised, every allocation, the
+    // instructions and expected result, the reviewer, every return (revision) and every review of it, and its status.
+    public var reference: String = ""
+    public var raisedAt: Date? = nil
+    public var raisedBy: String? = nil
+    public var instructions: String? = nil
+    public var expectedResult: String? = nil
+    public var reviewer: String? = nil
+    public var allocations: [CaseActionAllocation] = []
+    public var returns: [CaseActionResult] = []
+    public var reviews: [CaseActionResultReview] = []
+    public var status: ProfessionalTaskStatus? = nil
+}
+
+/// Form standards §B1 — one allocation of an action (to whom, why, when), from the action's routing history.
+public nonisolated struct CaseActionAllocation: Sendable, Equatable {
+    public let person: String
+    public let reason: String
+    public let at: Date
 }
 
 /// One enquiry (a line of enquiry / investigative lead) of the register.
@@ -172,6 +192,13 @@ public nonisolated struct CaseEnquiry: Identifiable, Sendable, Equatable {
     public let disposition: CaseProcedureRecord?
     public let actions: [CaseEnquiryAction]
     public var openActionCount: Int { actions.filter(\.isOpen).count }
+    /// Form standards §B1 — the enquiry's stable printed reference and when it was opened.
+    public var reference: String = ""
+    public var openedAt: Date? = nil
+
+    /// A stable printed reference from a record's id ("ENQ-1A2B3C4D", "ACT-5E6F7A8B"): the same id always prints the
+    /// same reference, whatever else the register holds.
+    public static func reference(_ prefix: String, _ id: UUID) -> String { prefix + "-" + id.uuidString.prefix(8).uppercased() }
 }
 
 public nonisolated enum CaseEnquiryOutcome: String, Sendable, CaseIterable {
@@ -739,7 +766,8 @@ extension CaseProcedureService {
     /// same write.
     @discardableResult
     public func recordDisposition(caseID: UUID, enquiryID: UUID, outcome: CaseEnquiryOutcome, rationale: String, materialReviewed: String,
-                                  remainingUncertainty: String? = nil, decisionSource: String? = nil, exceptions: [UUID: String] = [:], actor: String,
+                                  remainingUncertainty: String? = nil, decisionSource: String? = nil, exceptions: [UUID: String] = [:],
+                                  remedialOwner: String? = nil, followUp: String? = nil, actor: String,
                                   at date: Date = Date()) async throws -> UUID {
         try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .review)
         let why = try Self.clean(rationale, CaseContextText.text("procedure.ew.field.rationale", "The rationale"))
@@ -756,6 +784,9 @@ extension CaseProcedureService {
         let s = try await state(caseID: caseID)
         var fields = ["outcome": outcome.rawValue, "materialReviewed": reviewed]
         if let u = CaseFileRepository.blankToNil(remainingUncertainty) { fields["remainingUncertainty"] = u }
+        // Form standards §B1 — an internal investigation's finding names who owns the remedy and the follow-up.
+        if let o = CaseFileRepository.blankToNil(remedialOwner) { fields["remedialOwner"] = o }
+        if let f = CaseFileRepository.blankToNil(followUp) { fields["followUp"] = f }
         let pack = s.resolution.pack?.packID == ewID ? s.resolution.pack : nil
         return try await writeRecord(caseID: caseID, state: s, pack: pack, kind: .enquiryDisposition, subjectID: enquiryID, fields: fields, reason: why,
                                      decidedBy: responsible, decisionSource: source, action: "enquiryDisposed", detail: "\(outcome.rawValue): \(why)",
@@ -807,6 +838,17 @@ extension CaseProcedureService {
         return last?.kind == CaseProcedureRecordKind.enquiryDisposition.rawValue
     }
 
+    /// Form standards §B1 — from a printed reference back to its record: an enquiry ("ENQ-…") or an action ("ACT-…", with
+    /// its enquiry). Nil when the case holds no record with that reference.
+    public func resolveReference(caseID: UUID, reference: String) async throws -> (enquiryID: UUID, actionID: UUID?)? {
+        let wanted = reference.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        for e in try await register(caseID: caseID) {
+            if e.reference == wanted { return (e.id, nil) }
+            if let a = e.actions.first(where: { $0.reference == wanted }) { return (e.id, a.id) }
+        }
+        return nil
+    }
+
     /// The enquiry register: each enquiry with its actions, their stage, the requests they pursue and what is still missing.
     public func register(caseID: UUID) async throws -> [CaseEnquiry] {
         try await CaseAccessPolicy.requireRead(database, caseID: caseID)
@@ -816,6 +858,8 @@ extension CaseProcedureService {
         let ledger = try await file.reportLedger(caseID: caseID)
         let tasks = Dictionary(try await caseFiles.caseTasks(caseID: caseID).map { ($0.task.id, $0.task) }, uniquingKeysWith: { a, _ in a })
         let results = try await file.actionResults(caseID: caseID)
+        let reviews = try await file.actionResultReviews(caseID: caseID)
+        let routing = try await file.routingHistory(caseID: caseID)
         let analysis = InvestigationAnalysisRepository(database: database)
         var out: [CaseEnquiry] = []
         for e in enquiries {
@@ -843,13 +887,26 @@ extension CaseProcedureService {
                     let counted = Set(try await analysis.receipts(requestID: r).filter(\.counts).compactMap(\.itemID))
                     missing += items.filter { !counted.contains($0.id) }.map(\.label)
                 }
-                actions.append(CaseEnquiryAction(id: c.taskID, title: t.title, assignee: t.owner ?? c.responsible, stage: stage,
-                                                 isOpen: !ProfessionalTaskStatus.finished.contains(t.status), latestOutcome: latest?.outcome,
-                                                 latestRevision: latest?.revision, requestIDs: reqs, missingItems: missing))
+                var a = CaseEnquiryAction(id: c.taskID, title: t.title, assignee: t.owner ?? c.responsible, stage: stage,
+                                          isOpen: !ProfessionalTaskStatus.finished.contains(t.status), latestOutcome: latest?.outcome,
+                                          latestRevision: latest?.revision, requestIDs: reqs, missingItems: missing)
+                a.reference = CaseEnquiry.reference("ACT", c.taskID)
+                a.raisedAt = c.createdAt; a.raisedBy = c.createdBy
+                a.instructions = c.purpose; a.expectedResult = c.deliverable; a.reviewer = c.reviewer
+                a.allocations = routing.filter { $0.taskID == c.taskID && $0.outcome == "assigned" }.compactMap { r in
+                    r.assignee.map { CaseActionAllocation(person: $0, reason: r.reason, at: r.at) }
+                }
+                a.returns = results.filter { $0.taskID == c.taskID }.sorted { $0.revision < $1.revision }
+                a.reviews = reviews.filter { $0.taskID == c.taskID }
+                a.status = t.status
+                actions.append(a)
             }
-            out.append(CaseEnquiry(id: eid, recordID: e.id, question: e.field("question") ?? tasks[eid]?.title ?? "", whyItMatters: e.field("whyItMatters") ?? "",
-                                   competingAccount: e.field("competingAccount"), responsible: ledger.contract(eid)?.responsible ?? e.field("responsible"),
-                                   isOpen: !disposed, disposition: disposed ? lastState : nil, actions: actions))
+            var enquiry = CaseEnquiry(id: eid, recordID: e.id, question: e.field("question") ?? tasks[eid]?.title ?? "", whyItMatters: e.field("whyItMatters") ?? "",
+                                      competingAccount: e.field("competingAccount"), responsible: ledger.contract(eid)?.responsible ?? e.field("responsible"),
+                                      isOpen: !disposed, disposition: disposed ? lastState : nil, actions: actions)
+            enquiry.reference = CaseEnquiry.reference("ENQ", eid)
+            enquiry.openedAt = e.recordedAt
+            out.append(enquiry)
         }
         return out
     }

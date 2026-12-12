@@ -120,6 +120,11 @@ struct CaseProcedurePanel: View {
     @State private var dispositionRationale = ""
     @State private var dispositionReviewed = ""
     @State private var dispositionSource = ""
+    // Form standards §B1 — an internal investigation's remedial owner and follow-up; an annex reference to find.
+    @State private var dispositionOwner = ""
+    @State private var dispositionFollowUp = ""
+    @State private var referenceQuery = ""
+    @State private var foundReference: UUID?
     @State private var decisionText = ""
     @State private var decisionReason = ""
     // CS5b — a reason asked for, not a fixed one (withdraw a record, reopen an enquiry).
@@ -475,6 +480,7 @@ struct CaseProcedurePanel: View {
 
     private var enquirySection: some View {
         Section(spec?.primaryScreenLabel.text ?? CaseContextText.text("procedure.ew.screen", "Investigation plan — enquiries and actions")) {
+            if !register.isEmpty { referenceFinder }
             ForEach(register) { e in enquiryRow(e) }
             if register.isEmpty { Text(CaseContextText.text("procedure.ew.empty", "No enquiry yet. Open a line of enquiry to start.")).foregroundStyle(.secondary) }
             // CS5b — open it from a contradiction of the case: both accounts fill the question and the competing account.
@@ -506,10 +512,36 @@ struct CaseProcedurePanel: View {
         }
     }
 
+    /// Form standards §B1 — from a reference printed in the register's annex (ENQ-…, ACT-…) back to its row here.
+    private var referenceFinder: some View {
+        HStack {
+            TextField(CaseContextText.text("procedure.ew.ref.field", "Reference from the register (ENQ-… or ACT-…)"), text: $referenceQuery)
+                .accessibilityIdentifier("caseProcedure.reference")
+            Button(CaseContextText.text("procedure.ew.ref.find", "Find")) { findReference() }
+                .disabled(reason: referenceQuery.trimmingCharacters(in: .whitespaces).isEmpty ? CaseContextText.text("procedure.ew.ref.needed", "Type a reference.") : nil)
+        }
+    }
+
+    private func findReference() {
+        let q = referenceQuery
+        run { svc in
+            let hit = try await svc.resolveReference(caseID: caseID, reference: q)
+            await MainActor.run {
+                foundReference = hit.map { $0.actionID ?? $0.enquiryID }
+                if hit == nil { notice = CaseContextText.text("procedure.ew.ref.none", "No enquiry or action of this case has that reference.") }
+            }
+        }
+    }
+
+    private func isFound(_ id: UUID) -> Bool { foundReference == id }
+
+    private var isInternal: Bool { state?.context.context?.assignmentID == "investigator.internal" }
+
     @ViewBuilder
     private func enquiryRow(_ e: CaseEnquiry) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
+                Text(e.reference).font(.caption.monospaced()).foregroundStyle(.secondary)
                 Text(e.question).font(.callout.bold())
                 Spacer()
                 Text(e.isOpen ? CaseContextText.text("procedure.ew.open.state", "Open") : CaseContextText.text("procedure.ew.closed.state", "Disposition recorded"))
@@ -542,9 +574,15 @@ struct CaseProcedurePanel: View {
                     TextField(CaseContextText.text("procedure.ew.field.rationale", "The rationale"), text: $dispositionRationale)
                     TextField(CaseContextText.text("procedure.ew.field.reviewed", "The material reviewed"), text: $dispositionReviewed)
                     TextField(CaseContextText.text("procedure.ew.field.source", "Source of a decision made elsewhere (when you record someone else's decision)"), text: $dispositionSource)
+                    if isInternal {
+                        TextField(CaseContextText.text("procedure.ew.field.owner", "Remedial owner"), text: $dispositionOwner)
+                        TextField(CaseContextText.text("procedure.ew.field.followUp", "Follow-up"), text: $dispositionFollowUp)
+                    }
                     Button(CaseContextText.text("procedure.ew.dispose.record", "Record disposition")) {
                         let o = dispositionOutcome, ra = dispositionRationale, rv = dispositionReviewed, src = dispositionSource
-                        run { _ = try await $0.recordDisposition(caseID: caseID, enquiryID: e.id, outcome: o, rationale: ra, materialReviewed: rv, decisionSource: src, actor: actor) }
+                        let owner = dispositionOwner, follow = dispositionFollowUp
+                        run { _ = try await $0.recordDisposition(caseID: caseID, enquiryID: e.id, outcome: o, rationale: ra, materialReviewed: rv, decisionSource: src,
+                                                                 remedialOwner: owner, followUp: follow, actor: actor) }
                     }
                     .accessibilityIdentifier("caseProcedure.enquiry.dispose")
                 }
@@ -561,6 +599,7 @@ struct CaseProcedurePanel: View {
             }
         }
         .padding(.vertical, 4)
+        .background(isFound(e.id) ? Color.accentColor.opacity(0.12) : Color.clear)
     }
 
     @ViewBuilder
@@ -568,6 +607,7 @@ struct CaseProcedurePanel: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack {
                 Image(systemName: a.isOpen ? "circle" : "checkmark.circle").accessibilityHidden(true)
+                Text(a.reference).font(.caption.monospaced()).foregroundStyle(.secondary)
                 Text(a.title).font(.callout)
                 Text(a.stage.label).font(.caption).foregroundStyle(.secondary)
                 if let who = a.assignee { Text(who).font(.caption).foregroundStyle(.secondary) }
@@ -615,6 +655,7 @@ struct CaseProcedurePanel: View {
             }
         }
         .padding(.leading, 16)
+        .background(isFound(a.id) ? Color.accentColor.opacity(0.12) : Color.clear)
     }
 
     /// CS5b — the action's request: link one the case already has, or make one with its expected items (the register then

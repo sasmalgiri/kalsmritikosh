@@ -51,6 +51,12 @@ public actor ProcedureOutputService {
         try await CaseAccessPolicy.requireRead(database, caseID: caseID)
         var refs: [CaseOutputSourceReference] = []
         func manual(_ r: String?) { if let r, !r.isEmpty { refs.append(CaseOutputSourceReference(sourceVersionID: nil, locator: r)) } }
+        // §B1 — an exhibit a return names is a document of the case at its version: cited, so the issue rechecks it.
+        func exhibit(_ i: CaseExaminedInput) {
+            let v = UUID(uuidString: i.id)
+            guard !refs.contains(where: { $0.sourceVersionID != nil && $0.sourceVersionID == v }) else { return }
+            refs.append(CaseOutputSourceReference(sourceVersionID: v, locator: i.label ?? i.id))
+        }
         guard let t = try await offered(caseID: caseID).first(where: { $0.id == templateID }) else { throw ProcedureOutputError.notOffered(templateID) }
         let s = try await procedures.state(caseID: caseID)
         var o = "# \(t.label.text)\n\n" + CaseContextText.text("issue.block.procedure", "Procedure") + ": \(s.statement)\n\n"
@@ -82,18 +88,19 @@ public actor ProcedureOutputService {
                 }
             }
         case "gb-ew.register":
+            // Form standards §B1 — a compact overview (every enquiry and action under its stable reference), then the
+            // detailed action-return annex; an internal investigation adds its report (mandate, evidence basis,
+            // limitations, findings, remedial owner, follow-up). Management decisions stay in the decision log.
             let reg = try await procedures.register(caseID: caseID)
             if reg.isEmpty { o += "_" + CaseContextText.text("procout.none", "Nothing recorded yet.") + "_\n" }
+            for e in reg { o += RegisterText.overview(e) }
+            if !reg.isEmpty { o += RegisterText.annex(reg) }
+            if s.context.context?.assignmentID == "investigator.internal" {
+                let mandate = try await procedures.caseFiles.caseHeader(caseID)?.purpose
+                o += RegisterText.internalReport(reg, mandate: mandate)
+            }
             for e in reg {
-                o += "\n## \(e.question)\n- " + CaseContextText.text("procout.why", "Why it matters") + ": \(e.whyItMatters)\n"
-                if let r = e.responsible { o += "- " + CaseContextText.text("procedure.ew.field.responsible", "Responsible person") + ": \(r)\n" }
-                o += "- " + (e.isOpen ? CaseContextText.text("procout.open", "Open") : CaseContextText.text("procout.closed", "Closed"))
-                    + " · " + String(format: CaseContextText.text("procout.openActions", "%lld open action(s)"), e.openActionCount) + "\n"
-                for a in e.actions {
-                    o += "  - \(a.title) — \(a.stage.label)" + (a.assignee.map { " · \($0)" } ?? "")
-                    if !a.missingItems.isEmpty { o += " · " + CaseContextText.text("procout.missing", "still missing") + ": " + a.missingItems.joined(separator: ", ") }
-                    o += "\n"
-                }
+                for a in e.actions { for res in a.returns { for i in res.inputs where i.kind == "sourceVersion" { exhibit(i) } } }
             }
         case "gb-ew.decisionLog":
             let log = try await procedures.decisionLog(caseID: caseID)
@@ -124,7 +131,8 @@ public actor ProcedureOutputService {
         let composed = try await L10n.withLanguage(issuance.appLanguage) { try await compose(caseID: caseID, templateID: templateID) }
         let text = composed.text
         let pkg = try await outputs.prepareIssuedDocument(caseID: caseID, kind: .studioReport, format: format, issuance: issuance, actor: actor,
-                                                          citations: [], selection: "procedure output \(t.id)@\(t.version)",
+                                                          citations: CaseOutputService.citations([], adding: composed.references),
+                                                          selection: "procedure output \(t.id)@\(t.version)",
                                                           references: composed.references) { text }
         return await outputs.writeRechecked(pkg, to: url)
     }
