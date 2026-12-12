@@ -106,4 +106,39 @@ struct FormStandardsATests {
             #expect(text.contains("₹12,34,567.5") && text.contains("never rounded"), "the amount as written and the declared rounding policy (\(format.rawValue))")
         }
     }
+    struct RenderBroke: LocalizedError { var errorDescription: String? { "the schedule could not be drawn" } }
+
+    @Test("A5: the final render throws after a successful preview — the reason is shown, no file, no written receipt, the draft stays; a render that produces nothing is refused the same way; the screen no longer swallows the error")
+    func a5() async throws {
+        let s = try await SliceRig.make(); defer { s.cleanup() }
+        let fa = ForensicScheduleRecord(caseID: s.caseID, title: "Payments", lines: [Self.usd("100.00")])
+        try await s.store.save(fa, actor: "Ada")
+        let preview = fa.markdown(locale: Locale(identifier: "en_US"))
+        #expect(preview.contains("USD 100.00"), "the preview passed")
+        let i = try await s.outputs.resolveIssuance(caseID: s.caseID, deliverable: CaseDeliverable(templateID: "fa.schedule.final", version: "1"),
+                                                    choice: CaseIssuanceChoice(recipient: CaseOutputRecipient(kind: .reviewer)), interface: .en, exportPreference: nil)
+        let url = s.temp.appendingPathComponent("broken.pdf")
+        let thrown = await #expect(throws: CaseOutputError.self) {
+            _ = try await s.store.issue(fa, format: .pdf, issuance: i, to: url, actor: "Ada") { throw RenderBroke() }
+        }
+        #expect(thrown == .renderFailed("the schedule could not be drawn"))
+        #expect(thrown?.errorDescription?.contains("the schedule could not be drawn") == true && thrown?.errorDescription?.contains("draft is unchanged") == true)
+        let empty = s.temp.appendingPathComponent("empty.docx")
+        await #expect(throws: CaseOutputError.emptyBusinessContent) {
+            _ = try await s.store.issue(fa, format: .docx, issuance: i, to: empty, actor: "Ada") { " \n" }
+        }
+        #expect(!FileManager.default.fileExists(atPath: url.path) && !FileManager.default.fileExists(atPath: empty.path), "no deliverable")
+        let records = try await s.outputs.outputs(caseID: s.caseID)
+        #expect(!records.contains { $0.status == .written }, "no written receipt")
+        #expect(records.filter { $0.status == .refused }.count == 2, "each refusal recorded with its reason")
+        #expect(try await s.store.load(ForensicScheduleRecord.self, id: fa.id, caseID: s.caseID) == fa, "the draft is preserved")
+        // The issue then succeeds once the content renders.
+        let ok = s.temp.appendingPathComponent("ok.pdf")
+        let issued = try await s.store.issue(fa, format: .pdf, issuance: i, to: ok, actor: "Ada") { preview }
+        #expect(!issued.reused && FileManager.default.fileExists(atPath: ok.path))
+        // The screen passes the final render's error through instead of an empty string.
+        let src = try String(contentsOf: SmartMapS9Tests.repoRoot.appendingPathComponent("Kalsmritikosh/UI/PersonaSliceViews.swift"), encoding: .utf8)
+        #expect(!src.contains("(try? render(w)) ?? \"\"") && src.contains("{ try render(w) }"))
+    }
 }
+

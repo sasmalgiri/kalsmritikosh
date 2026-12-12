@@ -534,7 +534,9 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
                 let issuance = try await outputs.resolveIssuance(caseID: caseID, deliverable: CaseDeliverable(templateID: pending.output.id, version: "1"),
                                                                  choice: choice, interface: InterfaceLanguage.running,
                                                                  exportPreference: InterfaceLanguage.exportLanguage())
-                let issued = try await store.issue(w, format: pending.format, issuance: issuance, to: url, actor: actor) { (try? render(w)) ?? "" }
+                // Form standards §A5 — a render that fails now (after the preview passed) is shown with its reason; nothing is
+                // written or recorded as issued, and the saved draft stays.
+                let issued = try await store.issue(w, format: pending.format, issuance: issuance, to: url, actor: actor) { try render(w) }
                 refusal = nil
                 message = issued.reused
                     ? CaseContextText.text("slice.ui.reused", "This saved content was already issued in this language and template; the output already recorded stands (no second report).")

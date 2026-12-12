@@ -93,6 +93,10 @@ public nonisolated enum CaseOutputError: LocalizedError, Equatable, Sendable {
     /// Ease fixes B — the at-write check (ProtectedExport.recheck) refused: a source was marked protected after the output
     /// was prepared. The reason is the check's own words.
     case protectedAtWrite(String)
+    /// Form standards §A5 — the document's own content could not be produced at issue (the reason is the renderer's).
+    case renderFailed(String)
+    /// Form standards §A5 — the document's own content is empty: only the issue details would have been written.
+    case emptyBusinessContent
 
     public var errorDescription: String? {
         switch self {
@@ -112,6 +116,8 @@ public nonisolated enum CaseOutputError: LocalizedError, Equatable, Sendable {
         case .approvalRefused(let why): return "The approval was not recorded: \(why)"
         case .unsafePackage(let why): return "Nothing was released: the package would contain active content (\(why))."
         case .protectedAtWrite(let why): return why
+        case .renderFailed(let why): return "Nothing was issued: the document's content could not be produced (\(why)). No file was written and no receipt recorded; the saved draft is unchanged."
+        case .emptyBusinessContent: return "Nothing was issued: the document has no content of its own — only the issue details would have been written. No file was written and no receipt recorded; the saved draft is unchanged."
         case .notEnoughSpace(let needed, let available):
             let f = ByteCountFormatter()
             return "Nothing was written: the destination has \(f.string(fromByteCount: available)) free and this export needs \(f.string(fromByteCount: needed)) with a safety margin. The case is unchanged; free some space or choose another place, then export again."
@@ -1185,10 +1191,24 @@ extension CaseOutputService {
     /// and carries a manifest with the issuance, so the written file is read back as its format and recorded with it.
     public func prepareIssuedDocument(caseID: UUID, kind: CaseOutputKind, format: CaseIssuedFormat, issuance: CaseIssuanceContext,
                                       actor: String, citations: [StudioEvidenceRef], selection: String, counts: [String: Int] = [:],
-                                      render: @Sendable () -> String) async throws -> CaseOutputPackage {
+                                      render: @Sendable () throws -> String) async throws -> CaseOutputPackage {
         try await requireExport(caseID: caseID, actor: actor, recording: kind, route: .file)
         let lang = issuance.appLanguage
-        let raw = L10n.withLanguage(lang) { render() + "\n" + CaseIssuedText.block(issuance) }
+        // Form standards §A5 — the document's own content is rendered and validated BEFORE the issue details are appended
+        // and anything is drawn or written: a render that fails, or produces nothing, refuses the issue (recorded as a
+        // refusal with its reason; no file, no written receipt).
+        let body: String
+        do { body = try L10n.withLanguage(lang) { try render() } } catch {
+            KalsmritikoshLog.app.error("Issued document not rendered: \(error.localizedDescription, privacy: .public)")
+            let why = CaseOutputError.renderFailed(error.localizedDescription)
+            await recordRefusal(caseID: caseID, kind: kind, route: .file, actor: actor, why)
+            throw why
+        }
+        guard !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            await recordRefusal(caseID: caseID, kind: kind, route: .file, actor: actor, CaseOutputError.emptyBusinessContent)
+            throw CaseOutputError.emptyBusinessContent
+        }
+        let raw = L10n.withLanguage(lang) { body + "\n" + CaseIssuedText.block(issuance) }
         let fence = try await outputFence(caseID: caseID)
         let base = try await prepareText(caseID: caseID, kind: kind, route: .file, actor: actor, citations: citations, text: raw)
         let data: Data?

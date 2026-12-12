@@ -168,7 +168,7 @@ public actor PersonaWorkStore {
     /// Issue the saved work as a document through the frozen output path. The same saved content in the same language
     /// and template returns the output already recorded (a retry never makes a second report).
     public func issue<M: PersonaCaseWork>(_ m: M, format: CaseIssuedFormat, issuance: CaseIssuanceContext, to url: URL, actor: String,
-                                          citations: [StudioEvidenceRef] = [], render: @escaping @Sendable () -> String) async throws -> PersonaIssued {
+                                          citations: [StudioEvidenceRef] = [], render: @escaping @Sendable () throws -> String) async throws -> PersonaIssued {
         try await CaseAccessPolicy.requireChange(database, caseID: m.caseID, actor: actor, .export)
         guard let outputs else { throw PersonaWorkError.invalid("No output service.") }
         let digest = StudioRecordRepository.sha256(try Self.encoder.encode(m))
