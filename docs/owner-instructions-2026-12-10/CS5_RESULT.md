@@ -337,3 +337,24 @@ Each slice sheet (`UI/PersonaSliceViews.swift`, `UI/PersonaSliceEditors.swift`) 
 - `17bdbaca` CS5b help.
 - `117acb8c` CS5b evidence.
 - This section and the tracked matrix.
+
+## CS5 follow-ups (2026-12-12)
+
+The CS5b limits below were closed on `investigations-next` in `d1714e99`, and the report's remaining sections in `1b7e1983`.
+
+- **Forensic "Open source".** A schedule line with only a written reference now has **Link to a document…** (the case's
+  current documents). `ForensicScheduleRecord.linkSource` ties the line to one of them and refuses any other document.
+  The source as written is kept, and Open source then opens the document.
+- **Per-case slice links.** `PersonaSliceLaunchMenu` takes the studio draft's bound case at all six launch sites and
+  offers only that case's work. An unbound draft still lists every open case.
+- **Contradiction check.** `openEnquiry(fromContradiction:)` refuses a contradiction that is not recorded, or whose
+  documents are not in the case's scope. The check runs before anything is written
+  (`CaseProcedureError.contradictionNotInCase`).
+- **Procedure panel default name.** "Responsible person" starts from the case's recorded owner, else the name set in
+  Settings, else empty. It is never the Mac's account name.
+- **The general case-file report's body.** Issued in another language, its remaining sections are in that language too:
+  money, approvals, what the app could read, names found, supplied-report points, the identifiers appendix, the zone
+  line, the chronology notes and the enum labels. Still English: citation place words ("p. 4"), an evidence request's
+  progress line, the draft/stamp banners and the latest intake batch's own line.
+- **Tests:** `CS5FollowUpTests` (4) and `ExportLanguageSectionsTests` (2), plus the touching suites. Machine translations
+  (`needs_review`). Nothing walked on screen.

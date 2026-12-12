@@ -101,17 +101,20 @@ All translations are machine drafts (`needs_review`). Tests run:
      states it — not a finding that it was proper"; the approval line's state and why; "Read from the document — not
      checked"; "Read from the message headers — not checked"; the profile and event lines; a date kept as written.
    - Shown in: the hover card, and the inspector's state and "Why this link exists".
-   - **Still English:** the sentences that name the case in the profession's word ("Belongs to this case — from the case
-     file", "Found in the documents — not a person of this case", "Named in N document(s) of this case…", the
-     approver-same-name lines, a hypothesis's and a task's belongs line), and the line that quotes a document's verb.
-     These need one sentence per case noun (8 nouns), the same pattern as item 3.
+   - **The rest — fixed in 0af44762.** The sentences that name the case in the profession's word ("Belongs to this case —
+     from the case file", "Found in the documents — not a person of this case", "Named in N document(s) of this case…",
+     the approver-same-name lines, an allegation's, a hypothesis's, a lead's, a task's and an approval's belongs line,
+     the mention and email lines) are one whole sentence per case noun (8 nouns, `CaseMapStoredNounText`), and the line
+     that quotes a document's verb is one sentence per verb. Still recorded in English; shown in the interface language.
 2. **Map history labels — fixed in df1619ff.** They are now made when shown, from the version's stored kind, counts and
    baseline date, so old versions read in the person's language too. The English `label`, `title` and `summary` stay the
    record. No schema change.
 3. **The found-names line — fixed in 89f82ed3.** It is now one whole sentence per case noun (`CaseNoun.foundNames` and
    `foundNamesCapped`), translated into the ten languages with each language's own form of the noun.
-4. **The application menu's title reads "Kalsmritikosh"** (the bundle name) in every language, English included. This is
-   a product-name setting, not a translation.
+4. **The application menu's title — fixed in 45689ba4.** It reads "Investigations Made Easy" (the App Store listing name)
+   in every language: the localized CFBundleName in each `InfoPlist.strings`. The bundle identifier, executable, .app
+   name and paths stay Kalsmritikosh. Not yet seen on screen.
+5. **The second AI check's line under an answer — fixed in 3959a178** (shown in the interface language; recorded English).
 
 ## Files
 
