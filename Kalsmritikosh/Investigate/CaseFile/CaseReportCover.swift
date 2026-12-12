@@ -32,6 +32,23 @@ public nonisolated enum CaseReportText {
     public static func format(_ key: String, _ english: String, _ args: CVarArg...) -> String {
         String(format: text(key, english), arguments: args)
     }
+
+    /// The report's own language: the export language while issued, English otherwise. Words shared with the screen
+    /// (labels and warnings that read the interface catalogue through `L10n.bundle`) are read in it with
+    /// `L10n.withLanguage(CaseReportText.language)`.
+    public static var language: AppLanguage { L10n.overrideLanguage ?? .en }
+
+    /// One fixed text as every report language writes it (English first): to recognise it in a report issued in any
+    /// language (the appendix heading that marks where the human text ends).
+    public static func everyLanguage(_ key: String, _ english: String) -> [String] {
+        var out = [english]
+        for lang in AppLanguage.allCases where lang != .en {
+            guard let b = L10n.languageBundle(lang) else { continue }
+            let t = b.localizedString(forKey: key, value: english, table: CaseContextText.table)
+            if !out.contains(t) { out.append(t) }
+        }
+        return out
+    }
 }
 
 /// What the case records about AI use, read for the report (`CaseAIRecordRepository.reportUse`).

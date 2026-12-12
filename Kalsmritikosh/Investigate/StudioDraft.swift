@@ -152,8 +152,8 @@ public nonisolated enum StudioExportGate {
         }
         let n = lines(namedPrefix), a = lines(amountPrefix)
         var out = ""
-        if !n.isEmpty { out += "\n## Named in the case documents\n\n" + n.joined(separator: "\n") + "\n" }
-        if !a.isEmpty { out += "\n## Amounts stated in the case documents\n\n" + a.joined(separator: "\n") + "\n" }
+        if !n.isEmpty { out += "\n## " + CaseReportText.text("report.named.heading", "Named in the case documents") + "\n\n" + n.joined(separator: "\n") + "\n" }
+        if !a.isEmpty { out += "\n## " + CaseReportText.text("report.named.amounts", "Amounts stated in the case documents") + "\n\n" + a.joined(separator: "\n") + "\n" }
         return out
     }
 

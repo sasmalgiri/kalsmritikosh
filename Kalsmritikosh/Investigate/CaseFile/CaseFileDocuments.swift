@@ -192,7 +192,7 @@ public nonisolated enum CaseFileDocuments {
 
     static func footer(_ by: String, _ at: Date) -> String {
         let produced = CaseReportText.format("report.footer.produced", "Produced by %1$@ with Investigations Made Easy on %2$@. The investigator's record; judgement stays with the investigator.", by, t(at))
-        return "\n---\n" + produced + "\n" + ExportDateStyle.zoneStatement(at: at) + "\n"
+        return "\n---\n" + produced + "\n" + CaseReportWords.zoneStatement(at: at) + "\n"
     }
 
     static func csv(_ rows: [[String]]) -> String {
@@ -407,7 +407,7 @@ public nonisolated enum CaseFileDocuments {
                     if let q = e.quote { line += " — “\(q)”" }
                     if let n = e.note { line += " — \(n)" }
                     line += " [\(cite)]"
-                    if s.autoFilledPending.contains(e.id) { line += " · " + CaseAutoFillMark.pending }
+                    if s.autoFilledPending.contains(e.id) { line += " · " + CaseReportWords.autoFillPending }
                     line += Self.originNote(e.origin, review: e.reviewState, digest: e.originDigest,
                                             superseded: s.isSuperseded(e.origin) ? longSuperseded : nil, references: &refs)
                     lines.append(line)
@@ -433,8 +433,8 @@ public nonisolated enum CaseFileDocuments {
                 var what = e.text + (e.quote.map { " — “\($0)”" } ?? "")
                 if e.evidenceRef != nil || !e.citations.isEmpty { what += " (\(CaseReportWords.support(e.support)))" }
                 // N3 — a person's verification, kept apart from the machine check above.
-                what += " · \(s.factMark(for: e).reportLabel)"
-                if s.autoFilledPending.contains(e.id) { what += " · " + CaseAutoFillMark.pending }
+                what += " · " + CaseReportWords.factMark(s.factMark(for: e))
+                if s.autoFilledPending.contains(e.id) { what += " · " + CaseReportWords.autoFillPending }
                 what += Self.originNote(e.origin, review: e.reviewState, digest: nil,
                                         superseded: s.isSuperseded(e.origin) ? CaseReportText.text("report.superseded.short", "SUPERSEDED — re-review") : nil, references: &refs)
                 var sources: [String] = []
@@ -445,7 +445,7 @@ public nonisolated enum CaseFileDocuments {
             }
             // S5 (TIME-05) — what the order of the list does not establish, and the time zone assumed.
             let arranged = CaseChronologyOrder.arrange(chron.compactMap { e in e.timeValue.map { CaseChronologyItem(id: e.id.uuidString, title: String(e.text.prefix(60)), time: $0) } })
-            o += arranged.notes.map { "_\($0)_" }.joined(separator: "\n") + "\n"
+            o += CaseReportWords.chronologyNotes(arranged).map { "_\($0)_" }.joined(separator: "\n") + "\n"
         }
 
         func itemLine(_ i: CaseReportItem) -> String {
@@ -516,12 +516,12 @@ public nonisolated enum CaseFileDocuments {
         if let named { o += documentDates(named, references: &refs) }
         if let named { o += namedInDocuments(named) }
         if !s.people.isEmpty {
-            o += "\n## " + CaseReportText.text("report.people.heading", "People") + "\n" + s.people.map { "- \($0.name) — \($0.role.label)" + (s.autoFilledPending.contains($0.id) ? " · " + CaseAutoFillMark.pending : "") }.joined(separator: "\n") + "\n"
+            o += "\n## " + CaseReportText.text("report.people.heading", "People") + "\n" + s.people.map { "- \($0.name) — " + CaseReportWords.personRole($0.role) + (s.autoFilledPending.contains($0.id) ? " · " + CaseReportWords.autoFillPending : "") }.joined(separator: "\n") + "\n"
         }
         if !s.interviews.isEmpty {
             o += "\n## " + CaseReportText.text("report.interviews.heading", "Interviews") + "\n"
             for iv in s.interviews {
-                o += "- \(s.person(iv.personID)?.name ?? "—") · \(t(iv.scheduledAt)) · \(iv.status.label)"
+                o += "- \(s.person(iv.personID)?.name ?? "—") · \(t(iv.scheduledAt)) · " + CaseReportWords.interviewStatus(iv.status)
                 if let attested = iv.attestedAt {
                     o += " · " + CaseReportText.format("report.interviews.attested", "statement attested %@", d(attested))
                     if !iv.statementIntact { o += " " + CaseReportText.text("report.interviews.changed", "(TEXT CHANGED SINCE ATTESTATION)") }
@@ -529,13 +529,13 @@ public nonisolated enum CaseFileDocuments {
                 o += "\n"
                 if let sum = iv.summary { o += "  - " + CaseReportText.format("report.interviews.summary", "Summary: %@", sum) + "\n" }
                 for cr in s.credibility.filter({ $0.interviewID == iv.id }) {
-                    o += "  - \(cr.factor.label): \(cr.assessment.label)" + (cr.note.map { " — \($0)" } ?? "") + "\n"
+                    o += "  - " + CaseReportWords.credibilityFactor(cr.factor) + ": " + CaseReportWords.credibilityAssessment(cr.assessment) + (cr.note.map { " — \($0)" } ?? "") + "\n"
                 }
             }
         }
         let current = s.exhibits.filter { $0.withdrawnAt == nil }
         if !current.isEmpty {
-            o += "\n## " + CaseReportText.text("report.exhibits.heading", "Exhibits") + "\n" + current.map { "- \($0.number): \($0.description)" + ($0.sha256.map { " · SHA-256 `\($0.prefix(16))…`" } ?? "") + (s.autoFilledPending.contains($0.id) ? " · " + CaseAutoFillMark.pending : "") }.joined(separator: "\n") + "\n"
+            o += "\n## " + CaseReportText.text("report.exhibits.heading", "Exhibits") + "\n" + current.map { "- \($0.number): \($0.description)" + ($0.sha256.map { " · SHA-256 `\($0.prefix(16))…`" } ?? "") + (s.autoFilledPending.contains($0.id) ? " · " + CaseReportWords.autoFillPending : "") }.joined(separator: "\n") + "\n"
         }
         // Love programme L3 (2026-12-06): the investigator's declaration closes the report; the working file follows it.
         if let heading = lang.declarationHeading {
@@ -558,11 +558,11 @@ public nonisolated enum CaseFileDocuments {
         }
         if !s.tasks.isEmpty {
             let due = CaseReportText.text("report.appendix.due", "due %@")
-            o += "\n## " + CaseReportText.text("report.appendix.tasks", "Tasks") + "\n" + s.tasks.map { "- [\($0.task.status == .completed ? "x" : " ")] \($0.task.title)" + ($0.deadline.map { " — " + String(format: due, d($0.value.date)) } ?? "") + ($0.task.owner.map { " — \($0)" } ?? "") + (s.autoFilledPending.contains($0.task.id) ? " · " + CaseAutoFillMark.pending : "") }.joined(separator: "\n") + "\n"
+            o += "\n## " + CaseReportText.text("report.appendix.tasks", "Tasks") + "\n" + s.tasks.map { "- [\($0.task.status == .completed ? "x" : " ")] \($0.task.title)" + ($0.deadline.map { " — " + String(format: due, d($0.value.date)) } ?? "") + ($0.task.owner.map { " — \($0)" } ?? "") + (s.autoFilledPending.contains($0.task.id) ? " · " + CaseReportWords.autoFillPending : "") }.joined(separator: "\n") + "\n"
         }
         if !s.conflicts.isEmpty {
             let matched = CaseReportText.text("report.appendix.matched", "matched %@")
-            o += "\n## " + CaseReportText.text("report.appendix.conflicts", "Conflict-of-interest checks") + "\n" + s.conflicts.map { "- \($0.investigator): \($0.result.rawValue)" + ($0.matched.map { " (" + String(format: matched, $0) + ")" } ?? "") + ($0.note.map { " — \($0)" } ?? "") + " · \(d($0.checkedAt))" }.joined(separator: "\n") + "\n"
+            o += "\n## " + CaseReportText.text("report.appendix.conflicts", "Conflict-of-interest checks") + "\n" + s.conflicts.map { "- \($0.investigator): " + CaseReportWords.conflictResult($0.result) + ($0.matched.map { " (" + String(format: matched, $0) + ")" } ?? "") + ($0.note.map { " — \($0)" } ?? "") + " · \(d($0.checkedAt))" }.joined(separator: "\n") + "\n"
         }
         if !s.redactions.isEmpty {
             o += "\n## " + CaseReportText.text("report.appendix.redactions", "Redactions") + "\n"
@@ -673,9 +673,9 @@ public nonisolated enum CaseFileDocuments {
         if !s.autoFilledPending.isEmpty {
             let n = String(s.autoFilledPending.count)
             if s.autoFilledPending.count == 1 {
-                o += "- " + CaseReportText.format("report.prep.autoFillOne", "%1$@ record was added by “Auto-fill this case” and not yet reviewed; each is marked “%2$@”.", n, CaseAutoFillMark.pending) + "\n"
+                o += "- " + CaseReportText.format("report.prep.autoFillOne", "%1$@ record was added by “Auto-fill this case” and not yet reviewed; each is marked “%2$@”.", n, CaseReportWords.autoFillPending) + "\n"
             } else {
-                o += "- " + CaseReportText.format("report.prep.autoFillMany", "%1$@ records were added by “Auto-fill this case” and not yet reviewed; each is marked “%2$@”.", n, CaseAutoFillMark.pending) + "\n"
+                o += "- " + CaseReportText.format("report.prep.autoFillMany", "%1$@ records were added by “Auto-fill this case” and not yet reviewed; each is marked “%2$@”.", n, CaseReportWords.autoFillPending) + "\n"
             }
         }
         // Love programme L3 — whether AI read the documents, under which plan or provider kind, and what the check verified.
@@ -748,7 +748,7 @@ public nonisolated enum CaseFileDocuments {
         o += CaseReportText.text("report.requests.intro", "_Status is the investigator's recorded decision; an arrival alone does not fulfil a request._") + "\n"
         for f in files.sorted(by: { $0.request.createdAt < $1.request.createdAt }) {
             let r = f.request
-            o += "- \(r.description) — **\(r.status.label)**"
+            o += "- \(r.description) — **" + CaseReportWords.requestStatus(r.status) + "**"
             if let c = r.custodian { o += " · " + CaseReportText.format("report.requests.from", "from %@", c) }
             if let due = r.dueAt { o += " · " + CaseReportText.format("report.appendix.due", "due %@", d(due)) }
             if let aid = r.allegationID, let a = allegations.first(where: { $0.id == aid }) { o += " · " + CaseReportText.format("report.requests.for", "for %@", a.label) }

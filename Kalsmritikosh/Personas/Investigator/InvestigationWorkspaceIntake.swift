@@ -698,6 +698,29 @@ public nonisolated struct CaseIntakeReconciliation: Sendable, Equatable {
         if !notReceived.isEmpty { out.append("Could not be taken in (latest batch): " + notReceived.prefix(10).joined(separator: ", ") + (notReceived.count > 10 ? " …" : "")) }
         return out
     }
+    /// `lines` in the report's own language (CaseReportText), the counts labelled (no plural chosen in code); the latest batch's own line as recorded.
+    var reportLines: [String] {
+        // English (a report not issued, or issued in English) reads exactly as before.
+        guard CaseReportText.language != .en else { return lines }
+        var head = CaseReportText.format("report.intake.docs", "Intake — documents in the case: %@", String(included))
+        if typedEntries > 0 { head += "; " + CaseReportText.format("report.intake.typed", "typed entries: %@", String(typedEntries)) }
+        if pendingReview > 0 { head += "; " + CaseReportText.format("report.intake.pending", "waiting for review: %@", String(pendingReview)) }
+        if excluded > 0 { head += "; " + CaseReportText.format("report.intake.excluded", "excluded: %@", String(excluded)) }
+        var out = [head]
+        if included > 0 {
+            var t = CaseReportText.format("report.intake.traced", "Traced to intake receipts: %1$@ of %2$@ (intake batches: %3$@)",
+                                          String(tracedToBatches), String(included), String(batchIDs.count))
+            if untraced > 0 { t += "; " + CaseReportText.format("report.intake.untraced", "taken in before receipts were kept: %@", String(untraced)) }
+            out.append(t)
+        }
+        if includedNotAvailable > 0 { out.append(CaseReportText.format("report.intake.notAvailable", "In the case but not read yet or not readable: %@", String(includedNotAvailable))) }
+        if let b = latestBatch { out.append(CaseReportText.format("report.intake.latestBatch", "Latest intake batch — %@", b.summaryLine)) }
+        if !notReceived.isEmpty {
+            let names = notReceived.prefix(10).joined(separator: ", ") + (notReceived.count > 10 ? " …" : "")
+            out.append(CaseReportText.format("report.intake.notReceived", "Could not be taken in (latest batch): %@", names))
+        }
+        return out
+    }
 }
 
 /// What became of a team-folder submission's document at the case's intake (TEAM-03 / IN-05).

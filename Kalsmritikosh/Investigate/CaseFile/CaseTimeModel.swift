@@ -272,6 +272,9 @@ public nonisolated struct CaseChronologyArrangement: Sendable, Equatable {
     /// Items with no placeable time (unknown, or relative with no date).
     public let unplaced: [CaseChronologyItem]
     public let timeZoneNote: String
+    /// The zone entries without their own were read in (nil: every dated entry carries its own) — for the report's own
+    /// language (CaseReportWords.chronologyNotes).
+    public var assumedZone: String? = nil
     public var undetermined: [[CaseChronologyItem]] { groups.filter { $0.count > 1 } }
     public var notes: [String] {
         var out = [timeZoneNote, "The list is in order of each entry's earliest possible time. That is a reading aid, not evidence of the sequence."]
@@ -306,7 +309,9 @@ public nonisolated enum CaseChronologyOrder {
         let zoneless = items.contains { $0.time.timeZoneID == nil && $0.time.bounds(assuming: tz) != nil }
         let note = zoneless ? "Dates without a recorded time zone are read in \(tz.identifier) (this Mac's time zone); entries with their own zone keep it."
                             : "Every dated entry carries its own time zone."
-        return CaseChronologyArrangement(groups: groups, unplaced: unplaced, timeZoneNote: note)
+        var out = CaseChronologyArrangement(groups: groups, unplaced: unplaced, timeZoneNote: note)
+        out.assumedZone = zoneless ? tz.identifier : nil
+        return out
     }
 }
 

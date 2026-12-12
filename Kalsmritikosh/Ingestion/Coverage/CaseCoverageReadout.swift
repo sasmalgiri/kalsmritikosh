@@ -60,15 +60,46 @@ public nonisolated struct CaseCoverageReadout: Sendable, Equatable {
         entries.map { "\($0.name) — \($0.status == .notRead ? "not read" : "partly read")" + ($0.reason.map { ": \($0)" } ?? "") }
     }
 
-    /// The report section (Markdown), stated within its limits.
+    /// The report section (Markdown), stated within its limits — in the report's own language (CaseReportText: the
+    /// export language while issued, English otherwise); document names and the reasons' own records stay as written.
     public var reportSection: String {
-        var o = "\n## What the app could read\n"
-        o += "_From the case's documents as ingested on this Mac. A document not read here was not searched, quoted or sent to an AI; nothing in this report rests on it._\n"
-        o += "- \(summaryLine)\n"
-        for line in entryLines { o += "- \(line)\n" }
-        for n in notes { o += "- \(n)\n" }
-        for line in intake?.lines ?? [] { o += "- \(line)\n" }
+        var o = "\n## " + CaseReportText.text("report.coverage.heading", "What the app could read") + "\n"
+        o += "_" + CaseReportText.text("report.coverage.intro", "From the case's documents as ingested on this Mac. A document not read here was not searched, quoted or sent to an AI; nothing in this report rests on it.") + "_\n"
+        o += "- \(reportSummaryLine)\n"
+        for e in entries {
+            let state = e.status == .notRead ? CaseReportText.text("report.coverage.notReadState", "not read")
+                                             : CaseReportText.text("report.coverage.partlyReadState", "partly read")
+            o += "- \(e.name) — \(state)" + (e.reason.map { ": " + CaseReportWords.coverageReason($0) } ?? "") + "\n"
+        }
+        for n in notes { o += "- \(Self.reportNote(n))\n" }
+        for line in intake?.reportLines ?? [] { o += "- \(line)\n" }
         return o
+    }
+
+    /// `summaryLine` in the report's language.
+    var reportSummaryLine: String {
+        var s = CaseReportText.format("report.coverage.summary", "Read: %1$@ · Partly read: %2$@ · Not read: %3$@",
+                                      String(read), String(partlyRead.count), String(notRead.count))
+        let grouped: [String: [String]] = Dictionary(grouping: notRead.compactMap(\.reason), by: { $0 })
+        var reasons: [(reason: String, count: Int)] = grouped.map { (reason: $0.key, count: $0.value.count) }
+        reasons.sort { (a, b) -> Bool in a.count != b.count ? a.count > b.count : a.reason < b.reason }
+        if !reasons.isEmpty {
+            let parts: [String] = reasons.map { "\($0.count) " + CaseReportWords.coverageReason($0.reason) }
+            s += " (" + parts.joined(separator: ", ") + ")"
+        }
+        return s
+    }
+
+    /// A coverage note in the report's language (an archive not yet opened); any other note as recorded.
+    static func reportNote(_ n: String) -> String {
+        let generic = "An archive in this case has not been opened yet, so what it holds is not counted."
+        if n == generic { return CaseReportText.text("report.coverage.archiveUnopened", "An archive in this case has not been opened yet, so what it holds is not counted.") }
+        let head = "The archive ", tail = " has not been opened yet, so what it holds is not counted."
+        if n.hasPrefix(head), n.hasSuffix(tail), n.count > head.count + tail.count {
+            let name = String(n.dropFirst(head.count).dropLast(tail.count))
+            return CaseReportText.format("report.coverage.archiveNamed", "The archive %@ has not been opened yet, so what it holds is not counted.", name)
+        }
+        return n
     }
 
     // MARK: - From the manifest

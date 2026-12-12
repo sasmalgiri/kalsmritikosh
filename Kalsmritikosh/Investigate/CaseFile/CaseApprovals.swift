@@ -107,14 +107,17 @@ public nonisolated enum CaseApprovals {
     public static func reportSection(_ l: CaseMoneyLedger, places: [UUID: String] = [:]) -> String {
         let active = l.approvals.filter(\.isActive)
         guard !active.isEmpty else { return "" }
-        var out = "\n## Who approved\n\n| What was approved | Approved by | Where it is said |\n|---|---|---|\n"
+        let columns = [CaseReportText.text("report.approvals.what", "What was approved"), CaseReportText.text("report.approvals.by", "Approved by"),
+                       CaseReportText.text("report.approvals.where", "Where it is said")]
+        var out = "\n## " + CaseReportText.text("report.approvals.heading", "Who approved") + "\n\n| " + columns.joined(separator: " | ") + " |\n|---|---|---|\n"
         for a in active {
-            var what = "\(a.subjectKind.label): \(a.subject)"
+            let kind = a.subjectKind == .payment ? CaseReportText.text("report.approvals.payment", "Payment") : CaseReportText.text("report.approvals.decision", "Decision")
+            var what = "\(kind): \(a.subject)"
             if let r = a.moneyRecordID.flatMap(l.record) { what += " (\(CaseApprovals.moneyLine(r)))" }
             let who = a.approvedBy.replacingOccurrences(of: "Approved by ", with: "")
             out += "| \(cell(what)) | \(cell(who)) | \(cell(a.sourceLine(place: a.blockID.flatMap { places[$0] }))) |\n"
         }
-        out += "\n_As the documents state it, recorded by the investigator; an approval is not a finding that the payment or decision was proper._\n"
+        out += "\n_" + CaseReportText.text("report.approvals.note", "As the documents state it, recorded by the investigator; an approval is not a finding that the payment or decision was proper.") + "_\n"
         return out
     }
 

@@ -247,12 +247,16 @@ public nonisolated enum CaseReportPointText {
     }
 
     private static func summary(_ p: CaseReportPoint, _ quals: [CaseReportQualification], review: Bool, place: String) -> String {
-        var line = "\(p.kind.label): \(p.statement)"
+        // Export language (CS5 follow-up): the fixed words in the report's own language (English unless issued); the
+        // statement, the quoted words, qualification texts and places as recorded.
+        var line = CaseSuppliedReportWords.pointKind(p.kind) + ": \(p.statement)"
         if let q = p.quote, !q.isEmpty { line += " — “\(q)”" }
-        line += " [\(place)\(p.isVerified ? "; words verified in the report" : "; words NOT verified")]"
-        if review { line += " (\(p.review.label))" }
-        let ql = qualificationLines(p, quals)
-        if !ql.isEmpty { line += " — QUALIFIED: " + ql.joined(separator: "; ") }
+        let verified = p.isVerified ? CaseReportText.text("report.points.verified", "words verified in the report")
+                                    : CaseReportText.text("report.points.notVerified", "words NOT verified")
+        line += " [\(place); \(verified)]"
+        if review { line += " (" + CaseSuppliedReportWords.review(p.review) + ")" }
+        let ql = quals.filter { $0.pointID == p.id }.map(CaseSuppliedReportWords.qualification) + (p.sourceCheck?.lines ?? [])
+        if !ql.isEmpty { line += " — " + CaseReportText.text("report.points.qualified", "QUALIFIED:") + " " + ql.joined(separator: "; ") }
         return line
     }
 
@@ -268,18 +272,19 @@ public nonisolated enum CaseReportPointText {
                                references: inout CaseReportReferences?) -> String {
         let reports = ledger.reports.filter(\.isActive)
         guard !reports.isEmpty else { return "" }
-        var o = "\n## Supplied reports and their points\n"
-        o += "_A point is the investigator's statement of what a report says — not that it is true. Every qualification of a point is printed with it._\n"
+        var o = "\n## " + CaseReportText.text("report.points.heading", "Supplied reports and their points") + "\n"
+        o += "_" + CaseReportText.text("report.points.intro", "A point is the investigator's statement of what a report says — not that it is true. Every qualification of a point is printed with it.") + "_\n"
         for r in reports {
-            o += "\n### \(r.kind.label): \(r.title)\n"
-            let meta = [r.producer.map { "Producer: \($0)" }, r.author.map { "Author: \($0)" }, r.examinedMaterial.map { "Material examined: \($0)" },
-                        r.reportDateText.map { "Report date: \($0)" }, r.methods.map { "Methods: \($0)" }, r.limitations.map { "Limitations: \($0)" }]
-                .compactMap { $0 }
-            for m in meta { o += "- \(m)\n" }
-            if let a = r.amendsReportID, let earlier = ledger.report(a) { o += "- \(r.kind == .amendment ? "Amends" : "Supplements") “\(earlier.title)” (kept as it was)\n" }
-            for item in structure?.artifacts.filter({ $0.reportID == r.id && $0.isActive }) ?? [] { o += "- \(item.line)\n" }
+            o += "\n### " + CaseSuppliedReportWords.reportKind(r.kind) + ": \(r.title)\n"
+            for m in CaseSuppliedReportWords.meta(r) { o += "- \(m)\n" }
+            if let a = r.amendsReportID, let earlier = ledger.report(a) {
+                let amends = r.kind == .amendment ? CaseReportText.format("report.points.amends", "Amends “%@” (kept as it was)", earlier.title)
+                                                  : CaseReportText.format("report.points.supplements", "Supplements “%@” (kept as it was)", earlier.title)
+                o += "- \(amends)\n"
+            }
+            for item in structure?.artifacts.filter({ $0.reportID == r.id && $0.isActive }) ?? [] { o += "- " + CaseSuppliedReportWords.artifact(item) + "\n" }
             let points = ledger.points.filter { $0.reportID == r.id && $0.isActive }
-            if points.isEmpty { o += "\nNo points recorded.\n"; continue }
+            if points.isEmpty { o += "\n" + CaseReportText.text("report.points.none", "No points recorded.") + "\n"; continue }
             var lines: [String] = []
             for pt in points {
                 if var refs = references {
@@ -940,5 +945,81 @@ extension CaseFileService {
         guard earlier != later, let cmp = CaseReportVersionComparison.compare(ledger, earlier: earlier, later: later) else { throw CaseReportStructureError.notAnAmendment }
         let id = try await file.recordComparison(caseID: caseID, cmp, actor: actor, at: date)
         return (id, cmp)
+    }
+}
+
+// MARK: - The supplied-reports section's fixed words in the report's own language (export language, CS5 follow-up)
+
+/// English unless the report is issued in another language (CaseReportText); each type's `label` stays the screen's word.
+nonisolated enum CaseSuppliedReportWords {
+    static func reportKind(_ k: CaseReportKind) -> String {
+        switch k {
+        case .original: return CaseReportText.text("report.points.kind.original", "Report")
+        case .amendment: return CaseReportText.text("report.points.kind.amendment", "Amendment")
+        case .supplement: return CaseReportText.text("report.points.kind.supplement", "Supplement")
+        case .result: return CaseReportText.text("report.points.kind.result", "Result")
+        }
+    }
+
+    static func pointKind(_ k: CaseReportPointKind) -> String {
+        switch k {
+        case .claim: return CaseReportText.text("report.points.point.claim", "Claim")
+        case .finding: return CaseReportText.text("report.points.point.finding", "Finding")
+        case .recommendation: return CaseReportText.text("report.points.point.recommendation", "Recommendation")
+        case .allegation: return CaseReportText.text("report.points.point.allegation", "Allegation")
+        }
+    }
+
+    static func review(_ r: CaseReportPointReview) -> String {
+        switch r {
+        case .unreviewed: return CaseReportText.text("report.points.review.unreviewed", "Not reviewed yet")
+        case .accepted: return CaseReportText.text("report.points.review.accepted", "Accepted on review")
+        case .rejected: return CaseReportText.text("report.points.review.rejected", "Rejected on review")
+        }
+    }
+
+    static func qualificationKind(_ k: CaseQualificationKind) -> String {
+        switch k {
+        case .uncertainty: return CaseReportText.text("report.points.qual.uncertainty", "Uncertainty")
+        case .limitation: return CaseReportText.text("report.points.qual.limitation", "Limitation")
+        case .exclusion: return CaseReportText.text("report.points.qual.exclusion", "Exclusion")
+        case .condition: return CaseReportText.text("report.points.qual.condition", "Condition")
+        }
+    }
+
+    /// CaseReportQualification.line with its kind in the report's language; the text and quote as recorded.
+    static func qualification(_ q: CaseReportQualification) -> String {
+        qualificationKind(q.kind) + ": \(q.text)" + (q.quote.map { " (\u{201C}\($0)\u{201D})" } ?? "")
+    }
+
+    static func meta(_ r: CaseReport) -> [String] {
+        var out: [String] = []
+        if let x = r.producer { out.append(CaseReportText.format("report.points.producer", "Producer: %@", x)) }
+        if let x = r.author { out.append(CaseReportText.format("report.points.author", "Author: %@", x)) }
+        if let x = r.examinedMaterial { out.append(CaseReportText.format("report.points.material", "Material examined: %@", x)) }
+        if let x = r.reportDateText { out.append(CaseReportText.format("report.points.date", "Report date: %@", x)) }
+        if let x = r.methods { out.append(CaseReportText.format("report.points.methods", "Methods: %@", x)) }
+        if let x = r.limitations { out.append(CaseReportText.format("report.points.limitations", "Limitations: %@", x)) }
+        return out
+    }
+
+    static func artifactKind(_ k: CaseReportArtifactKind) -> String {
+        switch k {
+        case .table: return CaseReportText.text("report.points.artifact.table", "Table")
+        case .figure: return CaseReportText.text("report.points.artifact.figure", "Figure")
+        case .media: return CaseReportText.text("report.points.artifact.media", "Media item")
+        case .dataset: return CaseReportText.text("report.points.artifact.dataset", "Dataset")
+        case .other: return CaseReportText.text("report.points.artifact.other", "Other supplied item")
+        }
+    }
+
+    /// CaseReportArtifact.line in the report's language (English: exactly that line).
+    static func artifact(_ a: CaseReportArtifact) -> String {
+        guard CaseReportText.language != .en else { return a.line }
+        var s = artifactKind(a.kind) + ": \(a.label)"
+        if let by = a.suppliedBy { s += " — " + CaseReportText.format("report.points.suppliedBy", "supplied by %@", by) }
+        if let l = a.locator { s += " (\(l))" }
+        if a.sourceVersionID == nil { s += " — " + CaseReportText.text("report.points.noFile", "no file of it in the case yet") }
+        return s + ". " + CaseReportText.text("report.points.suppliedNotice", "Supplied with the report as it was received. This app did not perform the acquisition or the analysis, and cannot reproduce the examination; it keeps and shows what was supplied.")
     }
 }

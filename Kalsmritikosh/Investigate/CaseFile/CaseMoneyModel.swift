@@ -973,42 +973,57 @@ public nonisolated enum CaseMoneyReport {
     }
 
     public static func markdown(_ l: CaseMoneyLedger) -> String {
-        // The report text stays English: the warnings and statement lines it shares with the screen are read in English here.
-        L10n.withLanguage(.en) { Self.englishMarkdown(l) }
+        // The report's own language (CaseReportText: the export language while issued, English otherwise): the warnings,
+        // labels and statement lines it shares with the screen are read in it too. Amounts, references and names as recorded.
+        L10n.withLanguage(CaseReportText.language) { Self.reportMarkdown(l) }
     }
 
-    private static func englishMarkdown(_ l: CaseMoneyLedger) -> String {
-        var out = "## Money\n\n"
+    private static func reportMarkdown(_ l: CaseMoneyLedger) -> String {
+        var out = "## " + CaseReportText.text("report.money.heading", "Money") + "\n\n"
         let (byCurrency, warnings) = l.outcomes()
         let (txs, candidates) = l.transactions()
         let figures = l.figures()
-        if byCurrency.isEmpty { out += "_No classified money movement is recorded in this case._\n" }
+        if byCurrency.isEmpty { out += "_" + CaseReportText.text("report.money.none", "No classified money movement is recorded in this case.") + "_\n" }
         for (cur, o) in byCurrency.sorted(by: { $0.key < $1.key }) {
             let m = { (d: Decimal) in "\(FAMoney.label(cur)) \(FAMoney.format(d, currency: cur))" }
             out += "### \(FAMoney.label(cur))\n\n"
-            out += "| Figure | Amount | Records |\n|---|---|---|\n"
+            let cols = [CaseReportText.text("report.money.figure", "Figure"), CaseReportText.text("report.money.amount", "Amount"), CaseReportText.text("report.money.records", "Records")]
+            out += "| " + cols.joined(separator: " | ") + " |\n|---|---|---|\n"
             for f in figures where f.currency == cur && f.figure != .net {
                 out += "| \(f.figure.label) | \(f.text) | \(f.transactions ?? 0) |\n"
             }
             if let net = figures.first(where: { $0.currency == cur && $0.figure == .net }) { out += "\n**\(net.figure.label)** \(net.text)\n" }
-            if o.ifCandidatesSeparate != 0 { out += "\n_If the unresolved look-alike records are separate payments, the figures above are low by \(m(o.ifCandidatesSeparate)) in total._\n" }
+            if o.ifCandidatesSeparate != 0 {
+                out += "\n_" + CaseReportText.format("report.money.lookAlike", "If the unresolved look-alike records are separate payments, the figures above are low by %@ in total.", m(o.ifCandidatesSeparate)) + "_\n"
+            }
             out += "\n"
         }
-        if byCurrency.count > 1 { out += "_Each currency is totalled on its own; nothing is converted unless a conversion with its rate is shown below._\n\n" }
-        for c in l.conversions where c.isActive { out += "- Recorded rate: \(c.line)\n" }
-        out += "\n### Transactions\n\n| Day | Kind | Amount | Reference | Identity | Records |\n|---|---|---|---|---|---|\n"
+        if byCurrency.count > 1 { out += "_" + CaseReportText.text("report.money.perCurrency", "Each currency is totalled on its own; nothing is converted unless a conversion with its rate is shown below.") + "_\n\n" }
+        for c in l.conversions where c.isActive { out += "- " + CaseReportText.format("report.money.rate", "Recorded rate: %@", c.line) + "\n" }
+        out += "\n### " + CaseReportText.text("report.money.transactions", "Transactions") + "\n\n"
+        let txCols = [CaseReportText.text("report.money.day", "Day"), CaseReportText.text("report.money.kind", "Kind"), CaseReportText.text("report.money.amount", "Amount"),
+                      CaseReportText.text("report.money.reference", "Reference"), CaseReportText.text("report.money.identity", "Identity"), CaseReportText.text("report.money.records", "Records")]
+        out += "| " + txCols.joined(separator: " | ") + " |\n|---|---|---|---|---|---|\n"
         for t in txs {
             out += "| \(t.date ?? "—") | \(t.kind.label) | \(t.primary.display) | \(t.primary.reference ?? "—") | \(t.basis.label) | \(t.records.map(\.provenance).joined(separator: "; ")) |\n"
         }
-        if !candidates.isEmpty { out += "\n_\(candidates.count) pair(s) of records may be one payment or two; they are counted once until a person confirms or splits them._\n" }  // l10n-exempt: report text
-        if !l.unclassified.isEmpty { out += "\n_Not in any figure — amounts not yet classified: \(l.unclassified.count)._\n" }
-        if !l.mentions.isEmpty { out += "_Not movements (invoices, claims, balances, allegations, estimates, assets): \(l.mentions.count) — listed, never added to paid or lost._\n" }
-        if !l.amended.isEmpty { out += "_Replaced by an amendment (kept, not counted): \(l.amended.count)._\n" }
+        if !candidates.isEmpty {
+            out += "\n_" + CaseReportText.format("report.money.pairs", "Pairs of records that may be one payment or two: %@ — they are counted once until a person confirms or splits them.", String(candidates.count)) + "_\n"
+        }
+        if !l.unclassified.isEmpty { out += "\n_" + CaseReportText.format("report.money.unclassified", "Not in any figure — amounts not yet classified: %@.", String(l.unclassified.count)) + "_\n" }
+        if !l.mentions.isEmpty {
+            out += "_" + CaseReportText.format("report.money.mentions", "Not movements (invoices, claims, balances, allegations, estimates, assets): %@ — listed, never added to paid or lost.", String(l.mentions.count)) + "_\n"
+        }
+        if !l.amended.isEmpty { out += "_" + CaseReportText.format("report.money.amended", "Replaced by an amendment (kept, not counted): %@.", String(l.amended.count)) + "_\n" }
         for w in warnings { out += "\n- \(w)" }
         for st in l.distinctStatements {
-            out += "\n\n**Statement \(l.account(st.accountID)?.title ?? "") \(st.periodStart) – \(st.periodEnd):** \(l.check(st).label)"
+            let head = CaseReportText.format("report.money.statement", "Statement %1$@ %2$@ – %3$@:", l.account(st.accountID)?.title ?? "", st.periodStart, st.periodEnd)
+            out += "\n\n**\(head)** \(l.check(st).label)"
         }
-        for g in l.missingPeriods() { out += "\n\n**No statement:** \(l.account(g.account)?.title ?? "account") \(g.start) – \(g.end)." }
+        for g in l.missingPeriods() {
+            let account = l.account(g.account)?.title ?? CaseReportText.text("report.money.account", "account")
+            out += "\n\n**" + CaseReportText.text("report.money.noStatement", "No statement:") + "** \(account) \(g.start) – \(g.end)."
+        }
         return out + "\n"
     }
 }

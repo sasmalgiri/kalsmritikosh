@@ -46,8 +46,17 @@ public nonisolated enum CaseCitationText {
     public static let pageNotRecorded = "page not recorded"
     /// Said when the ledger does not name the cited document.
     public static let unnamedDocument = "a document the ledger does not name"
-    /// The appendix that carries the stable identifiers. Everything above it is the human text.
-    public static let appendixHeading = "## Appendix — machine-readable references"
+    /// The appendix that carries the stable identifiers. Everything above it is the human text. In the report's own
+    /// language (CaseReportText: the export language while issued, English otherwise).
+    public static var appendixHeading: String { "## " + CaseReportText.text("report.appendixRefs.heading", "Appendix — machine-readable references") }
+    /// The heading as a report in any language writes it (where the human text ends, whatever language it was issued in).
+    static var appendixHeadings: [String] {
+        CaseReportText.everyLanguage("report.appendixRefs.heading", "Appendix — machine-readable references").map { "## " + $0 }
+    }
+    /// The first appendix heading in `text`, in any report language.
+    static func appendixRange(_ text: String) -> Range<String.Index>? {
+        appendixHeadings.compactMap { text.range(of: $0) }.min { $0.lowerBound < $1.lowerBound }
+    }
 
     /// The place a locator points at, in words: "p. 4", "sheet Sales, cell B5", "slide 3", "at 12:34", "line 10" —
     /// or `pageNotRecorded`. Only what the locator records; nothing is inferred.
@@ -93,14 +102,14 @@ public nonisolated enum CaseCitationText {
 
     /// The text before the appendix — what a reader sees as the report.
     public static func visibleBody(_ text: String) -> String {
-        guard let r = text.range(of: appendixHeading) else { return text }
+        guard let r = appendixRange(text) else { return text }
         return String(text[text.startIndex..<r.lowerBound])
     }
 
     /// `section` placed just before the appendix (or at the end when there is none).
     public static func insertBeforeAppendix(_ section: String, into text: String) -> String {
         guard !section.isEmpty else { return text }
-        guard let r = text.range(of: appendixHeading) else { return text + section }
+        guard let r = appendixRange(text) else { return text + section }
         return String(text[text.startIndex..<r.lowerBound]) + section + "\n" + String(text[r.lowerBound...])
     }
 
@@ -108,11 +117,13 @@ public nonisolated enum CaseCitationText {
     public static func appendToAppendix(_ lines: [String], into text: String) -> String {
         guard !lines.isEmpty else { return text }
         let block = lines.joined(separator: "\n") + "\n"
-        if text.contains(appendixHeading) { return text + block }
+        if appendixRange(text) != nil { return text + block }
         return text + "\n" + appendixHeading + "\n" + appendixLegend + block
     }
 
-    static let appendixLegend = "_For checking against the ledger: each reference's stable identifiers (source version, record, passage). The report above names documents and places only._\n"
+    static var appendixLegend: String {
+        "_" + CaseReportText.text("report.appendixRefs.legend", "For checking against the ledger: each reference's stable identifiers (source version, record, passage). The report above names documents and places only.") + "_\n"
+    }
 
     // MARK: Reading the places
 
@@ -186,10 +197,11 @@ public nonisolated struct CaseReportReferences: Sendable {
         let label = "\(prefix)\(index.count + 1)"
         index[key] = label
         var ids: [String] = []
-        if let version { ids.append("source version \(version.uuidString)") }
-        if let object { ids.append("record \(object.uuidString)") }
-        if let block { ids.append("passage \(block.uuidString)") }
-        lines.append("- \(label): " + (ids.isEmpty ? "no identifier recorded" : ids.joined(separator: " · ")))
+        if let version { ids.append(CaseReportText.format("report.appendixRefs.version", "source version %@", version.uuidString)) }
+        if let object { ids.append(CaseReportText.format("report.appendixRefs.record", "record %@", object.uuidString)) }
+        if let block { ids.append(CaseReportText.format("report.appendixRefs.passage", "passage %@", block.uuidString)) }
+        let none = CaseReportText.text("report.appendixRefs.none", "no identifier recorded")
+        lines.append("- \(label): " + (ids.isEmpty ? none : ids.joined(separator: " · ")))
         return "\(label): \(human)"
     }
 
@@ -199,14 +211,14 @@ public nonisolated struct CaseReportReferences: Sendable {
     public mutating func cite(evidenceRef raw: String, block: UUID? = nil, object: UUID? = nil) -> String {
         switch CaseEvidenceReference.parse(raw) {
         case .sourceVersion(let v): return cite(version: v, object: object, block: block)
-        case .exhibit(let n): return "exhibit \(n)"
-        case .investigatorNote: return "investigator's note"
+        case .exhibit(let n): return CaseReportText.format("report.refs.exhibit", "exhibit %@", n)
+        case .investigatorNote: return CaseReportText.text("report.refs.note", "investigator's note")
         case .unresolved(let s):
             // An old free-text reference is kept as written, unless it is an identifier: then it goes to the appendix.
             if UUID(uuidString: s) != nil || s.range(of: #"[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-"#, options: .regularExpression) != nil {
-                return reference(raw: s, prefix: "U", wording: "an unresolved reference")
+                return reference(raw: s, prefix: "U", wording: CaseReportText.text("report.refs.unresolved", "an unresolved reference"))
             }
-            return "reference as written: \(s)"
+            return CaseReportText.format("report.refs.asWritten", "reference as written: %@", s)
         }
     }
 
@@ -216,11 +228,12 @@ public nonisolated struct CaseReportReferences: Sendable {
         let wording: String
         if parts.first == "job", parts.count >= 5, let row = parts.last {
             let job = PersonaJobCatalogComposer.allJobs.first { $0.id == parts[1] }?.title
-            wording = "the result of “\(job ?? "a job")”, row \(row)"
+            let name = job ?? CaseReportText.text("report.refs.aJob", "a job")
+            wording = CaseReportText.format("report.refs.jobRow", "the result of “%1$@”, row %2$@", name, row)
         } else if parts.first == "passage" {
-            wording = "a passage of the case's documents"
+            wording = CaseReportText.text("report.refs.passage", "a passage of the case's documents")
         } else {
-            wording = "another record of the case"
+            wording = CaseReportText.text("report.refs.otherRecord", "another record of the case")
         }
         return reference(raw: raw, prefix: "O", wording: wording)
     }
