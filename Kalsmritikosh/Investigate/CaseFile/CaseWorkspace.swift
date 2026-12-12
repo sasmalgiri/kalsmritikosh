@@ -188,12 +188,20 @@ public nonisolated struct CaseGlance: Sendable, Equatable {
     /// Expected items still missing across the open requests.
     public let missingItems: Int
     public let nextStep: CaseNextStep?
+    /// Gap review E03 — whether each count was read successfully (a count that could not be checked is never a zero).
+    public var reads: CaseGlanceReads = .allCurrent(at: Date())
 
     public var awaitingReview: Int { contradictionsAwaiting + resultRowsUndecided }
 
+    /// Gap review E03 — "nothing is waiting" may be said only when every count was checked and none is waiting.
+    public var nothingOutstanding: Bool {
+        reads.allCurrent && awaitingReview == 0 && openRequests == 0 && nextStep == nil
+    }
+
     public static func compute(_ s: CaseFileSnapshot, contradictions: [CaseContradictionReviewItem], requests: [EvidenceRequestFile],
                                resultRowsUndecided: Int, aiPermittedDocuments: Int?, unresolvedReferences: Int,
-                               custodyReadFailed: Bool, now: Date = Date()) -> CaseGlance {
+                               custodyReadFailed: Bool, reads: CaseGlanceReads? = nil, now: Date = Date()) -> CaseGlance {
+        let reads = reads ?? .allCurrent(at: now)
         let purpose = s.caseHeader.purpose?.trimmingCharacters(in: .whitespacesAndNewlines)
         let reported = s.profile.intake.allegationSummary?.trimmingCharacters(in: .whitespacesAndNewlines)
         let question = (purpose?.isEmpty == false ? purpose : nil) ?? (reported?.isEmpty == false ? reported : nil)
@@ -207,17 +215,18 @@ public nonisolated struct CaseGlance: Sendable, Equatable {
             limits.append("The AI has not been allowed to read this case; answers and checks use on-device search and rules.")
         }
         if let line = contradictionCheckLimit(s, contradictions: contradictions) { limits.append(line) }
+        limits += reads.limitations
         let awaiting = contradictions.filter { $0.status.awaitingReview }
         let reopened = contradictions.filter { $0.status.isReopened }.count
         let deferred = contradictions.filter { $0.status.current == .deferred }.count
         let open = requests.filter { $0.request.status.isOutstanding }
         let steps = CaseNextSteps.compute(s, unresolvedReferences: unresolvedReferences, custodyReadFailed: custodyReadFailed,
                                           evidenceRequests: requests, contradictionsAwaiting: awaiting.count,
-                                          contradictionsReopened: reopened, now: now)
+                                          contradictionsReopened: reopened, uncheckedReads: reads.unchecked, now: now)
         return CaseGlance(question: question, limitations: limits, contradictionsAwaiting: awaiting.count, contradictionsReopened: reopened,
                           contradictionsDeferred: deferred, resultRowsUndecided: resultRowsUndecided, openRequests: open.count,
                           overdueRequests: open.filter { $0.request.isOverdue(at: now) }.count,
-                          missingItems: open.reduce(0) { $0 + $1.progress.outstanding.count }, nextStep: steps.first)
+                          missingItems: open.reduce(0) { $0 + $1.progress.outstanding.count }, nextStep: steps.first, reads: reads)
     }
 
     /// What the overview says about the case's own contradiction check (UI walk 2026-11-06: it must not

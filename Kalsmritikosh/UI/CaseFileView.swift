@@ -80,6 +80,18 @@ final class CaseFileModel {
     /// Ease fixes B — the document "Mark privileged…" is being asked about.
     var markingPrivileged: CasePrivilegeRequest?
 
+    /// Gap review E03 — whether each overview count was read: loading, updating, current, incomplete, unavailable or the
+    /// previous value with its time. A count that could not be checked is never shown as zero.
+    var reads = CaseGlanceReads(requests: .loading, results: .loading, references: .loading, money: .loading)
+    /// Gap review E02 — the state of the names and dates the documents state (People, chronology, the report).
+    var namedState: CaseReadState = .loading
+    /// Gap review E02 — what `named` was read from; a different key reads it again, a restricting one hides it at once.
+    private(set) var namedKey: CaseDerivedKey?
+    /// Gap review E02 — each load and each derived read is numbered; an earlier one finishing last is dropped.
+    private var loadGeneration = CaseReadGeneration()
+    private var namedGeneration = CaseReadGeneration()
+    private var glanceGeneration = CaseReadGeneration()
+
     init(caseID: UUID, workspaceID: UUID, defaults: UserDefaults = AppDefaults.store) {
         self.caseID = caseID; self.workspaceID = workspaceID
         let holder = CaseWorkspaceHolder(caseID: caseID, defaults: defaults)
@@ -115,27 +127,84 @@ final class CaseFileModel {
         guard let s = snapshot else { return nil }
         return CaseGlance.compute(s, contradictions: review.items, requests: requests, resultRowsUndecided: resultRowsUndecided,
                                   aiPermittedDocuments: aiPermittedDocuments, unresolvedReferences: unresolvedRefs.count,
-                                  custodyReadFailed: custodyReadFailed)
+                                  custodyReadFailed: custodyReadFailed, reads: reads)
+    }
+
+    /// Gap review E02/E03 — the reads the report states (in its own language) when it is drawn.
+    var reportReads: CaseReportReads { CaseReportReads(glance: reads, named: namedState) }
+
+    /// Gap review E02 — read the names and dates again when what they were read from changed (a document added, replaced,
+    /// excluded or re-read, or a privilege decision). A change that RESTRICTS what is permitted hides the earlier result at
+    /// once; an addition keeps it, marked "Updating…". A read for an older key, or finishing after a later one, is dropped.
+    func refreshNamed(key: CaseDerivedKey, now: @escaping () -> Date = Date.init,
+                      read: () async -> StudioCaseFacts?) async {
+        if namedKey == key, namedState.isCurrent { return }   // read for exactly these versions and decisions
+        let restricting = namedKey.map { key.restricts($0) } ?? false
+        if restricting { named = nil; namedState = .loading } else { namedState = namedState.refreshing() }
+        namedKey = key
+        let gen = namedGeneration.next()
+        let facts = await read()
+        guard namedGeneration.isLatest(gen), namedKey == key else { return }
+        if let facts {
+            named = facts; namedState = .current(at: now())
+        } else {
+            namedState = named == nil
+                ? .unavailable(reason: CaseContextText.text("case.read.named.failed", "the documents' names and dates could not be read"))
+                : namedState.failed(CaseContextText.text("case.read.named.failed", "the documents' names and dates could not be read"))
+        }
+    }
+
+    /// Gap review E02 — an access decision is changing: the names and dates read under the old one are not shown meanwhile.
+    func hideDerivedFacts() {
+        named = nil
+        namedState = .loading
+        namedKey = nil
+        _ = namedGeneration.next()   // a read already on its way is out of date
+    }
+
+    /// Gap review E03 — "Retry" beside a count that could not be checked: the case is read again.
+    func retryReads(_ app: AppState) {
+        Task { await load(app) }
     }
 
     /// Re-read what the overview counts: requests, undecided result rows, the AI permission.
+    /// Gap review E03: each read that fails says so (the earlier count stays, marked with its time; none: "couldn't check").
     func refreshGlance(_ app: AppState) async {
+        let gen = glanceGeneration.next()
         // GUI walk 2026-11-18: after "Find contradictions" the glance still said "not compared yet" — it reads the case's
         // action log from the snapshot, which was not read again. The snapshot is re-read with the custody already held.
         if let svc = app.caseFiles, let held = snapshot {
-            do { snapshot = try await svc.snapshot(caseID: caseID, custody: held.custody) } catch {
+            do {
+                let fresh = try await svc.snapshot(caseID: caseID, custody: held.custody)
+                if glanceGeneration.isLatest(gen) { snapshot = fresh }
+            } catch {
                 KalsmritikoshLog.app.error("Case snapshot re-read failed: \(String(describing: error), privacy: .public)")
             }
         }
+        reads.requests = reads.requests.refreshing()
+        reads.results = reads.results.refreshing()
+        let unavailable = CaseContextText.text("case.read.notOpen", "the library isn't open yet")
         if let analysis = app.investigationAnalysis {
-            do { requests = try await analysis.requestFiles(caseID: caseID) } catch {
+            do {
+                let fresh = try await analysis.requestFiles(caseID: caseID)
+                if glanceGeneration.isLatest(gen) { requests = fresh; reads.requests = .current(at: Date()) }
+            } catch {
                 KalsmritikoshLog.app.error("Case requests read failed: \(String(describing: error), privacy: .public)")
+                if glanceGeneration.isLatest(gen) { reads.requests = reads.requests.failed(error.localizedDescription) }
             }
+        } else {
+            reads.requests = reads.requests.failed(unavailable)
         }
         if let db = app.database {
-            do { resultRowsUndecided = CaseGlance.undecidedRows(Array(try await JobResultRepository(database: db).latestByJob(caseID: caseID).values)) } catch {
+            do {
+                let fresh = CaseGlance.undecidedRows(Array(try await JobResultRepository(database: db).latestByJob(caseID: caseID).values))
+                if glanceGeneration.isLatest(gen) { resultRowsUndecided = fresh; reads.results = .current(at: Date()) }
+            } catch {
                 KalsmritikoshLog.app.error("Case results read failed: \(String(describing: error), privacy: .public)")
+                if glanceGeneration.isLatest(gen) { reads.results = reads.results.failed(error.localizedDescription) }
             }
+        } else {
+            reads.results = reads.results.failed(unavailable)
         }
         aiPermittedDocuments = CaseReadPermissionStore.live.permission(caseID: caseID)?.documentCount
         coverage = await app.caseCoverage(caseID: caseID)
@@ -149,21 +218,26 @@ final class CaseFileModel {
 
     func load(_ app: AppState) async {
         guard let svc = app.caseFiles else { error = String(localized: "The library isn't open yet.", bundle: L10n.bundle); return }
+        let gen = loadGeneration.next()
         await loadAutoFill(app)
         do {
             // A custody read that fails is not an empty custody record (implementation brief §6): the
             // case still opens, but the custody report refuses and every report says it is incomplete.
             var custody: [CustodyManifestEntry] = []
-            custodyReadFailed = false
+            var custodyFailed = false
             if let custodyService = app.investigationCustody {
                 do { custody = try await custodyService.manifest(caseID: caseID) } catch {
-                    custodyReadFailed = true
+                    custodyFailed = true
                     KalsmritikoshLog.app.error("Case custody read failed: \(String(describing: error), privacy: .public)")
                 }
             } else {
-                custodyReadFailed = true
+                custodyFailed = true
             }
-            snapshot = try await svc.snapshot(caseID: caseID, custody: custody)
+            let freshSnapshot = try await svc.snapshot(caseID: caseID, custody: custody)
+            // Gap review E02: a later load was asked for (another change came in) — this one's results are out of date.
+            guard loadGeneration.isLatest(gen) else { return }
+            custodyReadFailed = custodyFailed
+            snapshot = freshSnapshot
             labels = try await svc.file.sourceLabels(custody.map(\.sourceVersionID))
             if let objects = app.objects {
                 let byObject = (try? await objects.sourceVersionsByObject(inSourceVersionIDs: Set(custody.map(\.sourceVersionID)))) ?? [:]
@@ -172,15 +246,34 @@ final class CaseFileModel {
                 objectByVersion = map
             }
             privileged = await app.privilegedVersions(Set(custody.map(\.sourceVersionID)))
-            do { unresolvedRefs = try await svc.file.unresolvedReferences(caseID: caseID) } catch {
+            guard loadGeneration.isLatest(gen) else { return }
+            reads.references = reads.references.refreshing()
+            do {
+                unresolvedRefs = try await svc.file.unresolvedReferences(caseID: caseID)
+                // Checked against a custody record that could not be read: the check is incomplete, not an all-clear.
+                reads.references = custodyFailed
+                    ? .incomplete(at: Date(), reason: CaseContextText.text("case.read.custodyPartial", "the custody record could not be read"))
+                    : .current(at: Date())
+            } catch {
                 KalsmritikoshLog.app.error("Case reference check failed: \(String(describing: error), privacy: .public)")
+                reads.references = reads.references.failed(error.localizedDescription)
             }
-            if named == nil, let title = snapshot?.caseHeader.title {   // read once: it scans every case document
-                named = await app.studioCaseFacts(StudioCaseChoice(id: caseID, workspaceID: workspaceID, title: title), includePrivileged: false)
+            // Gap review E02: the names and dates are read again whenever the permitted versions, their readings or the
+            // privilege decisions changed — not once per window.
+            if let title = snapshot?.caseHeader.title {
+                let key = CaseDerivedKey(versions: Set(custody.map(\.sourceVersionID)), objects: Set(objectByVersion.values), privileged: privileged)
+                let choice = StudioCaseChoice(id: caseID, workspaceID: workspaceID, title: title)
+                await refreshNamed(key: key) { await app.studioCaseFacts(choice, includePrivileged: false) }
             }
-            do { money = try await svc.file.moneyLedger(caseID: caseID) } catch {
+            reads.money = reads.money.refreshing()
+            do {
+                money = try await svc.file.moneyLedger(caseID: caseID)
+                reads.money = .current(at: Date())
+            } catch {
                 KalsmritikoshLog.app.error("Case money unreadable for the report: \(String(describing: error), privacy: .public)")
+                reads.money = reads.money.failed(error.localizedDescription)
             }
+            guard loadGeneration.isLatest(gen) else { return }
             await loadDeconfliction(app, refresh: false)
             await refreshGlance(app)
             await computeUndatedOrder(app)
@@ -510,6 +603,8 @@ final class CaseFileModel {
     /// Ease fixes B — "Mark privileged…" confirmed: the register records the mark with the reason; the case log says so.
     func markPrivileged(_ app: AppState, _ request: CasePrivilegeRequest, name: String, reason: String) {
         markingPrivileged = nil
+        // Gap review E02: what was read from the case's documents is hidden at once; it is read again under the new decision.
+        hideDerivedFacts()
         let caseID = caseID
         busy = true
         Task {
@@ -960,7 +1055,7 @@ struct CaseOverviewTab: View {
         let closed = s.caseHeader.status == .closed
         let steps = CaseNextSteps.compute(s, unresolvedReferences: model.unresolvedRefs.count, custodyReadFailed: model.custodyReadFailed,
                                           evidenceRequests: model.requests, contradictionsAwaiting: model.review.awaitingCount,
-                                          contradictionsReopened: model.review.reopenedCount)
+                                          contradictionsReopened: model.review.reopenedCount, uncheckedReads: model.reads.unchecked)
         VStack(alignment: .leading, spacing: 0) {
             if let g = model.glance { CaseGlanceSection(model: model, glance: g) }
             // Living case map M6 — this case's own changes since the person's seen position.
@@ -1270,6 +1365,7 @@ struct CaseOverviewTab: View {
 /// The investigation question, what limits the reading, what waits for review, the open evidence
 /// requests and the next case-specific step — all visible text, nothing behind a hover.
 struct CaseGlanceSection: View {
+    @Environment(AppState.self) private var appState
     let model: CaseFileModel
     let glance: CaseGlance
 
@@ -1291,10 +1387,10 @@ struct CaseGlanceSection: View {
             HStack(alignment: .top, spacing: 18) {
                 metric("\(glance.contradictionsAwaiting)", Self.contradictionsLabel(glance),
                        go: .contradictions, hint: String(localized: "Goes to the contradiction list below.", bundle: L10n.bundle))
-                metric("\(glance.resultRowsUndecided)", Self.resultsLabel(persona),
-                       go: .jobs, hint: Self.resultsHint(persona))
-                metric("\(glance.openRequests)", Self.requestsLabel(glance),
-                       go: .tab(.evidence), hint: Self.evidenceHint)
+                metric(glance.reads.results.countText(glance.resultRowsUndecided), Self.resultsLabel(persona),
+                       go: .jobs, hint: Self.resultsHint(persona), read: glance.reads.results)
+                metric(glance.reads.requests.countText(glance.openRequests), Self.requestsLabel(glance),
+                       go: .tab(.evidence), hint: Self.evidenceHint, read: glance.reads.requests)
                 Spacer(minLength: 0)
             }
             if let c = model.coverage { CaseCoverageBlock(coverage: c) }
@@ -1353,19 +1449,32 @@ struct CaseGlanceSection: View {
         return parts.joined(separator: " · ")
     }
 
-    @ViewBuilder private func metric(_ value: String, _ label: String, go place: Place, hint: String) -> some View {
-        Button { Self.go(place, model: model) } label: {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(value).font(.title3.monospacedDigit().bold())
-                Text(label).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                    .multilineTextAlignment(.leading)
+    @ViewBuilder private func metric(_ value: String, _ label: String, go place: Place, hint: String,
+                                     read: CaseReadState = .current(at: .distantPast)) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Button { Self.go(place, model: model) } label: {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(value).font(.title3.monospacedDigit().bold())
+                    Text(label).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.leading)
+                }
+                .frame(maxWidth: 220, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .frame(maxWidth: 220, alignment: .leading)
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint(hint)
+            // Gap review E03: a count that is not current says so, with Retry beside it.
+            if let q = read.qualifier() {
+                Text(q).font(.caption2).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 220, alignment: .leading)
+                if case .loading = read {} else if case .updating = read {} else {
+                    Button(CaseContextText.text("case.read.retry", "Retry")) { model.retryReads(appState) }
+                        .buttonStyle(.borderless).font(.caption)
+                        .accessibilityIdentifier("case.glance.retry")
+                }
+            }
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(hint)
     }
 
     /// Follow a next step: its tab, or — for the contradictions waiting on the overview — the list itself.
@@ -1385,6 +1494,31 @@ struct CaseGlanceSection: View {
         case .tab(let tab):
             model.tab = tab
         }
+    }
+}
+
+/// Gap review E02/E03 — a read that is not current, said where its list is shown ("Updating…", "Couldn't refresh…"), with
+/// Retry when it failed. Nothing is drawn when the read is current.
+struct CaseReadLine: View {
+    @Environment(AppState.self) private var appState
+    let state: CaseReadState
+    let model: CaseFileModel
+
+    var body: some View {
+        if let q = state.qualifier() {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Label(q, systemImage: "clock.arrow.circlepath").font(.caption).foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+                if case .previous = state { retry } else if case .unavailable = state { retry }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("case.read.line")
+        }
+    }
+
+    private var retry: some View {
+        Button(CaseContextText.text("case.read.retry", "Retry")) { model.retryReads(appState) }
+            .buttonStyle(.borderless).font(.caption)
     }
 }
 
@@ -1787,6 +1921,7 @@ struct CasePeopleTab: View {
                 }
             }
             CaseDeconflictionSection(model: model)
+            CaseReadLine(state: model.namedState, model: model)
             if let named = model.named?.named, !named.isEmpty {
                 CaseSection(title: "Named in the case documents", subtitle: "People and organisations the documents name. Add the ones who matter, in the role you decide.") {
                     let have = Set(s.people.map { $0.name.lowercased() })
@@ -2439,6 +2574,7 @@ struct CaseChronologyTab: View {
     @ViewBuilder private var foundInDocuments: some View {
         let added = Set(s.journal.filter { $0.kind == .chronology }.compactMap(\.quote))
         let events = Self.documentDates(model.named?.events ?? [], alreadyAdded: added)
+        CaseReadLine(state: model.namedState, model: model)
         if !events.isEmpty {
             CaseSection(title: "Dates found in the case documents (\(events.count))",
                         subtitle: "Read by the app from the documents, not yet in your chronology. Check each against its document before relying on it.") {
@@ -2706,9 +2842,9 @@ struct CaseLogTab: View {
                 HStack {
                     InfoPopoverButton(topic: "task-review-approve-export")   // §6.8 — approvals and exports
                     Button("Case file report…") {
-                        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money, persona = WorkProfile.persona(forCase: model.caseID), procedure = model.procedureLine
+                        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money, persona = WorkProfile.persona(forCase: model.caseID), procedure = model.procedureLine, reportReads = model.reportReads
                         model.exportDocument(appState, kind: .caseFileReport, name: "Case file - \(s.caseHeader.title)", ext: "md") {
-                            CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor, persona: persona, procedure: procedure)
+                            CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor, persona: persona, procedure: procedure, reads: reportReads)
                         }
                     }
                     .accessibilityIdentifier("caseFile.export.caseFileReport")
@@ -2791,9 +2927,9 @@ struct CaseLogTab: View {
 
     /// Ease fixes B — the case file report drawn as PDF or Word.
     private func exportReport(_ format: CaseReportDocumentFormat) {
-        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money, persona = WorkProfile.persona(forCase: model.caseID), procedure = model.procedureLine
+        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money, persona = WorkProfile.persona(forCase: model.caseID), procedure = model.procedureLine, reportReads = model.reportReads
         model.exportReportDocument(appState, format: format, name: "Case file - \(s.caseHeader.title)") {
-            CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor, persona: persona, procedure: procedure)
+            CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor, persona: persona, procedure: procedure, reads: reportReads)
         }
     }
 }
@@ -3128,11 +3264,11 @@ struct CaseOutputsRow: View {
     }
 
     private func export(_ o: WorkOutput, persona: WorkPersona, _ s: CaseFileSnapshot) {
-        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money, procedure = model.procedureLine
+        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money, procedure = model.procedureLine, reportReads = model.reportReads
         switch o {
         case .caseReport:
             model.exportReportDocument(appState, format: .pdf, name: "\(persona.reportName(L10n.englishBundle)) - \(s.caseHeader.title)") {
-                CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor, persona: persona, procedure: procedure)
+                CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor, persona: persona, procedure: procedure, reads: reportReads)
             }
         case .exhibitList:
             model.exportDocument(appState, kind: .exhibitList, name: "Exhibits - \(s.caseHeader.title)", ext: "csv") { CaseFileDocuments.exhibitListCSV($0) }

@@ -947,9 +947,9 @@ struct CaseMapWorkspaceView: View {
     }
 
     private func exportCaseReport(_ format: CaseReportDocumentFormat) {
-        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money, persona = WorkProfile.persona(forCase: model.caseID), procedure = model.procedureLine
+        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money, persona = WorkProfile.persona(forCase: model.caseID), procedure = model.procedureLine, reportReads = model.reportReads
         model.exportReportDocument(appState, format: format, name: "Case file - \(s.caseHeader.title)") {
-            CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor, persona: persona, procedure: procedure)
+            CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor, persona: persona, procedure: procedure, reads: reportReads)
         }
     }
 

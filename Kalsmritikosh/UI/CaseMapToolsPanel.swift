@@ -1502,6 +1502,7 @@ struct CaseFoundInDocumentsTool: View {
         VStack(alignment: .leading, spacing: 12) {
             CaseAutoFillPanel(model: model)
             Divider()
+            CaseReadLine(state: model.namedState, model: model)
             if model.named == nil {
                 CaseToolStateView(state: .empty(what: String(localized: "The case's documents are still being read for dates and names.", bundle: L10n.bundle), next: String(localized: "Open the case's sections once; this list fills in.", bundle: L10n.bundle)))
             } else if dates.isEmpty {

@@ -313,7 +313,8 @@ public nonisolated enum CaseFileDocuments {
 
     public static func caseFileReport(_ s: CaseFileSnapshot, named: StudioCaseFacts? = nil, coverage: CaseCoverageReadout? = nil,
                                       requests: [EvidenceRequestFile] = [], money: CaseMoneyLedger? = nil, by: String, at: Date = Date(),
-                                      persona: WorkPersona? = nil, procedure: String? = nil, cover: CaseReportCover? = nil) -> String {
+                                      persona: WorkPersona? = nil, procedure: String? = nil, cover: CaseReportCover? = nil,
+                                      reads: CaseReportReads? = nil) -> String {
         // Owner 2026-12-07 — the persona's own words (claims and verdicts, issues, red flags…); nil: the investigator's.
         // CS3: the report keeps its own language (English until CS5 freezes the export language), whatever the interface's.
         // Export language (CS5 follow-up): the report's words are in the report's own language — the export language while
@@ -513,6 +514,8 @@ public nonisolated enum CaseFileDocuments {
         if let money, !money.records.isEmpty { o += "\n" + CaseMoneyReport.markdown(money) + "\n" }
         // A6 (owner audit 2026-12-08): who approved each payment or decision, with where it is said (and its page, when read).
         if let money { o += CaseApprovals.reportSection(money, places: money.approvalPlaces) }
+        // Gap review E02/E03: what could not be checked when this report was drawn is said, never left as a silent gap.
+        if let reads { o += reads.section }
         if let named { o += documentDates(named, references: &refs) }
         if let named { o += namedInDocuments(named) }
         if !s.people.isEmpty {

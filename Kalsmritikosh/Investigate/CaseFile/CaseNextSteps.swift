@@ -23,10 +23,16 @@ public nonisolated enum CaseNextSteps {
     /// collection follow-up and review queue; callers that pass neither get the steps they always had.
     public static func compute(_ s: CaseFileSnapshot, unresolvedReferences: Int = 0, custodyReadFailed: Bool = false,
                                evidenceRequests: [EvidenceRequestFile] = [], contradictionsAwaiting: Int = 0,
-                               contradictionsReopened: Int = 0, now: Date = Date()) -> [CaseNextStep] {
+                               contradictionsReopened: Int = 0, uncheckedReads: [String] = [], now: Date = Date()) -> [CaseNextStep] {
         var out: [CaseNextStep] = []
         let stage = s.caseHeader.status == .closed ? .closed : s.profile.stage
         guard ![.closed, .declined, .referred].contains(stage) else { return [] }
+        // Gap review E03: a check that could not be made comes first — the counts it feeds are not an all-clear.
+        if !uncheckedReads.isEmpty {
+            let names = uncheckedReads.joined(separator: CaseContextText.text("case.read.listSeparator", "; "))
+            out.append(.init(id: "reads-unchecked", text: String(format: CaseContextText.text("case.read.nextStep", "Couldn't check: %@. Use Retry on the overview before relying on these counts."), names),
+                             place: .overview))
+        }
 
         if custodyReadFailed {
             out.append(.init(id: "custody", text: "The custody record could not be read. Reports are marked incomplete until it can.", place: .evidence))
