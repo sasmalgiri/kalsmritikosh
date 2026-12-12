@@ -1204,5 +1204,12 @@
  "report.role.other": "Otro",
  "report.role.subject": "Persona investigada (no se implica ninguna conducta indebida)",
  "report.role.witness": "Testigo",
- "report.zone.statement": "Las fechas y horas son ISO 8601 con la zona indicada (esta exportación: %1$@, %2$@); una fecha sin hora se escribe como %3$@."
+ "report.zone.statement": "Las fechas y horas son ISO 8601 con la zona indicada (esta exportación: %1$@, %2$@); una fecha sin hora se escribe como %3$@.",
+ "procedure.error.contradiction": "Esa contradicción no es de este caso: no está registrada o sus documentos no están en el caso. Elija una de la lista.",
+ "slice.fa.notCaseDocument": "Ese documento no está en este caso; vincule la línea a uno de los documentos del caso.",
+ "slice.ui.boundNotOpen": "El caso de este borrador no está abierto — vuelva a abrirlo en Casos",
+ "slice.ui.fa.linked": "Vinculada al documento del caso; «Abrir la fuente» lo abre. Guarde para conservarlo.",
+ "slice.ui.fa.linkSource": "Vincular a un documento…",
+ "slice.ui.fa.linkSource.help": "Vincula esta línea al documento del caso del que se leyó, para que «Abrir la fuente» lo abra. Se conserva la fuente tal como está escrita.",
+ "slice.ui.fa.noDocuments": "Aún no hay documentos en este caso"
 }

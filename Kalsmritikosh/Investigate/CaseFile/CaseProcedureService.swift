@@ -202,6 +202,9 @@ public nonisolated enum CaseProcedureError: Error, Equatable, LocalizedError {
     case notDisposed
     case stillOpen([String])
     case contextChanged
+    /// CS5 follow-up — the contradiction an enquiry is opened from is not one of this case's (unknown, or its documents are
+    /// not in the case's scope).
+    case contradictionNotInCase
 
     public var errorDescription: String? {
         switch self {
@@ -218,6 +221,7 @@ public nonisolated enum CaseProcedureError: Error, Equatable, LocalizedError {
         case .notDisposed: return CaseContextText.text("procedure.error.open", "This enquiry is open.")
         case .stillOpen(let t): return CaseContextText.text("procedure.error.stillOpen", "Still open and required: %@. Finish them or record an exception for each.").replacingOccurrences(of: "%@", with: t.joined(separator: "; "))
         case .contextChanged: return CaseContextText.text("procedure.error.changed", "The case's professional context changed meanwhile. Look again, then record it.")
+        case .contradictionNotInCase: return CaseContextText.text("procedure.error.contradiction", "That contradiction is not one of this case's: it is not recorded, or its documents are not in the case. Choose one from the list.")
         }
     }
 }
@@ -628,6 +632,9 @@ extension CaseProcedureService {
         let q = try Self.clean(question, CaseContextText.text("procedure.ew.field.question", "Question"))
         let why = try Self.clean(whyItMatters, CaseContextText.text("procedure.ew.field.why", "Why it matters"))
         let owner = try Self.clean(responsible, CaseContextText.text("procedure.ew.field.responsible", "Responsible person"))
+        // CS5 follow-up — the contradiction named must be recorded and inside this case's scope (both its sides), checked
+        // before anything is written.
+        if let c = fromContradiction { try await requireContradictionInCase(c, caseID: caseID) }
         let g = try await gate(caseID: caseID, packID: ewID, acknowledgedGeneral: acknowledgedGeneral)
         let task = try await caseFiles.createAction(caseID: caseID, CaseFileService.ChildAction(
             title: q, purpose: why, deliverable: CaseContextText.text("procedure.ew.deliverable", "A disposition with its rationale, the material reviewed and what remains uncertain"),
@@ -647,6 +654,25 @@ extension CaseProcedureService {
             throw error
         }
         return task
+    }
+
+    /// The contradiction is a recorded one and each document it rests on is, at its current version, a source of this case
+    /// (the same rule as the case's contradiction list: every side in scope).
+    func requireContradictionInCase(_ id: UUID, caseID: UUID) async throws {
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        let rows = try await database.query("SELECT evidence_a, evidence_b FROM contradictions WHERE id = ?;", [.uuid(id)])
+        guard let row = rows.first else { throw CaseProcedureError.contradictionNotInCase }
+        let sides = [row.uuid(0), row.uuid(1)].compactMap { $0 }
+        guard !sides.isEmpty else { throw CaseProcedureError.contradictionNotInCase }
+        for object in sides {
+            let inCase = try await database.query("""
+            SELECT 1 FROM knowledge_objects ko
+            JOIN source_versions sv ON sv.logical_source_id = ko.file_id AND sv.is_current = 1
+            JOIN investigation_case_sources s ON s.case_id = ? AND s.in_scope = 1 AND s.source_kind = 'sourceVersion' AND s.source_ref = sv.id COLLATE NOCASE
+            WHERE ko.id = ? LIMIT 1;
+            """, [.uuid(caseID), .uuid(object)])
+            if inCase.isEmpty { throw CaseProcedureError.contradictionNotInCase }
+        }
     }
 
     func enquiryRecord(caseID: UUID, enquiryID: UUID) async throws -> CaseProcedureRecord {

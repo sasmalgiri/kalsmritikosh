@@ -1204,5 +1204,12 @@
  "report.role.other": "その他",
  "report.role.subject": "対象者（不正を示唆するものではありません）",
  "report.role.witness": "証人",
- "report.zone.statement": "日付と時刻はISO 8601形式で、タイムゾーンが明記されています（この書き出し：%1$@、%2$@）。時刻のない日付は%3$@のように記載します。"
+ "report.zone.statement": "日付と時刻はISO 8601形式で、タイムゾーンが明記されています（この書き出し：%1$@、%2$@）。時刻のない日付は%3$@のように記載します。",
+ "procedure.error.contradiction": "その矛盾はこの案件のものではありません。記録されていないか、その文書が案件に含まれていません。一覧から選んでください。",
+ "slice.fa.notCaseDocument": "その文書はこの案件にありません。行を案件の文書のいずれかに紐付けてください。",
+ "slice.ui.boundNotOpen": "この下書きの案件は開いていません — 「案件」で再開してください",
+ "slice.ui.fa.linked": "案件の文書に紐付けました。「出典を開く」で開けます。保持するには保存してください。",
+ "slice.ui.fa.linkSource": "文書に紐付ける…",
+ "slice.ui.fa.linkSource.help": "この行を、読み取り元の案件の文書に紐付け、「出典を開く」で開けるようにします。記載どおりの出典は残ります。",
+ "slice.ui.fa.noDocuments": "この案件にはまだ文書がありません"
 }

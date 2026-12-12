@@ -149,7 +149,7 @@ public struct PrivilegeLogStudioView: View {
                 Spacer()
                 StudioFillFromCaseMenu(model: p, message: $fillMessage, bind: { await storage.bind(p.wrappedValue.id, to: $0, app: appState) })
                 // CS5b — the case's own working record of this profession, starting from this draft when it is new there.
-                PersonaSliceLaunchMenu(prior: .privilegeLog(p.wrappedValue))
+                PersonaSliceLaunchMenu(prior: .privilegeLog(p.wrappedValue), boundCaseID: storage.caseOf[p.wrappedValue.id])
                 Button { approveNow(p.wrappedValue) } label: {
                     Label(storage.approvedIDs.contains(p.wrappedValue.id) ? "Approved" : "Approve", systemImage: storage.approvedIDs.contains(p.wrappedValue.id) ? "checkmark.seal.fill" : "checkmark.seal")
                 }.controlSize(.small)

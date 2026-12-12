@@ -109,8 +109,10 @@ struct LanguageScreensRenderTests {
         let p = ProcedureLoader.pinned(ProcedurePackTests.ew("GB-ENG"), at: Date())
         let inv = try await cases.createCase(workspaceID: rig.workspaceID, title: "Invoice date dispute", context: p, actor: "Ada", at: Date()).id
         defer { PersonaWalkCaseTests.forget(inv) }
+        let ledger = try #require(rig.state.database)
+        let contradiction = try await CaseFileTestSources.seedContradiction(ledger, cases: InvestigationCaseRepository(database: ledger), caseID: inv)
         let e = try await procedures.openEnquiry(caseID: inv, question: "Which invoice date is right: 3 or 13 March?", whyItMatters: "The witness and the invoice disagree",
-                                                 competingAccount: "The clerk says the invoice was issued on 13 March", responsible: "Ada", fromContradiction: UUID(), actor: "Ada")
+                                                 competingAccount: "The clerk says the invoice was issued on 13 March", responsible: "Ada", fromContradiction: contradiction, actor: "Ada")
         _ = try await procedures.raiseAction(caseID: inv, enquiryID: e, title: "Obtain the original invoice", purpose: "Trace",
                                              expectedResult: "The original invoice", allocateTo: "DC Patel", actor: "Ada")
         // The lawyer's matter with the owner's pilot context (India, High Court of Delhi) and a privilege review saved.

@@ -108,6 +108,16 @@ public nonisolated struct ForensicScheduleRecord: PersonaCaseWork, Equatable {
                                                          reason: CaseContextText.text("slice.fa.invalidated", "Figures changed after the review; the review no longer applies."))) }
     }
 
+    /// CS5 follow-up — tie a line to a document of the case so "Open source" opens it there. The source as written
+    /// (`sourceRef`) and the figures stay; only a current document of this case (`caseDocuments`) may be named.
+    public mutating func linkSource(lineID: UUID, sourceVersionID: UUID, caseDocuments: Set<UUID>) throws {
+        guard let i = lines.firstIndex(where: { $0.id == lineID }) else { throw PersonaWorkError.notFound }
+        guard caseDocuments.contains(sourceVersionID) else {
+            throw PersonaWorkError.invalid(CaseContextText.text("slice.fa.notCaseDocument", "That document is not in this case; link the line to one of the case's documents."))
+        }
+        lines[i].sourceVersionID = sourceVersionID
+    }
+
     /// The schedule in the export language: exact values as interpreted, per currency; exceptions listed, never totalled.
     /// `locale` formats interpreted values only.
     public func markdown(locale: Locale) -> String {

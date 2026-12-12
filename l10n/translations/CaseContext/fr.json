@@ -1204,5 +1204,12 @@
  "report.role.other": "Autre",
  "report.role.subject": "Sujet (aucun acte répréhensible n'est sous-entendu)",
  "report.role.witness": "Témoin",
- "report.zone.statement": "Les dates et heures sont au format ISO 8601 avec le fuseau indiqué (cet export : %1$@, %2$@) ; une date sans heure est écrite comme %3$@."
+ "report.zone.statement": "Les dates et heures sont au format ISO 8601 avec le fuseau indiqué (cet export : %1$@, %2$@) ; une date sans heure est écrite comme %3$@.",
+ "procedure.error.contradiction": "Cette contradiction n’appartient pas à cette affaire : elle n’est pas enregistrée, ou ses documents ne sont pas dans l’affaire. Choisissez-en une dans la liste.",
+ "slice.fa.notCaseDocument": "Ce document n’est pas dans cette affaire ; liez la ligne à l’un des documents de l’affaire.",
+ "slice.ui.boundNotOpen": "L’affaire de ce brouillon n’est pas ouverte — rouvrez-la dans Affaires",
+ "slice.ui.fa.linked": "Liée au document de l’affaire ; « Ouvrir la source » l’ouvre. Enregistrez pour la conserver.",
+ "slice.ui.fa.linkSource": "Lier à un document…",
+ "slice.ui.fa.linkSource.help": "Lie cette ligne au document de l’affaire dont elle a été lue, pour que « Ouvrir la source » l’ouvre. La source telle qu’écrite est conservée.",
+ "slice.ui.fa.noDocuments": "Aucun document dans cette affaire pour l’instant"
 }

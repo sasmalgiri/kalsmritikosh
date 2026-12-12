@@ -1204,5 +1204,12 @@
  "report.role.other": "Sonstige",
  "report.role.subject": "Betroffene Person (kein Fehlverhalten unterstellt)",
  "report.role.witness": "Zeuge/Zeugin",
- "report.zone.statement": "Daten und Uhrzeiten sind ISO 8601 mit angegebener Zeitzone (dieser Export: %1$@, %2$@); ein Datum ohne Uhrzeit wird wie %3$@ geschrieben."
+ "report.zone.statement": "Daten und Uhrzeiten sind ISO 8601 mit angegebener Zeitzone (dieser Export: %1$@, %2$@); ein Datum ohne Uhrzeit wird wie %3$@ geschrieben.",
+ "procedure.error.contradiction": "Dieser Widerspruch gehört nicht zu diesem Fall: Er ist nicht erfasst, oder seine Dokumente sind nicht im Fall. Wählen Sie einen aus der Liste.",
+ "slice.fa.notCaseDocument": "Dieses Dokument ist nicht in diesem Fall; verknüpfen Sie die Zeile mit einem Dokument des Falls.",
+ "slice.ui.boundNotOpen": "Der Fall dieses Entwurfs ist nicht offen — öffnen Sie ihn unter Fälle wieder",
+ "slice.ui.fa.linked": "Mit dem Dokument des Falls verknüpft; „Quelle öffnen“ öffnet es. Sichern, um es zu behalten.",
+ "slice.ui.fa.linkSource": "Mit einem Dokument verknüpfen…",
+ "slice.ui.fa.linkSource.help": "Verknüpft diese Zeile mit dem Dokument des Falls, aus dem sie gelesen wurde, damit „Quelle öffnen“ es öffnet. Die Quelle wie geschrieben bleibt erhalten.",
+ "slice.ui.fa.noDocuments": "Noch keine Dokumente in diesem Fall"
 }

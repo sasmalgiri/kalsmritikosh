@@ -168,8 +168,10 @@ struct PersonaSliceScreenTests {
         let p = ProcedureLoader.pinned(ProcedurePackTests.ew("GB-ENG"), at: Date())
         let inv = try await cases.createCase(workspaceID: rig.workspaceID, title: "Invoice date dispute", context: p, actor: "Ada", at: Date()).id
         defer { PersonaWalkCaseTests.forget(inv) }
+        let ledger = try #require(rig.state.database)
+        let contradiction = try await CaseFileTestSources.seedContradiction(ledger, cases: InvestigationCaseRepository(database: ledger), caseID: inv)
         let e = try await procedures.openEnquiry(caseID: inv, question: "Which invoice date is right: 3 or 13 March?", whyItMatters: "The witness and the invoice disagree",
-                                                 competingAccount: "The clerk says the invoice was issued on 13 March", responsible: "Ada", fromContradiction: UUID(), actor: "Ada")
+                                                 competingAccount: "The clerk says the invoice was issued on 13 March", responsible: "Ada", fromContradiction: contradiction, actor: "Ada")
         let a1 = try await procedures.raiseAction(caseID: inv, enquiryID: e, title: "Obtain the original invoice and bank statements", purpose: "Trace",
                                                   expectedResult: "The original and two statements", allocateTo: "DC Patel", actor: "Ada")
         _ = try await procedures.raiseAction(caseID: inv, enquiryID: e, title: "Interview the clerk", purpose: "Explain the date", expectedResult: "An account", actor: "Ada")

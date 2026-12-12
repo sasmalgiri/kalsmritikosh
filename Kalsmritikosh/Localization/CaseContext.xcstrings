@@ -11521,6 +11521,78 @@
         }
       }
     },
+    "procedure.error.contradiction" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieser Widerspruch gehört nicht zu diesem Fall: Er ist nicht erfasst, oder seine Dokumente sind nicht im Fall. Wählen Sie einen aus der Liste."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That contradiction is not one of this case's: it is not recorded, or its documents are not in the case. Choose one from the list."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esa contradicción no es de este caso: no está registrada o sus documentos no están en el caso. Elija una de la lista."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette contradiction n’appartient pas à cette affaire : elle n’est pas enregistrée, ou ses documents ne sont pas dans l’affaire. Choisissez-en une dans la liste."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "यह विरोधाभास इस केस का नहीं है: यह दर्ज नहीं है, या इसके दस्तावेज़ केस में नहीं हैं। सूची में से एक चुनें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Questa contraddizione non appartiene a questo caso: non è registrata, oppure i suoi documenti non sono nel caso. Scegline una dall’elenco."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "その矛盾はこの案件のものではありません。記録されていないか、その文書が案件に含まれていません。一覧から選んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "그 모순은 이 사건의 것이 아닙니다. 기록되지 않았거나 그 문서가 사건에 없습니다. 목록에서 하나를 선택하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Essa contradição não é deste caso: não está registrada ou seus documentos não estão no caso. Escolha uma da lista."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "该矛盾不属于此案件：它未被记录，或其文件不在案件中。请从列表中选择一个。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "該矛盾不屬於此案件：它未被記錄，或其文件不在案件中。請從清單中選擇一個。"
+          }
+        }
+      }
+    },
     "procedure.error.disposed" : {
       "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",
@@ -60553,6 +60625,78 @@
         }
       }
     },
+    "slice.fa.notCaseDocument" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieses Dokument ist nicht in diesem Fall; verknüpfen Sie die Zeile mit einem Dokument des Falls."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That document is not in this case; link the line to one of the case's documents."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ese documento no está en este caso; vincule la línea a uno de los documentos del caso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ce document n’est pas dans cette affaire ; liez la ligne à l’un des documents de l’affaire."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "यह दस्तावेज़ इस केस में नहीं है; पंक्ति को केस के किसी दस्तावेज़ से जोड़ें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Questo documento non è in questo caso; collega la riga a uno dei documenti del caso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "その文書はこの案件にありません。行を案件の文書のいずれかに紐付けてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "그 문서는 이 사건에 없습니다. 행을 사건의 문서 중 하나에 연결하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esse documento não está neste caso; vincule a linha a um dos documentos do caso."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "该文件不在此案件中；请将此行关联到案件的某个文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "該文件不在此案件中；請將此列連結到案件的某個文件。"
+          }
+        }
+      }
+    },
     "slice.fa.openExceptions" : {
       "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",
@@ -69553,6 +69697,78 @@
         }
       }
     },
+    "slice.ui.boundNotOpen" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der Fall dieses Entwurfs ist nicht offen — öffnen Sie ihn unter Fälle wieder"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This draft's case is not open — reopen it in Cases"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El caso de este borrador no está abierto — vuelva a abrirlo en Casos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’affaire de ce brouillon n’est pas ouverte — rouvrez-la dans Affaires"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इस ड्राफ़्ट का केस खुला नहीं है — इसे केस में फिर से खोलें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Il caso di questa bozza non è aperto — riaprilo in Casi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この下書きの案件は開いていません — 「案件」で再開してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 초안의 사건이 열려 있지 않습니다 — 사건에서 다시 여세요"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O caso deste rascunho não está aberto — reabra-o em Casos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此草稿的案件未处于打开状态 — 请在“案件”中重新打开"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此草稿的案件未開啟 — 請在「案件」中重新開啟"
+          }
+        }
+      }
+    },
     "slice.ui.choose" : {
       "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",
@@ -70629,6 +70845,294 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "配對或沖銷"
+          }
+        }
+      }
+    },
+    "slice.ui.fa.linked" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mit dem Dokument des Falls verknüpft; „Quelle öffnen“ öffnet es. Sichern, um es zu behalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linked to the case document; Open source opens it. Save to keep it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vinculada al documento del caso; «Abrir la fuente» lo abre. Guarde para conservarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Liée au document de l’affaire ; « Ouvrir la source » l’ouvre. Enregistrez pour la conserver."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "केस के दस्तावेज़ से जोड़ा गया; “स्रोत खोलें” इसे खोलता है। रखने के लिए सहेजें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Collegata al documento del caso; «Apri la fonte» lo apre. Salva per conservarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "案件の文書に紐付けました。「出典を開く」で開けます。保持するには保存してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "사건의 문서에 연결했습니다. ‘출처 열기’로 열 수 있습니다. 유지하려면 저장하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vinculada ao documento do caso; “Abrir fonte” o abre. Salve para manter."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已关联到案件文件；“打开来源”可将其打开。请保存以保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已連結到案件文件；「開啟來源」可將其開啟。請儲存以保留。"
+          }
+        }
+      }
+    },
+    "slice.ui.fa.linkSource" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mit einem Dokument verknüpfen…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link to a document…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vincular a un documento…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lier à un document…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "किसी दस्तावेज़ से जोड़ें…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Collega a un documento…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文書に紐付ける…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "문서에 연결…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vincular a um documento…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "关联到文件…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "連結到文件…"
+          }
+        }
+      }
+    },
+    "slice.ui.fa.linkSource.help" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verknüpft diese Zeile mit dem Dokument des Falls, aus dem sie gelesen wurde, damit „Quelle öffnen“ es öffnet. Die Quelle wie geschrieben bleibt erhalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ties this line to the case document it was read from, so Open source opens it. The source as written is kept."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vincula esta línea al documento del caso del que se leyó, para que «Abrir la fuente» lo abra. Se conserva la fuente tal como está escrita."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lie cette ligne au document de l’affaire dont elle a été lue, pour que « Ouvrir la source » l’ouvre. La source telle qu’écrite est conservée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इस पंक्ति को केस के उस दस्तावेज़ से जोड़ता है जिससे इसे पढ़ा गया था, ताकि “स्रोत खोलें” उसे खोले। जैसा लिखा है वैसा स्रोत रखा जाता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Collega questa riga al documento del caso da cui è stata letta, così «Apri la fonte» lo apre. La fonte come scritta viene conservata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この行を、読み取り元の案件の文書に紐付け、「出典を開く」で開けるようにします。記載どおりの出典は残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 행을 읽어 온 사건의 문서에 연결하여 ‘출처 열기’로 열 수 있게 합니다. 기록된 그대로의 출처는 유지됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vincula esta linha ao documento do caso de onde foi lida, para que “Abrir fonte” o abra. A fonte como escrita é mantida."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将此行关联到其读取来源的案件文件，以便“打开来源”可将其打开。按原文记录的来源保持不变。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "將此列連結到其讀取來源的案件文件，以便「開啟來源」可將其開啟。按原文記錄的來源保持不變。"
+          }
+        }
+      }
+    },
+    "slice.ui.fa.noDocuments" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Noch keine Dokumente in diesem Fall"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No documents in this case yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aún no hay documentos en este caso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun document dans cette affaire pour l’instant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इस केस में अभी कोई दस्तावेज़ नहीं"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ancora nessun documento in questo caso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この案件にはまだ文書がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 사건에는 아직 문서가 없습니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ainda não há documentos neste caso"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此案件中尚无文件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此案件中尚無文件"
           }
         }
       }

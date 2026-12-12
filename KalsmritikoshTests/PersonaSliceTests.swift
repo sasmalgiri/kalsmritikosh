@@ -87,7 +87,7 @@ struct PersonaSliceTests {
     func investigator() async throws {
         let r = try await ProcedurePilotTests.rig()
         let inv = try await ProcedurePilotTests.ewInvestigation(r)
-        let contradiction = UUID()
+        let contradiction = try await CaseFileTestSources.seedContradiction(r.db, cases: r.cases, caseID: inv)
         let doc = try await CaseFileTestSources.seedPassage(r.db, cases: r.cases, caseID: inv, name: "statement-jan.pdf", text: "Statement for January 2026.")
         let analysis = InvestigationAnalysisRepository(database: r.db)
         let req = try await analysis.createRequest(caseID: inv, details: EvidenceRequestDetails(description: "Bank statements", custodian: "Northbank",
@@ -369,5 +369,85 @@ struct PersonaSliceTests {
         let (_, text) = try await s.issue(d, template: "ind.packet.final") { [d] in d.markdown() }
         #expect(text.contains("Closed by them") && text.contains("Not received") && text.contains("SR-88231") && text.contains("2026-04-30"))
         #expect(text.contains("Booking confirmation") && !text.contains("school fee"), "unrelated household records are not in the packet")
+    }
+}
+
+// MARK: - CS5 follow-ups (2026-12-12)
+
+@Suite("CS5 follow-ups — contradiction check, default responsible name, per-case slice links, schedule Open source", .serialized)
+struct CS5FollowUpTests {
+
+    @Test("An enquiry opens only from a contradiction recorded in this case: an unknown id and another case's are refused, nothing is written; the case's own is kept")
+    func enquiryContradictionMustBeTheCases() async throws {
+        let r = try await ProcedurePilotTests.rig()
+        let inv = try await ProcedurePilotTests.ewInvestigation(r)
+        let other = try await ProcedurePilotTests.ewInvestigation(r)
+        let own = try await CaseFileTestSources.seedContradiction(r.db, cases: r.cases, caseID: inv)
+        let elsewhere = try await CaseFileTestSources.seedContradiction(r.db, cases: r.cases, caseID: other)
+        let before = try await r.files.snapshot(caseID: inv, custody: [])?.tasks.count ?? 0
+        for bad in [UUID(), elsewhere] {
+            await #expect(throws: CaseProcedureError.contradictionNotInCase) {
+                _ = try await r.procedures.openEnquiry(caseID: inv, question: "Which date?", whyItMatters: "They disagree", responsible: "DS Hart",
+                                                       fromContradiction: bad, actor: "DS Hart")
+            }
+        }
+        #expect(try await r.procedures.activeRecords(caseID: inv, kind: .enquiry).isEmpty, "a refused enquiry writes no record")
+        #expect((try await r.files.snapshot(caseID: inv, custody: [])?.tasks.count ?? 0) == before, "and no action")
+        let e = try await r.procedures.openEnquiry(caseID: inv, question: "Which date?", whyItMatters: "They disagree", responsible: "DS Hart",
+                                                   fromContradiction: own, actor: "DS Hart")
+        let rec = try #require(try await r.procedures.activeRecords(caseID: inv, kind: .enquiry).first { $0.subjectID == e })
+        #expect(rec.fields["fromContradiction"] == own.uuidString)
+        // Without a contradiction an enquiry opens as before.
+        _ = try await r.procedures.openEnquiry(caseID: inv, question: "Who signed?", whyItMatters: "Authority", responsible: "DS Hart", actor: "DS Hart")
+        #expect(CaseProcedureError.contradictionNotInCase.errorDescription?.isEmpty == false)
+    }
+
+    @Test("The procedure panel's Responsible person starts from the case's recorded owner, else the name set in Settings, else empty — never this Mac's account name")
+    func defaultResponsibleIsNeverTheAccountName() throws {
+        #expect(CaseProcedurePanel.defaultResponsible(caseOwner: " DS Hart ", profileName: "Ada") == "DS Hart")
+        #expect(CaseProcedurePanel.defaultResponsible(caseOwner: "  ", profileName: "Ada") == "Ada")
+        #expect(CaseProcedurePanel.defaultResponsible(caseOwner: nil, profileName: nil) == "")
+        let account = NSFullUserName(), short = NSUserName()
+        let empty = CaseProcedurePanel.defaultResponsible(caseOwner: nil, profileName: nil)
+        #expect(empty != account && empty != short)
+        // The panel no longer starts from InvestigatorProfile.name (which falls back to the account name).
+        let src = try String(contentsOf: SmartMapS9Tests.repoRoot.appendingPathComponent("Kalsmritikosh/UI/CaseProcedureViews.swift"), encoding: .utf8)
+        #expect(!src.contains("@State private var responsible = InvestigatorProfile.name"))
+        #expect(src.contains("defaultResponsible(caseOwner: owner, profileName: InvestigatorProfile.storedName)"))
+    }
+
+    @Test("A studio draft bound to a case offers only that case's work; an unbound draft every open case; every launch site passes its draft's case")
+    func sliceLinksLimitedToTheBoundCase() throws {
+        let a = StudioCaseChoice(id: UUID(), workspaceID: UUID(), title: "Leeds"), b = StudioCaseChoice(id: UUID(), workspaceID: UUID(), title: "York")
+        #expect(PersonaSliceLaunchMenu.offered([a, b], boundCaseID: nil) == [a, b])
+        #expect(PersonaSliceLaunchMenu.offered([a, b], boundCaseID: b.id) == [b])
+        #expect(PersonaSliceLaunchMenu.offered([a, b], boundCaseID: UUID()).isEmpty, "a closed or erased bound case offers no other case")
+        for f in ["ForensicStudioView", "SIUStudioView", "WorkplaceStudioView", "JournalistStudioView", "PrivilegeLogStudioView"] {
+            let src = try String(contentsOf: SmartMapS9Tests.repoRoot.appendingPathComponent("Kalsmritikosh/UI/\(f).swift"), encoding: .utf8)
+            #expect(src.contains("boundCaseID: storage.caseOf["), "\(f)")
+        }
+        let shell = try String(contentsOf: SmartMapS9Tests.repoRoot.appendingPathComponent("Kalsmritikosh/UI/PersonaStudioShell.swift"), encoding: .utf8)
+        #expect(shell.contains("boundCaseID: storage.caseOf[m.wrappedValue.id]"))
+    }
+
+    @Test("A schedule line with only a written reference is linked to a case document; Open source then resolves it; a document outside the case is refused; the reference as written stays")
+    func scheduleLineLinksToACaseDocument() async throws {
+        let r = try await ProcedurePilotTests.rig()
+        let fa = try await ProcedurePilotTests.ewInvestigation(r)
+        let other = try await ProcedurePilotTests.ewInvestigation(r)
+        let statement = try await CaseFileTestSources.seedPassage(r.db, cases: r.cases, caseID: fa, name: "northbank-march.pdf", text: "Paid 5,000.00 to Acme.")
+        let outside = try await CaseFileTestSources.seedPassage(r.db, cases: r.cases, caseID: other, name: "york.pdf", text: "Paid 900.")
+        let line = FAScheduleLine(date: "2026-03-04", payee: "Acme", amountAsWritten: "5,000.00", sourceRef: "Northbank statement, March, row 7")
+        var record = ForensicScheduleRecord(caseID: fa, title: "Supplier payments", lines: [line])
+        let documents = try await r.files.file.moneyCaseDocuments(caseID: fa)
+        #expect(documents.map(\.id).contains(statement.version) && !documents.map(\.id).contains(outside.version))
+        #expect(throws: PersonaWorkError.self) { try record.linkSource(lineID: line.id, sourceVersionID: outside.version, caseDocuments: Set(documents.map(\.id))) }
+        #expect(record.lines[0].sourceVersionID == nil)
+        try record.linkSource(lineID: line.id, sourceVersionID: statement.version, caseDocuments: Set(documents.map(\.id)))
+        #expect(record.lines[0].sourceVersionID == statement.version && record.lines[0].sourceRef == "Northbank statement, March, row 7")
+        // What Open source reads: the case document's record.
+        #expect(try await r.files.file.moneySourceObjectID(caseID: fa, sourceVersionID: statement.version) == statement.object)
+        #expect(try await r.files.file.moneySourceObjectID(caseID: fa, sourceVersionID: outside.version) == nil)
+        #expect(throws: PersonaWorkError.notFound) { try record.linkSource(lineID: UUID(), sourceVersionID: statement.version, caseDocuments: [statement.version]) }
     }
 }

@@ -1204,5 +1204,12 @@
  "report.role.other": "Outro",
  "report.role.subject": "Objeto (nenhuma irregularidade implícita)",
  "report.role.witness": "Testemunha",
- "report.zone.statement": "Datas e horários estão em ISO 8601 com o fuso indicado (esta exportação: %1$@, %2$@); uma data sem horário é escrita como %3$@."
+ "report.zone.statement": "Datas e horários estão em ISO 8601 com o fuso indicado (esta exportação: %1$@, %2$@); uma data sem horário é escrita como %3$@.",
+ "procedure.error.contradiction": "Essa contradição não é deste caso: não está registrada ou seus documentos não estão no caso. Escolha uma da lista.",
+ "slice.fa.notCaseDocument": "Esse documento não está neste caso; vincule a linha a um dos documentos do caso.",
+ "slice.ui.boundNotOpen": "O caso deste rascunho não está aberto — reabra-o em Casos",
+ "slice.ui.fa.linked": "Vinculada ao documento do caso; “Abrir fonte” o abre. Salve para manter.",
+ "slice.ui.fa.linkSource": "Vincular a um documento…",
+ "slice.ui.fa.linkSource.help": "Vincula esta linha ao documento do caso de onde foi lida, para que “Abrir fonte” o abra. A fonte como escrita é mantida.",
+ "slice.ui.fa.noDocuments": "Ainda não há documentos neste caso"
 }

@@ -98,9 +98,19 @@ struct CaseProcedurePanel: View {
     @State private var question = ""
     @State private var why = ""
     @State private var competing = ""
-    @State private var responsible = InvestigatorProfile.name
+    /// CS5 follow-up — never this Mac's account name: the case's recorded owner, else the name the person set in Settings,
+    /// else empty for the person to fill in (`defaultResponsible`).
+    @State private var responsible = ""
     /// The name "Responsible person" starts with, when given (the off-screen pictures act as the case lead, never as this Mac's account).
     var startingResponsible: String? = nil
+
+    /// The "Responsible person" a new enquiry starts with: the case's recorded owner (investigator), else the name the
+    /// person set themselves (InvestigatorProfile.storedName), else nothing — never the system account name.
+    static func defaultResponsible(caseOwner: String?, profileName: String?) -> String {
+        let owner = caseOwner?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !owner.isEmpty { return owner }
+        return profileName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    }
     @State private var actionTitle: [UUID: String] = [:]
     @State private var allocateTo: [UUID: String] = [:]
     @State private var returnSummary: [UUID: String] = [:]
@@ -174,7 +184,15 @@ struct CaseProcedurePanel: View {
         }
         .frame(minWidth: 640, idealWidth: 720, minHeight: 640, idealHeight: 760)
         .task {
-            if let startingResponsible { responsible = startingResponsible }
+            if let startingResponsible { responsible = startingResponsible } else if responsible.isEmpty {
+                var owner: String?
+                if let files = appState.caseFiles {
+                    do { owner = try await files.file.profile(caseID: caseID).owner } catch {
+                        KalsmritikoshLog.app.error("Case owner not read for the procedure panel: \(error.localizedDescription, privacy: .public)")
+                    }
+                }
+                responsible = Self.defaultResponsible(caseOwner: owner, profileName: InvestigatorProfile.storedName)
+            }
             await load()
         }
         .sheet(item: $asking) { ask in reasonSheet(ask) }

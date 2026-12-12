@@ -1204,5 +1204,12 @@
  "report.role.other": "其他",
  "report.role.subject": "当事人（不代表存在不当行为）",
  "report.role.witness": "证人",
- "report.zone.statement": "日期与时间均采用 ISO 8601 格式并注明时区（本次导出：%1$@，%2$@）；不含时间的日期写作如 %3$@。"
+ "report.zone.statement": "日期与时间均采用 ISO 8601 格式并注明时区（本次导出：%1$@，%2$@）；不含时间的日期写作如 %3$@。",
+ "procedure.error.contradiction": "该矛盾不属于此案件：它未被记录，或其文件不在案件中。请从列表中选择一个。",
+ "slice.fa.notCaseDocument": "该文件不在此案件中；请将此行关联到案件的某个文件。",
+ "slice.ui.boundNotOpen": "此草稿的案件未处于打开状态 — 请在“案件”中重新打开",
+ "slice.ui.fa.linked": "已关联到案件文件；“打开来源”可将其打开。请保存以保留。",
+ "slice.ui.fa.linkSource": "关联到文件…",
+ "slice.ui.fa.linkSource.help": "将此行关联到其读取来源的案件文件，以便“打开来源”可将其打开。按原文记录的来源保持不变。",
+ "slice.ui.fa.noDocuments": "此案件中尚无文件"
 }

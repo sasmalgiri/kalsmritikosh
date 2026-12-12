@@ -154,7 +154,7 @@ public struct ForensicStudioView: View {
                 Spacer()
                 StudioFillFromCaseMenu(model: f, message: $fillMessage, bind: { await storage.bind(f.wrappedValue.id, to: $0, app: appState) })
                 // CS5b — the case's own working record of this profession, starting from this draft when it is new there.
-                PersonaSliceLaunchMenu(prior: .forensic(f.wrappedValue))
+                PersonaSliceLaunchMenu(prior: .forensic(f.wrappedValue), boundCaseID: storage.caseOf[f.wrappedValue.id])
                 Button { approveNow(f.wrappedValue) } label: {
                     Label(storage.approvedIDs.contains(f.wrappedValue.id) ? "Approved" : "Approve", systemImage: storage.approvedIDs.contains(f.wrappedValue.id) ? "checkmark.seal.fill" : "checkmark.seal")
                 }.controlSize(.small)

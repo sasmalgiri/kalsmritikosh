@@ -159,7 +159,7 @@ public struct SIUStudioView: View {
                 Spacer()
                 StudioFillFromCaseMenu(model: r, message: $fillMessage, bind: { await storage.bind(r.wrappedValue.id, to: $0, app: appState) })
                 // CS5b — the case's own working record of this profession, starting from this draft when it is new there.
-                PersonaSliceLaunchMenu(prior: .siu(r.wrappedValue))
+                PersonaSliceLaunchMenu(prior: .siu(r.wrappedValue), boundCaseID: storage.caseOf[r.wrappedValue.id])
                 Button { approveNow(r.wrappedValue) } label: {
                     Label(storage.approvedIDs.contains(r.wrappedValue.id) ? "Approved" : "Approve", systemImage: storage.approvedIDs.contains(r.wrappedValue.id) ? "checkmark.seal.fill" : "checkmark.seal")
                 }.controlSize(.small)

@@ -27,6 +27,17 @@ enum CaseFileTestSources {
     /// §2 — a REAL readable source: a file, its knowledge object with `text`, one evidence block per
     /// sentence (so a quote resolves to a genuine block), and the current source version — included
     /// in the case's scope by exact version. Returns the version, the object and the block ids.
+    /// A recorded contradiction between two documents of a case (two seeded passages): what an enquiry may be opened from
+    /// (CaseProcedureService checks the contradiction is recorded and both its documents are in the case).
+    static func seedContradiction(_ db: Database, cases: InvestigationCaseRepository, caseID: UUID,
+                                  a: String = "The invoice is dated 3 March 2026.", b: String = "The clerk issued the invoice on 13 March 2026.") async throws -> UUID {
+        let one = try await seedPassage(db, cases: cases, caseID: caseID, name: "invoice-\(UUID().uuidString.prefix(4)).txt", text: a)
+        let two = try await seedPassage(db, cases: cases, caseID: caseID, name: "statement-\(UUID().uuidString.prefix(4)).txt", text: b)
+        let c = Contradiction(kind: .date, description: "Two dates for the invoice", claimA: a, claimB: b, evidenceA: one.object, evidenceB: two.object)
+        await ContradictionsRepository(database: db).insert(c)
+        return c.id
+    }
+
     static func seedPassage(_ db: Database, cases: InvestigationCaseRepository, caseID: UUID, name: String, text: String)
         async throws -> (version: UUID, object: UUID, blocks: [UUID]) {
         let fileID = UUID(), koID = UUID(), version = UUID(), docID = UUID()

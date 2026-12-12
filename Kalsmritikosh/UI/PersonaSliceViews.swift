@@ -554,12 +554,23 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
 struct PersonaSliceLaunchMenu: View {
     @Environment(AppState.self) private var appState
     let prior: PersonaSlicePrior
+    /// CS5 follow-up — the case the studio draft is bound to (StudioStorage.caseOf): the menu then offers only that case's
+    /// work, never another case's. Nil (a new draft, the studio's list screen): every open case.
+    var boundCaseID: UUID? = nil
     @State private var choices: [StudioCaseChoice] = []
+
+    /// The cases the menu offers: only the bound case when the draft is bound to one that is open; else every open case.
+    static func offered(_ all: [StudioCaseChoice], boundCaseID: UUID?) -> [StudioCaseChoice] {
+        guard let boundCaseID else { return all }
+        return all.filter { $0.id == boundCaseID }
+    }
     @State private var chosen: StudioCaseChoice?
 
     var body: some View {
         Menu {
-            if choices.isEmpty {
+            if choices.isEmpty && boundCaseID != nil {
+                Text(CaseContextText.text("slice.ui.boundNotOpen", "This draft's case is not open — reopen it in Cases"))
+            } else if choices.isEmpty {
                 Text(CaseContextText.text("slice.ui.noCases", "No open cases — start one in Cases"))
             } else {
                 Section(CaseContextText.text("slice.ui.forCase", "Open the case's work for")) {
@@ -572,7 +583,7 @@ struct PersonaSliceLaunchMenu: View {
         .controlSize(.small)
         .fixedSize()
         .help(CaseContextText.text("slice.ui.launch.help", "The case's own working record: saved with the case, decided under its roles and issued through the output dialog."))
-        .task { choices = await appState.studioCaseChoices() }
+        .task(id: boundCaseID) { choices = Self.offered(await appState.studioCaseChoices(), boundCaseID: boundCaseID) }
         .sheet(item: $chosen) { c in
             PersonaSliceSheet(caseID: c.id, slice: prior.slice, prior: prior) { chosen = nil }.environment(appState)
         }

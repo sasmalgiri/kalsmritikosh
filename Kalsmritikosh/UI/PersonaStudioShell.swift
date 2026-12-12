@@ -253,7 +253,7 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
                     .controlSize(.small)
                     .popover(isPresented: $showHistory) { historyPanel(m.wrappedValue) }
                 if m.wrappedValue is any CaseBackedStudio { fillFromCaseMenu(m) }
-                if let slice = config.slice { PersonaSliceLaunchMenu(prior: config.slicePrior?(m.wrappedValue) ?? .blank(slice)) }
+                if let slice = config.slice { PersonaSliceLaunchMenu(prior: config.slicePrior?(m.wrappedValue) ?? .blank(slice), boundCaseID: storage.caseOf[m.wrappedValue.id]) }
                 Button { approveNow(m.wrappedValue) } label: {
                     Label(storage.approvedIDs.contains(m.wrappedValue.id) ? "Approved" : "Approve",
                           systemImage: storage.approvedIDs.contains(m.wrappedValue.id) ? "checkmark.seal.fill" : "checkmark.seal")

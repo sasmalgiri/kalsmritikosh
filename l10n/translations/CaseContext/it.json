@@ -1204,5 +1204,12 @@
  "report.role.other": "Altro",
  "report.role.subject": "Soggetto (nessuna condotta illecita è presunta)",
  "report.role.witness": "Testimone",
- "report.zone.statement": "Le date e gli orari sono in formato ISO 8601 con il fuso indicato (questa esportazione: %1$@, %2$@); una data senza orario è scritta come %3$@."
+ "report.zone.statement": "Le date e gli orari sono in formato ISO 8601 con il fuso indicato (questa esportazione: %1$@, %2$@); una data senza orario è scritta come %3$@.",
+ "procedure.error.contradiction": "Questa contraddizione non appartiene a questo caso: non è registrata, oppure i suoi documenti non sono nel caso. Scegline una dall’elenco.",
+ "slice.fa.notCaseDocument": "Questo documento non è in questo caso; collega la riga a uno dei documenti del caso.",
+ "slice.ui.boundNotOpen": "Il caso di questa bozza non è aperto — riaprilo in Casi",
+ "slice.ui.fa.linked": "Collegata al documento del caso; «Apri la fonte» lo apre. Salva per conservarlo.",
+ "slice.ui.fa.linkSource": "Collega a un documento…",
+ "slice.ui.fa.linkSource.help": "Collega questa riga al documento del caso da cui è stata letta, così «Apri la fonte» lo apre. La fonte come scritta viene conservata.",
+ "slice.ui.fa.noDocuments": "Ancora nessun documento in questo caso"
 }

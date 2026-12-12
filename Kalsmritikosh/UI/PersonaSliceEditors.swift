@@ -400,6 +400,8 @@ struct ForensicSliceEditor: View {
     @State private var currencyFix: [UUID: String] = [:]
     @State private var showingSource: FAScheduleLine?
     @State private var openingSource: CaseMoneySourceTarget?
+    /// CS5 follow-up — the case's documents, to tie a line with only a written reference to one ("Link to a document…").
+    @State private var documents: [CaseMoneyDocument] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -408,6 +410,12 @@ struct ForensicSliceEditor: View {
             addLine
         }
         .sheet(item: $openingSource) { t in CaseMoneySourceSheet(target: t) { openingSource = nil }.environment(appState) }
+        .task(id: act.caseID) {
+            guard let file = appState.caseFiles?.file else { return }
+            do { documents = try await file.moneyCaseDocuments(caseID: act.caseID) } catch {
+                KalsmritikoshLog.ui.error("Case documents not read for the schedule: \(error.localizedDescription, privacy: .public)")
+            }
+        }
     }
 
     private var exceptions: [FAScheduleException] { record.exceptions }
@@ -482,6 +490,15 @@ struct ForensicSliceEditor: View {
                     Text(String(format: CaseContextText.text("slice.ui.fa.sourceOnly", "Source as recorded: %@. It is not linked to a document of the case, so it cannot be opened here."), line.sourceRef))
                         .font(.callout).padding(12).frame(width: 320).fixedSize(horizontal: false, vertical: true)
                 }
+            if l.sourceVersionID == nil {
+                // CS5 follow-up — tie the line to the case document it comes from; then Open source opens it.
+                Menu(CaseContextText.text("slice.ui.fa.linkSource", "Link to a document…")) {
+                    if documents.isEmpty { Text(CaseContextText.text("slice.ui.fa.noDocuments", "No documents in this case yet")) }
+                    ForEach(documents) { d in Button { linkSource(l.id, d.id) } label: { Text(verbatim: d.name) } }   // l10n-exempt: the document's own name
+                }
+                .fixedSize().controlSize(.small)
+                .help(CaseContextText.text("slice.ui.fa.linkSource.help", "Ties this line to the case document it was read from, so Open source opens it. The source as written is kept."))
+            }
             Menu(CaseContextText.text("slice.ui.fa.pair", "Pair with…")) {
                 ForEach(others) { o in Button { resolve(l.id, pair: o.id) } label: { Text(verbatim: "\(o.date) \(o.payee) \(o.amountAsWritten)") } }   // l10n-exempt: the record's own date, payee and amount
             }
@@ -513,6 +530,16 @@ struct ForensicSliceEditor: View {
                 KalsmritikoshLog.ui.error("Schedule source not opened: \(error.localizedDescription, privacy: .public)")
                 act.fail(error)
             }
+        }
+    }
+
+    private func linkSource(_ id: UUID, _ version: UUID) {
+        do {
+            try record.linkSource(lineID: id, sourceVersionID: version, caseDocuments: Set(documents.map(\.id)))
+            act.note(CaseContextText.text("slice.ui.fa.linked", "Linked to the case document; Open source opens it. Save to keep it."))
+        } catch {
+            KalsmritikoshLog.ui.error("Schedule line not linked: \(error.localizedDescription, privacy: .public)")
+            act.fail(error)
         }
     }
 
