@@ -20,7 +20,10 @@
 import SwiftUI
 
 nonisolated enum PurchaseLinks {
-    static let terms = URL(string: "https://sasmalgiri.github.io/kalsmritikosh/terms.html")!
+    /// The governing English terms page.
+    static let englishTerms = URL(string: "https://sasmalgiri.github.io/kalsmritikosh/terms.html")!
+    /// The terms in the interface language (owner 2026-12-12: a machine translation that names the English text as governing).
+    static var terms: URL { LegalNoticeText.termsPageURL() ?? englishTerms }
     static let privacy = URL(string: "https://sasmalgiri.github.io/kalsmritikosh/privacy.html")!
 }
 

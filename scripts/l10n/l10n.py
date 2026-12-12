@@ -219,19 +219,25 @@ def generated_sources():
     # CaseContext — literal keys, assignment types.
     ctx_files = glob.glob(os.path.join(ROOT, "Kalsmritikosh", "**", "*.swift"), recursive=True)
     # CaseReportText (love programme L3 / export language): the case report's fixed words, same table.
-    lit = re.compile(r'(?:CaseContextText|CaseReportText)\.(?:text|format)\(\s*"([^"]+)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*[,)]')
+    lit = re.compile(r'(?:CaseContextText|CaseReportText|LegalNoticeText)\.(?:text|format)\(\s*"([^"]+)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*[,)]')
     pack = re.compile(r'PackText\(\s*"([^"]+)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\)')
     for f in sorted(ctx_files):
         src = open(f, encoding="utf-8").read()
         for m in lit.finditer(src):
             comment = "Professional context of a case (CS2)."
-            if m.group(1).startswith("report."):
+            if m.group(1).startswith("legal."):
+                comment = LEGAL_COMMENT
+            elif m.group(1).startswith("report."):
                 comment = ("Case report text, written in the export language when the report is issued. Keep Markdown marks "
                            "(**bold**, _italic_, “quotes”) and every placeholder as given.")
             out["CaseContext"][m.group(1)] = (unescape_swift(m.group(2)), comment)
         # CS4 — procedure-pack words (the PackText literals of the bundled packs).
         for m in pack.finditer(src):
             out["CaseContext"][m.group(1)] = (unescape_swift(m.group(2)), "Country procedure pack (CS4): a term, field, rule or label of a pilot pack. Keep official terms (CNR, Line of enquiry…) as given.")
+    # Owner 2026-12-12: the legal notices (Settings ▸ Legal & Privacy) in the interface language — the bodies are the
+    # constants of LegalNotice.swift, by property name; the English text governs.
+    for prop, en in legal_notice_bodies().items():
+        out["CaseContext"][f"legal.{prop}"] = (en, LEGAL_COMMENT)
     pc = open(os.path.join(ROOT, "Kalsmritikosh/Investigate/CaseFile/CaseProfessionalContext.swift"), encoding="utf-8").read()
     for m in re.finditer(r'a\(\.(\w+),\s*"(\w+)",\s*"((?:[^"\\]|\\.)*)"', pc):
         out["CaseContext"][f"context.assignment.{m.group(1)}.{m.group(2)}"] = (
@@ -277,6 +283,41 @@ def generated_sources():
         pairs[f"wc.docType.{m.group(1)}"] = (unescape_swift(m.group(2)), f"Name of the document type {m.group(1)}.")
     out["WorkCenterJobs"] = pairs
     return out
+
+
+LEGAL_COMMENT = ("Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text "
+                 "governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), "
+                 "amounts, numbers and plan names exactly as given.")
+LEGAL_NOTICE_PROPS = ["disclaimerHeadline", "accuracyStatement", "aiOutputStatement", "privacyStatement", "termsStatement",
+                      "noRelationshipStatement", "sopStatement", "liabilityStatement", "responsibilityStatement",
+                      "subscriptionStatement", "changesStatement", "thirdPartyStatement"]
+
+
+def swift_multiline_value(body, indent):
+    """The value of a Swift multi-line string literal: indentation of the closing delimiter removed, a line ending in a
+    backslash joined to the next without a line break."""
+    out = ""
+    lines = body.split("\n")
+    for i, line in enumerate(lines):
+        line = line[len(indent):] if line.startswith(indent) else line.lstrip()
+        if line.endswith("\\") and not line.endswith("\\\\"):
+            out += line[:-1]
+        else:
+            out += line + ("\n" if i < len(lines) - 1 else "")
+    return unescape_swift(out)
+
+
+def legal_notice_bodies():
+    src = open(os.path.join(ROOT, "Kalsmritikosh/Core/LegalNotice.swift"), encoding="utf-8").read()
+    found = collections.OrderedDict()
+    for m in re.finditer(r'public static let (\w+)\s*=\s*"""\n(.*?)\n([ \t]*)"""', src, re.S):
+        found[m.group(1)] = swift_multiline_value(m.group(2), m.group(3))
+    for m in re.finditer(r'public static let (\w+)\s*=\s*"((?:[^"\\]|\\.)*)"', src):
+        found.setdefault(m.group(1), unescape_swift(m.group(2)))
+    missing = [p for p in LEGAL_NOTICE_PROPS if p not in found]
+    if missing:
+        print("LegalNotice.swift: constants not found:", missing, file=sys.stderr)
+    return collections.OrderedDict((p, found[p]) for p in LEGAL_NOTICE_PROPS if p in found)
 
 
 def help_comment(key):

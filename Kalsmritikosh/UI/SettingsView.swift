@@ -26,6 +26,8 @@ public struct SettingsView: View {
     // Unified path IN-22 (owner 2026-11-22) — not tested yet: on by default, the same store and default as EmailLoader.
     @State private var threadCoalescing: Bool = EmailLoader.threadCoalescingEnabled
     @State private var showIngestGuide = false
+    /// Owner 2026-12-12: the legal notices show in the interface language (machine translation); this shows the governing English.
+    @State private var legalInEnglish = false
     /// SURFACE STYLE switch — classic vs catalog-driven analytic launchers.
     @AppStorage(FeatureFlags.preferClassicSurfacesKey) private var preferClassicSurfaces = false
     /// CONFORMANCE STYLE switch — classic checklist readout vs strict per-rule assessment.
@@ -2443,21 +2445,16 @@ public struct SettingsView: View {
                     .foregroundStyle(Theme.brand)
                 Text("Legal & Privacy").font(.title3.bold())
             }
-            Text(LegalNotice.disclaimerHeadline)
+            Text(LegalNoticeText.headline(inEnglish: legalInEnglish))
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(.orange)
+            if LegalNoticeText.isTranslated {
+                legalTranslationNote
+            }
 
-            legalItem("Accuracy — verify every answer", LegalNotice.accuracyStatement, "exclamationmark.triangle")
-            legalItem("AI output — human review required", LegalNotice.aiOutputStatement, "brain")
-            legalItem("Privacy — private by design", LegalNotice.privacyStatement, "lock.shield")
-            legalItem("Terms — provided “as is”", LegalNotice.termsStatement, "doc.text")
-            legalItem("No professional relationship", LegalNotice.noRelationshipStatement, "person.crop.circle.badge.xmark")
-            legalItem("Standards & SOPs — interpretation, not certification", LegalNotice.sopStatement, "checkmark.seal")
-            legalItem("Warranty & liability", LegalNotice.liabilityStatement, "shield.lefthalf.filled")
-            legalItem("Your responsibilities — data, backup, lawful use", LegalNotice.responsibilityStatement, "externaldrive.badge.checkmark")
-            legalItem("Payments & subscriptions", LegalNotice.subscriptionStatement, "creditcard")
-            legalItem("Changes to these notices", LegalNotice.changesStatement, "clock.arrow.2.circlepath")
-            legalItem("Acknowledgments", LegalNotice.thirdPartyStatement, "shippingbox")
+            ForEach(LegalNoticeText.sections(inEnglish: legalInEnglish)) { item in
+                legalItem(item.title, item.body, item.icon)
+            }
 
             Text("Notices version \(LegalNotice.termsVersion) · \(BuildIdentity.displayLine)")
                 .font(.caption2.monospacedDigit())
@@ -2465,6 +2462,19 @@ public struct SettingsView: View {
                 .accessibilityLabel("Notices version \(LegalNotice.termsVersion). \(BuildIdentity.displayLine)")
             // The counsel note is an owner/developer reminder, not a user
             // notice — kept in LegalNotice for the repo, not shown in the app.
+        }
+    }
+
+    /// Shown with translated notices: the translation is a machine translation and the English text governs.
+    private var legalTranslationNote: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(LegalNoticeText.machineTranslationNote())
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(legalInEnglish ? LegalNoticeText.showTranslationLabel() : LegalNoticeText.showEnglishLabel()) {
+                legalInEnglish.toggle()
+            }
+            .controlSize(.small)
         }
     }
 

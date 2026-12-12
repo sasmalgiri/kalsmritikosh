@@ -8713,6 +8713,1878 @@
         }
       }
     },
+    "legal.accuracyStatement" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy rekonstruiert aus den Dokumenten, die Sie ihm übergeben, die am besten durch Beweismittel gestützte Darstellung der Ereignisse. Es verwendet AI, um diese Beweismittel zu deuten und zu erläutern; seine Antworten, Chronologien und Berichte können daher unvollständig oder falsch sein, und manche Angaben sind erschlossen statt unmittelbar belegt. Prüfen Sie jede Tatsache stets anhand der angegebenen Quellen. Nichts, was es erzeugt, ist eine Rechts-, Finanz-, medizinische oder sonstige fachliche Beratung, und es darf nicht die alleinige Grundlage einer Entscheidung, Einreichung oder Veröffentlichung sein. Sie bleiben in vollem Umfang dafür verantwortlich, wie Sie seine Ergebnisse verwenden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Investigations Made Easy reconstructs the most evidence-supported version of events from the documents you give it. It uses AI to interpret and explain that evidence, so its answers, timelines, and reports can be incomplete or wrong, and some items are inferred rather than directly proven. Always verify every fact against the cited sources. Nothing it produces is legal, financial, medical, or other professional advice, and it must not be the sole basis for any decision, filing, or publication. You remain fully responsible for how you use its output."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy reconstruye la versión de los hechos mejor respaldada por las pruebas a partir de los documentos que usted le proporciona. Utiliza AI para interpretar y explicar esas pruebas, por lo que sus respuestas, cronologías e informes pueden ser incompletos o erróneos, y algunos elementos se infieren en lugar de estar directamente probados. Verifique siempre cada hecho con las fuentes citadas. Nada de lo que produce constituye asesoramiento jurídico, financiero, médico ni profesional de otro tipo, y no debe ser la única base de ninguna decisión, presentación o publicación. Usted sigue siendo plenamente responsable del uso que haga de sus resultados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy reconstitue, à partir des documents que vous lui fournissez, la version des faits la mieux étayée par les preuves. Il utilise l’AI pour interpréter et expliquer ces preuves ; ses réponses, chronologies et rapports peuvent donc être incomplets ou erronés, et certains éléments sont déduits plutôt que directement prouvés. Vérifiez toujours chaque fait au regard des sources citées. Rien de ce qu’il produit ne constitue un conseil juridique, financier, médical ou autre conseil professionnel, et rien de ce qu’il produit ne doit servir de fondement unique à une décision, un dépôt ou une publication. Vous demeurez entièrement responsable de l’usage que vous faites de ses résultats."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy आपके द्वारा दिए गए दस्तावेज़ों से घटनाओं का वह संस्करण पुनर्निर्मित करता है जिसका साक्ष्य सबसे अधिक समर्थन करते हैं। वह उस साक्ष्य की व्याख्या करने और उसे समझाने के लिए AI का उपयोग करता है, इसलिए उसके उत्तर, समयरेखाएँ और रिपोर्ट अधूरे या ग़लत हो सकते हैं, और कुछ बातें प्रत्यक्ष रूप से सिद्ध होने के बजाय अनुमानित होती हैं। हर तथ्य को सदैव उद्धृत स्रोतों से सत्यापित करें। उसके द्वारा तैयार की गई कोई भी चीज़ विधिक, वित्तीय, चिकित्सीय या अन्य व्यावसायिक सलाह नहीं है, और उसे किसी भी निर्णय, फ़ाइलिंग या प्रकाशन का एकमात्र आधार नहीं बनाया जाना चाहिए। उसके परिणामों का आप किस प्रकार उपयोग करते हैं, इसके लिए आप पूर्णतः उत्तरदायी बने रहते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy ricostruisce la versione dei fatti meglio supportata dalle prove a partire dai documenti che Lei le fornisce. Utilizza l'AI per interpretare e spiegare tali prove, per cui le sue risposte, cronologie e relazioni possono essere incomplete o errate, e alcuni elementi sono dedotti anziché direttamente provati. Verifichi sempre ogni fatto rispetto alle fonti citate. Nulla di ciò che produce costituisce consulenza legale, finanziaria, medica o professionale di altro tipo, e non deve essere l'unico fondamento di alcuna decisione, deposito o pubblicazione. Lei resta pienamente responsabile dell'uso che fa dei suoi risultati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy は、お客様が提供した書類から、最も証拠に裏付けられた出来事の経緯を再構成します。本アプリは AI を使用してその証拠を解釈・説明するため、その回答、時系列およびレポートは不完全または誤っている場合があり、一部の項目は直接証明されたものではなく推論によるものです。すべての事実を、引用された出典と照らし合わせて必ずご確認ください。本アプリが生成するいかなるものも、法律、財務、医療その他の専門的助言ではなく、いかなる判断、提出または公表の唯一の根拠としてもなりません。本アプリの出力をどのように使用するかについては、引き続きお客様が全責任を負います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy는 귀하가 제공한 문서로부터 증거에 의해 가장 잘 뒷받침되는 사건의 경위를 재구성합니다. 본 앱은 AI를 사용하여 그 증거를 해석하고 설명하므로, 앱의 답변, 타임라인 및 보고서는 불완전하거나 잘못될 수 있으며, 일부 항목은 직접 입증된 것이 아니라 추론된 것입니다. 모든 사실을 인용된 출처와 대조하여 반드시 확인하십시오. 본 앱이 생성하는 어떠한 것도 법률, 재무, 의료 또는 기타 전문적 조언이 아니며, 어떠한 결정, 제출 또는 공표의 유일한 근거가 되어서는 안 됩니다. 앱의 출력을 어떻게 사용하는지에 대해서는 귀하가 전적으로 책임을 집니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Investigations Made Easy reconstrói a versão dos fatos mais bem respaldada pelas evidências a partir dos documentos que você lhe fornece. Ele utiliza AI para interpretar e explicar essas evidências; por isso, suas respostas, cronologias e relatórios podem estar incompletos ou incorretos, e alguns itens são inferidos, e não diretamente comprovados. Verifique sempre cada fato nas fontes citadas. Nada do que ele produz constitui aconselhamento jurídico, financeiro, médico ou profissional de qualquer outra natureza, e não deve ser a única base de nenhuma decisão, petição ou publicação. Você permanece integralmente responsável pela forma como utiliza os resultados."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy 根据你提供的文稿，重建证据支持程度最高的事件经过。它使用 AI 来解读和说明这些证据，因此其回答、时间线和报告可能不完整或有误，且部分内容是推断得出，而非经直接证实。请务必对照所引用的来源核实每一项事实。其生成的任何内容均不构成法律、财务、医疗或其他专业意见，也不得作为任何决定、提交或发布的唯一依据。你对如何使用其输出内容承担全部责任。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy 會根據您提供的文件，重建證據支持程度最高的事件經過。它使用 AI 來解讀與說明這些證據，因此其回答、時間軸與報告可能不完整或有誤，且部分內容係推斷得出，而非經直接證實。請務必對照所引用的來源核實每一項事實。其產生的任何內容均不構成法律、財務、醫療或其他專業意見，亦不得作為任何決定、提交或發布的唯一依據。您對如何使用其輸出內容負擔全部責任。"
+          }
+        }
+      }
+    },
+    "legal.aiOutputStatement" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI-gestützte Ergebnisse beruhen auf Wahrscheinlichkeiten: Es wird nicht gewährleistet, dass sie zutreffend, vollständig, aktuell oder für einen bestimmten Zweck geeignet sind, und sie können Fehler, Auslassungen oder Inhalte enthalten, die nicht dem aktuellen Sachstand oder der geltenden Rechtslage entsprechen. Vor jeder folgenreichen Verwendung – Einreichung, Veröffentlichung, arbeitsrechtliche Maßnahme, Weiterleitung an eine Stelle oder finanzielle Entscheidung – ist eine Prüfung jedes Ergebnisses durch einen Menschen anhand der angegebenen Quellen erforderlich. Die App legt ihre AI-Unterstützung dort offen, wo sie genutzt wird: bei jeder Antwort und auf der ersten Seite jedes exportierten Berichts."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI-assisted output is probabilistic: it is not guaranteed to be accurate, complete, current, or fit for any purpose, and may contain errors, omissions, or content that does not reflect current facts or law. Human review of any output against its cited sources is required before any consequential use — filing, publication, employment action, referral, or financial decision. The app discloses its AI assistance at the point of use: on every answer, and on the first page of every exported report."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los resultados asistidos por AI son probabilísticos: no se garantiza que sean exactos, completos, actuales ni aptos para ningún fin, y pueden contener errores, omisiones o contenido que no refleje los hechos o el derecho vigentes. Es obligatoria la revisión humana de cualquier resultado frente a sus fuentes citadas antes de todo uso con consecuencias: presentación, publicación, medida laboral, remisión o decisión financiera. La aplicación indica su asistencia por AI en el punto de uso: en cada respuesta y en la primera página de cada informe exportado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les résultats produits avec l’aide de l’AI sont probabilistes : il n’est pas garanti qu’ils soient exacts, complets, à jour ou adaptés à un usage quelconque, et ils peuvent contenir des erreurs, des omissions ou des contenus qui ne reflètent pas les faits ou le droit en vigueur. Une vérification humaine de tout résultat au regard des sources citées est requise avant tout usage lourd de conséquences — dépôt, publication, mesure en matière d’emploi, signalement ou décision financière. L’app signale son assistance par l’AI au moment de l’utilisation : sur chaque réponse et sur la première page de chaque rapport exporté."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI की सहायता से तैयार परिणाम संभाव्य होते हैं: उनके सटीक, पूर्ण, अद्यतन या किसी प्रयोजन के लिए उपयुक्त होने की कोई गारंटी नहीं है, और उनमें त्रुटियाँ, चूक या ऐसी सामग्री हो सकती है जो वर्तमान तथ्यों या विधि को प्रतिबिंबित नहीं करती। किसी भी महत्त्वपूर्ण उपयोग — फ़ाइलिंग, प्रकाशन, रोज़गार संबंधी कार्रवाई, रेफ़रल या वित्तीय निर्णय — से पहले किसी भी परिणाम की उसके उद्धृत स्रोतों से मानवीय समीक्षा अनिवार्य है। ऐप उपयोग के स्थान पर ही अपनी AI सहायता को प्रकट करता है: हर उत्तर पर, और हर निर्यात की गई रिपोर्ट के पहले पृष्ठ पर।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "I risultati assistiti dall'AI sono probabilistici: non è garantito che siano accurati, completi, aggiornati o idonei a qualsiasi scopo, e possono contenere errori, omissioni o contenuti che non riflettono i fatti o il diritto vigenti. Prima di qualsiasi uso con conseguenze — deposito, pubblicazione, provvedimento in materia di lavoro, segnalazione o decisione finanziaria — è necessaria una revisione umana di ogni risultato rispetto alle fonti citate. L'app dichiara il proprio ricorso all'AI nel punto di utilizzo: in ogni risposta e nella prima pagina di ogni relazione esportata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI の支援による出力は確率的なものです。正確性、完全性、最新性またはいかなる目的への適合性も保証されず、誤り、欠落、または現在の事実や法令を反映しない内容が含まれる場合があります。重大な結果を伴う利用（提出、公表、雇用上の措置、照会、または財務上の判断）の前には、いかなる出力についても、引用された出典と照らし合わせた人による確認が必要です。本アプリは、利用の場面において AI による支援であることを明示します。すなわち、すべての回答において、また書き出されたすべてのレポートの1ページ目において明示します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI의 도움을 받은 출력은 확률적입니다. 정확성, 완전성, 최신성 또는 특정 목적에의 적합성이 보장되지 않으며, 오류, 누락 또는 현재의 사실이나 법률을 반영하지 않는 내용이 포함될 수 있습니다. 중대한 결과를 수반하는 사용(제출, 공표, 고용상 조치, 회부 또는 재무적 결정) 전에는 모든 출력을 인용된 출처와 대조하여 사람이 검토해야 합니다. 본 앱은 사용 시점에 AI의 도움을 받았음을 공개합니다. 즉, 모든 답변에서, 그리고 내보낸 모든 보고서의 첫 페이지에서 공개합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Os resultados assistidos por AI são probabilísticos: não há garantia de que sejam precisos, completos, atuais ou adequados a qualquer finalidade, e podem conter erros, omissões ou conteúdo que não reflita os fatos ou a legislação vigentes. É obrigatória a revisão humana de qualquer resultado em confronto com as fontes citadas antes de qualquer uso relevante — petição, publicação, medida trabalhista, encaminhamento ou decisão financeira. O app informa sua assistência por AI no momento do uso: em cada resposta e na primeira página de cada relatório exportado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI 辅助生成的输出具有概率性：不保证其准确、完整、及时或适合任何用途，并可能包含错误、遗漏或不反映当前事实或法律的内容。在将任何输出用于具有重大后果的用途——提交、发布、雇用处理、转介或财务决定——之前，必须由人对照其引用的来源进行审查。App 会在使用之处披露其 AI 辅助：在每一个回答上，以及在每一份导出报告的首页上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI 輔助產生的輸出具有機率性：不保證其正確、完整、即時或適合任何用途，並可能包含錯誤、遺漏或不反映現行事實或法律的內容。在將任何輸出用於具有重大後果的用途——提交、發布、僱用處置、移送或財務決定——之前，必須由人對照其引用的來源進行審查。App 會在使用之處揭露其 AI 輔助：在每一個回答上，以及在每一份匯出報告的首頁上。"
+          }
+        }
+      }
+    },
+    "legal.button.showEnglish" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Englischen Text anzeigen (maßgeblich)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the English text (governs)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrar el texto en inglés (prevalece)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Afficher le texte anglais (qui fait foi)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "अंग्रेज़ी पाठ दिखाएँ (वही मान्य है)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostra il testo inglese (prevalente)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "英語の原文を表示（原文が優先します）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "영어 원문 보기(원문이 우선합니다)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrar o texto em inglês (prevalece)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "显示英文原文（以其为准）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "顯示英文原文（以其為準）"
+          }
+        }
+      }
+    },
+    "legal.button.showTranslation" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Übersetzung anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the translation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrar la traducción"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Afficher la traduction"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "अनुवाद दिखाएँ"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostra la traduzione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "翻訳を表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "번역 보기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrar a tradução"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "显示译文"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "顯示譯文"
+          }
+        }
+      }
+    },
+    "legal.changesStatement" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Hinweise sind versioniert und datiert (siehe die unten angezeigte Version). Wesentliche Änderungen gelten nur für die Zukunft, werden in der App mit der neuen Versionsnummer angekündigt und schränken die Datenschutzzusagen niemals rückwirkend ein – eine Zusage zu Daten, die Sie bereits eingelesen haben, wird für diese Daten eingehalten. Die weitere Nutzung nach Mitteilung einer Änderung gilt als Zustimmung; wenn Sie nicht zustimmen, beenden Sie die Nutzung der App – Ihre Daten bleiben exportierbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These notices are versioned and dated (see the version shown below). Material changes take effect only prospectively, are announced in-app with the new version number, and never reduce the privacy commitments retroactively — a promise made about data you already ingested is kept for that data. Continued use after notice of a change constitutes acceptance; if you do not accept, stop using the app and your data remains exportable."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estos avisos tienen número de versión y fecha (véase la versión indicada más abajo). Los cambios sustanciales solo surten efecto hacia el futuro, se anuncian en la aplicación con el nuevo número de versión y nunca reducen con carácter retroactivo los compromisos de privacidad: una promesa hecha sobre los datos que usted ya incorporó se mantiene para esos datos. El uso continuado tras la notificación de un cambio constituye su aceptación; si no lo acepta, deje de usar la aplicación; sus datos seguirán pudiendo exportarse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ces mentions sont versionnées et datées (voir la version indiquée ci-dessous). Les modifications substantielles ne prennent effet que pour l’avenir, sont annoncées dans l’app avec le nouveau numéro de version et ne réduisent jamais rétroactivement les engagements de confidentialité — une promesse faite au sujet de données que vous avez déjà intégrées est tenue pour ces données. La poursuite de l’utilisation après notification d’une modification vaut acceptation ; si vous n’acceptez pas, cessez d’utiliser l’app : vos données restent exportables."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ये सूचनाएँ संस्करण-क्रमांकित और दिनांकित हैं (नीचे दिखाया गया संस्करण देखें)। महत्त्वपूर्ण परिवर्तन केवल भविष्यलक्षी रूप से प्रभावी होते हैं, ऐप में नए संस्करण क्रमांक के साथ घोषित किए जाते हैं, और गोपनीयता संबंधी प्रतिबद्धताओं को कभी भी भूतलक्षी रूप से कम नहीं करते — आपके द्वारा पहले से जोड़े गए डेटा के बारे में किया गया वादा उस डेटा के लिए निभाया जाता है। किसी परिवर्तन की सूचना के बाद ऐप का निरंतर उपयोग स्वीकृति माना जाएगा; यदि आप स्वीकार नहीं करते, तो ऐप का उपयोग बंद कर दें — आपका डेटा निर्यात योग्य बना रहता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le presenti avvertenze recano un numero di versione e una data (si veda la versione indicata più sotto). Le modifiche sostanziali hanno effetto solo per il futuro, sono annunciate nell'app con il nuovo numero di versione e non riducono mai retroattivamente gli impegni in materia di privacy: una promessa fatta riguardo ai dati che Lei ha già acquisito viene mantenuta per tali dati. L'uso continuato dopo la comunicazione di una modifica ne costituisce accettazione; se non la accetta, smetta di usare l'app: i Suoi dati restano esportabili."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "これらの通知にはバージョンと日付が付されています（下に表示されているバージョンをご参照ください）。重要な変更は将来に向かってのみ効力を生じ、新しいバージョン番号とともにアプリ内で告知され、プライバシーに関する約束を遡って縮小することは決してありません。すでに取り込まれたデータについてなされた約束は、そのデータについて守られます。変更の通知後に利用を継続された場合は、変更に同意したものとみなされます。同意されない場合は、本アプリの利用を中止してください。その場合も、お客様のデータは引き続き書き出すことができます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 고지에는 버전과 날짜가 부여됩니다(아래에 표시된 버전을 참조하십시오). 중요한 변경은 장래에 대해서만 효력이 발생하고, 새 버전 번호와 함께 앱 내에서 공지되며, 개인정보 보호에 관한 약속을 소급하여 축소하지 않습니다. 이미 수집된 데이터에 관하여 한 약속은 해당 데이터에 대해 지켜집니다. 변경 고지 후 계속 사용하는 경우 변경을 수락한 것으로 간주됩니다. 수락하지 않는 경우 앱 사용을 중단하십시오. 이 경우에도 귀하의 데이터는 계속 내보낼 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estes avisos são versionados e datados (veja a versão indicada abaixo). Alterações relevantes produzem efeitos somente para o futuro, são anunciadas no app com o novo número de versão e nunca reduzem retroativamente os compromissos de privacidade — uma promessa feita a respeito de dados já lidos pelo app é mantida para esses dados. O uso continuado após o aviso de uma alteração constitui aceitação; caso não a aceite, deixe de usar o app, e seus dados continuam exportáveis."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本声明附有版本号和日期（见下方所示版本）。重大变更仅对未来生效，会在 App 内连同新版本号一并公布，且绝不会追溯性地削减隐私承诺——针对你已导入的数据所作的承诺，对该数据始终有效。在收到变更通知后继续使用即视为接受；如你不接受，请停止使用本 App，你的数据仍可导出。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本聲明附有版本號與日期（見下方所示版本）。重大變更僅對未來生效，會在 App 內連同新版本號一併公告，且絕不會溯及既往地削減隱私承諾——針對您已匯入之資料所作的承諾，對該資料始終有效。於收到變更通知後繼續使用，即視為接受；如您不接受，請停止使用本 App，您的資料仍可匯出。"
+          }
+        }
+      }
+    },
+    "legal.disclaimerHeadline" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy ist ein Hilfsmittel für Beweismittel, keine Autorität."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Investigations Made Easy is an evidence aid, not an authority."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy es una ayuda para trabajar con pruebas, no una autoridad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy est une aide à l’analyse des preuves, et non une autorité."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy साक्ष्य के लिए एक सहायक साधन है, कोई प्राधिकारी नहीं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy è un ausilio per lavorare con le prove, non un'autorità."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy は証拠を扱うための補助ツールであり、権威ある判断を下すものではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy는 증거를 다루는 보조 도구이며, 권위 있는 판단을 내리는 도구가 아닙니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Investigations Made Easy é um auxílio para a análise de evidências, não uma autoridade."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy 是证据辅助工具，而非权威。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy 是證據輔助工具，而非權威。"
+          }
+        }
+      }
+    },
+    "legal.liabilityStatement" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die App wird „wie besehen“ und „wie verfügbar“ bereitgestellt, ohne ausdrückliche oder stillschweigende Gewährleistung jeglicher Art – einschließlich der Marktgängigkeit, der Eignung für einen bestimmten Zweck, des Rechtstitels und der Nichtverletzung von Rechten Dritter. Soweit gesetzlich zulässig, haftet der Entwickler nicht für mittelbare, beiläufige, besondere Schäden, Folgeschäden, Schadensersatz mit Abschreckungs- oder Strafcharakter, entgangenen Gewinn, Datenverlust oder Betriebsunterbrechung, gleich aus welchem Rechtsgrund, selbst wenn auf die Möglichkeit solcher Schäden hingewiesen wurde. Die Gesamthaftung für alle Ansprüche ist auf den Betrag begrenzt, den Sie in den zwölf Monaten vor Entstehung des Anspruchs für die App, ihre Abonnements und ihre Credit-Pakete gezahlt haben. Einige Rechtsordnungen lassen einige dieser Ausschlüsse nicht zu, sodass Teile davon für Sie möglicherweise nicht gelten. Diese Bestimmungen verteilen Risiken und sind eine Grundlage der Vereinbarung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app is provided “as is” and “as available”, without warranties of any kind, express or implied — including merchantability, fitness for a particular purpose, title, and non-infringement. To the maximum extent permitted by law, the developer is not liable for indirect, incidental, special, consequential, exemplary, or punitive damages, or for lost profits, lost data, or business interruption, under any legal theory, even if advised of the possibility. Total aggregate liability for all claims is capped at the amount you paid for the app, its subscriptions and credit packs in the twelve months before the claim arose. Some jurisdictions do not allow some of these exclusions, so parts may not apply to you. These provisions allocate risk and are a basis of the bargain."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La aplicación se proporciona «tal cual» y «según disponibilidad», sin garantías de ningún tipo, expresas o implícitas, incluidas las de comerciabilidad, idoneidad para un fin determinado, titularidad y no infracción. En la máxima medida permitida por la ley, el desarrollador no será responsable de daños indirectos, incidentales, especiales, consecuentes, ejemplares o punitivos, ni del lucro cesante, la pérdida de datos o la interrupción de la actividad, con arreglo a ninguna teoría jurídica, aun cuando se le haya advertido de esa posibilidad. La responsabilidad total acumulada por todas las reclamaciones se limita al importe que usted haya pagado por la aplicación, sus suscripciones y sus paquetes de créditos en los doce meses anteriores al nacimiento de la reclamación. Algunas jurisdicciones no permiten algunas de estas exclusiones, por lo que es posible que parte de ellas no se le apliquen. Estas disposiciones distribuyen el riesgo y constituyen un elemento esencial del acuerdo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’app est fournie « en l’état » et « selon disponibilité », sans garantie d’aucune sorte, expresse ou implicite — notamment de qualité marchande, d’adéquation à un usage particulier, de titre et d’absence de contrefaçon. Dans toute la mesure permise par la loi, le développeur n’est pas responsable des dommages indirects, accessoires, spéciaux, consécutifs, exemplaires ou punitifs, ni des pertes de profits, pertes de données ou interruptions d’activité, quel que soit le fondement juridique invoqué, même s’il a été informé de leur possibilité. La responsabilité totale cumulée pour l’ensemble des réclamations est plafonnée au montant que vous avez payé pour l’app, ses abonnements et ses packs de crédits au cours des douze mois précédant la naissance de la réclamation. Certaines juridictions n’autorisent pas certaines de ces exclusions ; certaines parties peuvent donc ne pas s’appliquer à vous. Ces dispositions répartissent les risques et constituent un fondement essentiel de l’accord."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ऐप “जैसा है” और “जैसा उपलब्ध है” के आधार पर, किसी भी प्रकार की स्पष्ट या निहित वारंटी के बिना प्रदान किया जाता है — जिसमें व्यापार-योग्यता, किसी विशेष प्रयोजन के लिए उपयुक्तता, स्वामित्व और अनुल्लंघन शामिल हैं। विधि द्वारा अनुमत अधिकतम सीमा तक, डेवलपर किसी भी विधिक सिद्धांत के अंतर्गत अप्रत्यक्ष, आनुषंगिक, विशेष, परिणामी, अनुकरणीय या दंडात्मक क्षतियों के लिए, अथवा लाभ की हानि, डेटा की हानि या व्यवसाय में व्यवधान के लिए उत्तरदायी नहीं है, भले ही उसे इसकी संभावना से अवगत कराया गया हो। सभी दावों के लिए कुल समग्र दायित्व उस राशि तक सीमित है जो आपने दावा उत्पन्न होने से पहले के बारह महीनों में ऐप, उसकी सदस्यताओं और क्रेडिट पैक के लिए चुकाई। कुछ क्षेत्राधिकार इनमें से कुछ अपवर्जनों की अनुमति नहीं देते, इसलिए इनके कुछ अंश आप पर लागू नहीं हो सकते। ये प्रावधान जोखिम का आवंटन करते हैं और इस अनुबंध का एक आधार हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L'app è fornita «così com'è» e «come disponibile», senza garanzie di alcun tipo, espresse o implicite, incluse quelle di commerciabilità, idoneità a uno scopo particolare, titolarità e non violazione. Nella misura massima consentita dalla legge, lo sviluppatore non è responsabile di danni indiretti, incidentali, speciali, consequenziali, esemplari o punitivi, né di mancati profitti, perdita di dati o interruzione dell'attività, in base a qualsiasi teoria giuridica, anche se avvisato di tale possibilità. La responsabilità complessiva per tutte le pretese è limitata all'importo che Lei ha pagato per l'app, i suoi abbonamenti e i suoi pacchetti di crediti nei dodici mesi precedenti il sorgere della pretesa. Alcuni ordinamenti non consentono alcune di queste esclusioni, pertanto parte di esse potrebbe non applicarsi a Lei. Le presenti disposizioni ripartiscono il rischio e costituiscono un fondamento essenziale dell'accordo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本アプリは「現状有姿」かつ「提供可能な範囲」で提供され、明示または黙示を問わず、商品性、特定目的への適合性、権原および権利非侵害を含め、いかなる種類の保証も伴いません。法令で認められる最大限の範囲において、開発者は、いかなる法理に基づくかを問わず、またその可能性について知らされていた場合であっても、間接損害、付随的損害、特別損害、結果損害、懲罰的損害もしくは制裁的損害、または逸失利益、データの喪失もしくは事業の中断について責任を負いません。すべての請求に対する責任の総額は、請求の原因が生じる前の12か月間にお客様が本アプリ、そのサブスクリプションおよびクレジットパックに対して支払った金額を上限とします。法域によっては、これらの除外の一部が認められないため、その一部がお客様に適用されない場合があります。これらの規定はリスクを配分するものであり、取引の基礎をなすものです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "본 앱은 “있는 그대로” 및 “이용 가능한 상태로” 제공되며, 상품성, 특정 목적에의 적합성, 권원 및 비침해를 포함하여 명시적이든 묵시적이든 어떠한 종류의 보증도 제공되지 않습니다. 법률이 허용하는 최대 범위에서, 개발자는 어떠한 법리에 근거하든, 그리고 그 가능성을 통지받은 경우라도, 간접적, 부수적, 특별, 결과적, 징벌적 또는 제재적 손해, 또는 이익의 손실, 데이터의 손실 또는 영업 중단에 대하여 책임을 지지 않습니다. 모든 청구에 대한 책임의 총액은 청구 원인이 발생하기 전 12개월 동안 귀하가 본 앱, 그 구독 및 크레딧 팩에 대해 지불한 금액으로 제한됩니다. 일부 관할권에서는 이러한 배제 중 일부를 허용하지 않으므로, 그 일부가 귀하에게 적용되지 않을 수 있습니다. 이 조항들은 위험을 배분하는 것이며 거래의 기초를 이룹니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O app é fornecido “no estado em que se encontra” e “conforme disponível”, sem garantias de qualquer espécie, expressas ou implícitas — incluindo comercialização, adequação a uma finalidade específica, titularidade e não violação. Na máxima extensão permitida por lei, o desenvolvedor não se responsabiliza por danos indiretos, incidentais, especiais, consequenciais, exemplares ou punitivos, nem por lucros cessantes, perda de dados ou interrupção de negócios, sob qualquer fundamento jurídico, ainda que tenha sido advertido dessa possibilidade. A responsabilidade total agregada por todas as reclamações limita-se ao valor que você pagou pelo app, suas assinaturas e pacotes de créditos nos doze meses anteriores ao surgimento da reclamação. Algumas jurisdições não permitem algumas dessas exclusões, de modo que partes delas podem não se aplicar ao seu caso. Estas disposições distribuem riscos e constituem uma base essencial do acordo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本 App 按“现状”和“现有”基础提供，不附带任何明示或默示的保证——包括适销性、特定用途适用性、所有权及不侵权的保证。在法律允许的最大范围内，无论基于何种法律理论，即使已被告知发生此类损害的可能性，开发者均不对间接、附带、特殊、后果性、惩戒性或惩罚性损害，或对利润损失、数据丢失或业务中断承担责任。所有索赔的总责任上限为索赔发生前十二个月内你为本 App、其订阅及点数包所支付的金额。某些司法管辖区不允许其中部分排除条款，因此部分内容可能不适用于你。这些条款旨在分配风险，并构成本交易的基础。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本 App 係依「現狀」及「現有」基礎提供，不附帶任何明示或默示的保證——包括適售性、特定用途適用性、所有權及不侵權的保證。在法律允許的最大範圍內，無論基於何種法律理論，即使已被告知發生此類損害的可能性，開發者均不對間接、附帶、特殊、衍生性、懲戒性或懲罰性損害，或對利潤損失、資料遺失或營業中斷負擔責任。所有請求的總責任上限，為請求發生前十二個月內您為本 App、其訂閱及點數包所支付的金額。部分司法管轄區不允許其中某些排除條款，因此部分內容可能不適用於您。這些條款旨在分配風險，並構成本交易的基礎。"
+          }
+        }
+      }
+    },
+    "legal.noRelationshipStatement" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der Entwickler von Investigations Made Easy ist keine Anwaltskanzlei, keine Wirtschaftsprüfungs- oder Steuerberatungsgesellschaft, keine Detektei und keine zugelassene Berufspraxis und übt weder Rechtsberatung noch einen anderen regulierten Beruf aus. Die Nutzung der App – einschließlich ihrer Persona-Studios, Berichtsvorlagen und Verweise auf berufliche Standards (FRCP, GPS, PRISMA, 8D und andere) – begründet kein Mandats-, Beratungs- oder sonstiges berufliches Verhältnis und ersetzt nicht die Beratung durch eine qualifizierte Fachperson, die Ihre Angelegenheit kennt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The developer of Investigations Made Easy is not a law firm, accounting firm, investigative agency, or licensed professional practice, and does not practise law or any other regulated profession. Using the app — including its persona studios, report templates, and references to professional standards (FRCP, GPS, PRISMA, 8D, and others) — creates no attorney–client, accountant–client, or any other professional relationship, and is not a substitute for advice from a qualified professional who knows your matter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El desarrollador de Investigations Made Easy no es un despacho de abogados, una firma de contabilidad, una agencia de investigación ni un ejercicio profesional colegiado, y no ejerce la abogacía ni ninguna otra profesión regulada. El uso de la aplicación —incluidos sus estudios por perfil profesional, sus plantillas de informe y sus referencias a normas profesionales (FRCP, GPS, PRISMA, 8D y otras)— no crea ninguna relación abogado-cliente, contable-cliente ni de ningún otro tipo profesional, y no sustituye el asesoramiento de un profesional cualificado que conozca su asunto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le développeur d’Investigations Made Easy n’est ni un cabinet d’avocats, ni un cabinet d’expertise comptable, ni une agence d’enquêtes, ni un cabinet professionnel agréé, et n’exerce ni le droit ni aucune autre profession réglementée. L’utilisation de l’app — y compris de ses studios par profil, de ses modèles de rapport et de ses références à des normes professionnelles (FRCP, GPS, PRISMA, 8D et autres) — ne crée aucune relation avocat–client, expert-comptable–client ni aucune autre relation professionnelle, et ne remplace pas le conseil d’un professionnel qualifié qui connaît votre dossier."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy का डेवलपर कोई विधि फ़र्म, लेखा फ़र्म, अन्वेषण एजेंसी या लाइसेंस-प्राप्त व्यावसायिक प्रैक्टिस नहीं है, और वकालत या कोई अन्य विनियमित पेशा नहीं करता। ऐप का उपयोग — जिसमें उसके पेशा-आधारित स्टूडियो, रिपोर्ट टेम्पलेट और व्यावसायिक मानकों (FRCP, GPS, PRISMA, 8D और अन्य) के संदर्भ शामिल हैं — कोई वकील–मुवक्किल, लेखाकार–ग्राहक या अन्य कोई व्यावसायिक संबंध स्थापित नहीं करता, और आपके मामले को जानने वाले किसी योग्य पेशेवर की सलाह का विकल्प नहीं है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo sviluppatore di Investigations Made Easy non è uno studio legale, uno studio contabile, un'agenzia investigativa né uno studio professionale abilitato, e non esercita la professione forense né alcun'altra professione regolamentata. L'uso dell'app — inclusi i suoi studi per profilo professionale, i modelli di relazione e i riferimenti a standard professionali (FRCP, GPS, PRISMA, 8D e altri) — non crea alcun rapporto avvocato-cliente, commercialista-cliente o di altra natura professionale, e non sostituisce la consulenza di un professionista qualificato che conosca la Sua pratica."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy の開発者は、法律事務所、会計事務所、調査機関または資格を有する専門職の事務所ではなく、法律業務その他いかなる規制対象の専門職業務も行いません。本アプリ（そのペルソナスタジオ、レポートテンプレート、および専門的基準（FRCP、GPS、PRISMA、8D など）への言及を含みます）を使用しても、弁護士と依頼者、会計士と依頼者その他いかなる専門的な関係も生じず、お客様の案件を把握している資格を有する専門家による助言に代わるものではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy의 개발자는 법률 사무소, 회계 법인, 조사 기관 또는 면허를 받은 전문직 사무소가 아니며, 법률 업무나 기타 어떠한 규제 대상 전문직 업무도 수행하지 않습니다. 본 앱(그 페르소나 스튜디오, 보고서 템플릿 및 전문 표준(FRCP, GPS, PRISMA, 8D 등)에 대한 언급을 포함합니다)을 사용하더라도 변호사와 의뢰인, 회계사와 의뢰인 또는 기타 어떠한 전문적 관계도 성립하지 않으며, 귀하의 사안을 알고 있는 자격을 갖춘 전문가의 조언을 대체하지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O desenvolvedor do Investigations Made Easy não é um escritório de advocacia, uma empresa de contabilidade, uma agência de investigação nem uma prática profissional licenciada, e não exerce a advocacia nem qualquer outra profissão regulamentada. O uso do app — incluindo seus estúdios por perfil profissional, modelos de relatório e referências a normas profissionais (FRCP, GPS, PRISMA, 8D e outras) — não cria relação advogado–cliente, contador–cliente nem qualquer outra relação profissional, e não substitui o aconselhamento de um profissional qualificado que conheça o seu assunto."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy 的开发者并非律师事务所、会计师事务所、调查机构或持牌专业执业机构，亦不从事法律执业或任何其他受监管的职业。使用本 App——包括其角色工作室、报告模板以及对专业标准（FRCP、GPS、PRISMA、8D 等）的引用——不会产生律师与客户、会计师与客户或任何其他专业关系，也不能替代了解你具体事务的合格专业人士所提供的意见。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy 的開發者並非律師事務所、會計師事務所、調查機構或持有執照的專業執業機構，亦不從事法律執業或任何其他受監管的職業。使用本 App——包括其角色工作室、報告範本，以及對專業標準（FRCP、GPS、PRISMA、8D 等）的引用——不會產生律師與客戶、會計師與客戶或任何其他專業關係，亦不能取代了解您具體事務之合格專業人士所提供的意見。"
+          }
+        }
+      }
+    },
+    "legal.note.machineTranslation" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Hinweise sind eine maschinelle Übersetzung des englischen Textes und werden zur Erleichterung bereitgestellt; weder ein Jurist noch ein Muttersprachler hat die Übersetzung geprüft. Der englische Text ist maßgeblich: Wo beide voneinander abweichen, gilt der englische Text."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These notices are a machine translation of the English text, provided for convenience; no lawyer or native speaker has checked the translation. The English text governs: where the two differ, the English text applies."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estos avisos son una traducción automática del texto en inglés, ofrecida por comodidad; ningún abogado ni hablante nativo ha revisado la traducción. Prevalece el texto en inglés: cuando ambos difieran, se aplicará el texto en inglés."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ces mentions sont une traduction automatique du texte anglais, fournie pour votre commodité ; aucun juriste ni locuteur natif n’a vérifié la traduction. Le texte anglais fait foi : en cas de divergence entre les deux, le texte anglais s’applique."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ये सूचनाएँ अंग्रेज़ी पाठ का मशीनी अनुवाद हैं, जो सुविधा के लिए प्रदान किया गया है; किसी वकील या मातृभाषी व्यक्ति ने इस अनुवाद की जाँच नहीं की है। अंग्रेज़ी पाठ ही मान्य है: जहाँ दोनों में अंतर हो, वहाँ अंग्रेज़ी पाठ लागू होता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le presenti avvertenze sono una traduzione automatica del testo inglese, fornita per comodità; nessun avvocato né madrelingua ha verificato la traduzione. Prevale il testo inglese: in caso di divergenza tra i due, si applica il testo inglese."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "これらの通知は英語の原文を便宜のために機械翻訳したものであり、弁護士またはネイティブスピーカーによる翻訳の確認は行われていません。英語の原文が優先します。両者が異なる場合は、英語の原文が適用されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 고지는 편의를 위해 영어 원문을 기계 번역한 것이며, 변호사나 원어민이 번역을 검토하지 않았습니다. 영어 원문이 우선합니다. 둘이 서로 다른 경우에는 영어 원문이 적용됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estes avisos são uma tradução automática do texto em inglês, fornecida por conveniência; nenhum advogado ou falante nativo revisou a tradução. O texto em inglês prevalece: onde os dois divergirem, aplica-se o texto em inglês."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本声明是英文原文的机器翻译，仅为方便而提供；译文未经律师或母语人士审核。以英文原文为准：两者不一致时，适用英文原文。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本聲明是英文原文的機器翻譯，僅為方便而提供；譯文未經律師或母語人士審閱。以英文原文為準：兩者不一致時，適用英文原文。"
+          }
+        }
+      }
+    },
+    "legal.privacyStatement" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privat durch Gestaltung. Im Modus „Privat“ – der Standardeinstellung – bleiben Ihre Dokumente, das extrahierte Register und Ihre Fragen auf diesem Gerät, und die App baut überhaupt keine Netzwerkverbindungen auf; in keinem Modus gibt es Analyse oder Telemetrie. Die AI läuft auf dem Gerät: Schriftliche Antworten verwenden das On-Device-Modell von Apple (Teil von macOS), und die Modelle für die semantische Suche sind im App-Paket enthalten – nichts muss installiert und nichts heruntergeladen werden. Das Register ist auf Ihrem Mac verschlüsselt, sein Schlüssel liegt in Ihrem Schlüsselbund. Der Online-Modus ist ausgeschaltet, sofern Sie ihn nicht einschalten: Dann können ein AI-Tarif (AI Included, AI Pro oder Highest Precision) oder Claude mit Ihrem eigenen Anthropic-API-Schlüssel helfen, eine Frage zu verstehen, und, wenn Sie es erlauben, Textpassagen oder Seitenbilder lesen, um eine Antwort zu formulieren – Sie sehen genau, was gesendet würde, und nichts wird gesendet, bevor Sie zustimmen. Innerhalb eines Falls werden Sie einmal gefragt: Wenn Sie dort zum ersten Mal AI verwenden, listet die App auf, welche Dokumente des Falls an Anthropic (Claude) gehen würden und welche nicht; wenn Sie es für diesen Fall erlauben, werden diese Dokumente und Ihre Fragen in diesem Fall ohne weitere Rückfrage an Anthropic gesendet, bis sich seine Dokumente ändern – dann werden Sie erneut gefragt. Aufnahmen werden auf diesem Mac durch die On-Device-Spracherkennung von Apple transkribiert und nicht gesendet. Vertrauliches Material, geschützte Quellenidentitäten und Dokumente anderer Fälle werden nicht gesendet. Die App selbst hat keine Netzwerkberechtigung; nur ihr separates Netzwerk-Hilfsprogramm baut Verbindungen auf, und nur im Online-Modus. Mit Ihrem eigenen Schlüssel geht Dokumenttext nur an Anthropic, nachdem Sie bestätigt haben, dass dessen kommerzielle Bedingungen für Ihr Konto gelten, und Anthropic bewahrt das Empfangene nach diesen Bedingungen auf. Mit AI Included, AI Pro oder Highest Precision laufen Anfragen über das Relay des Herausgebers unter dem Konto des Herausgebers an Anthropic (Claude) und werden zu ihren tatsächlichen Kosten in Credits abgerechnet; das Relay speichert nur Zählwerte, Credits und die Transaktionsnummer des Abonnements, niemals Inhalte. Online-Werkzeuge fragen öffentliche Register ab (Wechselkurse, Handelsregister, Gerichtsakten), durchsuchen heruntergeladene Sanktionslisten auf diesem Mac und erfassen von Ihnen ausgewählte Webseiten – jeweils nachdem sie Ihnen zuerst gezeigt wurden. Online-AI wird in einigen Ländern nicht angeboten; dort wird nur Workbench verkauft, und ein eigener Schlüssel kann nicht verwendet werden. Die Synchronisierung über einen Ordner schreibt, wenn Sie sie einschalten, Ihre eigene Arbeit in einen von Ihnen gewählten Ordner, verschlüsselt mit Ihrer Passphrase; der Dienst dieses Ordners überträgt sie. Das Abonnement, seine kostenlose Testphase, Verlängerungen, Erstattungen und die Wiederherstellung werden von Apple über den App Store abgewickelt; die App sieht niemals Zahlungsdaten, und ein Abonnement schaltet nichts anderes ein. Das Entfernen des Datenordners der App löscht die Datenbank und die daneben liegenden Arbeitsdateien; Backups, Snapshots, Synchronisierungsordner und von Ihnen erstellte Exporte, Schlüsselbundeinträge und Spotlight-Einträge sind davon getrennt und werden von Ihnen entfernt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private by design. In Private mode — the default — your documents, the extracted ledger, and your questions stay on this device and the app makes no network connections at all; there is no analytics or telemetry in any mode. AI runs on-device: written answers use Apple’s on-device model (part of macOS), and the semantic-search models ship inside the app package — nothing to install and nothing to download. The ledger is encrypted on your Mac, with its key in your Keychain. Online mode is off unless you turn it on: then an AI plan (AI Included, AI Pro or Highest Precision) or Claude with your own Anthropic API key may help understand a question and, if you allow it, read passages or page images to word an answer — you see exactly what would be sent, and nothing is sent until you agree. Inside a case you are asked once: the first time you use AI there, the app lists which of the case's documents would go to Anthropic (Claude) and which would not, and if you allow it for that case, those documents and your questions in that case are sent to Anthropic, without a further prompt, until its documents change, when you are asked again. Recordings are transcribed on this Mac by Apple’s on-device speech recognition and are not sent. Privileged material, protected source identities and other cases' documents are not sent. The app itself has no network permission; only its separate network helper connects, and only in Online mode. With your own key, document text goes only to Anthropic after you confirm its commercial terms apply to your account, and Anthropic keeps what it receives under those terms. With AI Included, AI Pro or Highest Precision, requests pass through the publisher's relay to Anthropic (Claude) under the publisher's account and are charged in credits at their actual cost; the relay keeps only counts, credits and the subscription's transaction number, never content. Online tools look up public records (exchange rates, registries, court records), search downloaded sanctions lists on this Mac, and capture web pages you choose, each shown to you first. Online AI is not offered in some countries; there only Workbench is sold and an own key cannot be used. Sync through a folder, if you turn it on, writes your own work into a folder you choose, encrypted with your passphrase; that folder's service moves it. The subscription, its free trial, renewals, refunds and restore are handled by Apple through the App Store; the app never sees payment details and subscribing turns nothing else on. Removing the app’s data folder deletes the database and the working files beside it; backups, snapshots, sync folders and exports you made, Keychain items and Spotlight entries are separate and are removed by you."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacidad desde el diseño. En el modo Privado —el predeterminado— sus documentos, el registro extraído y sus preguntas permanecen en este dispositivo y la aplicación no establece ninguna conexión de red; no hay analítica ni telemetría en ningún modo. La AI se ejecuta en el dispositivo: las respuestas escritas usan el modelo en el dispositivo de Apple (parte de macOS), y los modelos de búsqueda semántica se incluyen en el paquete de la aplicación: no hay nada que instalar ni que descargar. El registro está cifrado en su Mac, con su clave guardada en su Llavero. El modo en línea está desactivado salvo que usted lo active: en ese caso, un plan de AI (AI Included, AI Pro o Highest Precision) o Claude con su propia clave de API de Anthropic puede ayudar a entender una pregunta y, si usted lo permite, leer fragmentos o imágenes de páginas para redactar una respuesta; usted ve exactamente lo que se enviaría, y no se envía nada hasta que usted lo acepte. Dentro de un caso se le pregunta una sola vez: la primera vez que usa la AI en él, la aplicación indica qué documentos del caso se enviarían a Anthropic (Claude) y cuáles no, y si usted lo permite para ese caso, esos documentos y sus preguntas en ese caso se envían a Anthropic, sin más avisos, hasta que cambien sus documentos, momento en que se le vuelve a preguntar. Las grabaciones se transcriben en este Mac mediante el reconocimiento de voz en el dispositivo de Apple y no se envían. No se envían el material protegido por secreto profesional, las identidades de fuentes protegidas ni los documentos de otros casos. La aplicación en sí no tiene permiso de red; solo se conecta su asistente de red independiente, y únicamente en el modo en línea. Con su propia clave, el texto de los documentos solo se envía a Anthropic después de que usted confirme que las condiciones comerciales de Anthropic se aplican a su cuenta, y Anthropic conserva lo que recibe con arreglo a dichas condiciones. Con AI Included, AI Pro o Highest Precision, las solicitudes pasan por el relé del editor hacia Anthropic (Claude) bajo la cuenta del editor y se cobran en créditos a su coste real; el relé conserva únicamente recuentos, créditos y el número de transacción de la suscripción, nunca el contenido. Las herramientas en línea consultan registros públicos (tipos de cambio, registros mercantiles, registros judiciales), buscan en listas de sanciones descargadas en este Mac y capturan las páginas web que usted elija, mostrándole primero cada una de estas acciones. La AI en línea no se ofrece en algunos países; allí solo se vende Workbench y no puede utilizarse una clave propia. La sincronización mediante una carpeta, si usted la activa, escribe su propio trabajo en la carpeta que usted elija, cifrado con su frase de contraseña; el servicio de esa carpeta se encarga de trasladarlo. La suscripción, su prueba gratuita, las renovaciones, los reembolsos y la restauración los gestiona Apple a través del App Store; la aplicación nunca ve los datos de pago y suscribirse no activa nada más. Eliminar la carpeta de datos de la aplicación borra la base de datos y los archivos de trabajo que la acompañan; las copias de seguridad, instantáneas, carpetas de sincronización y exportaciones que usted haya creado, los elementos del Llavero y las entradas de Spotlight son independientes y debe eliminarlos usted."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privé dès la conception. En mode Privé — le mode par défaut — vos documents, le registre extrait et vos questions restent sur cet appareil, et l’app n’établit aucune connexion réseau ; il n’y a aucune analyse d’audience ni télémétrie, dans aucun mode. L’AI s’exécute sur l’appareil : les réponses rédigées utilisent le modèle sur l’appareil d’Apple (intégré à macOS), et les modèles de recherche sémantique sont fournis dans le paquet de l’app — rien à installer, rien à télécharger. Le registre est chiffré sur votre Mac, et sa clé est conservée dans votre trousseau. Le mode En ligne est désactivé tant que vous ne l’activez pas : une formule AI (AI Included, AI Pro ou Highest Precision) ou Claude avec votre propre clé d’API Anthropic peut alors aider à comprendre une question et, si vous l’autorisez, lire des passages ou des images de pages pour formuler une réponse — vous voyez exactement ce qui serait envoyé, et rien n’est envoyé avant votre accord. Au sein d’une affaire, la question ne vous est posée qu’une fois : la première fois que vous y utilisez l’AI, l’app indique quels documents de l’affaire seraient transmis à Anthropic (Claude) et lesquels ne le seraient pas ; si vous l’autorisez pour cette affaire, ces documents et vos questions dans cette affaire sont envoyés à Anthropic, sans nouvelle demande, jusqu’à ce que ses documents changent, auquel cas la question vous est à nouveau posée. Les enregistrements sont transcrits sur ce Mac par la reconnaissance vocale sur l’appareil d’Apple et ne sont pas envoyés. Les éléments couverts par le secret professionnel, les identités de sources protégées et les documents d’autres affaires ne sont pas envoyés. L’app elle-même n’a aucune autorisation réseau ; seul son assistant réseau distinct se connecte, et uniquement en mode En ligne. Avec votre propre clé, le texte des documents n’est transmis qu’à Anthropic, après que vous avez confirmé que ses conditions commerciales s’appliquent à votre compte, et Anthropic conserve ce qu’il reçoit selon ces conditions. Avec AI Included, AI Pro ou Highest Precision, les requêtes transitent par le relais de l’éditeur vers Anthropic (Claude) sous le compte de l’éditeur et sont facturées en crédits à leur coût réel ; le relais ne conserve que des décomptes, des crédits et le numéro de transaction de l’abonnement, jamais de contenu. Les outils en ligne consultent des registres publics (taux de change, registres des sociétés, décisions de justice), recherchent dans des listes de sanctions téléchargées sur ce Mac et capturent les pages web que vous choisissez, chaque opération vous étant d’abord présentée. L’AI en ligne n’est pas proposée dans certains pays ; seule la formule Workbench y est vendue et une clé personnelle ne peut pas y être utilisée. La synchronisation via un dossier, si vous l’activez, écrit votre propre travail dans un dossier de votre choix, chiffré avec votre phrase secrète ; c’est le service de ce dossier qui le transfère. L’abonnement, son essai gratuit, les renouvellements, les remboursements et la restauration sont gérés par Apple via l’App Store ; l’app ne voit jamais les informations de paiement, et la souscription d’un abonnement n’active rien d’autre. La suppression du dossier de données de l’app efface la base de données et les fichiers de travail qui l’accompagnent ; les sauvegardes, instantanés, dossiers de synchronisation et exports que vous avez réalisés, les éléments du trousseau et les entrées Spotlight sont distincts et doivent être supprimés par vous."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "संरचना से ही निजी। निजी मोड में — जो डिफ़ॉल्ट है — आपके दस्तावेज़, निकाली गई रिकॉर्ड-बही और आपके प्रश्न इसी डिवाइस पर रहते हैं और ऐप कोई भी नेटवर्क कनेक्शन नहीं बनाता; किसी भी मोड में कोई एनालिटिक्स या टेलीमेट्री नहीं है। AI डिवाइस पर ही चलता है: लिखित उत्तर Apple के ऑन-डिवाइस मॉडल (macOS का भाग) का उपयोग करते हैं, और सिमेंटिक खोज के मॉडल ऐप पैकेज के भीतर ही आते हैं — न कुछ इंस्टॉल करना है, न कुछ डाउनलोड करना है। रिकॉर्ड-बही आपके Mac पर एन्क्रिप्टेड रहती है, और उसकी कुंजी आपके Keychain में रहती है। ऑनलाइन मोड तब तक बंद रहता है जब तक आप उसे चालू न करें: तब कोई AI प्लान (AI Included, AI Pro या Highest Precision) या आपकी अपनी Anthropic API कुंजी के साथ Claude किसी प्रश्न को समझने में सहायता कर सकता है और, यदि आप अनुमति दें, तो उत्तर तैयार करने के लिए अंश या पृष्ठों की छवियाँ पढ़ सकता है — आप ठीक-ठीक देखते हैं कि क्या भेजा जाएगा, और आपकी सहमति तक कुछ भी नहीं भेजा जाता। किसी केस के भीतर आपसे एक बार पूछा जाता है: जब आप वहाँ पहली बार AI का उपयोग करते हैं, तो ऐप सूचीबद्ध करता है कि केस के कौन-से दस्तावेज़ Anthropic (Claude) को जाएँगे और कौन-से नहीं, और यदि आप उस केस के लिए अनुमति देते हैं, तो वे दस्तावेज़ और उस केस में आपके प्रश्न बिना किसी और पूछताछ के Anthropic को भेजे जाते हैं, जब तक उसके दस्तावेज़ बदल नहीं जाते — तब आपसे फिर पूछा जाता है। रिकॉर्डिंग का प्रतिलेखन इसी Mac पर Apple की ऑन-डिवाइस वाक् पहचान द्वारा किया जाता है और उन्हें भेजा नहीं जाता। विशेषाधिकार-प्राप्त सामग्री, संरक्षित स्रोतों की पहचान और अन्य केसों के दस्तावेज़ नहीं भेजे जाते। ऐप के पास स्वयं कोई नेटवर्क अनुमति नहीं है; केवल उसका अलग नेटवर्क सहायक कनेक्ट होता है, और वह भी केवल ऑनलाइन मोड में। आपकी अपनी कुंजी के साथ, दस्तावेज़ों का पाठ केवल Anthropic को जाता है, वह भी तब जब आप पुष्टि कर दें कि उसकी वाणिज्यिक शर्तें आपके खाते पर लागू होती हैं, और Anthropic जो कुछ प्राप्त करता है उसे उन्हीं शर्तों के अधीन रखता है। AI Included, AI Pro या Highest Precision के साथ, अनुरोध प्रकाशक के रिले से होकर प्रकाशक के खाते के अंतर्गत Anthropic (Claude) तक जाते हैं और उनकी वास्तविक लागत पर क्रेडिट में शुल्क लिया जाता है; रिले केवल गिनती, क्रेडिट और सदस्यता का लेन-देन क्रमांक रखता है, सामग्री कभी नहीं। ऑनलाइन टूल सार्वजनिक अभिलेख (विनिमय दरें, रजिस्ट्रियाँ, न्यायालय अभिलेख) खोजते हैं, इसी Mac पर डाउनलोड की गई प्रतिबंध सूचियों में खोज करते हैं, और आपके चुने हुए वेब पेज कैप्चर करते हैं — हर एक पहले आपको दिखाया जाता है। कुछ देशों में ऑनलाइन AI उपलब्ध नहीं कराया जाता; वहाँ केवल Workbench बेचा जाता है और अपनी कुंजी का उपयोग नहीं किया जा सकता। फ़ोल्डर के माध्यम से सिंक, यदि आप उसे चालू करते हैं, आपका अपना कार्य आपके चुने हुए फ़ोल्डर में, आपके पासफ़्रेज़ से एन्क्रिप्ट करके, लिखता है; उसे आगे ले जाने का काम उस फ़ोल्डर की सेवा करती है। सदस्यता, उसका निःशुल्क ट्रायल, नवीनीकरण, रिफ़ंड और पुनर्स्थापना Apple द्वारा App Store के माध्यम से सँभाले जाते हैं; ऐप कभी भुगतान विवरण नहीं देखता और सदस्यता लेने से कुछ और चालू नहीं होता। ऐप का डेटा फ़ोल्डर हटाने से डेटाबेस और उसके साथ की कार्य फ़ाइलें मिट जाती हैं; आपके द्वारा बनाए गए बैकअप, स्नैपशॉट, सिंक फ़ोल्डर और निर्यात, Keychain आइटम और Spotlight प्रविष्टियाँ अलग हैं और उन्हें आप स्वयं हटाते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privata per progettazione. In modalità Privato — quella predefinita — i Suoi documenti, l'archivio estratto e le Sue domande restano su questo dispositivo e l'app non effettua alcuna connessione di rete; non vi sono analisi d'uso né telemetria in nessuna modalità. L'AI viene eseguita sul dispositivo: le risposte scritte usano il modello di Apple sul dispositivo (parte di macOS), e i modelli di ricerca semantica sono inclusi nel pacchetto dell'app — nulla da installare e nulla da scaricare. L'archivio è cifrato sul Suo Mac, con la relativa chiave nel Suo Portachiavi. La modalità Online è disattivata finché Lei non la attiva: in tal caso un piano AI (AI Included, AI Pro o Highest Precision) oppure Claude con la Sua chiave API Anthropic può aiutare a comprendere una domanda e, se Lei lo consente, leggere passaggi o immagini di pagine per formulare una risposta — Lei vede esattamente ciò che verrebbe inviato, e nulla viene inviato finché Lei non acconsente. All'interno di un caso la richiesta Le viene posta una sola volta: la prima volta che vi utilizza l'AI, l'app elenca quali documenti del caso andrebbero ad Anthropic (Claude) e quali no, e se Lei lo consente per quel caso, tali documenti e le Sue domande in quel caso vengono inviati ad Anthropic, senza ulteriori conferme, finché i documenti del caso non cambiano, momento in cui la richiesta Le viene posta di nuovo. Le registrazioni vengono trascritte su questo Mac dal riconoscimento vocale di Apple sul dispositivo e non vengono inviate. Il materiale coperto da segreto professionale, le identità di fonti protette e i documenti di altri casi non vengono inviati. L'app stessa non dispone di autorizzazioni di rete; si connette soltanto il suo helper di rete separato, e solo in modalità Online. Con la Sua chiave, il testo dei documenti va soltanto ad Anthropic dopo che Lei ha confermato che al Suo account si applicano le condizioni commerciali di Anthropic, e Anthropic conserva ciò che riceve in base a tali condizioni. Con AI Included, AI Pro o Highest Precision, le richieste passano attraverso il relay dell'editore verso Anthropic (Claude) con l'account dell'editore e sono addebitate in crediti al loro costo effettivo; il relay conserva soltanto conteggi, crediti e il numero di transazione dell'abbonamento, mai il contenuto. Gli strumenti online consultano registri pubblici (tassi di cambio, registri delle imprese, atti giudiziari), effettuano ricerche negli elenchi di sanzioni scaricati su questo Mac e acquisiscono le pagine web da Lei scelte, mostrandoLe prima ciascuna operazione. L'AI online non è offerta in alcuni paesi; lì è venduto solo Workbench e non è possibile utilizzare una propria chiave. La sincronizzazione tramite una cartella, se Lei la attiva, scrive il Suo lavoro in una cartella da Lei scelta, cifrato con la Sua passphrase; è il servizio di quella cartella a trasferirlo. L'abbonamento, la relativa prova gratuita, i rinnovi, i rimborsi e il ripristino sono gestiti da Apple tramite l'App Store; l'app non vede mai i dati di pagamento e l'abbonamento non attiva nient'altro. La rimozione della cartella dei dati dell'app elimina il database e i file di lavoro che la accompagnano; backup, istantanee, cartelle di sincronizzazione ed esportazioni da Lei creati, gli elementi del Portachiavi e le voci di Spotlight sono separati e vanno rimossi da Lei."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "設計段階からのプライバシー保護。プライベートモード（デフォルト）では、お客様の書類、抽出された台帳および質問はこのデバイス上にとどまり、本アプリはネットワーク接続を一切行いません。いずれのモードにおいても、分析機能やテレメトリーはありません。AI はデバイス上で動作します。文章による回答には Apple のデバイス上のモデル（macOS の一部）を使用し、意味検索のモデルはアプリパッケージに同梱されています。インストールやダウンロードが必要なものはありません。台帳はお客様の Mac 上で暗号化され、その鍵はお客様のキーチェーンに保管されます。オンラインモードは、お客様がオンにしない限りオフです。オンにした場合、AI プラン（AI Included、AI Pro または Highest Precision）、またはお客様ご自身の Anthropic API キーを用いた Claude が、質問の理解を助け、お客様が許可した場合には、回答を作成するために文章の一部やページの画像を読み取ることがあります。送信される内容はすべて事前に表示され、お客様が同意するまで何も送信されません。案件内では一度だけ確認が行われます。その案件で初めて AI を使用する際、本アプリは、その案件の書類のうちどれが Anthropic（Claude）に送信され、どれが送信されないかを一覧表示します。その案件について許可された場合、その案件の書類が変更されるまでは、それらの書類とその案件における質問は、追加の確認なしに Anthropic に送信されます。書類が変更された場合は、改めて確認が求められます。録音は、この Mac 上で Apple のデバイス上の音声認識により文字起こしされ、送信されません。秘匿特権のある資料、保護された情報源の身元および他の案件の書類は送信されません。本アプリ自体にはネットワークへのアクセス権がありません。接続するのは独立したネットワークヘルパーのみであり、それもオンラインモードの場合に限られます。お客様ご自身のキーを使用する場合、書類のテキストは、Anthropic の商用規約がお客様のアカウントに適用されることをお客様が確認した後にのみ、Anthropic にのみ送信され、Anthropic は受け取った内容をその規約に従って保持します。AI Included、AI Pro または Highest Precision の場合、リクエストは発行者のリレーを経由し、発行者のアカウントのもとで Anthropic（Claude）に送られ、実際の費用に応じてクレジットで課金されます。リレーが保持するのは件数、クレジットおよびサブスクリプションの取引番号のみであり、内容は一切保持しません。オンラインツールは、公開記録（為替レート、登記簿、裁判記録）を照会し、ダウンロードされた制裁リストをこの Mac 上で検索し、お客様が選択したウェブページを取得します。いずれも事前にお客様に表示されます。一部の国ではオンライン AI は提供されません。それらの国では Workbench のみが販売され、ご自身のキーは使用できません。フォルダ経由の同期をオンにした場合、お客様ご自身の作業内容が、お客様のパスフレーズで暗号化されたうえで、お客様が選択したフォルダに書き込まれます。その移動はそのフォルダのサービスが行います。サブスクリプション、その無料トライアル、更新、返金および復元は、App Store を通じて Apple が取り扱います。本アプリが支払い情報を目にすることはなく、サブスクリプションに登録しても他の機能がオンになることはありません。本アプリのデータフォルダを削除すると、データベースとその横にある作業ファイルが削除されます。お客様が作成したバックアップ、スナップショット、同期フォルダおよび書き出しファイル、キーチェーンの項目ならびに Spotlight の項目は別個のものであり、お客様ご自身が削除してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "설계 단계부터 개인정보를 보호합니다. 비공개 모드(기본값)에서는 귀하의 문서, 추출된 원장 및 질문이 이 기기에 머무르며, 앱은 어떠한 네트워크 연결도 하지 않습니다. 어떤 모드에서도 분석 기능이나 원격 측정은 없습니다. AI는 기기 내에서 실행됩니다. 글로 된 답변에는 Apple의 기기 내 모델(macOS의 일부)을 사용하며, 의미 검색 모델은 앱 패키지에 포함되어 있어 설치하거나 다운로드할 것이 없습니다. 원장은 귀하의 Mac에서 암호화되며, 그 키는 귀하의 키체인에 보관됩니다. 온라인 모드는 귀하가 켜지 않는 한 꺼져 있습니다. 켜면 AI 요금제(AI Included, AI Pro 또는 Highest Precision) 또는 귀하 본인의 Anthropic API 키를 사용하는 Claude가 질문을 이해하는 데 도움을 줄 수 있고, 귀하가 허용하는 경우 답변을 작성하기 위해 구절이나 페이지 이미지를 읽을 수 있습니다. 전송될 내용은 정확히 표시되며, 귀하가 동의할 때까지 아무것도 전송되지 않습니다. 사건 안에서는 한 번만 확인을 요청합니다. 그 사건에서 처음 AI를 사용할 때, 앱은 그 사건의 문서 중 어느 것이 Anthropic(Claude)에 전송되고 어느 것이 전송되지 않는지 목록으로 보여 줍니다. 그 사건에 대해 허용하면, 그 사건의 문서가 변경될 때까지 해당 문서와 그 사건에서의 질문이 추가 확인 없이 Anthropic에 전송되며, 문서가 변경되면 다시 확인을 요청합니다. 녹음은 이 Mac에서 Apple의 기기 내 음성 인식으로 전사되며 전송되지 않습니다. 비닉특권 자료, 보호되는 정보원의 신원 및 다른 사건의 문서는 전송되지 않습니다. 앱 자체에는 네트워크 권한이 없습니다. 연결하는 것은 별도의 네트워크 도우미뿐이며, 그것도 온라인 모드에서만 연결합니다. 귀하 본인의 키를 사용하는 경우, 문서 텍스트는 Anthropic의 상업 약관이 귀하의 계정에 적용됨을 귀하가 확인한 후에만 Anthropic에만 전송되며, Anthropic은 수신한 내용을 그 약관에 따라 보관합니다. AI Included, AI Pro 또는 Highest Precision의 경우, 요청은 게시자의 릴레이를 거쳐 게시자의 계정으로 Anthropic(Claude)에 전달되며, 실제 비용에 따라 크레딧으로 청구됩니다. 릴레이는 건수, 크레딧 및 구독의 거래 번호만 보관하며 내용은 절대 보관하지 않습니다. 온라인 도구는 공공 기록(환율, 등기부, 법원 기록)을 조회하고, 다운로드한 제재 목록을 이 Mac에서 검색하며, 귀하가 선택한 웹 페이지를 캡처합니다. 각각은 먼저 귀하에게 표시됩니다. 일부 국가에서는 온라인 AI가 제공되지 않으며, 그러한 국가에서는 Workbench만 판매되고 본인의 키를 사용할 수 없습니다. 폴더를 통한 동기화를 켜면, 귀하 본인의 작업이 귀하의 암호문으로 암호화되어 귀하가 선택한 폴더에 기록되며, 그 폴더의 서비스가 이를 이동합니다. 구독, 무료 체험, 갱신, 환불 및 복원은 App Store를 통해 Apple이 처리합니다. 앱은 결제 정보를 볼 수 없으며, 구독해도 다른 기능이 켜지지 않습니다. 앱의 데이터 폴더를 제거하면 데이터베이스와 그 옆의 작업 파일이 삭제됩니다. 귀하가 만든 백업, 스냅샷, 동기화 폴더 및 내보낸 파일, 키체인 항목 및 Spotlight 항목은 별개이며 귀하가 직접 제거해야 합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privado por concepção. No modo Privado — o padrão — seus documentos, a base de registros extraída e suas perguntas permanecem neste dispositivo, e o app não faz nenhuma conexão de rede; não há análises de uso nem telemetria em nenhum modo. A AI é executada no dispositivo: as respostas escritas usam o modelo no dispositivo da Apple (parte do macOS), e os modelos de busca semântica vêm dentro do pacote do app — nada a instalar e nada a baixar. A base de registros é criptografada no seu Mac, com a chave guardada nas suas Chaves. O modo Online fica desativado, a menos que você o ative: nesse caso, um plano de AI (AI Included, AI Pro ou Highest Precision) ou o Claude com sua própria chave de API da Anthropic pode ajudar a compreender uma pergunta e, se você permitir, ler trechos ou imagens de páginas para redigir uma resposta — você vê exatamente o que seria enviado, e nada é enviado até que concorde. Dentro de um caso, a pergunta é feita uma única vez: na primeira vez em que usa AI nele, o app lista quais documentos do caso iriam para a Anthropic (Claude) e quais não iriam; se você permitir para esse caso, esses documentos e suas perguntas nesse caso são enviados à Anthropic, sem nova confirmação, até que os documentos do caso mudem, quando a pergunta é feita novamente. As gravações são transcritas neste Mac pelo reconhecimento de fala no dispositivo da Apple e não são enviadas. Material protegido por sigilo profissional, identidades de fontes protegidas e documentos de outros casos não são enviados. O próprio app não tem permissão de rede; apenas seu auxiliar de rede separado se conecta, e somente no modo Online. Com sua própria chave, o texto dos documentos vai apenas para a Anthropic, depois que você confirma que os termos comerciais dela se aplicam à sua conta, e a Anthropic conserva o que recebe de acordo com esses termos. Com AI Included, AI Pro ou Highest Precision, as solicitações passam pelo relay do editor até a Anthropic (Claude), sob a conta do editor, e são cobradas em créditos pelo seu custo real; o relay guarda apenas contagens, créditos e o número da transação da assinatura, nunca conteúdo. As ferramentas online consultam registros públicos (taxas de câmbio, registros empresariais, registros judiciais), pesquisam listas de sanções baixadas neste Mac e capturam páginas da web escolhidas por você, cada uma mostrada antes. A AI online não é oferecida em alguns países; nesses países, somente o Workbench é vendido e não é possível usar uma chave própria. A sincronização por meio de uma pasta, se ativada, grava seu próprio trabalho em uma pasta escolhida por você, criptografado com sua frase-senha; o serviço dessa pasta é que o transfere. A assinatura, seu teste gratuito, renovações, reembolsos e restaurações são gerenciados pela Apple por meio da App Store; o app nunca vê dados de pagamento, e assinar não ativa mais nada. Remover a pasta de dados do app apaga o banco de dados e os arquivos de trabalho ao lado dele; backups, instantâneos, pastas de sincronização e exportações que você fez, itens das Chaves e entradas do Spotlight são separados e devem ser removidos por você."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "设计即私密。在私密模式（默认）下，你的文稿、提取出的记录库和你的提问都保留在此设备上，App 完全不建立任何网络连接；任何模式下都没有分析或遥测。AI 在设备上运行：书面回答使用 Apple 的设备端模型（macOS 的一部分），语义搜索模型随 App 安装包一同提供——无需安装，也无需下载。记录库在你的 Mac 上加密，其密钥保存在你的钥匙串中。联网模式默认关闭，除非你将其打开：届时，AI 方案（AI Included、AI Pro 或 Highest Precision）或使用你自己 Anthropic API 密钥的 Claude 可帮助理解问题，并在你允许的情况下读取段落或页面图像来组织回答——你会确切看到将要发送的内容，在你同意之前不会发送任何内容。在案件中只会询问你一次：你首次在该案件中使用 AI 时，App 会列出该案件的哪些文稿会发送给 Anthropic（Claude）、哪些不会；如果你为该案件允许，这些文稿以及你在该案件中的提问将发送给 Anthropic，不再另行提示，直到该案件的文稿发生变化，届时会再次询问你。录音由 Apple 的设备端语音识别在此 Mac 上转写，不会发送。受特权保护的材料、受保护的消息来源身份以及其他案件的文稿不会发送。App 本身没有网络权限；只有其独立的网络辅助程序会建立连接，且仅在联网模式下。使用你自己的密钥时，只有在你确认 Anthropic 的商业条款适用于你的账户后，文稿文本才会发送，且只发送给 Anthropic，Anthropic 依据这些条款保留其收到的内容。使用 AI Included、AI Pro 或 Highest Precision 时，请求经由发行者的中继服务器，以发行者的账户发送给 Anthropic（Claude），并按实际成本以点数计费；中继服务器只保留计数、点数和订阅的交易编号，从不保留内容。联网工具会查询公共记录（汇率、登记簿、法院记录），在此 Mac 上搜索已下载的制裁名单，并抓取你选择的网页，每项操作都会先向你展示。在部分国家/地区不提供联网 AI；在那里只出售 Workbench，且不能使用自己的密钥。如果你打开“通过文件夹同步”，它会将你自己的工作写入你选择的文件夹，并以你的密码短语加密；由该文件夹所属的服务负责传输。订阅、其免费试用、续订、退款和恢复由 Apple 通过 App Store 处理；App 从不接触付款信息，订阅也不会打开任何其他功能。移除 App 的数据文件夹会删除数据库及其旁边的工作文件；你制作的备份、快照、同步文件夹和导出内容、钥匙串项目以及 Spotlight 条目是独立的，需由你自行移除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "設計即私密。在私密模式（預設）下，您的文件、擷取出的紀錄庫與您的提問都保留在這台裝置上，App 完全不建立任何網路連線；任何模式下都沒有分析或遙測。AI 在裝置上執行：書面回答使用 Apple 的裝置端模型（macOS 的一部分），語意搜尋模型隨 App 套件一同提供——無需安裝，也無需下載。紀錄庫在您的 Mac 上加密，其密鑰保存在您的鑰匙圈中。線上模式預設關閉，除非您將其開啟：屆時，AI 方案（AI Included、AI Pro 或 Highest Precision）或使用您自己 Anthropic API 密鑰的 Claude 可協助理解問題，並在您允許的情況下讀取段落或頁面影像來組織回答——您會確切看到將要傳送的內容，在您同意之前不會傳送任何內容。在案件中只會詢問您一次：您首次在該案件中使用 AI 時，App 會列出該案件的哪些文件會傳送給 Anthropic（Claude）、哪些不會；如果您為該案件允許，這些文件以及您在該案件中的提問將傳送給 Anthropic，不再另行提示，直到該案件的文件有所變更，屆時會再次詢問您。錄音由 Apple 的裝置端語音辨識在這台 Mac 上轉寫，不會傳送。受特權保護的資料、受保護的消息來源身分以及其他案件的文件不會傳送。App 本身沒有網路權限；只有其獨立的網路輔助程式會建立連線，且僅限於線上模式。使用您自己的密鑰時，只有在您確認 Anthropic 的商業條款適用於您的帳號後，文件文字才會傳送，且只傳送給 Anthropic，Anthropic 依據這些條款保留其收到的內容。使用 AI Included、AI Pro 或 Highest Precision 時，請求經由發行者的中繼伺服器，以發行者的帳號傳送給 Anthropic（Claude），並按實際成本以點數計費；中繼伺服器只保留計數、點數與訂閱的交易編號，從不保留內容。線上工具會查詢公開紀錄（匯率、登記資料、法院紀錄），在這台 Mac 上搜尋已下載的制裁名單，並擷取您選擇的網頁，每項操作都會先向您顯示。部分國家或地區不提供線上 AI；在那裡只販售 Workbench，且無法使用自己的密鑰。如果您開啟「透過資料夾同步」，它會將您自己的工作寫入您選擇的資料夾，並以您的密碼片語加密；由該資料夾所屬的服務負責傳輸。訂閱、其免費試用、續訂、退款與回復由 Apple 透過 App Store 處理；App 從不接觸付款資訊，訂閱也不會開啟任何其他功能。移除 App 的資料檔案夾會刪除資料庫及其旁邊的工作檔案；您製作的備份、快照、同步資料夾與匯出內容、鑰匙圈項目以及 Spotlight 項目是各自獨立的，需由您自行移除。"
+          }
+        }
+      }
+    },
+    "legal.responsibilityStatement" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Da alles auf Ihrem Gerät bleibt, sind allein Sie für die Sicherheit und das BACKUP Ihrer Dokumente, Ihres Registers und Ihrer Berichte verantwortlich – der Entwickler besitzt keine Kopie und kann Ihre Daten nicht wiederherstellen. Sie bestätigen, dass Sie rechtlich befugt sind, die von Ihnen hinzugefügten Dokumente einzulesen und zu analysieren, und Sie verpflichten sich, den Entwickler von Ansprüchen freizustellen, die sich aus Ihren Inhalten oder Ihrer rechtswidrigen Nutzung der App ergeben. Sie verpflichten sich, die geltenden Exportkontroll- und Sanktionsgesetze einzuhalten. Im Mac App Store gilt außerdem die Standard-EULA von Apple für lizenzierte Anwendungen (Licensed Application EULA), sofern keine eigene EULA vorgelegt wird."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Because everything stays on your device, you are solely responsible for the security and BACKUP of your documents, ledger, and reports — the developer holds no copy and cannot recover your data. You confirm you have the legal right to ingest and analyse the documents you add, and you agree to indemnify the developer against claims arising from your content or your unlawful use of the app. You agree to comply with applicable export-control and sanctions laws. On the Mac App Store, Apple’s standard Licensed Application EULA also applies where no custom EULA is presented."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Como todo permanece en su dispositivo, usted es el único responsable de la seguridad y la COPIA DE SEGURIDAD de sus documentos, su registro y sus informes: el desarrollador no guarda ninguna copia y no puede recuperar sus datos. Usted confirma que tiene el derecho legal de incorporar y analizar los documentos que añade, y se compromete a indemnizar al desarrollador frente a las reclamaciones derivadas de su contenido o de su uso ilícito de la aplicación. Usted se compromete a cumplir la normativa aplicable en materia de control de exportaciones y sanciones. En el Mac App Store, también se aplica el EULA estándar de Apple para aplicaciones con licencia (Licensed Application EULA) cuando no se presente un EULA personalizado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comme tout reste sur votre appareil, vous êtes seul responsable de la sécurité et de la SAUVEGARDE de vos documents, de votre registre et de vos rapports — le développeur n’en détient aucune copie et ne peut pas récupérer vos données. Vous confirmez disposer du droit d’intégrer et d’analyser les documents que vous ajoutez, et vous acceptez de garantir le développeur contre toute réclamation découlant de votre contenu ou de votre utilisation illicite de l’app. Vous acceptez de respecter les lois applicables en matière de contrôle des exportations et de sanctions. Sur le Mac App Store, le contrat de licence standard d’Apple pour les applications sous licence (Licensed Application EULA) s’applique également lorsqu’aucun EULA personnalisé n’est présenté."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "चूँकि सब कुछ आपके डिवाइस पर रहता है, इसलिए अपने दस्तावेज़ों, रिकॉर्ड-बही और रिपोर्टों की सुरक्षा और बैकअप के लिए केवल आप ही उत्तरदायी हैं — डेवलपर के पास कोई प्रति नहीं होती और वह आपका डेटा पुनर्प्राप्त नहीं कर सकता। आप पुष्टि करते हैं कि आपके द्वारा जोड़े गए दस्तावेज़ों को ऐप में लाने और उनका विश्लेषण करने का आपको विधिक अधिकार है, और आप अपनी सामग्री या ऐप के आपके विधिविरुद्ध उपयोग से उत्पन्न दावों के विरुद्ध डेवलपर की क्षतिपूर्ति करने के लिए सहमत हैं। आप लागू निर्यात-नियंत्रण और प्रतिबंध संबंधी विधियों का पालन करने के लिए सहमत हैं। Mac App Store पर, जहाँ कोई कस्टम EULA प्रस्तुत नहीं किया गया है, वहाँ Apple का मानक Licensed Application EULA भी लागू होता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poiché tutto resta sul Suo dispositivo, Lei è l'unico responsabile della sicurezza e del BACKUP dei Suoi documenti, del Suo archivio e delle Sue relazioni: lo sviluppatore non ne detiene alcuna copia e non può recuperare i Suoi dati. Lei conferma di avere il diritto legale di acquisire e analizzare i documenti che aggiunge, e si impegna a manlevare lo sviluppatore da pretese derivanti dai Suoi contenuti o dal Suo uso illecito dell'app. Lei si impegna a rispettare le normative applicabili in materia di controllo delle esportazioni e di sanzioni. Sul Mac App Store si applica inoltre l'EULA standard di Apple per le applicazioni concesse in licenza (Licensed Application EULA) qualora non venga presentato un EULA personalizzato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "すべてがお客様のデバイス上にとどまるため、お客様の書類、台帳およびレポートのセキュリティと「バックアップ」については、お客様が単独で責任を負います。開発者はコピーを保持しておらず、お客様のデータを復旧することはできません。お客様は、追加する書類を取り込み分析する法的権利を有していることを確認し、お客様のコンテンツまたはお客様による本アプリの違法な使用から生じる請求について、開発者を補償することに同意するものとします。お客様は、適用される輸出管理法および制裁関連法を遵守することに同意するものとします。Mac App Store においては、独自の EULA が提示されていない場合、Apple の標準使用許諾契約（Licensed Application EULA）も適用されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "모든 것이 귀하의 기기에 머무르므로, 귀하의 문서, 원장 및 보고서의 보안과 “백업”에 대해서는 귀하가 단독으로 책임을 집니다. 개발자는 사본을 보유하지 않으며 귀하의 데이터를 복구할 수 없습니다. 귀하는 추가하는 문서를 수집하고 분석할 법적 권리가 있음을 확인하며, 귀하의 콘텐츠 또는 귀하의 불법적인 앱 사용으로 인해 발생하는 청구에 대해 개발자를 면책하는 데 동의합니다. 귀하는 적용되는 수출 통제 및 제재 관련 법률을 준수하는 데 동의합니다. Mac App Store에서는 별도의 EULA가 제시되지 않은 경우 Apple의 표준 사용권 계약(Licensed Application EULA)도 적용됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Como tudo permanece no seu dispositivo, você é o único responsável pela segurança e pelo BACKUP de seus documentos, base de registros e relatórios — o desenvolvedor não mantém nenhuma cópia e não pode recuperar seus dados. Você confirma que tem o direito legal de incorporar e analisar os documentos que adiciona e concorda em indenizar o desenvolvedor por reclamações decorrentes do seu conteúdo ou do seu uso ilícito do app. Você concorda em cumprir as leis aplicáveis de controle de exportação e de sanções. Na Mac App Store, o EULA padrão de Aplicativo Licenciado da Apple também se aplica quando nenhum EULA personalizado for apresentado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "由于所有内容都保留在你的设备上，你对你的文稿、记录库和报告的安全及备份承担全部责任——开发者不持有任何副本，也无法恢复你的数据。你确认你拥有导入和分析你所添加文稿的合法权利，并同意就因你的内容或你非法使用本 App 而产生的索赔向开发者作出赔偿。你同意遵守适用的出口管制和制裁法律。在 Mac App Store 上，如未提供自定义 EULA，则 Apple 的标准许可应用程序 EULA 同样适用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "由於所有內容都保留在您的裝置上，您對您的文件、紀錄庫與報告的安全及備份負擔全部責任——開發者不持有任何副本，也無法回復您的資料。您確認您擁有匯入與分析您所加入文件的合法權利，並同意就因您的內容或您不法使用本 App 而產生的請求，對開發者負賠償責任。您同意遵守適用的出口管制與制裁法律。在 Mac App Store 上，如未提供自訂 EULA，則 Apple 的標準授權應用程式 EULA 亦適用。"
+          }
+        }
+      }
+    },
+    "legal.sopStatement" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Arbeitsabläufe von Investigations Made Easy setzen die nach Treu und Glauben vorgenommene Auslegung veröffentlichter beruflicher Standards durch den Entwickler um (etwa PRISMA, GRADE, 8D, ACH, die Admiralty-Skala, FRCP-Bestimmungen und der Genealogical Proof Standard). Diese Namen und Standards gehören den jeweiligen Gremien; eine Verbindung zu, Billigung durch oder Zertifizierung durch ein Aufsichtsgremium, ein Gericht oder eine Normungsorganisation wird nicht behauptet. Ein Konformitätszertifikat bedeutet nur eines: Der Durchlauf hat die in der App hinterlegten Regeln für diesen Arbeitsablauf in der angegebenen Version erfüllt. Es ist kein Rechtsgutachten, keine Garantie für die Einhaltung regulatorischer Vorgaben und kein Ersatz für die Prüfung durch eine qualifizierte Fachperson, die für die Angelegenheit verantwortlich ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Investigations Made Easy's workflows implement the developer's good-faith reading of published professional standards (such as PRISMA, GRADE, 8D, ACH, the Admiralty scale, FRCP provisions, and the Genealogical Proof Standard). Those names and standards belong to their respective bodies; no affiliation, endorsement, or certification by any governing body, court, or standards organization is implied. A conformance certificate means one thing only: the run satisfied the app's encoded rules for that workflow at the stated version. It is not a legal opinion, not a regulatory compliance guarantee, and not a substitute for review by a qualified professional responsible for the matter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los flujos de trabajo de Investigations Made Easy aplican la interpretación de buena fe que hace el desarrollador de normas profesionales publicadas (como PRISMA, GRADE, 8D, ACH, la escala del Almirantazgo, disposiciones de las FRCP y el Genealogical Proof Standard). Esos nombres y normas pertenecen a sus respectivos organismos; no se da a entender ninguna afiliación, respaldo ni certificación por parte de ningún órgano rector, tribunal u organización de normalización. Un certificado de conformidad significa una sola cosa: la ejecución cumplió las reglas codificadas en la aplicación para ese flujo de trabajo en la versión indicada. No es un dictamen jurídico, ni una garantía de cumplimiento normativo, ni sustituye la revisión por parte de un profesional cualificado responsable del asunto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les flux de travail d’Investigations Made Easy mettent en œuvre l’interprétation, faite de bonne foi par le développeur, de normes professionnelles publiées (telles que PRISMA, GRADE, 8D, ACH, l’échelle de l’Amirauté, des dispositions des FRCP et le Genealogical Proof Standard). Ces noms et ces normes appartiennent à leurs organismes respectifs ; aucune affiliation, approbation ou certification par un organe de tutelle, une juridiction ou un organisme de normalisation n’est sous-entendue. Un certificat de conformité ne signifie qu’une chose : l’exécution a satisfait aux règles codées dans l’app pour ce flux de travail, dans la version indiquée. Il ne s’agit ni d’un avis juridique, ni d’une garantie de conformité réglementaire, ni d’un substitut à l’examen par un professionnel qualifié responsable du dossier."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy के कार्यप्रवाह प्रकाशित व्यावसायिक मानकों (जैसे PRISMA, GRADE, 8D, ACH, Admiralty पैमाना, FRCP के प्रावधान और Genealogical Proof Standard) के बारे में डेवलपर की सद्भावपूर्ण समझ को लागू करते हैं। वे नाम और मानक अपने-अपने निकायों के हैं; किसी शासी निकाय, न्यायालय या मानक संगठन के साथ किसी संबद्धता, समर्थन या प्रमाणन का कोई संकेत नहीं है। अनुरूपता प्रमाणपत्र का अर्थ केवल एक है: उस रन ने बताए गए संस्करण पर उस कार्यप्रवाह के लिए ऐप के कूटबद्ध नियमों को पूरा किया। यह कोई विधिक राय नहीं है, नियामक अनुपालन की गारंटी नहीं है, और मामले के लिए उत्तरदायी किसी योग्य पेशेवर द्वारा समीक्षा का विकल्प नहीं है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "I flussi di lavoro di Investigations Made Easy applicano l'interpretazione in buona fede, da parte dello sviluppatore, di standard professionali pubblicati (come PRISMA, GRADE, 8D, ACH, la scala dell'Ammiragliato, disposizioni delle FRCP e il Genealogical Proof Standard). Tali nomi e standard appartengono ai rispettivi enti; non si intende alcuna affiliazione, approvazione o certificazione da parte di alcun organo di governo, tribunale o organismo di normazione. Un certificato di conformità significa una cosa soltanto: l'esecuzione ha soddisfatto le regole codificate nell'app per quel flusso di lavoro nella versione indicata. Non è un parere legale, non è una garanzia di conformità normativa e non sostituisce la revisione da parte di un professionista qualificato responsabile della pratica."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy のワークフローは、公表されている専門的基準（PRISMA、GRADE、8D、ACH、アドミラルティ尺度、FRCP の規定、系図学的証明基準（Genealogical Proof Standard）など）についての開発者の誠実な解釈を実装したものです。これらの名称および基準はそれぞれの団体に帰属するものであり、いかなる統括団体、裁判所または標準化団体との提携、その推奨または認証も示唆するものではありません。適合証明書が意味するのは、ただ一つのことです。すなわち、その実行が、記載されたバージョンにおいて、そのワークフローについて本アプリに組み込まれた規則を満たしたということです。それは法的意見ではなく、規制遵守の保証でもなく、その案件に責任を負う資格を有する専門家による確認に代わるものでもありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy의 워크플로는 공표된 전문 표준(PRISMA, GRADE, 8D, ACH, 애드미럴티 척도, FRCP 조항, 계보학적 증명 표준(Genealogical Proof Standard) 등)에 대한 개발자의 선의의 해석을 구현한 것입니다. 이러한 명칭과 표준은 각 해당 기관에 귀속되며, 어떠한 관할 기관, 법원 또는 표준화 기구와의 제휴, 그 보증 또는 인증도 암시하지 않습니다. 적합성 인증서가 의미하는 바는 단 하나입니다. 즉, 해당 실행이 명시된 버전에서 그 워크플로에 대해 앱에 반영된 규칙을 충족했다는 것입니다. 이는 법률 의견이 아니고, 규제 준수의 보증이 아니며, 해당 사안에 책임을 지는 자격을 갖춘 전문가의 검토를 대체하지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Os fluxos de trabalho do Investigations Made Easy implementam a interpretação de boa-fé do desenvolvedor sobre normas profissionais publicadas (como PRISMA, GRADE, 8D, ACH, a escala do Almirantado, disposições das FRCP e o Genealogical Proof Standard). Esses nomes e normas pertencem às respectivas entidades; não se implica nenhuma afiliação, endosso ou certificação por qualquer órgão regulador, tribunal ou organização de normalização. Um certificado de conformidade significa apenas uma coisa: a execução atendeu às regras codificadas do app para aquele fluxo de trabalho na versão indicada. Não é um parecer jurídico, não é uma garantia de conformidade regulatória e não substitui a revisão por um profissional qualificado responsável pelo assunto."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy 的工作流程体现了开发者对已发布专业标准（例如 PRISMA、GRADE、8D、ACH、Admiralty 评级量表、FRCP 条款以及家谱证明标准 Genealogical Proof Standard）的善意理解。这些名称和标准归其各自的机构所有；并不暗示与任何管理机构、法院或标准组织存在关联，或获得其认可或认证。符合性证书仅表示一件事：该次运行在所述版本下满足了 App 为该工作流程编码的规则。它不是法律意见，不是监管合规保证，也不能替代由负责该事务的合格专业人士进行的审查。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy 的工作流程體現了開發者對已發布專業標準（例如 PRISMA、GRADE、8D、ACH、Admiralty 評等量表、FRCP 條款以及族譜證明標準 Genealogical Proof Standard）的善意理解。這些名稱與標準歸其各自的機構所有；並不暗示與任何主管機關、法院或標準組織有所關聯，或獲得其背書或認證。符合性證書僅代表一件事：該次執行在所述版本下符合 App 為該工作流程編碼的規則。它不是法律意見，不是法規遵循保證，亦不能取代由負責該事務之合格專業人士所進行的審查。"
+          }
+        }
+      }
+    },
+    "legal.subscriptionStatement" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alle neun Berufe, verkauft über den Mac App Store als ein einziges automatisch verlängertes Abonnement in vier Stufen, jeweils monatlich oder jährlich zu dem Preis, der für Ihren Store angezeigt wird: Workbench (keine AI von uns; Online-AI mit Ihrem eigenen Anthropic-Schlüssel, abgerechnet von Anthropic), AI Included (2.000 AI-Credits pro Monat), AI Pro (6.000 AI-Credits pro Monat, 5.400 pro Monat im Jahrestarif, und umfangreichere Lesevorgänge ganzer Fälle) und Highest Precision (15.000 AI-Credits pro Monat, 13.500 pro Monat im Jahrestarif; jede Antwort wird von einer separaten AI-Auswertung ein zweites Mal gelesen, und jede Seite von PDFs und Bildern wird als Bild gelesen); wo Online-AI nicht angeboten wird, wird nur Workbench verkauft. Ein Credit entspricht US$0.01 der Kosten des AI-Anbieters; jede Anfrage wird zu dem berechnet, was sie tatsächlich gekostet hat. Credit-Pakete (500 oder 2.000 Credits) verfallen nie: Zusammen mit einem AI-Tarif gekauft, werden sie nach den Credits des Monats verbraucht; sie können auch ohne Abonnement gekauft werden (nutzungsbasiert) und bezahlen dann nur Online-AI – das Hinzufügen von Dokumenten, das Bearbeiten und Aufträge erfordern weiterhin ein Abonnement. Wo Online-AI nicht angeboten wird, wird kein Paket verkauft. Berechtigte neue Workbench-Abonnenten erhalten eine 14-tägige kostenlose Testphase; die AI-Tarife haben keine. Ein Tarif verlängert sich automatisch, sofern er nicht mindestens einen Tag vor Ende des Zeitraums in Ihrem Apple Account gekündigt wird. Alle Zahlungen, Verlängerungen, Erstattungen und Wiederherstellungen werden von Apple nach den Bedingungen von Apple abgewickelt; der Entwickler sieht oder speichert Ihre Zahlungsdaten niemals. Preise können sich mit vorheriger Mitteilung für die Zukunft ändern – niemals rückwirkend. Unabhängig vom Tarif oder seinem Status gilt: Ihre Dokumente, Ihr Register und Ihre Berichte gehören Ihnen, bleiben auf Ihrem Gerät, bleiben kostenlos lesbar und exportierbar, und kein Abrechnungsstatus löscht oder sperrt jemals Daten, die Sie erstellt haben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All nine professions, sold through the Mac App Store as one auto-renewable subscription at four levels, each monthly or yearly at the price shown for your storefront: Workbench (no AI of ours; Online AI with your own Anthropic key, billed by Anthropic), AI Included (2,000 AI credits a month), AI Pro (6,000 AI credits a month, 5,400 a month on the yearly plan, and larger whole-case reads) and Highest Precision (15,000 AI credits a month, 13,500 a month on the yearly plan; every answer read a second time by a separate AI reading and every page of PDFs and pictures read as an image); where Online AI is not offered only Workbench is sold. One credit is US$0.01 of the AI provider's cost; each request is charged what it actually cost. Credit packs (500 or 2,000 credits) never expire: bought with an AI plan they are spent after the month's credits; they can also be bought without any subscription (pay as you go), and then pay only for Online AI — adding documents, editing and jobs still need a subscription. Where Online AI is not offered no pack is sold. Eligible new Workbench subscribers get a 14-day free trial; the AI plans have none. A plan renews automatically unless cancelled at least a day before the period ends, in your Apple Account. All payments, renewals, refunds and restores are handled by Apple under Apple’s terms; the developer never sees or stores your payment details. Prices may change prospectively with notice — never retroactively. Whatever the plan or its state: your documents, ledger and reports remain yours, stay on your device, stay readable and exportable at no charge, and no billing state ever deletes or locks away data you created."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las nueve profesiones, vendidas a través del Mac App Store como una única suscripción de renovación automática con cuatro niveles, cada uno mensual o anual, al precio indicado para su tienda: Workbench (sin AI nuestra; AI en línea con su propia clave de Anthropic, facturada por Anthropic), AI Included (2.000 créditos de AI al mes), AI Pro (6.000 créditos de AI al mes, 5.400 al mes en el plan anual, y lecturas de casos completos más amplias) y Highest Precision (15.000 créditos de AI al mes, 13.500 al mes en el plan anual; cada respuesta se lee una segunda vez mediante una lectura de AI independiente y cada página de los PDF y de las imágenes se lee como imagen); donde no se ofrece la AI en línea, solo se vende Workbench. Un crédito equivale a 0,01 US$ del coste del proveedor de AI; a cada solicitud se le cobra lo que realmente costó. Los paquetes de créditos (500 o 2.000 créditos) nunca caducan: si se compran con un plan de AI, se gastan después de los créditos del mes; también pueden comprarse sin ninguna suscripción (pago por uso), y en ese caso solo pagan la AI en línea; añadir documentos, editar y las tareas siguen requiriendo una suscripción. Donde no se ofrece la AI en línea no se vende ningún paquete. Los nuevos suscriptores de Workbench que cumplan los requisitos obtienen una prueba gratuita de 14 días; los planes de AI no tienen ninguna. Un plan se renueva automáticamente salvo que se cancele, en su cuenta de Apple, al menos un día antes de que finalice el periodo. Todos los pagos, renovaciones, reembolsos y restauraciones los gestiona Apple con arreglo a las condiciones de Apple; el desarrollador nunca ve ni almacena sus datos de pago. Los precios pueden cambiar hacia el futuro previo aviso, nunca con carácter retroactivo. Sea cual sea el plan o su estado: sus documentos, su registro y sus informes siguen siendo suyos, permanecen en su dispositivo, siguen pudiendo leerse y exportarse sin coste alguno, y ningún estado de facturación borra ni bloquea nunca los datos que usted haya creado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les neuf professions, vendues sur le Mac App Store sous la forme d’un abonnement unique à renouvellement automatique, à quatre niveaux, chacun mensuel ou annuel, au prix affiché pour votre boutique : Workbench (sans AI fournie par nous ; AI en ligne avec votre propre clé Anthropic, facturée par Anthropic), AI Included (2 000 crédits AI par mois), AI Pro (6 000 crédits AI par mois, 5 400 par mois en formule annuelle, et des lectures d’affaires entières plus volumineuses) et Highest Precision (15 000 crédits AI par mois, 13 500 par mois en formule annuelle ; chaque réponse relue une seconde fois par une lecture AI distincte, et chaque page des PDF et des images lue comme une image) ; là où l’AI en ligne n’est pas proposée, seule la formule Workbench est vendue. Un crédit correspond à US$0.01 du coût du fournisseur d’AI ; chaque requête est facturée à son coût réel. Les packs de crédits (500 ou 2 000 crédits) n’expirent jamais : achetés avec une formule AI, ils sont utilisés après les crédits du mois ; ils peuvent aussi être achetés sans aucun abonnement (paiement à l’usage) et ne paient alors que l’AI en ligne — l’ajout de documents, la modification et les tâches nécessitent toujours un abonnement. Là où l’AI en ligne n’est pas proposée, aucun pack n’est vendu. Les nouveaux abonnés Workbench éligibles bénéficient d’un essai gratuit de 14 jours ; les formules AI n’en comportent pas. Une formule se renouvelle automatiquement, sauf résiliation au moins un jour avant la fin de la période, dans votre Apple Account. Tous les paiements, renouvellements, remboursements et restaurations sont gérés par Apple selon les conditions d’Apple ; le développeur ne voit ni ne conserve jamais vos informations de paiement. Les prix peuvent évoluer pour l’avenir, après notification — jamais rétroactivement. Quels que soient la formule ou son état : vos documents, votre registre et vos rapports vous appartiennent, restent sur votre appareil, restent lisibles et exportables gratuitement, et aucun état de facturation ne supprime ni ne verrouille jamais les données que vous avez créées."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "सभी नौ पेशे, Mac App Store के माध्यम से एक स्वतः-नवीनीकृत होने वाली सदस्यता के रूप में चार स्तरों पर बेचे जाते हैं, हर एक मासिक या वार्षिक, आपके स्टोरफ़्रंट के लिए दिखाए गए मूल्य पर: Workbench (हमारा कोई AI नहीं; आपकी अपनी Anthropic कुंजी के साथ ऑनलाइन AI, जिसका बिल Anthropic देता है), AI Included (प्रति माह 2,000 AI क्रेडिट), AI Pro (प्रति माह 6,000 AI क्रेडिट, वार्षिक प्लान पर प्रति माह 5,400, और पूरे केस की बड़ी रीडिंग) और Highest Precision (प्रति माह 15,000 AI क्रेडिट, वार्षिक प्लान पर प्रति माह 13,500; हर उत्तर को एक अलग AI रीडिंग द्वारा दूसरी बार पढ़ा जाता है और PDF तथा चित्रों का हर पृष्ठ छवि के रूप में पढ़ा जाता है); जहाँ ऑनलाइन AI उपलब्ध नहीं कराया जाता, वहाँ केवल Workbench बेचा जाता है। एक क्रेडिट AI प्रदाता की लागत के US$0.01 के बराबर है; हर अनुरोध के लिए उतना ही शुल्क लिया जाता है जितनी उसकी वास्तविक लागत रही। क्रेडिट पैक (500 या 2,000 क्रेडिट) कभी समाप्त नहीं होते: AI प्लान के साथ ख़रीदे जाने पर वे महीने के क्रेडिट के बाद ख़र्च होते हैं; उन्हें बिना किसी सदस्यता के भी ख़रीदा जा सकता है (जितना उपयोग उतना भुगतान), और तब वे केवल ऑनलाइन AI का भुगतान करते हैं — दस्तावेज़ जोड़ने, संपादन और जॉब के लिए फिर भी सदस्यता चाहिए। जहाँ ऑनलाइन AI उपलब्ध नहीं कराया जाता, वहाँ कोई पैक नहीं बेचा जाता। पात्र नए Workbench सदस्यों को 14 दिन का निःशुल्क ट्रायल मिलता है; AI प्लान में कोई ट्रायल नहीं है। कोई प्लान स्वतः नवीनीकृत हो जाता है, जब तक कि उसे अवधि समाप्त होने से कम से कम एक दिन पहले आपके Apple Account में रद्द न कर दिया जाए। सभी भुगतान, नवीनीकरण, रिफ़ंड और पुनर्स्थापनाएँ Apple द्वारा Apple की शर्तों के अधीन सँभाले जाते हैं; डेवलपर आपके भुगतान विवरण कभी न देखता है, न संग्रहीत करता है। मूल्य सूचना देकर भविष्यलक्षी रूप से बदल सकते हैं — कभी भूतलक्षी रूप से नहीं। प्लान या उसकी स्थिति चाहे जो भी हो: आपके दस्तावेज़, रिकॉर्ड-बही और रिपोर्ट आपके ही रहते हैं, आपके डिवाइस पर रहते हैं, बिना किसी शुल्क के पढ़ने योग्य और निर्यात योग्य रहते हैं, और बिलिंग की कोई भी स्थिति आपके द्वारा बनाए गए डेटा को कभी न मिटाती है, न उस तक पहुँच रोकती है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tutte e nove le professioni, vendute tramite il Mac App Store come un unico abbonamento a rinnovo automatico su quattro livelli, ciascuno mensile o annuale, al prezzo indicato per il Suo storefront: Workbench (nessuna AI fornita da noi; AI online con la Sua chiave Anthropic, fatturata da Anthropic), AI Included (2.000 crediti AI al mese), AI Pro (6.000 crediti AI al mese, 5.400 al mese con il piano annuale, e letture di casi interi più ampie) e Highest Precision (15.000 crediti AI al mese, 13.500 al mese con il piano annuale; ogni risposta viene letta una seconda volta da una lettura AI separata e ogni pagina di PDF e immagini viene letta come immagine); dove l'AI online non è offerta è venduto solo Workbench. Un credito corrisponde a 0,01 US$ del costo del fornitore di AI; a ogni richiesta viene addebitato quanto è effettivamente costata. I pacchetti di crediti (500 o 2.000 crediti) non scadono mai: se acquistati con un piano AI, vengono utilizzati dopo i crediti del mese; possono anche essere acquistati senza alcun abbonamento (a consumo), e in tal caso pagano solo l'AI online — aggiungere documenti, modificare ed eseguire attività richiedono comunque un abbonamento. Dove l'AI online non è offerta non è venduto alcun pacchetto. I nuovi abbonati Workbench idonei ricevono una prova gratuita di 14 giorni; i piani AI non ne prevedono. Un piano si rinnova automaticamente se non viene disdetto, nel Suo Account Apple, almeno un giorno prima della fine del periodo. Tutti i pagamenti, i rinnovi, i rimborsi e i ripristini sono gestiti da Apple secondo le condizioni di Apple; lo sviluppatore non vede né conserva mai i Suoi dati di pagamento. I prezzi possono cambiare per il futuro con preavviso — mai retroattivamente. Qualunque sia il piano o il suo stato: i Suoi documenti, il Suo archivio e le Sue relazioni restano Suoi, restano sul Suo dispositivo, restano leggibili ed esportabili gratuitamente, e nessuno stato di fatturazione elimina o rende inaccessibili i dati da Lei creati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "9つの職種すべてを、Mac App Store を通じて1つの自動更新サブスクリプションとして4つのレベルで販売しており、各レベルとも、お客様のストアフロントに表示される価格で月額または年額を選べます。Workbench（当方の AI は含まれません。オンライン AI はお客様ご自身の Anthropic キーで利用し、Anthropic から請求されます）、AI Included（月2,000 AI クレジット）、AI Pro（月6,000 AI クレジット、年額プランでは月5,400、より大きな案件全体の読み取り）および Highest Precision（月15,000 AI クレジット、年額プランでは月13,500。すべての回答を別の AI による読み取りで再確認し、PDF と画像のすべてのページを画像として読み取ります）です。オンライン AI が提供されない地域では、Workbench のみが販売されます。1クレジットは AI プロバイダの費用の US$0.01 に相当し、各リクエストには実際にかかった費用が課金されます。クレジットパック（500 または 2,000 クレジット）には有効期限がありません。AI プランとともに購入した場合は、その月のクレジットの後に使用されます。また、サブスクリプションなしで購入することもでき（従量課金）、その場合はオンライン AI の支払いにのみ使用されます。書類の追加、編集およびジョブには引き続きサブスクリプションが必要です。オンライン AI が提供されない地域では、パックは販売されません。対象となる Workbench の新規登録者には14日間の無料トライアルがあります。AI プランには無料トライアルはありません。プランは、期間終了の少なくとも1日前までにお客様の Apple Account で解約されない限り、自動的に更新されます。すべての支払い、更新、返金および復元は、Apple の規約に基づき Apple が取り扱います。開発者がお客様の支払い情報を目にしたり保存したりすることはありません。価格は通知のうえ将来に向かって変更されることがありますが、遡って変更されることはありません。プランやその状態にかかわらず、お客様の書類、台帳およびレポートはお客様のものであり、お客様のデバイス上にとどまり、無料で引き続き閲覧および書き出しが可能です。いかなる請求状態によっても、お客様が作成したデータが削除されたり、アクセスできなくされたりすることはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "9개 직업을 모두, Mac App Store를 통해 하나의 자동 갱신 구독으로 네 가지 등급으로 판매하며, 각 등급은 귀하의 스토어프론트에 표시된 가격으로 월간 또는 연간으로 선택할 수 있습니다. Workbench(당사의 AI는 포함되지 않으며, 온라인 AI는 귀하 본인의 Anthropic 키로 사용하고 Anthropic이 요금을 청구합니다), AI Included(월 2,000 AI 크레딧), AI Pro(월 6,000 AI 크레딧, 연간 요금제는 월 5,400, 더 큰 사건 전체 읽기) 및 Highest Precision(월 15,000 AI 크레딧, 연간 요금제는 월 13,500. 모든 답변을 별도의 AI 읽기로 한 번 더 읽고, PDF와 사진의 모든 페이지를 이미지로 읽습니다)입니다. 온라인 AI가 제공되지 않는 곳에서는 Workbench만 판매됩니다. 1크레딧은 AI 제공자 비용의 US$0.01에 해당하며, 각 요청에는 실제로 든 비용이 청구됩니다. 크레딧 팩(500 또는 2,000크레딧)은 만료되지 않습니다. AI 요금제와 함께 구입한 경우 해당 월의 크레딧을 다 쓴 후에 사용됩니다. 구독 없이 구입할 수도 있으며(사용한 만큼 결제), 이 경우 온라인 AI 비용으로만 사용됩니다. 문서 추가, 편집 및 작업에는 여전히 구독이 필요합니다. 온라인 AI가 제공되지 않는 곳에서는 팩이 판매되지 않습니다. 자격을 갖춘 Workbench 신규 구독자는 14일 무료 체험을 받을 수 있으며, AI 요금제에는 무료 체험이 없습니다. 요금제는 기간 종료 최소 하루 전까지 귀하의 Apple Account에서 해지하지 않으면 자동으로 갱신됩니다. 모든 결제, 갱신, 환불 및 복원은 Apple의 약관에 따라 Apple이 처리하며, 개발자는 귀하의 결제 정보를 보거나 저장하지 않습니다. 가격은 고지 후 장래에 대해 변경될 수 있으며, 소급하여 변경되지 않습니다. 요금제나 그 상태와 관계없이, 귀하의 문서, 원장 및 보고서는 귀하의 것이며, 귀하의 기기에 머무르고, 무료로 계속 읽고 내보낼 수 있으며, 어떠한 청구 상태도 귀하가 만든 데이터를 삭제하거나 접근할 수 없게 잠그지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Todas as nove profissões, vendidas pela Mac App Store como uma única assinatura de renovação automática em quatro níveis, cada um mensal ou anual, pelo preço exibido para a sua loja: Workbench (sem AI nossa; AI online com sua própria chave da Anthropic, cobrada pela Anthropic), AI Included (2.000 créditos de AI por mês), AI Pro (6.000 créditos de AI por mês, 5.400 por mês no plano anual, e leituras maiores de casos inteiros) e Highest Precision (15.000 créditos de AI por mês, 13.500 por mês no plano anual; cada resposta é lida uma segunda vez por uma leitura de AI separada, e cada página de PDFs e imagens é lida como imagem); onde a AI online não é oferecida, somente o Workbench é vendido. Um crédito equivale a US$0.01 do custo do provedor de AI; cada solicitação é cobrada pelo que de fato custou. Os pacotes de créditos (500 ou 2.000 créditos) nunca expiram: comprados com um plano de AI, são usados depois dos créditos do mês; também podem ser comprados sem nenhuma assinatura (pagamento por uso) e, nesse caso, pagam apenas a AI online — adicionar documentos, editar e executar tarefas continuam exigindo uma assinatura. Onde a AI online não é oferecida, nenhum pacote é vendido. Novos assinantes elegíveis do Workbench recebem um teste gratuito de 14 dias; os planos de AI não têm teste. Um plano é renovado automaticamente, a menos que seja cancelado na sua Conta Apple pelo menos um dia antes do fim do período. Todos os pagamentos, renovações, reembolsos e restaurações são gerenciados pela Apple, nos termos da Apple; o desenvolvedor nunca vê nem armazena seus dados de pagamento. Os preços podem mudar para o futuro, mediante aviso — nunca retroativamente. Qualquer que seja o plano ou a sua situação: seus documentos, base de registros e relatórios continuam sendo seus, permanecem no seu dispositivo, continuam legíveis e exportáveis sem custo, e nenhuma situação de cobrança jamais apaga ou bloqueia dados criados por você."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "全部九种职业，通过 Mac App Store 以一种自动续期订阅出售，分四个级别，每个级别均可按月或按年订阅，价格以你所在店面显示的为准：Workbench（不含我们的 AI；可使用你自己的 Anthropic 密钥使用联网 AI，由 Anthropic 计费）、AI Included（每月 2,000 个 AI 点数）、AI Pro（每月 6,000 个 AI 点数，年度方案为每月 5,400 个，并可进行更大规模的整案读取）以及 Highest Precision（每月 15,000 个 AI 点数，年度方案为每月 13,500 个；每个回答都由另一次独立的 AI 读取再读一遍，PDF 和图片的每一页都作为图像读取）；在不提供联网 AI 的地方只出售 Workbench。一个点数相当于 AI 提供商成本中的 US$0.01；每个请求按其实际成本收费。点数包（500 或 2,000 个点数）永不过期：与 AI 方案一起购买时，会在当月点数用完后使用；也可以在没有任何订阅的情况下购买（按需付费），此时仅用于支付联网 AI——添加文稿、编辑和任务仍需要订阅。在不提供联网 AI 的地方不出售点数包。符合条件的 Workbench 新订阅者可获得 14 天免费试用；AI 方案不提供免费试用。除非你至少在当期结束前一天在你的 Apple Account 中取消，否则方案将自动续订。所有付款、续订、退款和恢复均由 Apple 依据 Apple 的条款处理；开发者从不查看或存储你的付款信息。价格可能在通知后对未来生效地调整——绝不追溯。无论方案或其状态如何：你的文稿、记录库和报告始终归你所有，保留在你的设备上，始终可免费读取和导出，任何计费状态都绝不会删除或锁定你创建的数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "全部九種職業，透過 Mac App Store 以單一自動續訂訂閱販售，分為四個等級，每個等級均可按月或按年訂閱，價格以您所在店面顯示者為準：Workbench（不含我們的 AI；可使用您自己的 Anthropic 密鑰使用線上 AI，由 Anthropic 計費）、AI Included（每月 2,000 點 AI 點數）、AI Pro（每月 6,000 點 AI 點數，年度方案為每月 5,400 點，並可進行更大規模的整案讀取）以及 Highest Precision（每月 15,000 點 AI 點數，年度方案為每月 13,500 點；每個回答都由另一次獨立的 AI 讀取再讀一遍，PDF 與圖片的每一頁都以影像方式讀取）；在不提供線上 AI 的地方只販售 Workbench。一點點數相當於 AI 供應商成本中的 US$0.01；每個請求按其實際成本收費。點數包（500 或 2,000 點）永不過期：與 AI 方案一併購買時，會在當月點數用完後使用；也可在沒有任何訂閱的情況下購買（隨用隨付），此時僅用於支付線上 AI——加入文件、編輯與工作仍需訂閱。在不提供線上 AI 的地方不販售點數包。符合資格的 Workbench 新訂閱者可獲得 14 天免費試用；AI 方案不提供免費試用。除非您至少在當期結束前一天於您的 Apple Account 中取消，否則方案將自動續訂。所有付款、續訂、退款與回復均由 Apple 依據 Apple 的條款處理；開發者從不檢視或儲存您的付款資訊。價格可能於通知後對未來生效地調整——絕不溯及既往。無論方案或其狀態為何：您的文件、紀錄庫與報告始終歸您所有，保留在您的裝置上，始終可免費閱讀與匯出，任何計費狀態都絕不會刪除或鎖定您建立的資料。"
+          }
+        }
+      }
+    },
+    "legal.termsStatement" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bereitgestellt „wie besehen“, ohne Gewährleistung jeglicher Art. Soweit gesetzlich zulässig, haftet der Entwickler nicht für Verluste oder Schäden, die aus der Nutzung der App oder dem Vertrauen auf ihre Ergebnisse entstehen. Sie bestätigen, dass Sie rechtlich befugt sind, die von Ihnen hinzugefügten Dokumente einzulesen und zu analysieren, und dass Sie die App rechtmäßig nutzen werden – nicht zur rechtswidrigen Überwachung, zur Belästigung oder zur Verletzung der Privatsphäre oder der Vertraulichkeit anderer (einschließlich rechtlich privilegierten Materials, zu dessen Prüfung Sie nicht berechtigt sind)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provided “as is”, without warranty of any kind. To the maximum extent permitted by law, the developer is not liable for any loss or damage arising from use of the app or reliance on its output. You confirm you have the legal right to ingest and analyse the documents you add, and that you will use the app lawfully — not for unlawful surveillance, harassment, or to violate anyone’s privacy or confidentiality (including legally privileged material you are not entitled to review)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se proporciona «tal cual», sin garantía de ningún tipo. En la máxima medida permitida por la ley, el desarrollador no será responsable de ninguna pérdida o daño derivado del uso de la aplicación o de la confianza depositada en sus resultados. Usted confirma que tiene el derecho legal de incorporar y analizar los documentos que añade, y que utilizará la aplicación de forma lícita: no para vigilancia ilícita, acoso ni para vulnerar la privacidad o la confidencialidad de nadie (incluido el material protegido por secreto profesional que usted no esté autorizado a revisar)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’app est fournie « en l’état », sans garantie d’aucune sorte. Dans toute la mesure permise par la loi, le développeur n’est responsable d’aucune perte ni d’aucun dommage découlant de l’utilisation de l’app ou de la confiance accordée à ses résultats. Vous confirmez disposer du droit d’intégrer et d’analyser les documents que vous ajoutez, et vous engagez à utiliser l’app de manière licite — et non à des fins de surveillance illicite, de harcèlement ou d’atteinte à la vie privée ou à la confidentialité d’autrui (y compris des éléments couverts par un privilège juridique que vous n’êtes pas autorisé à examiner)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“जैसा है” के आधार पर, किसी भी प्रकार की वारंटी के बिना प्रदान किया गया। विधि द्वारा अनुमत अधिकतम सीमा तक, डेवलपर ऐप के उपयोग से या उसके परिणामों पर भरोसा करने से उत्पन्न किसी भी हानि या क्षति के लिए उत्तरदायी नहीं है। आप पुष्टि करते हैं कि आपके द्वारा जोड़े गए दस्तावेज़ों को ऐप में लाने और उनका विश्लेषण करने का आपको विधिक अधिकार है, और आप ऐप का उपयोग विधिसम्मत रूप से करेंगे — विधिविरुद्ध निगरानी, उत्पीड़न, या किसी की गोपनीयता या गोपनीय जानकारी का उल्लंघन करने के लिए नहीं (जिसमें विधिक रूप से विशेषाधिकार-प्राप्त वह सामग्री शामिल है जिसकी समीक्षा का आपको अधिकार नहीं है)।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fornita «così com'è», senza garanzia di alcun tipo. Nella misura massima consentita dalla legge, lo sviluppatore non è responsabile di alcuna perdita o danno derivante dall'uso dell'app o dall'affidamento sui suoi risultati. Lei conferma di avere il diritto legale di acquisire e analizzare i documenti che aggiunge, e che utilizzerà l'app in modo lecito — non per sorveglianza illecita, molestie o per violare la privacy o la riservatezza di chiunque (incluso materiale coperto da segreto professionale che Lei non ha diritto di esaminare)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "「現状有姿」で、いかなる種類の保証もなく提供されます。法令で認められる最大限の範囲において、開発者は、本アプリの使用またはその出力への依拠から生じるいかなる損失または損害についても責任を負いません。お客様は、追加する書類を取り込み分析する法的権利を有していること、および本アプリを適法に使用すること、すなわち違法な監視や嫌がらせのために使用せず、また何人のプライバシーまたは秘密（お客様に閲覧する権限のない、法的な秘匿特権のある資料を含みます）も侵害するために使用しないことを確認するものとします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“있는 그대로”, 어떠한 종류의 보증도 없이 제공됩니다. 법률이 허용하는 최대 범위에서, 개발자는 앱의 사용 또는 그 출력에 대한 의존으로 인해 발생하는 어떠한 손실이나 손해에 대해서도 책임을 지지 않습니다. 귀하는 추가하는 문서를 수집하고 분석할 법적 권리가 있음을 확인하며, 앱을 적법하게 사용할 것임을 확인합니다. 즉, 불법적인 감시나 괴롭힘을 위해, 또는 누구의 사생활이나 비밀(귀하가 검토할 권한이 없는, 법적으로 비닉특권이 인정되는 자료를 포함합니다)을 침해하기 위해 사용하지 않을 것임을 확인합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fornecido “no estado em que se encontra”, sem garantia de qualquer espécie. Na máxima extensão permitida por lei, o desenvolvedor não se responsabiliza por qualquer perda ou dano decorrente do uso do app ou da confiança em seus resultados. Você confirma que tem o direito legal de incorporar e analisar os documentos que adiciona e que usará o app de forma lícita — não para vigilância ilícita, assédio ou para violar a privacidade ou a confidencialidade de qualquer pessoa (incluindo material protegido por sigilo profissional que você não tenha o direito de examinar)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "按“现状”提供，不附带任何形式的保证。在法律允许的最大范围内，开发者不对因使用本 App 或依赖其输出而产生的任何损失或损害承担责任。你确认你拥有导入和分析你所添加文稿的合法权利，并确认你将合法使用本 App——不用于非法监视、骚扰，或侵犯任何人的隐私或保密权（包括你无权审阅的受法律特权保护的材料）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "依「現狀」提供，不附帶任何形式的保證。在法律允許的最大範圍內，開發者不對因使用本 App 或依賴其輸出而產生的任何損失或損害負擔責任。您確認您擁有匯入與分析您所加入文件的合法權利，並確認您將合法使用本 App——不用於不法監視、騷擾，或侵害任何人的隱私或保密權（包括您無權審閱的受法律特權保護資料）。"
+          }
+        }
+      }
+    },
+    "legal.thirdPartyStatement" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entwickelt mit Apple-Frameworks (Vision, Speech, Natural Language, Core ML). Schriftliche Antworten verwenden die On-Device-Foundation-Models von Apple (Teil von macOS 26 und neuer, sofern verfügbar); kein Schlussfolgerungsmodell eines Drittanbieters wird mit der App ausgeliefert. Die semantische Suche verwendet mitgelieferte BGE-Einbettungs- und Reranker-Modelle auf dem Gerät (BAAI, MIT-Lizenz). Das Register wird mit SQLCipher (Zetetic LLC, BSD-artige Lizenz) unter Verwendung von CommonCrypto von Apple verschlüsselt. Im Modus „Privat“ erfolgt die gesamte Verarbeitung auf dem Gerät; die Modelllizenzen und Hinweise zu Drittanbietern sind in der App enthalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built with Apple frameworks (Vision, Speech, Natural Language, Core ML). Written answers use Apple’s on-device Foundation Models (part of macOS 26 and later, where available); no third-party reasoning model ships with the app. Semantic search uses bundled on-device BGE embedding + reranker models (BAAI, MIT licence). The ledger is encrypted with SQLCipher (Zetetic LLC, BSD-style licence) using Apple’s CommonCrypto. In Private mode all processing is on-device; the model licences and third-party notices ship inside the app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desarrollada con frameworks de Apple (Vision, Speech, Natural Language, Core ML). Las respuestas escritas usan los Foundation Models en el dispositivo de Apple (parte de macOS 26 y posteriores, donde estén disponibles); la aplicación no incluye ningún modelo de razonamiento de terceros. La búsqueda semántica usa modelos BGE integrados en el dispositivo de embeddings y de reordenación (BAAI, licencia MIT). El registro está cifrado con SQLCipher (Zetetic LLC, licencia de tipo BSD) mediante CommonCrypto de Apple. En el modo Privado todo el procesamiento se realiza en el dispositivo; las licencias de los modelos y los avisos de terceros se incluyen en la aplicación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conçue avec les frameworks d’Apple (Vision, Speech, Natural Language, Core ML). Les réponses rédigées utilisent les Foundation Models sur l’appareil d’Apple (intégrés à macOS 26 et versions ultérieures, lorsqu’ils sont disponibles) ; aucun modèle de raisonnement tiers n’est fourni avec l’app. La recherche sémantique utilise des modèles BGE d’embedding et de reclassement intégrés, exécutés sur l’appareil (BAAI, licence MIT). Le registre est chiffré avec SQLCipher (Zetetic LLC, licence de type BSD) au moyen de CommonCrypto d’Apple. En mode Privé, tout le traitement a lieu sur l’appareil ; les licences des modèles et les mentions relatives aux tiers sont fournies dans l’app."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple फ़्रेमवर्क (Vision, Speech, Natural Language, Core ML) के साथ निर्मित। लिखित उत्तर Apple के ऑन-डिवाइस Foundation Models (macOS 26 और बाद के संस्करणों का भाग, जहाँ उपलब्ध हो) का उपयोग करते हैं; ऐप के साथ किसी तृतीय पक्ष का कोई रीज़निंग मॉडल नहीं आता। सिमेंटिक खोज ऐप में शामिल ऑन-डिवाइस BGE एम्बेडिंग + रीरैंकर मॉडल (BAAI, MIT लाइसेंस) का उपयोग करती है। रिकॉर्ड-बही Apple के CommonCrypto का उपयोग करते हुए SQLCipher (Zetetic LLC, BSD-शैली लाइसेंस) से एन्क्रिप्ट की जाती है। निजी मोड में सारा प्रसंस्करण डिवाइस पर ही होता है; मॉडल लाइसेंस और तृतीय-पक्ष सूचनाएँ ऐप के भीतर ही आती हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Realizzata con i framework di Apple (Vision, Speech, Natural Language, Core ML). Le risposte scritte usano i Foundation Models di Apple sul dispositivo (parte di macOS 26 e versioni successive, ove disponibili); con l'app non viene fornito alcun modello di ragionamento di terze parti. La ricerca semantica usa modelli BGE integrati sul dispositivo per embedding e riordinamento (BAAI, licenza MIT). L'archivio è cifrato con SQLCipher (Zetetic LLC, licenza di tipo BSD) tramite CommonCrypto di Apple. In modalità Privato tutta l'elaborazione avviene sul dispositivo; le licenze dei modelli e le note di terze parti sono incluse nell'app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple のフレームワーク（Vision、Speech、Natural Language、Core ML）を使用して構築されています。文章による回答には、Apple のデバイス上の Foundation Models（macOS 26 以降の一部、利用可能な場合）を使用します。第三者の推論モデルは本アプリに同梱されていません。意味検索には、同梱されたデバイス上の BGE 埋め込みモデルおよびリランカーモデル（BAAI、MIT ライセンス）を使用します。台帳は、Apple の CommonCrypto を用いて SQLCipher（Zetetic LLC、BSD 型ライセンス）で暗号化されます。プライベートモードでは、すべての処理がデバイス上で行われます。モデルのライセンスおよび第三者に関する通知は、本アプリに同梱されています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple 프레임워크(Vision, Speech, Natural Language, Core ML)로 제작되었습니다. 글로 된 답변에는 Apple의 기기 내 Foundation Models(macOS 26 이상의 일부, 사용 가능한 경우)를 사용하며, 제3자 추론 모델은 앱에 포함되어 있지 않습니다. 의미 검색에는 앱에 포함된 기기 내 BGE 임베딩 및 리랭커 모델(BAAI, MIT 라이선스)을 사용합니다. 원장은 Apple의 CommonCrypto를 사용하여 SQLCipher(Zetetic LLC, BSD 계열 라이선스)로 암호화됩니다. 비공개 모드에서는 모든 처리가 기기 내에서 이루어지며, 모델 라이선스와 제3자 고지는 앱에 포함되어 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desenvolvido com frameworks da Apple (Vision, Speech, Natural Language, Core ML). As respostas escritas usam os modelos Foundation Models no dispositivo da Apple (parte do macOS 26 e posteriores, onde disponíveis); nenhum modelo de raciocínio de terceiros acompanha o app. A busca semântica usa modelos BGE de embedding e de reranqueamento incluídos e executados no dispositivo (BAAI, licença MIT). A base de registros é criptografada com SQLCipher (Zetetic LLC, licença no estilo BSD) usando o CommonCrypto da Apple. No modo Privado, todo o processamento ocorre no dispositivo; as licenças dos modelos e os avisos de terceiros vêm dentro do app."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "使用 Apple 框架（Vision、Speech、Natural Language、Core ML）构建。书面回答使用 Apple 的设备端 FoundationModels（macOS 26 及更高版本的一部分，在可用的情况下）；App 不附带任何第三方推理模型。语义搜索使用内置的设备端 BGE 嵌入模型和重排序模型（BAAI，MIT 许可证）。记录库使用 SQLCipher（Zetetic LLC，BSD 类许可证）并借助 Apple 的 CommonCrypto 加密。在私密模式下，所有处理均在设备上进行；模型许可证和第三方声明随 App 一同提供。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "使用 Apple 框架（Vision、Speech、Natural Language、Core ML）建構。書面回答使用 Apple 的裝置端 FoundationModels（macOS 26 及更新版本的一部分，在可用的情況下）；App 不附帶任何第三方推理模型。語意搜尋使用內建的裝置端 BGE 嵌入模型與重新排序模型（BAAI，MIT 授權）。紀錄庫使用 SQLCipher（Zetetic LLC，BSD 類授權）並藉由 Apple 的 CommonCrypto 加密。在私密模式下，所有處理均在裝置上進行；模型授權與第三方聲明隨 App 一同提供。"
+          }
+        }
+      }
+    },
+    "legal.title.accuracy" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Genauigkeit – prüfen Sie jede Antwort"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accuracy — verify every answer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Exactitud: verifique cada respuesta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Exactitude — vérifiez chaque réponse"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "सटीकता — हर उत्तर सत्यापित करें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Accuratezza — verifichi ogni risposta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正確性 — すべての回答をご確認ください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "정확성 — 모든 답변을 확인하십시오"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Precisão — verifique cada resposta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "准确性——核实每一个回答"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正確性——核實每一個回答"
+          }
+        }
+      }
+    },
+    "legal.title.aiOutput" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI-Ergebnisse – Prüfung durch einen Menschen erforderlich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI output — human review required"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Resultados de AI: se requiere revisión humana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Résultats de l’AI — vérification humaine requise"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI परिणाम — मानवीय समीक्षा अनिवार्य"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Risultati dell'AI — revisione umana obbligatoria"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI の出力 — 人による確認が必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI 출력 — 사람의 검토가 필요합니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Resultados de AI — revisão humana obrigatória"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI 输出——必须经人审查"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI 輸出——必須經人審查"
+          }
+        }
+      }
+    },
+    "legal.title.changes" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Änderungen dieser Hinweise"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes to these notices"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambios en estos avisos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modifications de ces mentions"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इन सूचनाओं में परिवर्तन"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modifiche alle presenti avvertenze"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "これらの通知の変更"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 고지의 변경"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alterações destes avisos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本声明的变更"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本聲明的變更"
+          }
+        }
+      }
+    },
+    "legal.title.liability" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gewährleistung und Haftung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warranty & liability"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Garantía y responsabilidad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Garantie et responsabilité"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "वारंटी और दायित्व"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Garanzia e responsabilità"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "保証および責任"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "보증 및 책임"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Garantia e responsabilidade"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "保证与责任"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "保證與責任"
+          }
+        }
+      }
+    },
+    "legal.title.noRelationship" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kein berufliches Mandatsverhältnis"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No professional relationship"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin relación profesional"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucune relation professionnelle"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "कोई व्यावसायिक संबंध नहीं"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nessun rapporto professionale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "専門的な関係は生じません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "전문적 관계 없음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nenhuma relação profissional"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "不构成专业关系"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "不構成專業關係"
+          }
+        }
+      }
+    },
+    "legal.title.privacy" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Datenschutz – privat durch Gestaltung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy — private by design"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacidad: privacidad desde el diseño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Confidentialité — privé dès la conception"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "गोपनीयता — संरचना से ही निजी"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacy — privata per progettazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "プライバシー — 設計段階からの保護"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "개인정보 보호 — 설계 단계부터 보호"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacidade — privado por concepção"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "隐私——设计即私密"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "隱私——設計即私密"
+          }
+        }
+      }
+    },
+    "legal.title.responsibility" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ihre Verantwortung – Daten, Backup, rechtmäßige Nutzung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your responsibilities — data, backup, lawful use"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sus responsabilidades: datos, copia de seguridad, uso lícito"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vos responsabilités — données, sauvegarde, utilisation licite"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "आपके उत्तरदायित्व — डेटा, बैकअप, विधिसम्मत उपयोग"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le Sue responsabilità — dati, backup, uso lecito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "お客様の責任 — データ、バックアップ、適法な使用"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "귀하의 책임 — 데이터, 백업, 적법한 사용"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Suas responsabilidades — dados, backup, uso lícito"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的责任——数据、备份、合法使用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "您的責任——資料、備份、合法使用"
+          }
+        }
+      }
+    },
+    "legal.title.sop" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Standards und SOPs – Auslegung, keine Zertifizierung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standards & SOPs — interpretation, not certification"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Normas y SOP: interpretación, no certificación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Normes et SOP — interprétation, et non certification"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "मानक और SOP — व्याख्या, प्रमाणन नहीं"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Standard e SOP — interpretazione, non certificazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "基準と SOP — 解釈であり、認証ではありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "표준 및 SOP — 해석이며 인증이 아닙니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Normas e POPs — interpretação, não certificação"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "标准与 SOP——解读，而非认证"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "標準與 SOP——解讀，而非認證"
+          }
+        }
+      }
+    },
+    "legal.title.subscription" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zahlungen und Abonnements"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payments & subscriptions"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pagos y suscripciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paiements et abonnements"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "भुगतान और सदस्यताएँ"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pagamenti e abbonamenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "支払いとサブスクリプション"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "결제 및 구독"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pagamentos e assinaturas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "付款与订阅"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "付款與訂閱"
+          }
+        }
+      }
+    },
+    "legal.title.terms" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bedingungen – bereitgestellt „wie besehen“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms — provided “as is”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Condiciones: se proporciona «tal cual»"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conditions — app fournie « en l’état »"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "शर्तें — “जैसा है” के आधार पर प्रदान"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Condizioni — fornita «così com'è»"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "規約 — 「現状有姿」で提供"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "약관 — “있는 그대로” 제공"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termos — fornecido “no estado em que se encontra”"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "条款——按“现状”提供"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "條款——依「現狀」提供"
+          }
+        }
+      }
+    },
+    "legal.title.thirdParty" : {
+      "comment" : "Legal notice (Settings ▸ Legal & Privacy, owner 2026-12-12), shown as a machine translation; the English text governs. Translate faithfully and completely; keep Investigations Made Easy, Apple, App Store, Anthropic (Claude), amounts, numbers and plan names exactly as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Danksagungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acknowledgments"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agradecimientos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remerciements"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "आभार"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Riconoscimenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "謝辞"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "감사의 글"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agradecimentos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "致谢"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "致謝"
+          }
+        }
+      }
+    },
     "procedure.add" : {
       "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",
