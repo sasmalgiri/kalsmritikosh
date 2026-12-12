@@ -119,13 +119,13 @@ struct FormStandardsATests {
                                                     choice: CaseIssuanceChoice(recipient: CaseOutputRecipient(kind: .reviewer)), interface: .en, exportPreference: nil)
         let url = s.temp.appendingPathComponent("broken.pdf")
         let thrown = await #expect(throws: CaseOutputError.self) {
-            _ = try await s.store.issue(fa, format: .pdf, issuance: i, to: url, actor: "Ada") { throw RenderBroke() }
+            _ = try await s.store.issue(fa, format: .pdf, issuance: i, to: url, actor: "Ada", requestID: UUID()) { throw RenderBroke() }
         }
         #expect(thrown == .renderFailed("the schedule could not be drawn"))
         #expect(thrown?.errorDescription?.contains("the schedule could not be drawn") == true && thrown?.errorDescription?.contains("draft is unchanged") == true)
         let empty = s.temp.appendingPathComponent("empty.docx")
         await #expect(throws: CaseOutputError.emptyBusinessContent) {
-            _ = try await s.store.issue(fa, format: .docx, issuance: i, to: empty, actor: "Ada") { " \n" }
+            _ = try await s.store.issue(fa, format: .docx, issuance: i, to: empty, actor: "Ada", requestID: UUID()) { " \n" }
         }
         #expect(!FileManager.default.fileExists(atPath: url.path) && !FileManager.default.fileExists(atPath: empty.path), "no deliverable")
         let records = try await s.outputs.outputs(caseID: s.caseID)
@@ -134,11 +134,77 @@ struct FormStandardsATests {
         #expect(try await s.store.load(ForensicScheduleRecord.self, id: fa.id, caseID: s.caseID) == fa, "the draft is preserved")
         // The issue then succeeds once the content renders.
         let ok = s.temp.appendingPathComponent("ok.pdf")
-        let issued = try await s.store.issue(fa, format: .pdf, issuance: i, to: ok, actor: "Ada") { preview }
+        let issued = try await s.store.issue(fa, format: .pdf, issuance: i, to: ok, actor: "Ada", requestID: UUID()) { preview }
         #expect(!issued.reused && FileManager.default.fileExists(atPath: ok.path))
         // The screen passes the final render's error through instead of an empty string.
         let src = try String(contentsOf: SmartMapS9Tests.repoRoot.appendingPathComponent("Kalsmritikosh/UI/PersonaSliceViews.swift"), encoding: .utf8)
         #expect(!src.contains("(try? render(w)) ?? \"\"") && src.contains("{ try render(w) }"))
+    }
+    @Test("A1: the same saved work issued to A on A4, then to B on Letter, is two issues — a second file, its own manifest and record; the identical second request retried under its request id is one logical issue; a new request is a new issue; the retry rechecks eligibility; a verified copy is recorded as a copy")
+    func a1() async throws {
+        let s = try await SliceRig.make(); defer { s.cleanup() }
+        let doc = try await CaseFileTestSources.seedPassage(s.f.db, cases: s.f.cases, caseID: s.caseID, name: "stmt.txt", text: "Paid 100.00 to Acme.")
+        let fa = ForensicScheduleRecord(caseID: s.caseID, title: "Payments", lines: [Self.usd("100.00")])
+        let cites = [StudioEvidenceRef(sourceVersionID: doc.version)]
+        try await s.store.save(fa, actor: "Ada")
+        let d = CaseDeliverable(templateID: "fa.schedule.final", version: "1")
+        let a = try await s.outputs.resolveIssuance(caseID: s.caseID, deliverable: d,
+            choice: CaseIssuanceChoice(recipient: CaseOutputRecipient(kind: .client, name: "A Ltd"), language: .en, paper: .a4, deviationReason: "A's office prints A4"),
+            interface: .en, exportPreference: nil)
+        let b = try await s.outputs.resolveIssuance(caseID: s.caseID, deliverable: d,
+            choice: CaseIssuanceChoice(recipient: CaseOutputRecipient(kind: .client, name: "B Inc"), language: .en, paper: .letter, deviationReason: "B is in the US"),
+            interface: .en, exportPreference: nil)
+        let render: @Sendable () -> String = { [fa] in fa.markdown(locale: Locale(identifier: "en_US")) }
+        let u1 = s.temp.appendingPathComponent("a.pdf"), u2 = s.temp.appendingPathComponent("b.pdf"), u3 = s.temp.appendingPathComponent("b-retry.pdf")
+        let r1 = UUID(), r2 = UUID()
+        let first = try await s.store.issue(fa, format: .pdf, issuance: a, to: u1, actor: "Ada", requestID: r1, citations: cites, render: render)
+        let second = try await s.store.issue(fa, format: .pdf, issuance: b, to: u2, actor: "Ada", requestID: r2, citations: cites, render: render)
+        #expect(!second.reused && second.outputID != first.outputID, "a deliberate new issue has its own identity")
+        #expect(FileManager.default.fileExists(atPath: u2.path))
+        let mA = try #require(try await s.outputs.issuance(outputID: first.outputID))
+        let mB = try #require(try await s.outputs.issuance(outputID: second.outputID))
+        #expect(mA.recipient.name == "A Ltd" && mA.paper == "a4" && mB.recipient.name == "B Inc" && mB.paper == "letter", "each manifest is its own")
+        let pdfB = try Data(contentsOf: u2)
+        #expect(try await s.outputs.verifyIssued(outputID: second.outputID, bytes: pdfB) == .matches(outputID: second.outputID, issuance: mB))
+        // The identical second request, retried under the same id: one logical second issue, no new file.
+        let retry = try await s.store.issue(fa, format: .pdf, issuance: b, to: u3, actor: "Ada", requestID: r2, citations: cites, render: render)
+        #expect(retry.reused && retry.outputID == second.outputID && !FileManager.default.fileExists(atPath: u3.path))
+        #expect(try await s.outputs.issuedOutputs(caseID: s.caseID).count == 2)
+        // The same request id with a different choice is not a retry: a new issue.
+        let aLetter = try await s.outputs.resolveIssuance(caseID: s.caseID, deliverable: d,
+            choice: CaseIssuanceChoice(recipient: CaseOutputRecipient(kind: .client, name: "A Ltd"), language: .en, paper: .letter, deviationReason: "A moved to the US"),
+            interface: .en, exportPreference: nil)
+        let changed = try await s.store.issue(fa, format: .pdf, issuance: aLetter, to: s.temp.appendingPathComponent("a-letter.pdf"), actor: "Ada",
+                                              requestID: r1, citations: cites, render: render)
+        #expect(!changed.reused && changed.outputID != first.outputID)
+        // A retry still rechecks eligibility: once the source is restricted the retry is refused, the earlier receipt stays.
+        _ = try await SensitiveScopeRepository(database: s.f.db).assign(
+            target: SensitiveScopeTarget(kind: .sourceVersion, id: doc.version), sensitivity: .confidential,
+            authority: .userConfirmed(actorID: "Ada", confirmationID: UUID(), privileged: true), reason: "legal advice")
+        await #expect(throws: CaseOutputError.sourcesWithdrawn(1)) {
+            _ = try await s.store.issue(fa, format: .pdf, issuance: b, to: u3, actor: "Ada", requestID: r2, citations: cites, render: render)
+        }
+        #expect(try await s.outputs.verifyIssued(outputID: second.outputID, bytes: pdfB) == .matches(outputID: second.outputID, issuance: mB))
+        // "Save a verified copy again" also rechecks: refused now; on an unrestricted issue it saves a copy recorded as a copy.
+        await #expect(throws: CaseOutputError.sourcesWithdrawn(1)) {
+            _ = try await s.store.saveVerifiedCopy(outputID: second.outputID, original: pdfB, to: s.temp.appendingPathComponent("copy.pdf"), actor: "Ada")
+        }
+        let plain = ForensicScheduleRecord(caseID: s.caseID, title: "Plain", lines: [Self.usd("5.00")])
+        try await s.store.save(plain, actor: "Ada")
+        let issuedPlain = try await s.store.issue(plain, format: .docx, issuance: a, to: s.temp.appendingPathComponent("plain.docx"), actor: "Ada",
+                                                  requestID: UUID()) { [plain] in plain.markdown(locale: Locale(identifier: "en_US")) }
+        let plainBytes = try Data(contentsOf: s.temp.appendingPathComponent("plain.docx"))
+        await #expect(throws: CaseOutputError.copyDiffersFromReceipt) {
+            _ = try await s.store.saveVerifiedCopy(outputID: issuedPlain.outputID, original: pdfB, to: s.temp.appendingPathComponent("wrong.docx"), actor: "Ada")
+        }
+        let before = try await s.outputs.issuedOutputs(caseID: s.caseID).count
+        let copy = try await s.store.saveVerifiedCopy(outputID: issuedPlain.outputID, original: plainBytes, to: s.temp.appendingPathComponent("plain-copy.docx"), actor: "Ada")
+        #expect(copy.fileSHA256 == issuedPlain.fileSHA256 && copy.outputID != issuedPlain.outputID)
+        #expect(try Data(contentsOf: s.temp.appendingPathComponent("plain-copy.docx")) == plainBytes)
+        #expect(try await s.outputs.issuedOutputs(caseID: s.caseID).count == before + 1, "the copy is recorded")
+        let manifests = try await s.f.db.query("SELECT manifest_json FROM case_document_outputs WHERE id = ?;", [.uuid(copy.outputID)])
+        let copyManifest = try #require(manifests.first?.string(0).flatMap(CaseOutputManifest.decode))
+        #expect(copyManifest.copyOf == issuedPlain.outputID, "recorded as a copy of the issue, not a new issue")
     }
 }
 

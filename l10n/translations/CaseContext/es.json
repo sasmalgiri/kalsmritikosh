@@ -741,7 +741,6 @@
  "slice.ui.res.source": "Fuente de archivo",
  "slice.ui.res.span": "Pasaje dudoso, tal como se lee",
  "slice.ui.res.spanFirst": "Copie el pasaje dudoso tal como se lee.",
- "slice.ui.reused": "Este contenido guardado ya se emitió en este idioma y con esta plantilla; se mantiene la salida ya registrada (no se emite un segundo informe).",
  "slice.ui.revision": "Guardado — revisión %lld",
  "slice.ui.save": "Guardar",
  "slice.ui.saved": "Guardado en este caso",
@@ -1239,5 +1238,10 @@
  "slice.fa.in.no": "No",
  "slice.ui.fa.treatment": "Tratamiento de moneda (reversión en otra moneda)",
  "slice.ui.fa.treatment.help": "Solo para una reversión en una moneda distinta del movimiento que revierte: indique cómo se trata la diferencia. Cada línea queda entonces en su propia moneda.",
- "slice.fa.rounding": "Los importes se muestran con los decimales propios de cada moneda (ISO 4217: JPY 0, INR 2, KWD 3) y nunca se redondean: un importe con más cifras las muestra todas; una moneda sin precisión conocida muestra exactamente las cifras interpretadas. Cada importe tal como está escrito figura junto a su valor."
+ "slice.fa.rounding": "Los importes se muestran con los decimales propios de cada moneda (ISO 4217: JPY 0, INR 2, KWD 3) y nunca se redondean: un importe con más cifras las muestra todas; una moneda sin precisión conocida muestra exactamente las cifras interpretadas. Cada importe tal como está escrito figura junto a su valor.",
+ "slice.ui.verifiedCopy": "Guardar de nuevo una copia verificada…",
+ "slice.ui.verifiedCopy.help": "Elija el archivo emitido: se coteja con su recibo y se guarda de nuevo como copia de esa emisión, no como una emisión nueva.",
+ "slice.ui.verifiedCopy.pick": "Elija el archivo emitido.",
+ "slice.ui.verifiedCopy.saved": "Cotejado con el recibo y guardado como copia de la emisión: %@",
+ "slice.ui.reusedRetry": "Esta solicitud ya se emitió con exactamente estas opciones; la emisión ya registrada se mantiene (sin segundo informe). Para guardar otro archivo de ella, use «Guardar de nuevo una copia verificada…»."
 }

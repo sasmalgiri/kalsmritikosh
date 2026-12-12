@@ -741,7 +741,6 @@
  "slice.ui.res.source": "Fonte arquivística",
  "slice.ui.res.span": "Trecho incerto, como lido",
  "slice.ui.res.spanFirst": "Copie o trecho duvidoso como foi lido.",
- "slice.ui.reused": "Este conteúdo salvo já foi emitido neste idioma e modelo; a saída já registrada permanece (sem segundo relatório).",
  "slice.ui.revision": "Salvo — revisão %lld",
  "slice.ui.save": "Salvar",
  "slice.ui.saved": "Salvo neste caso",
@@ -1239,5 +1238,10 @@
  "slice.fa.in.no": "Não",
  "slice.ui.fa.treatment": "Tratamento de moeda (estorno em outra moeda)",
  "slice.ui.fa.treatment.help": "Apenas para um estorno em moeda diferente do movimento estornado: diga como a diferença é tratada. Cada linha fica então em sua própria moeda.",
- "slice.fa.rounding": "Os valores são mostrados com as casas decimais de cada moeda (ISO 4217: JPY 0, INR 2, KWD 3) e nunca arredondados — um valor com mais dígitos mostra todos; uma moeda sem precisão conhecida mostra exatamente os dígitos interpretados. Cada valor como escrito fica ao lado do seu valor interpretado."
+ "slice.fa.rounding": "Os valores são mostrados com as casas decimais de cada moeda (ISO 4217: JPY 0, INR 2, KWD 3) e nunca arredondados — um valor com mais dígitos mostra todos; uma moeda sem precisão conhecida mostra exatamente os dígitos interpretados. Cada valor como escrito fica ao lado do seu valor interpretado.",
+ "slice.ui.verifiedCopy": "Salvar de novo uma cópia verificada…",
+ "slice.ui.verifiedCopy.help": "Escolha o arquivo emitido: ele é conferido com o recibo e salvo de novo como cópia dessa emissão — não uma nova emissão.",
+ "slice.ui.verifiedCopy.pick": "Escolha o arquivo emitido.",
+ "slice.ui.verifiedCopy.saved": "Conferido com o recibo e salvo como cópia da emissão: %@",
+ "slice.ui.reusedRetry": "Esta solicitação já foi emitida com exatamente estas escolhas; a emissão já registrada permanece (sem segundo relatório). Para salvar outro arquivo dela, use “Salvar de novo uma cópia verificada…”."
 }

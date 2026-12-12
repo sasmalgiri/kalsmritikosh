@@ -256,6 +256,12 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
     // Issue.
     @State private var issueRequest: CaseIssueRequest?
     @State private var pendingOutput: (output: SliceOutput<M>, format: CaseIssuedFormat)?
+    /// Form standards §A1 — the identity of the issue being asked for: new for each deliberate issue; kept only to retry an
+    /// attempt of the same output and format that did not finish.
+    @State private var requestID = UUID()
+    @State private var unfinished: (output: String, format: CaseIssuedFormat, id: UUID)?
+    /// The issue a retry found already recorded (offers "Save a verified copy again…").
+    @State private var alreadyIssued: UUID?
 
     private var actor: String { actorName ?? InvestigatorProfile.name }
     private var store: PersonaWorkStore? { appState.personaWorkStore }
@@ -413,6 +419,10 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
                 }
             }
             Spacer()
+            if let issued = alreadyIssued {
+                Button(CaseContextText.text("slice.ui.verifiedCopy", "Save a verified copy again…")) { saveVerifiedCopy(issued) }
+                    .help(CaseContextText.text("slice.ui.verifiedCopy.help", "Choose the file that was issued: it is checked against its receipt and saved again as a copy of that issue — not a new issue."))
+            }
             if busy { ProgressView().controlSize(.small) }
             Button(CaseContextText.text("slice.ui.save", "Save")) { save() }
                 .disabled(reason: work == nil ? CaseContextText.text("slice.ui.nothingToSave", "Start one first.") : nil)
@@ -511,6 +521,7 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
         guard let w = work else { return }
         do { _ = try o.render(w) } catch { show(error); return }   // refused before the dialog (e.g. a public copy not yet approved)
         pendingOutput = (o, format)
+        if let u = unfinished, u.output == o.id, u.format == format { requestID = u.id } else { requestID = UUID() }
         issueRequest = CaseIssueRequest(format: format == .pdf ? .pdf : .docx, name: o.label + " — " + (w.title.isEmpty ? slice.title : w.title),
                                         deliverable: CaseDeliverable(templateID: o.id, version: "1"), render: { _ in "" })
     }
@@ -524,7 +535,9 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
         panel.nameFieldStringValue = "\(pending.output.label) - \(base).\(pending.format.rawValue)"
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }   // cancelled: nothing written, nothing recorded
-        let caseID = caseID, actor = actor, render = pending.output.render
+        let caseID = caseID, actor = actor, render = pending.output.render, request = requestID
+        unfinished = (pending.output.id, pending.format, request)
+        alreadyIssued = nil
         busy = true
         Task {
             defer { busy = false }
@@ -536,11 +549,44 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
                                                                  exportPreference: InterfaceLanguage.exportLanguage())
                 // Form standards §A5 — a render that fails now (after the preview passed) is shown with its reason; nothing is
                 // written or recorded as issued, and the saved draft stays.
-                let issued = try await store.issue(w, format: pending.format, issuance: issuance, to: url, actor: actor) { try render(w) }
+                let issued = try await store.issue(w, format: pending.format, issuance: issuance, to: url, actor: actor, requestID: request) { try render(w) }
                 refusal = nil
+                unfinished = nil
+                alreadyIssued = issued.reused ? issued.outputID : nil
                 message = issued.reused
-                    ? CaseContextText.text("slice.ui.reused", "This saved content was already issued in this language and template; the output already recorded stands (no second report).")
+                    ? CaseContextText.text("slice.ui.reusedRetry", "This request was already issued with exactly these choices; the output already recorded stands (no second report). To save another file of it, use Save a verified copy again….")
                     : String(format: CaseContextText.text("slice.ui.issued", "Issued and recorded: %@"), url.lastPathComponent)
+            } catch {
+                show(error)
+            }
+        }
+        #endif
+    }
+
+    /// Form standards §A1 — another file of an issue already made: the person picks the issued file (checked against its
+    /// receipt), then where to save the copy; the copy is recorded as a copy of that issue.
+    private func saveVerifiedCopy(_ outputID: UUID) {
+        guard let store else { return }
+        #if os(macOS)
+        let open = NSOpenPanel()
+        open.message = CaseContextText.text("slice.ui.verifiedCopy.pick", "Choose the file that was issued.")
+        open.canChooseDirectories = false; open.allowsMultipleSelection = false
+        guard open.runModal() == .OK, let original = open.url else { return }
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = original.lastPathComponent
+        panel.canCreateDirectories = true
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        let actor = actor
+        busy = true
+        Task {
+            defer { busy = false }
+            do {
+                let scoped = original.startAccessingSecurityScopedResource()
+                defer { if scoped { original.stopAccessingSecurityScopedResource() } }
+                let bytes = try Data(contentsOf: original)
+                _ = try await store.saveVerifiedCopy(outputID: outputID, original: bytes, to: url, actor: actor)
+                refusal = nil
+                message = String(format: CaseContextText.text("slice.ui.verifiedCopy.saved", "Verified against the receipt and saved as a copy of the issue: %@"), url.lastPathComponent)
             } catch {
                 show(error)
             }

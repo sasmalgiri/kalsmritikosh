@@ -5,9 +5,10 @@
 //  CS5 (owner instructions 2026-12-10, Deep Engineering §5) — the nine persona slices end with saved work another person can
 //  inspect. Each slice's work product is a versioned, case-bound record in the one studio record store (`studio_records`,
 //  keyed by the record's id, so retrying an interrupted save returns to the same draft), read and written only through the
-//  case's access policy, and issued only through the frozen output path (CaseOutputService.prepareIssuedDocument): an
-//  issue of the same saved revision in the same language and template returns the output already recorded, so a retry
-//  never makes a second report. Changing the interface language never changes what a record covers.
+//  case's access policy, and issued only through the frozen output path (CaseOutputService.prepareIssuedDocument). Each
+//  deliberate issue has its own identity (form standards §A1): only a retry of the same request with the same immutable
+//  configuration returns the output already recorded, so a retry never makes a second report while a new issue to another
+//  recipient or paper always does. Changing the interface language never changes what a record covers.
 //
 
 import Foundation
@@ -165,20 +166,37 @@ public actor PersonaWorkStore {
         return out
     }
 
-    /// Issue the saved work as a document through the frozen output path. The same saved content in the same language
-    /// and template returns the output already recorded (a retry never makes a second report).
+    /// Issue the saved work as a document through the frozen output path. Form standards §A1 — every deliberate issue has
+    /// its own identity (`requestID`, made when the person asks for the issue): a retry of the SAME request with the SAME
+    /// immutable configuration (content, template, audience and recipient, language, paper, context revision, format,
+    /// sources, redactions — CaseOutputService.issueConfiguration) returns the output already recorded, after eligibility is
+    /// rechecked; a new request, or any change in that configuration, is a new issue with its own file, manifest and record.
+    /// Another file of an issue already made is `saveVerifiedCopy`.
     public func issue<M: PersonaCaseWork>(_ m: M, format: CaseIssuedFormat, issuance: CaseIssuanceContext, to url: URL, actor: String,
-                                          citations: [StudioEvidenceRef] = [], render: @escaping @Sendable () throws -> String) async throws -> PersonaIssued {
+                                          requestID: UUID, citations: [StudioEvidenceRef] = [],
+                                          render: @escaping @Sendable () throws -> String) async throws -> PersonaIssued {
         try await CaseAccessPolicy.requireChange(database, caseID: m.caseID, actor: actor, .export)
         guard let outputs else { throw PersonaWorkError.invalid("No output service.") }
         let digest = StudioRecordRepository.sha256(try Self.encoder.encode(m))
-        let selection = "\(M.studio) \(m.id.uuidString) sha256 \(digest) \(issuance.templateID)@\(issuance.templateVersion) \(issuance.language) \(format.rawValue)"
+        let config = try await outputs.issueConfiguration(issuance: issuance, format: format, contentDigest: digest, citations: citations)
+        var selection = "\(M.studio) \(m.id.uuidString) sha256 \(digest) \(issuance.templateID)@\(issuance.templateVersion) \(issuance.language) \(format.rawValue)"
+        selection += " request \(requestID.uuidString) config \(config)"
         if let existing = try await outputs.writtenOutput(caseID: m.caseID, selection: selection) {
+            try await outputs.recheckIssueEligibility(caseID: m.caseID, kind: .studioReport, actor: actor, citations: citations)
             return PersonaIssued(outputID: existing.id, fileSHA256: existing.fileSHA256, reused: true)
         }
         let pkg = try await outputs.prepareIssuedDocument(caseID: m.caseID, kind: .studioReport, format: format, issuance: issuance, actor: actor,
                                                           citations: citations, selection: selection, render: render)
         let receipt = await outputs.writeRechecked(pkg, to: url)
+        guard receipt.status == .written else { throw PersonaWorkError.invalid(receipt.summary) }
+        return PersonaIssued(outputID: receipt.id, fileSHA256: receipt.fileSHA256, reused: false)
+    }
+
+    /// Form standards §A1 — "Save a verified copy again": another file of an issue already made, from the issued file's own
+    /// bytes (checked against the receipt, eligibility rechecked now), recorded as a copy of that issue — not a new issue.
+    public func saveVerifiedCopy(outputID: UUID, original: Data, to url: URL, actor: String) async throws -> PersonaIssued {
+        guard let outputs else { throw PersonaWorkError.invalid("No output service.") }
+        let receipt = try await outputs.saveVerifiedCopy(outputID: outputID, original: original, to: url, actor: actor)
         guard receipt.status == .written else { throw PersonaWorkError.invalid(receipt.summary) }
         return PersonaIssued(outputID: receipt.id, fileSHA256: receipt.fileSHA256, reused: false)
     }

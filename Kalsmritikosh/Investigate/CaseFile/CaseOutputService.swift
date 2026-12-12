@@ -97,6 +97,10 @@ public nonisolated enum CaseOutputError: LocalizedError, Equatable, Sendable {
     case renderFailed(String)
     /// Form standards §A5 — the document's own content is empty: only the issue details would have been written.
     case emptyBusinessContent
+    /// Form standards §A1 — "Save a verified copy again": the output named is not a written issue of this ledger.
+    case notAnIssuedOutput
+    /// Form standards §A1 — the file chosen as the original is not the issued file (its SHA-256 differs from the receipt).
+    case copyDiffersFromReceipt
 
     public var errorDescription: String? {
         switch self {
@@ -117,6 +121,8 @@ public nonisolated enum CaseOutputError: LocalizedError, Equatable, Sendable {
         case .unsafePackage(let why): return "Nothing was released: the package would contain active content (\(why))."
         case .protectedAtWrite(let why): return why
         case .renderFailed(let why): return "Nothing was issued: the document's content could not be produced (\(why)). No file was written and no receipt recorded; the saved draft is unchanged."
+        case .notAnIssuedOutput: return "No copy was saved: that output is not a written issue recorded in this case."
+        case .copyDiffersFromReceipt: return "No copy was saved: the file chosen is not the issued file — its SHA-256 differs from the receipt. Choose the file that was issued."
         case .emptyBusinessContent: return "Nothing was issued: the document has no content of its own — only the issue details would have been written. No file was written and no receipt recorded; the saved draft is unchanged."
         case .notEnoughSpace(let needed, let available):
             let f = ByteCountFormatter()
@@ -1162,7 +1168,10 @@ extension CaseOutputService {
             SELECT manifest_json FROM case_document_outputs WHERE case_id = ? AND kind = ? AND status = 'written';
             """, [.uuid(caseID), .text(CaseOutputKind.caseFileReport.rawValue)])
         var n = 0
-        for r in rows where r.string(0).flatMap(CaseOutputManifest.decode)?.issuance != nil { n += 1 }
+        for r in rows {
+            guard let m = r.string(0).flatMap(CaseOutputManifest.decode), m.issuance != nil, m.copyOf == nil else { continue }   // a verified copy is not a new issue
+            n += 1
+        }
         return n
     }
 
@@ -1262,6 +1271,78 @@ extension CaseOutputService {
             if let id = r.uuid(0), let m = r.string(2).flatMap(CaseOutputManifest.decode), m.selection == selection { return (id, r.string(1)) }
         }
         return nil
+    }
+
+    // MARK: Form standards §A1 — one identity per deliberate issue
+
+    /// The digest of an issue's immutable configuration: the saved content's digest, the template and its version, the
+    /// audience and named recipient, the language, the paper and any deviation reason, the case's context revision, country
+    /// and pinned pack, a translation's original, the format, the cited source set and the redactions in force (the
+    /// protected-identity register, read fail-closed). The Mac's region, the interface language and where a default came
+    /// from are informational and not part of it. Two requests that differ in any part are two issues.
+    public func issueConfiguration(issuance i: CaseIssuanceContext, format: CaseIssuedFormat, contentDigest: String,
+                                   citations: [StudioEvidenceRef]) async throws -> String {
+        let names = try await protectedNames().map { $0.lowercased() }.sorted()
+        let redactions = StudioRecordRepository.sha256(Data(names.joined(separator: "\u{1F}").utf8))
+        let versions = Set(citations.compactMap(\.sourceVersionID)).map(\.uuidString).sorted().joined(separator: ",")
+        let objects = Set(citations.filter { $0.sourceVersionID == nil }.compactMap(\.objectID)).map(\.uuidString).sorted().joined(separator: ",")
+        var parts: [String] = ["content=" + contentDigest, "template=\(i.templateID)@\(i.templateVersion)"]
+        parts.append("audience=" + i.recipient.kind.rawValue)
+        parts.append("recipient=" + (i.recipient.name ?? ""))
+        parts.append("language=" + i.language)
+        parts.append("paper=" + i.paper)
+        parts.append("deviation=" + (i.deviationReason ?? ""))
+        parts.append("context=" + (i.caseContextRevision.map { String($0) } ?? ""))
+        parts.append("country=" + (i.country ?? ""))
+        parts.append("pack=" + (i.packID ?? "") + "@" + (i.packVersion ?? ""))
+        parts.append("translationOf=" + (i.translationOf?.uuidString ?? ""))
+        parts.append("format=" + format.rawValue)
+        parts.append("sources=" + versions + ";" + objects)
+        parts.append("redactions=" + redactions)
+        return StudioRecordRepository.sha256(Data(parts.joined(separator: "\u{1F}").utf8))
+    }
+
+    /// A retry that finds its issue already written still rechecks eligibility NOW (the person may still export from the
+    /// case, the case exists, every cited source is still cleared): a refusal is recorded and thrown, and the earlier
+    /// receipt stays as it was.
+    public func recheckIssueEligibility(caseID: UUID, kind: CaseOutputKind, actor: String, citations: [StudioEvidenceRef]) async throws {
+        do {
+            try await requireExport(caseID: caseID, actor: actor)
+            guard try await caseFiles.caseHeader(caseID) != nil else { throw CaseOutputError.caseGone }
+            _ = try await revalidate(caseID: caseID, citations: citations)
+        } catch {
+            await recordRefusal(caseID: caseID, kind: kind, route: .file, actor: actor, error)
+            throw error
+        }
+    }
+
+    /// "Save a verified copy again": the bytes of an issued file (chosen by the person) are checked against the issue's
+    /// receipt, eligibility is rechecked now (role, case, the issue's source versions, protected names), and the same bytes
+    /// are written to `url`, read back and recorded as a copy of that issue (manifest `copyOf`) — never as a new issue, and
+    /// never found by a retry's lookup.
+    public func saveVerifiedCopy(outputID: UUID, original bytes: Data, to url: URL, actor: String) async throws -> CaseOutputReceipt {
+        guard let row = try await database.query("""
+            SELECT case_id, kind, file_sha256, manifest_json FROM case_document_outputs WHERE id = ? AND status = 'written' LIMIT 1;
+            """, [.uuid(outputID)]).first, let caseID = row.uuid(0), let expected = row.string(2),
+              var manifest = row.string(3).flatMap(CaseOutputManifest.decode) else { throw CaseOutputError.notAnIssuedOutput }
+        try await requireExport(caseID: caseID, actor: actor)
+        let sha = StudioRecordRepository.sha256(bytes)
+        guard sha == expected else { throw CaseOutputError.copyDiffersFromReceipt }
+        let kind = CaseOutputKind(rawValue: row.string(1) ?? "") ?? .studioReport
+        let citations = manifest.sourceVersions.compactMap(UUID.init(uuidString:)).map { StudioEvidenceRef(sourceVersionID: $0) }
+        try await recheckIssueEligibility(caseID: caseID, kind: kind, actor: actor, citations: citations)
+        let text: String
+        switch manifest.format {
+        case "pdf": text = CaseReportDocumentRenderer.pdfText(bytes) ?? ""
+        case "docx": text = CaseReportDocumentRenderer.docxText(bytes) ?? ""
+        default: text = String(decoding: bytes, as: UTF8.self)
+        }
+        manifest.copyOf = outputID
+        var pkg = CaseOutputPackage(id: UUID(), caseID: caseID, kind: kind, route: .file, text: text, data: bytes, digest: sha,
+                                    scopeFingerprint: manifest.scopeFingerprint, approved: manifest.state == "approved", custodyIncomplete: false,
+                                    actor: actor, preparedAt: Date(), citations: citations)
+        pkg.manifest = manifest
+        return await writeRechecked(pkg, to: url)
     }
 
     /// The case's written outputs with their issuance (newest first) — every recorded artifact, translations included.

@@ -84961,74 +84961,74 @@
         }
       }
     },
-    "slice.ui.reused" : {
+    "slice.ui.reusedRetry" : {
       "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dieser gesicherte Inhalt wurde bereits in dieser Sprache und Vorlage ausgestellt; die bereits erfasste Ausgabe bleibt bestehen (kein zweiter Bericht)."
+            "value" : "Diese Anfrage wurde mit genau diesen Angaben bereits ausgegeben; die schon erfasste Ausgabe bleibt bestehen (kein zweiter Bericht). Für eine weitere Datei davon verwenden Sie „Geprüfte Kopie erneut sichern…“."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This saved content was already issued in this language and template; the output already recorded stands (no second report)."
+            "value" : "This request was already issued with exactly these choices; the output already recorded stands (no second report). To save another file of it, use Save a verified copy again…."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Este contenido guardado ya se emitió en este idioma y con esta plantilla; se mantiene la salida ya registrada (no se emite un segundo informe)."
+            "value" : "Esta solicitud ya se emitió con exactamente estas opciones; la emisión ya registrada se mantiene (sin segundo informe). Para guardar otro archivo de ella, use «Guardar de nuevo una copia verificada…»."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ce contenu enregistré a déjà été émis dans cette langue et ce modèle ; la sortie déjà enregistrée demeure (pas de second rapport)."
+            "value" : "Cette demande a déjà été émise avec exactement ces choix ; l’émission déjà enregistrée demeure (pas de second rapport). Pour enregistrer un autre fichier, utilisez « Enregistrer à nouveau une copie vérifiée… »."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "यह सहेजी गई सामग्री इसी भाषा और टेम्पलेट में पहले ही जारी हो चुकी है; पहले से दर्ज आउटपुट ही मान्य रहता है (दूसरी रिपोर्ट नहीं)।"
+            "value" : "यह अनुरोध ठीक इन्हीं विकल्पों के साथ पहले ही जारी हो चुका है; पहले से दर्ज आउटपुट बना रहता है (दूसरी रिपोर्ट नहीं)। इसकी एक और फ़ाइल सहेजने के लिए “सत्यापित प्रति फिर से सहेजें…” का उपयोग करें।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Questo contenuto salvato è già stato emesso in questa lingua e con questo modello; l'output già registrato resta valido (nessun secondo rapporto)."
+            "value" : "Questa richiesta è già stata emessa con esattamente queste scelte; l’emissione già registrata resta (nessun secondo rapporto). Per salvarne un altro file, usate «Salva di nuovo una copia verificata…»."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "この保存内容は、この言語とテンプレートですでに発行されています。記録済みの出力がそのまま有効です（2つ目の報告書は作成しません）。"
+            "value" : "この依頼はまったく同じ選択で既に発行されています。記録済みの出力がそのまま有効です（2 通目は作りません）。別のファイルとして保存するには「検証済みのコピーをもう一度保存…」を使います。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "이 저장 내용은 이 언어와 템플릿으로 이미 발행되었습니다. 이미 기록된 출력이 그대로 유효합니다(두 번째 보고서 없음)."
+            "value" : "이 요청은 정확히 같은 선택으로 이미 발행되었습니다. 이미 기록된 출력이 그대로 유지됩니다(두 번째 보고서 없음). 다른 파일로 저장하려면 ‘검증된 사본 다시 저장…’을 사용하세요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Este conteúdo salvo já foi emitido neste idioma e modelo; a saída já registrada permanece (sem segundo relatório)."
+            "value" : "Esta solicitação já foi emitida com exatamente estas escolhas; a emissão já registrada permanece (sem segundo relatório). Para salvar outro arquivo dela, use “Salvar de novo uma cópia verificada…”."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "此已保存内容已用相同语言和模板发出过；已记录的成果保持有效（不会生成第二份报告）。"
+            "value" : "此请求已按完全相同的选项签发；已记录的输出保持不变（不另出报告）。如需另存一个文件，请使用“再次保存经核验的副本…”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "此已儲存內容已用相同語言與範本發出過；已記錄的成果維持有效（不會產生第二份報告）。"
+            "value" : "此請求已按完全相同的選項簽發；已記錄的輸出保持不變（不另出報告）。如需另存一個檔案，請使用「再次儲存經核驗的副本…」。"
           }
         }
       }
@@ -87117,6 +87117,294 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "未命名"
+          }
+        }
+      }
+    },
+    "slice.ui.verifiedCopy" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geprüfte Kopie erneut sichern…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save a verified copy again…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardar de nuevo una copia verificada…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enregistrer à nouveau une copie vérifiée…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "सत्यापित प्रति फिर से सहेजें…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salva di nuovo una copia verificata…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "検証済みのコピーをもう一度保存…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "검증된 사본 다시 저장…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salvar de novo uma cópia verificada…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "再次保存经核验的副本…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "再次儲存經核驗的副本…"
+          }
+        }
+      }
+    },
+    "slice.ui.verifiedCopy.help" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wählen Sie die ausgegebene Datei: Sie wird mit ihrem Beleg abgeglichen und als Kopie dieser Ausgabe erneut gesichert — keine neue Ausgabe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the file that was issued: it is checked against its receipt and saved again as a copy of that issue — not a new issue."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elija el archivo emitido: se coteja con su recibo y se guarda de nuevo como copia de esa emisión, no como una emisión nueva."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Choisissez le fichier émis : il est comparé à son reçu et enregistré à nouveau comme copie de cette émission — pas comme une nouvelle émission."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "जारी की गई फ़ाइल चुनें: उसे उसकी रसीद से जाँचा जाता है और उस जारी दस्तावेज़ की प्रति के रूप में फिर से सहेजा जाता है — नया जारी दस्तावेज़ नहीं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Scegliete il file emesso: viene verificato con la sua ricevuta e salvato di nuovo come copia di quell’emissione, non come nuova emissione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "発行したファイルを選択してください。受領記録と照合し、その発行のコピーとして再保存します（新しい発行ではありません）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "발행한 파일을 선택하세요. 영수 기록과 대조한 뒤 그 발행의 사본으로 다시 저장합니다(새 발행이 아님)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escolha o arquivo emitido: ele é conferido com o recibo e salvo de novo como cópia dessa emissão — não uma nova emissão."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择已签发的文件：先与其收据核对，再作为该次签发的副本重新保存——不是新的签发。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "選擇已簽發的檔案：先與其收據核對，再作為該次簽發的副本重新儲存——不是新的簽發。"
+          }
+        }
+      }
+    },
+    "slice.ui.verifiedCopy.pick" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wählen Sie die ausgegebene Datei."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the file that was issued."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elija el archivo emitido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Choisissez le fichier émis."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "जारी की गई फ़ाइल चुनें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Scegliete il file emesso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "発行したファイルを選択してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "발행한 파일을 선택하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escolha o arquivo emitido."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择已签发的文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "選擇已簽發的檔案。"
+          }
+        }
+      }
+    },
+    "slice.ui.verifiedCopy.saved" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mit dem Beleg abgeglichen und als Kopie der Ausgabe gesichert: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verified against the receipt and saved as a copy of the issue: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cotejado con el recibo y guardado como copia de la emisión: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vérifié par rapport au reçu et enregistré comme copie de l’émission : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "रसीद से जाँचा गया और जारी दस्तावेज़ की प्रति के रूप में सहेजा गया: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verificato con la ricevuta e salvato come copia dell’emissione: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "受領記録と照合し、発行のコピーとして保存しました: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "영수 기록과 대조하여 발행의 사본으로 저장했습니다: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conferido com o recibo e salvo como cópia da emissão: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已与收据核对，并作为签发副本保存：%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已與收據核對，並作為簽發副本儲存：%@"
           }
         }
       }

@@ -741,7 +741,6 @@
  "slice.ui.res.source": "Archivquelle",
  "slice.ui.res.span": "Unsichere Stelle, wie gelesen",
  "slice.ui.res.spanFirst": "Die zweifelhafte Stelle wie gelesen abschreiben.",
- "slice.ui.reused": "Dieser gesicherte Inhalt wurde bereits in dieser Sprache und Vorlage ausgestellt; die bereits erfasste Ausgabe bleibt bestehen (kein zweiter Bericht).",
  "slice.ui.revision": "Gesichert — Revision %lld",
  "slice.ui.save": "Sichern",
  "slice.ui.saved": "In diesem Fall gesichert",
@@ -1239,5 +1238,10 @@
  "slice.fa.in.no": "Nein",
  "slice.ui.fa.treatment": "Währungsbehandlung (Stornierung in anderer Währung)",
  "slice.ui.fa.treatment.help": "Nur für eine Stornierung in einer anderen Währung als die stornierte Bewegung: sagen Sie, wie die Differenz behandelt wird. Jede Zeile bleibt dann in ihrer eigenen Währung.",
- "slice.fa.rounding": "Beträge stehen mit den Dezimalstellen ihrer Währung (ISO 4217: JPY 0, INR 2, KWD 3) und werden nie gerundet — ein Betrag mit mehr Stellen zeigt sie alle; eine Währung ohne bekannte Genauigkeit zeigt genau die gelesenen Stellen. Jeder Betrag wie geschrieben steht neben seinem Wert."
+ "slice.fa.rounding": "Beträge stehen mit den Dezimalstellen ihrer Währung (ISO 4217: JPY 0, INR 2, KWD 3) und werden nie gerundet — ein Betrag mit mehr Stellen zeigt sie alle; eine Währung ohne bekannte Genauigkeit zeigt genau die gelesenen Stellen. Jeder Betrag wie geschrieben steht neben seinem Wert.",
+ "slice.ui.verifiedCopy": "Geprüfte Kopie erneut sichern…",
+ "slice.ui.verifiedCopy.help": "Wählen Sie die ausgegebene Datei: Sie wird mit ihrem Beleg abgeglichen und als Kopie dieser Ausgabe erneut gesichert — keine neue Ausgabe.",
+ "slice.ui.verifiedCopy.pick": "Wählen Sie die ausgegebene Datei.",
+ "slice.ui.verifiedCopy.saved": "Mit dem Beleg abgeglichen und als Kopie der Ausgabe gesichert: %@",
+ "slice.ui.reusedRetry": "Diese Anfrage wurde mit genau diesen Angaben bereits ausgegeben; die schon erfasste Ausgabe bleibt bestehen (kein zweiter Bericht). Für eine weitere Datei davon verwenden Sie „Geprüfte Kopie erneut sichern…“."
 }

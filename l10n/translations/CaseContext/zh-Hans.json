@@ -741,7 +741,6 @@
  "slice.ui.res.source": "档案来源",
  "slice.ui.res.span": "存疑段落（按原文释读）",
  "slice.ui.res.spanFirst": "请按原文释读抄录存疑的段落。",
- "slice.ui.reused": "此已保存内容已用相同语言和模板发出过；已记录的成果保持有效（不会生成第二份报告）。",
  "slice.ui.revision": "已保存 — 修订 %lld",
  "slice.ui.save": "保存",
  "slice.ui.saved": "已保存在此案件中",
@@ -1239,5 +1238,10 @@
  "slice.fa.in.no": "否",
  "slice.ui.fa.treatment": "币种处理（以另一币种冲销）",
  "slice.ui.fa.treatment.help": "仅适用于币种与被冲销款项不同的冲销：说明差额如何处理。各行随后保持各自币种。",
- "slice.fa.rounding": "金额按各币种自身的小数位显示（ISO 4217：JPY 0、INR 2、KWD 3），从不四舍五入——位数更多的金额全部显示；精度未知的币种按所读取的位数原样显示。每笔金额的原文写法保留在其数值旁。"
+ "slice.fa.rounding": "金额按各币种自身的小数位显示（ISO 4217：JPY 0、INR 2、KWD 3），从不四舍五入——位数更多的金额全部显示；精度未知的币种按所读取的位数原样显示。每笔金额的原文写法保留在其数值旁。",
+ "slice.ui.verifiedCopy": "再次保存经核验的副本…",
+ "slice.ui.verifiedCopy.help": "选择已签发的文件：先与其收据核对，再作为该次签发的副本重新保存——不是新的签发。",
+ "slice.ui.verifiedCopy.pick": "选择已签发的文件。",
+ "slice.ui.verifiedCopy.saved": "已与收据核对，并作为签发副本保存：%@",
+ "slice.ui.reusedRetry": "此请求已按完全相同的选项签发；已记录的输出保持不变（不另出报告）。如需另存一个文件，请使用“再次保存经核验的副本…”。"
 }

@@ -55,6 +55,8 @@ public nonisolated struct CaseOutputManifest: Codable, Sendable, Equatable {
     /// CS5 §7 — what an authored output was frozen with (recipient, language, template, paper, deviation, context revision,
     /// pack). nil on outputs recorded before CS5 and on outputs that are not authored documents.
     public var issuance: CaseIssuanceContext? = nil
+    /// Form standards §A1 — a verified copy names the issue it copies (its receipt id); nil for an issue itself.
+    public var copyOf: UUID? = nil
 
     public init(caseID: UUID, kind: CaseOutputKind, revisionFence: String, scopeFingerprint: String?, readAt: Date, selection: String, format: String,
                 counts: [String: Int], pinned: [String: String], sourceVersions: [String], omitted: [String: Int], approval: String?, state: String) {

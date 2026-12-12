@@ -33,12 +33,12 @@ struct SliceRig {
 
     /// Issue through the frozen path and return the issued record and the exported file's text, read back from disk.
     func issue<M: PersonaCaseWork>(_ m: M, template: String, language: AppLanguage = .en, format: CaseIssuedFormat = .docx,
-                                   render: @escaping @Sendable () -> String) async throws -> (PersonaIssued, String) {
+                                   requestID: UUID = UUID(), render: @escaping @Sendable () -> String) async throws -> (PersonaIssued, String) {
         let issuance = try await outputs.resolveIssuance(caseID: caseID, deliverable: CaseDeliverable(templateID: template, version: "1"),
                                                          choice: CaseIssuanceChoice(recipient: CaseOutputRecipient(kind: .reviewer), language: language),
                                                          interface: .en, exportPreference: nil)
         let url = temp.appendingPathComponent("\(template)-\(UUID().uuidString.prefix(6)).\(format.rawValue)")
-        let issued = try await store.issue(m, format: format, issuance: issuance, to: url, actor: "Ada", render: render)
+        let issued = try await store.issue(m, format: format, issuance: issuance, to: url, actor: "Ada", requestID: requestID, render: render)
         guard !issued.reused else { return (issued, "") }
         let bytes = try Data(contentsOf: url)
         let text: String
@@ -62,7 +62,8 @@ struct SliceRig {
     }
 
     /// An interrupted save: the same draft saved again (and the same decision recorded again) stays one draft with one
-    /// decision; issuing the same content again returns the report already recorded.
+    /// decision; retrying the same issue request (form standards §A1: same request id, same choices) returns the report
+    /// already recorded.
     func retryIsIdempotent<M: PersonaCaseWork>(_ m: M, decision: PersonaDecision, template: String, render: @escaping @Sendable () -> String) async throws -> M {
         try await store.save(m, actor: "Ada")
         try await store.save(m, actor: "Ada")   // the retry
@@ -71,8 +72,9 @@ struct SliceRig {
         let once = try await store.decide(m, decision, actor: "Rita")
         let twice = try await store.decide(once, decision, actor: "Rita")
         #expect(twice.decisions.filter { $0.id == decision.id }.count == 1, "no second decision")
-        let (first, _) = try await issue(twice, template: template, render: render)
-        let (again, _) = try await issue(twice, template: template, render: render)
+        let request = UUID()
+        let (first, _) = try await issue(twice, template: template, requestID: request, render: render)
+        let (again, _) = try await issue(twice, template: template, requestID: request, render: render)
         #expect(again.reused && again.outputID == first.outputID, "no second report")
         return twice
     }

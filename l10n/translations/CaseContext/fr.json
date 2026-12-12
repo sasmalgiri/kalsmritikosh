@@ -741,7 +741,6 @@
  "slice.ui.res.source": "Source d’archives",
  "slice.ui.res.span": "Passage incertain, tel que lu",
  "slice.ui.res.spanFirst": "Recopiez le passage douteux tel que lu.",
- "slice.ui.reused": "Ce contenu enregistré a déjà été émis dans cette langue et ce modèle ; la sortie déjà enregistrée demeure (pas de second rapport).",
  "slice.ui.revision": "Enregistré — révision %lld",
  "slice.ui.save": "Enregistrer",
  "slice.ui.saved": "Enregistré dans cette affaire",
@@ -1239,5 +1238,10 @@
  "slice.fa.in.no": "Non",
  "slice.ui.fa.treatment": "Traitement de devise (annulation dans une autre devise)",
  "slice.ui.fa.treatment.help": "Uniquement pour une annulation dans une autre devise que le mouvement annulé : indiquez le traitement de l’écart. Chaque ligne reste alors dans sa propre devise.",
- "slice.fa.rounding": "Les montants sont affichés avec les décimales propres à chaque devise (ISO 4217 : JPY 0, INR 2, KWD 3) et ne sont jamais arrondis — un montant comportant plus de chiffres les affiche tous ; une devise sans précision connue affiche exactement les chiffres interprétés. Chaque montant tel qu’écrit figure à côté de sa valeur."
+ "slice.fa.rounding": "Les montants sont affichés avec les décimales propres à chaque devise (ISO 4217 : JPY 0, INR 2, KWD 3) et ne sont jamais arrondis — un montant comportant plus de chiffres les affiche tous ; une devise sans précision connue affiche exactement les chiffres interprétés. Chaque montant tel qu’écrit figure à côté de sa valeur.",
+ "slice.ui.verifiedCopy": "Enregistrer à nouveau une copie vérifiée…",
+ "slice.ui.verifiedCopy.help": "Choisissez le fichier émis : il est comparé à son reçu et enregistré à nouveau comme copie de cette émission — pas comme une nouvelle émission.",
+ "slice.ui.verifiedCopy.pick": "Choisissez le fichier émis.",
+ "slice.ui.verifiedCopy.saved": "Vérifié par rapport au reçu et enregistré comme copie de l’émission : %@",
+ "slice.ui.reusedRetry": "Cette demande a déjà été émise avec exactement ces choix ; l’émission déjà enregistrée demeure (pas de second rapport). Pour enregistrer un autre fichier, utilisez « Enregistrer à nouveau une copie vérifiée… »."
 }

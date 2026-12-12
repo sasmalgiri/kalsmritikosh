@@ -741,7 +741,6 @@
  "slice.ui.res.source": "Fonte d'archivio",
  "slice.ui.res.span": "Passo incerto, come letto",
  "slice.ui.res.spanFirst": "Copia il passo dubbio come letto.",
- "slice.ui.reused": "Questo contenuto salvato è già stato emesso in questa lingua e con questo modello; l'output già registrato resta valido (nessun secondo rapporto).",
  "slice.ui.revision": "Salvato — revisione %lld",
  "slice.ui.save": "Salva",
  "slice.ui.saved": "Salvato in questo caso",
@@ -1239,5 +1238,10 @@
  "slice.fa.in.no": "No",
  "slice.ui.fa.treatment": "Trattamento valuta (storno in altra valuta)",
  "slice.ui.fa.treatment.help": "Solo per uno storno in una valuta diversa dal movimento stornato: indicate come si tratta la differenza. Ogni riga resta poi nella propria valuta.",
- "slice.fa.rounding": "Gli importi sono mostrati con i decimali propri di ciascuna valuta (ISO 4217: JPY 0, INR 2, KWD 3) e mai arrotondati — un importo con più cifre le mostra tutte; una valuta senza precisione nota mostra esattamente le cifre interpretate. Ogni importo come scritto è riportato accanto al suo valore."
+ "slice.fa.rounding": "Gli importi sono mostrati con i decimali propri di ciascuna valuta (ISO 4217: JPY 0, INR 2, KWD 3) e mai arrotondati — un importo con più cifre le mostra tutte; una valuta senza precisione nota mostra esattamente le cifre interpretate. Ogni importo come scritto è riportato accanto al suo valore.",
+ "slice.ui.verifiedCopy": "Salva di nuovo una copia verificata…",
+ "slice.ui.verifiedCopy.help": "Scegliete il file emesso: viene verificato con la sua ricevuta e salvato di nuovo come copia di quell’emissione, non come nuova emissione.",
+ "slice.ui.verifiedCopy.pick": "Scegliete il file emesso.",
+ "slice.ui.verifiedCopy.saved": "Verificato con la ricevuta e salvato come copia dell’emissione: %@",
+ "slice.ui.reusedRetry": "Questa richiesta è già stata emessa con esattamente queste scelte; l’emissione già registrata resta (nessun secondo rapporto). Per salvarne un altro file, usate «Salva di nuovo una copia verificata…»."
 }
