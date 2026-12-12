@@ -74,6 +74,7 @@
 
 /* Begin PBXFileReference section */
 		B47CBE663010B2DF0079FE03 /* KalsmritikoshTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KalsmritikoshTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B481F94730C542DD00CC2FBB /* KalsmritikoshUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KalsmritikoshUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B49084F73080C75200D67076 /* KalsmritikoshNetworkHelper.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = KalsmritikoshNetworkHelper.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		B490C1063080F91100D67076 /* KalsmritikoshShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = KalsmritikoshShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		B490DF253080FAD500D67076 /* KalsmritikoshViewer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KalsmritikoshViewer.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -150,6 +151,11 @@
 			path = KalsmritikoshTests;
 			sourceTree = "<group>";
 		};
+		B481F94830C542DD00CC2FBB /* KalsmritikoshUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = KalsmritikoshUITests;
+			sourceTree = "<group>";
+		};
 		B49084F83080C75200D67076 /* KalsmritikoshNetworkHelper */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -207,6 +213,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B481F94430C542DD00CC2FBB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		B49084F43080C75200D67076 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -257,6 +270,7 @@
 				B4C1CE053081000000D67076 /* KalsmritikoshClipper */,
 				B490DF263080FAD500D67076 /* KalsmritikoshViewer */,
 				B4C1CEA03081000000D67076 /* SyncCore */,
+				B481F94830C542DD00CC2FBB /* KalsmritikoshUITests */,
 				B4B18B3F2FD0E4B300840C82 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -270,6 +284,7 @@
 				B490C1063080F91100D67076 /* KalsmritikoshShare.appex */,
 				B4C1CE003081000000D67076 /* KalsmritikoshClipper.appex */,
 				B490DF253080FAD500D67076 /* KalsmritikoshViewer.app */,
+				B481F94730C542DD00CC2FBB /* KalsmritikoshUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -302,6 +317,28 @@
 			productName = KalsmritikoshTests;
 			productReference = B47CBE663010B2DF0079FE03 /* KalsmritikoshTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		B481F94630C542DD00CC2FBB /* KalsmritikoshUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B481F94B30C542DD00CC2FBB /* Build configuration list for PBXNativeTarget "KalsmritikoshUITests" */;
+			buildPhases = (
+				B481F94330C542DD00CC2FBB /* Sources */,
+				B481F94430C542DD00CC2FBB /* Frameworks */,
+				B481F94530C542DD00CC2FBB /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B481F94830C542DD00CC2FBB /* KalsmritikoshUITests */,
+			);
+			name = KalsmritikoshUITests;
+			packageProductDependencies = (
+			);
+			productName = KalsmritikoshUITests;
+			productReference = B481F94730C542DD00CC2FBB /* KalsmritikoshUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 		B49084F63080C75200D67076 /* KalsmritikoshNetworkHelper */ = {
 			isa = PBXNativeTarget;
@@ -436,6 +473,9 @@
 						CreatedOnToolsVersion = 26.6;
 						TestTargetID = B4B18B3D2FD0E4B300840C82;
 					};
+					B481F94630C542DD00CC2FBB = {
+						CreatedOnToolsVersion = 27.0;
+					};
 					B49084F63080C75200D67076 = {
 						CreatedOnToolsVersion = 27.0;
 					};
@@ -459,6 +499,16 @@
 			knownRegions = (
 				en,
 				Base,
+				de,
+				es,
+				fr,
+				hi,
+				it,
+				ja,
+				ko,
+				"pt-BR",
+				"zh-Hans",
+				"zh-Hant",
 			);
 			mainGroup = B4B18B352FD0E4B300840C82;
 			minimizedProjectReferenceProxies = 1;
@@ -476,12 +526,20 @@
 				B490C1053080F91100D67076 /* KalsmritikoshShare */,
 				B490DF243080FAD500D67076 /* KalsmritikoshViewer */,
 				B4C1CE093081000000D67076 /* KalsmritikoshClipper */,
+				B481F94630C542DD00CC2FBB /* KalsmritikoshUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		B47CBE643010B2DF0079FE03 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B481F94530C542DD00CC2FBB /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -527,6 +585,13 @@
 
 /* Begin PBXSourcesBuildPhase section */
 		B47CBE623010B2DF0079FE03 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B481F94330C542DD00CC2FBB /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -637,6 +702,54 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Kalsmritikosh.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Kalsmritikosh";
+			};
+			name = Release;
+		};
+		B481F94C30C542DD00CC2FBB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6TPTCJD42Q;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.6;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ecosanskritiinnovation.KalsmritikoshUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				XROS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Debug;
+		};
+		B481F94D30C542DD00CC2FBB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6TPTCJD42Q;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.6;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ecosanskritiinnovation.KalsmritikoshUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				XROS_DEPLOYMENT_TARGET = 27.0;
 			};
 			name = Release;
 		};
@@ -1059,7 +1172,7 @@
 				INFOPLIST_KEY_NSDesktopFolderUsageDescription = "To ingest files you keep on your Desktop into your private knowledge ledger.";
 				INFOPLIST_KEY_NSDocumentsFolderUsageDescription = "To ingest emails, documents, PDFs, and other files into your private knowledge ledger.";
 				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "To ingest files you have placed in Downloads.";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Shirshendu Sasmal Giri. All rights reserved.";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Shrabani Sasmal. All rights reserved.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Kalsmritikosh transcribes audio and video you convert or ingest, on-device, to make them searchable.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -1120,7 +1233,7 @@
 				INFOPLIST_KEY_NSDesktopFolderUsageDescription = "To ingest files you keep on your Desktop into your private knowledge ledger.";
 				INFOPLIST_KEY_NSDocumentsFolderUsageDescription = "To ingest emails, documents, PDFs, and other files into your private knowledge ledger.";
 				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "To ingest files you have placed in Downloads.";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Shirshendu Sasmal Giri. All rights reserved.";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Shrabani Sasmal. All rights reserved.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Kalsmritikosh transcribes audio and video you convert or ingest, on-device, to make them searchable.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -1239,6 +1352,15 @@
 			buildConfigurations = (
 				B47CBE6D3010B2DF0079FE03 /* Debug */,
 				B47CBE6E3010B2DF0079FE03 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B481F94B30C542DD00CC2FBB /* Build configuration list for PBXNativeTarget "KalsmritikoshUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B481F94C30C542DD00CC2FBB /* Debug */,
+				B481F94D30C542DD00CC2FBB /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

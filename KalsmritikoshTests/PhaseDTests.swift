@@ -93,6 +93,10 @@ struct PhaseDTests {
                                       eventProvider: { (try? await repo.auditChainEvents()) ?? [] })
         _ = try await chain.seal(now: t0)
         #expect(try await chain.verify().isIntact)
+        // v231 — audit_chain refuses an UPDATE; a writer holding the database file can still drop that guard first, and
+        // verify() must catch what it then rewrites.
+        await #expect(throws: (any Error).self) { try await db.exec("UPDATE audit_chain SET occurred_at = occurred_at + 3600 WHERE seq = 1;", []) }
+        try await db.exec("DROP TRIGGER IF EXISTS audit_chain_fixed;", [])
         // (a) rewrite the stored timestamp only — HMAC columns untouched.
         try await db.exec("UPDATE audit_chain SET occurred_at = occurred_at + 3600 WHERE seq = 1;", [])
         #expect(try await chain.verify().firstBrokenSeq == 1)

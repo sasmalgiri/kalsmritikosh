@@ -17,17 +17,24 @@ import AppKit
 
 public struct SettingsView: View {
     @Environment(AppState.self) private var appState
+    /// Persona walk 2026-12-07 — the lead line names the person's own kind of case.
+    @AppStorage(WorkProfile.personaKey, store: AppDefaults.store) private var settingsPersonaRaw = ""
+    @Environment(\.personaOverride) private var personaOverride
     @State private var providerIDs: [String] = []
     @State private var manifests: [ModelManifest] = []
     @State private var pins: [ModelCapability: String] = [:]
-    @State private var threadCoalescing: Bool = UserDefaults.standard.bool(forKey: "kalsmritikosh.moveA.threadCoalescing")
+    // Unified path IN-22 (owner 2026-11-22) — not tested yet: on by default, the same store and default as EmailLoader.
+    @State private var threadCoalescing: Bool = EmailLoader.threadCoalescingEnabled
     @State private var showIngestGuide = false
+    /// Owner 2026-12-12: the legal notices show in the interface language (machine translation); this shows the governing English.
+    @State private var legalInEnglish = false
     /// SURFACE STYLE switch — classic vs catalog-driven analytic launchers.
     @AppStorage(FeatureFlags.preferClassicSurfacesKey) private var preferClassicSurfaces = false
     /// CONFORMANCE STYLE switch — classic checklist readout vs strict per-rule assessment.
     @AppStorage(FeatureFlags.classicConformanceKey) private var classicConformance = false
-    /// CUSTOM PROTOCOL STUDIO (roadmap 2.0) — shipped OFF by owner decision.
-    @AppStorage(FeatureFlags.customProtocolStudioKey) private var customProtocolStudio = false
+    /// CUSTOM PROTOCOL STUDIO (roadmap 2.0) — on by default since AUTO-14 (2026-11-22).
+    // Unified path AUTO-14 (owner 2026-11-22) — not tested yet: on by default.
+    @AppStorage(FeatureFlags.customProtocolStudioKey) private var customProtocolStudio = true
     @State private var showT3InResults: Bool = UserDefaults.standard.object(forKey: "kalsmritikosh.history.showT3InResults") as? Bool ?? false
     @State private var baselineRunning = false
     @State private var baselineStatus: String?
@@ -108,7 +115,14 @@ public struct SettingsView: View {
     /// the app auto-selects the best model for the device. Those sections live
     /// under a collapsed "Advanced" disclosure, off by default.
     @AppStorage(FeatureFlags.aiModeKey) private var aiModeRaw = AIMode.guided.rawValue
-    @AppStorage("kalsmritikosh.settings.showAdvanced") private var showAdvanced = false
+    // Collapsed every time Settings opens (user evaluation 2026-11-02, M4: a remembered expansion put
+    // "RELEASE READY: NO" and "Wipe & re-ingest everything" in front of a first-time user).
+    @State private var showAdvanced = false
+    /// IN-02 — disk used by kept (sealed) copies of originals, shown under the managed-copies toggle.
+    @State private var vaultBytes: Int64?
+    /// 2026-11-06 scope: the engine (KnowledgeModule) switchboard is for troubleshooting, collapsed by default.
+    @State private var showEngineComponents = false
+    @State private var showRetiredStudio = false
     /// Collapses the many individual diagnostic tools so only the single
     /// "release readiness" check is prominent. Off by default.
     @AppStorage("kalsmritikosh.settings.showMoreDiagnostics") private var showMoreDiagnostics = false
@@ -139,29 +153,52 @@ public struct SettingsView: View {
             VStack(alignment: .leading, spacing: 24) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Settings").font(Theme.display(28, .bold))
-                    Text("Investigations Made Easy runs itself — it picks the best on-device model for your Mac automatically. Set your privacy and background preferences here; everything technical is under Advanced.")
+                    // Persona walk 2026-12-07: what is set here in plain words (the old line named an on-device model the
+                    // release does not offer, AI-42).
+                    Text(PersonaEveryday.settingsLead(personaOverride ?? { _ = settingsPersonaRaw; return PersonaEveryday.resolve() }()))
                         .font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    // Usability evaluation 2026-11-02 (M4): a red developer self-check at the top of Settings
+                    // alarmed first-time users; the full self-test stays under Advanced ▸ Diagnostics.
+                    #if DEBUG
                     selfCheckChip
+                    #endif
                 }
                 InvestigatorProfileSection()
 
                 // ── Everyday settings — each category collapsed behind its
                 //    header so Settings opens minimal. Click a header to expand.
-                if let advice = appState.modelChoiceAdvice, advice.severity != .ok {
+                // M4: with AI off (the evidence-only default) no model is needed, so a red "Model won't run
+                // well" is a false alarm.
+                // AI-42 (owner 2026-11-23): local generative models are not offered, so no model advice or setup.
+                if RetiredPaths.isOn(.localGenerativeProviders), !EvidenceOnlyRelease.enforced, let advice = appState.modelChoiceAdvice, advice.severity != .ok {
                     modelChoiceBanner(advice)
                 }
                 #if DEBUG
-                if let setup = appState.ollamaSetupSuggestion {
+                if RetiredPaths.isOn(.localGenerativeProviders), let setup = appState.ollamaSetupSuggestion {
                     settingsGroup("Local model setup", "cpu", anchor: .localModelSetup) { ollamaSetupSection(setup) }
                 }
                 #endif
+                // Owner 2026-12-06: the persona and subject (one chooser for both; the older focus settings follow it).
+                settingsGroup("Your work", "person.crop.rectangle", anchor: .yourWork) { YourWorkSection() }
                 settingsGroup("Answering & modes", "slider.horizontal.3", anchor: .answeringModes) { systemModeSection }
+                // Love programme L1 (2026-12-06): "Settings ▸ Online" is a real group (the help and the app's own hints
+                // name it): the Private / Online choice, the AI plan or own key, and the usage.
+                settingsGroup("Online", "network", anchor: .online) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        connectivitySection
+                        if ProductModuleFlags.isEnabled(.onlineAnswers) || ConnectivityMode.stored == .online {
+                            OnlineSettingsSection()
+                        }
+                    }
+                }
                 settingsGroup("Modules", "switch.2", anchor: .modules) { modulesSection }
                 settingsGroup("Privacy", "hand.raised", anchor: .privacy) { privacySection }
                 settingsGroup("Background maintenance", "moon.zzz", anchor: .backgroundMaintenance) { maintenanceSection }
-                settingsGroup("Ingest options", "tray.and.arrow.down", anchor: .ingestOptions) { optionalIngestSection }
+                settingsGroup("Document reading", "tray.and.arrow.down", anchor: .ingestOptions) { optionalIngestSection }
+                settingsGroup("Subscription", "creditcard", anchor: .subscription) { subscriptionSection }
                 settingsGroup("Your data", "trash", anchor: .yourData) { dataSection }
+                settingsGroup("Retention", "archivebox", anchor: .retention) { RetentionSettingsSection() }   // ALCOA ALC-20
                 settingsGroup("Help & feedback", "envelope", anchor: .helpFeedback) { feedbackSection }
                 settingsGroup("Legal & privacy", "checkmark.shield", anchor: .legalPrivacy) { legalSection }
 
@@ -181,12 +218,16 @@ public struct SettingsView: View {
                         // pick, and its copy referenced cloud/LAN/BYO models
                         // that do not exist in Release. DEBUG/internal only.
                         #if DEBUG
-                        Divider()
-                        modelPickerSection
+                        if RetiredPaths.isOn(.localGenerativeProviders) {   // AI-42: local models not offered
+                            Divider()
+                            modelPickerSection
+                        }
                         Divider()
                         providersSection
-                        Divider()
-                        userModelsSection
+                        if RetiredPaths.isOn(.localGenerativeProviders) {
+                            Divider()
+                            userModelsSection
+                        }
                         Divider()
                         pinningSection
                         Divider()
@@ -236,9 +277,13 @@ public struct SettingsView: View {
                 HStack(spacing: 6) {
                     Image(systemName: ok ? "checkmark.seal.fill" : "exclamationmark.octagon.fill")
                         .foregroundStyle(ok ? .green : .red)
-                    Text(ok ? "Self-check passed" : "Self-check found issues")
+                    // GUI walk 2026-12-08: "Self-check passed 13/16" read as a contradiction — say that nothing blocking
+                    // failed and how many minor checks did not pass.
+                    let minor = r.checks.count - passed
+                    Text(!ok ? "Self-check found issues" : minor == 0 ? "Self-check passed" : "No blocking problem")
                         .font(.caption.weight(.semibold))
-                    Text("\(passed)/\(r.checks.count) checks · all formats")
+                    Text(verbatim: minor == 0 || !ok ? String(localized: "\(passed) of \(r.checks.count) checks · all formats")
+                                           : String(localized: "\(minor) minor checks to look at") + " · " + String(localized: "\(passed) of \(r.checks.count) passed"))
                         .font(.caption2.monospaced())
                         .foregroundStyle(.secondary)
                     if releaseReadinessRunning {
@@ -272,7 +317,7 @@ public struct SettingsView: View {
     private var narrativeEvalSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Narrative Eval History").font(.title3.bold())
-            Text("Each run of the in-app SmokeTest with `KALSMRITIKOSH_NARRATIVE_EVAL=1` lands here. Coverage / citation density / contradiction recall / confidence RMSE — arrows show movement vs the previous run.")
+            Text("Each run of the in-app SmokeTest with `KALSMRITIKOSH_NARRATIVE_EVAL=1` lands here. Coverage / citation density / contradiction recall / confidence RMSE — arrows show movement vs the previous run.")  // jargon-ok: developer diagnostics
                 .font(.caption).foregroundStyle(.secondary)
             EvalDashboardView()
                 .frame(minHeight: 300)
@@ -295,6 +340,8 @@ public struct SettingsView: View {
 
             DisclosureGroup(isExpanded: $showMoreDiagnostics) {
               VStack(alignment: .leading, spacing: 8) {
+            // Unified path QA-20 (owner 2026-11-22) — not tested yet.
+            LocalMeasurementsPanel()
             #if DEBUG
             Text("**Run Full Diagnostics** — one-button orchestrator. Runs the smoke test + Fast Eval + Gate 3 Multi-hop in sequence and writes a single unified `diagnostics-summary.md` you can share. ~10–12 minutes end-to-end.")  // jargon-ok: developer diagnostics
                 .font(.caption).foregroundStyle(.secondary)
@@ -328,7 +375,7 @@ public struct SettingsView: View {
 
             Divider().padding(.vertical, 4)
 
-            Text("Generate the Gate 1 baseline. Boots an isolated copy of Investigations Made Easy into a temp directory, ingests the bundled ProjectDelta fixture, runs the EvalKit harness through the freshly-booted brain, and writes `eval-report.md` to the app container's Documents folder. Your real database is untouched.")
+            Text("Generate the Gate 1 baseline. Boots an isolated copy of Investigations Made Easy into a temp directory, ingests the bundled ProjectDelta fixture, runs the EvalKit harness through the freshly-booted brain, and writes `eval-report.md` to the app container's Documents folder. Your real database is untouched.")  // jargon-ok: developer diagnostics
                 .font(.caption).foregroundStyle(.secondary)
             HStack(spacing: 12) {
                 Button {
@@ -393,7 +440,7 @@ public struct SettingsView: View {
             Divider().padding(.vertical, 4)
             #endif
 
-            Text("Generate Knowledge Inventory — per-file readout of EVERYTHING Investigations Made Easy extracted from your archive: source path, content preview, entities, events, bonds. Pair against your originals to spot ingest gaps. Writes `knowledge-inventory.md` to ~/Documents/EvalBaselines/.")
+            Text("Generate Knowledge Inventory — per-file readout of EVERYTHING Investigations Made Easy extracted from your archive: source path, content preview, entities, events, bonds. Pair against your originals to spot ingest gaps. Writes `knowledge-inventory.md` to ~/Documents/EvalBaselines/.")  // jargon-ok: developer diagnostics
                 .font(.caption).foregroundStyle(.secondary)
             HStack(spacing: 12) {
                 Button {
@@ -425,7 +472,7 @@ public struct SettingsView: View {
 
             Divider().padding(.vertical, 4)
 
-            Text("Check Data Health — read-only audit of your LIVE database. Counts every layer (files, KOs, chunks, entities, events, vectors, bonds, memory) and flags incomplete ingestion (KOs without chunks, entities without fact_type, etc.). Writes data-health-report.md to ~/Documents/EvalBaselines/. Safe to run anytime.")
+            Text("Check Data Health — read-only audit of your LIVE database. Counts every layer (files, KOs, chunks, entities, events, vectors, bonds, memory) and flags incomplete ingestion (KOs without chunks, entities without fact_type, etc.). Writes data-health-report.md to ~/Documents/EvalBaselines/. Safe to run anytime.")  // jargon-ok: developer diagnostics
                 .font(.caption).foregroundStyle(.secondary)
             HStack(spacing: 12) {
                 Button {
@@ -462,7 +509,7 @@ public struct SettingsView: View {
             // this one answers "where did THIS document stop?". Aggregates
             // cannot localise a break, because a single document failing early
             // leaves every total looking healthy.
-            Text("Trace One Document — follows a single document through every stage in order (file → version → blocks → derivation → chunks → vectors → keyword → entities → events → facts → retrieval → citation) and reports where the chain breaks. Ends with a LIVE search and citation check, so it proves the document is actually findable and quotable, not merely stored. Leave the box empty to trace the most recent document. Writes golden-thread.md to ~/Documents/EvalBaselines/.")
+            Text("Trace One Document — follows a single document through every stage in order (file → version → blocks → derivation → chunks → vectors → keyword → entities → events → facts → retrieval → citation) and reports where the chain breaks. Ends with a LIVE search and citation check, so it proves the document is actually findable and quotable, not merely stored. Leave the box empty to trace the most recent document. Writes golden-thread.md to ~/Documents/EvalBaselines/.")  // jargon-ok: developer diagnostics
                 .font(.caption).foregroundStyle(.secondary)
             HStack(spacing: 12) {
                 TextField("part of a filename (optional)", text: $goldenThreadMatch)
@@ -499,7 +546,7 @@ public struct SettingsView: View {
 
             // C-1 — the answer side. Costs real model calls, so it is a
             // deliberate action rather than anything automatic.
-            Text("Check Answering — builds a handful of questions FROM your own ledger (a subject it knows, a value it holds, a year it has events for), asks them, and checks each answer carries citations. Then it asks one question about a randomly generated reference that cannot exist, and checks the app REFUSES to answer it. Answering that one would mean the evidence gate is not holding, which is reported above everything else. Uses the on-device model, so it takes a minute. Writes answer-harness.md to ~/Documents/EvalBaselines/.")
+            Text("Check Answering — builds a handful of questions FROM your own ledger (a subject it knows, a value it holds, a year it has events for), asks them, and checks each answer carries citations. Then it asks one question about a randomly generated reference that cannot exist, and checks the app REFUSES to answer it. Answering that one would mean the evidence gate is not holding, which is reported above everything else. Uses the on-device model, so it takes a minute. Writes answer-harness.md to ~/Documents/EvalBaselines/.")  // jargon-ok: developer diagnostics
                 .font(.caption).foregroundStyle(.secondary)
             HStack(spacing: 12) {
                 Button {
@@ -529,16 +576,18 @@ public struct SettingsView: View {
                     .textSelection(.enabled)
             }
 
-            // I-7 — accuracy on your own archive (module "Accuracy on your archive").
+            // I-7 — the archive self-test, a diagnostic (owner decision 2026-11-06: INTERNAL, not an accuracy claim).
+            Divider().padding(.vertical, 4)
+            moduleToggle(.archiveSelfScore)
             if ProductModuleFlags.isEnabled(.archiveSelfScore) {
                 Divider().padding(.vertical, 4)
-                Text("Measure accuracy — asks up to 20 questions whose answers your ledger already proves, plus 3 that have no answer, and scores the results. Answers then show how often answers at their confidence were right on your archive. Uses the on-device model, so it takes a few minutes.")
+                Text("Archive self-test (troubleshooting) — asks up to 20 questions whose answers your ledger already states, plus 3 that have no answer, and counts the results. The questions come from the same archive, so this is a consistency check, not a measure of real-world accuracy; nothing is shown with answers. Uses the on-device model, so it takes a few minutes.")  // jargon-ok: developer diagnostics
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     Task { await runSelfScore() }
                 } label: {
-                    Label(selfScoreRunning ? "Measuring…" : "Measure accuracy on my archive",
+                    Label(selfScoreRunning ? "Running…" : "Run the archive self-test",
                           systemImage: selfScoreRunning ? "hourglass" : "target")
                 }
                 .disabled(selfScoreRunning)
@@ -553,7 +602,7 @@ public struct SettingsView: View {
             Divider().padding(.vertical, 4)
 
             // W0-1 — scale-run recorder: memory footprint + documents read, for SHIP_DECISIONS.
-            Text("Scale run recorder — start it, then add a large folder in Sources. It samples this app's memory footprint and documents read every 10 seconds; stop it when reading ends to get a summary (baseline, peak, whether memory stayed flat) to record in SHIP_DECISIONS.md. Saved to Application Support/Kalsmritikosh/ScaleRuns.")
+            Text("Scale run recorder — start it, then add a large folder in Sources. It samples this app's memory footprint and documents read every 10 seconds; stop it when reading ends to get a summary (baseline, peak, whether memory stayed flat) to record in SHIP_DECISIONS.md. Saved to Application Support/Kalsmritikosh/ScaleRuns.")  // jargon-ok: developer diagnostics
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 12) {
@@ -573,7 +622,7 @@ public struct SettingsView: View {
 
             // D-1 — the only diagnostic here that WRITES, so it is confirmed
             // first. Every other one is read-only and needs no permission.
-            Text("Check For Drift — runs every background pass three times and checks that the second and third runs change nothing. If they do, some part of your ledger is being rewritten on every launch, which is how counts grow without new documents. UNLIKE THE OTHER CHECKS, THIS ONE WRITES: the property being tested is a property of writing, so it cannot be done read-only. Your original files and stored evidence are never touched. Takes a few minutes on a large archive. Writes fixed-point-check.md to ~/Documents/EvalBaselines/.")
+            Text("Check For Drift — runs every background pass three times and checks that the second and third runs change nothing. If they do, some part of your ledger is being rewritten on every launch, which is how counts grow without new documents. UNLIKE THE OTHER CHECKS, THIS ONE WRITES: the property being tested is a property of writing, so it cannot be done read-only. Your original files and stored evidence are never touched. Takes a few minutes on a large archive. Writes fixed-point-check.md to ~/Documents/EvalBaselines/.")  // jargon-ok: developer diagnostics
                 .font(.caption).foregroundStyle(.secondary)
             HStack(spacing: 12) {
                 Button {
@@ -633,7 +682,7 @@ public struct SettingsView: View {
 
             Divider().padding(.vertical, 4)
 
-            Text("Rebuild typed bonds — walks your existing knowledge_objects and re-runs BondConstructor against the already-extracted entities + events. Use this once after upgrading to a build that ships the fact_bonds table (v13) so your production archive picks up bonds without forcing a full re-ingest. Idempotent — safe to re-run.")
+            Text("Rebuild typed bonds — walks your existing knowledge_objects and re-runs BondConstructor against the already-extracted entities + events. Use this once after upgrading to a build that ships the fact_bonds table (v13) so your production archive picks up bonds without forcing a full re-ingest. Idempotent — safe to re-run.")  // jargon-ok: developer diagnostics
                 .font(.caption).foregroundStyle(.secondary)
             HStack(spacing: 12) {
                 Button {
@@ -688,7 +737,7 @@ public struct SettingsView: View {
 
             Divider().padding(.vertical, 4)
 
-            Text("Run the in-process smoke test. Boots an isolated AppState into a temp directory, ingests the bundled ProjectDelta fixture, runs every T1–T13 + G2-TEMPORAL + G2-1.5 assertion, and reports pass/fail counts. Your real database is untouched.")
+            Text("Run the in-process smoke test. Boots an isolated AppState into a temp directory, ingests the bundled ProjectDelta fixture, runs every T1–T13 + G2-TEMPORAL + G2-1.5 assertion, and reports pass/fail counts. Your real database is untouched.")  // jargon-ok: developer diagnostics
                 .font(.caption).foregroundStyle(.secondary)
             HStack(spacing: 12) {
                 Button {
@@ -794,19 +843,19 @@ public struct SettingsView: View {
                     Task { await runMilestoneBackfill() }
                 }
                 .disabled(milestoneRunning)
-                .help("Scan ingested documents for legal/patent milestones (filed, hearing, objection, granted) and add them as dated events — the story spine.")
+                .help("Scan ingested documents for legal/patent milestones (filed, hearing, objection, granted) and add them as dated events — the story spine.")  // jargon-ok: developer diagnostics
                 if milestoneRunning { ProgressView().controlSize(.mini) }
                 Button("Recover legacy .doc/.xls") {
                     Task { await runLegacyRecovery() }
                 }
                 .disabled(legacyRecoveryRunning)
-                .help("Re-ingest legacy Word/Excel (.doc/.xls) files that failed before the real OLE2 parsers landed. Idempotent.")
+                .help("Re-ingest legacy Word/Excel (.doc/.xls) files that failed before the real OLE2 parsers landed. Idempotent.")  // jargon-ok: developer diagnostics
                 if legacyRecoveryRunning { ProgressView().controlSize(.mini) }
                 Button(role: .destructive) {
                     Task { await runWipeReingest() }
-                } label: { Text("Wipe & re-ingest everything") }
+                } label: { Text("Wipe & re-ingest everything") }  // jargon-ok: developer diagnostics
                 .disabled(wipeReingestRunning)
-                .help("Start fresh: erase all ingested data and re-ingest every source folder through the current pipeline. Destructive — clears the ledger (workspaces/reviews too). Runs in place; no relaunch needed.")
+                .help("Start fresh: erase all ingested data and re-ingest every source folder through the current pipeline. Destructive — clears the library (workspaces/reviews too). Runs in place; no relaunch needed.")  // jargon-ok: developer diagnostics
                 if wipeReingestRunning { ProgressView().controlSize(.mini) }
                 if let url = realDataProbeURL {
                     Button("Reveal probe") {
@@ -923,29 +972,31 @@ public struct SettingsView: View {
     private func runRealDataProbe() async {
         realDataProbeRunning = true
         realDataProbeURL = nil
-        realDataProbeStatus = "Probing your archive (read-only) — asking questions about your real entities…"
+        realDataProbeStatus = String(localized: "Probing your archive (read-only) — asking questions about your real entities…", bundle: L10n.bundle)
         defer { realDataProbeRunning = false }
         let result = await RealDataProbe.run(appState)
         realDataProbeURL = result.reportURL
         if result.results.isEmpty {
-            realDataProbeStatus = "No questions could be built — is anything ingested yet?"
+            realDataProbeStatus = String(localized: "No questions could be built — is anything ingested yet?", bundle: L10n.bundle)  // jargon-ok: developer diagnostics
             return
         }
-        realDataProbeStatus = """
-        ✓ Real-data probe: \(result.questionCount) question(s)
-        avg \(String(format: "%.1f", result.avgCallsPerQuestion)) LLM call(s)/question · avg \(String(format: "%.1f", result.avgLatencySeconds))s/question · \(String(format: "%.1f", result.totalSeconds))s total  // jargon-ok: developer diagnostics
-        Report: \(result.reportURL?.lastPathComponent ?? "—")
-        """
+        let probeHeader = "✓ Real-data probe: \(result.questionCount) question(s)"  // l10n-exempt: developer diagnostics
+        let avgCalls = String(format: "%.1f", result.avgCallsPerQuestion)
+        let avgLatency = String(format: "%.1f", result.avgLatencySeconds)
+        let totalSeconds = String(format: "%.1f", result.totalSeconds)
+        let probeStats = "avg \(avgCalls) LLM call(s)/question · avg \(avgLatency)s/question · \(totalSeconds)s total"  // jargon-ok: developer diagnostics — l10n-exempt: developer diagnostics
+        let probeReport = "Report: \(result.reportURL?.lastPathComponent ?? "—")"  // l10n-exempt: developer diagnostics
+        realDataProbeStatus = [probeHeader, probeStats, probeReport].joined(separator: "\n")
     }
 
     /// Label-free retrieval quality on the user's own data: recall@k for whether
     /// the index returns a chunk when queried with text drawn from it. Read-only.
     private func runRetrievalSelfEval() async {
         selfEvalRunning = true
-        selfEvalStatus = "Sampling your chunks and measuring retrieval recall (read-only)…"
+        selfEvalStatus = String(localized: "Sampling your chunks and measuring retrieval recall (read-only)…", bundle: L10n.bundle)  // jargon-ok: developer diagnostics
         defer { selfEvalRunning = false }
         guard let report = await appState.runRetrievalSelfEval() else {
-            selfEvalStatus = "Retrieval self-check unavailable — the vector layer isn't ready yet."
+            selfEvalStatus = String(localized: "Retrieval self-check unavailable — the vector layer isn't ready yet.", bundle: L10n.bundle)
             return
         }
         selfEvalStatus = """
@@ -959,11 +1010,11 @@ public struct SettingsView: View {
     /// never deletes.
     private func runMilestoneBackfill() async {
         milestoneRunning = true
-        milestoneStatus = "Scanning documents for filed / hearing / objection / grant milestones…"
+        milestoneStatus = String(localized: "Scanning documents for filed / hearing / objection / grant milestones…", bundle: L10n.bundle)
         defer { milestoneRunning = false }
         let n = await appState.backfillLegalMilestones()
         milestoneStatus = n > 0
-            ? "✓ Added \(n) milestone event(s). Open Timeline or ask about the matter to see the full story."
+            ? "✓ Added \(n) milestone event(s). Open Timeline or ask about the matter to see the full story."  // l10n-exempt: developer maintenance tool (Advanced ▸ Diagnostics)
             : "No legal/patent milestones found in the current documents."
     }
 
@@ -971,7 +1022,7 @@ public struct SettingsView: View {
     /// landed. Idempotent + per-document atomic.
     private func runLegacyRecovery() async {
         legacyRecoveryRunning = true
-        legacyRecoveryStatus = "Re-ingesting legacy .doc / .xls files that failed before…"
+        legacyRecoveryStatus = String(localized: "Re-ingesting legacy .doc / .xls files that failed before…", bundle: L10n.bundle)  // jargon-ok: developer diagnostics
         defer { legacyRecoveryRunning = false }
         legacyRecoveryStatus = await appState.recoverLegacyDocuments()
     }
@@ -979,14 +1030,14 @@ public struct SettingsView: View {
     /// Start fresh: erase all ingested data + force a full re-ingest.
     private func runWipeReingest() async {
         wipeReingestRunning = true
-        wipeReingestStatus = "Erasing all data, then re-ingesting every source folder…"
+        wipeReingestStatus = String(localized: "Erasing all data, then re-ingesting every source folder…", bundle: L10n.bundle)  // jargon-ok: developer diagnostics
         defer { wipeReingestRunning = false }
         wipeReingestStatus = await appState.wipeAndReingestEverything()
     }
 
     private func runFastEval() async {
         fastEvalRunning = true
-        fastEvalStatus = "Booting isolated AppState + running 4 questions…"
+        fastEvalStatus = String(localized: "Booting isolated AppState + running 4 questions…", bundle: L10n.bundle)
         defer { fastEvalRunning = false }
         do {
             let result = try await Gate1Baseline.generateFast()
@@ -1009,7 +1060,7 @@ public struct SettingsView: View {
 
     private func runAllDiagnostics() async {
         allDiagnosticsRunning = true
-        allDiagnosticsStatus = "Running smoke + Fast Eval + Gate 3 Multi-hop… (~10–12 min)"  // jargon-ok: developer diagnostics
+        allDiagnosticsStatus = String(localized: "Running smoke + Fast Eval + Gate 3 Multi-hop… (~10–12 min)", bundle: L10n.bundle)  // jargon-ok: developer diagnostics
         defer { allDiagnosticsRunning = false }
         do {
             let result = try await Gate1Baseline.generateAllDiagnostics()
@@ -1041,7 +1092,7 @@ public struct SettingsView: View {
 
     private func runInventory() async {
         inventoryRunning = true
-        inventoryStatus = "Reading every KO and dumping extracted facts…"
+        inventoryStatus = String(localized: "Reading every KO and dumping extracted facts…", bundle: L10n.bundle)  // jargon-ok: developer diagnostics
         defer { inventoryRunning = false }
         do {
             let result = try await KnowledgeInventory.generate(appState)
@@ -1062,7 +1113,7 @@ public struct SettingsView: View {
 
     private func runFixedPointCheck() async {
         fixedPointRunning = true
-        fixedPointStatus = "Running every pass three times…"
+        fixedPointStatus = String(localized: "Running every pass three times…", bundle: L10n.bundle)
         defer { fixedPointRunning = false }
         do {
             let result = try await FixedPointCheck.run(appState)
@@ -1127,7 +1178,7 @@ public struct SettingsView: View {
 
     private func runHealthCheck() async {
         healthCheckRunning = true
-        healthCheckStatus = "Auditing live database…"
+        healthCheckStatus = String(localized: "Auditing live database…", bundle: L10n.bundle)
         defer { healthCheckRunning = false }
         do {
             let result = try await DataHealthCheck.run(appState)
@@ -1141,7 +1192,7 @@ public struct SettingsView: View {
             // one reassuring word in the UI.
             let verdict = result.issuesFound == 0
                 ? "✓ No problems found in what this checks — see the report's limits section for what it does not cover"
-                : "⚠️ \(result.issuesFound) issue(s) flagged — see report"
+                : "⚠️ \(result.issuesFound) issue(s) flagged — see report"  // l10n-exempt: developer diagnostics (Check Data Health)
             healthCheckStatus = """
             \(verdict)
             \(result.summary)
@@ -1155,7 +1206,7 @@ public struct SettingsView: View {
 
     private func rebuildSyntheticQuestions() async {
         rebuildSynthQRunning = true
-        rebuildSynthQStatus = "Generating synthetic questions for existing chunks…"
+        rebuildSynthQStatus = String(localized: "Generating synthetic questions for existing chunks…", bundle: L10n.bundle)  // jargon-ok: developer diagnostics
         defer { rebuildSynthQRunning = false }
         guard let objects = appState.objects,
               let chunks = appState.chunks,
@@ -1184,7 +1235,7 @@ public struct SettingsView: View {
 
     private func rebuildBonds() async {
         rebuildBondsRunning = true
-        rebuildBondsStatus = "Walking knowledge_objects + writing bonds…"
+        rebuildBondsStatus = String(localized: "Walking knowledge_objects + writing bonds…", bundle: L10n.bundle)
         defer { rebuildBondsRunning = false }
         guard let objects = appState.objects,
               let entities = appState.entities,
@@ -1216,7 +1267,7 @@ public struct SettingsView: View {
 
     private func runGate3Multihop() async {
         gate3Running = true
-        gate3Status = "Booting isolated AppState + running M1..M4…"
+        gate3Status = String(localized: "Booting isolated AppState + running M1..M4…", bundle: L10n.bundle)
         defer { gate3Running = false }
         do {
             let result = try await Gate1Baseline.generateGate3Multihop()
@@ -1239,7 +1290,7 @@ public struct SettingsView: View {
 
     private func runSmokeTest() async {
         smokeRunning = true
-        smokeStatus = "Booting isolated AppState + ingesting fixture…"
+        smokeStatus = String(localized: "Booting isolated AppState + ingesting fixture…", bundle: L10n.bundle)  // jargon-ok: developer diagnostics
         smokeFailures = []
         defer { smokeRunning = false }
         do {
@@ -1257,13 +1308,13 @@ public struct SettingsView: View {
 
     private func runBaseline() async {
         baselineRunning = true
-        baselineStatus = "Booting isolated AppState…"
+        baselineStatus = String(localized: "Booting isolated AppState…", bundle: L10n.bundle)
         defer { baselineRunning = false }
         do {
             let result = try await Gate1Baseline.generate()
             baselineReportURL = result.reportURL
             let probeLine = result.retrievalProbeURL.map { "L1 retrieval probe: \($0.path)" } ?? "L1 retrieval probe: (not written)"
-            let coverageLine = result.coverageProbeURL.map { "Ingest coverage: \($0.path)" } ?? "Ingest coverage: (not written)"
+            let coverageLine = result.coverageProbeURL.map { "Ingest coverage: \($0.path)" } ?? "Ingest coverage: (not written)"  // jargon-ok: developer diagnostics
             let reasoningLine = result.reasoningProviderID.map {
                 "Reasoning provider: \($0) (LLM-on baseline)"  // jargon-ok: developer diagnostics
             } ?? "Reasoning provider: none (HEURISTIC FLOOR baseline)"
@@ -1302,16 +1353,16 @@ public struct SettingsView: View {
     /// other-app-data risk).
     private var optionalIngestSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Optional ingest").font(.title3.bold())
+            Text("Optional reading").font(.title3.bold())
             Text("These loaders read external chat + browser data that requires explicit user authorization. Off by default. **App Store**: the sandbox enforces this regardless of toggle.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Divider().padding(.vertical, 4)
-            Toggle("OCR images during ingest", isOn: Binding(
+            Toggle("Read text in images and scans", isOn: Binding(
                 get: { FeatureFlags.shared.ocrDuringIngest },
                 set: { FeatureFlags.shared.ocrDuringIngest = $0 }
             ))
-            Text("Reads text out of images and scanned pages. This is the **slowest part of ingest** — Apple Vision processes one image at a time, so archives with many images (e.g. email attachments) take much longer. Turn OFF for much faster ingest when you don't need to search text inside images. Applies to newly-ingested files.")
+            Text("Reads text out of images and scanned pages. This is the **slowest part of reading documents** — Apple Vision processes one image at a time, so archives with many images (e.g. email attachments) take much longer. Turn OFF for much faster reading when you don't need to search text inside images. Applies to files read from now on.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Divider().padding(.vertical, 4)
@@ -1319,9 +1370,12 @@ public struct SettingsView: View {
                 get: { FeatureFlags.shared.managedEvidenceMode },
                 set: { FeatureFlags.shared.managedEvidenceMode = $0 }
             ))
-            Text("EV-005. Default OFF (**reference mode**): Investigations Made Easy keeps a bookmark + hash + the derived evidence, and your files stay where they are — but if a file is later moved or replaced, its exact original bytes may no longer reopen. Turn ON (**managed mode**) to also keep a local, read-only, content-addressed copy of each ingested file, so every version can always be reopened byte-for-byte — recommended for investigations and legal matters. Costs disk (identical files are stored once). Applies to newly-ingested files.")
+            Text("Default ON: Investigations Made Easy keeps a private copy of each file it reads, so a citation always opens the exact version it cites — even after the file is moved, edited or replaced. The copies are encrypted with a key derived from your library key and kept beside the library on this Mac. They take about as much disk space as the files themselves (identical files are stored once). Turn OFF to keep only a link, a fingerprint and the extracted text: a moved or changed file may then no longer open as cited. Applies to files read from now on; existing copies stay until erased. “Stop and forget” on a folder in Sources removes the copies of its files that no other source or case uses.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            Text(vaultBytes.map { "Kept copies use \(ByteCountFormatter.string(fromByteCount: $0, countStyle: .file)) on this Mac." } ?? "Measuring the space kept copies use…")
+                .font(.caption).foregroundStyle(.secondary)
+                .task { vaultBytes = await appState.evidenceVault?.totalBytes() ?? 0 }
             Divider().padding(.vertical, 4)
             Toggle("iMessage (chat.db)", isOn: Binding(
                 get: { FeatureFlags.shared.iMessageLoaderEnabled },
@@ -1361,6 +1415,8 @@ public struct SettingsView: View {
     @State private var confirmDeleteAll = false
     @State private var deleteAllStatus: String?
     @State private var backupStatus: String?
+    /// Deep dive batch 5 — the latest erasure's backups-made-before choice, read from the register beside the ledger.
+    @State private var erasureBackups: AppState.PendingErasureBackups?
     @State private var snapshotIncludeOriginals = false
     @State private var backingUp = false
     @State private var cleanupStatus: String?
@@ -1397,28 +1453,30 @@ public struct SettingsView: View {
                     .foregroundStyle(Theme.brand)
                 Text("Engine").font(.title3.bold())
             }
-            Text("This build runs a single pipeline: the minimum-AI, ledger-first engine. Ingestion uses no generative AI — rules, semantic indexing and a full-text index only. The model is used only at question time, to explain the evidence it retrieves.")
+            Text("This build runs a single pipeline: the minimum-AI, ledger-first engine. Ingestion uses no generative AI — rules, semantic indexing and a full-text index only. The model is used only at question time, to explain the evidence it retrieves.")  // jargon-ok: the reading mode, named
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Label("Ledger event-driven · minimum AI", systemImage: "checkmark.seal.fill")
+            Label("Ledger event-driven · minimum AI", systemImage: "checkmark.seal.fill")  // jargon-ok: the reading mode, named
                 .font(.callout.weight(.medium))
                 .foregroundStyle(Theme.brand)
 
-            Label("Ingest: AI off · Semantic index on · Full-text on · Ledger on",
+            Label("Ingest: AI off · Semantic index on · Full-text on · Ledger on",  // jargon-ok: the reading mode, named
                   systemImage: "gauge.with.dots.needle.33percent")
                 .font(.caption2).foregroundStyle(.secondary)
 
-            Button("File-type ingest guide") { showIngestGuide = true }
+            Button("File-type reading guide") { showIngestGuide = true }
                 .font(.caption)
                 .buttonStyle(.borderless)
 
             Divider().padding(.vertical, 4)
 
+            // Track B (owner 2026-12-06): compatibility switches folded away; they work as before when opened.
+            DisclosureGroup("Older behaviour (for compatibility)") {
             Toggle(isOn: $preferClassicSurfaces) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Prefer classic surfaces").font(.callout.weight(.medium))
-                    Text("Use the previous fixed Analyze launchers instead of the newer catalog-driven studio launchers. Both surfaces stay available; this only changes which the persona hub offers by default.")
+                    Text("Use the previous fixed Analyze launchers instead of the newer catalog-driven studio launchers. Both surfaces stay available; this only changes which the profession hub offers by default.")
                         .font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1434,11 +1492,13 @@ public struct SettingsView: View {
                 }
             }
             .toggleStyle(.switch)
+            }
+            .font(.callout)
 
             Toggle(isOn: $customProtocolStudio) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Custom protocol studio").font(.callout.weight(.medium))
-                    Text("Author your organization's own constitution on the Compliance Board: AI drafts from your SOP text, you structure and test every rule, then sign it as an offline pack. Off by default — the built-in doctrines govern until you opt in.")
+                    Text("Author your organization's own constitution on the Compliance Board: AI drafts from your SOP text, you structure and test every rule, then sign it as an offline pack. On by default; the built-in doctrines still govern until you sign and register a pack of your own.")
                         .font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1459,7 +1519,7 @@ public struct SettingsView: View {
     /// in isolation. Only implemented modules are shown.
     @ViewBuilder
     private var modulesSection: some View {
-        let groups = Dictionary(grouping: KnowledgeModule.allCases.filter(\.implemented), by: \.group)
+        let groups = Dictionary(grouping: KnowledgeModule.allCases.filter(\.offered), by: \.group)   // AI-42: switched-off modules not offered
         // Reading the token here ties this view's identity to it, so a setter
         // bump re-evaluates the body and every toggle re-reads its flag.
         let _ = moduleFlagsVersion
@@ -1476,7 +1536,7 @@ public struct SettingsView: View {
                     set: { EvidenceOnlyRelease.aiEnabled = $0; moduleFlagsVersion &+= 1 }
                 ))
                 Text(EvidenceOnlyRelease.aiEnabled
-                     ? "AI may write answers from your evidence. Choose Apple's on-device model below, or your own cloud AI key under Online mode (you approve every send)."
+                     ? "AI may write answers from your evidence: with an AI plan (AI Included, AI Pro or Highest Precision) or your own Anthropic key under Online mode, a case's documents are read by the AI once you allow that case (asked once per case); questions in an allowed case are then sent without a further prompt. Apple's on-device model can be chosen below."
                      : "Off — evidence only. Every answer is a value or passage your documents state, with its source, or an honest \u{201C}the documents don't say\u{201D}. No AI model is used.")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1503,7 +1563,7 @@ public struct SettingsView: View {
                         }
                     }
                 )) {
-                    ForEach(AIRegime.allCases) { Text($0.label).tag($0) }
+                    ForEach(AIRegime.offered) { Text($0.label).tag($0) }   // AI-42: "AI · free" not offered
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -1520,43 +1580,51 @@ public struct SettingsView: View {
             }
             }
             Divider()
-            Text("Turn individual capabilities on or off. Modules that need AI or another module are greyed with the reason when unavailable. Synthesis changes take effect on the next idle pass or ingest; retrieval changes apply to your next question.")
-                .font(.caption).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            ForEach(groups.keys.sorted(), id: \.self) { groupName in
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(groupName).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-                    ForEach((groups[groupName] ?? []).sorted { $0.title < $1.title }) { module in
-                        let reason = KnowledgeModuleFlags.disabledReason(module)
-                        Toggle(isOn: Binding(
-                            get: { KnowledgeModuleFlags.isEnabled(module) },
-                            set: {
-                                KnowledgeModuleFlags.setEnabled(module, $0)
-                                moduleFlagsVersion &+= 1
-                            }
-                        )) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(module.title)
-                                Text(module.detail)
-                                    .font(.caption).foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                if let reason {
-                                    Label(reason, systemImage: "lock.fill")
-                                        .font(.caption2.weight(.medium))
-                                        .foregroundStyle(.orange)
+            DisclosureGroup(isExpanded: $showEngineComponents) {
+                VStack(alignment: .leading, spacing: 16) {
+                Text("Turn individual capabilities on or off. Modules that need AI or another module are greyed with the reason when unavailable. Changes to how documents are read take effect on the next idle pass or the next documents read; changes to how answers are found apply to your next question.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(groups.keys.sorted(), id: \.self) { groupName in
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(groupName).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                        ForEach((groups[groupName] ?? []).sorted { $0.title < $1.title }) { module in
+                            let reason = KnowledgeModuleFlags.disabledReason(module)
+                            Toggle(isOn: Binding(
+                                get: { KnowledgeModuleFlags.isEnabled(module) },
+                                set: {
+                                    KnowledgeModuleFlags.setEnabled(module, $0)
+                                    moduleFlagsVersion &+= 1
+                                }
+                            )) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(module.title)
+                                    Text(module.detail)
+                                        .font(.caption).foregroundStyle(.secondary)
                                         .fixedSize(horizontal: false, vertical: true)
+                                    if let reason {
+                                        Label(reason, systemImage: "lock.fill")
+                                            .font(.caption2.weight(.medium))
+                                            .foregroundStyle(.orange)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
                                 }
                             }
+                            .disabled(reason != nil)
                         }
-                        .disabled(reason != nil)
                     }
+                }
+                }
+                .padding(.top, 6)
+            } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Show engine components").font(.subheadline.weight(.semibold))
+                    Text("For troubleshooting with support. The app does not need you to change these to run a case; coverage, citation checks and other safeguards stay enforced whatever is set here.")
+                        .font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Divider()
-            connectivitySection
-            if ProductModuleFlags.isEnabled(.onlineAnswers) || ConnectivityMode.stored == .online {
-                OnlineSettingsSection()
-            }
             productModulesSection
         }
     }
@@ -1594,98 +1662,67 @@ public struct SettingsView: View {
         }
     }
 
-    /// W0-M — product modules from the beat-DEVONthink plan. Built modules get
-    /// a switch; the rest are counted so the list stays short.
+    /// W0-M — product modules as a small capability catalog (owner decision 2026-11-06, scope §9.6):
+    /// the core workflow first, then each optional family with the investigative task it supports,
+    /// then retired features (kept so earlier work stays reachable). Diagnostics live under Advanced;
+    /// deferred modules (team review) are not listed.
     @ViewBuilder
     private var productModulesSection: some View {
         let _ = moduleFlagsVersion
         let built = ProductModule.allCases.filter(\.implemented)
-        // Companion positioning: what fills DEVONthink's gaps first; what DEVONthink already does
-        // is listed separately and stays off until switched on.
-        let groups = Dictionary(grouping: built.filter { !$0.alsoInDevonthink }, by: \.group)
-        let overlap = built.filter(\.alsoInDevonthink).sorted { $0.title < $1.title }
+        let families: [CapabilityFamily] = [.core, .professional, .analysis, .media, .connections, .ai, .presentation]
         VStack(alignment: .leading, spacing: 10) {
             Text("Features").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-            Toggle(isOn: Binding(get: { ProductModuleFlags.showPreviewFeatures },
-                                 set: { ProductModuleFlags.showPreviewFeatures = $0; moduleFlagsVersion &+= 1 })) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Show preview features")
-                    Text("Features that are built but not yet verified on real data or hardware (team review, places, iPhone/iPad snapshot). Use them knowing they may change.")
-                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                }
+            // Owner instruction 2026-11-15: every built feature is on; the few that stay off say why (docs/FEATURE_SWITCHES.md).
+            Text("Every feature is on except a few that send or copy your data out of the app, read other apps' data, lock the app, connect to DEVONthink or were retired — each of those says why it is off. The core workflow — bring records in, search them exactly, review, track what is open and export a cited report — works with every optional tool off; turning one off hides it and keeps everything it made.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            // Unified path ARCH-12 (owner 2026-11-22) — not tested yet: the machine-readable feature list.
+            Button("Copy the feature inventory") {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(CapabilityInventoryDocument.render(), forType: .string)
             }
-            ForEach(groups.keys.sorted(), id: \.self) { groupName in
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(groupName).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    ForEach((groups[groupName] ?? []).sorted { $0.title < $1.title }) { module in
-                        let reason = ProductModuleFlags.disabledReason(module)
-                        Toggle(isOn: Binding(
-                            get: { ProductModuleFlags.isEnabled(module) },
-                            set: {
-                                ProductModuleFlags.setEnabled(module, $0); moduleFlagsVersion &+= 1
-                                // W3-7 — adding or removing Spotlight entries follows the switch at once.
-                                if module == .spotlightIndex { Task { await appState.syncSpotlight() } }
+            .controlSize(.small)
+            .help("Copies every feature, its plan and whether it is on, as a JSON list (no documents, no personal data).")
+            ForEach(families, id: \.self) { family in
+                let members = built.filter { $0.family == family }.sorted { $0.title < $1.title }
+                if !members.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(family.title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        Text(family.task).font(.caption2).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if family == .connections {
+                            Button("Use on its own: turn on the organising tools") {
+                                ModulePreset.applyStandalone(); moduleFlagsVersion &+= 1
                             }
-                        )) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(module.spec.preview ? "\(module.title) (preview)" : module.title)
-                                Text(module.detail)
-                                    .font(.caption).foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Text("Off: \(module.spec.whenOff)")
-                                    .font(.caption2).foregroundStyle(.tertiary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                if let reason {
-                                    Label(reason, systemImage: "lock.fill")
-                                        .font(.caption2.weight(.medium))
-                                        .foregroundStyle(.orange)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                }
-                            }
+                            .controlSize(.small)
+                            .help("For using Investigations Made Easy without DEVONthink: switches on tags, highlights, rules, capture and the other organising tools. Spotlight and folder sync stay as they are; you can turn any of them off again.")
                         }
-                        .disabled(reason != nil)
+                        ForEach(members) { module in moduleToggle(module) }
                     }
                 }
             }
-            if !overlap.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Also in DEVONthink — off until you turn them on").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    Text("Investigations Made Easy works beside DEVONthink. These features overlap with what DEVONthink already does, so they start switched off; turn on any you want here too.")
-                        .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                    Button("Use on its own: turn all of these on") {
-                        ModulePreset.applyStandalone(); moduleFlagsVersion &+= 1
-                        if ProductModuleFlags.isEnabled(.spotlightIndex) { Task { await appState.syncSpotlight() } }
-                    }
-                    .controlSize(.small)
-                    .help("For using Investigations Made Easy without DEVONthink. Switches on every feature in this list; nothing else changes, and you can turn any of them off again.")
-                    ForEach(overlap) { module in
-                        let reason = ProductModuleFlags.disabledReason(module)
-                        Toggle(isOn: Binding(
-                            get: { ProductModuleFlags.isEnabled(module) },
-                            set: {
-                                ProductModuleFlags.setEnabled(module, $0); moduleFlagsVersion &+= 1
-                                // W3-7 — adding or removing Spotlight entries follows the switch at once.
-                                if module == .spotlightIndex { Task { await appState.syncSpotlight() } }
+            let retired = built.filter { $0.family == .retired }.sorted { $0.title < $1.title }
+            if !retired.isEmpty {
+                DisclosureGroup {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(CapabilityFamily.retired.task).font(.caption2).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        ForEach(retired) { module in moduleToggle(module) }
+                        if ProductModuleFlags.isEnabled(.contentCreatorPersona) {
+                            Button("Open saved publish packages") {
+                                NotificationCenter.default.post(name: .kalsmritikoshPaletteEntry, object: "go.\(Destination.ccStudio.rawValue)")
                             }
-                        )) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(module.spec.preview ? "\(module.title) (preview)" : module.title)
-                                Text(module.detail)
-                                    .font(.caption).foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Text("Off: \(module.spec.whenOff)")
-                                    .font(.caption2).foregroundStyle(.tertiary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                if let reason {
-                                    Label(reason, systemImage: "lock.fill")
-                                        .font(.caption2.weight(.medium))
-                                        .foregroundStyle(.orange)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                }
-                            }
+                            .controlSize(.small)
                         }
-                        .disabled(reason != nil)
+                        if ProductModuleFlags.isEnabled(.studioOutputs) {
+                            Button("Open briefings, FAQs and mind maps") { showRetiredStudio = true }
+                                .controlSize(.small)
+                                .sheet(isPresented: $showRetiredStudio) { StudioOutputsView().environment(appState) }
+                        }
                     }
+                    .padding(.top, 4)
+                } label: {
+                    Text(CapabilityFamily.retired.title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 }
             }
             let coming = ProductModule.allCases.count - built.count
@@ -1694,6 +1731,42 @@ public struct SettingsView: View {
                     .font(.caption2).foregroundStyle(.secondary)
             }
         }
+    }
+
+    /// One product-module switch, with what it does, what stays when it is off, and why it is greyed.
+    @ViewBuilder
+    private func moduleToggle(_ module: ProductModule) -> some View {
+        let reason = ProductModuleFlags.disabledReason(module)
+        Toggle(isOn: Binding(
+            get: { ProductModuleFlags.isEnabled(module) },
+            set: {
+                ProductModuleFlags.setEnabled(module, $0); moduleFlagsVersion &+= 1
+                // W3-7 — adding or removing Spotlight entries follows the switch at once.
+                if module == .spotlightIndex { Task { await appState.syncSpotlight() } }
+            }
+        )) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(module.title)
+                if !ProductModuleFlags.isEnabled(module), let off = ProductModule.offByDefault[module] {
+                    Text("Off until you turn it on. \(off.why)")
+                        .font(.caption2).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(module.detail)
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Off: \(module.spec.whenOff)")
+                    .font(.caption2).foregroundStyle(.tertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let reason {
+                    Label(reason, systemImage: "lock.fill")
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .disabled(reason != nil)
     }
 
     @ViewBuilder
@@ -1706,8 +1779,13 @@ public struct SettingsView: View {
         )) {
             content().padding(.top, 6).padding(.leading, 2)
         } label: {
+            // GUI walk 2026-12-08: the group headers reached macOS's accessibility as unnamed elements — VoiceOver could
+            // not say "Online" or "Privacy". Named, and identified for the automatic GUI walk.
             Label(title, systemImage: icon).font(.headline)
+                .accessibilityLabel(title)
+                .accessibilityAddTraits(.isHeader)
         }
+        .accessibilityIdentifier("settings.group.\(anchor)")
         .padding(.vertical, 3)
         .padding(.horizontal, 6)
         .background(
@@ -1740,11 +1818,15 @@ public struct SettingsView: View {
         switch a {
         case .localModelSetup:       return "Local model setup"
         case .answeringModes:        return "Answering & modes"
+        case .online:                return "Online"
+        case .yourWork:              return "Your work"
         case .modules:               return "Modules"
         case .privacy:               return "Privacy"
         case .backgroundMaintenance: return "Background maintenance"
-        case .ingestOptions:         return "Ingest options"
+        case .ingestOptions:         return "Document reading"
+        case .subscription:          return "Subscription"
         case .yourData:              return "Your data"
+        case .retention:             return "Retention"
         case .helpFeedback:          return "Help & feedback"
         case .legalPrivacy:          return "Legal & privacy"
         }
@@ -1760,7 +1842,7 @@ public struct SettingsView: View {
                 Image(systemName: "externaldrive.badge.timemachine").foregroundStyle(Theme.brand)
                 Text("Back up your knowledge base").font(.title3.bold())
             }
-            Text("Save a copy of your extracted ledger (knowledge.sqlite) to a folder you choose — e.g. an external drive. Your original documents stay where they are. A manifest records each file's size and SHA-256, so a restore can be verified and an incomplete backup is refused.")
+            Text("Save a copy of everything the app has read and recorded (your library) to a folder you choose — e.g. an external drive. Your original documents stay where they are. A manifest records each file's size and SHA-256, so a restore can be verified and an incomplete backup is refused.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 12) {
@@ -1775,13 +1857,26 @@ public struct SettingsView: View {
                 }
                 .disabled(backingUp)
                 Button {
+                    backUpEverything()
+                } label: {
+                    Label("Back up everything…", systemImage: "externaldrive.fill.badge.plus")
+                }
+                .disabled(backingUp)
+                .help("The library and a copy of every original file it can read, so the whole archive can be restored on another Mac.")
+                Button {
                     inspectBackup()
                 } label: {
                     Label("Check a backup…", systemImage: "checkmark.seal")
                 }
+                Button {
+                    restoreFromBackup()
+                } label: {
+                    Label("Restore from a backup…", systemImage: "arrow.counterclockwise.circle")
+                }
+                .disabled(backingUp)
+                .help("Replace this library with a verified backup. The app quits and restores it when it opens again; the current library is kept in a “Before restore” folder.")
                 MoveToNewMacButton()
-                // W4-6 — signed read-only snapshot for a future iPhone/iPad viewer (preview).
-                if ProductModuleFlags.showPreviewFeatures {
+                // W4-6 — signed read-only snapshot for the iPhone/iPad viewer (shown to everyone since 2026-11-15).
                 Toggle("Include original files in snapshots (so citations open on the device)", isOn: $snapshotIncludeOriginals)
                     .font(.caption)
                 HStack {
@@ -1797,18 +1892,142 @@ public struct SettingsView: View {
                         Label("Check a snapshot…", systemImage: "checkmark.shield")
                     }
                 }
-                }
                 if let s = backupStatus {
                     Text(s).font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            if let note = appState.restoreNotice {
+                Label(note, systemImage: "arrow.counterclockwise.circle").font(.caption)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            erasureBackupsRow
+            PracticeRestoreRow()   // ALCOA ALC-16 — monthly and on-demand practice restore, its result kept
         }
+        .onAppear { erasureBackups = appState.pendingErasureBackups() }
+    }
+
+    /// Deep dive batch 5 — the erasure receipt's "Delete backups made before this erasure", reachable after a relaunch or a
+    /// tab switch (it lived only on the screen that erased).
+    @ViewBuilder private var erasureBackupsRow: some View {
+        if let pending = erasureBackups {
+            if let problem = pending.problem {
+                Label(problem, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !pending.backups.isEmpty {
+                Text("Backups this Mac made before the latest erasure (\(BackupLog.stamp(pending.erasedAt))) still hold what was erased: \(pending.backups.map(BackupLog.line).joined(separator: "; ")).")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                ErasureBackupsChoice(pending: pending)
+            }
+        }
+    }
+
+    /// Brief §11 — choose a backup, verify it, confirm, and quit; the next launch restores it before
+    /// the ledger opens (a live ledger is never replaced).
+    private func restoreFromBackup() {
+        #if canImport(AppKit)
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true; panel.canChooseFiles = false
+        panel.prompt = "Restore This Backup"
+        panel.message = String(localized: "Choose a backup folder made by “Back up now…” or “Back up everything…”.", bundle: L10n.bundle)
+        guard panel.runModal() == .OK, let dir = panel.url else { return }
+        let scoped = dir.startAccessingSecurityScopedResource()
+        defer { if scoped { dir.stopAccessingSecurityScopedResource() } }
+        if let problem = PendingRestore.schedule(backupFolder: dir) { backupStatus = problem; return }
+        let alert = NSAlert()
+        alert.messageText = "Restore “\(dir.lastPathComponent)”?"
+        alert.informativeText = "Investigations Made Easy will quit. When you open it again, it replaces this library with the backup (checked file by file), and keeps the current library in a “Before restore” folder beside it. If anything fails, the current library is left as it is."
+        alert.addButton(withTitle: "Quit and Restore")
+        alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { PendingRestore.cancel(); return }
+        NSApp.terminate(nil)
+        #endif
     }
 
     /// Copy the live database (+ its -wal/-shm sidecars, if present) into a
     /// timestamped backup folder the user selects. Read-only w.r.t. the app's
     /// own data; failures are surfaced, never swallowed.
+    /// Brief §11 — a complete backup: the ledger snapshot plus every readable original, with the map
+    /// that relinks them on restore. Originals that cannot be read are listed in the backup, not hidden.
+    private func backUpEverything() {
+        #if canImport(AppKit)
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true; panel.canChooseFiles = false; panel.canCreateDirectories = true
+        panel.prompt = "Back Up Here"
+        panel.message = String(localized: "Choose a folder for a complete backup: the library and a copy of every original file.", bundle: L10n.bundle)
+        guard panel.runModal() == .OK, let dir = panel.url else { return }
+        backingUp = true; backupStatus = nil
+        Task {
+            let stamp = Int(Date().timeIntervalSince1970)
+            let dest = dir.appendingPathComponent("Investigations Made Easy-Complete-Backup-\(stamp)")
+            // Review R5: every open studio's pending writes land in the ledger first; a change that
+            // failed to save would be missing from the backup, so the backup waits for it.
+            guard await StudioStorage.flushAll() else {
+                await MainActor.run {
+                    backingUp = false
+                    backupStatus = String(localized: "Backup not made: a studio change has not been saved yet. Choose Retry in that studio, then back up again.", bundle: L10n.bundle)
+                }
+                return
+            }
+            let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("kalsmritikosh-cbackup-\(UUID().uuidString)", isDirectory: true)
+            defer { try? FileManager.default.removeItem(at: scratch) }
+            var opened: [URL] = []
+            defer { for u in opened { appState.bookmarks.stopAccessing(u) } }
+            do {
+                guard let database = appState.database else { throw BackupService.BackupError.notADatabaseBackup }
+                try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
+                let snapshot = scratch.appendingPathComponent(DatabaseLocations.defaultDatabaseURL.lastPathComponent)
+                // Deep dive 2 (#10) — the backup's time is taken BEFORE its snapshot: an erasure made while it is written is
+                // then counted as after it (the receipt names this backup as still holding what was erased).
+                let backupStartedAt = Date().timeIntervalSince1970
+                try await database.backupSnapshot(to: snapshot)
+                for root in appState.bookmarks.roots { if let u = try? appState.bookmarks.resolve(root) { opened.append(u) } }
+                var originals: [(fileID: UUID, url: URL)] = [], missing: [String] = []
+                var hashes: [UUID: String] = [:]
+                for r in try await database.query("SELECT id, url, content_hash FROM files;", []) {
+                    guard let id = r.uuid(0), let url = r.string(1).flatMap(URL.init(string:)) else { continue }
+                    if let h = r.string(2) { hashes[id] = h }
+                    if FileManager.default.isReadableFile(atPath: url.path) { originals.append((id, url)) } else { missing.append(url.path) }
+                }
+                // S11 (RECOVERY-01/02/07) — the stores beside the ledger, originals reconciled with their recorded hashes, signed.
+                let manifest = try BackupService().createCompleteBackup(
+                    databaseSnapshot: snapshot, originals: originals, notIncluded: missing, destination: dest,
+                    schemaVersion: SchemaMigrations.latestVersion, nowEpoch: backupStartedAt,
+                    besideLedger: LedgerRelocation.bootURL().url.deletingLastPathComponent(), expectedHashes: hashes, signingKey: LedgerKeychain.load())
+                let copied = manifest.entries.filter { $0.kind == .originalSource }.count
+                // SEC-07 — listed, so a later erasure can name this backup as still holding what it erased.
+                let unlisted = appState.recordBackup(folder: dest, kind: .complete, createdAt: manifest.createdAtEpoch)
+                await MainActor.run {
+                    backingUp = false
+                    // Final brief §3.8: "complete" only when every original is in it.
+                    let left = (try? BackupService.sourcesMap(in: dest).notIncluded.count) ?? missing.count
+                    let short = (manifest.inventory ?? []).filter { !$0.included && !$0.byDesign }.map { "\($0.store): \($0.note)" }
+                    let folderName = dest.lastPathComponent
+                    var sentences: [String] = []
+                    if manifest.coverage == .complete {
+                        sentences.append(String(localized: "Complete backup “\(folderName)”: the library, all \(copied) original files, the evidence vault and the erasure register, each with its SHA-256, signed.", bundle: L10n.bundle, comment: "Settings ▸ Backups; the backup folder name and a count"))
+                    } else {
+                        sentences.append(String(localized: "Backup “\(folderName)” is NOT complete: the library and \(copied) original files.", bundle: L10n.bundle, comment: "Settings ▸ Backups; the backup folder name and a count"))
+                        sentences.append(String(localized: "\(left) originals could not be read and are listed in the backup as not included — keep those files yourself.", bundle: L10n.bundle, comment: "Settings ▸ Backups; a count"))
+                        if !short.isEmpty {
+                            let shortList = short.joined(separator: " ")
+                            sentences.append(String(localized: "Also: \(shortList)", bundle: L10n.bundle, comment: "Settings ▸ Backups; the stores not included, each with its note"))
+                        }
+                    }
+                    sentences.append(String(localized: "AI permissions, keys and sign-ins are never in a backup (asked again after a restore).", bundle: L10n.bundle))
+                    sentences.append(String(localized: "The library stays encrypted; keep the recovery key (Settings ▸ Data ▸ Encryption) separately.", bundle: L10n.bundle))
+                    if let unlisted { sentences.append(unlisted) }
+                    backupStatus = sentences.joined(separator: " ")
+                }
+            } catch {
+                await MainActor.run { backingUp = false; backupStatus = String(localized: "Complete backup failed: \(error.localizedDescription)", bundle: L10n.bundle) }
+            }
+        }
+        #endif
+    }
+
     private func backUpNow() {
         #if canImport(AppKit)
         let panel = NSOpenPanel()
@@ -1816,7 +2035,7 @@ public struct SettingsView: View {
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
         panel.prompt = "Back Up Here"
-        panel.message = "Choose a folder to save your Investigations Made Easy backup into."
+        panel.message = String(localized: "Choose a folder to save your Investigations Made Easy backup into.", bundle: L10n.bundle)
         guard panel.runModal() == .OK, let dir = panel.url else { return }
         backingUp = true
         backupStatus = nil
@@ -1824,6 +2043,15 @@ public struct SettingsView: View {
             let dbURL = DatabaseLocations.defaultDatabaseURL
             let stamp = Int(Date().timeIntervalSince1970)
             let dest = dir.appendingPathComponent("Investigations Made Easy-Backup-\(stamp)")
+            // Review R5: every open studio's pending writes land in the ledger first; a change that
+            // failed to save would be missing from the backup, so the backup waits for it.
+            guard await StudioStorage.flushAll() else {
+                await MainActor.run {
+                    backingUp = false
+                    backupStatus = String(localized: "Backup not made: a studio change has not been saved yet. Choose Retry in that studio, then back up again.", bundle: L10n.bundle)
+                }
+                return
+            }
             // F18 — a CONSISTENT live snapshot via SQLite's Online Backup API, taken inside the
             // Database actor, instead of "checkpoint, then copy the files": nothing stopped writes
             // between those copies, so a busy ledger could be captured torn. The snapshot is one
@@ -1835,20 +2063,24 @@ public struct SettingsView: View {
                 guard let database = appState.database else { throw BackupService.BackupError.notADatabaseBackup }
                 try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
                 let snapshot = scratch.appendingPathComponent(dbURL.lastPathComponent)
+                // Deep dive 2 (#10) — stamped before the snapshot (see the complete backup above).
+                let backupStartedAt = Date().timeIntervalSince1970
                 try await database.backupSnapshot(to: snapshot)
                 let manifest = try BackupService().createBackup(
                     databaseURL: snapshot, originalURLs: [], destination: dest,
                     schemaVersion: SchemaMigrations.latestVersion,
-                    nowEpoch: Date().timeIntervalSince1970)
+                    nowEpoch: backupStartedAt, signingKey: LedgerKeychain.load())
+                // SEC-07 — listed, so a later erasure can name this backup as still holding what it erased.
+                let unlisted = appState.recordBackup(folder: dest, kind: .ledger, createdAt: manifest.createdAtEpoch)
                 await MainActor.run {
                     backingUp = false
-                    backupStatus = "Backed up the ledger to “\(dest.lastPathComponent)” (a consistent, verified snapshot). Original files and the evidence vault are not included."
-                    _ = manifest
+                    backupStatus = String(localized: "Backed up the library to “\(dest.lastPathComponent)” (a consistent, verified snapshot). Original files and the evidence vault are not included.", bundle: L10n.bundle)
+                        + (unlisted.map { " " + $0 } ?? "")
                 }
             } catch {
                 await MainActor.run {
                     backingUp = false
-                    backupStatus = "Backup failed: \(error.localizedDescription)"
+                    backupStatus = String(localized: "Backup failed: \(error.localizedDescription)", bundle: L10n.bundle)
                 }
             }
         }
@@ -1872,7 +2104,7 @@ public struct SettingsView: View {
                 let summary = try await appState.exportCompanionSnapshot(to: dir, includeOriginals: include, passphrase: passphrase)
                 backupStatus = summary
             } catch {
-                backupStatus = "Snapshot failed: \(error.localizedDescription)"
+                backupStatus = String(localized: "Snapshot failed: \(error.localizedDescription)", bundle: L10n.bundle)
             }
             backingUp = false
         }
@@ -1886,7 +2118,7 @@ public struct SettingsView: View {
         while true {
             let alert = NSAlert()
             alert.messageText = "Set a passphrase for this snapshot"
-            alert.informativeText = "The ledger in the snapshot is encrypted with this passphrase. The iPhone or iPad viewer asks for it. It is not stored anywhere — if it is forgotten, the snapshot cannot be opened."
+            alert.informativeText = "The library in the snapshot is encrypted with this passphrase. The iPhone or iPad viewer asks for it. It is not stored anywhere — if it is forgotten, the snapshot cannot be opened."
                 + (note.isEmpty ? "" : "\n\n" + note)
             let first = NSSecureTextField(frame: NSRect(x: 0, y: 30, width: 280, height: 24))
             first.placeholderString = "Passphrase (at least \(AppState.minimumSnapshotPassphrase) characters)"
@@ -1900,9 +2132,9 @@ public struct SettingsView: View {
             alert.window.initialFirstResponder = first
             guard alert.runModal() == .alertFirstButtonReturn else { return nil }
             if first.stringValue.count < AppState.minimumSnapshotPassphrase {
-                note = "The passphrase is too short."
+                note = String(localized: "The passphrase is too short.", bundle: L10n.bundle)
             } else if first.stringValue != second.stringValue {
-                note = "The two passphrases do not match."
+                note = String(localized: "The two passphrases do not match.", bundle: L10n.bundle)
             } else {
                 return first.stringValue
             }
@@ -1920,10 +2152,10 @@ public struct SettingsView: View {
         guard panel.runModal() == .OK, let dir = panel.url else { return }
         switch CompanionSnapshot.verify(folder: dir) {
         case .valid(let fp, let store, let files):
-            backupStatus = "Snapshot OK — signed by key \(fp) (\(store)); all \(files) files match."
-        case .unsigned: backupStatus = "This snapshot is not signed."
-        case .badSignature: backupStatus = "Signature check FAILED — the snapshot was changed or signed by a different key."
-        case .damaged(let why): backupStatus = "Snapshot damaged — \(why)."
+            backupStatus = String(localized: "Snapshot OK — signed by key \(fp) (\(store)); all \(files) files match.", bundle: L10n.bundle)
+        case .unsigned: backupStatus = String(localized: "This snapshot is not signed.", bundle: L10n.bundle)
+        case .badSignature: backupStatus = String(localized: "Signature check FAILED — the snapshot was changed or signed by a different key.", bundle: L10n.bundle)
+        case .damaged(let why): backupStatus = String(localized: "Snapshot damaged — \(why).", bundle: L10n.bundle)
         }
         #endif
     }
@@ -1936,7 +2168,7 @@ public struct SettingsView: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.prompt = "Check Backup"
-        panel.message = "Choose a backup folder to verify."
+        panel.message = String(localized: "Choose a backup folder to verify.", bundle: L10n.bundle)
         guard panel.runModal() == .OK, let dir = panel.url else { return }
         Task {
             do {
@@ -1944,18 +2176,21 @@ public struct SettingsView: View {
                 await MainActor.run {
                     // F17 — the verdict now checks every file's size + checksum; say exactly what failed.
                     if verdict.ok {
-                        backupStatus = "Backup OK — schema v\(manifest.schemaVersion). \(verdict.note)"
+                        backupStatus = String(localized: "Backup OK — format \(manifest.schemaVersion). \(verdict.note)", bundle: L10n.bundle)
                     } else if !verdict.unsafe.isEmpty {
-                        backupStatus = "Backup refused — unsafe paths in its manifest: \(verdict.unsafe.joined(separator: ", "))."
+                        let unsafeList = verdict.unsafe.joined(separator: ", ")
+                        backupStatus = String(localized: "Backup refused — unsafe paths in its manifest: \(unsafeList).", bundle: L10n.bundle, comment: "Settings ▸ Check Backup; the list of paths")
                     } else if !verdict.corrupt.isEmpty {
-                        backupStatus = "Damaged backup — these files don't match their checksum: \(verdict.corrupt.joined(separator: ", "))."
+                        let corruptList = verdict.corrupt.joined(separator: ", ")
+                        backupStatus = String(localized: "Damaged backup — these files don't match their checksum: \(corruptList).", bundle: L10n.bundle, comment: "Settings ▸ Check Backup; the list of files")
                     } else {
-                        backupStatus = "Incomplete backup — missing: \(verdict.missing.joined(separator: ", "))."
+                        let missingList = verdict.missing.joined(separator: ", ")
+                        backupStatus = String(localized: "Incomplete backup — missing: \(missingList).", bundle: L10n.bundle, comment: "Settings ▸ Check Backup; the list of files")
                     }
                 }
             } catch {
                 await MainActor.run {
-                    backupStatus = "That folder isn't a valid backup (no manifest.json)."
+                    backupStatus = String(localized: "That folder isn't a valid backup (no manifest.json).", bundle: L10n.bundle)
                 }
             }
         }
@@ -1984,9 +2219,9 @@ public struct SettingsView: View {
                         await MainActor.run {
                             cleaningUp = false
                             if let r = result {
-                                cleanupStatus = "Tidied — \(r.before) → \(r.after) facts."
+                                cleanupStatus = String(localized: "Tidied — \(r.before) → \(r.after) facts.", bundle: L10n.bundle)
                             } else {
-                                cleanupStatus = "Nothing to tidy yet."
+                                cleanupStatus = String(localized: "Nothing to tidy yet.", bundle: L10n.bundle)
                             }
                         }
                     }
@@ -2013,10 +2248,11 @@ public struct SettingsView: View {
                             if let n {
                                 // M3 — show how many topics the AI actually polished.
                                 let polished = appState.lastTopicBuild?.polished ?? 0
-                                let aiNote = polished > 0 ? " · \(polished) AI-polished" : " · none AI-polished (model off?)"
-                                topicsStatus = "Built \(n) topic\(n == 1 ? "" : "s") from your facts\(aiNote)."
+                                topicsStatus = polished > 0
+                                    ? String(localized: "Topics built from your facts: \(n) · polished by the AI: \(polished).", bundle: L10n.bundle)
+                                    : String(localized: "Topics built from your facts: \(n) · none polished by the AI (is the AI off?).", bundle: L10n.bundle)
                             } else {
-                                topicsStatus = "Nothing to build yet."
+                                topicsStatus = String(localized: "Nothing to build yet.", bundle: L10n.bundle)
                             }
                         }
                     }
@@ -2056,8 +2292,9 @@ public struct SettingsView: View {
             HStack(spacing: 6) {
                 Image(systemName: "trash").foregroundStyle(.red)
                 Text("Your data").font(.title3.bold())
+                InfoPopoverButton(topic: "task-keys-backup-erase")   // §6.8 — backup, recovery, erasure
             }
-            Text("Erase everything Investigations Made Easy has learned — all ingested documents, the extracted ledger, timeline, entities, and search index. **Your original files on disk are not touched**; you can re-add them any time. This cannot be undone.")
+            Text("Erase everything Investigations Made Easy has learned — all documents read, everything recorded from them, timeline, entities, and search index. **Your original files on disk are not touched**; you can re-add them any time. This cannot be undone.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 12) {
@@ -2082,7 +2319,7 @@ public struct SettingsView: View {
                 Task { await runFixedPointCheck() }
             }
         } message: {
-            Text("This runs every background pass three times over your ledger. It is the one check that WRITES — a pass that isn't repeatable will have changed your derived data, and that is inseparable from finding out. Your original files and the stored evidence behind every answer are not touched. It can take several minutes on a large archive.")
+            Text("This runs every background pass three times over your library. It is the one check that WRITES — a pass that isn't repeatable will have changed your derived data, and that is inseparable from finding out. Your original files and the stored evidence behind every answer are not touched. It can take several minutes on a large archive.")
         }
         .alert("Delete all your data?", isPresented: $confirmDeleteAll) {
             Button("Cancel", role: .cancel) {}
@@ -2101,19 +2338,19 @@ public struct SettingsView: View {
                     // it is only made when the rows were counted back to zero.
                     let residue = appState.eraseResidue
                     if residue.isEmpty {
-                        deleteAllStatus = "Erased and verified — \(n) tables cleared, all confirmed empty. Re-add folders in Sources to start fresh."
+                        deleteAllStatus = String(localized: "Erased and verified — \(n) tables cleared, all confirmed empty. Re-add folders in Sources to start fresh.", bundle: L10n.bundle)
                     } else {
                         let worst = residue.prefix(4)
                             .map { "\($0.table) (\($0.rows < 0 ? "unreadable" : "\($0.rows) rows")" + ")" }
                             .joined(separator: ", ")
-                        deleteAllStatus = "⚠️ ERASE INCOMPLETE — \(residue.count) of \(n) tables still hold data: \(worst)"
+                        deleteAllStatus = String(localized: "⚠️ ERASE INCOMPLETE — \(residue.count) of \(n) tables still hold data: \(worst)", bundle: L10n.bundle)
                             + (residue.count > 4 ? " and \(residue.count - 4) more." : ".")
-                            + " Do NOT re-ingest yet: new data would be added on top of rows that survived. Try the erase again, and if it keeps failing, quit the app first so nothing is writing during the wipe."
+                            + " Do NOT add documents again yet: new data would be added on top of rows that survived. Try the erase again, and if it keeps failing, quit the app first so nothing is writing during the wipe."
                     }
                 }
             }
         } message: {
-            Text("This permanently erases the ingested ledger (documents, timeline, entities, search index). Your original files on disk are NOT affected. This cannot be undone.")
+            Text("This permanently erases the library (documents, timeline, entities, search index). Your original files on disk are NOT affected. This cannot be undone.")
         }
     }
 
@@ -2121,6 +2358,24 @@ public struct SettingsView: View {
     /// the USER'S OWN mail app (mailto:). Kalsmritikosh itself sends nothing and
     /// collects nothing; the user sees and can edit every character before
     /// deciding to send. Keeps "Data Not Collected" truthful.
+    private func exportAnswerReports() {
+        guard let ledger = appState.answerLedger else { return }
+        Task {
+            let items: [AnswerFeedback]
+            do { items = try await ledger.feedback() } catch {
+                KalsmritikoshLog.ui.error("Answer reports unreadable: \(String(describing: error), privacy: .public)")
+                return
+            }
+            let panel = NSSavePanel()
+            panel.nameFieldStringValue = "Answer reports.csv"
+            panel.canCreateDirectories = true
+            guard panel.runModal() == .OK, let url = panel.url else { return }
+            do { try Data(AnswerLedgerRepository.feedbackCSV(items).utf8).write(to: url, options: .atomic) } catch {
+                KalsmritikoshLog.ui.error("Answer reports not written: \(String(describing: error), privacy: .private)")
+            }
+        }
+    }
+
     private var feedbackSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
@@ -2143,6 +2398,10 @@ public struct SettingsView: View {
             .guidance(GuidanceTip("Report a problem",
                                   what: "Opens a pre-filled draft in your own Mail app addressed to support. The app makes no network call and attaches none of your documents — only the visible text you choose to send."))
             DiagnosticsSendButton()
+            // Love programme L5 (owner 2026-12-07): the answers you reported as wrong, exported by you.
+            Button { exportAnswerReports() } label: { Label("Export my “This answer is wrong” reports…", systemImage: "square.and.arrow.up") }
+                .help("Saves every answer you reported as wrong — question, answer, what is wrong, what the documents say — as a CSV file you choose. Read it before you share it: it contains your case's words.")
+                .accessibilityIdentifier("settings.exportAnswerReports")
             Text("Or email \(FeedbackMail.supportAddress) directly. Never include privileged or confidential case material in a report.")
                 .font(.caption2).foregroundStyle(.tertiary)
                 .textSelection(.enabled)
@@ -2152,6 +2411,33 @@ public struct SettingsView: View {
     /// Legal & Privacy — accuracy disclaimer, privacy posture, terms, and
     /// third-party notices. Always visible (not hidden under Advanced) so the
     /// declarations are easy to find.
+    /// §11 — the verified subscription state, from StoreKit; management happens in the Apple Account.
+    private var subscriptionSection: some View {
+        let store = PurchaseCenter.shared
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                Image(systemName: "creditcard").foregroundStyle(Theme.brand)
+                Text("Subscription").font(.title3.bold())
+                InfoPopoverButton(topic: "subscription-plans")   // §6.8 — purchases
+            }
+            Text(store.statusText).font(.callout).accessibilityIdentifier("settings.subscription.status")
+            Text("Four plans with all nine professions, each monthly or yearly: Workbench (Online AI with your own Anthropic key; 14-day free trial for eligible new subscribers), AI Included (2,000 AI credits a month), AI Pro (6,000 a month; 5,400 a month on the yearly plan) and Highest Precision (15,000 a month; 13,500 a month on the yearly plan; every answer read a second time). They are one subscription — change plan in your Apple Account. Plans renew automatically unless cancelled at least a day before. Your cases stay readable and exportable whatever the subscription state; backup, recovery, Help, privacy and erasure never need one.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 12) {
+                if !store.entitlement.allowsPaidUse || store.entitlement.hadAccessBefore {
+                    Button("See plans") { store.paywallRequested = "subscribe" }.buttonStyle(.borderedProminent).controlSize(.small)
+                }
+                Button("Restore purchases") { Task { await store.restore() } }.controlSize(.small).disabled(store.busy)
+                Button("Manage subscription") { NSWorkspace.shared.open(PurchaseProducts.manageSubscriptionsURL) }.controlSize(.small)
+                    .help("Opens your Apple Account's subscription page to change the plan or cancel. Cancel at least a day before the period ends to avoid the next charge.")
+                Link("How to cancel (Apple)", destination: PurchaseProducts.cancelInstructionsURL).font(.caption)
+            }
+            if let m = store.message { Text(m).font(.caption).foregroundStyle(.secondary) }
+            Text("Payment, renewal, refunds and restore are handled by Apple; the app never sees payment details and subscribing turns nothing else on (not Online mode). The subscription applies on the Macs signed in with your Apple account; your archive is not copied between them.")
+                .font(.caption2).foregroundStyle(.tertiary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     private var legalSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
@@ -2159,21 +2445,16 @@ public struct SettingsView: View {
                     .foregroundStyle(Theme.brand)
                 Text("Legal & Privacy").font(.title3.bold())
             }
-            Text(LegalNotice.disclaimerHeadline)
+            Text(LegalNoticeText.headline(inEnglish: legalInEnglish))
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(.orange)
+            if LegalNoticeText.isTranslated {
+                legalTranslationNote
+            }
 
-            legalItem("Accuracy — verify every answer", LegalNotice.accuracyStatement, "exclamationmark.triangle")
-            legalItem("AI output — human review required", LegalNotice.aiOutputStatement, "brain")
-            legalItem("Privacy — private by design", LegalNotice.privacyStatement, "lock.shield")
-            legalItem("Terms — provided “as is”", LegalNotice.termsStatement, "doc.text")
-            legalItem("No professional relationship", LegalNotice.noRelationshipStatement, "person.crop.circle.badge.xmark")
-            legalItem("Standards & SOPs — interpretation, not certification", LegalNotice.sopStatement, "checkmark.seal")
-            legalItem("Warranty & liability", LegalNotice.liabilityStatement, "shield.lefthalf.filled")
-            legalItem("Your responsibilities — data, backup, lawful use", LegalNotice.responsibilityStatement, "externaldrive.badge.checkmark")
-            legalItem("Payments & subscriptions", LegalNotice.subscriptionStatement, "creditcard")
-            legalItem("Changes to these notices", LegalNotice.changesStatement, "clock.arrow.2.circlepath")
-            legalItem("Acknowledgments", LegalNotice.thirdPartyStatement, "shippingbox")
+            ForEach(LegalNoticeText.sections(inEnglish: legalInEnglish)) { item in
+                legalItem(item.title, item.body, item.icon)
+            }
 
             Text("Notices version \(LegalNotice.termsVersion) · \(BuildIdentity.displayLine)")
                 .font(.caption2.monospacedDigit())
@@ -2181,6 +2462,19 @@ public struct SettingsView: View {
                 .accessibilityLabel("Notices version \(LegalNotice.termsVersion). \(BuildIdentity.displayLine)")
             // The counsel note is an owner/developer reminder, not a user
             // notice — kept in LegalNotice for the repo, not shown in the app.
+        }
+    }
+
+    /// Shown with translated notices: the translation is a machine translation and the English text governs.
+    private var legalTranslationNote: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(LegalNoticeText.machineTranslationNote())
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(legalInEnglish ? LegalNoticeText.showTranslationLabel() : LegalNoticeText.showEnglishLabel()) {
+                legalInEnglish.toggle()
+            }
+            .controlSize(.small)
         }
     }
 
@@ -2204,7 +2498,7 @@ public struct SettingsView: View {
                 Text("Answering intelligence").font(.title3.bold())
                 InfoPopoverButton(
                     title: "Speed vs. depth",
-                    message: "Each option below adds on-device model passes: better, more faithful answers but slower replies. Turn them off for speed — answers stay grounded in your evidence either way.",
+                    message: "Each option below adds on-device model passes: better, more faithful answers but slower replies. Turn them off for speed — answers stay grounded in your evidence either way.",  // jargon-ok: developer diagnostics
                     systemImage: "brain.head.profile",
                     bullets: [
                         "Fully private (no AI) — fastest, rule-based only",
@@ -2213,7 +2507,7 @@ public struct SettingsView: View {
                     ]
                 )
             }
-            Text("How the on-device brain composes answers. The deeper options give better, more faithful answers but run more model passes, so replies take longer. Turn them off for speed. All answers stay grounded in your evidence either way.")
+            Text("How the on-device brain composes answers. The deeper options give better, more faithful answers but run more model passes, so replies take longer. Turn them off for speed. All answers stay grounded in your evidence either way.")  // jargon-ok: developer diagnostics
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -2256,14 +2550,20 @@ public struct SettingsView: View {
 
             Divider().padding(.vertical, 2)
 
+            // M4: these shape what an AI model writes; with no model in use they were a contradiction
+            // ("Apple AI writes the final answer" ticked under "no AI model is used").
+            if !EvidenceOnlyRelease.enforced {
             Toggle("Apple AI writes the final answer", isOn: Binding(
                 get: { FeatureFlags.shared.llmAnswerSynthesis },
                 set: { FeatureFlags.shared.llmAnswerSynthesis = $0 }
             ))
-            Text("The on-device model composes the answer prose from the experts' verified findings. Off = deterministic bullet answer from the ledger (fast).")
+            Text("The on-device model composes the answer prose from the experts' verified findings. Off = deterministic bullet answer from the ledger (fast).")  // jargon-ok: developer diagnostics
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
+            }
+            // AI-42 (owner 2026-11-23): the old on-device answer stack is switched off and not offered.
+            if !EvidenceOnlyRelease.enforced, RetiredPaths.isOn(.onDeviceAnswerStack) {
             Toggle("Parallel expert council (MoE)", isOn: Binding(
                 get: { FeatureFlags.shared.moeCouncil },
                 set: { FeatureFlags.shared.moeCouncil = $0 }
@@ -2287,6 +2587,7 @@ public struct SettingsView: View {
             Text("Only runs the experts that have supporting evidence for the question instead of all of them. Recommended on — faster with no quality loss.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -2345,9 +2646,9 @@ public struct SettingsView: View {
             HStack {
                 Button {
                     Task {
-                        distillStatus = "Distilling memory…"
+                        distillStatus = String(localized: "Distilling memory…", bundle: L10n.bundle)
                         let count = await appState.distillMemory()
-                        distillStatus = "Distilled \(count) subject(s)."
+                        distillStatus = String(localized: "Distilled \(count) subjects.", bundle: L10n.bundle, comment: "Settings ▸ memory; a count")
                     }
                 } label: {
                     Label("Distill memory now", systemImage: "brain.head.profile")
@@ -2359,7 +2660,7 @@ public struct SettingsView: View {
                 }
                 Spacer()
             }
-            Text("Builds distilled memories for the top people and organizations in your ledger right now. Runs on demand; also happens automatically during idle maintenance when enabled above.")
+            Text("Builds distilled memories for the top people and organizations in your library right now. Runs on demand; also happens automatically during idle maintenance when enabled above.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -2371,28 +2672,31 @@ public struct SettingsView: View {
             // U-0 (privacy invariant closure): the old dev-only cloud toggle
             // was a false affordance — the product has no network entitlement
             // in any build, so there is nothing a switch could enable.
-            Label("This app has no network access; there is nothing to toggle.", systemImage: "lock.shield")
-            Text("Every model runs on this Mac. The app is built without the network permission, so no document, question, or answer can leave your computer.")
+            // Usability evaluation 2026-11-02: the statement must stay true with Online mode in the product.
+            Label("The app itself has no network permission. In Private mode — the default — nothing leaves this Mac.", systemImage: "lock.shield")
+            Text("Every on-device model runs on this Mac. Only if you turn on Online mode (Settings ▸ Modules ▸ Connection) can a request you approve be sent, through a separate sandboxed helper — to AI Included, your own AI provider, or a public-record lookup. Each send is shown to you first and recorded.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Divider().padding(.vertical, 4)
+            TrustedTimestampSection()   // ALCOA ALC-12 — off by default
+            Divider().padding(.vertical, 4)
 
-            Toggle("Coalesce email threads (Move A)", isOn: $threadCoalescing)
+            Toggle("Keep each email thread as one document", isOn: $threadCoalescing)
                 .onChange(of: threadCoalescing) { _, newValue in
-                    UserDefaults.standard.set(newValue, forKey: "kalsmritikosh.moveA.threadCoalescing")
+                    AppDefaults.store.set(newValue, forKey: "kalsmritikosh.moveA.threadCoalescing")   // IN-22: the loader's store
                 }
-            Text("When on, email ingest folds an entire reply chain into a single KO instead of one KO per message. Memory distillation gets the whole conversation in one shot; storage drops on busy mailboxes. **Requires re-ingest of affected mailboxes** to take effect.")
+            Text("When on, a whole reply chain is read as one document instead of one document per message — summaries see the whole conversation, and busy mailboxes take less space. **Mailboxes already added must be added again** for this to apply.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Divider().padding(.vertical, 4)
 
-            Toggle("Show low-quality (T3) entities in results", isOn: $showT3InResults)
+            Toggle("Show low-quality names in results", isOn: $showT3InResults)
                 .onChange(of: showT3InResults) { _, newValue in
                     UserDefaults.standard.set(newValue, forKey: "kalsmritikosh.history.showT3InResults")
                 }
-            Text("HISTORY Phase A. When off, the retriever filters out entities tagged T3 (mail-server hostnames like `Tyzpr01mb4530`, weekday tokens, base64-ish IDs) from results — they stay on disk, just don't pollute answers. Flip on to see everything every extractor produced.")
+            Text("When off, names that are almost certainly not people or organisations — mail-server names like `Tyzpr01mb4530`, weekday words, long random IDs — are left out of results. They are kept, not deleted. Turn on to see everything that was read.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -2533,10 +2837,10 @@ public struct SettingsView: View {
                 ollamaPullStatus = progress.status
                 ollamaPullFraction = progress.fractionComplete
                 if progress.isComplete {
-                    ollamaPullStatus = "Downloaded \(modelTag). Relaunch Investigations Made Easy to start using it."
+                    ollamaPullStatus = String(localized: "Downloaded \(modelTag). Relaunch Investigations Made Easy to start using it.", bundle: L10n.bundle)
                 }
             case .failure(let err):
-                ollamaPullStatus = "Download failed: \(err)"
+                ollamaPullStatus = String(localized: "Download failed: \(err)", bundle: L10n.bundle)
             }
         }
     }
@@ -2575,6 +2879,7 @@ public struct SettingsView: View {
                     Image(systemName: modelAdviceExpanded ? "chevron.up" : "chevron.down")
                 }
                 .buttonStyle(.borderless)
+                .accessibilityLabel(modelAdviceExpanded ? "Hide details" : "Show details")
             }
             if modelAdviceExpanded {
                 Divider()
@@ -2838,11 +3143,11 @@ public struct SettingsView: View {
         guard !newCloudName.isEmpty, !newCloudBaseURL.isEmpty,
               !newCloudModelName.isEmpty, !newCloudAPIKey.isEmpty
         else {
-            cloudFormError = "All fields are required."
+            cloudFormError = String(localized: "All fields are required.", bundle: L10n.bundle)
             return
         }
         guard let ctx = Int(newCloudContextWindow), ctx > 0 else {
-            cloudFormError = "Context window must be a positive integer."
+            cloudFormError = String(localized: "Context window must be a positive integer.", bundle: L10n.bundle)
             return
         }
         let id = "provider.cloud.byo.\(newCloudName.replacingOccurrences(of: " ", with: "_").lowercased())"
@@ -2864,7 +3169,7 @@ public struct SettingsView: View {
             newCloudAPIKey = ""
             newCloudName = ""
         } catch {
-            cloudFormError = "Save failed: \(error)"
+            cloudFormError = String(localized: "Save failed: \(error)", bundle: L10n.bundle)
         }
     }
 
@@ -3166,13 +3471,27 @@ private struct LedgerEncryptionSubsection: View {
                 Image(systemName: encrypted ? "lock.shield.fill" : "lock.open").foregroundStyle(Theme.brand)
                 Text("Encryption").font(.title3.bold())
             }
+            if !appState.schemaUnrepaired.isEmpty {
+                // Brief §11: a repair that could not finish is shown before anyone relies on the ledger.
+                Label(String(localized: "This library is missing \(appState.schemaUnrepaired.count) parts of its structure that could not be added automatically: \(appState.schemaUnrepaired.prefix(3).joined(separator: "; ")). Back it up and contact support before approving findings or exporting.", bundle: L10n.bundle, comment: "Settings ▸ Encryption warning; a count and up to three part names"),
+                      systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption).foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !appState.pendingErasureWork.isEmpty {
+                // B1 — an erasure whose file steps did not finish is named, never shown as done.
+                Label("An erasure is not finished: \(appState.pendingErasureWork.values.flatMap { $0 }.prefix(3).joined(separator: "; ")). Its files are kept and it is retried the next time the app opens.",
+                      systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption).foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Text(encrypted
-                 ? "Your ledger is encrypted on disk (AES-256, SQLCipher \(AppState.cipherVersion ?? "?")). The key is kept in this Mac's Keychain. Copies of your original files in the evidence vault are not encrypted by this — they are copies of files already on your Mac; FileVault protects them."
-                 : "The ledger is not open yet.")
+                 ? "Your library is encrypted on disk (AES-256, SQLCipher \(AppState.cipherVersion ?? "?")). The key is kept in this Mac's Keychain. Copies of your original files kept in the evidence vault are encrypted with a key derived from the library key (copies kept by older versions are not). Notes, items waiting in Intake, AI transcriptions and files you export are not encrypted by the app; FileVault protects them when it is on."
+                 : "The library is not open yet.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if encrypted {
-                Text("Write down the recovery key and keep it somewhere safe. It is the only way to open this ledger on another Mac (for example, from a backup) or if this Mac's Keychain is reset. Investigations Made Easy cannot recover it for you.")
+                Text("Write down the recovery key and keep it somewhere safe. It is the only way to open this library on another Mac (for example, from a backup) or if this Mac's Keychain is reset. Investigations Made Easy cannot recover it for you.")
                     .font(.caption).fixedSize(horizontal: false, vertical: true)
                 HStack {
                     Button(revealed == nil ? "Show recovery key…" : "Hide recovery key") {
@@ -3180,14 +3499,13 @@ private struct LedgerEncryptionSubsection: View {
                         Task {
                             switch await appState.revealRecoveryKey() {
                             case .success(let text): revealed = text; problem = nil
-                            case .failure(let error): problem = "The recovery key was not shown: \(error.localizedDescription)"
+                            case .failure(let error): problem = String(localized: "The recovery key was not shown: \(error.localizedDescription)", bundle: L10n.bundle, comment: "Settings ▸ Encryption; the system's error text")
                             }
                         }
                     }
                     if let revealed {
                         Button("Copy") {
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(revealed, forType: .string)
+                            NSPasteboard.general.copySecret(revealed)
                         }
                     }
                 }
@@ -3196,6 +3514,7 @@ private struct LedgerEncryptionSubsection: View {
                         .padding(8).background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 6))
                 }
                 if let problem { Text(problem).font(.caption).foregroundStyle(.red) }
+                RotateKeysRow()   // ALCOA ALC-21
             }
         }
     }
@@ -3220,3 +3539,15 @@ struct InvestigatorProfileSection: View {
     }
 }
 
+#if canImport(AppKit)
+extension NSPasteboard {
+    /// The recovery key on the clipboard: this Mac only (never Universal Clipboard), and marked
+    /// concealed + transient so clipboard managers do not record it.
+    func copySecret(_ secret: String) {
+        prepareForNewContents(with: .currentHostOnly)
+        setString(secret, forType: .string)
+        setString("", forType: NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType"))
+        setString("", forType: NSPasteboard.PasteboardType("org.nspasteboard.TransientType"))
+    }
+}
+#endif

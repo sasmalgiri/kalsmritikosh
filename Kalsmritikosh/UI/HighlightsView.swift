@@ -45,6 +45,8 @@ struct AnnotationBar: View {
                 .frame(width: 150)
                 Button("Highlight") { Task { await save() } }
                     .disabled(quote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                // A10 (owner 2026-12-06): mark the passage as evidence for the open case's allegation, where it is read.
+                LinkPassageToAllegationMenu(objectID: objectID, quote: quote) { message = $0 }
             }
             if let message { Text(message).font(.caption).foregroundStyle(.secondary) }
             ForEach(existing) { a in
@@ -86,11 +88,11 @@ struct AnnotationBar: View {
             try await repo.add(objectID: objectID, sourceURL: sourceURL.absoluteString, quote: q,
                                note: note, color: color, stance: stance)
             note = ""; stance = .note
-            message = "Saved beside the source; the source itself is unchanged."
+            message = String(localized: "Saved beside the source; the source itself is unchanged.", bundle: L10n.bundle)
             await reload()
         } catch {
             KalsmritikoshLog.app.error("Annotation save failed: \(error.localizedDescription, privacy: .public)")
-            message = "Could not save the highlight."
+            message = String(localized: "Could not save the highlight.", bundle: L10n.bundle)
         }
     }
 
@@ -125,6 +127,8 @@ struct HighlightsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var items: [Annotation] = []
     @State private var names: [UUID: String] = [:]
+    /// Speed PERF-31 (owner 2026-11-23) — not tested yet. Rows drawn a page at a time (the export takes every item).
+    @State private var shown = ShowMoreFooter.pageSize
     @State private var includeNotes = true
     @State private var exporting = false
 
@@ -133,7 +137,7 @@ struct HighlightsView: View {
             Text("Highlights and notes").font(.title3.bold())
             Text("Kept beside your sources, never written into them. Open a citation to add one.")
                 .font(.caption).foregroundStyle(.secondary)
-            List(items) { a in
+            List(Array(items.prefix(shown))) { a in
                 HStack(alignment: .top) {
                     Rectangle().fill(AnnotationBar.swatch(a.color)).frame(width: 4)
                     VStack(alignment: .leading, spacing: 2) {
@@ -156,11 +160,12 @@ struct HighlightsView: View {
                 }
             }
             .frame(minHeight: 300)
+            ShowMoreFooter(total: items.count, shown: $shown)
             HStack {
                 Toggle("Include notes in export", isOn: $includeNotes)
                 Button("Export Markdown…") { exporting = true }.disabled(items.isEmpty)
                 Spacer()
-                Text("\(items.count) highlight\(items.count == 1 ? "" : "s")").font(.caption).foregroundStyle(.secondary)
+                Text("\(items.count) highlights").font(.caption).foregroundStyle(.secondary)
                 Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
             }
         }
@@ -180,5 +185,53 @@ struct HighlightsView: View {
         guard let db = appState.database else { return }
         items = (try? await AnnotationsRepository(database: db).all()) ?? []
         names = (try? await appState.objects?.sourceFilenames(for: Set(items.map(\.objectID)))) ?? [:]
+    }
+}
+
+/// A10 — "Link to allegation…": the passage shown (or typed) above, linked to an allegation of the case last opened, as
+/// supporting or contrary evidence; the case's own check verifies the quote against the document.
+struct LinkPassageToAllegationMenu: View {
+    @Environment(AppState.self) private var appState
+    let objectID: UUID
+    let quote: String
+    let report: (String) -> Void
+    @State private var allegations: [CaseAllegation] = []
+
+    var body: some View {
+        Menu("Link to allegation…") {
+            if allegations.isEmpty { Text("Open a case with allegations first") }
+            ForEach(allegations) { a in
+                Menu("\(a.label). \(String(a.text.prefix(60)))") {
+                    Button("Supports it") { link(a, .supports) }
+                    Button("Contradicts it") { link(a, .contradicts) }
+                }
+            }
+        }
+        .fixedSize()
+        .disabled(quote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        .help("Links this passage to an allegation of the case you last opened, as supporting or contrary evidence; the quote is checked against the document.")
+        .task {
+            guard let caseID = ActiveCaseContext.caseID(), let file = appState.caseFiles?.file else { return }
+            allegations = (try? await file.allegations(caseID: caseID)) ?? []
+        }
+    }
+
+    private func link(_ a: CaseAllegation, _ stance: GridStance) {
+        guard let caseID = ActiveCaseContext.caseID(), let svc = appState.caseFiles else { return }
+        guard PurchaseCenter.shared.allowPaidAction("edit the case file") else { return }
+        let q = quote.trimmingCharacters(in: .whitespacesAndNewlines), object = objectID, actor = InvestigatorProfile.name
+        Task {
+            do {
+                guard let version = try await svc.file.sourceVersionToCite(objectID: object, caseID: caseID) else {
+                    report("This document is not in the case you last opened; add it to the case first."); return
+                }
+                let r = try await svc.linkEvidence(caseID: caseID, allegationID: a.id, evidenceRef: version.uuidString, label: nil, stance: stance,
+                                                   note: nil, passage: StudioEvidenceRef(sourceVersionID: version, objectID: object, quote: q), actor: actor)
+                report("Linked to \(a.label) as \(stance == .supports ? "supporting" : "contrary") evidence (\(r.verification.support.label)).")
+            } catch {
+                KalsmritikoshLog.ui.error("Link passage to allegation: \(error.localizedDescription, privacy: .public)")
+                report(error.localizedDescription)
+            }
+        }
     }
 }

@@ -37,12 +37,12 @@ public struct ReportEditorView: View {
         return HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(product.title).font(.headline)
-                Text("\(product.template.displayName) · \(product.sections.count) section(s)")
+                Text("\(product.template.displayName) · sections: \(product.sections.count)")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
             if unsupported > 0 {
-                Label("\(unsupported) claim(s) need evidence", systemImage: "exclamationmark.triangle.fill")
+                Label("\(unsupported) claims need evidence", systemImage: "exclamationmark.triangle.fill")
                     .font(.caption.weight(.semibold)).foregroundStyle(.orange)
             } else {
                 Label("Every claim cited", systemImage: "checkmark.seal.fill")

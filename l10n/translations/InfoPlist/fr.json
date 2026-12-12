@@ -1,0 +1,12 @@
+{
+ "_meta": {
+  "state": "needs_review",
+  "source": "machine draft (Claude), CS3 part A, 2026-12-10 — needs native professional review"
+ },
+ "NSDesktopFolderUsageDescription": "Pour importer les fichiers que vous conservez sur votre bureau dans votre registre de connaissances privé.",
+ "NSDocumentsFolderUsageDescription": "Pour importer des e-mails, documents, PDF et autres fichiers dans votre registre de connaissances privé.",
+ "NSDownloadsFolderUsageDescription": "Pour importer les fichiers que vous avez placés dans Téléchargements.",
+ "NSHumanReadableCopyright": "© 2026 Shrabani Sasmal. Tous droits réservés.",
+ "NSSpeechRecognitionUsageDescription": "Kalsmritikosh transcrit sur l’appareil l’audio et la vidéo que vous convertissez ou importez, afin de les rendre consultables.",
+ "CFBundleName": "Investigations Made Easy"
+}

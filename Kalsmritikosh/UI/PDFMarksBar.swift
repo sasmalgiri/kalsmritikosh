@@ -79,14 +79,16 @@ struct PDFMarksBar: View {
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
         panel.prompt = "Export here"
-        panel.message = "Choose where to save the annotated copy and the list of marks."
+        panel.message = String(localized: "Choose where to save the annotated copy and the list of marks.", bundle: L10n.bundle)
         guard panel.runModal() == .OK, let folder = panel.url else { return }
         let scoped = folder.startAccessingSecurityScopedResource()
         defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
         do {
             let r = try PDFMarksController.exportAnnotatedCopy(of: original, marks: controller.marks, into: folder)
-            controller.message = "Saved \u{201C}\(r.pdf.lastPathComponent)\u{201D} with \(r.marks) mark\(r.marks == 1 ? "" : "s")"
-                + (r.originalUnchanged ? "; the original is unchanged." : ". Warning: the original's bytes differ from before the export.")
+            let name = r.pdf.lastPathComponent
+            controller.message = r.originalUnchanged
+                ? String(localized: "Saved “\(name)” — marks: \(r.marks); the original is unchanged.", bundle: L10n.bundle)
+                : String(localized: "Saved “\(name)” — marks: \(r.marks). Warning: the original's bytes differ from before the export.", bundle: L10n.bundle)
             NSWorkspace.shared.activateFileViewerSelecting([r.pdf])
         } catch {
             KalsmritikoshLog.app.error("Annotated export failed: \(error.localizedDescription, privacy: .public)")

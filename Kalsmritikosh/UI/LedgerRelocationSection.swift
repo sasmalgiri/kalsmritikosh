@@ -18,7 +18,7 @@ struct LedgerRelocationSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Ledger location").font(.subheadline.weight(.semibold))
+            Text("Library location").font(.subheadline.weight(.semibold))
             if let notice = appState.ledgerLocationNotice {
                 Label(notice, systemImage: "externaldrive.badge.exclamationmark")
                     .font(.caption).foregroundStyle(.orange)
@@ -26,16 +26,16 @@ struct LedgerRelocationSection: View {
             }
             Text(LedgerRelocation.relocatedPath.map { "Set to: \($0)" } ?? "On this Mac.")
                 .font(.caption).foregroundStyle(.secondary)
-            Text("Copy the ledger to another disk. The copy is checked before anything changes, Investigations Made Easy uses it from the next launch, and the copy on this Mac is kept.")
+            Text("Copy the library to another disk. The copy is checked before anything changes, Investigations Made Easy uses it from the next launch, and the copy on this Mac is kept.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
-                Button(working ? "Copying…" : "Copy ledger to another disk…") { choosing = true }
+                Button(working ? "Copying…" : "Copy library to another disk…") { choosing = true }
                     .disabled(working)
                 if LedgerRelocation.relocatedPath != nil {
                     Button("Use the copy on this Mac") {
                         LedgerRelocation.useThisMac()
-                        status = "From the next launch, Investigations Made Easy will use the copy on this Mac. The disk copy was left in place."
+                        status = String(localized: "From the next launch, Investigations Made Easy will use the copy on this Mac. The disk copy was left in place.", bundle: L10n.bundle)
                     }
                 }
             }
@@ -57,10 +57,10 @@ struct LedgerRelocationSection: View {
         do {
             let r = try await LedgerRelocation.copy(database: db, sourceDatabaseURL: db.url, toParent: folder)
             let size = ByteCountFormatter.string(fromByteCount: r.bytesCopied, countStyle: .file)
-            status = "Copied and verified \(r.filesCopied) files (\(size)) to \(r.destination.path). Quit and reopen Investigations Made Easy to use it."
+            status = String(localized: "Copied and verified \(r.filesCopied) files (\(size)) to \(r.destination.path). Quit and reopen Investigations Made Easy to use it.", bundle: L10n.bundle)
         } catch {
             status = error.localizedDescription
-            KalsmritikoshLog.storage.error("Ledger relocation failed: \(error.localizedDescription, privacy: .public)")
+            KalsmritikoshLog.storage.error("Moving the library failed: \(error.localizedDescription, privacy: .public)")
         }
     }
 }

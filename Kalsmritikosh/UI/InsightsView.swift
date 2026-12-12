@@ -24,6 +24,9 @@ public struct InsightsView: View {
 
     // Gaps
     @State private var gaps: [GapNode] = []
+    /// Speed PERF-31 (owner 2026-11-23) — not tested yet. Gap and contradiction rows drawn a page at a time.
+    @State private var gapsShown = ShowMoreFooter.pageSize
+    @State private var contradictionsShown = ShowMoreFooter.pageSize
     @State private var gapCount: Int = 0
     @State private var scanning = false
     @State private var loadingGaps = false
@@ -45,6 +48,9 @@ public struct InsightsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 header
+                // AI split AI-49 — the AI's conflicts first (quote checked); everything below is a rule hint.
+                AIPictureBlock(lens: .conflicts)
+                RuleHintBanner(what: "the gaps, contradictions and causes below")
                 gapsSection
                 contradictionsSection
                 investigationSection
@@ -69,7 +75,7 @@ public struct InsightsView: View {
                     .foregroundStyle(Theme.brandGradient())
                 InfoPopoverButton(
                     title: "What Insights finds",
-                    message: "Rule-based analysis over your ledger — no AI involved. Surfaces likely-missing documents and facts your sources disagree on, and lets you interrogate any event.",
+                    message: "First, conflicts the AI found while reading your cases, each quote checked. Below them, hints the app's rules made from your library: likely-missing documents, facts your sources may disagree on, and an event's possible causes. A hint is not checked and is not a finding.",
                     systemImage: "lightbulb.max",
                     bullets: [
                         "Gaps: numbered-sequence holes, dangling references, orphaned replies",
@@ -78,7 +84,7 @@ public struct InsightsView: View {
                     ]
                 )
             }
-            Text("Missing links and rule-based investigation — no AI involved, all from your ledger.")
+            Text("What the AI found in your cases, then hints the app's rules made from your library (not checked).")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             if let last = appState.ledgerLastMaintainedAt {
@@ -86,7 +92,7 @@ public struct InsightsView: View {
                     Image(systemName: "sparkles")
                         .foregroundStyle(Theme.brand)
                         .imageScale(.small)
-                    Text("Ledger auto-maintained · \(appState.proactiveGapCount) gaps · \(last.formatted(date: .omitted, time: .shortened))")
+                    Text("Library kept up to date · \(appState.proactiveGapCount) gaps · \(last.formatted(date: .omitted, time: .shortened))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -110,7 +116,7 @@ public struct InsightsView: View {
                         CountUpText(gapCount)
                             .font(Theme.display(20, .bold))
                             .foregroundStyle(Theme.brand)
-                        Text(gapCount == 1 ? "gap" : "gaps")
+                        Text(gapCount == 1 ? String(localized: "gap", bundle: L10n.bundle) : String(localized: "gaps", bundle: L10n.bundle))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -129,10 +135,11 @@ public struct InsightsView: View {
                 emptyGaps
             } else {
                 VStack(spacing: 10) {
-                    ForEach(gaps) { gap in
+                    ForEach(gaps.prefix(gapsShown)) { gap in
                         gapRow(gap)
                             .transition(.popIn)
                     }
+                    ShowMoreFooter(total: gaps.count, shown: $gapsShown)
                 }
             }
         }
@@ -202,7 +209,7 @@ public struct InsightsView: View {
 
             VStack(alignment: .trailing, spacing: 8) {
                 confidencePill(gap.confidence)
-                Button("Dismiss") { dismiss(gap) }
+                Button(ActionWords.dismissFinding) { dismiss(gap) }
                     .buttonStyle(.borderless)
                     .font(.caption)
             }
@@ -232,7 +239,7 @@ public struct InsightsView: View {
                         CountUpText(contradictions.count)
                             .font(Theme.display(20, .bold))
                             .foregroundStyle(Theme.brandAlt)
-                        Text(contradictions.count == 1 ? "conflict" : "conflicts")
+                        Text(contradictions.count == 1 ? String(localized: "conflict", bundle: L10n.bundle) : String(localized: "conflicts", bundle: L10n.bundle))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -252,10 +259,11 @@ public struct InsightsView: View {
                 .padding(.vertical, 8)
             } else {
                 VStack(spacing: 10) {
-                    ForEach(contradictions) { c in
+                    ForEach(contradictions.prefix(contradictionsShown)) { c in
                         contradictionRow(c)
                             .transition(.popIn)
                     }
+                    ShowMoreFooter(total: contradictions.count, shown: $contradictionsShown)
                 }
             }
         }
@@ -294,7 +302,7 @@ public struct InsightsView: View {
                         .foregroundStyle(Theme.brandAlt)
                 }
                 severityPill(c.severity)
-                Button("Dismiss") { setStatus(c, .dismissed) }
+                Button(ActionWords.dismissFinding) { setStatus(c, .dismissed) }
                     .buttonStyle(.borderless)
                     .font(.caption)
             }

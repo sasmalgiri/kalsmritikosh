@@ -50,7 +50,7 @@ public struct QueryView: View {
     /// The AI reading is offered only when Full power is on AND a capability
     /// provider is actually available. Otherwise the deterministic parser runs.
     private var aiAvailable: Bool {
-        FeatureFlags.shared.fullPowerMode && appState.capabilities != nil
+        appState.capabilities != nil   // AI-42 (owner 2026-11-23): Full power no longer switches the AI off
     }
 
     private var subject: QuerySubject {
@@ -85,9 +85,9 @@ public struct QueryView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label("Query your ledger", systemImage: "line.3.horizontal.decrease.circle")
+            Label("Query your library", systemImage: "line.3.horizontal.decrease.circle")
                 .font(.title2.bold())
-            Text("Ask a precise question of your own data — pick what you're looking at, add a few filters, and run. No formulas, no code. Every result comes straight from your on-device ledger.")
+            Text("Ask a precise question of your own data — pick what you're looking at, add a few filters, and run. No formulas, no code. Every result comes straight from your on-device library.")
                 .font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -266,7 +266,7 @@ public struct QueryView: View {
             .buttonStyle(.borderedProminent)
             .disabled(running)
             .guidance(GuidanceTip("Run",
-                                  what: "Runs your query against the on-device ledger and lists every matching row, up to the row limit. Nothing leaves this Mac, and it only ever reads — never changes your data.",
+                                  what: "Runs your query against the on-device library and lists every matching row, up to the row limit. Nothing leaves this Mac, and it only ever reads — never changes your data.",
                                   enabledWhen: "Available once the current run finishes."),
                       enabled: !running)
         }
@@ -275,7 +275,7 @@ public struct QueryView: View {
     private func resultsSection(_ r: LedgerQueryRepository.QueryResult) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("\(r.rows.count) result\(r.rows.count == 1 ? "" : "s")\(r.truncated ? " (row limit reached)" : "")")
+                Text(r.truncated ? "\(r.rows.count) results (row limit reached)" : "\(r.rows.count) results")
                     .font(.subheadline.weight(.semibold))
                 Spacer()
                 if !r.rows.isEmpty {
@@ -355,14 +355,15 @@ public struct QueryView: View {
                 if let p = await QueryAIParser.interpret(text, capabilities: caps) {
                     aiThinking = false
                     apply(p, viaAI: true)
-                } else if let p = QueryNaturalParser.parse(text) {
+                } else if RetiredPaths.isOn(.ruleQuestionInterpretation), let p = QueryNaturalParser.parse(text) {   // AI-47
                     aiThinking = false
                     apply(p, viaAI: false)
                 } else {
                     aiThinking = false
                 }
             }
-        } else if let p = QueryNaturalParser.parse(text) {
+        } else if RetiredPaths.isOn(.ruleQuestionInterpretation), let p = QueryNaturalParser.parse(text) {
+            // AI split AI-47 (owner 2026-11-23): the rule parser fills the query only on the retired path; the AI fills it.
             apply(p, viaAI: false)
         }
     }
@@ -378,7 +379,7 @@ public struct QueryView: View {
     }
 
     private func run() {
-        guard let db = appState.database else { errorMessage = "The ledger isn't ready yet."; return }
+        guard let db = appState.database else { errorMessage = String(localized: "The library isn't open yet.", bundle: L10n.bundle); return }
         running = true; errorMessage = nil
         let q = LedgerQuery(subjectID: subjectID, filters: filters, columns: [],
                             sortFieldKey: sortFieldKey, sortDescending: sortDescending, limit: limit)
@@ -394,9 +395,8 @@ public struct QueryView: View {
 
     private func csv(_ r: LedgerQueryRepository.QueryResult?) -> String {
         guard let r else { return "" }
-        func esc(_ s: String) -> String {
-            (s.contains(",") || s.contains("\"") || s.contains("\n"))
-                ? "\"\(s.replacingOccurrences(of: "\"", with: "\"\""))\"" : s
+        func esc(_ raw: String) -> String {
+            CSVFormulaGuard.csvField(raw)   // S14 (SEC-10); CR/CRLF quoted (deep dive batch 3)
         }
         var lines = [r.columns.map { esc($0.label) }.joined(separator: ",")]
         for row in r.rows { lines.append(row.map(esc).joined(separator: ",")) }

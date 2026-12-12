@@ -22,7 +22,7 @@
 
 import Foundation
 
-public struct BrowserHistoryLoader: Ingestor {
+public nonisolated struct BrowserHistoryLoader: Ingestor {
     public let supportedTypes: Set<SourceType> = [.safariHistory, .chromeHistory]
 
     public static let maxVisits: Int = 5_000
@@ -30,6 +30,8 @@ public struct BrowserHistoryLoader: Ingestor {
     public nonisolated init() {}
 
     public func ingest(fileAt url: URL, type: SourceType) async throws -> KnowledgeObject {
+        // R1: copies only — never this Mac's own live store.
+        if LiveSystemData.isOwnLiveStore(url) { throw IngestorError.parseFailure(url, reason: LiveSystemData.skippedReason) }
         let src: ExternalSQLiteSource
         do {
             src = try ExternalSQLiteSource(originalPath: url)

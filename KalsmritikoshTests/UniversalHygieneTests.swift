@@ -27,7 +27,7 @@ struct UniversalFactHygieneTests {
         #expect(FactValuePlausibility.isAcceptable(field: "applicant", value: "Shirshendu Sasmal"))
         #expect(FactValuePlausibility.isAcceptable(field: "amount", value: "Rs.1500"))
         #expect(FactValuePlausibility.isAcceptable(field: "colour", value: "blue"), "a product colour is a fact; a CSS colour is not")
-        #expect(FactValuePlausibility.isAcceptable(field: "employer", value: "Fresenius Kabi Oncology Ltd."))
+        #expect(FactValuePlausibility.isAcceptable(field: "employer", value: "Northwind Oncology Ltd."))
     }
 
     @Test("A list item or fee-table row is not a field label")

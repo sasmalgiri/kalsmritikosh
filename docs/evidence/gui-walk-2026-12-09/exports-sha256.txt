@@ -1,0 +1,76 @@
+# SHA-256 of every exported file (candidate runs: l1 = gui-walk-l1.sh, routes = gui-walk-routes.sh full run, rerun = sections approval/sections/ask)
+l1  a70f8bfebb35201c9f5f27f8aae62eb6161cb4dadbc66cbb5e4fdc017ad937e5  18735  Case file - Was the supplier paid twice, and who approved it.docx
+l1  64a46c919d0492c9b5b2ff4d15e54191122cbd27f759ab54ec95a5ef4443449b  4981  Case file - Was the supplier paid twice, and who approved it.md
+l1  affc900b8e42bf47959f9d74cd79cf45a484a845e4dcc25b254b7e773935c507  45627  Case file - Was the supplier paid twice, and who approved it.pdf
+l1  455ca39efa36e0f7ab29c147dd14ac46b334399242920651538d171a24910ba9  6933  Case log - Was the supplier paid twice, and who approved it.csv
+l1  fb7ea1fe9fba2057169fe33c836d65a0148a5d75c7b7d37305cedeaeff07a62f  2699  Case map — Was the supplier paid twice, and who approved it — relationships.csv
+l1  d322a0109b8d3373efbcea9de4e0e5815b4d9dfd59eebbd4832655f5e2eb3197  35601  Case map — Was the supplier paid twice, and who approved it.pdf
+l1  6995ffd6c6675ad0ec98071217f08cc77108d27dc670a408fda3c9ea88609836  23783  Case package — Was the supplier paid twice, and who approved it.html
+l1  7b1d04f78981cf96f888d2a32a40a5f80449953103c37c7da8bbc74ce97c5b4b  6548  Custody - Was the supplier paid twice, and who approved it.md
+l1  10ca1e5ef3001dd11edf9c7aa4170700b71668a4f4695de5116d932c1ac90dd1  1476  Entities.csv
+l1  628f530f6bf22cfdc2ac880fc55acfd62562772f91e5967b19508febc1868bda  113  Exhibits - Was the supplier paid twice, and who approved it.csv
+l1  1a8bb0dc4793087d9e29f14c1eeb7a1f6a69165b2309a41cbddca4e08d9c95d4  353  Money — Was the supplier paid twice, and who approved it.md
+l1  97fea880848f803d15223bcf1a1bd13ee33130225ba60256fe7d9fec3848d56a  5576  Review record — Was the supplier paid twice, and who approved it.md
+l1  188847ef3635f776cedb7be6893b19091da6d08cdd76122ba1ac20e9525bbf90  340  Timeline.csv
+l1  4bebefac1b5389b937d0a7806c3c40394f4fd8cae3d60e6cbd389847a09808ef  3388  Timeline.docx
+l1  537e2dbc61b6a0e87831b84c68f1a4fad6f2676af4ca76c3b9be022c9217b1cb  16634  Timeline.pdf
+l1  2b42f5a2209d05f5f2617a199a1de3573070adb1ec8af2e803b70bfe013e4bbd  409  accept/Money — Was the supplier paid twice, and who approved it.md
+l1  718ed7769b8a7b724e23500ed15eaeb3ee182327886021c4032b8f26c5fc1e15  2699  png/Case map — Was the supplier paid twice, and who approved it — relationships.csv
+l1  46fdbe08b59083494d0eb3bfd697f951b3fa37d949b8dfb34ac38d57ccffb11b  114322  png/Case map — Was the supplier paid twice, and who approved it.png
+l1  e0ef9d31e34a40bbf2408d2c02522dfbebbccd9e733921631f36b28c2d1d605d  12489  print/Case map — Was the supplier paid twice, and who approved it.pdf
+routes  b217393f25951492c4246fc24cae2090a4565b4abe2c6b0f71181390072762cc  1505  2026-12-09-was-invoice-inv2041-paid-twice-gui.md
+routes  3d01eb5830c99d9b6f04fdcc25bc952932bba7e9d13ad3f3d5568896edb92a22  3325  Answer — Was invoice INV-2041 paid twice?.txt
+routes  f4aedbdfd2db7bc091cccc51dfdd72191acf12a4a2c5c3f241bd2396f9454e48  1181  Asha Rao.md
+routes  4dff87381e909bdf3c089e6515ceedb338712cee7be74fbc8f5b2d0884e82bd6  229  Briefing — For the director.md
+routes  3080cf2247224bae6e49747393ff6dab2feb7a774732bc9f9b238cbbaa11ed61  10331  Case package — Was the supplier paid twice, and who approved it.html
+routes  3a432e10f49b656a0c4618346cd780bafb269a6d7d4984a48a2ba37001ea8ab3  444  Exchange — Was the supplier paid twice, and who approved it.json
+routes  897085c063081e731cbd5481581e1242e1b0340d56735cf134b578d289c04e24  459  Personal data - Asha Rao.md
+routes  7cfcd32277d59b5dd46626278db608cfa04f7a9349884b783327486c4b5bc518  804  Preservation notice - Dalvoria Traders accounts.txt
+routes  235b9598fb199ba40399fb9653f94ca726e220e63b4cdff04c80f6e2bb6a06e1  173  Redactions - Was the supplier paid twice, and who approved it.csv
+routes  38e871b2381983e1094ca25ee74545a313b9cdff2afd00e768cac0af912dd3d0  3291  Source reliability.md
+routes  1bc7d7c8a4f8ad504010117f66caf03b476188421554310e4260c61088329af5  573  Statement - Asha Rao.md
+routes  735537ff594384de71cbae47299081a84b314220550b178993383346d44c1ab9  186  Timeline from evidence.csv
+routes  04190f1b64735a03bccc4f1104b3a22421092bfa338da49cfc8babbafa6f5929  2932  Timeline from evidence.docx
+routes  62db2438d966ed504dbced3ffe401b5bcf315d16450741fc7bcfe0a068bd7fe5  18166  Timeline from evidence.pdf
+routes  2cbe41207c9bee89574669a4ce63575da61a258b097baea0a105130b73da6fa3  3213  Timeline from evidence.xlsx
+routes  ce1d36aa1b47547e1b1cbba3f19b45eab8910b0bd58047fc783f6dcaa13cbadc  50504  Was the supplier paid twice, and who approved it.pdf
+routes  e7a69dd4a6d8d04cfb79b8c6342a568f7d1a358911379affbd756f8c910a2568  7230  Was-the-supplier-paid-twice--and-who-app-generalSummary.md
+routes  cb4083a70724fa52bdb1aa4e9b8db45b4b1061c01a1787391a0ff5a54365c184  3738  ach-why-is-the-injury-date-inconsistent?.md
+routes  be67e4dcde737d62c7d19161e4b7faefc45390e8b7be200d4d2f9c77d0db54c0  3933  case-story-Dalvoria Traders.json
+routes  be83c64c8fa66ab2db9c89b683d08c7c1c5b6bdd3f36c030b04d310383cbe22b  2974  case-story-Dalvoria Traders.md
+routes  7dbfee8fe7f0788f2a35461f2af020c821a603ac5f0ce3a9ce7b545006cab75a  3697  clipboard-10-1796820591.txt
+routes  c2d29b737f99e80f77cf4cbb124053aa98113f4139db5f9e08c1aae64c7e4b62  6426  clipboard-13-1796820961.txt
+routes  64521f3acfe21632cb7dbeafe20000a95c076ee1363bc257a0c6b1a52e5cecd8  8310  clipboard-15-1796820847.txt
+routes  5acda5ce637153f277eb69e2c628cafa5b3472ccded3e5f7709ac1b01867dd8f  374  clipboard-17-1796820341.txt
+routes  d9cab27ea00fdd668e56388e6ddae500f46e98683b85574757f85ea6aec0e4a3  3203  clipboard-20-1796820178.txt
+routes  0a6c4bf2d8a2fed07239fac93c0d650d167772814db4b17dee5ae760371f820a  386  clipboard-21-1796821062.txt
+routes  92257f0f65af14281b60ee4739297fea2330157e797212706b85a70afd84741a  338  clipboard-23-1796820793.txt
+routes  faf5faeb03e4725014b2d551b0b04c177ddb1ac4cf6b80f7ed029ed5da937ba7  3215  clipboard-37-1796820155.txt
+routes  65954c80eadd6063c290a5d96ecaaa518fb3785d77adc6acc3fa99811d23cd90  1667  comparison-brief.md
+routes  aa40e21e92e816c3d801d41e7de5a5deeb8724da779078835ae484c4683d9607  622  deposition-outline.md
+routes  b1f32849f3d4a3b9e94a14658e9229946c2af12f32efe780c0930e8202b639bd  471  documents-query.csv
+routes  42446b18917c3507febc67479ef4d08baf21d444d9f21f84ca6c75e92185fb5d  6476  hr-investigation-complaint-2026-014-—-expense-card-misuse.txt
+routes  b1d66ea9eb8e7d8ce59f94490961dd81b03330f079941af3f8e04267ad800607  450  kalsmritikosh-convert.txt
+routes  466674b5daa4dafd16f99808a44c5f0932125ed2213aecd06f261ff3fbe8fd65  2955  matrix-invoice payment.md
+routes  b4d265b56495ff788a72a28b662790d99cdf773bede50358b79b081508e1eab5  15623  print-11-1796820593/ACH — Why is the injury date inconsistent?.pdf
+routes  2aa05ebb13cad9539a594c4d5608a5fd82e232e2fe00b3451bf690df141d871d  18622  print-13-1796820980/Workplace Investigation — Complaint 2026-014 — expense-card misuse.pdf
+routes  dbb85f3e78edcb8f2d0e8ef4d65ce8ab357e67f62e31a9cf990efee8ab4f0002  14293  print-17-1796820343/WF-2026-0001.pdf
+routes  0b0f3b9f65c6e04cf19cb8266e6f9128f3b86785a113a575b5c2b3d17c9a99a0  15858  receipt-Was-the-supplier-paid-twice--and-who-app-generalSummary.json
+routes  cf1feb71c3c8f89904c21bbcf388d5d087fadb775f9039ebbf987ad28cd0eb33  6006  receipt-invoice payment.json
+routes  a7b872aacef37c75426acee809592c949e658a15c5f806966b001ce4fdd1d857  9442  report/Case file - Was the supplier paid twice, and who approved it.md
+routes  825a42f7526627395f26547e107764be5366196493881f844a8e9d648e5789b8  1273  slice-share.json
+routes  1332019b19e8149c8dde4c4c43a08e587d53e96cec7e197b74cb8acea5ab572f  97606  statement-asha-rao-redacted.pdf
+routes  154ad76b43c620b574c4feaa932f1c098b7abd2774be28cdc891a8cbd1eee914  442  statement-of-facts.md
+rerun  b1d6a32c30acfb58ddaa41d84b17176bde5af2c1b56ab61694d44111981958a3  8196  .DS_Store
+rerun  3d01eb5830c99d9b6f04fdcc25bc952932bba7e9d13ad3f3d5568896edb92a22  3325  Answer — Was invoice INV-2041 paid twice?.txt
+rerun  c10e63d6058539e6fccb8ae51b8f412565dad8ac9248111f2b59b9aad3862407  10394  Case package — Was the supplier paid twice, and who approved it.html
+rerun  5af1cb0d14eb554d23f6c045ad85dcb400348acc49bbd2951e3c85b59c32a305  459  Personal data - Asha Rao.md
+rerun  7cfcd32277d59b5dd46626278db608cfa04f7a9349884b783327486c4b5bc518  804  Preservation notice - Dalvoria Traders accounts.txt
+rerun  638b17df392f5d454d1e59e3fd64b639b198a2be507e71f559e895cf397d2654  173  Redactions - Was the supplier paid twice, and who approved it.csv
+rerun  cbdd9de5795dac65b15201d43517e4763d3d46367e9e565c588592e06ab3d51d  573  Statement - Asha Rao.md
+rerun  9825e38e0347862eb9452239ea1bf30f3b1fdddb86ab20922ab91a0daf9bc136  10166  Verifiable receipt — Was invoice INV-2041 paid twice?.json
+rerun  ea64f9193c765b32d0a6b5c0a3ce8fc7fd31d098f8aae319a4fe151b4bbf3a30  9708  bundle/Proof — Was invoice INV-2041 paid twice?/bundle.json
+rerun  0a16ffe83b9a61cc3ec2cbbef90a6466ca9781f18ee0716a5baa885a04b36c76  4116  bundle/Proof — Was invoice INV-2041 paid twice?/verify.html
+rerun  d9cab27ea00fdd668e56388e6ddae500f46e98683b85574757f85ea6aec0e4a3  3203  clipboard-20-1796821633.txt
+rerun  faf5faeb03e4725014b2d551b0b04c177ddb1ac4cf6b80f7ed029ed5da937ba7  3215  clipboard-37-1796821611.txt
+rerun  072f8bd42fe2dd56ed1ba6040427d5a71e500b7612bf27356e19a5f5f3287e8f  9442  report/Case file - Was the supplier paid twice, and who approved it.md

@@ -45,72 +45,81 @@ public enum Destination: String, CaseIterable, Identifiable, Hashable {
     case sources, convert, completeness, live
     case redaction, caseload
     case cases
+    /// Navigation merge (scope 2026-11-06 §3): the Evidence and Outputs areas and the More tools list.
+    case evidence, outputs, moreTools
     case guide, settings, sutra
 
     public var id: String { rawValue }
 
-    var title: String {
+    /// CS3: the screen's name in the interface language (`dest.<id>`, Shell table). Identity is the raw value, never the
+    /// title; the palette also matches the English name.
+    var title: String { title(L10n.bundle) }
+
+    func title(_ b: Bundle) -> String {
         switch self {
-        case .home:         return "Home"
-        case .ask:          return "Ask"
-        case .search:       return "Search"
-        case .work:         return "Professional Jobs"
-        case .workCenter:   return "Work Center"
-        case .registers:    return "Logs & Trackers"
-        case .dataLab:      return "DataLab"
-        case .handoff:      return "Handoff & Review"
-        case .workspaces:   return "Workspaces"
-        case .timeline:     return "Timeline"
-        case .history:      return "History"
-        case .findings:     return "Findings"
-        case .notebook:     return "Notebook"
-        case .dossier:      return "Dossier"
-        case .explore:      return "Explore"
-        case .matrix:       return "Cross-Doc Matrix"
-        case .compareDocs:  return "Compare Documents"
-        case .connections:  return "Connections"
-        case .fundFlow:     return "Fund Flow"
-        case .emailThreads: return "Email Threads"
-        case .story:        return "Case Story"
-        case .reasoning:    return "Reasoning Studio"
-        case .hypotheses:   return "Competing Hypotheses"
-        case .hrStudio:     return "HR Investigation"
-        case .privilegeStudio: return "Privilege Log"
-        case .siuStudio:    return "SIU Report"
-        case .faStudio:     return "Expert Report"
-        case .jnStudio:     return "Fact-Check"
-        case .rsStudio:     return "Evidence Review"
-        case .gnStudio:     return "Proof Argument"
-        case .ccStudio:     return "Publish Package"
-        case .inStudio:     return "Emergency Binder"
-        case .dsStudio:     return "Dispute File"
-        case .sopBoard:     return "Compliance Board"
-        case .review:       return "Review"
-        case .transcripts:  return "Transcripts"
-        case .insights:     return "Insights"
-        case .changes:      return "What Changed"
-        case .knowledge:    return "Knowledge"
-        case .assertions:   return "Assertions"
-        case .answers:      return "Answers"
-        case .audit:        return "Audit"
-        case .verifyReceipt: return "Verify Receipt"
-        case .library:      return "Library"
-        case .saved:        return "Saved"
-        case .authenticity: return "Authenticity"
-        case .citations:    return "Citations"
-        case .freshness:    return "Freshness"
-        case .trends:       return "Trends"
-        case .query:        return "Query"
-        case .caseload:     return "Caseload"
-        case .cases:        return "Cases"
-        case .sources:      return "Sources"
-        case .convert:      return "Convert"
-        case .completeness: return "Completeness"
-        case .live:         return "Live"
-        case .redaction:    return "Redaction"
-        case .guide:        return "Guide"
-        case .sutra:        return "Constitution"
-        case .settings:     return "Settings"
+        case .home:         return String(localized: "dest.home", defaultValue: "Home", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .ask:          return String(localized: "dest.ask", defaultValue: "Ask", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .search:       return String(localized: "dest.search", defaultValue: "Search", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .work:         return String(localized: "dest.work", defaultValue: "Professional Jobs", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .workCenter:   return String(localized: "dest.workCenter", defaultValue: "Work Center", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .registers:    return String(localized: "dest.registers", defaultValue: "Logs & Trackers", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .dataLab:      return String(localized: "dest.dataLab", defaultValue: "DataLab", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .handoff:      return String(localized: "dest.handoff", defaultValue: "Handoff & Review", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .workspaces:   return String(localized: "dest.workspaces", defaultValue: "Workspaces", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .timeline:     return String(localized: "dest.timeline", defaultValue: "Timeline", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .history:      return String(localized: "dest.history", defaultValue: "History", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .findings:     return String(localized: "dest.findings", defaultValue: "Findings", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .notebook:     return String(localized: "dest.notebook", defaultValue: "Notebook", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .dossier:      return String(localized: "dest.dossier", defaultValue: "Dossier", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .explore:      return String(localized: "dest.explore", defaultValue: "Explore", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .matrix:       return String(localized: "dest.matrix", defaultValue: "Cross-Doc Matrix", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .compareDocs:  return String(localized: "dest.compareDocs", defaultValue: "Compare Documents", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .connections:  return String(localized: "dest.connections", defaultValue: "Connections", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .fundFlow:     return String(localized: "dest.fundFlow", defaultValue: "Fund Flow", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .emailThreads: return String(localized: "dest.emailThreads", defaultValue: "Email Threads", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .story:        return String(localized: "dest.story", defaultValue: "Case Story", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .reasoning:    return String(localized: "dest.reasoning", defaultValue: "Reasoning Studio", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .hypotheses:   return String(localized: "dest.hypotheses", defaultValue: "Competing Hypotheses", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .hrStudio:     return String(localized: "dest.hrStudio", defaultValue: "HR Investigation", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .privilegeStudio: return String(localized: "dest.privilegeStudio", defaultValue: "Privilege Log", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .siuStudio:    return String(localized: "dest.siuStudio", defaultValue: "SIU Report", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .faStudio:     return String(localized: "dest.faStudio", defaultValue: "Expert Report", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .jnStudio:     return String(localized: "dest.jnStudio", defaultValue: "Fact-Check", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .rsStudio:     return String(localized: "dest.rsStudio", defaultValue: "Evidence Review", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .gnStudio:     return String(localized: "dest.gnStudio", defaultValue: "Proof Argument", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .ccStudio:     return String(localized: "dest.ccStudio", defaultValue: "Publish Package", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .inStudio:     return String(localized: "dest.inStudio", defaultValue: "Emergency Binder", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .dsStudio:     return String(localized: "dest.dsStudio", defaultValue: "Dispute File", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .sopBoard:     return String(localized: "dest.sopBoard", defaultValue: "Compliance Board", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .review:       return String(localized: "dest.review", defaultValue: "Review", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .transcripts:  return String(localized: "dest.transcripts", defaultValue: "Transcripts", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .insights:     return String(localized: "dest.insights", defaultValue: "Insights", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .changes:      return String(localized: "dest.changes", defaultValue: "What Changed", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .knowledge:    return String(localized: "dest.knowledge", defaultValue: "Knowledge", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .assertions:   return String(localized: "dest.assertions", defaultValue: "Assertions", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .answers:      return String(localized: "dest.answers", defaultValue: "Answers", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .audit:        return String(localized: "dest.audit", defaultValue: "Audit", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .verifyReceipt: return String(localized: "dest.verifyReceipt", defaultValue: "Verify Receipt", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .library:      return String(localized: "dest.library", defaultValue: "Subjects", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .saved:        return String(localized: "dest.saved", defaultValue: "Saved", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .authenticity: return String(localized: "dest.authenticity", defaultValue: "Authenticity", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .citations:    return String(localized: "dest.citations", defaultValue: "Citations", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .freshness:    return String(localized: "dest.freshness", defaultValue: "Freshness", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .trends:       return String(localized: "dest.trends", defaultValue: "Trends", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .query:        return String(localized: "dest.query", defaultValue: "Query", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .caseload:     return String(localized: "dest.caseload", defaultValue: "Caseload", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .cases:        return String(localized: "dest.cases", defaultValue: "Cases", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .evidence:     return String(localized: "dest.evidence", defaultValue: "Evidence", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .outputs:      return String(localized: "dest.outputs", defaultValue: "Outputs", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .moreTools:    return String(localized: "dest.moreTools", defaultValue: "Everything else", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .sources:      return String(localized: "dest.sources", defaultValue: "Sources", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .convert:      return String(localized: "dest.convert", defaultValue: "Convert", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .completeness: return String(localized: "dest.completeness", defaultValue: "Reading quality", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .live:         return String(localized: "dest.live", defaultValue: "Reading progress", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .redaction:    return String(localized: "dest.redaction", defaultValue: "Redaction", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .guide:        return String(localized: "dest.guide", defaultValue: "Guide", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .sutra:        return String(localized: "dest.sutra", defaultValue: "Constitution", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .settings:     return String(localized: "dest.settings", defaultValue: "Settings", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
         }
     }
 
@@ -168,6 +177,9 @@ public enum Destination: String, CaseIterable, Identifiable, Hashable {
         case .query:        return "line.3.horizontal.decrease.circle"
         case .caseload:     return "square.stack.3d.up"
         case .cases:        return "folder.badge.person.crop"
+        case .evidence:     return "tray.and.arrow.down.fill"
+        case .outputs:      return "tray.full"
+        case .moreTools:    return "square.grid.2x2"
         case .sources:      return "folder"
         case .convert:      return "arrow.right.doc.on.clipboard"
         case .completeness: return "checklist"
@@ -179,13 +191,24 @@ public enum Destination: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// Curated ⌘1…⌘9 quick-jumps — a game-style "hotbar" of the nine
-    /// most-used screens. Shown as hints in the sidebar rows.
+    /// ⌘1…⌘9 quick-jumps. Navigation merge (2026-11-07): ⌘1–⌘4 are the four areas (Cases, Evidence,
+    /// Search, Outputs); ⌘5 asks a question (Search ▸ Ask), ⌘6 More tools, ⌘7 Timeline, ⌘8 Reading progress,
+    /// ⌘9 Settings. Before: ⌘1 Ask, ⌘2 Search, ⌘3 Timeline, ⌘4 Insights, ⌘5 Knowledge, ⌘6 Sources,
+    /// ⌘7 Convert, ⌘8 Live, ⌘9 Settings (Insights, Knowledge and Convert are in More tools and ⌘K).
     static let quickShortcuts: [(key: KeyEquivalent, dest: Destination)] = [
-        ("1", .ask), ("2", .search), ("3", .timeline), ("4", .insights),
-        ("5", .knowledge), ("6", .sources), ("7", .convert),
+        ("1", .cases), ("2", .evidence), ("3", .search), ("4", .outputs),
+        ("5", .ask), ("6", .moreTools), ("7", .timeline),
         ("8", .live), ("9", .settings)
     ]
+
+    /// The shortcut card's wording for a quick-jump (the area a screen opens in, where it is not obvious).
+    var shortcutLabel: String {
+        switch self {
+        case .ask: return "Ask a question (Search)"
+        case .live: return "Reading progress (Evidence)"
+        default: return title
+        }
+    }
 
     /// The visible "⌘N" hint for a hotbar screen, or nil if it has none.
     var shortcutHint: String? {
@@ -197,122 +220,168 @@ public enum Destination: String, CaseIterable, Identifiable, Hashable {
     /// tooltips and as the command-palette subtitle.
     var blurb: String {
         switch self {
-        case .home:         return "Start here — pick the lens that fits your work"
-        case .ask:          return "Ask in plain language; answers cite their evidence"
-        case .search:       return "Instant full-text search across every chunk"
-        case .work:         return "Pick a professional focus and run its jobs — Investigator, Researcher, Journalist, Individual, Lawyer"
-        case .workCenter:   return "Run a guided workflow step by step — gated steps, per-field guidance, and a numbered document for every confirmed step"
-        case .registers:    return "Your day-to-day logs — interviews & statements, records requests (FOIA), and a research log. Each entry is editable and keeps its full change history"
-        case .dataLab:      return "Build cited datasets over your evidence — transform, test scenarios, check quality; every cell drills to its source"
-        case .handoff:      return "Review a matter's findings and evidence, then record the human decisions that hand it off — approve, close, reopen"
-        case .workspaces:   return "Organize a matter, case, or project — a filtered view over your evidence"
-        case .timeline:     return "Chronological view of all dated events"
-        case .history:      return "Narrative reconstruction of what happened"
-        case .findings:     return "Every fact by status — proven, inferred, contradicted, missing"
-        case .notebook:     return "Your saved notes and working pages"
-        case .dossier:      return "Everything known about a person or entity"
-        case .explore:      return "Entity graph — see who and what connects"
-        case .matrix:       return "Ask one question across every document — what each source says, cited"
-        case .compareDocs:  return "Compare two or more documents field by field — agreements, disagreements, and what no source settles"
-        case .connections:  return "Find the shortest chain of relationships linking two people or organizations"
-        case .fundFlow:     return "See how money moved between parties — payer to payee — drawn from your evidence"
-        case .emailThreads: return "A big email dump, deduplicated and grouped into conversations"
-        case .story:        return "The whole cited story of a subject — timeline, parties, clauses, roadblocks, gaps"
-        case .reasoning:    return "Run a root-cause investigation start to finish — brainstorm, 5 Whys, a fishbone diagram, a conclusion, and an approval-ready report"
-        case .hypotheses:   return "Weigh competing explanations against your evidence — an Analysis of Competing Hypotheses matrix that ranks by fewest inconsistencies"
-        case .hrStudio:     return "Run a workplace investigation the real-life way — mandate, allegations, evidence, credibility, classified findings — and produce the exact report an investigator signs"
-        case .privilegeStudio: return "Build an FRCP 26(b)(5) privilege log — describe each withheld document enough to test the claim without revealing it, QC, and serve the exact table"
-        case .siuStudio:    return "Work a referred claim the SIU way — red flags against objective criteria, loss chronology, investigation, discrepancies, and the exact disposition report"
-        case .faStudio:     return "Follow the money like a testifying expert — named tracing method, sourced schedule, findings distinct from opinion, and the FRCP 26(a)(2)(B) report"
-        case .jnStudio:     return "Prepare a contested story the newsroom way — claim-by-claim verification, a right-of-reply log with deadlines, and the pre-publication memo"
-        case .rsStudio:     return "Run a review the published way — PRISMA screening counts, one extraction row per included study, and a GRADE-rated synthesis"
-        case .gnStudio:     return "Answer a genealogical question to the Genealogical Proof Standard — research log with nil results, conflicts resolved, written proof argument"
-        case .ccStudio:     return "Ship a piece professionally — claims checked to sources, rights cleared, disclosures confirmed, corrections path in place"
-        case .inStudio:     return "Build the family emergency binder — key people, where every document and account lives, your instructions, printable"
-        case .dsStudio:     return "Put a personal dispute on paper — insurance claim, deposit, employment or refund — with the timeline and the document behind each line, filled from your case"
-        case .sopBoard:     return "Every external SOP the app implements, at the edition verified, with periodic re-checks so compliance is maintained over time"
-        case .review:       return "Resolve contradictions and follow up on missing evidence"
-        case .transcripts:  return "Timecoded transcripts — search, play, quote audio & video"
-        case .insights:     return "Auto-surfaced gaps, contradictions and patterns"
-        case .changes:      return "What's new or resolved since your last review — as documents arrive"
-        case .knowledge:    return "Canonical entities, events and distilled memory"
-        case .assertions:   return "Extracted claims with their supporting evidence"
-        case .answers:      return "Past answers with their evidence — replayable and auditable"
-        case .audit:        return "Chain-of-custody and every human decision — the append-only record"
-        case .verifyReceipt: return "Open an exported receipt and re-check its hash chain — genuine or tampered"
-        case .library:      return "Every document you've ingested"
-        case .saved:        return "Your bookmarked questions"
-        case .authenticity: return "Check a file's provenance — fingerprint, capture metadata, editing traces, PDF edit markers"
-        case .citations:    return "Build layered Evidence Explained citations — full note, short note, bibliography"
-        case .freshness:    return "Confirmed facts ranked by how long since they were checked — catch stale ones before they're reused"
-        case .trends:       return "Patterns across everything — activity over time, event types, entity makeup"
-        case .query:        return "Ask a precise question of your ledger — pick a subject, add filters, run. No SQL to write; see the SQL if you want"
-        case .caseload:     return "Every matter triaged by how much attention it needs"
-        case .cases:        return "Every investigation from intake to closure: triage, plan, tasks, people, evidence and findings"
-        case .sources:      return "Folders being watched and ingested"
-        case .convert:      return "Turn files between formats, back and forth"
-        case .completeness: return "How fully your archive has been processed"
-        case .live:         return "Live pipeline and background activity"
-        case .redaction:    return "Remove text from a PDF for real — flattened and verified, not just a black box"
-        case .guide:        return "What every screen does, and how facts are graded"
-        case .sutra:        return "The constitution the app runs on — every phase, the tooling it earns, its obligations, human decisions, and prohibited conclusions"
-        case .settings:     return "Modes, privacy, models and diagnostics"
+        case .home:         return String(localized: "dest.blurb.home", defaultValue: "Start here — pick the lens that fits your work", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .ask:          return String(localized: "dest.blurb.ask", defaultValue: "Ask in plain language; answers cite their evidence", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .search:       return String(localized: "dest.blurb.search", defaultValue: "Instant full-text search across every passage", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .work:         return String(localized: "dest.blurb.work", defaultValue: "Pick a professional focus and run its jobs — Investigator, Researcher, Journalist, Individual, Lawyer", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .workCenter:   return String(localized: "dest.blurb.workCenter", defaultValue: "Run a guided workflow step by step — gated steps, per-field guidance, and a numbered document for every confirmed step", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .registers:    return String(localized: "dest.blurb.registers", defaultValue: "Your day-to-day logs — interviews & statements, records requests (FOIA), and a research log. Each entry is editable and keeps its full change history", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .dataLab:      return String(localized: "dest.blurb.dataLab", defaultValue: "Build cited datasets over your evidence — transform, test scenarios, check quality; every cell drills to its source", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .handoff:      return String(localized: "dest.blurb.handoff", defaultValue: "Review a matter's findings and evidence, then record the human decisions that hand it off — approve, close, reopen", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .workspaces:   return String(localized: "dest.blurb.workspaces", defaultValue: "Organize a matter, case, or project — a filtered view over your evidence", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .timeline:     return String(localized: "dest.blurb.timeline", defaultValue: "Chronological view of all dated events", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .history:      return String(localized: "dest.blurb.history", defaultValue: "Narrative reconstruction of what happened", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .findings:     return String(localized: "dest.blurb.findings", defaultValue: "Every fact by status — proven, inferred, contradicted, missing", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .notebook:     return String(localized: "dest.blurb.notebook", defaultValue: "Your saved notes and working pages", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .dossier:      return String(localized: "dest.blurb.dossier", defaultValue: "Everything known about a person or entity", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .explore:      return String(localized: "dest.blurb.explore", defaultValue: "Entity graph — see who and what connects", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .matrix:       return String(localized: "dest.blurb.matrix", defaultValue: "Ask one question across every document — what each source says, cited", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .compareDocs:  return String(localized: "dest.blurb.compareDocs", defaultValue: "Compare two or more documents field by field — agreements, disagreements, and what no source settles", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .connections:  return String(localized: "dest.blurb.connections", defaultValue: "Find the shortest chain of relationships linking two people or organizations", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .fundFlow:     return String(localized: "dest.blurb.fundFlow", defaultValue: "See how money moved between parties — payer to payee — drawn from your evidence", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .emailThreads: return String(localized: "dest.blurb.emailThreads", defaultValue: "A big email dump, deduplicated and grouped into conversations", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .story:        return String(localized: "dest.blurb.story", defaultValue: "The whole cited story of a subject — timeline, parties, clauses, roadblocks, gaps", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .reasoning:    return String(localized: "dest.blurb.reasoning", defaultValue: "Run a root-cause investigation start to finish — brainstorm, 5 Whys, a fishbone diagram, a conclusion, and an approval-ready report", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .hypotheses:   return String(localized: "dest.blurb.hypotheses", defaultValue: "Weigh competing explanations against your evidence — an Analysis of Competing Hypotheses matrix that ranks by fewest inconsistencies", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .hrStudio:     return String(localized: "dest.blurb.hrStudio", defaultValue: "Run a workplace investigation the real-life way — mandate, allegations, evidence, credibility, classified findings — and produce the exact report an investigator signs", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .privilegeStudio: return String(localized: "dest.blurb.privilegeStudio", defaultValue: "Build an FRCP 26(b)(5) privilege log — describe each withheld document enough to test the claim without revealing it, QC, and serve the exact table", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .siuStudio:    return String(localized: "dest.blurb.siuStudio", defaultValue: "Work a referred claim the SIU way — red flags against objective criteria, loss chronology, investigation, discrepancies, and the exact disposition report", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .faStudio:     return String(localized: "dest.blurb.faStudio", defaultValue: "Follow the money like a testifying expert — named tracing method, sourced schedule, findings distinct from opinion, and the FRCP 26(a)(2)(B) report", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .jnStudio:     return String(localized: "dest.blurb.jnStudio", defaultValue: "Prepare a contested story the newsroom way — claim-by-claim verification, a right-of-reply log with deadlines, and the pre-publication memo", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .rsStudio:     return String(localized: "dest.blurb.rsStudio", defaultValue: "Run a review the published way — PRISMA screening counts, one extraction row per included study, and a GRADE-rated synthesis", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .gnStudio:     return String(localized: "dest.blurb.gnStudio", defaultValue: "Answer a genealogical question to the Genealogical Proof Standard — research log with nil results, conflicts resolved, written proof argument", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .ccStudio:     return String(localized: "dest.blurb.ccStudio", defaultValue: "Ship a piece professionally — claims checked to sources, rights cleared, disclosures confirmed, corrections path in place", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .inStudio:     return String(localized: "dest.blurb.inStudio", defaultValue: "Build the family emergency binder — key people, where every document and account lives, your instructions, printable", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .dsStudio:     return String(localized: "dest.blurb.dsStudio", defaultValue: "Put a personal dispute on paper — insurance claim, deposit, employment or refund — with the timeline and the document behind each line, filled from your case", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .sopBoard:     return String(localized: "dest.blurb.sopBoard", defaultValue: "Every external SOP the app implements, at the edition verified, with periodic re-checks so compliance is maintained over time", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .review:       return String(localized: "dest.blurb.review", defaultValue: "Resolve contradictions and follow up on missing evidence", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .transcripts:  return String(localized: "dest.blurb.transcripts", defaultValue: "Timecoded transcripts — search, play, quote audio & video", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .insights:     return String(localized: "dest.blurb.insights", defaultValue: "Auto-surfaced gaps, contradictions and patterns", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .changes:      return String(localized: "dest.blurb.changes", defaultValue: "What's new or resolved since your last review — as documents arrive", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .knowledge:    return String(localized: "dest.blurb.knowledge", defaultValue: "People, organisations, events and distilled memory", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .assertions:   return String(localized: "dest.blurb.assertions", defaultValue: "Extracted claims with their supporting evidence", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .answers:      return String(localized: "dest.blurb.answers", defaultValue: "Past answers with their evidence — replayable and auditable", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .audit:        return String(localized: "dest.blurb.audit", defaultValue: "Chain-of-custody and every human decision — the append-only record", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .verifyReceipt: return String(localized: "dest.blurb.verifyReceipt", defaultValue: "Open an exported receipt and re-check its hash chain — genuine or tampered", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .library:      return String(localized: "dest.blurb.library", defaultValue: "What recurs across your documents — choose one to read its story", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .saved:        return String(localized: "dest.blurb.saved", defaultValue: "Your bookmarked questions", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .authenticity: return String(localized: "dest.blurb.authenticity", defaultValue: "Check a file's provenance — fingerprint, capture metadata, editing traces, PDF edit markers", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .citations:    return String(localized: "dest.blurb.citations", defaultValue: "Build layered Evidence Explained citations — full note, short note, bibliography", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .freshness:    return String(localized: "dest.blurb.freshness", defaultValue: "Confirmed facts ranked by how long since they were checked — catch stale ones before they're reused", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .trends:       return String(localized: "dest.blurb.trends", defaultValue: "Patterns across everything — activity over time, event types, entity makeup", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .query:        return String(localized: "dest.blurb.query", defaultValue: "Ask a precise question of your library — pick a subject, add filters, run. No SQL to write; see the SQL if you want", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .caseload:     return String(localized: "dest.blurb.caseload", defaultValue: "Every matter triaged by how much attention it needs", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .cases:        return String(localized: "dest.blurb.cases", defaultValue: "Every investigation from intake to closure: triage, plan, tasks, people, evidence and findings", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .evidence:     return String(localized: "dest.blurb.evidence", defaultValue: "Add and review documents — sources, library, processing and what could be read — for the open case or the whole library", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .outputs:      return String(localized: "dest.blurb.outputs", defaultValue: "Saved answers, saved questions, notes, work products and exports", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .moreTools:    return String(localized: "dest.blurb.moreTools", defaultValue: "Every specialist screen — case analysis views, professional workspaces, records and checks, archive analysis", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .sources:      return String(localized: "dest.blurb.sources", defaultValue: "Folders being watched and read", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .convert:      return String(localized: "dest.blurb.convert", defaultValue: "Turn files between formats, back and forth", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .completeness: return String(localized: "dest.blurb.completeness", defaultValue: "How well each document was read, and which could not be read", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .live:         return String(localized: "dest.blurb.live", defaultValue: "What was read, what is still being read and what could not be read; the engine's technical details one click away", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .redaction:    return String(localized: "dest.blurb.redaction", defaultValue: "Remove text from a PDF for real — flattened and verified, not just a black box", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .guide:        return String(localized: "dest.blurb.guide", defaultValue: "What every screen does, and how facts are graded", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .sutra:        return String(localized: "dest.blurb.sutra", defaultValue: "The constitution the app runs on — every phase, the tooling it earns, its obligations, human decisions, and prohibited conclusions", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .settings:     return String(localized: "dest.blurb.settings", defaultValue: "Modes, privacy, models and diagnostics", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
         }
     }
 
+    /// Sidebar / More tools groups (navigation merge 2026-11-07). The first four are the global areas;
+    /// the rest are what More tools lists. Every destination is in exactly one group.
     enum Group: String, CaseIterable, Identifiable {
-        case converse   = "Ask & Search"
-        case reconstruct = "Reconstruct"
-        case knowledge   = "Knowledge"
-        case workspace   = "Workspace"
-        case system      = "System"
+        case cases        = "Cases"
+        case evidence     = "Evidence"
+        case search       = "Search"
+        case outputs      = "Outputs"
+        case caseViews    = "Case analysis views"
+        case professional = "Professional workspaces"
+        case records      = "Records and checks"
+        case archive      = "Archive and analysis"
+        case system       = "Settings and help"
 
         var id: String { rawValue }
 
-        var items: [Destination] {
+        /// CS3: the group's name in the interface language (the raw value is its stable identity).
+        var title: String {
             switch self {
-            case .converse:    return [.home, .ask, .search, .work, .workCenter, .registers]
-            case .reconstruct:
-                // A5 — the creator's Publish Package studio only with its persona module on.
-                return [.cases, .workspaces, .dataLab, .timeline, .history, .findings, .review, .handoff, .matrix, .compareDocs, .connections, .fundFlow, .emailThreads, .story, .reasoning, .hypotheses, .hrStudio, .privilegeStudio, .siuStudio, .faStudio, .jnStudio, .rsStudio, .gnStudio, .ccStudio, .inStudio, .dsStudio, .transcripts, .notebook, .dossier, .explore, .insights, .changes].filter { $0 != .ccStudio || ProductModuleFlags.isEnabled(.contentCreatorPersona) }
-            case .knowledge:   return [.knowledge, .assertions, .answers, .audit, .verifyReceipt, .library, .saved, .authenticity, .citations, .freshness, .trends, .query]
-            case .workspace:   return [.sources, .convert, .completeness, .live, .redaction, .caseload]
-            case .system:      return [.guide, .sutra, .sopBoard, .settings]
+            case .cases: return String(localized: "group.cases", defaultValue: "Cases", table: "Shell", bundle: L10n.bundle, comment: "Name of a group of screens (sidebar, Everything else).")
+            case .evidence: return String(localized: "group.evidence", defaultValue: "Evidence", table: "Shell", bundle: L10n.bundle, comment: "Name of a group of screens (sidebar, Everything else).")
+            case .search: return String(localized: "group.search", defaultValue: "Search", table: "Shell", bundle: L10n.bundle, comment: "Name of a group of screens (sidebar, Everything else).")
+            case .outputs: return String(localized: "group.outputs", defaultValue: "Outputs", table: "Shell", bundle: L10n.bundle, comment: "Name of a group of screens (sidebar, Everything else).")
+            case .caseViews: return String(localized: "group.caseViews", defaultValue: "Case analysis views", table: "Shell", bundle: L10n.bundle, comment: "Name of a group of screens (sidebar, Everything else).")
+            case .professional: return String(localized: "group.professional", defaultValue: "Professional workspaces", table: "Shell", bundle: L10n.bundle, comment: "Name of a group of screens (sidebar, Everything else).")
+            case .records: return String(localized: "group.records", defaultValue: "Records and checks", table: "Shell", bundle: L10n.bundle, comment: "Name of a group of screens (sidebar, Everything else).")
+            case .archive: return String(localized: "group.archive", defaultValue: "Archive and analysis", table: "Shell", bundle: L10n.bundle, comment: "Name of a group of screens (sidebar, Everything else).")
+            case .system: return String(localized: "group.system", defaultValue: "Settings and help", table: "Shell", bundle: L10n.bundle, comment: "Name of a group of screens (sidebar, Everything else).")
             }
         }
 
-        /// The SINGLE destination kept in Simple mode for this group — Simple collapses each group to one
-        /// primary surface for a calmer first-run. Everything else stays reachable via the always-on header
-        /// search and the ⌘K palette, so nothing is lost (Simple state == Advanced state).
+        /// Every member, whatever is switched on.
+        var allItems: [Destination] {
+            switch self {
+            case .cases:        return [.cases, .home, .workspaces, .caseload]
+            case .evidence:     return [.evidence, .sources, .library, .completeness, .live]
+            case .search:       return [.search, .ask]
+            case .outputs:      return [.outputs, .answers, .saved, .notebook, .handoff]
+            case .caseViews:    return [.timeline, .history, .story, .dossier, .explore, .connections, .findings, .assertions,
+                                        .hypotheses, .review, .insights, .changes, .matrix, .compareDocs, .fundFlow, .emailThreads, .transcripts]
+            case .professional: return [.work, .workCenter, .registers, .dataLab, .reasoning, .hrStudio, .privilegeStudio, .siuStudio,
+                                        .faStudio, .jnStudio, .rsStudio, .gnStudio, .ccStudio, .inStudio, .dsStudio]
+            case .records:      return [.audit, .verifyReceipt, .authenticity, .citations, .redaction, .convert]
+            case .archive:      return [.knowledge, .trends, .freshness, .query]
+            case .system:       return [.settings, .guide, .moreTools, .sutra, .sopBoard]
+            }
+        }
+
+        /// What is listed: a retired pack's screen only with its pack on (A5 — the creator's Publish
+        /// Package studio). Its route still resolves either way (PaletteCatalog.entries, SurfaceOpener).
+        var items: [Destination] {
+            allItems.filter { $0.requiredPack.map(ProductModuleFlags.isEnabled) ?? true }
+        }
+
+        /// Whether More tools lists this group (the four areas are in the sidebar instead).
+        var inMoreTools: Bool { ![.cases, .evidence, .search, .outputs].contains(self) }
+
+        /// The destination the simplified sidebar shows for this group: an area's own row, More tools for
+        /// the specialist groups, Settings for the utilities.
         var simplePrimary: Destination {
             switch self {
-            case .converse:    return .ask
-            case .reconstruct: return .cases
-            case .knowledge:   return .knowledge
-            case .workspace:   return .sources
-            case .system:      return .settings
+            case .cases:    return .cases
+            case .evidence: return .evidence
+            case .search:   return .search
+            case .outputs:  return .outputs
+            case .caseViews, .professional, .records, .archive: return .moreTools
+            case .system:   return .settings
             }
         }
 
         /// Short uppercase caption shown under each header group.
         var shortTitle: String {
             switch self {
-            case .converse:    return "ASK"
-            case .reconstruct: return "REBUILD"
-            case .knowledge:   return "KNOW"
-            case .workspace:   return "WORK"
-            case .system:      return "SYSTEM"
+            case .cases:        return String(localized: "group.short.cases", defaultValue: "CASES", table: "Shell", bundle: L10n.bundle, comment: "Short upper-case caption of a group of screens in the sidebar.")
+            case .evidence:     return String(localized: "group.short.evidence", defaultValue: "EVIDENCE", table: "Shell", bundle: L10n.bundle, comment: "Short upper-case caption of a group of screens in the sidebar.")
+            case .search:       return String(localized: "group.short.search", defaultValue: "SEARCH", table: "Shell", bundle: L10n.bundle, comment: "Short upper-case caption of a group of screens in the sidebar.")
+            case .outputs:      return String(localized: "group.short.outputs", defaultValue: "OUTPUTS", table: "Shell", bundle: L10n.bundle, comment: "Short upper-case caption of a group of screens in the sidebar.")
+            case .caseViews:    return String(localized: "group.short.caseViews", defaultValue: "VIEWS", table: "Shell", bundle: L10n.bundle, comment: "Short upper-case caption of a group of screens in the sidebar.")
+            case .professional: return String(localized: "group.short.professional", defaultValue: "WORK", table: "Shell", bundle: L10n.bundle, comment: "Short upper-case caption of a group of screens in the sidebar.")
+            case .records:      return String(localized: "group.short.records", defaultValue: "RECORDS", table: "Shell", bundle: L10n.bundle, comment: "Short upper-case caption of a group of screens in the sidebar.")
+            case .archive:      return String(localized: "group.short.archive", defaultValue: "ARCHIVE", table: "Shell", bundle: L10n.bundle, comment: "Short upper-case caption of a group of screens in the sidebar.")
+            case .system:       return String(localized: "group.short.system", defaultValue: "SYSTEM", table: "Shell", bundle: L10n.bundle, comment: "Short upper-case caption of a group of screens in the sidebar.")
             }
         }
 
-        /// One-line explanation of what the group is for (header tooltip).
+        /// One-line explanation of what the group is for (header tooltip, More tools).
         var blurb: String {
             switch self {
-            case .converse:    return "Ask questions and search your archive"
-            case .reconstruct: return "Rebuild timelines, histories and dossiers"
-            case .knowledge:   return "Browse the structured knowledge base"
-            case .workspace:   return "Add sources, convert files, watch activity"
-            case .system:      return "Settings and diagnostics"
+            case .cases:        return String(localized: "group.blurb.cases", defaultValue: "Start and resume a case; projects that group several cases", table: "Shell", bundle: L10n.bundle, comment: "What a group of screens is for (More tools, tooltip).")
+            case .evidence:     return String(localized: "group.blurb.evidence", defaultValue: "Add and review documents for the open case or the whole library", table: "Shell", bundle: L10n.bundle, comment: "What a group of screens is for (More tools, tooltip).")
+            case .search:       return String(localized: "group.blurb.search", defaultValue: "Search or ask — in the open case first, the whole library when you choose it", table: "Shell", bundle: L10n.bundle, comment: "What a group of screens is for (More tools, tooltip).")
+            case .outputs:      return String(localized: "group.blurb.outputs", defaultValue: "Saved answers, notes, work products and exports", table: "Shell", bundle: L10n.bundle, comment: "What a group of screens is for (More tools, tooltip).")
+            case .caseViews:    return String(localized: "group.blurb.caseViews", defaultValue: "Timelines, people, connections, findings and comparisons. These read the whole library; a case file has its own chronology, people and evidence.", table: "Shell", bundle: L10n.bundle, comment: "What a group of screens is for (More tools, tooltip).")
+            case .professional: return String(localized: "group.blurb.professional", defaultValue: "Professional jobs, guided workflows, registers and the profession studios", table: "Shell", bundle: L10n.bundle, comment: "What a group of screens is for (More tools, tooltip).")
+            case .records:      return String(localized: "group.blurb.records", defaultValue: "Custody and audit records, receipts, provenance checks, citations, redaction and file conversion", table: "Shell", bundle: L10n.bundle, comment: "What a group of screens is for (More tools, tooltip).")
+            case .archive:      return String(localized: "group.blurb.archive", defaultValue: "The structured knowledge base, trends, stale facts and precise queries over the whole archive", table: "Shell", bundle: L10n.bundle, comment: "What a group of screens is for (More tools, tooltip).")
+            case .system:       return String(localized: "group.blurb.system", defaultValue: "Settings, help and the procedures the app follows", table: "Shell", bundle: L10n.bundle, comment: "What a group of screens is for (More tools, tooltip).")
             }
         }
     }
@@ -324,10 +393,10 @@ public struct RootView: View {
     @Environment(AppState.self) private var appState
     @AppStorage("kalsmritikosh.onboarding.shown") private var onboardingShown: Bool = false
     @State private var presentingOnboarding = false
-    @State private var selection: Destination? = .cases
+    @State private var selection: Destination? = RootView.launchDestination(restored: nil)
     /// Game-style quick-swap: the previously-viewed screen, so ⌘\ toggles
     /// straight back to it (like weapon quick-swap in shooters).
-    @State private var previousSelection: Destination = .ask
+    @State private var previousSelection: Destination = .cases
     /// HYBRID MODE (owner request 2026-09-16) — the app runs ONE unified mode
     /// with NO user toggle. The presentation is the calm primary navigation
     /// (Stage 7: a new user completes the flagship workflows without learning a
@@ -347,6 +416,7 @@ public struct RootView: View {
     @State private var showAddFiles = false
     /// Presents the add-folder importer (from the ⌘K palette).
     @State private var showAddFolder = false
+    @State private var showWorkflowTemplates = false
     /// ⌘K command palette visibility.
     @State private var showPalette: Bool = false
     @State private var showImportQueue = false   // W1-9
@@ -365,6 +435,10 @@ public struct RootView: View {
     /// Chosen persona (GuidePersona.id). Empty = not yet picked → first-run
     /// picker. Drives the "For you" sidebar section (persona's own screens).
     @AppStorage("kalsmritikosh.persona") private var personaID: String = ""
+    /// GUI walk 2026-12-08: the window's title and the sidebar's words follow the chosen profession at once ("Matters" for
+    /// a lawyer); read through ShellWords.current() alone, the title kept "Cases" until something else redrew the window.
+    @AppStorage(WorkProfile.personaKey, store: AppDefaults.store) private var workPersonaRaw: String = ""
+    private var shellWords: ShellWords { _ = workPersonaRaw; return .current() }
 
     /// The user's most recently visited screens (raw values, newest first).
     /// Drives the "For you" sidebar rows: the last 4 features actually used —
@@ -442,14 +516,21 @@ public struct RootView: View {
            !history.isEmpty {
             navHistory = history
             if let entry = history.current { applyNavEntry(entry) }
-        } else if let dest = selection {
-            // Fresh session — seed the history with the launch surface.
+        } else {
+            // Fresh profile (no saved session): Home, which leads with "Start an investigation" and
+            // "Resume a case" (I9; App Store completion §5). A returning person resumes above.
+            let dest = Self.launchDestination(restored: nil)
+            selection = dest
             navHistory.navigate(to: AppNavigationEntry(
                 destination: Self.navBucket(for: dest),
                 contextKind: "surface",
                 contextID: dest.rawValue))
         }
     }
+
+    /// The first screen: the restored session's surface for a returning person, Home for a fresh
+    /// profile. Pure, so the rule is testable without a window.
+    nonisolated static func launchDestination(restored: Destination?) -> Destination { restored ?? .home }
 
     /// Coarse mapping of every UI surface into the closed SHELL-001
     /// destination vocabulary; the EXACT surface rides in contextID.
@@ -472,13 +553,21 @@ public struct RootView: View {
              .hrStudio, .privilegeStudio, .siuStudio, .faStudio,
              .jnStudio, .rsStudio, .gnStudio, .ccStudio, .inStudio, .dsStudio: return .reports
         case .guide, .settings, .sutra, .sopBoard:                    return .settings
+        case .evidence:                                               return .sources
+        case .outputs:                                                return .reports
+        case .moreTools:                                              return .home
         }
     }
 
     public init() {}
 
     public var body: some View {
-        phaseContent
+        // The root is flexible (GeometryReader) so the window never takes the split view's ideal height
+        // (UI runs h/i: 5 038 and 3 685 pt windows with the subscription card, banner and tutorial off-screen).
+        GeometryReader { root in
+            phaseContent
+                .frame(width: root.size.width, height: root.size.height)
+        }
             // P0.5 — v1 is single-mode (.ledgerEventDriven pinned), so there is
             // NO user-visible mode chooser in release. The chooser is retained
             // only for internal/debug builds; release never wires the sheet.
@@ -503,10 +592,39 @@ public struct RootView: View {
         case .needsRecoveryKey(let message):
             RecoveryKeyView(message: message)
         case .ready:
-            VStack(spacing: 0) {
-                // §1.1 — the sample ledger announces itself on every screen.
-                if SampleArchiveMode.isActive { SampleArchiveBanner() }
-                main
+            // Pinned to the window (GeometryReader at the root): when anything is stacked around the split
+            // view — the sample banner above it, the subscription screen over it — the window took the
+            // split view's IDEAL height (3 685 pt on Professional Jobs, 5 038 pt on Home) and the banner,
+            // strip, tutorial panel and subscription card landed below the display (UI runs h and i; the
+            // macOS 26 split-view sizing already noted for the Ask surface). A flexible root has no ideal
+            // height, so the window keeps its own size and the split view fills it.
+            GeometryReader { geo in
+                // UI run k: both widths are given explicitly. Left to itself the split view kept its own
+                // minimum width beside the tutorial column, so the row overflowed the window — the sidebar
+                // was pushed off the left edge and Next / Stop off the right.
+                let tutorial = SampleArchiveMode.isActive && HelpTutorial.progress.isRunning
+                let panel = tutorial ? min(320, max(240, (geo.size.width * 0.28).rounded())) : 0
+                HStack(spacing: 0) {
+                    VStack(spacing: 0) {
+                        // §1.1 — the sample ledger announces itself on every screen.
+                        if SampleArchiveMode.isActive { SampleArchiveBanner() }
+                        main
+                    }
+                    .frame(width: max(0, geo.size.width - (tutorial ? panel + 1 : 0)), height: geo.size.height)
+                    .clipped()
+                    // §6.2 — the replayable tutorial is a column beside the sample case (UI run j: as an
+                    // overlay it covered the Ask composer's Send button). It exists only in the sample
+                    // mode, so replaying it cannot touch the person's own archive.
+                    if tutorial {
+                        Divider()
+                        TutorialPanel(width: panel)
+                    }
+                }
+                .frame(width: geo.size.width, height: geo.size.height)
+                // The split view keeps a minimum width of its own (about 1 040 pt), so the column needs
+                // room beside it: the window grows by the column's width while the tutorial runs (within
+                // the screen) and gives it back when it stops.
+                .onChange(of: tutorial) { _, running in TutorialWindowRoom.adjust(running: running, by: 321) }
             }
         }
     }
@@ -540,6 +658,9 @@ public struct RootView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 420)
+            // Deep dive 2026-11-14 batch 1 — the launch runs again (the failed boot closed its ledger).
+            Button("Try again") { Task { await appState.retryStartup() } }
+                .buttonStyle(.borderedProminent)
         }
         .padding(40)
         .frame(minWidth: 820, minHeight: 520)
@@ -556,7 +677,10 @@ public struct RootView: View {
             // header buttons ("upper buttons not clickable when not full screen").
             // Watch the detail width and HIDE the docked sidebar instead of
             // letting it float; it reopens automatically when the window widens.
-            detailStack
+            // GUI walk 2026-12-08: every detail screen pinned to the viewport, not only the ones pinned one by one — an
+            // unpinned Outputs reported its narrow-probe height, the window held 1,909 pt on a 956 pt screen and Outputs'
+            // header and tabs were drawn under the toolbar.
+            ViewportPinned { detailStack }
                 .onGeometryChange(for: CGFloat.self) { proxy in proxy.size.width } action: { width in
                     if width < 760, columnVisibility != .detailOnly {
                         columnVisibility = .detailOnly
@@ -569,6 +693,7 @@ public struct RootView: View {
         .tint(Theme.brand)
         .preferredColorScheme(.light)
         .frame(minWidth: 1040, minHeight: 640)
+        .background(WindowFrameClamp())   // UI journey 2026-10-30, D1: a launch frame taller than the screen is fitted to it
         .background(shortcutButtons)
         .overlay(paletteOverlay)
         .overlay(shortcutHelpOverlay)
@@ -584,6 +709,14 @@ public struct RootView: View {
                 navigate(to: dest)
             }
         }
+        // §6.6 — Help links land on the Guide (the Guide itself scrolls to the topic).
+        .onReceive(NotificationCenter.default.publisher(for: .kalsmritikoshOpenHelp)) { _ in
+            navigate(to: .guide)
+        }
+        // §6.1 — the introduction can be shown again from Help; it resets nothing.
+        .onReceive(NotificationCenter.default.publisher(for: .kalsmritikoshReplayOnboarding)) { _ in
+            presentingOnboarding = true
+        }
         .onReceive(NotificationCenter.default.publisher(for: .kalsmritikoshPaletteEntry)) { note in
             // Menu-bar items post catalog entry ids so menus and the palette
             // share ONE behavior table (D-10) — no second routing to drift.
@@ -594,6 +727,10 @@ public struct RootView: View {
         }
         .onChange(of: appState.pendingWorkCenterDefID) { _, newValue in
             if newValue != nil { navigate(to: .workCenter) }
+        }
+        // CS2 — a kalsmritikosh://case/<id> link: its context was resolved from the ledger; Cases opens the case.
+        .onChange(of: appState.deepLinkCaseID) { _, newValue in
+            if newValue != nil { navigate(to: .cases) }
         }
         .task {
             // HYBRID MODE — the engine is always full power (no Lightning toggle).
@@ -613,11 +750,10 @@ public struct RootView: View {
             OnboardingView()
                 .environment(appState)
         }
+        // Owner 2026-12-06: one persona chooser and one subject chooser (WorkProfile) replace the five-way focus pick; the
+        // focus setting the sidebar reads is written by the choice.
         .sheet(isPresented: $showPersonaPicker) {
-            PersonaPickerView(current: personaID) { picked in
-                personaID = picked
-                showPersonaPicker = false
-            }
+            WorkProfileSheet { showPersonaPicker = false }
         }
         .task {
             if !onboardingShown && appState.bookmarks.roots.isEmpty && !SampleArchiveMode.isActive {
@@ -634,11 +770,20 @@ public struct RootView: View {
     private var detailStack: some View {
             NavigationStack {
                 VStack(spacing: 0) {
+                    // O-3/O-7 — the Online bar (AI setup prompt, Online badge, failure banner) above every screen, as the
+                    // first row of the detail's own stack. GUI walk 2026-12-09: as a safe-area inset (on the window, then
+                    // on the detail column) the split view's column and this NavigationStack took only the toolbar's safe
+                    // area from AppKit, so every header was drawn over or under the bar. In the stack, it pushes them down.
+                    OnlineStatusBar().environment(appState)
                     appHeader
                     Divider()
                     detail
                 }
-                .navigationTitle(selection?.title ?? "Investigations Made Easy")
+                // GUI walk 2026-12-09 (1), measured on screen: this stack's top sat at the WINDOW's top, under the
+                // toolbar (the Online bar's button at 6 pt, the header search field cut by the toolbar). It starts
+                // where AppKit's content layout rect starts.
+                .modifier(BelowWindowToolbar())
+                .navigationTitle(selection?.personaTitle(shellWords) ?? "Investigations Made Easy")
                 .toolbar {
                     // SHELL-001 — browser-style location Back/Forward, deliberately
                     // distinct from any workflow's Prev/Next stepping.
@@ -649,12 +794,14 @@ public struct RootView: View {
                         Button(action: navGoBack) {
                             Image(systemName: "chevron.backward")
                         }
+                        .accessibilityLabel("Back")
                         .disabled(!navHistory.canGoBack)
                         .keyboardShortcut("[", modifiers: .command)
                         .help("Back — previous place you visited  (⌘[)")
                         Button(action: navGoForward) {
                             Image(systemName: "chevron.forward")
                         }
+                        .accessibilityLabel("Forward")
                         .disabled(!navHistory.canGoForward)
                         .keyboardShortcut("]", modifiers: .command)
                         .help("Forward  (⌘])")
@@ -691,7 +838,13 @@ public struct RootView: View {
                             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
                             try? appState.bookmarks.register(url: url)
                             navigate(to: .sources)
+                            // UI journey run d (D-4): read the chosen folder now.
+                            if appState.ingestRunState == .idle { Task { @MainActor in _ = await appState.ingestAllRoots() } }
                         }
+                    }
+                    // Case workflow (owner 2026-12-10): ⌘K ▸ Manage templates.
+                    .sheet(isPresented: $showWorkflowTemplates) {
+                        WorkflowTemplatesView { showWorkflowTemplates = false }.environment(appState)
                     }
                 // ADD FILES — always-visible ingestion entry point: pick supported
                 // files and the app reads them into your archive (folders are added
@@ -706,7 +859,7 @@ public struct RootView: View {
                 .controlSize(.small)
                 .padding(.horizontal, 8)
                 .padding(.bottom, 6)
-                .help("Ingest files into your private archive so you can ask and cite over them. Supported: \(SourceType.attachableSummary)")
+                .help("Add files to your private archive so you can ask and cite over them. Supported: \(SourceType.attachableSummary)")
                 .fileImporter(isPresented: $showAddFiles,
                               allowedContentTypes: SourceType.attachableContentTypes,
                               allowsMultipleSelection: true) { result in
@@ -796,15 +949,15 @@ public struct RootView: View {
                     .controlSize(.small)
                     .padding(.horizontal, 8)
                     .padding(.bottom, 6)
-                    .help("Halt ingesting, relationship extraction and semantic indexing now. Finished work is kept; a later run resumes the rest.")
+                    .help("Stop reading documents, finding relationships and indexing now. Finished work is kept; a later run resumes the rest.")
                 }
                 onboardingTip
                 personaSection
                 if simpleMode {
-                    // Stage 7 — the work-oriented primary destinations: Home,
-                    // Ask (flagship A), Projects, Files, Outputs, then Settings.
-                    // Every other surface is one ⌘K palette / header-search away,
-                    // so nothing is lost — only decluttered.
+                    // Navigation merge (scope 2026-11-06 §3): the four areas — Cases, Evidence, Search,
+                    // Outputs — then More tools, Settings and Help. Every other screen opens from its
+                    // area, from More tools or from the ⌘K palette, so nothing is lost. A row stays
+                    // highlighted for every screen of its area (Library highlights Evidence).
                     Text("GO TO")
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(.tertiary)
@@ -812,16 +965,21 @@ public struct RootView: View {
                         .padding(.horizontal, 12)
                         .padding(.top, 12)
                         .padding(.bottom, 2)
-                    ForEach(stagePrimaries, id: \.dest) { item in
-                        SidebarRow(dest: item.dest, isSelected: selection == item.dest,
+                    ForEach(Destination.primaries) { dest in
+                        // Persona walk 2026-12-07: a lawyer's list is "Matters", a genealogist's "Research cases".
+                        SidebarRow(dest: dest, isSelected: areaSelected(dest),
                                    namespace: sidebarNS,
-                                   labelOverride: item.label, iconOverride: item.icon) {
-                            navigate(to: item.dest)
+                                   labelOverride: dest == .cases ? shellWords.casesTitle : nil) {
+                            navigate(to: dest)
                         }
                     }
                     Divider().padding(.horizontal, 12).padding(.vertical, 4)
-                    SidebarRow(dest: .settings, isSelected: selection == .settings, namespace: sidebarNS) {
-                        navigate(to: .settings)
+                    ForEach(Destination.utilities) { dest in
+                        SidebarRow(dest: dest, isSelected: areaSelected(dest),
+                                   namespace: sidebarNS,
+                                   labelOverride: dest == .guide ? "Help" : nil) {
+                            navigate(to: dest)
+                        }
                     }
                 } else {
                     // Advanced mode: every screen, grouped and collapsible (groups start expanded).
@@ -872,26 +1030,34 @@ public struct RootView: View {
     @ViewBuilder
     private var personaSection: some View {
         if let p = currentPersona {
-            HStack {
-                // Persona titles are phrased "For Lawyers" — strip the prefix
-                // and the plural so the label reads "PERSONA · LAWYER".
-                Text("PERSONA · \(Self.personaRole(p.title).uppercased())")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-                    .tracking(0.5)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-                Button("Change") { showPersonaPicker = true }
-                    .font(.caption2)
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Theme.brand)
-                    .help("Click to change your persona")
+            // Persona walk 2026-12-07: "YOUR WORK · LAWYER OR LI…" was cut off by Change. The caption and Change
+            // share the first line; the profession, in the chooser's words, has its own line and may wrap.
+            VStack(alignment: .leading, spacing: 2) {
+                HStack {
+                    Text("YOUR WORK")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .tracking(0.5)
+                    Spacer(minLength: 0)
+                    Button("Change") { showPersonaPicker = true }
+                        .font(.caption2)
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Theme.brand)
+                        .help("Click to change your work (Settings ▸ Your work)")
+                }
+                // Persona titles are phrased "For Lawyers" — strip the prefix and the plural when none is chosen.
+                Text(WorkProfile.persona(AppDefaults.store)?.title ?? Self.personaRole(p.title))
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 12)
             .padding(.top, 12)
             .padding(.bottom, 2)
             ForEach(recentDestinations) { dest in
-                SidebarRow(dest: dest, isSelected: selection == dest, namespace: sidebarNS) {
+                // Persona walk follow-up 2026-12-08: "Guided steps" for someone sorting out their own dispute (the same screen).
+                SidebarRow(dest: dest, isSelected: selection == dest, namespace: sidebarNS,
+                           labelOverride: dest == .work ? shellWords.jobsTitle : nil) {
                     navigate(to: dest)
                 }
             }
@@ -911,7 +1077,9 @@ public struct RootView: View {
             .padding(.horizontal, 8)
             .padding(.top, 8)
             ForEach(recentDestinations) { dest in
-                SidebarRow(dest: dest, isSelected: selection == dest, namespace: sidebarNS) {
+                // Persona walk follow-up 2026-12-08: "Guided steps" for someone sorting out their own dispute (the same screen).
+                SidebarRow(dest: dest, isSelected: selection == dest, namespace: sidebarNS,
+                           labelOverride: dest == .work ? shellWords.jobsTitle : nil) {
                     navigate(to: dest)
                 }
             }
@@ -926,37 +1094,29 @@ public struct RootView: View {
         return t
     }
 
-    /// Stage 7 primary destinations (label/icon overrides map existing screens
-    /// to the work-oriented names). Home · Ask · Projects · Files · Outputs.
-    /// Settings is shown separately below a divider as the utility destination.
-    private var stagePrimaries: [(dest: Destination, label: String, icon: String)] {
-        [(.home, "Home", "house"),
-         (.ask, "Ask", "bubble.left.and.text.bubble.right"),
-         (.workspaces, "Projects", "folder"),
-         (.sources, "Files", "tray.and.arrow.down.fill"),
-         (.answers, "Outputs", "tray.full")]
+    /// An area row is highlighted for every screen of its area, unless that screen has its own
+    /// persona shortcut row (one highlighted row at a time — the selection pill is shared).
+    private func areaSelected(_ dest: Destination) -> Bool {
+        let current = selection ?? .home
+        return current.home == dest.home && !recentDestinations.contains(current)
     }
 
-    /// The permanent sidebar destinations always shown under GO TO — the Stage 7
-    /// primaries plus Settings. Recents are deduplicated against this set so
-    /// nothing appears twice (Stage 7).
+    /// The permanent sidebar destinations always shown under GO TO — the four areas, More tools,
+    /// Settings and Help. The persona shortcuts are deduplicated against this set so nothing appears
+    /// twice. (Before the merge: Home · Ask · Projects · Files · Outputs, then Settings.)
     private var permanentSidebarDestinations: Set<Destination> {
-        var set = Set(stagePrimaries.map { $0.dest })
-        set.insert(.settings)
-        return set
+        Set(Destination.primaries + Destination.utilities)
     }
 
     /// The last 4 screens the user actually visited, newest first, EXCLUDING
     /// any already pinned under GO TO (Home + the group primaries + work
     /// surfaces) — so a recent never duplicates a permanent row. Empty until
     /// there is real, non-duplicate history.
+    /// The shortcuts under the persona header are a FIXED set — the work most people come back to. A
+    /// recently-visited list changed its rows on every screen change and pushed the permanent rows below
+    /// it up and down (user evaluation 2026-11-02, M5; again in the agent UI run on f766b035).
     private var recentDestinations: [Destination] {
-        let permanent = permanentSidebarDestinations
-        return recentDestinationsBlob.split(separator: ",")
-            .compactMap { Destination(rawValue: String($0)) }
-            .filter { !permanent.contains($0) }
-            .prefix(4)
-            .map { $0 }
+        NavigationCompat.personaShortcuts(permanent: permanentSidebarDestinations)
     }
 
     /// Record a visit: newest first, deduplicated, capped.
@@ -979,7 +1139,7 @@ public struct RootView: View {
             }
         } label: {
             HStack(spacing: 6) {
-                Text(group.rawValue.uppercased())
+                Text(group.title.uppercased(with: L10n.locale))
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.tertiary)
                     .tracking(0.5)
@@ -1057,7 +1217,7 @@ public struct RootView: View {
                     Text("Background work running")
                         .font(.caption.weight(.semibold))
                 }
-                Text("You're back — scanning/enrichment is still running. Keep going or stop?")
+                Text("You're back — reading your documents is still running. Keep going or stop?")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1065,7 +1225,7 @@ public struct RootView: View {
                     Button("Stop") { appState.respondToScanContinuePrompt(continueScanning: false) }
                         .controlSize(.small)
                         .buttonStyle(.pressable)
-                        .help("Pauses ingest/enrichment (resume any time from the Live panel) and cancels the maintenance scan — nothing is left half-written.")
+                        .help("Pauses document reading (resume any time from Evidence ▸ Reading progress) and cancels the maintenance scan — nothing is left half-written.")
                     Button("Continue") { appState.respondToScanContinuePrompt(continueScanning: true) }
                         .controlSize(.small)
                         .buttonStyle(.borderedProminent)
@@ -1117,7 +1277,7 @@ public struct RootView: View {
                 Image(systemName: "sparkles")
                     .imageScale(.small)
                     .foregroundStyle(Theme.brandAlt)
-                Text("\(appState.newFilesSinceLaunch) new file\(appState.newFilesSinceLaunch == 1 ? "" : "s") added")
+                Text("\(appState.newFilesSinceLaunch) new files added")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 0)
@@ -1134,7 +1294,8 @@ public struct RootView: View {
     @ViewBuilder
     private var onboardingTip: some View {
         #if canImport(TipKit)
-        if #available(macOS 15.0, *), let tip = Onboarding.group.currentTip {
+        // The test host draws this window off-screen: the tips' store is the person's own, so it is left alone there.
+        if #available(macOS 15.0, *), !TestHost.isActive, let tip = Onboarding.group.currentTip {
             TipView(tip)
                 .tipBackground(.regularMaterial)
                 .padding(.horizontal, 8)
@@ -1197,13 +1358,16 @@ public struct RootView: View {
         }
         .buttonStyle(.plain)
         .help("\(dest.title) — \(dest.blurb)\(dest.shortcutHint.map { "  (\($0))" } ?? "")")
+        .accessibilityLabel(dest.title)
+        .accessibilityHint(dest.blurb)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     /// Always-visible archive search. Enter seeds SearchView and jumps to it.
     private var headerSearchBar: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-            TextField("Search your archive — type and press return…", text: $headerSearch)
+            TextField("Search — the open case, or the whole library — type and press return…", text: $headerSearch)
                 .textFieldStyle(.plain)
                 .focused($headerSearchFocused)
                 .onSubmit(runHeaderSearch)
@@ -1226,7 +1390,8 @@ public struct RootView: View {
     private func runHeaderSearch() {
         let q = headerSearch.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return }
-        appState.pendingSearchQuery = q
+        // Gap review E01 (keyboard route): the query carries the case open when it was typed.
+        appState.pendingSearchHandoff = SearchHandoff(caseID: ActiveCaseContext.caseID(), query: q, mode: .find)
         navigate(to: .search)
     }
 
@@ -1304,8 +1469,9 @@ public struct RootView: View {
                     shortcutRow("⌘K", "Command palette — jump anywhere, run anything")
                     shortcutRow("⌘\\", "Swap back to the previous screen")
                     shortcutRow("⌘[  ⌘]", "Back / forward through your location history")
+                    shortcutRow("⌥⌘[", "In an open case: back to the list of cases")
                     ForEach(Array(Destination.quickShortcuts.enumerated()), id: \.offset) { _, item in
-                        shortcutRow("⌘\(item.key.character)", item.dest.title)
+                        shortcutRow("⌘\(item.key.character)", item.dest.shortcutLabel)
                     }
                     shortcutRow("?", "Show this card")
                 }
@@ -1365,6 +1531,8 @@ public struct RootView: View {
             addFolderFromPalette()
         case .action(.ingestAll):
             Task { await appState.ingestAllRoots() }
+        case .action(.openWorkflowTemplates):
+            showWorkflowTemplates = true
         case .action:
             // Every other PaletteActionID maps to a screen or an anchor in
             // the catalog; reaching here means catalog and router drifted.
@@ -1378,36 +1546,48 @@ public struct RootView: View {
     private var detail: some View {
         switch selection ?? .home {
         case .home:         HomeView(onNavigate: { navigate(to: $0) })
-        case .ask:
-            // Hard-frame Ask to the REAL viewport. On macOS 26 the split-view
+        // Navigation merge: Ask lives in Search (scope §3). Both share one position in this switch, so
+        // the scope the person chose survives switching between finding words and asking.
+        case .ask, .search:
+            // Hard-frame to the REAL viewport. On macOS 26 the split-view
             // detail can propose a pathological size to non-scroll content
             // (measured: 210×1698 for a 850×630 viewport), which pushed the
-            // composer/header off-window. GeometryReader reports the actual
-            // available area; pinning AskView to it makes the layout immune
-            // to whatever the container proposes.
+            // Ask composer/header off-window. GeometryReader reports the actual
+            // available area; pinning the Search area to it makes the layout
+            // immune to whatever the container proposes.
             GeometryReader { g in
-                AskView().frame(width: g.size.width, height: g.size.height)
+                SearchAreaView(mode: (selection ?? .search) == .ask ? .ask : .find, onNavigate: { navigate(to: $0) })
+                    .frame(width: g.size.width, height: g.size.height)
             }
-        case .search:       SearchView()
-        case .work:         PersonaJobsView()
-        case .workCenter:   WorkCenterView(onNavigate: { navigate(to: $0) })
-        case .registers:    RegistersView()
+        // The Evidence and Outputs areas host the existing screens as sections; an old destination opens
+        // its section (Sources, Library, … / Saved answers, Notebook, …).
+        case .evidence, .sources, .library, .completeness, .live:
+            // GUI walk 2026-11-13 D2 — pinned like Ask: the banners above the Sources list (a case no longer in the
+            // ledger, a failed read) reported their narrow-probe height and the screen was drawn above the window.
+            ViewportPinned { EvidenceAreaView(section: (selection ?? .evidence).evidenceSection, onNavigate: { navigate(to: $0) }) }
+        case .outputs, .answers, .saved, .notebook, .handoff:
+            OutputsAreaView(section: (selection ?? .outputs).outputsSection, onNavigate: { navigate(to: $0) })
+        case .moreTools:    MoreToolsView(onNavigate: { navigate(to: $0) })
+        // Track B (2026-12-09): screens that showed the same idea are one screen each, the former screens its parts; an old
+        // destination opens its part. One position in this switch per merged screen, so moving between parts keeps it.
+        case .timeline, .history, .story:
+            MergedScreenView(screen: .timeline, part: selection ?? .timeline, onNavigate: { navigate(to: $0) })
+        case .dossier, .explore, .connections:
+            MergedScreenView(screen: .people, part: selection ?? .dossier, onNavigate: { navigate(to: $0) })
+        case .review, .insights, .changes, .findings, .assertions:
+            MergedScreenView(screen: .attention, part: selection ?? .review, onNavigate: { navigate(to: $0) })
+        case .work, .workCenter, .registers:
+            MergedScreenView(screen: .work, part: selection ?? .work, onNavigate: { navigate(to: $0) })
         case .dataLab:      DataLabView()
-        case .handoff:      WorkProductHandoffView()
         case .workspaces:   WorkspacesView()
-        case .timeline:     TimelineView()
-        case .history:      HistoryView()
-        case .findings:     FactStatusView()
-        case .notebook:     NotebookView()
-        case .dossier:      DossierView()
-        case .explore:      ExplorerView()
-        case .matrix:       CrossDocumentMatrixView()
+        // Pinned to the real viewport like Ask: on macOS 26 their content's height grew the split view and
+        // the screen was drawn above the window (agent UI run on 82127048). Pinning EVERY screen pushed
+        // Work Center's and Knowledge's own columns under the sidebar (run on 8de27cf8), so only these are.
+        case .matrix:       GeometryReader { g in CrossDocumentMatrixView().frame(width: g.size.width, height: g.size.height, alignment: .topLeading) }
         case .compareDocs:  StructuredComparisonView()
-        case .connections:  ConnectionFinderView()
         case .fundFlow:     FundFlowView()
         case .emailThreads: EmailThreadsView()
-        case .story:        CaseStoryView()
-        case .reasoning:    ReasoningStudioView()
+        case .reasoning:    GeometryReader { g in ReasoningStudioView().frame(width: g.size.width, height: g.size.height, alignment: .topLeading) }
         case .hypotheses:   ACHMatrixView()
         case .hrStudio:     WorkplaceStudioView()
         case .privilegeStudio: PrivilegeLogStudioView()
@@ -1416,32 +1596,23 @@ public struct RootView: View {
         case .jnStudio:     JournalistStudioView()
         case .rsStudio:     ResearcherStudioView()
         case .gnStudio:     GenealogistStudioView()
-        case .ccStudio:     CreatorStudioView()
+        case .ccStudio:     PackGatedScreen(dest: .ccStudio) { CreatorStudioView() }
         case .inStudio:     BinderStudioView()
         case .dsStudio:     DisputeFileStudioView()
         case .sopBoard:     ComplianceBoardView()
-        case .review:       ReviewView()
         case .transcripts:  TranscriptsView()
-        case .insights:     InsightsView()
-        case .changes:      ChangesView()
         case .knowledge:    KnowledgeView()
-        case .assertions:   AssertionsView()
-        case .answers:      AnswersView()
         case .audit:        AuditView()
         case .verifyReceipt: ReceiptVerifierView()
-        case .library:      LibraryView()
-        case .saved:        SavedQueriesView()
         case .authenticity: AuthenticityView()
         case .citations:    CitationBuilderView()
         case .freshness:    FreshnessView()
         case .trends:       TrendsView()
         case .query:        QueryView()
         case .caseload:     CaseloadView()
-        case .cases:        CasesView()
-        case .sources:      SourcesView()
+        // D2 — the open case (and its map) pinned to the real viewport, like Ask.
+        case .cases:        ViewportPinned { CasesView() }
         case .convert:      ConvertView()
-        case .completeness: CompletenessView()
-        case .live:         LiveDashboardView()
         case .redaction:    RedactionView()
         case .guide:        GuideView(onNavigate: { navigate(to: $0) })
         case .sutra:        SutraView()
@@ -1451,42 +1622,79 @@ public struct RootView: View {
 
 }
 
-// MARK: - Flow layout
+// MARK: - Viewport pin
 
-/// A minimal wrapping layout: places subviews left-to-right, wrapping to the next line when the row is full.
-/// Used for the header icon groups so they are laid out as ordinary, directly-clickable controls (no
-/// horizontal ScrollView, which on macOS swallows child Button clicks) and never hidden behind a scroll.
-private struct FlowLayout: Layout {
-    var spacing: CGFloat = 12
-    var lineSpacing: CGFloat = 8
+/// GUI walk 2026-11-13 D2 — a detail surface hard-framed to the real viewport (the Ask fix, as one helper). On macOS 26
+/// the split view's detail sizes its content with narrow probes; a surface whose own parts are not in a scroll view then
+/// reports the height its wrapping text needs at that width (about 2,800 pt for the case map) and is drawn above and
+/// below the window. The GeometryReader passes no minimum or ideal size upwards, and the content is laid out at exactly
+/// the size it is given, top-aligned.
+struct ViewportPinned<Content: View>: View {
+    @ViewBuilder let content: () -> Content
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
-        let maxWidth = proposal.width ?? .infinity
-        var x: CGFloat = 0, y: CGFloat = 0, lineHeight: CGFloat = 0, widest: CGFloat = 0
-        for sub in subviews {
-            let size = sub.sizeThatFits(.unspecified)
-            if x > 0, x + size.width > maxWidth { x = 0; y += lineHeight + lineSpacing; lineHeight = 0 }
-            x += size.width + spacing
-            widest = max(widest, x - spacing)
-            lineHeight = max(lineHeight, size.height)
+    var body: some View {
+        GeometryReader { g in
+            content().frame(width: g.size.width, height: g.size.height, alignment: .topLeading)
         }
-        // Return the FULL proposed width (not the widest line): placeSubviews wraps
-        // against bounds.width, so reporting a narrower width made placement wrap
-        // EARLIER than measurement — extra rows landed below the measured height,
-        // under the detail view, visible but not clickable at windowed sizes.
-        return CGSize(width: proposal.width ?? widest, height: y + lineHeight)
+    }
+}
+
+
+// MARK: - Below the toolbar
+
+/// GUI walk 2026-12-09 (1) — on macOS 26 the split view's detail column laid its stack from the window's top edge, under
+/// the toolbar: whatever was first (the "Online mode is off" bar, the header search field, a merged screen's name and part
+/// picker) was drawn under it. This pads the view's top by exactly how far it starts above the window's content layout
+/// rect (AppKit's area below the title bar and toolbar) — 0 when it already starts below, so nothing moves twice.
+struct BelowWindowToolbar: ViewModifier {
+    @State private var overlap: CGFloat = 0
+    func body(content: Content) -> some View {
+        content
+            .padding(.top, overlap)
+            // Measured on the padded view: its top does not move with the padding, so the measure is stable.
+            .background(ToolbarOverlapReader(overlap: $overlap))
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
-        let maxX = bounds.minX + bounds.width
-        var x = bounds.minX, y = bounds.minY, lineHeight: CGFloat = 0
-        for sub in subviews {
-            let size = sub.sizeThatFits(.unspecified)
-            if x > bounds.minX, x + size.width > maxX { x = bounds.minX; y += lineHeight + lineSpacing; lineHeight = 0 }
-            sub.place(at: CGPoint(x: x, y: y), anchor: .topLeading, proposal: ProposedViewSize(size))
-            x += size.width + spacing
-            lineHeight = max(lineHeight, size.height)
+    /// How far a view whose top is at `viewTop` (window coordinates, origin bottom-left) starts above `layoutTop`.
+    nonisolated static func overlap(viewTop: CGFloat, layoutTop: CGFloat) -> CGFloat {
+        max(0, (viewTop - layoutTop).rounded())
+    }
+}
+
+private struct ToolbarOverlapReader: NSViewRepresentable {
+    @Binding var overlap: CGFloat
+    func makeNSView(context: Context) -> ReaderView {
+        let v = ReaderView()
+        v.report = { value in if overlap != value { overlap = value } }
+        return v
+    }
+    func updateNSView(_ nsView: ReaderView, context: Context) {
+        nsView.report = { value in if overlap != value { overlap = value } }
+        nsView.measure()
+    }
+
+    final class ReaderView: NSView {
+        var report: ((CGFloat) -> Void)?
+        private var observers: [NSObjectProtocol] = []
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            observers.forEach { NotificationCenter.default.removeObserver($0) }
+            observers = []
+            guard let window else { return }
+            for name in [NSWindow.didResizeNotification, NSWindow.didEnterFullScreenNotification, NSWindow.didExitFullScreenNotification] {
+                observers.append(NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.measure() }
+                })
+            }
+            measure()
         }
+        override func layout() { super.layout(); measure() }
+        func measure() {
+            guard let window else { return }
+            let value = BelowWindowToolbar.overlap(viewTop: convert(bounds, to: nil).maxY, layoutTop: window.contentLayoutRect.maxY)
+            DispatchQueue.main.async { [weak self] in self?.report?(value) }
+        }
+        deinit { observers.forEach { NotificationCenter.default.removeObserver($0) } }
     }
 }
 
@@ -1588,7 +1796,7 @@ private struct CommandPaletteView: View {
     @FocusState private var fieldFocused: Bool
 
     /// The catalog is static; build once per palette open.
-    private let allEntries = PaletteCatalog.entries()
+    private let allEntries = PaletteCatalog.visibleEntries()
 
     private var filtered: [PaletteEntry] {
         PaletteCatalog.matches(query: query, in: allEntries)
@@ -1617,8 +1825,12 @@ private struct CommandPaletteView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 24)
                         } else {
+                            // UI journey 2026-10-30, D2: rows were identified by their INDEX, so when the
+                            // list changed under a query the view at index 0 kept showing the earlier
+                            // entry ("Home") while Return ran the real first match. Identity is the
+                            // entry's own id; scrolling targets it too.
                             ForEach(Array(filtered.enumerated()), id: \.element.id) { idx, entry in
-                                paletteRow(entry, index: idx).id(idx)
+                                paletteRow(entry, index: idx).id(entry.id)
                             }
                         }
                     }
@@ -1626,7 +1838,8 @@ private struct CommandPaletteView: View {
                 }
                 .frame(maxHeight: 340)
                 .onChange(of: highlighted) { _, new in
-                    withAnimation(.easeOut(duration: 0.12)) { proxy.scrollTo(new, anchor: .center) }
+                    guard filtered.indices.contains(new) else { return }
+                    withAnimation(.easeOut(duration: 0.12)) { proxy.scrollTo(filtered[new].id, anchor: .center) }
                 }
             }
         }
@@ -1710,71 +1923,12 @@ private struct CommandPaletteView: View {
 
 // MARK: - Persona picker (first-run "choose your focus")
 
-/// First-run / change-focus sheet. Picking a persona tailors the sidebar's
-/// "For you" section to that role's key screens (reuses GuideContent.personas —
-/// one shared engine, per-persona lens; not five separate apps).
-private struct PersonaPickerView: View {
-    let current: String
-    let onPick: (String) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("What do you want to do?")
-                    .font(Theme.display(22, .bold))
-                    .foregroundStyle(Theme.brandGradient())
-                Text("Pick the focus that fits your work. It tailors the sidebar to the screens you'll use most — you can change it any time, and everything else stays one click away.")
-                    .font(.callout).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            ScrollView {
-                VStack(spacing: 10) {
-                    ForEach(GuideContent.personas) { p in
-                        Button {
-                            onPick(p.id)
-                        } label: {
-                            HStack(spacing: 12) {
-                                Text(p.emoji).scaledFont(26)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(p.title).font(.headline)
-                                    Text(p.tagline).font(.caption).foregroundStyle(.secondary)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                        .multilineTextAlignment(.leading)
-                                }
-                                Spacer(minLength: 0)
-                                if p.id == current {
-                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.brand)
-                                }
-                            }
-                            .padding(12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .stroke(p.id == current ? Theme.brand.opacity(0.4) : Color.primary.opacity(0.08), lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            }
-            HStack {
-                Spacer()
-                Button("Skip for now") { dismiss() }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .padding(24)
-        .frame(width: 520, height: 560)
-    }
-}
-
 /// §1.1 — the persistent strip shown while the app runs on the sample ledger.
 struct SampleArchiveBanner: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "sparkles")
-            Text("Sample archive \u{2014} you\u{2019}re exploring bundled example documents in a separate ledger. Your own documents and answers are untouched.")
+            Text("Sample archive \u{2014} you\u{2019}re exploring bundled example documents in a separate library. Your own documents and answers are untouched.")
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
@@ -1804,7 +1958,7 @@ struct RecoveryKeyView: View {
     var body: some View {
         VStack(spacing: 14) {
             Image(systemName: "lock.shield").scaledFont(40, weight: .light).foregroundStyle(.tint)
-            Text("Enter your ledger's recovery key").font(.title2.bold())
+            Text("Enter your library's recovery key").font(.title2.bold())
             Text(message).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 .frame(maxWidth: 520).fixedSize(horizontal: false, vertical: true)
             TextField("XXXX-XXXX-XXXX-…", text: $text)
@@ -1813,10 +1967,10 @@ struct RecoveryKeyView: View {
                 .frame(maxWidth: 520)
                 .onSubmit(unlock)
             if let note { Text(note).font(.caption).foregroundStyle(.red) }
-            Button(working ? "Opening…" : "Open Ledger", action: unlock)
+            Button(working ? "Opening…" : "Open Library", action: unlock)
                 .keyboardShortcut(.defaultAction)
                 .disabled(working || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            Text("The recovery key was shown in Settings ▸ Your data ▸ Encryption on the Mac where the ledger was set up. Without it the ledger cannot be read.")
+            Text("The recovery key was shown in Settings ▸ Your data ▸ Encryption on the Mac where the library was set up. Without it the library cannot be read.")
                 .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 520)
         }
         .padding(40)
@@ -1828,6 +1982,85 @@ struct RecoveryKeyView: View {
         Task {
             note = await appState.unlockLedger(recoveryText: text)
             working = false
+        }
+    }
+}
+
+// MARK: - Window frame clamp (UI journey 2026-10-30, D1)
+
+/// The first launch opened a window 1100 × 2343 pt on a 956 pt screen — the content's proposed
+/// height became the frame, and the first screen's controls sat below the display. Whatever the
+/// cause (a restored frame or min-height pressure from the split view's detail), a window must fit
+/// the screen it opens on: when this view joins a window whose frame exceeds the screen's visible
+/// frame, the frame is fitted to it (and re-checked when the screen changes). Nothing else about
+/// the window is touched; the person can still resize or zoom.
+struct WindowFrameClamp: NSViewRepresentable {
+    func makeNSView(context: Context) -> ClampView { ClampView() }
+    func updateNSView(_ nsView: ClampView, context: Context) {}
+
+    final class ClampView: NSView {
+        private var observer: NSObjectProtocol?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard let window else { return }
+            Self.fit(window)
+            observer.map { NotificationCenter.default.removeObserver($0) }
+            observer = NotificationCenter.default.addObserver(forName: NSWindow.didChangeScreenNotification, object: window, queue: .main) { note in
+                guard let w = note.object as? NSWindow else { return }
+                MainActor.assumeIsolated { Self.fit(w) }
+            }
+            // UI run i: in the sample case the window grew to 1 394 pt AFTER launch (the banner and strip
+            // arrive with the ready phase), so the launch-time fit missed it. Fit on every resize that
+            // leaves the screen; a resize that stays on-screen is untouched (`fit` returns at once).
+            resizeObserver.map { NotificationCenter.default.removeObserver($0) }
+            resizeObserver = NotificationCenter.default.addObserver(forName: NSWindow.didResizeNotification, object: window, queue: .main) { note in
+                guard let w = note.object as? NSWindow else { return }
+                MainActor.assumeIsolated { Self.fit(w) }
+            }
+        }
+
+        private var resizeObserver: NSObjectProtocol?
+
+        deinit {
+            observer.map { NotificationCenter.default.removeObserver($0) }
+            resizeObserver.map { NotificationCenter.default.removeObserver($0) }
+        }
+
+        /// True while `fit` is setting a frame: `setFrame` posts didResize synchronously, which calls `fit` again.
+        private static var fitting = false
+
+        /// Fit `window` inside its screen's visible frame when it is taller or wider than that frame — never below the
+        /// window's minimum size, and never re-entered from the resize it causes. On a screen smaller than the content's
+        /// minimum (RootView asks for 1040 × 640) the fitted frame is pushed back to the minimum and the resize calls `fit`
+        /// again; CI 2026-12-07 lost the test host while drawing RootView off-screen on the hosted runner's display.
+        /// The last frame `fit` set and when, per window: a window pushed straight back over the screen's edge is not
+        /// fitted again within a second (the CI loop), and is fitted again on a later, separate resize.
+        private static var lastFit: [ObjectIdentifier: (frame: NSRect, at: Date)] = [:]
+
+        /// GUI walk 2026-12-08: the window's own `contentMinSize` is not a floor — SwiftUI reported the whole content height
+        /// (1,909 pt on a 956 pt laptop screen) and the window, held to it, ran past the screen's bottom with Save off-screen.
+        /// The floor is the size the root content asks for (`.frame(minWidth: 1040, minHeight: 640)`).
+        static let declaredMinimum = NSSize(width: 1040, height: 640)
+
+        static func fit(_ window: NSWindow) {
+            guard !fitting, let screen = window.screen ?? NSScreen.main else { return }
+            let visible = screen.visibleFrame
+            var frame = window.frame
+            guard frame.height > visible.height || frame.width > visible.width
+                    || frame.minY < visible.minY || frame.maxY > visible.maxY else { return }
+            let key = ObjectIdentifier(window)
+            if let last = lastFit[key], Date().timeIntervalSince(last.at) < 1, frame != last.frame { return }
+            let minimum = window.frameRect(forContentRect: NSRect(origin: .zero, size: declaredMinimum)).size
+            frame.size.height = max(min(frame.height, visible.height), min(frame.height, minimum.height))
+            frame.size.width = max(min(frame.width, visible.width), min(frame.width, minimum.width))
+            frame.origin.y = max(visible.minY, min(frame.origin.y, visible.maxY - frame.height))
+            frame.origin.x = max(visible.minX, min(frame.origin.x, visible.maxX - frame.width))
+            guard frame != window.frame else { return }
+            fitting = true
+            defer { fitting = false }
+            lastFit[key] = (frame, Date())
+            window.setFrame(frame, display: true, animate: false)
         }
     }
 }

@@ -25,4 +25,18 @@ public nonisolated enum JurisdictionNotice {
     /// One line printed on every studio hardcopy.
     public static let hardcopy =
         "Cited instruments are those named in this workflow (see the SOP register in the app). Procedures are jurisdiction-neutral; citations may need adapting locally. Any authorized deviation is recorded on the conformance certificate."
+
+    // MARK: CS4 — the case's actual procedure
+
+    /// The line for a CASE: for a case under a procedure pack, the pack itself — its edition, status, scope, sources and how
+    /// it differs from the general workflow (CaseProcedureStatement); for the general workflow, the general wording. The
+    /// live gate, the SOP handbook, the case report and the certificate all print this same line (in English on documents).
+    public static func caseProcedure(_ proposal: CaseContextProposal, _ resolution: ProcedureResolution) -> String {
+        CaseProcedureStatement.englishLine(proposal, resolution)
+    }
+
+    /// The hardcopy line for a case: its procedure line, then the studio's general wording when it runs the general workflow.
+    public static func hardcopy(for proposal: CaseContextProposal, _ resolution: ProcedureResolution) -> String {
+        resolution.isGeneral ? caseProcedure(proposal, resolution) + " " + hardcopy : caseProcedure(proposal, resolution)
+    }
 }

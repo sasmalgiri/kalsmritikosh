@@ -62,7 +62,7 @@ public struct RedactionView: View {
 
                 explainer
 
-                LegalDisclaimer(text: "Redaction removes the terms you list from extractable text; it is not a certification of disclosure. Review scanned pages, metadata, and attachments yourself. This is a tool, not legal advice.")
+                LegalDisclaimer(text: String(localized: "Redaction removes the terms you list from extractable text; it is not a certification of disclosure. Review scanned pages, metadata, and attachments yourself. This is a tool, not legal advice.", bundle: L10n.bundle))
             }
             .padding(24)
             .frame(maxWidth: 720, alignment: .leading)
@@ -109,7 +109,7 @@ public struct RedactionView: View {
                     .font(.title3)
                     .foregroundStyle(.secondary)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(sourceURL?.lastPathComponent ?? "No PDF chosen")
+                    Text(sourceURL?.lastPathComponent ?? String(localized: "No PDF chosen", bundle: L10n.bundle))
                         .fontWeight(.medium)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -187,7 +187,7 @@ public struct RedactionView: View {
                 if r.scannedPageCount > 0 {
                     Divider()
                     Label {
-                        Text("\(r.scannedPageCount) page(s) contain no extractable text — likely scanned images. Text redaction cannot see or remove a term hidden inside an image. Before certifying this document, OCR or manually review those pages.")
+                        Text("\(r.scannedPageCount) pages contain no extractable text — likely scanned images. Text redaction cannot see or remove a term hidden inside an image. Before certifying this document, OCR or manually review those pages.")
                     } icon: {
                         Image(systemName: "exclamationmark.triangle.fill")
                     }

@@ -31,6 +31,26 @@ public nonisolated struct CaseTemplate: Identifiable, Sendable, Equatable {
 
     public static func template(id: String?) -> CaseTemplate? { all.first { $0.id == id } }
 
+    /// The subject's name in the interface language (GUI walk 2026-12-12: the first-run chooser's "What it is about" showed
+    /// "Internal misconduct or an incident" in English under German, Hindi and Chinese headings). `title` stays the English
+    /// record (written into plans and templates); screens show this.
+    public var displayTitle: String {
+        switch id {
+        case "workplace": return String(localized: "caseTemplate.workplace.title", defaultValue: "Workplace complaint (harassment, discrimination, policy breach)", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name.")
+        case "internal": return String(localized: "caseTemplate.internal.title", defaultValue: "Internal misconduct or an incident", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name.")
+        case "ipTheft": return String(localized: "caseTemplate.ipTheft.title", defaultValue: "IP theft or a data leak", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name. IP = intellectual property.")
+        case "financial": return String(localized: "caseTemplate.financial.title", defaultValue: "Fraud, embezzlement or missing funds", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name.")
+        case "insurance": return String(localized: "caseTemplate.insurance.title", defaultValue: "A suspicious insurance claim", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name.")
+        case "safety": return String(localized: "caseTemplate.safety.title", defaultValue: "A safety incident", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name.")
+        case "research": return String(localized: "caseTemplate.research.title", defaultValue: "A research-integrity question", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name.")
+        case "litigation": return String(localized: "caseTemplate.litigation.title", defaultValue: "A litigation matter", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name.")
+        case "story": return String(localized: "caseTemplate.story.title", defaultValue: "A story to verify", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name: a journalist's story.")
+        case "lineage": return String(localized: "caseTemplate.lineage.title", defaultValue: "An identity or heirship question", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name: genealogy.")
+        case "personal": return String(localized: "caseTemplate.personal.title", defaultValue: "A personal dispute", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name.")
+        default: return title
+        }
+    }
+
     public static let all: [CaseTemplate] = [
         CaseTemplate(
             id: "workplace", title: "Workplace complaint (harassment, discrimination, policy breach)",
@@ -46,7 +66,11 @@ public nonisolated struct CaseTemplate: Identifiable, Sendable, Equatable {
                     CaseTemplateTask("Interview the witnesses", .action, due: 20),
                     CaseTemplateTask("Interview the respondent with the allegations put fairly", .action, due: 25),
                     CaseTemplateTask("Decide each allegation and draft the report", .decision, due: 35),
-                    CaseTemplateTask("Second-person review of the report", .approval, due: 40)],
+                    CaseTemplateTask("Second-person review of the report", .approval, due: 40),
+                    // Persona walk 2026-12-07: the HR checklist continues after the decision.
+                    CaseTemplateTask("Tell the complainant and the respondent the outcome", .action, due: 45),
+                    CaseTemplateTask("Corrective actions with owners and dates", .action, due: 50),
+                    CaseTemplateTask("Check for retaliation against the complainant and witnesses", .followUp, due: 90)],
             allegationPrompts: ["[Respondent] [conduct] towards [complainant] on or about [date] at [place]."],
             retentionPolicy: "Keep 6 years after closure, then review."),
         CaseTemplate(
@@ -55,11 +79,14 @@ public nonisolated struct CaseTemplate: Identifiable, Sendable, Equatable {
                            evidenceToCollect: "System and access logs; emails and chats of the people involved; device images if authorised; policies in force at the time.",
                            interviewsToHold: "People with first-hand knowledge → the person concerned."),
             tasks: [CaseTemplateTask("Confirm the scope and authority for the investigation", .decision, due: 2, .high),
+                    CaseTemplateTask("Run the conflict-of-interest check for the investigator", .review, due: 2, .high),
                     CaseTemplateTask("Issue preservation (hold) notices", .evidenceRequest, due: 2, .high),
                     CaseTemplateTask("Collect and register the evidence as exhibits", .evidenceRequest, due: 10),
                     CaseTemplateTask("Build the chronology", .action, due: 15),
-                    CaseTemplateTask("Interviews", .action, due: 25),
-                    CaseTemplateTask("Findings and report", .decision, due: 35)],
+                    CaseTemplateTask("Interview the people with first-hand knowledge", .action, due: 22),
+                    CaseTemplateTask("Interview the person concerned, putting each allegation fairly", .action, due: 28),
+                    CaseTemplateTask("Findings and report", .decision, due: 35),
+                    CaseTemplateTask("Recommendations and who acts on them", .action, due: 40)],
             allegationPrompts: ["[Person] [did what] between [date] and [date]."],
             retentionPolicy: "Keep 6 years after closure, then review."),
         CaseTemplate(
@@ -97,6 +124,8 @@ public nonisolated struct CaseTemplate: Identifiable, Sendable, Equatable {
             tasks: [CaseTemplateTask("Acknowledge and log the referral", .action, due: 2),
                     CaseTemplateTask("Collect the claim file and independent records", .evidenceRequest, due: 10),
                     CaseTemplateTask("Recorded statement from the claimant", .action, due: 15),
+                    CaseTemplateTask("Check the claimant's prior claims history", .review, due: 12),
+                    CaseTemplateTask("Examination under oath or inspection, where warranted", .action, due: 18),
                     CaseTemplateTask("Red-flag review with sources", .review, due: 20),
                     CaseTemplateTask("Referral decision (SIU / regulator) or close", .decision, due: 30, .high)],
             allegationPrompts: ["The loss claimed on [date] [did not happen as described / was exaggerated]."],
@@ -155,6 +184,8 @@ public nonisolated struct CaseTemplate: Identifiable, Sendable, Equatable {
             plan: CasePlan(method: "Genealogical Proof Standard: reasonably exhaustive search, source citations, analysis, conflict resolution, written conclusion.",
                            evidenceToCollect: "Vital records; census; probate and land records; church records; DNA results if consented."),
             tasks: [CaseTemplateTask("Search plan and record sources", .action, due: 7),
+                    CaseTemplateTask("Cite each record in full (who, what, when, where, which repository)", .action, due: 14),
+                    CaseTemplateTask("Classify each source: original or derivative; each piece of information primary or secondary", .review, due: 21),
                     CaseTemplateTask("Resolve conflicting evidence", .review, due: 30),
                     CaseTemplateTask("Proof argument", .decision, due: 45)],
             allegationPrompts: ["[Person A] is the [relationship] of [person B]."],
@@ -166,7 +197,9 @@ public nonisolated struct CaseTemplate: Identifiable, Sendable, Equatable {
             tasks: [CaseTemplateTask("Gather the contract or policy and the correspondence", .evidenceRequest, due: 3),
                     CaseTemplateTask("Write the timeline of what happened", .action, due: 5),
                     CaseTemplateTask("Send the written complaint or claim", .action, due: 10, .high),
-                    CaseTemplateTask("Follow up if there is no answer", .followUp, due: 24)],
+                    CaseTemplateTask("Follow up if there is no answer", .followUp, due: 24),
+                    CaseTemplateTask("Check the deadline to escalate (ombudsman, deposit scheme or small-claims court)", .review, due: 14, .high),
+                    CaseTemplateTask("Escalate if the reply does not settle it", .action, due: 45)],
             allegationPrompts: ["[Company/person] [failed to do what] on [date]."],
             retentionPolicy: "Keep until the dispute ends plus 6 years."),
     ]

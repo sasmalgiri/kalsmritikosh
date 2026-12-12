@@ -36,14 +36,15 @@ struct MenuBarAskView: View {
     }
 
     private func ask() {
-        appState.pendingAskQuestion = text
+        // Gap review E01 (menu route): the question carries the case open when it was asked.
+        appState.pendingSearchHandoff = SearchHandoff(caseID: ActiveCaseContext.caseID(), query: text, mode: .ask)
         SurfaceOpener.open(.ask)
         text = ""
         activate()
     }
 
     private func search() {
-        appState.pendingSearchQuery = text
+        appState.pendingSearchHandoff = SearchHandoff(caseID: ActiveCaseContext.caseID(), query: text, mode: .find)
         SurfaceOpener.open(.search)
         text = ""
         activate()
@@ -69,7 +70,8 @@ final class MenuBarAskController {
 
     /// Show or remove the item to match the module switch.
     func update(appState: AppState) {
-        let on = ProductModuleFlags.isEnabled(.menuBarAsk)
+        // The unit-test host never puts an item in the person's menu bar (the switch is on by default since 2026-11-15).
+        let on = ProductModuleFlags.isEnabled(.menuBarAsk) && !TestHost.isActive
         if on, item == nil {
             let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
             status.button?.image = NSImage(systemSymbolName: "text.magnifyingglass", accessibilityDescription: "Ask Investigations Made Easy")

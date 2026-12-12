@@ -372,11 +372,20 @@ public actor SensitiveScopeRepository {
             """, [.uuid(id)])
 
         case .sourceVersion:
+            // LN29 (2026-12-06): a PRIVILEGED mark on any version of the same document applies to every version of it
+            // (a changed file read again keeps its privilege until the mark is withdrawn); other labels stay per version.
             return ("""
             SELECT ssa.sensitivity, ssa.privileged
               FROM sensitive_scope_assignments ssa
              WHERE ssa.target_kind = 'sourceVersion' AND ssa.target_id = ? AND ssa.revoked_at IS NULL
-            """, [.uuid(id)])
+            UNION ALL
+            SELECT ssa.sensitivity, ssa.privileged
+              FROM sensitive_scope_assignments ssa
+              JOIN source_versions other ON other.id = ssa.target_id
+              JOIN source_versions me ON me.logical_source_id = other.logical_source_id
+             WHERE ssa.target_kind = 'sourceVersion' AND me.id = ? AND other.id <> me.id
+               AND ssa.privileged = 1 AND ssa.revoked_at IS NULL
+            """, [.uuid(id), .uuid(id)])
 
         case .knowledgeObject:
             return ("""

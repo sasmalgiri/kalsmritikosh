@@ -164,7 +164,7 @@ public nonisolated struct WCInstanceReport {
             for field in op.fields {
                 let v = vals[field.key] ?? ""
                 guard !v.isEmpty else { continue }
-                out += "        \(field.label): \(v)\n"
+                out += "        \(field.label): \(field.displayValue(v))\n"
             }
             for ref in WCStepRef.decodeList(vals[WCReservedKey.refs]) {
                 out += "        Evidence: \(ref.title)\(ref.detail.isEmpty ? "" : " — \(ref.detail)")\n"
@@ -193,7 +193,16 @@ public nonisolated struct WCStakeholderSummary {
     }
 
     private var intro: String {
-        switch definition.persona {
+        // CS1: a job workflow is matched by its stable persona id, not by its
+        // (translatable) persona label. Same intros as before for English.
+        let persona: String
+        if let pid = definition.personaID {
+            persona = pid == InvestigatorPersonaPackage.applicationID.rawValue ? "Investigator"
+                : (pid == JournalistPersonaPackage.applicationID.rawValue ? "Journalist" : "")
+        } else {
+            persona = definition.persona
+        }
+        switch persona {
         case "Investigator":
             return "This is a plain-language summary of the evidence handling and review performed on this matter, for case reviewers, counsel, and other stakeholders who need to understand what was done without technical detail."
         case "Lawyer / Professional Reviewer":
@@ -238,7 +247,7 @@ public nonisolated struct WCStakeholderSummary {
                 for field in op.fields {
                     let v = vals[field.key] ?? ""
                     guard !v.isEmpty else { continue }
-                    out += "- \(field.label): \(v)\n"
+                    out += "- \(field.label): \(field.displayValue(v))\n"
                 }
                 for ref in WCStepRef.decodeList(vals[WCReservedKey.refs]) {
                     out += "- Evidence: \(ref.title)\n"

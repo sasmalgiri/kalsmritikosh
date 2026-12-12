@@ -119,7 +119,7 @@ public struct RegistersView: View {
     @ViewBuilder
     private var recordsSection: some View {
         HStack {
-            Text("\(records.count) \(records.count == 1 ? "entry" : "entries")")
+            Text("\(records.count) entries")
                 .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             Spacer()
             if !records.isEmpty {
@@ -379,10 +379,10 @@ struct RegisterRecordEditor: View {
     }
 
     private func save() {
-        guard let repo = appState.workCenter else { errorMessage = "Records store unavailable."; return }
+        guard let repo = appState.workCenter else { errorMessage = String(localized: "Records store unavailable.", bundle: L10n.bundle); return }
         let missing = register.missingRequired(draft)
         guard missing.isEmpty else {
-            errorMessage = "Fill the required field\(missing.count == 1 ? "" : "s") first: \(missing.joined(separator: ", "))."
+            errorMessage = String(localized: "Fill the required fields first: \(missing.joined(separator: ", ")).", bundle: L10n.bundle)
             return
         }
         let values = draft.filter { !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -398,7 +398,7 @@ struct RegisterRecordEditor: View {
                         at: Date())
                     editNote = ""
                     await loadHistory()
-                    if changed == 0 { errorMessage = "No changes to save." } else { flash() }
+                    if changed == 0 { errorMessage = String(localized: "No changes to save.", bundle: L10n.bundle) } else { flash() }
                 } else {
                     _ = try await repo.createRecord(
                         type: register.docType, title: title, values: values,
@@ -409,7 +409,7 @@ struct RegisterRecordEditor: View {
                 }
                 await onSaved()
             } catch {
-                errorMessage = "Could not save: \(error)"
+                errorMessage = String(localized: "Could not save: \(error)", bundle: L10n.bundle)
             }
         }
     }

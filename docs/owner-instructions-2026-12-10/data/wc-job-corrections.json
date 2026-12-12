@@ -1,0 +1,70 @@
+{
+  "hr.disclosure-review": {
+    "revision": 2,
+    "reason": "Baseline built this job by the capability fallback (no authored steps, no documentation row): one generic 'Ask' step that opened the Ask screen, a generic 'Confirm the result before producing' decision and a 'Record' report. The matrix row (HR / Compliance 12) asks for something narrower: preserve the content as shown and the sponsorship terms, review what connection was disclosed, where and when, and refer the policy or legal question to the responsible reviewer. Revision 2 states exactly those steps; revision 1 is kept so runs started on it reopen in their original order.",
+    "purpose": "Review an endorsement matter: preserve the content as it was shown and the sponsorship terms, record what connection was disclosed, where and when, and refer the policy or legal question to the person responsible. The review never decides whether the law was broken.",
+    "steps": [
+      {
+        "key": "preserve",
+        "title": "Preserve the content as shown",
+        "hint": "Keep the post, ad or video exactly as it appeared, with where and when you saw it (attach captures).",
+        "opens": "audit",
+        "fields": [
+          { "key": "content", "label": "Content and where it appeared", "kind": "longText", "required": true,
+            "help": "What the material is, the account or channel, and the link or location." },
+          { "key": "capturedOn", "label": "Date captured", "kind": "date",
+            "help": "When you saved the copy you are reviewing." }
+        ]
+      },
+      {
+        "key": "terms",
+        "title": "Record the sponsorship terms",
+        "hint": "The agreement, payment, gift or affiliate arrangement behind the material (attach the terms).",
+        "opens": "sources",
+        "fields": [
+          { "key": "terms", "label": "Sponsorship terms", "kind": "longText", "required": true,
+            "help": "Who paid or gave what, and what the agreement asked for." }
+        ]
+      },
+      {
+        "key": "disclosure",
+        "title": "Review what was disclosed, where and when",
+        "hint": "What connection the material disclosed, where it appeared in the material and when it was added.",
+        "opens": "review",
+        "fields": [
+          { "key": "disclosed", "label": "Connection disclosed", "kind": "longText",
+            "help": "The words used, quoted exactly, or 'none found'." },
+          { "key": "placement", "label": "Where and when it appeared", "kind": "longText",
+            "help": "Position in the material, how visible it was, and whether it was added later." },
+          { "key": "observed", "label": "What you observed", "kind": "choice", "required": true,
+            "help": "Your observation of the material — not a finding on the law.",
+            "options": ["Disclosed clearly", "Disclosed but hard to notice", "Not disclosed", "Could not tell"] }
+        ]
+      },
+      {
+        "key": "refer",
+        "title": "Refer the policy or legal question (your decision)",
+        "hint": "The responsible reviewer decides the policy or legal question; the app never does.",
+        "fields": [
+          { "key": "reviewer", "label": "Responsible reviewer", "kind": "text", "required": true,
+            "help": "Who will decide the policy or legal question." },
+          { "key": "question", "label": "Question referred", "kind": "longText", "required": true,
+            "help": "The question you are asking them to decide." },
+          { "key": "referred", "label": "Referred to the reviewer", "kind": "bool", "required": true,
+            "help": "Turn on once the question has been sent to the responsible reviewer." }
+        ]
+      },
+      {
+        "key": "produce",
+        "title": "Produce the disclosure review",
+        "hint": "Assemble the review for the record.",
+        "opens": "handoff",
+        "posts": "RPT",
+        "fields": [
+          { "key": "title", "label": "Title", "kind": "text", "required": true,
+            "help": "Name this review." }
+        ]
+      }
+    ]
+  }
+}

@@ -16,6 +16,7 @@ real-world variant of it parses. English is the only language measured (see SUPP
 | aiff | audio | DEFERRED | DEFERRED | no fixture: speech transcription (PARTIAL) when the module is on, else deferred |
 | amcache | hostArtifact | FULL | FULL | fixture: complete, 3 blocks, 3/3 located, sentinel kept |
 | appleMail | email | FULL | FULL | fixture: complete, 3 blocks, 3/3 located, sentinel kept |
+| avi | video | DEFERRED | DEFERRED | no fixture: speech transcription (PARTIAL) when the module is on, else deferred |
 | caf | audio | DEFERRED | DEFERRED | no fixture: speech transcription (PARTIAL) when the module is on, else deferred |
 | chatExport | chat | FULL | FULL | fixture: complete, 5 blocks, 5/5 located, sentinel kept |
 | chromeHistory | browserHistory | PRESERVED-ONLY | PRESERVED-ONLY | no structural parser: kept with custody, content not interpreted |
@@ -43,6 +44,7 @@ real-world variant of it parses. English is the only language measured (see SUPP
 | markdown | document | FULL | FULL | fixture: complete, 2 blocks, 2/2 located, sentinel kept |
 | masterFileTable | hostArtifact | FULL | FULL | fixture: complete, 4 blocks, 4/4 located, sentinel kept |
 | mbox | email | FULL | FULL | fixture: complete, 3 blocks, 3/3 located, sentinel kept |
+| mkv | video | DEFERRED | DEFERRED | no fixture: speech transcription (PARTIAL) when the module is on, else deferred |
 | mov | video | DEFERRED | DEFERRED | no fixture: speech transcription (PARTIAL) when the module is on, else deferred |
 | mp3 | audio | DEFERRED | DEFERRED | no fixture: speech transcription (PARTIAL) when the module is on, else deferred |
 | mp4 | video | DEFERRED | DEFERRED | no fixture: speech transcription (PARTIAL) when the module is on, else deferred |
@@ -57,11 +59,11 @@ real-world variant of it parses. English is the only language measured (see SUPP
 | pptx | presentation | FULL | FULL | fixture: complete, 1 blocks, 1/1 located, sentinel kept |
 | prefetch | hostArtifact | FULL | FULL | fixture: complete, 3 blocks, 3/3 located, sentinel kept |
 | pst | email | FULL | FULL | fixture measured in PSTNSFParserTests (field-mapping layer; NDB B-trees are not synthesizable without a PST writer) |
-| rar | archive | PRESERVED-ONLY | NOT EXPANDED | recognized and kept with custody; no native decoder, so members are not read (recorded as unsupported) |
+| rar | archive | PRESERVED-ONLY | CONTAINER | members expanded through the macOS system libarchive with the ZIP limits (RAR4 and RAR5 stored, compressed, solid, multi-volume and ARM-filter samples in RAR5ArchiveTests and UnifiedPathForensicTests; 7z in UnifiedPathIngestTests); a password-protected member or list of files is recorded as not read |
 | registryHive | hostArtifact | FULL | FULL | fixture: complete, 3 blocks, 3/3 located, sentinel kept |
 | rtf | document | FULL | FULL | fixture: complete, 1 blocks, 1/1 located, sentinel kept |
 | safariHistory | browserHistory | PRESERVED-ONLY | PRESERVED-ONLY | no structural parser: kept with custody, content not interpreted |
-| sevenZip | archive | PRESERVED-ONLY | NOT EXPANDED | recognized and kept with custody; no native decoder, so members are not read (recorded as unsupported) |
+| sevenZip | archive | PRESERVED-ONLY | CONTAINER | members expanded through the macOS system libarchive with the ZIP limits (RAR4 and RAR5 stored, compressed, solid, multi-volume and ARM-filter samples in RAR5ArchiveTests and UnifiedPathForensicTests; 7z in UnifiedPathIngestTests); a password-protected member or list of files is recorded as not read |
 | shellHistory | hostArtifact | FULL | FULL | fixture: complete, 2 blocks, 2/2 located, sentinel kept |
 | shellLink | hostArtifact | FULL | FULL | fixture: complete, 4 blocks, 4/4 located, sentinel kept |
 | sqlite | document | FULL | FULL | fixture measured in SQLiteStructuralParserTests (real DB built via the engine) |
@@ -69,10 +71,11 @@ real-world variant of it parses. English is the only language measured (see SUPP
 | tiff | image | PARTIAL | PARTIAL | fixture measured in ImageParserTests (stub-OCR fixture) |
 | txt | document | FULL | FULL | fixture: complete, 2 blocks, 2/2 located, sentinel kept |
 | wav | audio | DEFERRED | DEFERRED | no fixture: speech transcription (PARTIAL) when the module is on, else deferred |
+| webm | video | DEFERRED | DEFERRED | no fixture: speech transcription (PARTIAL) when the module is on, else deferred |
 | webp | image | PARTIAL | PARTIAL | fixture measured in ImageParserTests (stub-OCR fixture) |
 | xls | spreadsheet | FULL | FULL | fixture measured in LegacyOfficeParserTests (real OLE2 .xls fixture) |
 | xlsx | spreadsheet | FULL | FULL | fixture: complete, 2 blocks, 2/2 located, sentinel kept |
 | xml | document | FULL | FULL | fixture: complete, 1 blocks, 1/1 located, sentinel kept |
 | zip | archive | PRESERVED-ONLY | CONTAINER | members expanded and each parsed by its own type (ContainerIngestIntegrationTests); limits: depth 8, 20000 entries and 4 GiB per archive, 1 GiB per member, 200000 members and 16 GiB per root, 256 nested archives, 200:1 ratio; beyond a limit a member is recorded as blocked, never read |
 
-_Measured: 1 CONTAINER · 10 DEFERRED · 37 FULL · 2 NOT EXPANDED · 7 PARTIAL · 5 PRESERVED-ONLY._
+_Measured: 3 CONTAINER · 13 DEFERRED · 37 FULL · 7 PARTIAL · 5 PRESERVED-ONLY._

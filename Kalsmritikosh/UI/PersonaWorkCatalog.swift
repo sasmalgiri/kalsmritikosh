@@ -3,7 +3,7 @@
 //  Kalsmritikosh
 //
 //  Task-oriented "work cards" per persona. Each card is one job the user came
-//  to do ("Build a case chronology", "Verify a claim"), with a one-line what-it-
+//  to do ("Build a matter chronology", "Verify a claim"), with a one-line what-it-
 //  does and an action that takes them straight there — either opening the right
 //  screen or seeding a starter question into Ask. Surfaced on the Home screen
 //  for the chosen persona, searchable, so a user picks their job and goes.
@@ -48,8 +48,9 @@ enum PersonaWorkCatalog {
 
     // MARK: - Per-persona work
 
+    // Persona walk follow-up 2026-12-08: a lawyer works on matters (the list, New and Home say so), so do these cards.
     private static let legal: [PersonaWork] = [
-        .init(id: "legal.chronology", title: "Build a case chronology",
+        .init(id: "legal.chronology", title: "Build a matter chronology",
               subtitle: "Every dated event in order, each linked to its source.",
               icon: "calendar.day.timeline.left", action: .open(.timeline),
               extraKeywords: "timeline dates sequence"),
@@ -64,15 +65,15 @@ enum PersonaWorkCatalog {
               subtitle: "One question across all files — what each says, verbatim and cited.",
               icon: "square.grid.3x3.topleft.filled", action: .open(.matrix),
               extraKeywords: "cross document matrix clause compare across"),
-        .init(id: "legal.workspace", title: "Open a case workspace",
+        .init(id: "legal.workspace", title: "Open a matter workspace",
               subtitle: "Gather evidence for a matter and export a cited work product.",
               icon: "folder.badge.gearshape", action: .open(.workspaces)),
         .init(id: "legal.ask", title: "Ask about obligations & proof",
               subtitle: "e.g. what was promised, and is there proof it was done?",
               icon: "bubble.left.and.text.bubble.right",
               action: .ask("What obligations appear in the documents and is there proof they were fulfilled?")),
-        .init(id: "legal.sources", title: "Add case documents",
-              subtitle: "Point the app at the folder of case files to ingest.",
+        .init(id: "legal.sources", title: "Add matter documents",
+              subtitle: "Point the app at the folder of matter files to read.",
               icon: "folder.badge.plus", action: .open(.sources)),
     ]
 
@@ -104,7 +105,7 @@ enum PersonaWorkCatalog {
               icon: "bubble.left.and.text.bubble.right",
               action: .ask("Who communicated with whom, and when did each exchange happen?")),
         .init(id: "inv.sources", title: "Add sources",
-              subtitle: "Ingest the folder of material to investigate.",
+              subtitle: "Add the folder of material to investigate.",
               icon: "folder.badge.plus", action: .open(.sources)),
     ]
 
@@ -130,7 +131,7 @@ enum PersonaWorkCatalog {
               subtitle: "Bookmark questions to re-ask as new documents arrive.",
               icon: "bookmark", action: .open(.saved)),
         .init(id: "jour.sources", title: "Add the document dump",
-              subtitle: "Ingest the leak / release / archive.",
+              subtitle: "Add the leak / release / archive.",
               icon: "folder.badge.plus", action: .open(.sources)),
     ]
 
@@ -139,7 +140,7 @@ enum PersonaWorkCatalog {
               subtitle: "A readable, cited narrative built from the dated events.",
               icon: "book.closed", action: .open(.history)),
         .init(id: "res.library", title: "Browse documents & summaries",
-              subtitle: "Every ingested source with its summary and distilled memory.",
+              subtitle: "Every source read, with its summary and distilled memory.",
               icon: "books.vertical", action: .open(.library)),
         .init(id: "res.dates", title: "Uncertain or approximate dates",
               subtitle: "Date-precision-aware timeline — honest about what's fuzzy.",
@@ -152,7 +153,7 @@ enum PersonaWorkCatalog {
               icon: "bubble.left.and.text.bubble.right",
               action: .ask("Summarize what is known versus what is inferred about this topic.")),
         .init(id: "res.sources", title: "Add the archive",
-              subtitle: "Ingest the collection to study.",
+              subtitle: "Add the collection to study.",
               icon: "folder.badge.plus", action: .open(.sources)),
     ]
 
@@ -164,7 +165,7 @@ enum PersonaWorkCatalog {
               subtitle: "Find exact words or by meaning.",
               icon: "magnifyingglass", action: .open(.search)),
         .init(id: "gen.sources", title: "Add documents",
-              subtitle: "Point the app at a folder to ingest.",
+              subtitle: "Point the app at a folder to read.",
               icon: "folder.badge.plus", action: .open(.sources)),
         .init(id: "gen.timeline", title: "See my timeline",
               subtitle: "Everything dated, in order.",

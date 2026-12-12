@@ -48,7 +48,7 @@ public enum UniversalParserRegistryBuilder {
         // the timecodes ASRSegment embeds in the transcript text ride through
         // chunking into cited answers ("in recording.m4a at 12:34").
         if mediaTranscriptionEnabled {
-            let transcriber = transcriber ?? SpeechTranscriber()   // injectable for tests (F02)
+            let transcriber = transcriber ?? PiecedTranscriber(base: SpeechTranscriber())   // injectable for tests (F02); P2: long recordings in pieces
             loaders.append(AudioLoader(transcriber: transcriber))
             loaders.append(VideoLoader(transcriber: transcriber))
         }

@@ -31,10 +31,14 @@ struct BoundedBookkeepingTests {
             try? await Task.sleep(nanoseconds: 30_000_000)
             await log.append("end \(level.description)")
         }
-        async let a: Void = governor.report(.critical)
-        async let b: Void = governor.report(.warning)
-        async let c: Void = governor.report(.normal)
-        _ = await (a, b, c)
+        // Reported in a fixed order while the first level's responder is suspended (three `async let`s reach the
+        // actor in no set order — on CI `.normal` arrived first and `.critical` was legitimately applied last).
+        let first = Task { await governor.report(.critical) }
+        var waited = 0
+        while await log.events.isEmpty, waited < 500 { try? await Task.sleep(nanoseconds: 2_000_000); waited += 1 }
+        await governor.report(.warning)   // queued behind the running critical
+        await governor.report(.normal)    // supersedes the queued warning
+        await first.value
         try? await Task.sleep(nanoseconds: 200_000_000)
         let events = await log.events
         // Never interleaved: every begin is followed by its own end before the next begin.
@@ -133,6 +137,14 @@ struct BoundedBookkeepingTests {
 
     @Test("An oversized record hits an explicit, recoverable per-record limit; raising it and retrying commits it once")
     func oversizedRecordIsRecoverable() async throws {
+        // "Very large items" (byteRangeItems) is ON by default since 2026-11-15: it reads an oversized record by byte
+        // range instead of failing it. This test checks the explicit limit — the module's documented "off" behaviour.
+        var modules = ProductModuleFlags.TestOverride.modules ?? [:]
+        modules[.byteRangeItems] = false
+        try await ProductModuleFlags.TestOverride.$modules.withValue(modules) { try await oversizedRecordIsRecoverableBody() }
+    }
+
+    private func oversizedRecordIsRecoverableBody() async throws {
         let small = StreamBatchBudget(maxObjects: 4, maxContentBytes: 4096, maxRecordBytes: 200)
         let (c, db, url) = try await rig(GeneratingStreamer(count: 6, oversizedAt: 3), batch: small)
         let svid = try #require(try await c.ingest(fileAt: url).sourceVersionID)

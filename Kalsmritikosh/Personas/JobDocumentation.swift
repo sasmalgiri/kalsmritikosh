@@ -63,10 +63,19 @@ public enum JobDocumentationCatalog {
             .lowercased()
     }
 
-    /// Bridge from a launchable PersonaJob to its matrix documentation by
-    /// (persona label, job title / JobName). PersonaJob ids are engine-scoped
-    /// (e.g. "inv.caseIntake") while the matrix keys on JobID (INV-01); the
-    /// stable human bridge is the persona + the job's display title.
+    /// CS1 (owner instructions 2026-12-10, Deep Engineering §1) — the documentation
+    /// of a launchable job by the EXPLICIT documentation ID in its Work Center
+    /// definition (WCJobDefinitions), never by comparing its display title. The
+    /// IDs reproduce the title join as it stood at 1db4bcef (96 jobs), so a
+    /// translated or reworded title can no longer lose or change a job's documentation.
+    public static func doc(forJob job: PersonaJob) -> JobDocumentation? {
+        guard let id = WCJobDefinitions.spec(forJobID: job.id)?.documentationID else { return nil }
+        return byID[id.uppercased()]
+    }
+
+    /// Bridge from a persona label and a display title to matrix documentation
+    /// (the pre-CS1 join). Kept for the drift suites; app code resolves a job's
+    /// documentation with `doc(forJob:)`.
     public static func doc(personaLabel: String, jobTitle: String) -> JobDocumentation? {
         docs(forPersona: personaLabel).first {
             $0.name.caseInsensitiveCompare(jobTitle) == .orderedSame

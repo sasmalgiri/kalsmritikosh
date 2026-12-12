@@ -1,0 +1,12 @@
+{
+ "_meta": {
+  "state": "needs_review",
+  "source": "machine draft (Claude), CS3 part A, 2026-12-10 — needs native professional review"
+ },
+ "NSDesktopFolderUsageDescription": "用于将你保存在桌面上的文件导入你的私人知识账本。",
+ "NSDocumentsFolderUsageDescription": "用于将邮件、文稿、PDF 和其他文件导入你的私人知识账本。",
+ "NSDownloadsFolderUsageDescription": "用于导入你放在“下载”中的文件。",
+ "NSHumanReadableCopyright": "© 2026 Shrabani Sasmal。保留所有权利。",
+ "NSSpeechRecognitionUsageDescription": "Kalsmritikosh 会在设备上转写你转换或导入的音频和视频，使其可被搜索。",
+ "CFBundleName": "Investigations Made Easy"
+}

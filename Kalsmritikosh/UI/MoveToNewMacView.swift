@@ -98,7 +98,7 @@ struct MoveToNewMacView: View {
     private var stepBackup: some View {
         VStack(alignment: .leading, spacing: 10) {
             stepTitle("1. Make a verified backup", "externaldrive.badge.checkmark")
-            Text("Save a copy of your ledger to an external drive or a folder you can reach from the new Mac. The copy is a consistent snapshot, and every file is checked against its recorded size and SHA-256 right after it is written.")
+            Text("Save a copy of your library to an external drive or a folder you can reach from the new Mac. The copy is a consistent snapshot, and every file is checked against its recorded size and SHA-256 right after it is written.")
                 .font(.callout).fixedSize(horizontal: false, vertical: true)
             Text("Your original documents and the evidence vault are not in this backup. Copy the folders that hold your original files to the new Mac too (or keep them on a drive you will connect there).")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -113,7 +113,7 @@ struct MoveToNewMacView: View {
                 if backingUp { ProgressView().controlSize(.small) }
             }
             if appState.database == nil {
-                Text("The ledger is not open yet, so there is nothing to back up.")
+                Text("The library is not open yet, so there is nothing to back up.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             if let backupStatus {
@@ -134,7 +134,7 @@ struct MoveToNewMacView: View {
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
         panel.prompt = "Back Up Here"
-        panel.message = "Choose an external drive or folder to save your Investigations Made Easy backup into."
+        panel.message = String(localized: "Choose an external drive or folder to save your Investigations Made Easy backup into.", bundle: L10n.bundle)
         guard panel.runModal() == .OK, let dir = panel.url else { return }
         guard let database = appState.database else { return }
         backingUp = true
@@ -153,22 +153,27 @@ struct MoveToNewMacView: View {
             do {
                 try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
                 let snapshot = scratch.appendingPathComponent(dbURL.lastPathComponent)
+                try await StudioStorage.requireAllSaved()   // review R5: no pending studio change left out
+                // Deep dive 2 (#10) — the backup's time is taken before its snapshot, so an erasure made meanwhile counts as after it.
+                let backupStartedAt = Date().timeIntervalSince1970
                 try await database.backupSnapshot(to: snapshot)
-                _ = try BackupService().createBackup(
+                let manifest = try BackupService().createBackup(
                     databaseURL: snapshot, originalURLs: [], destination: dest,
                     schemaVersion: SchemaMigrations.latestVersion,
-                    nowEpoch: Date().timeIntervalSince1970)
+                    nowEpoch: backupStartedAt)
+                // SEC-07 — listed, so a later erasure can name this backup as still holding what it erased.
+                appState.recordBackup(folder: dest, kind: .moveToNewMac, createdAt: manifest.createdAtEpoch)
                 let (_, verdict) = try BackupService().inspect(backupFolder: dest)
                 backupFolder = dest
                 if verdict.ok {
                     backupVerified = true
-                    backupStatus = "Backed up and verified: \u{201C}\(dest.lastPathComponent)\u{201D}. Keep this folder; you will need it on the new Mac."
+                    backupStatus = String(localized: "Backed up and verified: \u{201C}\(dest.lastPathComponent)\u{201D}. Keep this folder; you will need it on the new Mac.", bundle: L10n.bundle)
                 } else {
-                    backupStatus = "The backup was written but did not verify (\(Self.describe(verdict))). Try again, ideally on a different drive."
+                    backupStatus = String(localized: "The backup was written but did not verify (\(Self.describe(verdict))). Try again, ideally on a different drive.", bundle: L10n.bundle)
                 }
             } catch {
                 KalsmritikoshLog.ui.error("Move to new Mac: backup failed: \(error.localizedDescription, privacy: .public)")
-                backupStatus = "Backup failed: \(error.localizedDescription)"
+                backupStatus = String(localized: "Backup failed: \(error.localizedDescription)", bundle: L10n.bundle)
             }
             backingUp = false
         }
@@ -181,7 +186,7 @@ struct MoveToNewMacView: View {
         VStack(alignment: .leading, spacing: 10) {
             stepTitle("2. Have your recovery key", "key.fill")
             if encrypted {
-                Text("Your ledger, and so this backup, is encrypted (AES-256). The key lives in this Mac's Keychain and never leaves it, not even with Migration Assistant. On the new Mac the app asks for the recovery key the first time it opens the ledger. Investigations Made Easy cannot recover it for you.")
+                Text("Your library, and so this backup, is encrypted (AES-256). The key lives in this Mac's Keychain and never leaves it, not even with Migration Assistant. On the new Mac the app asks for the recovery key the first time it opens the library. Investigations Made Easy cannot recover it for you.")
                     .font(.callout).fixedSize(horizontal: false, vertical: true)
                 Text("The same key is under Settings ▸ Data ▸ Encryption ▸ Show recovery key. Showing it asks for Touch ID or your Mac password.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -202,8 +207,7 @@ struct MoveToNewMacView: View {
                     #if canImport(AppKit)
                     if let revealed {
                         Button("Copy") {
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(revealed, forType: .string)
+                            NSPasteboard.general.copySecret(revealed)
                         }
                     }
                     #endif
@@ -216,7 +220,7 @@ struct MoveToNewMacView: View {
                 Toggle("I have written the recovery key down and stored it somewhere safe (not only on this Mac).", isOn: $keyKept)
                     .font(.callout)
             } else {
-                Text("The ledger is not open yet, so its encryption status and recovery key cannot be shown. Open the app fully, then come back to this step.")
+                Text("The library is not open yet, so its encryption status and recovery key cannot be shown. Open the app fully, then come back to this step.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -227,9 +231,9 @@ struct MoveToNewMacView: View {
     private var stepNewMac: some View {
         VStack(alignment: .leading, spacing: 10) {
             stepTitle("3. On the new Mac", "macbook")
-            Text("Simplest: use Apple's Migration Assistant when you set up the new Mac. It moves the app together with its ledger. The ledger's key is kept for this Mac only and does not move, so the first time you open Investigations Made Easy on the new Mac it asks for the recovery key from step 2 — enter it once and the new Mac keeps it.")
+            Text("Simplest: use Apple's Migration Assistant when you set up the new Mac. It moves the app together with its library. The library's key is kept for this Mac only and does not move, so the first time you open Investigations Made Easy on the new Mac it asks for the recovery key from step 2 — enter it once and the new Mac keeps it.")
                 .font(.callout).fixedSize(horizontal: false, vertical: true)
-            Text("Starting fresh instead: install Investigations Made Easy from the App Store with the same Apple ID (your purchase carries over), and connect the drive with your backup. Restoring a backup from inside the app is not available in this version yet — keep the backup folder and your recovery key, and contact \(FeedbackMail.supportAddress) for help moving the ledger across.")
+            Text("Starting fresh instead: install Investigations Made Easy from the App Store with the same Apple ID (your purchase carries over), and connect the drive with your backup. Then choose Settings ▸ Data ▸ Restore from a backup…: the app quits, restores the backup when it opens again, and asks for the recovery key from step 2. A backup made with “Back up everything…” brings the original files too, so citations open without re-adding your folders.")
                 .font(.callout).fixedSize(horizontal: false, vertical: true)
             Text("Either way, if your original folders are in a different place on the new Mac, add them again in Sources so citations can open the original files.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -257,8 +261,8 @@ struct MoveToNewMacView: View {
             }
             Divider()
             Label(encrypted
-                  ? "On this Mac the ledger is open and encrypted (AES-256, key in the Keychain)."
-                  : "On this Mac the ledger is not open yet.",
+                  ? "On this Mac the library is open and encrypted (AES-256, key in the Keychain)."
+                  : "On this Mac the library is not open yet.",
                   systemImage: encrypted ? "lock.shield.fill" : "lock.open")
                 .font(.callout)
             Text("On the new Mac, open this guide again and run the check there: a backup that verifies on both Macs arrived intact.")
@@ -272,7 +276,7 @@ struct MoveToNewMacView: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.prompt = "Check Backup"
-        panel.message = "Choose a backup folder to verify."
+        panel.message = String(localized: "Choose a backup folder to verify.", bundle: L10n.bundle)
         guard panel.runModal() == .OK, let dir = panel.url else { return }
         check(dir)
         #endif
@@ -285,12 +289,12 @@ struct MoveToNewMacView: View {
             let (manifest, verdict) = try BackupService().inspect(backupFolder: folder)
             checkPassed = verdict.ok
             checkStatus = verdict.ok
-                ? "Backup OK — schema v\(manifest.schemaVersion). \(verdict.note)"
+                ? "Backup OK — format \(manifest.schemaVersion). \(verdict.note)"
                 : "This backup did not verify: \(Self.describe(verdict))."
         } catch {
             KalsmritikoshLog.ui.error("Move to new Mac: backup check failed: \(error.localizedDescription, privacy: .public)")
             checkPassed = false
-            checkStatus = "That folder isn't a valid backup (no readable manifest.json)."
+            checkStatus = String(localized: "That folder isn't a valid backup (no readable manifest.json).", bundle: L10n.bundle)
         }
     }
 

@@ -21,6 +21,9 @@ public enum FileIndexStatus: String, Sendable, Equatable {
     case transcribed
     /// Audio/video with no transcript yet (or transcription off).
     case notTranscribed
+    /// Owner 2026-12-12 — a video kept with what could be read of the file, whose sound could not be read on this Mac
+    /// (its container cannot be opened by macOS, its sound could not be taken out, or recognition failed).
+    case soundNotRead
     /// An archive whose members were extracted and ingested.
     case expanded
     /// An archive that has not been expanded.
@@ -35,6 +38,7 @@ public enum FileIndexStatus: String, Sendable, Equatable {
         case .limitedScan:    return "Limited scan"
         case .transcribed:    return "Transcribed"
         case .notTranscribed: return "Not transcribed"
+        case .soundNotRead:   return "Sound not read"
         case .expanded:       return "Expanded"
         case .notExpanded:    return "Not expanded"
         case .unsupported:    return "Unsupported"
@@ -47,12 +51,14 @@ public enum FileIndexStatus: String, Sendable, Equatable {
     public nonisolated static func classify(
         sourceType: SourceType,
         chunkCount: Int,
-        expandedMemberCount: Int = 0
+        expandedMemberCount: Int = 0,
+        soundNotRead: Bool = false
     ) -> FileIndexStatus {
         switch category(of: sourceType) {
         case .archive:
             return expandedMemberCount > 0 ? .expanded : .notExpanded
         case .audioVideo:
+            if soundNotRead { return .soundNotRead }
             return chunkCount > 0 ? .transcribed : .notTranscribed
         case .image:
             return chunkCount > 0 ? .limitedScan : .unsupported
@@ -79,7 +85,7 @@ public enum FileIndexStatus: String, Sendable, Equatable {
             return .textLike
         case .png, .jpg, .heic, .tiff, .webp:
             return .image
-        case .mp3, .wav, .m4a, .aac, .aiff, .caf, .flac, .threegp, .mp4, .mov:
+        case .mp3, .wav, .m4a, .aac, .aiff, .caf, .flac, .threegp, .mp4, .mov, .avi, .mkv, .webm:
             return .audioVideo
         case .zip, .rar, .sevenZip:
             return .archive

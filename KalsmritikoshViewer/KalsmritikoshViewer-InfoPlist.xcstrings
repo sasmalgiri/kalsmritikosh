@@ -8,10 +8,11 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Kalsmritikosh Viewer"
+            "value" : "Investigations Made Easy"
           }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "CFBundleName" : {
       "comment" : "Bundle name",
@@ -21,6 +22,79 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "KalsmritikoshViewer"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "NSCameraUsageDescription" : {
+      "comment" : "Privacy - Camera Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Papierdokumente in Ihr Investigations Made Easy-Archiv scannen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Scan paper documents into your Investigations Made Easy archive."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escanea documentos en papel y añádelos a tu archivo de Investigations Made Easy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Numérisez des documents papier dans vos archives Investigations Made Easy."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "काग़ज़ी दस्तावेज़ों को स्कैन करके अपने Investigations Made Easy संग्रह में जोड़ें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Scansiona documenti cartacei nel tuo archivio di Investigations Made Easy."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "紙の書類をスキャンしてInvestigations Made Easyのアーカイブに取り込みます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "종이 문서를 스캔하여 Investigations Made Easy 아카이브에 추가합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Digitalize documentos em papel para o seu arquivo do Investigations Made Easy."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将纸质文稿扫描到你的 Investigations Made Easy 档案中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "將紙本文件掃描至您的 Investigations Made Easy 資料庫。"
           }
         }
       }

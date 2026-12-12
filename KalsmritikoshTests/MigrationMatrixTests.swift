@@ -96,6 +96,37 @@ struct MigrationMatrixTests {
                 "v113 case_method_runs table missing")
         #expect(try await MigrationFixtureBuilder.tableExists(db, "case_phase_artifacts"),
                 "v115/v117 case_phase_artifacts table missing")
+        // v229 (map story P4) — hand-drawn links keep their passage; dismissed automatic lines are kept.
+        #expect(try await MigrationFixtureBuilder.tableExists(db, "case_map_link_dismissals"), "v229 case_map_link_dismissals table missing")
+        #expect(try await MigrationFixtureBuilder.columns(db, "case_map_links").isSuperset(of: ["source_version_id", "object_id", "block_id", "quote", "label"]),
+                "v229 case_map_links passage columns missing")
+        // v230 (map story P8) — the family tree's lines may be drawn by hand.
+        let linksSQL = try await db.query("SELECT sql FROM sqlite_master WHERE type='table' AND name='case_map_links';", []).first?.string(0) ?? ""
+        #expect(linksSQL.contains("'parentOf'") && linksSQL.contains("'spouseOf'"), "v230 case_map_links family types missing")
+        // v231 (map history) — the layout log, the version chain, the new chain sources and the chain's own guards.
+        #expect(try await MigrationFixtureBuilder.tableExists(db, "case_map_layout_events"), "v231 case_map_layout_events table missing")
+        #expect(try await MigrationFixtureBuilder.columns(db, "case_checkpoints").isSuperset(of: ["parent_id", "trigger_json", "version_digest", "layout_mark"]),
+                "v231 case_checkpoints version columns missing")
+        let chainSQL = try await db.query("SELECT sql FROM sqlite_master WHERE type='table' AND name='audit_chain';", []).first?.string(0) ?? ""
+        #expect(chainSQL.contains("'mapVersion'") && chainSQL.contains("'autofillRun'"), "v231 audit_chain sources missing")
+        #expect(try await db.query("SELECT 1 FROM sqlite_master WHERE type='trigger' AND name IN ('audit_chain_fixed','audit_chain_kept');", []).count == 2,
+                "v231 audit_chain guards missing")
+        // v232 (case workflow) — the person's templates (versions, states), a case's template uses and task order, the new chain source.
+        for t in ["workflow_templates", "workflow_template_states", "case_workflow_template_uses", "case_task_order"] {
+            #expect(try await MigrationFixtureBuilder.tableExists(db, t), "v232 \(t) table missing")
+        }
+        #expect(chainSQL.contains("'workflowTemplate'"), "v232 audit_chain source missing")
+        // v233 (CS1) — runs pinned to a definition revision, steps known by operation id, optional case binding.
+        #expect(try await MigrationFixtureBuilder.tableExists(db, "work_center_run_steps"), "v233 work_center_run_steps table missing")
+        #expect(try await MigrationFixtureBuilder.columns(db, "work_center_documents").isSuperset(of:
+                    ["def_revision", "operation_id", "case_id", "case_context_revision", "continues_run_id"]),
+                "v233 work_center_documents binding columns missing")
+        // v234 (CS2) — each case's professional context, append-only revisions; the new chain source.
+        #expect(try await MigrationFixtureBuilder.tableExists(db, "case_context_revisions"), "v234 case_context_revisions table missing")
+        #expect(chainSQL.contains("'caseContext'"), "v234 audit_chain source missing")
+        // v235 (CS4) — procedure-pack records and the three kinds of date.
+        #expect(try await MigrationFixtureBuilder.tableExists(db, "case_procedure_records"), "v235 case_procedure_records table missing")
+        #expect(try await MigrationFixtureBuilder.tableExists(db, "case_procedure_dates"), "v235 case_procedure_dates table missing")
         // v117 — the phase-artifact ledger is case-bound: revision + scope
         // fingerprint columns must exist after a full migrate.
         let cpaCols = try await db.query("PRAGMA table_info(case_phase_artifacts);", [])
@@ -121,7 +152,7 @@ struct MigrationMatrixTests {
     @Test("The migration list is gap-free and a fresh database reaches the latest schema")
     func freshDatabaseReachesLatest() async throws {
         #expect(SchemaMigrations.migrationListIsConsistent)     // 1...latestVersion, gap-free
-        #expect(SchemaMigrations.latestVersion == 152)          // v152 A-6 ACH matrices in the ledger (ach_analyses/hypotheses/evidence/cells/legacy_imports) · v151 case file (Investigations Made Easy) · v150 X-5 sync bookkeeping + user-layer change triggers · v149 X-3 pdf_marks · v148 X-1 document_vectors · v147 X-2 user_groups/user_group_members · v146 N-9 note_links · v145 annotations/near-dup/holds/bates/smart collections/rules · v144 plan tables · v143 outbound_log · v142 user tags · v141 F15 lineage lane + chunks.derivation_digest · v140 F04 stream_cursors · v139 F01 stream_record_outcomes · v138 F16 chunks.superseded_by_run · v137 F15 evidence_revisions + triggers · v136 F03 source_versions.acquisition_limitation · v135 F16 evidence_blocks.superseded_by_run · v134 F15 readiness evidence_fingerprint · v133 L1 chunk_blocks lineage · v126 TT document_terms · v127 P4-U1 story second door · v128 G2 durable conversation reopening (conversation_turns.answer_ledger_id) · v129 C-4/OCR generic_facts.derivation · v130 P1.2 derivation_failures · v131 P1.3 knowledge_objects.derivation_complete · v132 P3.3 induced_schema_attempts
+        #expect(SchemaMigrations.latestVersion == 235)          // v235 case_procedure_records + case_procedure_dates (CS4, 2026-12-10: procedure-pack records; supplied / calculated / confirmed dates kept apart)
         let db = try await MigrationFixtureBuilder.database(atVersion: 0)   // unmigrated
         #expect(try await userVersion(db) == 0)
         try await SchemaMigrations.migrate(db)                  // full migrate
@@ -237,6 +268,49 @@ struct MigrationMatrixTests {
         try await assertLatestSchemaMarkers(db)
         let failures = try await snap.failures(in: db)          // rows retained, not re-applied
         #expect(failures.isEmpty, "self-heal altered seeded rows: \(failures)")
+    }
+
+    @Test("A mixed ledger (real schema v106 plus v115's table already there, counter at v146) recovers to the latest")
+    func mixedSchemaRecovers() async throws {
+        let db = try await MigrationFixtureBuilder.database(atVersion: 106)
+        try await db.exec(try #require(SchemaMigrations.migrationSQL(for: 115)))
+        try await db.setUserVersion(146)
+        try await SchemaMigrations.migrate(db)
+        #expect(try await userVersion(db) == SchemaMigrations.latestVersion)
+        try await assertLatestSchemaMarkers(db)
+    }
+
+    @Test("A ledger stamped v146 whose real schema stopped at v106 (a table v107 creates and v110 rebuilds is missing) migrates from v106")
+    func counterAheadAcrossARebuild() async throws {
+        let db = try await MigrationFixtureBuilder.database(atVersion: 106)
+        try await db.setUserVersion(146)
+        #expect(try await SchemaMigrations.appliedVersionBySchema(db, claimed: 146) == 106)
+        try await SchemaMigrations.migrate(db)
+        #expect(try await userVersion(db) == SchemaMigrations.latestVersion)
+        try await assertLatestSchemaMarkers(db)
+    }
+
+    @Test("A ledger stamped v156 whose real schema stopped at v110 (the owner's ledger: v111's tables missing) migrates from v110 to the latest")
+    func counterAheadOfSchemaReplays() async throws {
+        let db = try await MigrationFixtureBuilder.database(atVersion: 110)
+        try await db.setUserVersion(156)
+        #expect(try await SchemaMigrations.appliedVersionBySchema(db, claimed: 156) == 110)
+        try await SchemaMigrations.migrate(db)
+        #expect(try await userVersion(db) == SchemaMigrations.latestVersion)
+        #expect(!(try await db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'governance_events';", [])).isEmpty)
+        try await assertLatestSchemaMarkers(db)
+    }
+
+    @Test("A ledger whose counter is past v114 but whose audit_chain lacks v114's columns (the owner's ledger, 2026-12-07) upgrades: the missing columns are added before v157 copies them")
+    func skippedColumnsRepairedBeforeRebuild() async throws {
+        let db = try await MigrationFixtureBuilder.database(atVersion: 156)
+        try await db.exec("ALTER TABLE audit_chain DROP COLUMN public_hash;")
+        try await db.exec("ALTER TABLE audit_chain DROP COLUMN public_prev;")
+        #expect(try await MigrationFixtureBuilder.columns(db, "audit_chain").isDisjoint(with: ["public_prev", "public_hash"]))
+        try await SchemaMigrations.migrate(db)
+        #expect(try await userVersion(db) == SchemaMigrations.latestVersion)
+        #expect(try await MigrationFixtureBuilder.columns(db, "audit_chain").isSuperset(of: ["public_prev", "public_hash"]))
+        try await assertLatestSchemaMarkers(db)
     }
 
     // MARK: - Previous version (v66 → v67): additive nullable scope, nothing invented

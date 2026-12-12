@@ -28,9 +28,18 @@ public struct SourcesView: View {
     /// USF-002 — durable, multi-dimensional source readiness (searchable / evidence-ready /
     /// analytical / needs-attention). Distinct from live activity above.
     @State private var durableReadiness: SourceReadinessSummary?
+    /// UI journey 2026-10-30b, D-2: files whose last ingest attempt failed, by name, with the stage
+    /// and reason — the "Needs attention" count was a number with no rows behind it.
+    @State private var failedAttempts: [IngestAttemptsRepository.Attempt] = []
+    @State private var readingAgain: String?
+    @State private var readAgainResult: String?
     @State private var rootPendingRemoval: BookmarkStore.Root?
     @State private var rootPendingRemovalCount: Int = 0
     @State private var holdBlock: String?
+    /// LS26 — what "Stop and forget" removed and kept.
+    @State private var forgetReport: String?
+    /// A8–A11 — the Online tools sheet.
+    @State private var showOnlineTools = false
     /// Minimum-touch: drop folders anywhere on this screen to add them —
     /// no picker panel needed.
     @State private var dropTargeted = false
@@ -51,9 +60,15 @@ public struct SourcesView: View {
                 readinessStrip(r)
             }
             ScrollView {
+                caseWorkRow
+                    .padding(.horizontal)
+                    .padding(.vertical, 8)
                 rootsSection
                     .padding(.horizontal)
                 Divider().padding(.vertical, 12)
+                failedSection
+                    .padding(.horizontal)
+                    .padding(.bottom, failedAttempts.isEmpty ? 0 : 12)
                 recentsSection
                     .padding(.horizontal)
             }
@@ -90,10 +105,16 @@ public struct SourcesView: View {
                 await refresh()
             }
         }
+        .sheet(isPresented: $showOnlineTools) { OnlineToolsView() }
         .alert("Legal hold", isPresented: Binding(get: { holdBlock != nil }, set: { if !$0 { holdBlock = nil } })) {
             Button("OK", role: .cancel) { holdBlock = nil }
         } message: {
             Text(holdBlock ?? "")
+        }
+        .alert("Folder forgotten", isPresented: Binding(get: { forgetReport != nil }, set: { if !$0 { forgetReport = nil } })) {
+            Button("OK", role: .cancel) { forgetReport = nil }
+        } message: {
+            Text(forgetReport ?? "")
         }
         .confirmationDialog(
             rootRemovalTitle,
@@ -119,35 +140,58 @@ public struct SourcesView: View {
                         rootPendingRemoval = nil
                         holdBlock = appState.legalHoldBlock
                         appState.legalHoldBlock = nil
+                        if holdBlock == nil { forgetReport = appState.forgetFolderReport }
+                        appState.forgetFolderReport = nil
                         await refresh()
                     }
                 }
             }
             Button("Cancel", role: .cancel) { rootPendingRemoval = nil }
         } message: {
-            Text("\(rootPendingRemovalCount) file(s) from this folder are in the knowledge base.")
+            Text("\(rootPendingRemovalCount) files from this folder are in your library. “Stop and forget” also removes the app's stored copies of these files, except copies another source or a case still uses.")
         }
+    }
+
+    /// Persona walk 2026-12-07: the persona's words for what they add, read from Your work.
+    private var words: EvidenceWords { EvidenceWords.current() }
+
+    /// Where the per-case work on these documents lives (exhibit numbers, privilege, custody, statements by account…).
+    private var caseWorkRow: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: "folder.badge.person.crop").foregroundStyle(Theme.brand)
+            Text(words.caseWork).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Button("Open Cases") { SurfaceOpener.open(.cases) }.controlSize(.small)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.brand.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .accessibilityIdentifier("sources.caseWork")
     }
 
     private var rootRemovalTitle: String {
         if let root = rootPendingRemoval {
-            return "Remove \(root.displayName)?"
+            return String(localized: "Remove \(root.displayName)?", bundle: L10n.bundle, comment: "Alert title; the argument is the folder name")
         }
-        return "Remove folder?"
+        return String(localized: "Remove folder?", bundle: L10n.bundle)
     }
 
     private var header: some View {
         HStack {
-            VStack(alignment: .leading) {
-                Text("Sources")
+            VStack(alignment: .leading, spacing: 2) {
+                Text(words.sourcesHeading)
                     .font(Theme.display(28, .bold))
-                Text("\(fileCount) file(s) ingested")
+                Text(words.sourcesLead)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("\(words.count(fileCount)) added")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 // P3.2 — a background refresh is bringing older records up to
                 // the current rules; say so, and say when it is done.
                 if let pending = appState.ledgerRefreshPending {
-                    Label("Refreshing \(pending.formatted()) record\(pending == 1 ? "" : "s") with newer rules…",
+                    Label("Refreshing \(pending) records with newer rules…",
                           systemImage: "arrow.triangle.2.circlepath")
                         .font(.caption)
                         .foregroundStyle(.orange)
@@ -155,26 +199,32 @@ public struct SourcesView: View {
                 }
             }
             InfoPopoverButton(
-                title: "Sources = your knowledge base",
-                message: "Add folders here. Investigations Made Easy watches them and ingests every supported file into the searchable, answerable ledger.",
+                title: "Sources — where your documents come from",
+                message: "Add folders here. Investigations Made Easy watches them and reads every supported file where it is, so you can search it and ask about it.",
                 systemImage: "folder.badge.plus",
                 bullets: [
-                    "New files dropped into a watched folder are ingested automatically",
-                    "“Ingest All” re-scans every folder now",
+                    "New files dropped into a watched folder are read automatically",
+                    "“Read all folders” re-scans every folder now",
                     "This is different from Convert, which is one-shot and saves nothing"
                 ]
             )
             Spacer()
+            if ConnectivityMode.current == .online {
+                Button { showOnlineTools = true } label: { Label("Online tools…", systemImage: "globe") }
+                    .help("Exchange rate at a date, sanctions lists, company registry, court records, web capture and recording transcription.")
+                    .accessibilityIdentifier("sources.onlineTools")
+            }
             Button {
                 Task { await runIngestion() }
             } label: {
                 if ingesting {
                     ProgressView().controlSize(.small)
                 } else {
-                    Label("Ingest All", systemImage: "arrow.triangle.2.circlepath")
+                    Label("Read all folders", systemImage: "arrow.triangle.2.circlepath")
                 }
             }
             .disabled(ingesting || appState.bookmarks.roots.isEmpty)
+            .accessibilityIdentifier("sources.readAll")
             Button(action: pickFolder) {
                 Label("Add Folder…", systemImage: "plus")
             }
@@ -193,7 +243,7 @@ public struct SourcesView: View {
                 .font(.headline)
             if appState.bookmarks.roots.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Add a folder to start building your knowledge base.")
+                    Text("Add the folder that holds your \(words.items). Files are read where they are; nothing is moved or copied.")
                         .foregroundStyle(.secondary)
                     // Minimum-touch: the primary action lives right in the
                     // empty state, so the user doesn't have to find the
@@ -236,10 +286,10 @@ public struct SourcesView: View {
 
     private var recentsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Recently Ingested")
+            Text("Recently read")
                 .font(.headline)
             if recents.isEmpty {
-                Text("Run \"Ingest All\" after adding a folder to see KnowledgeObjects here.")
+                Text("Run \"Read all folders\" after adding a folder to see its documents here.")
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 8)
             } else {
@@ -271,6 +321,10 @@ public struct SourcesView: View {
                                 expandedDocID = expandedDocID == row.id ? nil : row.id
                             }
                         }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityHint(expandedDocID == row.id ? "Hides the details." : "Shows who is named here and what else to read.")
+                        .accessibilityAction { expandedDocID = expandedDocID == row.id ? nil : row.id }   // L8
                         // COMPETITOR-DNA — who's named here + what else to read.
                         if expandedDocID == row.id {
                             DocumentInsightsPanel(objectID: row.id)
@@ -292,6 +346,102 @@ public struct SourcesView: View {
         recents = await appState.screenAuthorizer?.filterRows(all, boundary: .globalOwner) ?? []
         readiness = await appState.ingestProgress()   // UX-002 / ING-007 — LIVE activity
         durableReadiness = await appState.sourceReadinessSummary()   // USF-002 — durable readiness
+        failedAttempts = await appState.ingestAttempts?.recentFailures(limit: 50) ?? []
+    }
+
+    /// Why "Read with AI" is off: another file is being read, or Online mode is off (nil when it can run).
+    static func readWithAIBlocked(busy: Bool) -> String? {
+        if busy { return String(localized: "Another file is being read.", bundle: L10n.bundle) }
+        if OnlineSettings.cloudAllowed { return nil }
+        if let explanation = AIRegion.current.explanation { return explanation }
+        return String(localized: "Online mode is off.", bundle: L10n.bundle)
+    }
+
+    static func readWithAIRemedy() -> String {
+        if OnlineSettings.cloudAllowed { return String(localized: "Wait for it to finish.", bundle: L10n.bundle) }
+        return String(localized: "Switch on Online mode in Settings ▸ Modules and choose AI Included or your own provider.", bundle: L10n.bundle)
+    }
+
+    /// The technical stage and detail of a failed attempt (shown as a tooltip, not as the reason).
+    static func technicalDetails(_ a: IngestAttemptsRepository.Attempt) -> String {
+        let detail = a.detail.map { String($0.prefix(160)) }
+        if let stage = a.stage {
+            if let detail {
+                return String(localized: "Technical details — stage: \(stage) — \(detail)", bundle: L10n.bundle, comment: "Tooltip of a file that could not be read: the reading stage that failed, then the technical detail")
+            }
+            return String(localized: "Technical details — stage: \(stage)", bundle: L10n.bundle, comment: "Tooltip of a file that could not be read: the reading stage that failed")
+        }
+        if let detail {
+            return String(localized: "Technical details — \(detail)", bundle: L10n.bundle, comment: "Tooltip of a file that could not be read: the technical detail")
+        }
+        return String(localized: "Technical details", bundle: L10n.bundle)
+    }
+
+    /// D-2 — every file that could not be read, named, with the stage that failed and the reason.
+    @ViewBuilder
+    private var failedSection: some View {
+        if !failedAttempts.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Needs attention — \(failedAttempts.count) files could not be read", systemImage: "exclamationmark.triangle")
+                    .font(.headline).foregroundStyle(.orange)
+                Text("These files are in the archive but hold no readable text, so no answer, job or report draws on them. Press Read again (text recognition can fail while the Mac is busy), Read with AI (Online mode: the pages are read by your Online AI and added as a marked transcription), re-scan with text (OCR), supply a readable copy, or record that the original is unreadable.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                if let readAgainResult { Text(readAgainResult).font(.caption).foregroundStyle(.secondary).accessibilityIdentifier("sources.readAgain.result") }
+                ForEach(failedAttempts) { a in
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: "doc.badge.ellipsis").foregroundStyle(.orange)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(URL(string: a.url)?.lastPathComponent ?? a.url).font(.body)
+                            // GUI walk D5 — the same plain-words reason the Add-sources sheet and the case overview give;
+                            // the technical stage and detail stay in the tooltip.
+                            Text(UnreadSourceReason.failureReason(stage: a.stage, detail: a.detail))
+                                .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                                .help(Self.technicalDetails(a))
+                            Text(a.attemptedAt.formatted(date: .abbreviated, time: .shortened)).font(.caption2).foregroundStyle(.tertiary)
+                        }
+                        Spacer()
+                        VStack(alignment: .trailing, spacing: 6) {
+                            Text("unreadable").font(.caption2.weight(.semibold)).padding(.horizontal, 6).padding(.vertical, 2)
+                                .background(.orange.opacity(0.18), in: Capsule())
+                            if let url = URL(string: a.url), url.isFileURL {
+                                Button("Read again") {
+                                    Task {
+                                        readingAgain = a.url
+                                        readAgainResult = await appState.readAgain(url)
+                                        readingAgain = nil
+                                        await refresh()
+                                    }
+                                }
+                                .controlSize(.small)
+                                .disabled(reason: readingAgain != nil ? String(localized: "Another file is being read.", bundle: L10n.bundle) : nil, remedy: String(localized: "Wait for it to finish.", bundle: L10n.bundle),
+                                          help: String(localized: "Read this file again. A scan whose text recognition failed while the Mac was busy is often read the second time.", bundle: L10n.bundle))
+                                .accessibilityIdentifier("sources.readAgain")
+                                // A4 — scans the Mac could not read, read by the Online AI with consent.
+                                if ["pdf", "png", "jpg", "jpeg", "tif", "tiff", "heic", "gif", "bmp", "webp"].contains(url.pathExtension.lowercased()) {
+                                    Button("Read with AI…") {
+                                        Task {
+                                            readingAgain = a.url
+                                            readAgainResult = await appState.readWithAI(url)
+                                            readingAgain = nil
+                                            await refresh()
+                                        }
+                                    }
+                                    .controlSize(.small)
+                                    .disabled(reason: Self.readWithAIBlocked(busy: readingAgain != nil),
+                                              remedy: Self.readWithAIRemedy(),
+                                              help: String(localized: "Send the page images to your Online AI (shown to you first) and add its transcription as a separate, clearly marked document that cites this file. The file itself is not changed.", bundle: L10n.bundle))
+                                    .accessibilityIdentifier("sources.readWithAI")
+                                }
+                            }
+                        }
+                    }
+                    .padding(12)
+                    .cardSurface(cornerRadius: 12)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("sources.failed.\(URL(string: a.url)?.lastPathComponent ?? a.url)")
+                }
+            }
+        }
     }
 
     private func runIngestion() async {
@@ -308,8 +458,8 @@ public struct SourcesView: View {
     private func durableReadinessStrip(_ d: SourceReadinessSummary) -> some View {
         HStack(spacing: 16) {
             durableCount("Searchable", d.searchable, "magnifyingglass", .blue)
-            durableCount("Evidence-ready", d.evidenceReady, "checkmark.seal", .green)
-            durableCount("Analytical", d.analyticallyReady, "chart.bar.doc.horizontal", .purple)
+            durableCount("Ready to cite", d.evidenceReady, "checkmark.seal", .green)
+            durableCount("Analysed", d.analyticallyReady, "chart.bar.doc.horizontal", .purple)
             if d.needsAttention + d.deferred > 0 {
                 durableCount("Needs attention", d.needsAttention + d.deferred, "exclamationmark.triangle", .orange)
             }
@@ -333,10 +483,15 @@ public struct SourcesView: View {
     private func readinessStrip(_ r: AppState.IngestProgress) -> some View {
         HStack(spacing: 16) {
             readinessDimension(
-                title: "Parsed", done: r.filesDone, total: r.filesTotal,
+                title: "Read", done: r.filesDone, total: r.filesTotal,
                 busy: r.parsing, symbol: "doc.text.magnifyingglass")
+            if r.filesFailed > 0 {
+                Label("\(r.filesFailed) could not be read — see Needs attention", systemImage: "exclamationmark.triangle")
+                    .font(.caption).foregroundStyle(.orange)
+                    .accessibilityIdentifier("sources.live.failed")
+            }
             readinessDimension(
-                title: "Embedded", done: r.embedDone, total: r.embedTotal,
+                title: "Ready for questions", done: r.embedDone, total: r.embedTotal,
                 busy: r.embedding, symbol: "sparkles")
             if r.idle {
                 Label("Ready", systemImage: "checkmark.seal.fill")
@@ -407,7 +562,8 @@ public struct SourcesView: View {
     private func fileStatusChip(for row: KnowledgeObjectSummaryRow) -> some View {
         let status = FileIndexStatus.classify(
             sourceType: row.sourceType,
-            chunkCount: row.preview.isEmpty ? 0 : 1)
+            chunkCount: row.preview.isEmpty ? 0 : 1,
+            soundNotRead: MediaSoundNotRead.isMarked(row.preview))
         // A2 (module .importLifecycle) — when on, show the unified lifecycle state
         // (adds needs-password / failed / partial with omission disclosure). Off ⇒
         // the original FileIndexStatus label.
@@ -422,29 +578,55 @@ public struct SourcesView: View {
                 case .failed, .excluded:          return .secondary
                 }
             }()
-            Text(life.label)
+            Text(Self.plainLabel(life))
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(lc)
                 .padding(.horizontal, 6).padding(.vertical, 2)
                 .background(lc.opacity(0.12), in: Capsule())
                 .help(life.disclosesOmission
-                      ? "Results may omit this source until it is fully indexed."
-                      : "How this file was read into the knowledge base")
+                      ? String(localized: "Results may leave this file out until it is fully read. (\(life.label))", bundle: L10n.bundle, comment: "Tooltip; the argument is the reader's own term for the file's state")
+                      : String(localized: "How this file was read (\(life.label))", bundle: L10n.bundle, comment: "Tooltip; the argument is the reader's own term for the file's state"))
         } else {
         let color: Color = {
             switch status {
             case .indexed, .transcribed, .expanded: return .green
             case .limitedScan:                      return .yellow
-            case .notTranscribed, .notExpanded:     return .orange
+            case .notTranscribed, .notExpanded, .soundNotRead: return .orange
             case .unsupported:                      return .secondary
             }
         }()
-        Text(status.label)
+        Text(Self.plainLabel(status))
             .font(.caption2.weight(.medium))
             .foregroundStyle(color)
             .padding(.horizontal, 6).padding(.vertical, 2)
             .background(color.opacity(0.12), in: Capsule())
-            .help("How this file was read into the knowledge base")
+            .help(String(localized: "How this file was read (\(status.label))", bundle: L10n.bundle, comment: "Tooltip; the argument is the reader's own term for the file's state"))
+        }
+    }
+
+    /// Persona walk 2026-12-07: the status in everyday words; the reader's own term stays in the tooltip.
+    static func plainLabel(_ s: FileIndexStatus) -> String {
+        switch s {
+        case .indexed: return String(localized: "Read", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .limitedScan: return String(localized: "Partly read (scan)", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .transcribed: return String(localized: "Transcribed", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .notTranscribed: return String(localized: "Not transcribed yet", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .soundNotRead: return String(localized: "Sound not read on this Mac", bundle: L10n.bundle, comment: "A video's reading state, short label: the file is kept but its sound could not be read on this Mac")
+        case .expanded: return String(localized: "Opened", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .notExpanded: return String(localized: "Not opened yet", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .unsupported: return String(localized: "Kept, not read", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        }
+    }
+
+    static func plainLabel(_ s: SourceLifecycleState) -> String {
+        switch s {
+        case .queued: return String(localized: "Waiting to be read", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .processing: return String(localized: "Being read", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .searchable: return String(localized: "Read", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .partial: return String(localized: "Partly read", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .needsPassword: return String(localized: "Needs password", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .failed: return String(localized: "Couldn't read", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .excluded: return String(localized: "Left out", bundle: L10n.bundle, comment: "A file's reading state, short label")
         }
     }
 
@@ -475,7 +657,18 @@ public struct SourcesView: View {
                 guard let url, url.hasDirectoryPath else { return }
                 Task { @MainActor in
                     do { try appState.bookmarks.register(url: url) }
-                    catch { KalsmritikoshLog.ui.error("Drop-registered folder failed: \(String(describing: error), privacy: .public)") }
+                    catch {
+                        KalsmritikoshLog.ui.error("Drop-registered folder failed: \(String(describing: error), privacy: .public)")
+                        await refresh()
+                        return
+                    }
+                    // IN-01 — a dropped folder is read now (as a chosen one is), its files recorded as dropped in the batch receipt.
+                    if !ingesting {
+                        ingesting = true
+                        _ = await appState.ingestAllRoots(arrivals: IntakeArrivalHint(channel: .dragDrop, roots: [url]))
+                        ingestSummary = appState.lastIngestSummary
+                        ingesting = false
+                    }
                     await refresh()
                 }
             }
@@ -491,6 +684,15 @@ public struct SourcesView: View {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         do { try appState.bookmarks.register(url: url) }
-        catch { KalsmritikoshLog.ui.error("Bookmark registration failed: \(error.localizedDescription, privacy: .public)") }
+        catch { KalsmritikoshLog.ui.error("Bookmark registration failed: \(error.localizedDescription, privacy: .public)"); return }
+        // UI journey run d (D-4): a folder the person just chose is read now, not after a second
+        // press of "Ingest All" (unchanged files in other folders skip by hash).
+        guard !ingesting else { return }
+        ingesting = true
+        Task { @MainActor in
+            defer { ingesting = false }
+            _ = await appState.ingestAllRoots(arrivals: IntakeArrivalHint(channel: .fileImport, roots: [url]))
+            await refresh()
+        }
     }
 }

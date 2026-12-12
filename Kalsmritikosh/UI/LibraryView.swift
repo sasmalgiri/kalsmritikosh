@@ -54,13 +54,14 @@ public struct LibraryView: View {
             Image(systemName: "books.vertical.fill")
                 .foregroundStyle(.tint)
             VStack(alignment: .leading, spacing: 1) {
-                Text("Library")
+                Text("Subjects")
                     .font(Theme.display(28, .bold))
-                Text("Topics discovered across your archive — tap one to reconstruct the story of that subject.")
+                Text(EvidenceWords.current().subjectsLead)
                     .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
-            Text("\(topics.count) topics")
+            Text("\(topics.count) subjects")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Button {
@@ -78,7 +79,7 @@ public struct LibraryView: View {
         if loading {
             VStack(spacing: 8) {
                 ProgressView()
-                Text("Loading topics…").font(.caption).foregroundStyle(.secondary)
+                Text("Loading subjects…").font(.caption).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let err = lastError {
@@ -94,22 +95,29 @@ public struct LibraryView: View {
                     .scaledFont(36, relativeTo: .largeTitle)
                     .foregroundStyle(.tint)
                 Text(emptyReason?.emptyButCorrect == true
-                     ? "No topics — and nothing is wrong."
-                     : "No topics yet.")
+                     ? "No subjects — and nothing is wrong."
+                     : "No subjects yet.")
                     .font(.title3.weight(.medium))
-                // The REASON, from the dependency chain, rather than one guess
-                // that happens to be right for a single cause.
-                Text(Self.emptyExplanation(emptyReason))
+                // Persona walk 2026-12-07: the everyday words first; the REASON from the dependency chain (in the
+                // reading engine's own terms) stays one click away under Technical details.
+                Text("Subjects appear once enough of your documents have been read and connected. What was already read can be searched and asked about now.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 480)
-                if let remedy = emptyReason?.firstMissing?.remedy, !remedy.isEmpty {
-                    Text(remedy)
-                        .font(.callout.weight(.medium))
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: 480)
+                DisclosureGroup("Technical details") {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(Self.emptyExplanation(emptyReason))
+                        if let remedy = emptyReason?.firstMissing?.remedy, !remedy.isEmpty {
+                            Text(remedy).fontWeight(.medium)
+                        }
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
+                .frame(maxWidth: 480)
+                .accessibilityIdentifier("subjects.empty.technical")
                 // "Add your files" is offered ONLY when adding files is in fact
                 // the answer. Offering it to someone whose archive is already
                 // ingested sends them to do again the thing that did not work.
@@ -117,6 +125,11 @@ public struct LibraryView: View {
                     Button {
                         SurfaceOpener.open(.sources)
                     } label: { Label("Add your files", systemImage: "folder") }
+                        .buttonStyle(.borderedProminent)
+                } else {
+                    Button {
+                        SurfaceOpener.open(.search)
+                    } label: { Label("Search what was read", systemImage: "magnifyingglass") }
                         .buttonStyle(.borderedProminent)
                 }
             }
@@ -133,7 +146,7 @@ public struct LibraryView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Label("See the big picture", systemImage: "square.grid.3x1.below.line.grid.1x2")
                                 .font(.headline)
-                            Text("The broad threads running through your archive — each one groups several of the topics below.")
+                            Text("The broad threads running through everything you added — each one groups several of the subjects below.")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             ForEach(bigPicture) { node in
@@ -172,7 +185,7 @@ public struct LibraryView: View {
                     Text(topic.title)
                         .font(.title3.weight(.semibold))
                     Spacer()
-                    Text("\(topic.memberCount) members")
+                    Text("\(topic.memberCount) people and things")
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.secondary)
                     Image(systemName: "chevron.right")
@@ -192,8 +205,7 @@ public struct LibraryView: View {
         .buttonStyle(.plain)
     }
 
-    /// Reuses the brain's streaming path so the sheet renders chapter
-    /// cards as they arrive, just like the History tab does.
+    /// AI-49: the topic's story is asked of the archive agent (as Ask outside a case does).
     private struct TopicReconstructionSheet: View {
         @Environment(AppState.self) private var appState
         let topic: TopicMatch
@@ -202,12 +214,18 @@ public struct LibraryView: View {
         @State private var finalAnswer: VerifiedAnswer?
         @State private var streaming = false
 
+        /// AI-49 — the agent's answer (or the search results), as Ask shows it.
+        private func storyAnswer(_ answer: VerifiedAnswer) -> some View {
+            Text(answer.body).font(.body).textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+
         var body: some View {
             VStack(spacing: 0) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(topic.title).font(.title3.weight(.semibold))
-                        Text("\(topic.memberCount) members").font(.caption).foregroundStyle(.secondary)
+                        Text("\(topic.memberCount) people and things").font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
                     if streaming { ProgressView().controlSize(.small) }
@@ -234,9 +252,11 @@ public struct LibraryView: View {
                             .background(Color.secondary.opacity(0.05))
                             .cornerRadius(8)
                         }
+                        if let answer = finalAnswer { storyAnswer(answer) }
                         if let answer = finalAnswer, !answer.contradictions.isEmpty {
+                            // AI split AI-49 — rule-made ones are labelled hints, never facts.
                             ForEach(answer.contradictions, id: \.description) { c in
-                                Label(c.description, systemImage: "exclamationmark.triangle")
+                                Label((c.isAIVerified ? "" : AIFindingLabels.hint + ": ") + c.description, systemImage: "exclamationmark.triangle")
                                     .foregroundStyle(.orange)
                                     .font(.callout)
                             }
@@ -253,22 +273,9 @@ public struct LibraryView: View {
             streaming = true
             defer { streaming = false }
             let q = "Tell me the story of \(topic.title)."
-            for await update in await appState.brain.answerStream(question: q,
-                                                                   access: SensitiveAccessContext(scope: .globalOwnerRetrieval())) {
-                switch update {
-                // AEE-M2 — chapters stream as analysisProgress artifacts; terminal = verifiedFinal/incomplete.
-                case .analysisProgress(_, let chapter):
-                    if let chapter { await MainActor.run { chapters.append(chapter) } }
-                case .verifiedFinal(let a), .incomplete(let a):
-                    await MainActor.run { finalAnswer = a }
-                case .chapterReady(let c):   // legacy compat
-                    await MainActor.run { chapters.append(c) }
-                case .verified(let a):       // legacy compat
-                    await MainActor.run { finalAnswer = a }
-                default:
-                    continue
-                }
-            }
+            // AI split AI-49 — the topic story is an archive question: the AI agent reads what the search finds (asked
+            // once for this question); without AI, or on "Not now", the search results.
+            finalAnswer = await appState.answerArchive(question: q)
         }
     }
 
@@ -294,7 +301,7 @@ public struct LibraryView: View {
         lastError = nil
         defer { loading = false }
         guard let retriever = appState.topicRetriever else {
-            lastError = "Topic retriever not ready yet."
+            lastError = String(localized: "Subjects are not ready yet — they appear once your documents have been read. Reading progress shows how far it has got.", bundle: L10n.bundle)
             return
         }
         topics = await retriever.listTopics(limit: 200)

@@ -150,7 +150,7 @@ public struct SavedQueriesView: View {
                 }
                 .disabled(appState.investigationRunner == nil || runningID != nil)
                 .guidance(GuidanceTip("Re-investigate",
-                                      what: "Runs this saved question again against the current ledger and refreshes its cited answer.",
+                                      what: "Runs this saved question again against the current library and refreshes its cited answer.",
                                       enabledWhen: "Available once the engine is ready and no re-investigation is running."),
                           enabled: appState.investigationRunner != nil && runningID == nil)
                 Button {
@@ -276,7 +276,7 @@ private struct SavedQueryInvestigationSheet: View {
                 Text("Re-investigation")
                     .font(.headline)
                 Spacer()
-                if inFlight {
+                if InvestigationProgress.phase(of: investigation, inFlight: inFlight, error: error).isWorking {
                     ProgressView().controlSize(.small)
                 }
                 Button("Close", action: onClose)
@@ -286,16 +286,22 @@ private struct SavedQueryInvestigationSheet: View {
                 .font(.title3.weight(.medium))
                 .textSelection(.enabled)
             if let error {
-                Label(error, systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.orange)
-                    .padding(8)
-                    .background(Color.orange.opacity(0.08))
-                    .cornerRadius(8)
+                VStack(alignment: .leading, spacing: 6) {
+                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                    Text(InvestigationProgress.nextStepAfterFailure)
+                        .font(.callout)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(8)
+                .background(Color.orange.opacity(0.08))
+                .cornerRadius(8)
             }
             Divider()
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
-                    if investigation.steps.isEmpty {
+                    // GUI walk 2026-12-09 (3): spins only while planning — never under a failure.
+                    if InvestigationProgress.phase(of: investigation, inFlight: inFlight, error: error) == .planning {
                         HStack {
                             ProgressView().controlSize(.small)
                             Text("Planning sub-questions…")

@@ -116,7 +116,7 @@ struct TagEditorSheet: View {
     }
 
     private func reload() async {
-        guard let repo = appState.tagsRepository else { message = "Tags are switched off in Settings ▸ Modules."; return }
+        guard let repo = appState.tagsRepository else { message = String(localized: "Tags are switched off in Settings ▸ Modules.", bundle: L10n.bundle); return }
         do {
             current = try await repo.tags(for: subjectKind, subjectID)
             all = try await repo.allTags()

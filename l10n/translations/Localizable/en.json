@@ -1,0 +1,1386 @@
+{
+ "_meta": {
+  "state": "translated",
+  "source": "English source plural forms (CS3c): one complete phrase per count, never \"(s)\"."
+ },
+ "%@ · %@ · %@ · %lld bytes": {
+  "one": "%1$@ · %2$@ · %3$@ · %4$lld byte",
+  "other": "%1$@ · %2$@ · %3$@ · %4$lld bytes"
+ },
+ "%@ · %lld steps": {
+  "one": "%1$@ · %2$lld step",
+  "other": "%1$@ · %2$lld steps"
+ },
+ "%@, %lld documents": {
+  "one": "%1$@, %2$lld document",
+  "other": "%1$@, %2$lld documents"
+ },
+ "%@, %lld links": {
+  "one": "%1$@, %2$lld link",
+  "other": "%1$@, %2$lld links"
+ },
+ "%@: %lld items shown as one bubble": {
+  "one": "%1$@: %2$lld item shown as one bubble",
+  "other": "%1$@: %2$lld items shown as one bubble"
+ },
+ "%@: %lld stored documents.": {
+  "one": "%1$@: %2$lld stored document.",
+  "other": "%1$@: %2$lld stored documents."
+ },
+ "%@: asserted %lld times — interpreted as %@ (%@)": {
+  "one": "%1$@: asserted %2$lld time — interpreted as %3$@ (%4$@)",
+  "other": "%1$@: asserted %2$lld times — interpreted as %3$@ (%4$@)"
+ },
+ "%@: asserted %lld times — no interpretation chosen": {
+  "one": "%1$@: asserted %2$lld time — no interpretation chosen",
+  "other": "%1$@: asserted %2$lld times — no interpretation chosen"
+ },
+ "%lld AI suggestions added — review, edit or remove each.": {
+  "one": "%lld AI suggestion added — review, edit or remove it.",
+  "other": "%lld AI suggestions added — review, edit or remove each."
+ },
+ "%lld SOP edition(s) due for re-verification — open Compliance Board": {
+  "one": "%lld SOP edition due for re-verification — open Compliance Board",
+  "other": "%lld SOP editions due for re-verification — open Compliance Board"
+ },
+ "%lld SOP(s) due for periodic re-verification.": {
+  "one": "%lld SOP due for periodic re-verification.",
+  "other": "%lld SOPs due for periodic re-verification."
+ },
+ "%lld administrative records (%@) are listed under Coverage, not drawn": {
+  "one": "%lld administrative record (%@) is listed under Coverage, not drawn",
+  "other": "%lld administrative records (%@) are listed under Coverage, not drawn"
+ },
+ "%lld allegations have no disposition yet.": {
+  "one": "%lld allegation has no disposition yet.",
+  "other": "%lld allegations have no disposition yet."
+ },
+ "%lld amounts brought in, unclassified — choose each one's kind to count it in the figures.": {
+  "one": "%lld amount brought in, unclassified — choose its kind to count it in the figures.",
+  "other": "%lld amounts brought in, unclassified — choose each one's kind to count it in the figures."
+ },
+ "%lld amounts given a kind by the AI.": {
+  "one": "%lld amount given a kind by the AI.",
+  "other": "%lld amounts given a kind by the AI."
+ },
+ "%lld analyses moved from this Mac's old store into the library.": {
+  "one": "%lld analysis moved from this Mac's old store into the library.",
+  "other": "%lld analyses moved from this Mac's old store into the library."
+ },
+ "%lld are waiting for the next seal (recorded just now; this is not a fault).": {
+  "one": "%lld is waiting for the next seal (recorded just now; this is not a fault).",
+  "other": "%lld are waiting for the next seal (recorded just now; this is not a fault)."
+ },
+ "%lld bank statements in the case imported whole, under the account each names, tied to its document.": {
+  "one": "%lld bank statement in the case imported whole, under the account it names, tied to its document.",
+  "other": "%lld bank statements in the case imported whole, under the account each names, tied to its document."
+ },
+ "%lld bytes": {
+  "one": "%lld byte",
+  "other": "%lld bytes"
+ },
+ "%lld cards put back as they were in the version of %@. This is a new version; Undo puts them back where they were. No record was changed.": {
+  "one": "%lld card put back as it was in the version of %@. This is a new version; Undo puts it back where it was. No record was changed.",
+  "other": "%lld cards put back as they were in the version of %@. This is a new version; Undo puts them back where they were. No record was changed."
+ },
+ "%lld cells are still unassessed, so this can change.": {
+  "one": "%lld cell is still unassessed, so this can change.",
+  "other": "%lld cells are still unassessed, so this can change."
+ },
+ "%lld cells are still unassessed.": {
+  "one": "%lld cell is still unassessed.",
+  "other": "%lld cells are still unassessed."
+ },
+ "%lld change(s) still need a review note: records rest on them, or a review was reopened. Marking as seen does not clear them.": {
+  "one": "%lld change still needs a review note: records rest on it, or a review was reopened. Marking as seen does not clear it.",
+  "other": "%lld changes still need a review note: records rest on them, or a review was reopened. Marking as seen does not clear them."
+ },
+ "%lld characters": {
+  "one": "%lld character",
+  "other": "%lld characters"
+ },
+ "%lld claim(s)": {
+  "one": "%lld claim",
+  "other": "%lld claims"
+ },
+ "%lld claim(s) need evidence": {
+  "one": "%lld claim needs evidence",
+  "other": "%lld claims need evidence"
+ },
+ "%lld conflict(s) found by AI": {
+  "one": "%lld conflict found by AI",
+  "other": "%lld conflicts found by AI"
+ },
+ "%lld contacts": {
+  "one": "%lld contact",
+  "other": "%lld contacts"
+ },
+ "%lld contradiction(s) preserved — both accounts kept, none merged.": {
+  "one": "%lld contradiction preserved — both accounts kept, none merged.",
+  "other": "%lld contradictions preserved — both accounts kept, none merged."
+ },
+ "%lld custody event(s)": {
+  "one": "%lld custody event",
+  "other": "%lld custody events"
+ },
+ "%lld docs · %@": {
+  "one": "%1$lld doc · %2$@",
+  "other": "%1$lld docs · %2$@"
+ },
+ "%lld document(s)": {
+  "one": "%lld document",
+  "other": "%lld documents"
+ },
+ "%lld documents are in the workspace but not in this case. Press “Review new documents” in Professional Jobs and confirm the scope preview.": {
+  "one": "%lld document is in the workspace but not in this case. Press “Review new documents” in Professional Jobs and confirm the scope preview.",
+  "other": "%lld documents are in the workspace but not in this case. Press “Review new documents” in Professional Jobs and confirm the scope preview."
+ },
+ "%lld documents held.": {
+  "one": "%lld document held.",
+  "other": "%lld documents held."
+ },
+ "%lld documents in scope, each with its content fingerprint.": {
+  "one": "%lld document in scope, with its content fingerprint.",
+  "other": "%lld documents in scope, each with its content fingerprint."
+ },
+ "%lld documents in this case. The lists below cover the whole library; the case's own evidence is in the case file.": {
+  "one": "%lld document in this case. The lists below cover the whole library; the case's own evidence is in the case file.",
+  "other": "%lld documents in this case. The lists below cover the whole library; the case's own evidence is in the case file."
+ },
+ "%lld documents of this case searched in full.": {
+  "one": "%lld document of this case searched in full.",
+  "other": "%lld documents of this case searched in full."
+ },
+ "%lld documents read like privileged material: a review task each, nothing marked or sent.": {
+  "one": "%lld document reads like privileged material: a review task, nothing marked or sent.",
+  "other": "%lld documents read like privileged material: a review task each, nothing marked or sent."
+ },
+ "%lld entries not counted: choose a kind (“Change kind…”).": {
+  "one": "%lld entry not counted: choose a kind (“Change kind…”).",
+  "other": "%lld entries not counted: choose a kind (“Change kind…”)."
+ },
+ "%lld events": {
+  "one": "%lld event",
+  "other": "%lld events"
+ },
+ "%lld events exported to %@.": {
+  "one": "%lld event exported to %@.",
+  "other": "%lld events exported to %@."
+ },
+ "%lld evidence blocks": {
+  "one": "%lld evidence block",
+  "other": "%lld evidence blocks"
+ },
+ "%lld excluded (stay excluded)": {
+  "one": "%lld excluded (stays excluded)",
+  "other": "%lld excluded (stay excluded)"
+ },
+ "%lld field(s) need a decision. Some cite a source that does not check out — %@. Marking them as your entries prints them as yours, not as documentary evidence.": {
+  "one": "%1$lld field needs a decision. It cites a source that does not check out — %2$@. Marking it as your entry prints it as yours, not as documentary evidence.",
+  "other": "%1$lld fields need a decision. Some cite a source that does not check out — %2$@. Marking them as your entries prints them as yours, not as documentary evidence."
+ },
+ "%lld file(s) from this folder are in your library. “Stop and forget” also removes the app's stored copies of these files, except copies another source or a case still uses.": {
+  "one": "%lld file from this folder is in your library. “Stop and forget” also removes the app's stored copies of this file, except copies another source or a case still uses.",
+  "other": "%lld files from this folder are in your library. “Stop and forget” also removes the app's stored copies of these files, except copies another source or a case still uses."
+ },
+ "%lld file(s) submitted. The asker's receipt appears here once their case has read the folder.": {
+  "one": "%lld file submitted. The asker's receipt appears here once their case has read the folder.",
+  "other": "%lld files submitted. The asker's receipt appears here once their case has read the folder."
+ },
+ "%lld file(s) to share": {
+  "one": "%lld file to share",
+  "other": "%lld files to share"
+ },
+ "%lld files failed to read — see Needs attention in Evidence ▸ Sources for each reason (format kept but not read, password, corrupt file, scan without text, text recognition failed) and press Read again.": {
+  "one": "%lld file failed to read — see Needs attention in Evidence ▸ Sources for the reason (format kept but not read, password, corrupt file, scan without text, text recognition failed) and press Read again.",
+  "other": "%lld files failed to read — see Needs attention in Evidence ▸ Sources for each reason (format kept but not read, password, corrupt file, scan without text, text recognition failed) and press Read again."
+ },
+ "%lld filled field(s) are neither taken from the case's documents nor marked as your own entry: %@%@. A report that leaves the app must say, for every line, which it is.": {
+  "one": "%1$lld filled field is neither taken from the case's documents nor marked as your own entry: %2$@%3$@. A report that leaves the app must say, for every line, which it is.",
+  "other": "%1$lld filled fields are neither taken from the case's documents nor marked as your own entry: %2$@%3$@. A report that leaves the app must say, for every line, which it is."
+ },
+ "%lld folders added.": {
+  "one": "%lld folder added.",
+  "other": "%lld folders added."
+ },
+ "%lld help topics": {
+  "one": "%lld help topic",
+  "other": "%lld help topics"
+ },
+ "%lld hop(s)": {
+  "one": "%lld hop",
+  "other": "%lld hops"
+ },
+ "%lld hops in the chain, verified.": {
+  "one": "%lld hop in the chain, verified.",
+  "other": "%lld hops in the chain, verified."
+ },
+ "%lld inconsistency points": {
+  "one": "%lld inconsistency point",
+  "other": "%lld inconsistency points"
+ },
+ "%lld items in %@, collapsed": {
+  "one": "%lld item in %@, collapsed",
+  "other": "%lld items in %@, collapsed"
+ },
+ "%lld items in %@, collapsed. Expand": {
+  "one": "%lld item in %@, collapsed. Expand",
+  "other": "%lld items in %@, collapsed. Expand"
+ },
+ "%lld items resumed.": {
+  "one": "%lld item resumed.",
+  "other": "%lld items resumed."
+ },
+ "%lld matches are in collapsed groups — show the first": {
+  "one": "%lld match is in a collapsed group — show it",
+  "other": "%lld matches are in collapsed groups — show the first"
+ },
+ "%lld matching documents": {
+  "one": "%lld matching document",
+  "other": "%lld matching documents"
+ },
+ "%lld mention(s)": {
+  "one": "%lld mention",
+  "other": "%lld mentions"
+ },
+ "%lld messages tagged “Recovered”.": {
+  "one": "%lld message tagged “Recovered”.",
+  "other": "%lld messages tagged “Recovered”."
+ },
+ "%lld more features are planned and will appear here as they are built.": {
+  "one": "%lld more feature is planned and will appear here as it is built.",
+  "other": "%lld more features are planned and will appear here as they are built."
+ },
+ "%lld more gaps": {
+  "one": "%lld more gap",
+  "other": "%lld more gaps"
+ },
+ "%lld more occurrences in this document; open the source to see them.": {
+  "one": "%lld more occurrence in this document; open the source to see it.",
+  "other": "%lld more occurrences in this document; open the source to see them."
+ },
+ "%lld names in the documents are not people of %@ — drawn faded; select one to add it.": {
+  "one": "%lld name in the documents is not a person of %@ — drawn faded; select it to add it.",
+  "other": "%lld names in the documents are not people of %@ — drawn faded; select one to add it."
+ },
+ "%lld new lines your records prove, after Auto-fill.": {
+  "one": "%lld new line your records prove, after Auto-fill.",
+  "other": "%lld new lines your records prove, after Auto-fill."
+ },
+ "%lld new lines your records prove, after documents were added.": {
+  "one": "%lld new line your records prove, after documents were added.",
+  "other": "%lld new lines your records prove, after documents were added."
+ },
+ "%lld new lines your records prove.": {
+  "one": "%lld new line your records prove.",
+  "other": "%lld new lines your records prove."
+ },
+ "%lld new matching documents": {
+  "one": "%lld new matching document",
+  "other": "%lld new matching documents"
+ },
+ "%lld notes about this view": {
+  "one": "%lld note about this view",
+  "other": "%lld notes about this view"
+ },
+ "%lld of this case's recorded events are sealed.": {
+  "one": "%lld of this case's recorded events is sealed.",
+  "other": "%lld of this case's recorded events are sealed."
+ },
+ "%lld of your map links point at an item no longer in this case; they are not drawn.": {
+  "one": "%lld of your map links points at an item no longer in this case; it is not drawn.",
+  "other": "%lld of your map links point at an item no longer in this case; they are not drawn."
+ },
+ "%lld older change(s) are not listed here; the case log has them all.": {
+  "one": "%lld older change is not listed here; the case log has it.",
+  "other": "%lld older changes are not listed here; the case log has them all."
+ },
+ "%lld older change(s) beyond the list are counted in “Show what changed…”.": {
+  "one": "%lld older change beyond the list is counted in “Show what changed…”.",
+  "other": "%lld older changes beyond the list are counted in “Show what changed…”."
+ },
+ "%lld older seals were made with a key kept only on the Mac that sealed them; here only their order and public links could be checked.": {
+  "one": "%lld older seal was made with a key kept only on the Mac that sealed it; here only its order and public links could be checked.",
+  "other": "%lld older seals were made with a key kept only on the Mac that sealed them; here only their order and public links could be checked."
+ },
+ "%lld open questions": {
+  "one": "%lld open question",
+  "other": "%lld open questions"
+ },
+ "%lld original emails readable.": {
+  "one": "%lld original email readable.",
+  "other": "%lld original emails readable."
+ },
+ "%lld other row(s) are linked to the same person in the documents; they stay separate until you decide.": {
+  "one": "%lld other row is linked to the same person in the documents; it stays separate until you decide.",
+  "other": "%lld other rows are linked to the same person in the documents; they stay separate until you decide."
+ },
+ "%lld outstanding requests": {
+  "one": "%lld outstanding request",
+  "other": "%lld outstanding requests"
+ },
+ "%lld overdue actions": {
+  "one": "%lld overdue action",
+  "other": "%lld overdue actions"
+ },
+ "%lld page(s) contain no extractable text — likely scanned images. Text redaction cannot see or remove a term hidden inside an image. Before certifying this document, OCR or manually review those pages.": {
+  "one": "%lld page contains no extractable text — likely a scanned image. Text redaction cannot see or remove a term hidden inside an image. Before certifying this document, OCR or manually review that page.",
+  "other": "%lld pages contain no extractable text — likely scanned images. Text redaction cannot see or remove a term hidden inside an image. Before certifying this document, OCR or manually review those pages."
+ },
+ "%lld passages linked to your issues (supporting or contrary), not reviewed.": {
+  "one": "%lld passage linked to your issues (supporting or contrary), not reviewed.",
+  "other": "%lld passages linked to your issues (supporting or contrary), not reviewed."
+ },
+ "%lld passages you set aside not searched.": {
+  "one": "%lld passage you set aside not searched.",
+  "other": "%lld passages you set aside not searched."
+ },
+ "%lld payment(s) were matched across documents by amount and parties only (no date or reference to tell them apart); if they are separate payments, the total is low by that amount.": {
+  "one": "%lld payment was matched across documents by amount and parties only (no date or reference to tell them apart); if they are separate payments, the total is low by that amount.",
+  "other": "%lld payments were matched across documents by amount and parties only (no date or reference to tell them apart); if they are separate payments, the total is low by that amount."
+ },
+ "%lld people and things": {
+  "one": "%lld person or thing",
+  "other": "%lld people and things"
+ },
+ "%lld person(s) in the case": {
+  "one": "%lld person in the case",
+  "other": "%lld people in the case"
+ },
+ "%lld pieces of evidence in this case point at something that isn't a source, exhibit or note of this case. They are kept as written; relink or retract each one.": {
+  "one": "%lld piece of evidence in this case points at something that isn't a source, exhibit or note of this case. It is kept as written; relink or retract it.",
+  "other": "%lld pieces of evidence in this case point at something that isn't a source, exhibit or note of this case. They are kept as written; relink or retract each one."
+ },
+ "%lld possible contradictions wait for your decision in Contradictions.": {
+  "one": "%lld possible contradiction waits for your decision in Contradictions.",
+  "other": "%lld possible contradictions wait for your decision in Contradictions."
+ },
+ "%lld possible match(es) — a name match is not an identification; compare dates of birth, nationality and identifiers.": {
+  "one": "%lld possible match — a name match is not an identification; compare dates of birth, nationality and identifiers.",
+  "other": "%lld possible matches — a name match is not an identification; compare dates of birth, nationality and identifiers."
+ },
+ "%lld questions": {
+  "one": "%lld question",
+  "other": "%lld questions"
+ },
+ "%lld recorded people or organisations matched": {
+  "one": "%lld recorded person or organisation matched",
+  "other": "%lld recorded people or organisations matched"
+ },
+ "%lld records replaced by a revision are kept and shown in the money report; they count in no figure.": {
+  "one": "%lld record replaced by a revision is kept and shown in the money report; it counts in no figure.",
+  "other": "%lld records replaced by a revision are kept and shown in the money report; they count in no figure."
+ },
+ "%lld results must be reviewed and saved before they count or can be carried into the report.": {
+  "one": "%lld result must be reviewed and saved before it counts or can be carried into the report.",
+  "other": "%lld results must be reviewed and saved before they count or can be carried into the report."
+ },
+ "%lld roles from the documents added to people.": {
+  "one": "%lld role from the documents added to people.",
+  "other": "%lld roles from the documents added to people."
+ },
+ "%lld rows erased (recorded): removed by a recorded erasure, each matched by its seal tombstone.": {
+  "one": "%lld row erased (recorded): removed by a recorded erasure, matched by its seal tombstone.",
+  "other": "%lld rows erased (recorded): removed by a recorded erasure, each matched by its seal tombstone."
+ },
+ "%lld rows will be exported.": {
+  "one": "%lld row will be exported.",
+  "other": "%lld rows will be exported."
+ },
+ "%lld rows — the records this view shows; the footer counts the rest. Amounts are each in their own currency.": {
+  "one": "%lld row — the record this view shows; the footer counts the rest. Amounts are each in their own currency.",
+  "other": "%lld rows — the records this view shows; the footer counts the rest. Amounts are each in their own currency."
+ },
+ "%lld rule(s) await your individual attestation — each is recorded under your name with a rationale and sealed with the assessment. There is no attest-all shortcut.": {
+  "one": "%lld rule awaits your individual attestation — it is recorded under your name with a rationale and sealed with the assessment. There is no attest-all shortcut.",
+  "other": "%lld rules await your individual attestation — each is recorded under your name with a rationale and sealed with the assessment. There is no attest-all shortcut."
+ },
+ "%lld runs": {
+  "one": "%lld run",
+  "other": "%lld runs"
+ },
+ "%lld scanned pages read by text recognition — some words may be missed": {
+  "one": "%lld scanned page read by text recognition — some words may be missed",
+  "other": "%lld scanned pages read by text recognition — some words may be missed"
+ },
+ "%lld sealed events were changed after they were sealed: the record no longer matches its seal.": {
+  "one": "%lld sealed event was changed after it was sealed: the record no longer matches its seal.",
+  "other": "%lld sealed events were changed after they were sealed: the record no longer matches its seal."
+ },
+ "%lld sealed events were removed by a recorded erasure in this library, each matched by its tombstone (not a fault).": {
+  "one": "%lld sealed event was removed by a recorded erasure in this library, matched by its tombstone (not a fault).",
+  "other": "%lld sealed events were removed by a recorded erasure in this library, each matched by its tombstone (not a fault)."
+ },
+ "%lld segments": {
+  "one": "%lld segment",
+  "other": "%lld segments"
+ },
+ "%lld sentences cite no passage — treat them as unsupported.": {
+  "one": "%lld sentence cites no passage — treat it as unsupported.",
+  "other": "%lld sentences cite no passage — treat them as unsupported."
+ },
+ "%lld shared document(s) — both appear here": {
+  "one": "%lld shared document — both appear here",
+  "other": "%lld shared documents — both appear here"
+ },
+ "%lld shown items are outside this area — Fit all brings them in.": {
+  "one": "%lld shown item is outside this area — Fit all brings it in.",
+  "other": "%lld shown items are outside this area — Fit all brings them in."
+ },
+ "%lld signed entries published.": {
+  "one": "%lld signed entry published.",
+  "other": "%lld signed entries published."
+ },
+ "%lld source versions this state cited are no longer in the library: their words are not shown and the current version is not shown in their place.": {
+  "one": "%lld source version this state cited is no longer in the library: its words are not shown and the current version is not shown in its place.",
+  "other": "%lld source versions this state cited are no longer in the library: their words are not shown and the current version is not shown in their place."
+ },
+ "%lld source(s)": {
+  "one": "%lld source",
+  "other": "%lld sources"
+ },
+ "%lld source(s) mention “%@”": {
+  "one": "%1$lld source mentions “%2$@”",
+  "other": "%1$lld sources mention “%2$@”"
+ },
+ "%lld steps · posts %@": {
+  "one": "%1$lld step · posts %2$@",
+  "other": "%1$lld steps · posts %2$@"
+ },
+ "%lld steps — a longer link, found by searching deeper. Check each step's document.": {
+  "one": "%lld step — a longer link, found by searching deeper. Check each step's document.",
+  "other": "%lld steps — a longer link, found by searching deeper. Check each step's document."
+ },
+ "%lld stores could not be counted — see Coverage": {
+  "one": "%lld store could not be counted — see Coverage",
+  "other": "%lld stores could not be counted — see Coverage"
+ },
+ "%lld streams": {
+  "one": "%lld stream",
+  "other": "%lld streams"
+ },
+ "%lld suggestions already decided were not offered again.": {
+  "one": "%lld suggestion already decided was not offered again.",
+  "other": "%lld suggestions already decided were not offered again."
+ },
+ "%lld tasks with due dates, a plan you can edit, and starter %@ wording. Nothing is decided for you.": {
+  "one": "%1$lld task with a due date, a plan you can edit, and starter %2$@ wording. Nothing is decided for you.",
+  "other": "%1$lld tasks with due dates, a plan you can edit, and starter %2$@ wording. Nothing is decided for you."
+ },
+ "%lld terms: screening exported to %@.": {
+  "one": "%lld term: screening exported to %@.",
+  "other": "%lld terms: screening exported to %@."
+ },
+ "%lld transaction(s) · %@": {
+  "one": "%1$lld transaction · %2$@",
+  "other": "%1$lld transactions · %2$@"
+ },
+ "%lld value(s) differ from the base": {
+  "one": "%lld value differs from the base",
+  "other": "%lld values differ from the base"
+ },
+ "%lld value(s) were redacted when this slice was made.": {
+  "one": "%lld value was redacted when this slice was made.",
+  "other": "%lld values were redacted when this slice was made."
+ },
+ "%lld withdrawn briefing(s) are kept in the case record.": {
+  "one": "%lld withdrawn briefing is kept in the case record.",
+  "other": "%lld withdrawn briefings are kept in the case record."
+ },
+ "%lld withheld document(s)": {
+  "one": "%lld withheld document",
+  "other": "%lld withheld documents"
+ },
+ "(%lld events in this chapter — no prose available.)": {
+  "one": "(%lld event in this chapter — no prose available.)",
+  "other": "(%lld events in this chapter — no prose available.)"
+ },
+ "(%lld events recorded.)": {
+  "one": "(%lld event recorded.)",
+  "other": "(%lld events recorded.)"
+ },
+ "(%lld item(s) recorded.)": {
+  "one": "(%lld item recorded.)",
+  "other": "(%lld items recorded.)"
+ },
+ "Add %lld documents to this case": {
+  "one": "Add %lld document to this case",
+  "other": "Add %lld documents to this case"
+ },
+ "Add %lld suggested views": {
+  "one": "Add %lld suggested view",
+  "other": "Add %lld suggested views"
+ },
+ "Added as a source. Reading %lld documents…": {
+  "one": "Added as a source. Reading %lld document…",
+  "other": "Added as a source. Reading %lld documents…"
+ },
+ "Approval blocked — %lld rule(s) await attestation or an authorized deviation. Resolve each in the conformance panel, then approve.": {
+  "one": "Approval blocked — %lld rule awaits attestation or an authorized deviation. Resolve it in the conformance panel, then approve.",
+  "other": "Approval blocked — %lld rules await attestation or an authorized deviation. Resolve each in the conformance panel, then approve."
+ },
+ "Arrange the %lld chosen items?": {
+  "one": "Arrange the %lld chosen item?",
+  "other": "Arrange the %lld chosen items?"
+ },
+ "Arranged %lld items. Pinned items stayed. Undo puts them back.": {
+  "one": "Arranged %lld item. Pinned items stayed. Undo puts it back.",
+  "other": "Arranged %lld items. Pinned items stayed. Undo puts them back."
+ },
+ "Big-picture thread: %@, %lld connected people and things": {
+  "one": "Big-picture thread: %1$@, %2$lld connected person or thing",
+  "other": "Big-picture thread: %1$@, %2$lld connected people and things"
+ },
+ "Calibrated to THIS Mac (%lld LLM calls, %@s/call).": {
+  "one": "Calibrated to THIS Mac (%1$lld LLM call, %2$@s/call).",
+  "other": "Calibrated to THIS Mac (%1$lld LLM calls, %2$@s/call)."
+ },
+ "Case map: %lld items drawn. The list shows the same items for the keyboard and VoiceOver.": {
+  "one": "Case map: %lld item drawn. The list shows the same item for the keyboard and VoiceOver.",
+  "other": "Case map: %lld items drawn. The list shows the same items for the keyboard and VoiceOver."
+ },
+ "Check %lld person(s) against the saved lists": {
+  "one": "Check %lld person against the saved lists",
+  "other": "Check %lld people against the saved lists"
+ },
+ "Compare %lld documents": {
+  "one": "Compare %lld document",
+  "other": "Compare %lld documents"
+ },
+ "Copied and verified %lld files (%@) to %@. Quit and reopen Investigations Made Easy to use it.": {
+  "one": "Copied and verified %1$lld file (%2$@) to %3$@. Quit and reopen Investigations Made Easy to use it.",
+  "other": "Copied and verified %1$lld files (%2$@) to %3$@. Quit and reopen Investigations Made Easy to use it."
+ },
+ "Counted once each: %lld more document record(s) of the same payment(s) — every document is listed below.": {
+  "one": "Counted once each: %lld more document record of the same payment — every document is listed below.",
+  "other": "Counted once each: %lld more document records of the same payments — every document is listed below."
+ },
+ "Delete %lld backup(s) made before this erasure?": {
+  "one": "Delete %lld backup made before this erasure?",
+  "other": "Delete %lld backups made before this erasure?"
+ },
+ "Distilled %lld subject(s).": {
+  "one": "Distilled %lld subject.",
+  "other": "Distilled %lld subjects."
+ },
+ "Done: %lld proposals to review below.": {
+  "one": "Done: %lld proposal to review below.",
+  "other": "Done: %lld proposals to review below."
+ },
+ "Download size: %@  •  context: %lld tokens": {
+  "one": "Download size: %1$@  •  context: %2$lld token",
+  "other": "Download size: %1$@  •  context: %2$lld tokens"
+ },
+ "Drafted “%@” with %lld phases — review it above, then keep or discard.": {
+  "one": "Drafted “%1$@” with %2$lld phase — review it above, then keep or discard.",
+  "other": "Drafted “%1$@” with %2$lld phases — review it above, then keep or discard."
+ },
+ "Erased and verified — %lld tables cleared, all confirmed empty. Re-add folders in Sources to start fresh.": {
+  "one": "Erased and verified — %lld table cleared, confirmed empty. Re-add folders in Sources to start fresh.",
+  "other": "Erased and verified — %lld tables cleared, all confirmed empty. Re-add folders in Sources to start fresh."
+ },
+ "Export blocked: %lld material claim(s) cite a source that cannot be reopened. Nothing was written.": {
+  "one": "Export blocked: %lld material claim cites a source that cannot be reopened. Nothing was written.",
+  "other": "Export blocked: %lld material claims cite a source that cannot be reopened. Nothing was written."
+ },
+ "Exported %lld quotes to %@.": {
+  "one": "Exported %1$lld quote to %2$@.",
+  "other": "Exported %1$lld quotes to %2$@."
+ },
+ "Keep for %lld year(s)": {
+  "one": "Keep for %lld year",
+  "other": "Keep for %lld years"
+ },
+ "Library kept up to date · %lld gaps · %@": {
+  "one": "Library kept up to date · %1$lld gap · %2$@",
+  "other": "Library kept up to date · %1$lld gaps · %2$@"
+ },
+ "Memory distilled · %lld subject(s) refreshed": {
+  "one": "Memory distilled · %lld subject refreshed",
+  "other": "Memory distilled · %lld subjects refreshed"
+ },
+ "Needs attention — %lld file(s) could not be read": {
+  "one": "Needs attention — %lld file could not be read",
+  "other": "Needs attention — %lld files could not be read"
+ },
+ "No change detected in %lld sealed events.": {
+  "one": "No change detected in %lld sealed event.",
+  "other": "No change detected in %lld sealed events."
+ },
+ "No connection found within %lld steps.": {
+  "one": "No connection found within %lld step.",
+  "other": "No connection found within %lld steps."
+ },
+ "No match among the %lld documents searched.": {
+  "one": "No match among the %lld document searched.",
+  "other": "No match among the %lld documents searched."
+ },
+ "Nothing found to disagree in the %lld documents read so far. New contradictions and gaps appear here as more files are read and questions are asked.": {
+  "one": "Nothing found to disagree in the %lld document read so far. New contradictions and gaps appear here as more files are read and questions are asked.",
+  "other": "Nothing found to disagree in the %lld documents read so far. New contradictions and gaps appear here as more files are read and questions are asked."
+ },
+ "One check for %lld proposals asking for the same thing.": {
+  "one": "One check for %lld proposal asking for the same thing.",
+  "other": "One check for %lld proposals asking for the same thing."
+ },
+ "Partial diagram: %lld smaller flow(s) are not drawn, so the party figures above leave them out; all are listed below.": {
+  "one": "Partial diagram: %lld smaller flow is not drawn, so the party figures above leave it out; all are listed below.",
+  "other": "Partial diagram: %lld smaller flows are not drawn, so the party figures above leave them out; all are listed below."
+ },
+ "Pasted the first %lld values — paste the rest in a second block.": {
+  "one": "Pasted the first %lld value — paste the rest in a second block.",
+  "other": "Pasted the first %lld values — paste the rest in a second block."
+ },
+ "Pinned %lld items. Undo puts them back.": {
+  "one": "Pinned %lld item. Undo puts it back.",
+  "other": "Pinned %lld items. Undo puts them back."
+ },
+ "Plot of %lld photo locations": {
+  "one": "Plot of %lld photo location",
+  "other": "Plot of %lld photo locations"
+ },
+ "Preview (%lld row(s))": {
+  "one": "Preview (%lld row)",
+  "other": "Preview (%lld rows)"
+ },
+ "Read %lld file(s). Use “Check every file is accounted for” when reading finishes.": {
+  "one": "Read %lld file. Use “Check every file is accounted for” when reading finishes.",
+  "other": "Read %lld files. Use “Check every file is accounted for” when reading finishes."
+ },
+ "Receipt blocked: %lld cited source version(s) have no recorded custody hash. Nothing was sealed.": {
+  "one": "Receipt blocked: %lld cited source version has no recorded custody hash. Nothing was sealed.",
+  "other": "Receipt blocked: %lld cited source versions have no recorded custody hash. Nothing was sealed."
+ },
+ "Receipt blocked: %lld material claim(s) cite a source that cannot be reopened. Nothing was sealed.": {
+  "one": "Receipt blocked: %lld material claim cites a source that cannot be reopened. Nothing was sealed.",
+  "other": "Receipt blocked: %lld material claims cite a source that cannot be reopened. Nothing was sealed."
+ },
+ "Refreshing %lld records with newer rules in the background": {
+  "one": "Refreshing %lld record with newer rules in the background",
+  "other": "Refreshing %lld records with newer rules in the background"
+ },
+ "Sealed %lld claim(s) into %@ — verify it anytime in Verify Receipt.": {
+  "one": "Sealed %1$lld claim into %2$@ — verify it anytime in Verify Receipt.",
+  "other": "Sealed %1$lld claims into %2$@ — verify it anytime in Verify Receipt."
+ },
+ "Search %lld jobs by name or profession…": {
+  "one": "Search %lld job by name or profession…",
+  "other": "Search %lld jobs by name or profession…"
+ },
+ "Show %lld conflicts found by AI": {
+  "one": "Show %lld conflict found by AI",
+  "other": "Show %lld conflicts found by AI"
+ },
+ "Show %lld rule hints": {
+  "one": "Show %lld rule hint",
+  "other": "Show %lld rule hints"
+ },
+ "Show all %lld checks": {
+  "one": "Show %lld check",
+  "other": "Show all %lld checks"
+ },
+ "Show all %lld methods": {
+  "one": "Show %lld method",
+  "other": "Show all %lld methods"
+ },
+ "Showing all %lld jobs.": {
+  "one": "Showing %lld job.",
+  "other": "Showing all %lld jobs."
+ },
+ "Snapshot OK — signed by key %@ (%@); all %lld files match.": {
+  "one": "Snapshot OK — signed by key %1$@ (%2$@); the %3$lld file matches.",
+  "other": "Snapshot OK — signed by key %1$@ (%2$@); all %3$lld files match."
+ },
+ "Stop and summarise (%lld samples)": {
+  "one": "Stop and summarise (%lld sample)",
+  "other": "Stop and summarise (%lld samples)"
+ },
+ "The AI may search your archive and read the documents it finds for this question, up to %lld documents. Privileged and restricted documents are never sent. You are asked once for this question; the AI's reading steps then run without asking again.": {
+  "one": "The AI may search your archive and read the documents it finds for this question, up to %lld document. Privileged and restricted documents are never sent. You are asked once for this question; the AI's reading steps then run without asking again.",
+  "other": "The AI may search your archive and read the documents it finds for this question, up to %lld documents. Privileged and restricted documents are never sent. You are asked once for this question; the AI's reading steps then run without asking again."
+ },
+ "The search stopped at its limit of %lld people and organisations, so a longer link may still exist.": {
+  "one": "The search stopped at its limit of %lld person or organisation, so a longer link may still exist.",
+  "other": "The search stopped at its limit of %lld people and organisations, so a longer link may still exist."
+ },
+ "This library is missing %lld part(s) of its structure that could not be added automatically: %@. Back it up and contact support before approving findings or exporting.": {
+  "one": "This library is missing %1$lld part of its structure that could not be added automatically: %2$@. Back it up and contact support before approving findings or exporting.",
+  "other": "This library is missing %1$lld parts of its structure that could not be added automatically: %2$@. Back it up and contact support before approving findings or exporting."
+ },
+ "Throughput (last %lld samples)": {
+  "one": "Throughput (last %lld sample)",
+  "other": "Throughput (last %lld samples)"
+ },
+ "Transcribed %lld segments.": {
+  "one": "Transcribed %lld segment.",
+  "other": "Transcribed %lld segments."
+ },
+ "Unpinned %lld items. Undo puts them back.": {
+  "one": "Unpinned %lld item. Undo puts it back.",
+  "other": "Unpinned %lld items. Undo puts them back."
+ },
+ "Up to %lld credits a request, %@ for a confirmed whole-case read and %@ a day": {
+  "one": "Up to %lld credit a request, %@ for a confirmed whole-case read and %@ a day",
+  "other": "Up to %lld credits a request, %@ for a confirmed whole-case read and %@ a day"
+ },
+ "Up to %lld documents": {
+  "one": "Up to %lld document",
+  "other": "Up to %lld documents"
+ },
+ "Verified %@ · re-check every %lld days": {
+  "one": "Verified %1$@ · re-check every %2$lld day",
+  "other": "Verified %1$@ · re-check every %2$lld days"
+ },
+ "Words on the line (optional, up to %lld characters)": {
+  "one": "Words on the line (optional, up to %lld character)",
+  "other": "Words on the line (optional, up to %lld characters)"
+ },
+ "Work log — %lld action(s) on this matter": {
+  "one": "Work log — %lld action on this matter",
+  "other": "Work log — %lld actions on this matter"
+ },
+ "in %lld groups": {
+  "one": "in %lld group",
+  "other": "in %lld groups"
+ },
+ "within %lld words of": {
+  "one": "within %lld word of",
+  "other": "within %lld words of"
+ },
+ "· +%lld citations": {
+  "one": "· +%lld citation",
+  "other": "· +%lld citations"
+ },
+ "…and %lld more pages": {
+  "one": "…and %lld more page",
+  "other": "…and %lld more pages"
+ },
+ "Each record sits at the precision its date was recorded with: a date known only to the month is in its own “(month only)” band, never placed on an invented day. %lld records in this view have no recorded date.": {
+  "one": "Each record sits at the precision its date was recorded with: a date known only to the month is in its own “(month only)” band, never placed on an invented day. %lld record in this view has no recorded date.",
+  "other": "Each record sits at the precision its date was recorded with: a date known only to the month is in its own “(month only)” band, never placed on an invented day. %lld records in this view have no recorded date."
+ },
+ "%lld distinct texts": {
+  "one": "%lld distinct text",
+  "other": "%lld distinct texts"
+ },
+ "%lld repeated copies": {
+  "one": "%lld repeated copy",
+  "other": "%lld repeated copies"
+ },
+ "Free trial: %lld days left. It renews automatically unless cancelled a day before it ends.": {
+  "one": "Free trial: %lld day left. It renews automatically unless cancelled a day before it ends.",
+  "other": "Free trial: %lld days left. It renews automatically unless cancelled a day before it ends."
+ },
+ "Free trial: %lld days left. Renewal is off; nothing will be charged.": {
+  "one": "Free trial: %lld day left. Renewal is off; nothing will be charged.",
+  "other": "Free trial: %lld days left. Renewal is off; nothing will be charged."
+ },
+ "Created case \"%@\" (rev %lld) with %lld sources in scope": {
+  "one": "Created case \"%1$@\" (rev %2$lld) with %3$lld source in scope",
+  "other": "Created case \"%1$@\" (rev %2$lld) with %3$lld sources in scope"
+ },
+ "%lld subjects in scope": {
+  "one": "%lld subject in scope",
+  "other": "%lld subjects in scope"
+ },
+ "%lld identity decisions recorded": {
+  "one": "%lld identity decision recorded",
+  "other": "%lld identity decisions recorded"
+ },
+ "%lld lead/hypothesis items": {
+  "one": "%lld lead/hypothesis item",
+  "other": "%lld lead/hypothesis items"
+ },
+ "%lld sources on the reliability schedule": {
+  "one": "%lld source on the reliability schedule",
+  "other": "%lld sources on the reliability schedule"
+ },
+ "%lld custody manifest entries": {
+  "one": "%lld custody manifest entry",
+  "other": "%lld custody manifest entries"
+ },
+ "Built findings over %lld authorized source versions": {
+  "one": "Built findings over %lld authorized source version",
+  "other": "Built findings over %lld authorized source versions"
+ },
+ "%lld professional methods available for this case": {
+  "one": "%lld professional method available for this case",
+  "other": "%lld professional methods available for this case"
+ },
+ "%lld causal methods available (Five Whys / Fishbone / Root-cause)": {
+  "one": "%lld causal method available (Five Whys / Fishbone / Root-cause)",
+  "other": "%lld causal methods available (Five Whys / Fishbone / Root-cause)"
+ },
+ "%lld linkage methods available (Timeline / Relationship / Transaction)": {
+  "one": "%lld linkage method available (Timeline / Relationship / Transaction)",
+  "other": "%lld linkage methods available (Timeline / Relationship / Transaction)"
+ },
+ "%lld CAPA / effectiveness methods available": {
+  "one": "%lld CAPA / effectiveness method available",
+  "other": "%lld CAPA / effectiveness methods available"
+ },
+ "Effectiveness review available among %lld CAPA methods": {
+  "one": "Effectiveness review available among %lld CAPA method",
+  "other": "Effectiveness review available among %lld CAPA methods"
+ },
+ "%@: %lld rows": {
+  "one": "%1$@: %2$lld row",
+  "other": "%1$@: %2$lld rows"
+ },
+ "%@: %lld rows — %@": {
+  "one": "%1$@: %2$lld row — %3$@",
+  "other": "%1$@: %2$lld rows — %3$@"
+ },
+ "%lld conflicts shown": {
+  "one": "%lld conflict shown",
+  "other": "%lld conflicts shown"
+ },
+ "Resumed matter \"%@\" — %lld new documents in its workspace are not in the case yet. Use “Review new documents” to add them.": {
+  "one": "Resumed matter \"%1$@\" — %2$lld new document in its workspace is not in the case yet. Use “Review new documents” to add it.",
+  "other": "Resumed matter \"%1$@\" — %2$lld new documents in its workspace are not in the case yet. Use “Review new documents” to add them."
+ },
+ "Work log — %lld actions on this matter": {
+  "one": "Work log — %lld action on this matter",
+  "other": "Work log — %lld actions on this matter"
+ },
+ "%lld passages did not verify (%@); they are linked as unverified and count for nothing.": {
+  "one": "%1$lld passage did not verify (%2$@); it is linked as unverified and counts for nothing.",
+  "other": "%1$lld passages did not verify (%2$@); they are linked as unverified and count for nothing."
+ },
+ "%lld rows are undecided.": {
+  "one": "%lld row is undecided.",
+  "other": "%lld rows are undecided."
+ },
+ "%lld filled fields are neither taken from the case's documents nor marked as your own entry: %@. A report that leaves the app must say, for every line, which it is.": {
+  "one": "%1$lld filled field is neither taken from the case's documents nor marked as your own entry: %2$@. A report that leaves the app must say, for every line, which it is.",
+  "other": "%1$lld filled fields are neither taken from the case's documents nor marked as your own entry: %2$@. A report that leaves the app must say, for every line, which it is."
+ },
+ "%lld fields need a decision. Some cite a source that does not check out — %@. Marking them as your entries prints them as yours, not as documentary evidence.": {
+  "one": "%1$lld field needs a decision. It cites a source that does not check out — %2$@. Marking it as your entry prints it as yours, not as documentary evidence.",
+  "other": "%1$lld fields need a decision. Some cite a source that does not check out — %2$@. Marking them as your entries prints them as yours, not as documentary evidence."
+ },
+ "Filled %lld fields from “%@”; each keeps its source.": {
+  "one": "Filled %1$lld field from “%2$@”; it keeps its source.",
+  "other": "Filled %1$lld fields from “%2$@”; each keeps its source."
+ },
+ "%lld exceptions open — totals exclude them.": {
+  "one": "%lld exception open — totals exclude it.",
+  "other": "%lld exceptions open — totals exclude them."
+ },
+ "%@: %lld of %lld sections have cited material.": {
+  "one": "%1$@: %2$lld of %3$lld section has cited material.",
+  "other": "%1$@: %2$lld of %3$lld sections have cited material."
+ },
+ "%lld SOP editions due for re-verification — open Compliance Board": {
+  "one": "%lld SOP edition due for re-verification — open Compliance Board",
+  "other": "%lld SOP editions due for re-verification — open Compliance Board"
+ },
+ "%lld captured stores from before the move into the library held a copy and were cleared too.": {
+  "one": "%lld captured store from before the move into the library held a copy and was cleared too.",
+  "other": "%lld captured stores from before the move into the library held a copy and were cleared too."
+ },
+ "%lld cases or people you had erased came back with a restored backup and were erased again.": {
+  "one": "%lld case or person you had erased came back with a restored backup and was erased again.",
+  "other": "%lld cases or people you had erased came back with a restored backup and were erased again."
+ },
+ "%lld cited sources are no longer cleared for export (privileged, above export sensitivity, or out of the case).": {
+  "one": "%lld cited source is no longer cleared for export (privileged, above export sensitivity, or out of the case).",
+  "other": "%lld cited sources are no longer cleared for export (privileged, above export sensitivity, or out of the case)."
+ },
+ "%lld connections": {
+  "one": "%lld connection",
+  "other": "%lld connections"
+ },
+ "%lld contradictions preserved — both accounts kept, none merged.": {
+  "one": "%lld contradiction preserved — both accounts kept, none merged.",
+  "other": "%lld contradictions preserved — both accounts kept, none merged."
+ },
+ "%lld custody events": {
+  "one": "%lld custody event",
+  "other": "%lld custody events"
+ },
+ "%lld documents are kept because another case or workspace uses them.": {
+  "one": "%lld document is kept because another case or workspace uses it.",
+  "other": "%lld documents are kept because another case or workspace uses them."
+ },
+ "%lld documents stay in your library; erase them from Sources to remove their content.": {
+  "one": "%lld document stays in your library; erase it from Sources to remove its content.",
+  "other": "%lld documents stay in your library; erase them from Sources to remove their content."
+ },
+ "%lld documents used only by this case were erased.": {
+  "one": "%lld document used only by this case was erased.",
+  "other": "%lld documents used only by this case were erased."
+ },
+ "%lld drafts in the library could not be read by this version; they are kept, not changed.": {
+  "one": "%lld draft in the library could not be read by this version; it is kept, not changed.",
+  "other": "%lld drafts in the library could not be read by this version; they are kept, not changed."
+ },
+ "%lld drafts moved from this Mac's settings into the encrypted case records — assign each to its case with Fill from case": {
+  "one": "%lld draft moved from this Mac's settings into the encrypted case records — assign it to its case with Fill from case",
+  "other": "%lld drafts moved from this Mac's settings into the encrypted case records — assign each to its case with Fill from case"
+ },
+ "%lld fields cite a source that does not check out — %@ ….": {
+  "one": "%1$lld field cites a source that does not check out — %2$@ ….",
+  "other": "%1$lld fields cite a source that does not check out — %2$@ …."
+ },
+ "%lld fields cite a source that does not check out — %@.": {
+  "one": "%1$lld field cites a source that does not check out — %2$@.",
+  "other": "%1$lld fields cite a source that does not check out — %2$@."
+ },
+ "%lld files submitted. The asker's receipt appears here once their case has read the folder.": {
+  "one": "%lld file submitted. The asker's receipt appears here once their case has read the folder.",
+  "other": "%lld files submitted. The asker's receipt appears here once their case has read the folder."
+ },
+ "%lld files to share": {
+  "one": "%lld file to share",
+  "other": "%lld files to share"
+ },
+ "%lld items need evidence before that outline could be used.": {
+  "one": "%lld item needs evidence before that outline could be used.",
+  "other": "%lld items need evidence before that outline could be used."
+ },
+ "%lld mentions": {
+  "one": "%lld mention",
+  "other": "%lld mentions"
+ },
+ "%lld original documents still name this person; erase or redact them to remove the name.": {
+  "one": "%lld original document still names this person; erase or redact it to remove the name.",
+  "other": "%lld original documents still name this person; erase or redact them to remove the name."
+ },
+ "%lld originals could not be read and are listed in the backup as not included — keep those files yourself.": {
+  "one": "%lld original could not be read and is listed in the backup as not included — keep that file yourself.",
+  "other": "%lld originals could not be read and are listed in the backup as not included — keep those files yourself."
+ },
+ "%lld protected source identities would remain recoverable in the file; nothing was written": {
+  "one": "%lld protected source identity would remain recoverable in the file; nothing was written",
+  "other": "%lld protected source identities would remain recoverable in the file; nothing was written"
+ },
+ "%lld references in other cases now read only “erased case”.": {
+  "one": "%lld reference in other cases now reads only “erased case”.",
+  "other": "%lld references in other cases now read only “erased case”."
+ },
+ "%lld review findings in other cases about this case's records are kept: they are those cases' own work. Each case's own action log keeps the wording typed when a reference was added.": {
+  "one": "%lld review finding in other cases about this case's records is kept: it is that case's own work. Each case's own action log keeps the wording typed when a reference was added.",
+  "other": "%lld review findings in other cases about this case's records are kept: they are those cases' own work. Each case's own action log keeps the wording typed when a reference was added."
+ },
+ "%lld rules await your individual attestation — each is recorded under your name with a rationale and sealed with the assessment. There is no attest-all shortcut.": {
+  "one": "%lld rule awaits your individual attestation — it is recorded under your name with a rationale and sealed with the assessment. There is no attest-all shortcut.",
+  "other": "%lld rules await your individual attestation — each is recorded under your name with a rationale and sealed with the assessment. There is no attest-all shortcut."
+ },
+ "%lld saved answers asked in this case or quoting the erased documents were removed.": {
+  "one": "%lld saved answer asked in this case or quoting the erased documents was removed.",
+  "other": "%lld saved answers asked in this case or quoting the erased documents were removed."
+ },
+ "%lld saved drafts could not be read; they are kept unchanged in the library's quarantine so nothing is lost": {
+  "one": "%lld saved draft could not be read; it is kept unchanged in the library's quarantine so nothing is lost",
+  "other": "%lld saved drafts could not be read; they are kept unchanged in the library's quarantine so nothing is lost"
+ },
+ "%lld sources": {
+  "one": "%lld source",
+  "other": "%lld sources"
+ },
+ "%lld sources these findings use are no longer cleared for export (privileged, or above export sensitivity).": {
+  "one": "%lld source these findings use is no longer cleared for export (privileged, or above export sensitivity).",
+  "other": "%lld sources these findings use are no longer cleared for export (privileged, or above export sensitivity)."
+ },
+ "%lld statements": {
+  "one": "%lld statement",
+  "other": "%lld statements"
+ },
+ "(%lld items recorded.)": {
+  "one": "(%lld item recorded.)",
+  "other": "(%lld items recorded.)"
+ },
+ "All %lld measured checks passing.": {
+  "one": "All %lld measured check passing.",
+  "other": "All %lld measured checks passing."
+ },
+ "Approval blocked — %lld rules await attestation or an authorized deviation. Resolve each in the conformance panel, then approve.": {
+  "one": "Approval blocked — %lld rule awaits attestation or an authorized deviation. Resolve it in the conformance panel, then approve.",
+  "other": "Approval blocked — %lld rules await attestation or an authorized deviation. Resolve each in the conformance panel, then approve."
+ },
+ "Backup “%@” is NOT complete: the library and %lld original files.": {
+  "one": "Backup “%1$@” is NOT complete: the library and %2$lld original file.",
+  "other": "Backup “%1$@” is NOT complete: the library and %2$lld original files."
+ },
+ "Built findings: %lld findings, receipt sealed.": {
+  "one": "Built findings: %lld finding, receipt sealed.",
+  "other": "Built findings: %lld findings, receipt sealed."
+ },
+ "Complete backup “%@”: the library, all %lld original files, the evidence vault and the erasure register, each with its SHA-256, signed.": {
+  "one": "Complete backup “%1$@”: the library, all %2$lld original file, the evidence vault and the erasure register, each with its SHA-256, signed.",
+  "other": "Complete backup “%1$@”: the library, all %2$lld original files, the evidence vault and the erasure register, each with its SHA-256, signed."
+ },
+ "Delete %lld backups made before this erasure?": {
+  "one": "Delete %lld backup made before this erasure?",
+  "other": "Delete %lld backups made before this erasure?"
+ },
+ "Distilled %lld subjects.": {
+  "one": "Distilled %lld subject.",
+  "other": "Distilled %lld subjects."
+ },
+ "Erased %lld records.": {
+  "one": "Erased %lld record.",
+  "other": "Erased %lld records."
+ },
+ "Export blocked: %lld material claims cite a source that cannot be reopened. Nothing was written.": {
+  "one": "Export blocked: %lld material claim cites a source that cannot be reopened. Nothing was written.",
+  "other": "Export blocked: %lld material claims cite a source that cannot be reopened. Nothing was written."
+ },
+ "Exported %lld findings to %@.": {
+  "one": "Exported %1$lld finding to %2$@.",
+  "other": "Exported %1$lld findings to %2$@."
+ },
+ "Forgot %lld files from this folder.": {
+  "one": "Forgot %lld file from this folder.",
+  "other": "Forgot %lld files from this folder."
+ },
+ "Keep for %lld years": {
+  "one": "Keep for %lld year",
+  "other": "Keep for %lld years"
+ },
+ "Kept %lld stored copies that another source or a case still uses.": {
+  "one": "Kept %lld stored copy that another source or a case still uses.",
+  "other": "Kept %lld stored copies that another source or a case still uses."
+ },
+ "Matter closed with %lld recorded unresolved items.": {
+  "one": "Matter closed with %lld recorded unresolved item.",
+  "other": "Matter closed with %lld recorded unresolved items."
+ },
+ "Not approved: %lld fields cite a source that does not check out.": {
+  "one": "Not approved: %lld field cites a source that does not check out.",
+  "other": "Not approved: %lld fields cite a source that does not check out."
+ },
+ "Not approved: %lld fields must come from the case's documents, not be typed in (%@).": {
+  "one": "Not approved: %1$lld field must come from the case's documents, not be typed in (%2$@).",
+  "other": "Not approved: %1$lld fields must come from the case's documents, not be typed in (%2$@)."
+ },
+ "Not approved: %lld fields whose cited source did not check out were marked as your own entries. An approved report needs their documentary support resolved (%@).": {
+  "one": "Not approved: %1$lld field whose cited source did not check out was marked as your own entry. An approved report needs its documentary support resolved (%2$@).",
+  "other": "Not approved: %1$lld fields whose cited source did not check out were marked as your own entries. An approved report needs their documentary support resolved (%2$@)."
+ },
+ "Nothing was exported: %lld cited sources no longer check out (%@) — the case or its access changed. Check the draft and export again.": {
+  "one": "Nothing was exported: %1$lld cited source no longer checks out (%2$@) — the case or its access changed. Check the draft and export again.",
+  "other": "Nothing was exported: %1$lld cited sources no longer check out (%2$@) — the case or its access changed. Check the draft and export again."
+ },
+ "Nothing was exported: %lld protected source identities would remain recoverable in the file.": {
+  "one": "Nothing was exported: %lld protected source identity would remain recoverable in the file.",
+  "other": "Nothing was exported: %lld protected source identities would remain recoverable in the file."
+ },
+ "Receipt blocked: %lld cited source versions have no recorded custody hash. Nothing was sealed.": {
+  "one": "Receipt blocked: %lld cited source version has no recorded custody hash. Nothing was sealed.",
+  "other": "Receipt blocked: %lld cited source versions have no recorded custody hash. Nothing was sealed."
+ },
+ "Receipt blocked: %lld material claims cite a source that cannot be reopened. Nothing was sealed.": {
+  "one": "Receipt blocked: %lld material claim cites a source that cannot be reopened. Nothing was sealed.",
+  "other": "Receipt blocked: %lld material claims cite a source that cannot be reopened. Nothing was sealed."
+ },
+ "Removed %lld stored copies of its files.": {
+  "one": "Removed %lld stored copy of its files.",
+  "other": "Removed %lld stored copies of its files."
+ },
+ "Sealed %lld claims into %@ — verify it anytime in Verify Receipt.": {
+  "one": "Sealed %1$lld claim into %2$@ — verify it anytime in Verify Receipt.",
+  "other": "Sealed %1$lld claims into %2$@ — verify it anytime in Verify Receipt."
+ },
+ "Sources check out: %lld recorded fingerprints match; no source is missing.": {
+  "one": "Sources check out: %lld recorded fingerprint matches; no source is missing.",
+  "other": "Sources check out: %lld recorded fingerprints match; no source is missing."
+ },
+ "This library is missing %lld parts of its structure that could not be added automatically: %@. Back it up and contact support before approving findings or exporting.": {
+  "one": "This library is missing %1$lld part of its structure that could not be added automatically: %2$@. Back it up and contact support before approving findings or exporting.",
+  "other": "This library is missing %1$lld parts of its structure that could not be added automatically: %2$@. Back it up and contact support before approving findings or exporting."
+ },
+ "last request %lld credits": {
+  "one": "last request %lld credit",
+  "other": "last request %lld credits"
+ },
+ "Read %lld documents.": {
+  "one": "Read %lld document.",
+  "other": "Read %lld documents."
+ },
+ "%lld documents stayed on this Mac.": {
+  "one": "%lld document stayed on this Mac.",
+  "other": "%lld documents stayed on this Mac."
+ },
+ "%lld requests failed — %@.": {
+  "one": "%1$lld request failed — %2$@.",
+  "other": "%1$lld requests failed — %2$@."
+ },
+ "%lld questions for %@, each resting on a quoted passage.": {
+  "one": "%1$lld question for %2$@, each resting on a quoted passage.",
+  "other": "%1$lld questions for %2$@, each resting on a quoted passage."
+ },
+ "%lld items expected: %@": {
+  "one": "%1$lld item expected: %2$@",
+  "other": "%1$lld items expected: %2$@"
+ },
+ "%lld withdrawn briefings are kept in the case record.": {
+  "one": "%lld withdrawn briefing is kept in the case record.",
+  "other": "%lld withdrawn briefings are kept in the case record."
+ },
+ "You were at: %@ (inside %lld frames)": {
+  "one": "You were at: %1$@ (inside %2$lld frame)",
+  "other": "You were at: %1$@ (inside %2$lld frames)"
+ },
+ "%lld changes still need a review note: records rest on them, or a review was reopened. Marking as seen does not clear them.": {
+  "one": "%lld change still needs a review note: records rest on it, or a review was reopened. Marking as seen does not clear it.",
+  "other": "%lld changes still need a review note: records rest on them, or a review was reopened. Marking as seen does not clear them."
+ },
+ "%lld older changes are not listed here; the case log has them all.": {
+  "one": "%lld older change is not listed here; the case log has them all.",
+  "other": "%lld older changes are not listed here; the case log has them all."
+ },
+ "%lld older changes beyond the list are counted in “Show what changed…”.": {
+  "one": "%lld older change beyond the list is counted in “Show what changed…”.",
+  "other": "%lld older changes beyond the list are counted in “Show what changed…”."
+ },
+ "%lld new proposals to decide.": {
+  "one": "%lld new proposal to decide.",
+  "other": "%lld new proposals to decide."
+ },
+ "%lld other rows are linked to the same person in the documents; they stay separate until you decide.": {
+  "one": "%lld other row is linked to the same person in the documents; they stay separate until you decide.",
+  "other": "%lld other rows are linked to the same person in the documents; they stay separate until you decide."
+ },
+ "%lld people in the case": {
+  "one": "%lld person in the case",
+  "other": "%lld people in the case"
+ },
+ "%lld people studied or queued for deeper study.": {
+  "one": "%lld person studied or queued for deeper study.",
+  "other": "%lld people studied or queued for deeper study."
+ },
+ "%lld documents of the case queued for deep study in the background.": {
+  "one": "%lld document of the case queued for deep study in the background.",
+  "other": "%lld documents of the case queued for deep study in the background."
+ },
+ "Check %lld people against the saved lists": {
+  "one": "Check %lld person against the saved lists",
+  "other": "Check %lld people against the saved lists"
+ },
+ "%lld suggestions kept · %@": {
+  "one": "%1$lld suggestion kept · %2$@",
+  "other": "%1$lld suggestions kept · %2$@"
+ },
+ "Kept: the AI's review, checked against the %lld documents sent.": {
+  "one": "Kept: the AI's review, checked against the %lld document sent.",
+  "other": "Kept: the AI's review, checked against the %lld documents sent."
+ },
+ "%lld rows are refused; fix the file and choose it again.": {
+  "one": "%lld row is refused; fix the file and choose it again.",
+  "other": "%lld rows are refused; fix the file and choose it again."
+ },
+ "Preview (%lld rows)": {
+  "one": "Preview (%lld row)",
+  "other": "Preview (%lld rows)"
+ },
+ "%lld values were redacted when this slice was made.": {
+  "one": "%lld value was redacted when this slice was made.",
+  "other": "%lld values were redacted when this slice was made."
+ },
+ "%lld shared documents — both appear here": {
+  "one": "%lld shared document — both appear here",
+  "other": "%lld shared documents — both appear here"
+ },
+ "%lld documents": {
+  "one": "%lld document",
+  "other": "%lld documents"
+ },
+ "%lld hops": {
+  "one": "%lld hop",
+  "other": "%lld hops"
+ },
+ "Partial diagram: %lld smaller flows are not drawn, so the party figures above leave them out; all are listed below.": {
+  "one": "Partial diagram: %lld smaller flow is not drawn, so the party figures above leave it out; all are listed below.",
+  "other": "Partial diagram: %lld smaller flows are not drawn, so the party figures above leave them out; all are listed below."
+ },
+ "%lld payments": {
+  "one": "%lld payment",
+  "other": "%lld payments"
+ },
+ "Counted once each: %lld more document records of the same payments — every document is listed below.": {
+  "one": "Counted once each: %lld more document record of the same payment — every document is listed below.",
+  "other": "Counted once each: %lld more document records of the same payments — every document is listed below."
+ },
+ "%lld payments were matched across documents by amount and parties only (no date or reference to tell them apart); if they are separate payments, the total is low by that amount.": {
+  "one": "%lld payment was matched across documents by amount and parties only (no date or reference to tell it apart); if it is a separate payment, the total is low by that amount.",
+  "other": "%lld payments were matched across documents by amount and parties only (no date or reference to tell them apart); if they are separate payments, the total is low by that amount."
+ },
+ "%@ → %@: %@ — %lld payments": {
+  "one": "%1$@ → %2$@: %3$@ — %4$lld payment",
+  "other": "%1$@ → %2$@: %3$@ — %4$lld payments"
+ },
+ "%lld records of the account in this period are not on the statement": {
+  "one": "%lld record of the account in this period is not on the statement",
+  "other": "%lld records of the account in this period are not on the statement"
+ },
+ "%lld payments are counted as possible onward hops, not added to gross paid: the payer received scheduled money the same day or on an unknown day, so which came first is not known — check them.": {
+  "one": "%lld payment is counted as a possible onward hop, not added to gross paid: the payer received scheduled money the same day or on an unknown day, so which came first is not known — check it.",
+  "other": "%lld payments are counted as possible onward hops, not added to gross paid: the payer received scheduled money the same day or on an unknown day, so which came first is not known — check them."
+ },
+ "%lld payments are matched to their parties by the written name only (no account recorded); same name is not the same party.": {
+  "one": "%lld payment is matched to its parties by the written name only (no account recorded); same name is not the same party.",
+  "other": "%lld payments are matched to their parties by the written name only (no account recorded); same name is not the same party."
+ },
+ "%lld movements of the account have no day and cannot be placed in a period": {
+  "one": "%lld movement of the account has no day and cannot be placed in a period",
+  "other": "%lld movements of the account have no day and cannot be placed in a period"
+ },
+ "%lld movements of the account in this period are in another currency": {
+  "one": "%lld movement of the account in this period is in another currency",
+  "other": "%lld movements of the account in this period are in another currency"
+ },
+ "Nothing was imported: %lld rows refused.": {
+  "one": "Nothing was imported: %lld row refused.",
+  "other": "Nothing was imported: %lld rows refused."
+ },
+ "%lld rows imported, 0 refused, from %@.": {
+  "one": "%1$lld row imported, 0 refused, from %2$@.",
+  "other": "%1$lld rows imported, 0 refused, from %2$@."
+ },
+ "%lld amounts could not be read without guessing: they are kept as written and enter no figure.": {
+  "one": "%lld amount could not be read without guessing: it is kept as written and enters no figure.",
+  "other": "%lld amounts could not be read without guessing: they are kept as written and enter no figure."
+ },
+ "Read %lld documents; %lld unchanged; %lld could not be read.": {
+  "one": "Read %1$lld document; %2$lld unchanged; %3$lld could not be read.",
+  "other": "Read %1$lld documents; %2$lld unchanged; %3$lld could not be read."
+ },
+ "%lld files were not documents and were left out.": {
+  "one": "%lld file was not a document and was left out.",
+  "other": "%lld files were not documents and were left out."
+ },
+ "Stopped at %lld files.": {
+  "one": "Stopped at %lld file.",
+  "other": "Stopped at %lld files."
+ },
+ "%lld passages": {
+  "one": "%lld passage",
+  "other": "%lld passages"
+ },
+ "Source value — drills through to %lld bound sources": {
+  "one": "Source value — drills through to %lld bound source",
+  "other": "Source value — drills through to %lld bound sources"
+ },
+ "%lld values differ from the base": {
+  "one": "%lld value differs from the base",
+  "other": "%lld values differ from the base"
+ },
+ "Quality — %lld warnings": {
+  "one": "Quality — %lld warning",
+  "other": "Quality — %lld warnings"
+ },
+ "Saved: %lld pages, %lld lines recognised (mean confidence %@).": {
+  "one": "Saved: %1$lld page, %2$lld lines recognised (mean confidence %3$@).",
+  "other": "Saved: %1$lld pages, %2$lld lines recognised (mean confidence %3$@)."
+ },
+ "%lld files from this folder are in your library. “Stop and forget” also removes the app's stored copies of these files, except copies another source or a case still uses.": {
+  "one": "%lld file from this folder is in your library. “Stop and forget” also removes the app's stored copies of this file, except copies another source or a case still uses.",
+  "other": "%lld files from this folder are in your library. “Stop and forget” also removes the app's stored copies of these files, except copies another source or a case still uses."
+ },
+ "Needs attention — %lld files could not be read": {
+  "one": "Needs attention — %lld file could not be read",
+  "other": "Needs attention — %lld files could not be read"
+ },
+ "Opened at the cited place: Sheet “%@” (%lld rows in the sheet)": {
+  "one": "Opened at the cited place: Sheet “%1$@” (%2$lld row in the sheet)",
+  "other": "Opened at the cited place: Sheet “%1$@” (%2$lld rows in the sheet)"
+ },
+ "Opened at the cited place: Sheet “%@”, cell %@ (%lld rows in the sheet)": {
+  "one": "Opened at the cited place: Sheet “%1$@”, cell %2$@ (%3$lld row in the sheet)",
+  "other": "Opened at the cited place: Sheet “%1$@”, cell %2$@ (%3$lld rows in the sheet)"
+ },
+ "Opened at the cited place: Sheet “%@”, row %lld (%lld rows in the sheet)": {
+  "one": "Opened at the cited place: Sheet “%1$@”, row %2$lld (%3$lld row in the sheet)",
+  "other": "Opened at the cited place: Sheet “%1$@”, row %2$lld (%3$lld rows in the sheet)"
+ },
+ "%lld claims need evidence": {
+  "one": "%lld claim needs evidence",
+  "other": "%lld claims need evidence"
+ },
+ "%lld pages contain no extractable text — likely scanned images. Text redaction cannot see or remove a term hidden inside an image. Before certifying this document, OCR or manually review those pages.": {
+  "one": "%lld page contains no extractable text — likely a scanned image. Text redaction cannot see or remove a term hidden inside an image. Before certifying this document, OCR or manually review that page.",
+  "other": "%lld pages contain no extractable text — likely scanned images. Text redaction cannot see or remove a term hidden inside an image. Before certifying this document, OCR or manually review those pages."
+ },
+ "%lld claims": {
+  "one": "%lld claim",
+  "other": "%lld claims"
+ },
+ "%lld withheld documents": {
+  "one": "%lld withheld document",
+  "other": "%lld withheld documents"
+ },
+ "%lld possible matches — a name match is not an identification; compare dates of birth, nationality and identifiers.": {
+  "one": "%lld possible match — a name match is not an identification; compare dates of birth, nationality and identifiers.",
+  "other": "%lld possible matches — a name match is not an identification; compare dates of birth, nationality and identifiers."
+ },
+ "%lld transactions · %@": {
+  "one": "%1$lld transaction · %2$@",
+  "other": "%1$lld transactions · %2$@"
+ },
+ "%lld transactions · no method": {
+  "one": "%lld transaction · no method",
+  "other": "%lld transactions · no method"
+ },
+ "%lld conflicts found by AI": {
+  "one": "%lld conflict found by AI",
+  "other": "%lld conflicts found by AI"
+ },
+ "Read %lld files. Use “Check every file is accounted for” when reading finishes.": {
+  "one": "Read %lld file. Use “Check every file is accounted for” when reading finishes.",
+  "other": "Read %lld files. Use “Check every file is accounted for” when reading finishes."
+ },
+ "✓ Compiles: %lld typed rules; signature, fingerprint and format checks all pass.": {
+  "one": "✓ Compiles: %lld typed rule; signature, fingerprint and format checks all pass.",
+  "other": "✓ Compiles: %lld typed rules; signature, fingerprint and format checks all pass."
+ },
+ "%lld sources mention “%@”": {
+  "one": "%1$lld source mentions “%2$@”",
+  "other": "%1$lld sources mention “%2$@”"
+ },
+ "Read %lld new files.": {
+  "one": "Read %lld new file.",
+  "other": "Read %lld new files."
+ },
+ "%lld versions": {
+  "one": "%lld version",
+  "other": "%lld versions"
+ },
+ "%lld versions · withdrawn": {
+  "one": "%lld version · withdrawn",
+  "other": "%lld versions · withdrawn"
+ },
+ "%lld changes": {
+  "one": "%lld change",
+  "other": "%lld changes"
+ },
+ "hold.line.released": {
+  "one": "%1$lld document · since %2$@ · released %3$@",
+  "other": "%1$lld documents · since %2$@ · released %3$@"
+ },
+ "%lld documents · since %@": {
+  "one": "%1$lld document · since %2$@",
+  "other": "%1$lld documents · since %2$@"
+ },
+ "All %lld steps confirmed — workflow complete.": {
+  "one": "All %lld step confirmed — workflow complete.",
+  "other": "All %lld steps confirmed — workflow complete."
+ },
+ "The %lld steps:  %@": {
+  "one": "The %1$lld step:  %2$@",
+  "other": "The %1$lld steps:  %2$@"
+ },
+ "%lld earlier documents sharing a name, record identifier or reference with this page were compared with it (%lld found that way); other pairs across pages are not compared.": {
+  "one": "%1$lld earlier document sharing a name, record identifier or reference with this page was compared with it (%2$lld found that way); other pairs across pages are not compared.",
+  "other": "%1$lld earlier documents sharing a name, record identifier or reference with this page were compared with it (%2$lld found that way); other pairs across pages are not compared."
+ },
+ "Against the case's money records (%lld money movements compared): %lld found.": {
+  "one": "Against the case's money records (%1$lld money movement compared): %2$lld found.",
+  "other": "Against the case's money records (%1$lld money movements compared): %2$lld found."
+ },
+ "Compared %lld documents on this Mac: %lld found by the rules.": {
+  "one": "Compared %1$lld document on this Mac: %2$lld found by the rules.",
+  "other": "Compared %1$lld documents on this Mac: %2$lld found by the rules."
+ }
+}

@@ -142,38 +142,38 @@ struct MigrationFaultInjectionTests {
         #expect(try await MigrationFaultHarness.integrityOK(db))
     }
 
-    @Test("The self-heal does not falsely accept a schema missing a required table (evidence_block_objects)")
+    @Test("A schema missing a required table (evidence_block_objects) is never stamped as complete: the table is rebuilt by replay, rows kept")
     func selfHealRejectsMissingMarker() async throws {
         let db = try await MigrationFixtureBuilder.database(atVersion: 67)
         let snap = try await MigrationFixtureBuilder.seedPreservationRows(into: db, forVersion: 67)
         try await db.exec("DROP TABLE evidence_block_objects;")   // remove a v66 marker
         try await db.setUserVersion(66)
 
-        // isSchemaFullyApplied must return false (marker missing) → no self-heal stamp → the pending
-        // v67 migration then fails closed (duplicate scope column).
-        await #expect(throws: (any Error).self) { try await SchemaMigrations.migrate(db) }
-        #expect(try await db.currentUserVersion() != 67, "self-heal falsely stamped a partial schema")
-        #expect(try await MigrationFixtureBuilder.tableExists(db, "evidence_block_objects") == false)
+        // isSchemaFullyApplied returns false (marker missing) → no self-heal stamp. Since 2026-12-07 the counter is
+        // checked against the tables really there: the missing table's migration is replayed (recovery makes each
+        // migration ensure its objects), so the ledger reaches the latest schema with the table back — never a
+        // partial schema stamped as complete.
+        try await SchemaMigrations.migrate(db)
+        #expect(try await db.currentUserVersion() == SchemaMigrations.latestVersion)
+        #expect(try await MigrationFixtureBuilder.tableExists(db, "evidence_block_objects"), "the missing table is rebuilt, not stamped over")
         #expect((try await snap.failures(in: db)).isEmpty)
+        #expect(try await MigrationFaultHarness.integrityOK(db))
     }
 
-    @Test("A user_version AHEAD of the physical schema never deletes data (documented limitation)")
+    @Test("A user_version AHEAD of the physical schema never deletes data, and the skipped columns are repaired")
     func versionAheadOfSchemaIsNonDestructive() async throws {
-        // KNOWN LIMITATION (MIGRATION_MATRIX.md): migrate() trusts user_version and does not detect
-        // a counter AHEAD of the physical schema. With later real migrations registered (v68+),
-        // the pending ones APPLY while the skipped one (here v67) never runs — the counter advances
-        // to latest but the skipped DDL stays missing. It must at least never corrupt or delete
-        // data; detection/repair remains a documented follow-up (a startup schema-shape verifier).
-        // This test pins the SAFE part of that behaviour.
+        // Formerly a known limitation: migrate() trusted user_version, so a skipped migration's DDL stayed missing.
+        // Since 2026-12-07 (the owner's own ledger hit it) a column a pending migration uses but an applied one never
+        // added is added before the pass, inside its savepoint (repairSkippedColumns) — and data is never deleted.
         let db = try await MigrationFixtureBuilder.database(atVersion: 66)
         let snap = try await MigrationFixtureBuilder.seedPreservationRows(into: db, forVersion: 66)
         #expect(try await hasScope(db) == false)
         try await db.setUserVersion(67)              // counter ahead of the real (v66) schema
 
-        try await SchemaMigrations.migrate(db)       // applies v68+; v67 is silently skipped
+        try await SchemaMigrations.migrate(db)       // applies v68+; v67's columns are repaired first
 
         #expect(try await db.currentUserVersion() == SchemaMigrations.latestVersion)
-        #expect(try await hasScope(db) == false, "migrate silently invented the skipped columns")  // not repaired
+        #expect(try await hasScope(db), "the skipped v67 columns are repaired")
         #expect(try await MigrationFixtureBuilder.tableExists(db, "professional_issues"))          // v68 applied
         #expect((try await snap.failures(in: db)).isEmpty)                                         // not deleted
     }

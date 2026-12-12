@@ -31,8 +31,9 @@ public struct ComplianceBoardView: View {
     @State private var registry: [RegisteredProtocol] = []
     @State private var showPackImporter = false
     @State private var packStatus: String?
-    // Custom Protocol Studio (roadmap 2.0 — shipped OFF; Settings toggle).
-    @AppStorage(FeatureFlags.customProtocolStudioKey) private var studioEnabled = false
+    // Custom Protocol Studio (roadmap 2.0 — on by default since AUTO-14; Settings toggle).
+    // Unified path AUTO-14 (owner 2026-11-22) — not tested yet: on by default.
+    @AppStorage(FeatureFlags.customProtocolStudioKey) private var studioEnabled = true
     @State private var showStudio = false
 
     public init() {}
@@ -98,7 +99,7 @@ public struct ComplianceBoardView: View {
     private var protocolPacksSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Protocol packs").font(.title3.weight(.bold))
-            Text("Constitutions update as SIGNED files imported locally (Files, AirDrop, USB, MDM) — the app never fetches anything. A pack activates only when its signature verifies, its hash matches, and its schema compiles. Activating supersedes the previous active version; sealed runs keep their frozen snapshot forever.")
+            Text("Constitutions update as SIGNED files imported locally (Files, AirDrop, USB, MDM) — the app never fetches anything. A pack activates only when its signature verifies, its fingerprint matches, and its rules check out. Activating supersedes the previous active version; sealed runs keep their frozen snapshot forever.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
                 Button { showPackImporter = true } label: { Label("Import protocol pack…", systemImage: "square.and.arrow.down") }
@@ -178,22 +179,22 @@ public struct ComplianceBoardView: View {
             let data = try Data(contentsOf: url)
             let (pack, sutra) = try ProtocolPacks.verify(data)
             _ = try await repo.importPack(pack, at: Date())
-            packStatus = "Imported \(sutra.citation) — signature verified, schema compiles. Activate it below to govern new runs."
+            packStatus = String(localized: "Imported \(sutra.citation) — signature verified, rules check out. Activate it below to govern new runs.", bundle: L10n.bundle)
         } catch {
-            packStatus = "Import refused: \(error)"
+            packStatus = String(localized: "Import refused: \(error)", bundle: L10n.bundle)
         }
         await reload()
     }
 
     private func copySignerFingerprint() {
         guard let backend = ConformanceSigningKey.loadOrGenerateBackend() else {
-            packStatus = "No signing key available (Keychain unreachable)."
+            packStatus = String(localized: "No signing key available (Keychain unreachable).", bundle: L10n.bundle)
             return
         }
         let fingerprint = ConformanceSigningKey.keyID(forPublicKey: backend.publicKey)
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(fingerprint, forType: .string)
-        packStatus = "Signer fingerprint copied: \(fingerprint) (\(backend.assurance))"
+        packStatus = String(localized: "Signer fingerprint copied: \(fingerprint) (\(backend.assurance))", bundle: L10n.bundle)
     }
 
     private func exportCurrentConstitution() {
@@ -203,26 +204,26 @@ public struct ComplianceBoardView: View {
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
-            let data = try ProtocolPacks.export(sutra: sutra, publisher: "Eco Sanskriti Innovation",
+            let data = try ProtocolPacks.export(sutra: sutra, publisher: "Shrabani Sasmal",
                                                 assurance: "developer", at: Date())
             try data.write(to: url)
-            packStatus = "Exported signed pack: \(url.lastPathComponent)"
+            packStatus = String(localized: "Exported signed pack: \(url.lastPathComponent)", bundle: L10n.bundle)
         } catch {
-            packStatus = "Export failed: \(error)"
+            packStatus = String(localized: "Export failed: \(error)", bundle: L10n.bundle)
         }
     }
 
     private func activate(_ p: RegisteredProtocol) async {
         guard let repo = appState.protocolRegistry else { return }
-        do { try await repo.activate(id: p.id, at: Date()); packStatus = "\(p.id) is now the active constitution for new runs." }
-        catch { packStatus = "Activation refused: \(error)" }
+        do { try await repo.activate(id: p.id, at: Date()); packStatus = String(localized: "\(p.id) is now the active constitution for new runs.", bundle: L10n.bundle) }
+        catch { packStatus = String(localized: "Activation refused: \(error)", bundle: L10n.bundle) }
         await reload()
     }
 
     private func revoke(_ p: RegisteredProtocol) async {
         guard let repo = appState.protocolRegistry else { return }
         do { try await repo.revokePack(id: p.id, reason: "Revoked by owner from the board", at: Date()) }
-        catch { packStatus = "Revocation failed: \(error)" }
+        catch { packStatus = String(localized: "Revocation failed: \(error)", bundle: L10n.bundle) }
         await reload()
     }
 

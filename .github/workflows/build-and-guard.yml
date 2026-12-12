@@ -82,9 +82,17 @@ jobs:
   # proven from the .xcresult by ci/verify-xcresult-tests.sh.
   build-and-test:
     runs-on: macos-26
-    # 80 so the log/result upload below still runs when the test step hits its own 55-minute
+    # 100 so the log/result upload below still runs when the test step hits its own 75-minute
     # limit (a job-level timeout cancels every remaining step, so a hang left no evidence).
-    timeout-minutes: 80
+    # The full target grew to ~5,500 tests: 41 → 51 → 55+ minutes on hosted runners (2026-10-28/29).
+    # 2026-11-13: build ~11 min + tests now up to 100 min, so the job allows 125.
+    # 2026-11-25 (run 45438080976): 6,788 tests — build-for-testing ~15 min + ten batches of 8–12 min passed 100 min in
+    # batch 9 (no test hung); the test step allows 135 and the job 165.
+    # 2026-12-08 (run 47908925090): 7,057 tests — build-for-testing ~19 min + batches of 10–21 min need ~140–150 min;
+    # the test step allows 180 and the job 210 (owner decision: one job, no split).
+    # 2026-12-11 (run 48664620737): ~7,600 tests after CS1–CS5 — the job reached its 210-minute limit inside batch 10;
+    # the test step allows 240 and the job 270 (still one job).
+    timeout-minutes: 270
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -133,9 +141,18 @@ jobs:
             build 2>&1 | tee viewer-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)"
 
       - name: Test (full KalsmritikoshTests target)
-        timeout-minutes: 55
+        # 2026-11-13: ten batches of ~6,300 tests took 75 min 13 s and the 75-minute limit cut the merge off
+        # after every batch had passed; 100 leaves room for growth.
+        # 2026-11-25: 100 cut batch 9 off at 18:22 with batches 1–8 done (see the job comment); 135.
+        # 2026-12-08: 135 cut batch 8 off (run 47908925090); 180.
+        # 2026-12-11: the job limit cut batch 10 off (run 48664620737); 240.
+        timeout-minutes: 240
         env:
           NSUnbufferedIO: YES
+          # The hosted runner does not service StoreKit test sessions: PurchaseStoreKitTests hung batch 9
+          # until the 75-minute limit on 6fccbd29, 547ff645 and 37baf589. That suite runs on a Mac with
+          # Xcode and the flows are proven again in Sandbox/TestFlight (release gate "storekit").
+          TEST_RUNNER_KALS_HOSTED_CI: "1"
         run: |
           set -o pipefail
           # No deployment-target override: the uniform 15.6 floor (GOV-004) executes
@@ -247,7 +264,13 @@ jobs:
   # honest about the shipping configuration.
   release-build:
     runs-on: macos-26
-    timeout-minutes: 45
+    # A whole-module Release build took 18–41 minutes on hosted runners; 45 cancelled one at 46.
+    # By 2026-11-12 successful builds took 55–59 minutes and 60 cancelled five runs; 90 leaves room.
+    # 2026-11-25 (run 45438080976): successful builds had grown to 72–87 minutes (one whole-module swift-frontend for the
+    # app target, no hang) and 90 cancelled one in its CompileSwift step; 120.
+    # 2026-12-11 (run 48731897063): the whole-module CompileSwift ran past 120 with no output (locally, Xcode 27: 14 min);
+    # 150, and a compile watch samples the compiler from minute 60 so the log shows where it is.
+    timeout-minutes: 150
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -263,6 +286,21 @@ jobs:
           NSUnbufferedIO: YES
         run: |
           set -o pipefail
+          # Compile watch (2026-12-11): a whole-module swift-frontend alive for 60 minutes is sampled every 20 minutes; the
+          # top of its stack is printed as RELEASE-WATCH lines (two samples in the same place = a hang, not a slow build).
+          (
+            while sleep 60; do
+              for pid in $(pgrep -x swift-frontend || true); do
+                secs=$(ps -o etime= -p "$pid" 2>/dev/null | awk -F'[-:]' '{ n=NF; s=$n+($(n-1))*60; if (n>=3) s+=$(n-2)*3600; print s }')
+                [ -n "$secs" ] && [ "$secs" -ge 3600 ] && [ $(( secs % 1200 )) -lt 60 ] || continue
+                echo "RELEASE-WATCH pid $pid running ${secs}s"
+                sample "$pid" 5 -file "/tmp/release-watch-$pid.txt" >/dev/null 2>&1 || true
+                grep -E '^ +[+!:| ]*[0-9]+ ' "/tmp/release-watch-$pid.txt" 2>/dev/null | head -100 | sed 's/^/RELEASE-WATCH /'
+              done
+            done
+          ) &
+          WATCH_PID=$!
+          trap 'kill "$WATCH_PID" 2>/dev/null || true' EXIT
           xcodebuild \
             -project Kalsmritikosh.xcodeproj \
             -scheme Kalsmritikosh \
@@ -291,7 +329,7 @@ jobs:
   # These are IN ADDITION to build-and-test (the overall regression gate), not a replacement.
   migration-matrix:
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60   # fair11: the build alone now passes 40 min on hosted runners (run 46449506303)
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -321,7 +359,7 @@ jobs:
 
   parser-fixtures:
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60   # fair11: the build alone now passes 40 min on hosted runners (run 46449506303)
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -349,7 +387,7 @@ jobs:
 
   report-receipt-integrity:
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60   # fair11: the build alone now passes 40 min on hosted runners (run 46449506303)
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -378,7 +416,7 @@ jobs:
   # S2 moves from IMPLEMENTED → PASS after this job turns hosted-green.
   sensitive-export:
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60   # fair11: the build alone now passes 40 min on hosted runners (run 46449506303)
     steps:
       - name: Checkout
         uses: actions/checkout@v5

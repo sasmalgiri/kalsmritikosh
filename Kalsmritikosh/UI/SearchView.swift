@@ -37,6 +37,8 @@ public struct SearchView: View {
     @State private var taggingObject: UUID?
     /// Chunks the user soft-excluded this session (greyed with a Restore).
     @State private var excludedIDs: Set<Chunk.ID> = []
+    /// G1 — the hit being added to a case chronology.
+    @State private var chronologyPassage: ChronologyPassage?
 
     // Batch search (the Datashare pattern).
     @State private var batchMode = false
@@ -44,6 +46,9 @@ public struct SearchView: View {
     @State private var batchResults: [(query: String, count: Int)] = []
     @State private var batchRunning = false
     @State private var batchProgress = 0
+    /// Persona walk 2026-12-07: the empty search speaks the profession's words and offers its own searches.
+    @AppStorage(WorkProfile.personaKey, store: AppDefaults.store) private var personaRaw = ""
+    @Environment(\.personaOverride) private var personaOverride
 
     public init() {}
 
@@ -73,7 +78,10 @@ public struct SearchView: View {
             set: { taggingObject = $0?.id }
         )) { subject in
             TagEditorSheet(subjectKind: .object, subjectID: subject.id,
-                           subjectLabel: "Document \(subject.id.uuidString.prefix(8))")
+                           subjectLabel: String(localized: "Document \(String(subject.id.uuidString.prefix(8)))", bundle: L10n.bundle, comment: "Tag editor title: a document named by the start of its id"))
+        }
+        .sheet(item: $chronologyPassage) { p in
+            AddPassageToChronologySheet(passage: p) { chronologyPassage = nil }
         }
     }
 
@@ -188,6 +196,8 @@ public struct SearchView: View {
         runSearch()
     }
 
+    private var persona: WorkPersona { _ = personaRaw; return PersonaEveryday.resolve(personaOverride) }
+
     private var emptyState: some View {
         VStack(spacing: 16) {
             Spacer()
@@ -199,13 +209,26 @@ public struct SearchView: View {
                     .scaledFont(34, weight: .light, relativeTo: .largeTitle)
                     .foregroundStyle(Theme.brandGradient())
             }
-            Text("Search your knowledge base")
+            Text("Search all your \(EvidenceWords.for(persona).items)")
                 .font(Theme.display(24, .bold))
-            Text("Full-text search runs instantly across every chunk — no waiting for AI enrichment.")
+            Text([PersonaEveryday.searchHint(persona), String(localized: "Type in the search box at the top; a word search answers at once, without waiting for AI.", bundle: L10n.bundle)].joined(separator: " "))
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: 420)
+                .frame(maxWidth: 460)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 6) {
+                Text("For example").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                ForEach(PersonaEveryday.searchExamples(persona), id: \.self) { ex in
+                    Button {
+                        query = ex.words
+                        runSearch()
+                    } label: { Label(ex.say, systemImage: "magnifyingglass") }
+                        .buttonStyle(.bordered)
+                        .help("Searches every document for \(ex.words)")
+                }
+            }
+            .accessibilityIdentifier("search.examples")
             Button {
                 SurfaceOpener.open(.sources)
             } label: { Label("Add your files", systemImage: "folder") }
@@ -219,7 +242,7 @@ public struct SearchView: View {
     private var resultsList: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 10) {
-                Text("\(hits.count) result\(hits.count == 1 ? "" : "s")")
+                Text("\(hits.count) results")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 4)
@@ -274,7 +297,7 @@ public struct SearchView: View {
                 Image(systemName: "doc.text")
                     .imageScale(.small)
                     .foregroundStyle(Theme.brand)
-                Text("KO \(chunk.objectID.uuidString.prefix(8)) · chunk #\(chunk.ordinal)")
+                Text("Document \(chunk.objectID.uuidString.prefix(8)) · passage #\(chunk.ordinal)")
                     .font(.caption2.monospaced())
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 0)
@@ -297,6 +320,18 @@ public struct SearchView: View {
                     .buttonStyle(.borderless).controlSize(.small)
                     .help("Tag the document this passage comes from")
                 }
+                // G1 — make a chronology entry from this passage, linked to it.
+                Button {
+                    // Pinned to the chunk's block when it is made of exactly one; a chunk packed from several
+                    // blocks is verified against the span of blocks that holds its words.
+                    chronologyPassage = ChronologyPassage(objectID: chunk.objectID, quote: chunk.text,
+                                                          blockID: chunk.evidenceBlockIDs.count == 1 ? chunk.evidenceBlockIDs.first : nil)
+                } label: {
+                    Label("Add to case chronology…", systemImage: "calendar.badge.plus").font(.caption2)
+                }
+                .buttonStyle(.borderless).controlSize(.small)
+                .help("Make a chronology entry in a case from this passage, with the passage as its citation")
+                .accessibilityIdentifier("search.hit.addToChronology")
                 // Human-in-loop: exclude this passage from search + answers.
                 if excluded {
                     Label("Excluded", systemImage: "eye.slash")

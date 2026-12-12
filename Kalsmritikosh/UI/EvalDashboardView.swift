@@ -80,7 +80,7 @@ public struct EvalDashboardView: View {
                 .foregroundStyle(.tint)
             Text("No eval runs persisted yet.")
                 .font(.title3.weight(.medium))
-            Text("Set KALSMRITIKOSH_NARRATIVE_EVAL=1 in the Run scheme's Environment, then run the in-app SmokeTest. Each run lands in this list.")
+            Text("Set KALSMRITIKOSH_NARRATIVE_EVAL=1 in the Run scheme's Environment, then run the in-app SmokeTest. Each run lands in this list.")  // jargon-ok: developer diagnostics
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

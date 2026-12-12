@@ -69,7 +69,7 @@ struct TeamReviewView: View {
                 Button("New case in folder…") { pick(create: true) }
             }
             if let c = teamCase {
-                Text("Case “\(c.name)” · \(c.members().count) member(s)").font(.headline)
+                Text("Case “\(c.name)” · members: \(c.members().count)").font(.headline)
                 HStack {
                     Button("Publish my review codes") { Task { await publish() } }.disabled(memberID == nil)
                     Button("Apply team codes here") { Task { await apply() } }
@@ -119,18 +119,18 @@ struct TeamReviewView: View {
         scoped = url
         do {
             let name = displayName.trimmingCharacters(in: .whitespaces)
-            guard !name.isEmpty else { status = "Enter your name first."; return }
+            guard !name.isEmpty else { status = String(localized: "Enter your name first.", bundle: L10n.bundle); return }
             if create { teamCase = try TeamCase.create(at: url, name: url.lastPathComponent) }
             else {
                 teamCase = TeamCase.open(url)
-                if teamCase == nil { status = "This folder is not a team case (no case.json)."; return }
+                if teamCase == nil { status = String(localized: "This folder is not a team case (no case.json).", bundle: L10n.bundle); return }
             }
-            guard let key = TeamIdentity.key() else { status = "Could not create this Mac's signing key."; return }
+            guard let key = TeamIdentity.key() else { status = String(localized: "Could not create this Mac's signing key.", bundle: L10n.bundle); return }
             memberID = try teamCase?.join(displayName: name, key: key)
             reload()
         } catch {
             KalsmritikoshLog.app.error("Team case failed: \(error.localizedDescription, privacy: .public)")
-            status = "Could not open the case: \(error.localizedDescription)"
+            status = String(localized: "Could not open the case: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -154,11 +154,11 @@ struct TeamReviewView: View {
             .map { (action: "code", objectRef: $0.ref, objectName: $0.name, value: $0.code.rawValue) }
         do {
             let n = try c.append(drafts, member: memberID, key: key)
-            status = "Published \(n) signed entr\(n == 1 ? "y" : "ies")."
+            status = String(localized: "\(n) signed entries published.", bundle: L10n.bundle)
             reload()
         } catch {
             KalsmritikoshLog.app.error("Team publish failed: \(error.localizedDescription, privacy: .public)")
-            status = "Could not write to the case folder: \(error.localizedDescription)"
+            status = String(localized: "Could not write to the case folder: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -167,11 +167,11 @@ struct TeamReviewView: View {
         let problems = c.verify().filter(\.isProblem)
         guard problems.isEmpty else {
             findings = c.verify()
-            status = "Not applied: a log failed verification (see above)."
+            status = String(localized: "Not applied: a log failed verification (see above).", bundle: L10n.bundle)
             return
         }
         let codes = c.currentCodes().compactMapValues { ReviewCode(rawValue: $0.value) }
         let r = await appState.applyTeamCodes(codes)
-        status = "Applied \(r.applied) code(s) to documents here; \(r.notHere) document(s) are not in this Mac's archive."
+        status = String(localized: "Codes applied to documents here: \(r.applied); documents not in this Mac's archive: \(r.notHere).", bundle: L10n.bundle)
     }
 }

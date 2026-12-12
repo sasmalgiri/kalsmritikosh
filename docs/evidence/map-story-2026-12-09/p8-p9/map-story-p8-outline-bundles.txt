@@ -1,0 +1,1 @@
+investigator Story at scale 0.26 (outline): 17 lines in the view become 6 bundles — item:allegation:af5f81a4-1a6a-40f3-8791-5522154d96b2 ↔ item:case:51301f37-d6a5-4991-ac4e-ab94831d122a ×1; item:case:51301f37-d6a5-4991-ac4e-ab94831d122a ↔ lane:work ×1; lane:documents ↔ lane:events ×3; lane:documents ↔ lane:people ×3; lane:events ↔ lane:people ×1; lane:money ↔ lane:people ×1

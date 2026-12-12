@@ -36,6 +36,12 @@ public struct LoaderRegistry: Sendable {
         r.register(AudioLoader(transcriber: SpeechTranscriber()))
         r.register(VideoLoader(transcriber: SpeechTranscriber()))
         r.register(ArchiveLoader())
+        // R5 (2026-12-06): the same format readers the production registry has (UniversalParserRegistryBuilder), so a side
+        // tool (Convert) reads a plist, a registry hive, a SQLite database or a Windows artifact the way the pipeline does.
+        r.register(PlistLoader()); r.register(RegistryHiveLoader()); r.register(SQLiteLoader())
+        r.register(DiscussionExportLoader()); r.register(CustodyManifestLoader())
+        r.register(EVTXLoader()); r.register(UtmpLoader()); r.register(ShellLinkLoader()); r.register(AmcacheLoader())
+        r.register(MFTLoader()); r.register(JumpListLoader()); r.register(PrefetchLoader())
         return r
     }
 

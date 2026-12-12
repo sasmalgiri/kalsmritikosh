@@ -1,0 +1,12 @@
+{
+ "_meta": {
+  "state": "needs_review",
+  "source": "machine draft (Claude), CS3 part A, 2026-12-10 — needs native professional review"
+ },
+ "NSDesktopFolderUsageDescription": "Para incorporar os arquivos que você mantém na Mesa ao seu registro de conhecimento privado.",
+ "NSDocumentsFolderUsageDescription": "Para incorporar e-mails, documentos, PDFs e outros arquivos ao seu registro de conhecimento privado.",
+ "NSDownloadsFolderUsageDescription": "Para incorporar os arquivos que você colocou em Downloads.",
+ "NSHumanReadableCopyright": "© 2026 Shrabani Sasmal. Todos os direitos reservados.",
+ "NSSpeechRecognitionUsageDescription": "O Kalsmritikosh transcreve no dispositivo o áudio e o vídeo que você converte ou incorpora, para torná-los pesquisáveis.",
+ "CFBundleName": "Investigations Made Easy"
+}

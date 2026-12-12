@@ -32,9 +32,11 @@ public struct TrendsView: View {
                 if loading {
                     ProgressView().frame(maxWidth: .infinity, alignment: .center).padding(.top, 40)
                 } else if totalEvents == 0 && entityKinds.isEmpty {
-                    ContentUnavailableView("Nothing to chart yet",
-                        systemImage: "chart.xyaxis.line",
-                        description: Text("Ingest and process some documents and their trends will appear here."))
+                    LedgerEmptyState {
+                        ContentUnavailableView("Nothing to chart yet",
+                            systemImage: "chart.xyaxis.line",
+                            description: Text("Add documents in Sources; once they are read, their trends appear here."))
+                    }
                 } else {
                     if !byYear.isEmpty { activityChart }
                     if !eventKinds.isEmpty { eventKindChart }
@@ -53,7 +55,7 @@ public struct TrendsView: View {
         VStack(alignment: .leading, spacing: 6) {
             Label("Trends", systemImage: "chart.xyaxis.line")
                 .font(.title2.bold())
-            Text("Patterns across everything you've ingested — when activity happened, what kinds of events dominate, and the makeup of the people and organizations involved.")
+            Text("Patterns across everything you've added — when activity happened, what kinds of events dominate, and the makeup of the people and organizations involved.")
                 .font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -67,7 +69,7 @@ public struct TrendsView: View {
                     .foregroundStyle(Color.accentColor)
             }
             .frame(height: 220)
-            Text("\(totalEvents) dated events across \(byYear.count) year(s).")
+            Text("Dated events: \(totalEvents) · years: \(byYear.count).")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
