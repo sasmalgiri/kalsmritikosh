@@ -16,6 +16,7 @@
 import {
   AI_BLOCKED_REQUEST_COUNTRIES, AI_BLOCKED_STOREFRONTS, PAYG, PAYG_DAILY_CREDITS, PAYG_PLAN, SANDBOX_DAILY_CREDITS, tokenAccount, LARGE_READ_MAX_INPUT_CHARS, MAX_INPUT_CHARS, MAX_OUTPUT_TOKENS, PLANS, REFUSALS, SELL_STOP_SHARE,
   TOPUP_CREDITS, accountToken, allowancePeriod, anthropicCost, creditsFor, dayKey, grantedTier, higherTier, maxInputTokens, weightedLength,
+  boundLength, nonAsciiUnits, EXACT_COUNT_NON_ASCII, TOKEN_OVERHEAD,
   monthKey, monthlyAllowance, ratesFor, refundSplit, reservationRates, effortFor, DEFAULT_ANTHROPIC_MODEL, sellable, statusFor, tokenCost, usd, validTopUp, worstCaseCost, YEARLY_PRODUCTS,
   type AnthropicUsage, type CacheUse, type Micro, type PlanPolicy, type Refusal, type Tier,
 } from "./policy.ts";
@@ -162,7 +163,10 @@ async function planStatus(sub: string, environment: string, env: Env, d: Deps): 
 /** The account a request spends from: an AI plan's (keyed by its originalTransactionId) or, pay as you go, a pack
  *  buyer's (`token:<appAccountToken>`; no allowance, pack credits only — `packsOnly`). */
 interface Account { sub: string; environment: string; plan: string; limits: PlanPolicy; packsOnly: boolean;
-                    period: { key: string; startsAt: number; endsAt: number }; day: string; monthlyCredits: number; dailyLimit: number }
+                    period: { key: string; startsAt: number; endsAt: number }; day: string; monthlyCredits: number; dailyLimit: number;
+                    /** Review 2026-12-12 (stranded packs): the same person's other accounts whose packs are spent after this
+                     *  account's own allowance and packs — proven by a verified pack of that account (`linkedPackAccount`). */
+                    packSubs?: string[] }
 
 /** The account a verified subscriber spends from. Production: the plan's anniversary month. Sandbox
  *  (TestFlight, App Review): its periods last minutes, so the allowance period is the UTC day — one
@@ -200,7 +204,7 @@ function paygAccount(sub: string, environment: string, env: Env, now: Date): Acc
 }
 
 async function receipt(a: Account, env: Env, d: Deps, extra: Record<string, unknown> = {}) {
-  const b = await d.store.balance(a.sub, a.period.key, a.day);
+  const b = await d.store.balance(a.sub, a.period.key, a.day, a.packSubs ?? []);
   const plan = a.limits;
   return {
     plan: a.plan, monthlyCredits: a.monthlyCredits,
@@ -222,24 +226,49 @@ export const FORWARDED_BLOCK_TYPES: readonly string[] = ["text", "image"];
 
 /** Input size of a Messages request: text characters, images counted at their token ceiling, and the
  *  dearest cache write it asks for. `unsupported` names a content block type that is not forwarded. */
-export function estimateMessagesInput(body: { system?: unknown; messages?: unknown[] }): { chars: number; images: number; cache: CacheUse; unsupported?: string } {
-  let chars = weightedLength(typeof body.system === "string" ? body.system : JSON.stringify(body.system ?? ""));
+export function estimateMessagesInput(body: { system?: unknown; messages?: unknown[] }): { chars: number; images: number; cache: CacheUse; unsupported?: string;
+                                                                                         boundChars: number; nonAscii: number } {
+  const texts: string[] = [typeof body.system === "string" ? body.system : JSON.stringify(body.system ?? "")];
   let images = 0;
   let unsupported: string | undefined;
   for (const m of body.messages ?? []) {
     const content = (m as { content?: unknown }).content;
-    if (typeof content === "string") { chars += weightedLength(content); continue; }
+    if (typeof content === "string") { texts.push(content); continue; }
     if (!Array.isArray(content)) { unsupported ??= "content"; continue; }
     for (const block of content as { type?: unknown; text?: string }[]) {
       const type = typeof block?.type === "string" ? block.type : "";
       if (!FORWARDED_BLOCK_TYPES.includes(type)) { unsupported ??= type || "untyped"; continue; }
-      if (type === "text") chars += weightedLength(block.text ?? "");
+      if (type === "text") texts.push(block.text ?? "");
       else images += 1;
     }
   }
+  let chars = 0, boundChars = 0, nonAscii = 0;
+  for (const t of texts) { chars += weightedLength(t); boundChars += boundLength(t); nonAscii += nonAsciiUnits(t); }
   const raw = JSON.stringify(body);
   const cache: CacheUse = !raw.includes("cache_control") ? "none" : /"ttl"\s*:\s*"1h"/.test(raw) ? "1h" : "5m";
-  return { chars, images, cache, ...(unsupported !== undefined ? { unsupported } : {}) };
+  return { chars, images, cache, boundChars, nonAscii, ...(unsupported !== undefined ? { unsupported } : {}) };
+}
+
+/** Review 2026-12-12 (deep dive 2026-12-02: "token estimate undercounts non-Latin text — the publisher pays the overrun").
+ *  The input tokens a request is reserved for. Mostly-ASCII text: the estimate (`maxInputTokens`, a safe ceiling for
+ *  English). Text with `EXACT_COUNT_NON_ASCII` or more non-ASCII units: Anthropic's token count of exactly this request
+ *  (the count endpoint is free and sends no reply) — never below the estimate; if it cannot be counted, the byte ceiling
+ *  (`boundLength`), which no tokenizer exceeds. The size limits keep the weighted estimate (the app's own sizing). */
+export async function sizedInputTokens(body: { system?: unknown; messages?: unknown[] }, size: ReturnType<typeof estimateMessagesInput>,
+                                       model: string, env: Env, d: Deps): Promise<number> {
+  const estimate = maxInputTokens(size.chars, size.images);
+  if (size.nonAscii < EXACT_COUNT_NON_ASCII) return estimate;
+  try {
+    const res = await d.fetcher("https://api.anthropic.com/v1/messages/count_tokens", {
+      method: "POST", headers: ANTHROPIC_HEADERS(env),
+      body: JSON.stringify({ model, messages: body.messages, ...(body.system !== undefined ? { system: body.system } : {}) }),
+    });
+    if (res.ok) {
+      const counted = Number(((await res.json()) as { input_tokens?: unknown }).input_tokens);
+      if (Number.isFinite(counted) && counted > 0) return Math.max(estimate, Math.ceil(counted) + TOKEN_OVERHEAD);
+    }
+  } catch { /* not counted: the byte ceiling below */ }
+  return Math.max(estimate, maxInputTokens(size.boundChars, size.images));
 }
 
 /** Reserve, call, settle — one provider call. `call` returns the reply and its actual cost (null =
@@ -252,7 +281,7 @@ async function metered(a: Account, provider: Provider, worstMicro: Micro, ceilin
   if (!(await d.store.reserveSpend(month, provider, worstMicro, caps(env)[provider], stopAt(env, provider)))) {
     return refuse(REFUSALS.capacityPaused());
   }
-  const held = await d.store.reserveCredits(a.sub, a.period.key, a.monthlyCredits, a.day, a.dailyLimit, reserved);
+  const held = await d.store.reserveCredits(a.sub, a.period.key, a.monthlyCredits, a.day, a.dailyLimit, reserved, a.packSubs ?? []);
   if (!held.ok) {
     await d.store.adjustSpend(month, provider, -worstMicro);
     if (held.reason === "daily") return refuse(a.packsOnly ? REFUSALS.dailyLimitPacks(a.dailyLimit) : REFUSALS.dailyLimit(a.dailyLimit));
@@ -314,7 +343,7 @@ async function messages(req: Request, a: Account, env: Env, d: Deps): Promise<Re
   if (size.chars > (large ? LARGE_READ_MAX_INPUT_CHARS : MAX_INPUT_CHARS) || size.images > 20) return refuse(REFUSALS.tooLarge());
   const maxOut = Math.min(MAX_OUTPUT_TOKENS, Math.max(1024, Number(body.max_tokens ?? MAX_OUTPUT_TOKENS) || MAX_OUTPUT_TOKENS));
   const model = env.ANTHROPIC_MODEL ?? DEFAULT_ANTHROPIC_MODEL;
-  const inputTokens = maxInputTokens(size.chars, size.images);
+  const inputTokens = await sizedInputTokens(body, size, model, env, d);
   // Reserved at the dearest rate the request may be billed at (the model, or a fallback model).
   const worst = worstCaseCost(inputTokens, maxOut, reservationRates(model), size.cache);
   const plan = a.limits;
@@ -406,7 +435,7 @@ async function batchCreate(req: Request, a: Account, env: Env, d: Deps): Promise
   const maxOut = Math.min(MAX_OUTPUT_TOKENS, Math.max(1024, Number(body.max_tokens ?? MAX_OUTPUT_TOKENS) || MAX_OUTPUT_TOKENS));
   const model = env.ANTHROPIC_MODEL ?? DEFAULT_ANTHROPIC_MODEL;
   const rates = ratesFor(model);
-  const worst = Math.ceil(worstCaseCost(maxInputTokens(size.chars, size.images), maxOut, rates, size.cache) * rates.batch);
+  const worst = Math.ceil(worstCaseCost(await sizedInputTokens(body, size, model, env, d), maxOut, rates, size.cache) * rates.batch);
   const customId = typeof body.custom_id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(body.custom_id) ? body.custom_id : "case-read-1";
   const params = { model, max_tokens: maxOut, messages: body.messages, ...(body.system !== undefined ? { system: body.system } : {}),
                    output_config: { effort: effortFor(body.output_config?.effort) } };
@@ -415,7 +444,7 @@ async function batchCreate(req: Request, a: Account, env: Env, d: Deps): Promise
   const reserved = creditsFor(worst);
   if (reserved > ceiling) return refuse(REFUSALS.tooCostly(reserved, ceiling, large));
   if (!(await d.store.reserveSpend(month, "anthropic", worst, caps(env).anthropic, stopAt(env, "anthropic")))) return refuse(REFUSALS.capacityPaused());
-  const held = await d.store.reserveCredits(a.sub, a.period.key, a.monthlyCredits, a.day, a.dailyLimit, reserved);
+  const held = await d.store.reserveCredits(a.sub, a.period.key, a.monthlyCredits, a.day, a.dailyLimit, reserved, a.packSubs ?? []);
   if (!held.ok) {
     await d.store.adjustSpend(month, "anthropic", -worst);
     if (held.reason === "daily") return refuse(a.packsOnly ? REFUSALS.dailyLimitPacks(a.dailyLimit) : REFUSALS.dailyLimit(a.dailyLimit));
@@ -563,7 +592,14 @@ async function payAsYouGo(req: Request, url: URL, tx: SignedTransaction, env: En
     return topUpPayg(req, a, tx.appAccountToken ?? "", env, d);
   }
   const own = await d.store.topUpRecord(tx.transactionId);
-  if (!own || own.revoked || own.sub !== sub) return refuse(REFUSALS.noPackAccount());
+  if (!own || own.revoked) return refuse(REFUSALS.noPackAccount());
+  if (own.sub !== sub) {
+    // Review 2026-12-12 (stranded packs): a pack bought with an AI plan carries that plan's derived token and is on record
+    // for the plan. When the plan has lapsed the person proves the pack with its own signed transaction: the plan's packs
+    // are spent from here (never its allowance — pay as you go has none). Any other mismatch is still refused.
+    if (own.sub.includes(":") || await accountToken(own.sub) !== (tx.appAccountToken ?? "").toLowerCase()) return refuse(REFUSALS.noPackAccount());
+    a.packSubs = [own.sub];
+  }
   if (url.pathname === "/v1/status") {
     const spentA = await d.store.spent(monthKey(d.now()), "anthropic");
     return json({ active: true, paused: spentA >= stopAt(env, "anthropic"), sellable: sellable(spentA, caps(env).anthropic), transcription: Boolean(env.GEMINI_API_KEY),
@@ -575,6 +611,27 @@ async function payAsYouGo(req: Request, url: URL, tx: SignedTransaction, env: En
   if (url.pathname === "/v1/batch/create") return batchCreate(req, a, env, d);   // AI-24
   if (url.pathname === "/v1/batch/result") return batchResult(req, a, env, d);   // AI-24
   return refuse(REFUSALS.badRequest("unknown path"));
+}
+
+/** Review 2026-12-12 (stranded packs): the header with a pay-as-you-go pack's signed transaction, sent beside an AI plan's
+ *  credential, so packs bought without a plan are spent after the plan's allowance and its own packs. */
+export const PACK_TRANSACTION_HEADER = "x-kals-pack-transaction";
+
+/** The pay-as-you-go account a request may also spend packs from: the header's pack must verify to Apple's root, be a
+ *  credit pack in the plan credential's environment, and be on the relay's record for that pack's own token account,
+ *  unrefunded. Anything else links nothing (the request is served from the plan alone, never refused for it). */
+async function linkedPackAccount(req: Request, environment: string, env: Env, d: Deps): Promise<string | null> {
+  const jws = req.headers.get(PACK_TRANSACTION_HEADER)?.trim() ?? "";
+  if (!jws) return null;
+  const v = await verifyCredential(jws, {
+    bundleId: env.BUNDLE_ID, now: d.now(), roots: d.appleRoots, cache: d.verified ?? VERIFIED,
+    environments: env.APPLE_ENVIRONMENTS ? env.APPLE_ENVIRONMENTS.split(",").map((e) => e.trim()).filter(Boolean) : undefined,
+  });
+  if (!v.ok || v.kind !== "pack" || v.tx.environment !== environment) return null;
+  const account = tokenAccount(v.tx.appAccountToken, v.tx.environment);
+  if (!account) return null;
+  const own = await d.store.topUpRecord(v.tx.transactionId);
+  return own && !own.revoked && own.sub === account ? account : null;
 }
 
 export async function handle(req: Request, env: Env, d: Deps): Promise<Response> {
@@ -599,6 +656,8 @@ export async function handle(req: Request, env: Env, d: Deps): Promise<Response>
   if (!status.tier) return refuse(REFUSALS.notSubscribed());
   const now = d.now();
   const a = accountFor(sub, verified.tx.environment, { ...status, tier: status.tier }, env, now);
+  const linked = await linkedPackAccount(req, verified.tx.environment, env, d);
+  if (linked && linked !== sub) a.packSubs = [linked];
   // GET or POST: the app's network helper sends POST only.
   if (url.pathname === "/v1/status") {
     const spentA = await d.store.spent(monthKey(now), "anthropic");

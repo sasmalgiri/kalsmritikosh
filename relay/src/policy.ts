@@ -215,6 +215,31 @@ export function weightedLength(s: string): number {
   return n;
 }
 
+/** Review 2026-12-12 (deep dive 2026-12-02: the estimate undercounts non-Latin text) — the weights above are typical
+ *  rates, not a bound. A byte-level tokenizer never makes more tokens than the text's UTF-8 bytes, so this weight (three
+ *  times the UTF-8 bytes of each non-ASCII unit, ASCII as above) is a hard ceiling. It is used only when the relay
+ *  cannot count the request exactly (`sizedInputTokens`). */
+export function boundLength(s: string): number {
+  let n = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    // A surrogate half is half of a 4-byte character: 2 bytes each.
+    n += c < 0x80 ? 1 : 3 * (c < 0x800 ? 2 : c >= 0xd800 && c <= 0xdfff ? 2 : 3);
+  }
+  return n;
+}
+
+/** UTF-16 units outside ASCII. */
+export function nonAsciiUnits(s: string): number {
+  let n = 0;
+  for (let i = 0; i < s.length; i++) if (s.charCodeAt(i) >= 0x80) n++;
+  return n;
+}
+
+/** Review 2026-12-12 — from this many non-ASCII units a request is counted exactly before it is reserved (a few accented
+ *  letters or symbols in an English request do not need it). */
+export const EXACT_COUNT_NON_ASCII = 200;
+
 /** Tokens a text is at most worth, conservatively. */
 export function maxTokensForText(chars: number): number {
   return Math.ceil(chars / CHARS_PER_TOKEN) + TOKEN_OVERHEAD;

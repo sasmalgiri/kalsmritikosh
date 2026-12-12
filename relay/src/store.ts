@@ -30,10 +30,12 @@ export interface Store {
 
   /** Reserve `credits`: the day's limit first, then the period's allowance, then unrevoked top-ups
    *  oldest first. All or nothing. */
-  reserveCredits(sub: string, period: string, allowance: number, day: string, dailyLimit: number, credits: number): Promise<CreditReservation>;
+  /** `packSubs` (review 2026-12-12, stranded packs): other accounts of the same person whose packs may be spent after
+   *  this account's own allowance and packs — a lapsed plan's packs from pay as you go, pay-as-you-go packs from a plan. */
+  reserveCredits(sub: string, period: string, allowance: number, day: string, dailyLimit: number, credits: number, packSubs?: string[]): Promise<CreditReservation>;
   /** Give credits back (the unused part of a reservation, or all of it after a failure). */
   releaseCredits(sub: string, period: string, day: string, fromAllowance: number, fromTopUps: TopUpTake[]): Promise<void>;
-  balance(sub: string, period: string, day: string): Promise<Balance>;
+  balance(sub: string, period: string, day: string, packSubs?: string[]): Promise<Balance>;
 
   /** Credit a verified pack once; false when this transaction was already credited. */
   creditTopUp(transactionId: string, sub: string, productId: string, purchasedAt: number, credits: number): Promise<boolean>;
@@ -84,22 +86,24 @@ export class MemoryStore implements Store {
   }
   async spent(month: string, provider: Provider): Promise<Micro> { return this.spend.get(`${month}|${provider}`) ?? 0; }
 
-  private usable(sub: string) {
-    return [...this.topups.entries()].filter(([, t]) => t.sub === sub && !t.revoked && t.remaining > 0)
-      .sort((a, b) => a[1].purchasedAt - b[1].purchasedAt);
+  /** The packs that may be spent: the account's own first, then its linked accounts', each oldest first. */
+  private usable(sub: string, packSubs: string[] = []) {
+    const subs = [sub, ...packSubs];
+    return [...this.topups.entries()].filter(([, t]) => subs.includes(t.sub) && !t.revoked && t.remaining > 0)
+      .sort((a, b) => subs.indexOf(a[1].sub) - subs.indexOf(b[1].sub) || a[1].purchasedAt - b[1].purchasedAt);
   }
 
-  async reserveCredits(sub: string, period: string, allowance: number, day: string, dailyLimit: number, credits: number): Promise<CreditReservation> {
+  async reserveCredits(sub: string, period: string, allowance: number, day: string, dailyLimit: number, credits: number, packSubs: string[] = []): Promise<CreditReservation> {
     const ak = `${sub}|${period}`, dk = `${sub}|${day}`;
     const used = this.allowance.get(ak) ?? 0;
-    const topUps = this.usable(sub).reduce((s, [, t]) => s + t.remaining, 0);
+    const topUps = this.usable(sub, packSubs).reduce((s, [, t]) => s + t.remaining, 0);
     const balance = Math.max(0, allowance - used) + topUps;
     if ((this.daily.get(dk) ?? 0) + credits > dailyLimit) return { ok: false, reason: "daily", balance };
     if (balance < credits) return { ok: false, reason: "credits", balance };
     const fromAllowance = Math.min(credits, Math.max(0, allowance - used));
     let rest = credits - fromAllowance;
     const fromTopUps: TopUpTake[] = [];
-    for (const [id, t] of this.usable(sub)) {
+    for (const [id, t] of this.usable(sub, packSubs)) {
       if (rest === 0) break;
       const n = Math.min(rest, t.remaining);
       t.remaining -= n; rest -= n;
@@ -120,9 +124,9 @@ export class MemoryStore implements Store {
     }
     this.daily.set(dk, Math.max(0, (this.daily.get(dk) ?? 0) - back));
   }
-  async balance(sub: string, period: string, day: string): Promise<Balance> {
+  async balance(sub: string, period: string, day: string, packSubs: string[] = []): Promise<Balance> {
     return { allowanceUsed: this.allowance.get(`${sub}|${period}`) ?? 0,
-             topUps: this.usable(sub).reduce((s, [, t]) => s + t.remaining, 0),
+             topUps: this.usable(sub, packSubs).reduce((s, [, t]) => s + t.remaining, 0),
              dailyUsed: this.daily.get(`${sub}|${day}`) ?? 0 };
   }
   async creditTopUp(transactionId: string, sub: string, productId: string, purchasedAt: number, credits: number): Promise<boolean> {
@@ -188,12 +192,18 @@ export class D1Store implements Store {
     return (await this.q("SELECT micro FROM spend WHERE month = ?1 AND provider = ?2", month, provider).first<{ micro: number }>())?.micro ?? 0;
   }
 
-  async reserveCredits(sub: string, period: string, allowance: number, day: string, dailyLimit: number, credits: number): Promise<CreditReservation> {
+  /** The packs that may be spent (the account's own first, then its linked accounts', each oldest first). */
+  private packRows(sub: string, packSubs: string[]) {
+    return this.q("SELECT transaction_id, remaining FROM topups WHERE sub IN (SELECT value FROM json_each(?1)) AND revoked = 0 AND remaining > 0 ORDER BY sub <> ?2, purchased_at",
+                  JSON.stringify([sub, ...packSubs]), sub);
+  }
+
+  async reserveCredits(sub: string, period: string, allowance: number, day: string, dailyLimit: number, credits: number, packSubs: string[] = []): Promise<CreditReservation> {
     // Speed PERF-21 (owner 2026-11-23) — not tested yet: through D1 batch() when the database has it (3 round trips
     // instead of 5 + one per top-up); the same conditional updates, so the all-or-nothing rule is unchanged.
-    if (this.db.batch) return this.reserveCreditsBatched(sub, period, allowance, day, dailyLimit, credits);
+    if (this.db.batch) return this.reserveCreditsBatched(sub, period, allowance, day, dailyLimit, credits, packSubs);
     const bal = async () => {
-      const b = await this.balance(sub, period, day);
+      const b = await this.balance(sub, period, day, packSubs);
       return Math.max(0, allowance - b.allowanceUsed) + b.topUps;
     };
     // 1. The day's limit (one conditional update).
@@ -219,8 +229,7 @@ export class D1Store implements Store {
     let rest = credits - fromAllowance;
     const fromTopUps: TopUpTake[] = [];
     if (rest > 0) {
-      const rows = (await this.q("SELECT transaction_id, remaining FROM topups WHERE sub = ?1 AND revoked = 0 AND remaining > 0 ORDER BY purchased_at", sub)
-        .all<{ transaction_id: string; remaining: number }>()).results;
+      const rows = (await this.packRows(sub, packSubs).all<{ transaction_id: string; remaining: number }>()).results;
       for (const r of rows) {
         if (rest === 0) break;
         const n = Math.min(rest, r.remaining);
@@ -240,10 +249,10 @@ export class D1Store implements Store {
    *  (2) the allowance take, (3) every planned top-up take — each update conditional, as in the sequential path. Takes
    *  that lost a race fall back to the sequential steps; not enough credits gives everything back. */
   private async reserveCreditsBatched(sub: string, period: string, allowance: number, day: string, dailyLimit: number,
-                                      credits: number): Promise<CreditReservation> {
+                                      credits: number, packSubs: string[]): Promise<CreditReservation> {
     const batch = this.db.batch!.bind(this.db);
     const bal = async () => {
-      const b = await this.balance(sub, period, day);
+      const b = await this.balance(sub, period, day, packSubs);
       return Math.max(0, allowance - b.allowanceUsed) + b.topUps;
     };
     const first = await batch([
@@ -251,7 +260,7 @@ export class D1Store implements Store {
       this.q("UPDATE daily SET used = used + ?3 WHERE sub = ?1 AND day = ?2 AND used + ?3 <= ?4", sub, day, credits, dailyLimit),
       this.q("INSERT OR IGNORE INTO allowance (sub, period, used) SELECT ?1, ?2, 0 WHERE ?3 > 0", sub, period, allowance),
       this.q("SELECT used FROM allowance WHERE sub = ?1 AND period = ?2", sub, period),
-      this.q("SELECT transaction_id, remaining FROM topups WHERE sub = ?1 AND revoked = 0 AND remaining > 0 ORDER BY purchased_at", sub),
+      this.packRows(sub, packSubs),
     ]);
     if (first[1]?.meta.changes !== 1) return { ok: false, reason: "daily", balance: await bal() };
     const used = ((first[3]?.results ?? [])[0] as { used?: number } | undefined)?.used ?? 0;
@@ -262,14 +271,16 @@ export class D1Store implements Store {
                                                                       sub, period, credits, allowance).run()).meta.changes === 1) {
       fromAllowance = credits;   // second review (2026-12-02): the whole request in one conditional update
     } else if (allowance > 0) {
-      let seen = used;
-      for (let attempt = 0; attempt < 10; attempt++) {
-        const take = Math.min(credits, Math.max(0, allowance - seen));
-        if (take === 0) break;
-        const u = await this.q("UPDATE allowance SET used = used + ?3 WHERE sub = ?1 AND period = ?2 AND used = ?4", sub, period, take, seen).run();
-        if (u.meta.changes === 1) { fromAllowance = take; break; }
-        seen = (await this.q("SELECT used FROM allowance WHERE sub = ?1 AND period = ?2", sub, period).first<{ used: number }>())?.used ?? 0;
-      }
+      // Review 2026-12-12 (deep dive 2026-12-02 "allowance falls back to packs under contention"): what is left of the
+      // allowance is taken in ONE transaction — D1 runs a batch as a single SQL transaction, so the read and the capped
+      // update see the same row and no other request can move it in between. The earlier compare-and-swap retried ten
+      // times and then charged bought packs while allowance was still left.
+      const take = await batch([
+        this.q("SELECT used FROM allowance WHERE sub = ?1 AND period = ?2", sub, period),
+        this.q("UPDATE allowance SET used = MIN(?4, used + ?3) WHERE sub = ?1 AND period = ?2 AND used < ?4", sub, period, credits, allowance),
+      ]);
+      const before = ((take[0]?.results ?? [])[0] as { used?: number } | undefined)?.used ?? allowance;
+      if (take[1]?.meta.changes === 1) fromAllowance = Math.min(credits, Math.max(0, allowance - before));
     }
     // Top-ups, oldest first: every planned take in ONE batch, each conditional.
     let rest = credits - fromAllowance;
@@ -288,8 +299,7 @@ export class D1Store implements Store {
       }
       // A take that lost a race: the rest from the top-ups as they are now, one by one.
       if (rest > 0) {
-        const now = (await this.q("SELECT transaction_id, remaining FROM topups WHERE sub = ?1 AND revoked = 0 AND remaining > 0 ORDER BY purchased_at", sub)
-          .all<{ transaction_id: string; remaining: number }>()).results;
+        const now = (await this.packRows(sub, packSubs).all<{ transaction_id: string; remaining: number }>()).results;
         for (const r of now) {
           if (rest === 0) break;
           const n = Math.min(rest, r.remaining);
@@ -314,9 +324,10 @@ export class D1Store implements Store {
     }
     if (back > 0) await this.q("UPDATE daily SET used = MAX(0, used - ?3) WHERE sub = ?1 AND day = ?2", sub, day, back).run();
   }
-  async balance(sub: string, period: string, day: string): Promise<Balance> {
+  async balance(sub: string, period: string, day: string, packSubs: string[] = []): Promise<Balance> {
     const a = await this.q("SELECT used FROM allowance WHERE sub = ?1 AND period = ?2", sub, period).first<{ used: number }>();
-    const t = await this.q("SELECT COALESCE(SUM(remaining), 0) AS left FROM topups WHERE sub = ?1 AND revoked = 0", sub).first<{ left: number }>();
+    const t = await this.q("SELECT COALESCE(SUM(remaining), 0) AS left FROM topups WHERE sub IN (SELECT value FROM json_each(?1)) AND revoked = 0",
+                           JSON.stringify([sub, ...packSubs])).first<{ left: number }>();
     const d = await this.q("SELECT used FROM daily WHERE sub = ?1 AND day = ?2", sub, day).first<{ used: number }>();
     return { allowanceUsed: a?.used ?? 0, topUps: t?.left ?? 0, dailyUsed: d?.used ?? 0 };
   }

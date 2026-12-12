@@ -71,6 +71,10 @@ answer.
 2. Estimates the **worst case**: input tokens (characters ÷ 3 + 64, images at 1,600 tokens) × the
    dearest input rate the request could be billed at (×2 if it asks for a 1-hour cache write, ×1.25 for
    a 5-minute one) + `max_tokens` (capped at 24,000) × the output rate.
+   Text in other scripts (200 or more non-ASCII characters) is reserved for Anthropic's own count of exactly
+   that request (`/v1/messages/count_tokens`, free, no reply generated), never below the estimate; if the count
+   cannot be had, for the byte ceiling (one token per UTF-8 byte at most) — so a Hindi, Chinese or Arabic request
+   is never reserved below what it costs (review 2026-12-12).
    Only `text` and `image` content blocks are forwarded (what the app sends); any other block type (a
    `document`, tool results…) cannot be sized in advance and is refused (`bad-request`, 400).
 3. Refuses (`too-costly`, 413) if that exceeds 400 credits — or the plan's case limit when the app sent
@@ -78,6 +82,11 @@ answer.
 4. Reserves the worst case against the global cap (refused with `capacity-paused` once 90 % of it is
    spent), then from the subscriber: the day's limit (`daily-limit`), the month's allowance, then credit
    packs (`credits-used` when it does not fit — nothing is sent, nothing is truncated).
+   The month's allowance is taken in one transaction (a D1 batch), so busy moments never move a charge onto
+   packs while allowance is left. Packs follow the person (review 2026-12-12): a pack bought with a plan is still
+   spent after the plan lapses (its own signed transaction is the pay-as-you-go credential), and a plan request
+   that carries a pay-as-you-go pack's signed transaction in `x-kals-pack-transaction` spends those packs after
+   the plan's allowance and its own packs.
 5. Forwards with the model and output ceiling fixed here.
 6. Reads `usage` (input, cache writes 5m/1h, cache reads, output incl. thinking) and charges the
    **actual** cost — rounded up to whole credits, at least 1, never more than reserved — and gives the

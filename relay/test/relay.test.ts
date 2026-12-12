@@ -1,7 +1,7 @@
 // AI relay tests — Node's built-in runner, a fake Apple and fake providers. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LIVE_HOLD_MS, appleNotification, estimateMessagesInput, handle, publicSellable, purgeOld, settleStaleBatches, type Env, type Deps } from "../src/index.ts";
+import { LIVE_HOLD_MS, PACK_TRANSACTION_HEADER, appleNotification, estimateMessagesInput, handle, publicSellable, purgeOld, settleStaleBatches, type Env, type Deps } from "../src/index.ts";
 import { MemoryStore } from "../src/store.ts";
 import { readFileSync } from "node:fs";
 import { APPLE_ROOT_CA_G3, GRACE_TOLERANCE_MS, LEGACY_SUBSCRIPTION_HEADER, SIGNED_TRANSACTION_HEADER, VERIFY_TTL_MS, VerificationCache,
@@ -10,6 +10,7 @@ import {
   ANTHROPIC_RATES, APPLE_STATUS, DEFAULT_ANTHROPIC_MODEL, FALLBACK_MODELS, dearestRates, ratesFor, reservationRates, CHARS_PER_TOKEN, IMAGE_TOKENS, LARGE_READ_MAX_INPUT_CHARS, MAX_OUTPUT_TOKENS, PLANS, PRODUCTS,
   TOKEN_OVERHEAD, accountToken, allowancePeriod, anthropicCost, creditsFor, dayKey, grantedTier, maxInputTokens, maxTokensForText,
   monthKey, monthlyAllowance, refundSplit, sellable, usd, weightedLength, worstCaseCost, SANDBOX_DAILY_CREDITS,
+  boundLength, reservationRates as rr, EXACT_COUNT_NON_ASCII,
 } from "../src/policy.ts";
 
 const NOW = new Date("2026-11-15T10:00:00Z");
@@ -55,6 +56,9 @@ interface World {
   usage: Record<string, unknown>;
   packs: Record<string, Pack>;
   now: Date;
+  /** Review 2026-12-12 — Anthropic's token count for /v1/messages/count_tokens (null: the count fails). */
+  counted?: number | null;
+  countCalls?: number;
 }
 
 function world(over: Partial<World> = {}): World {
@@ -80,6 +84,10 @@ async function setup(w: World, envOver: Partial<Env> = {}) {
       }
       return Response.json({ data: [{ lastTransactions: w.subs.map((s) => ({ status: s.status,
         signedTransactionInfo: fakeJWS({ productId: s.productId, originalTransactionId: SUB, transactionId: SUB, expiresDate: s.expires, purchaseDate: s.purchaseDate }) })) }] });
+    }
+    if (url.includes("count_tokens")) {
+      w.countCalls = (w.countCalls ?? 0) + 1;
+      return w.counted === null ? new Response("overloaded", { status: 529 }) : Response.json({ input_tokens: w.counted ?? 1000 });
     }
     w.providerBodies.push(String(init?.body ?? ""));
     if (url.includes("anthropic")) {
@@ -846,14 +854,17 @@ test("pay as you go: a subscriber's packs still go to the subscription; a pay-as
   assert.equal(s.store.topups.get("4000000000000001")!.sub, SUB, "credited to the subscription, exactly as before");
   assert.equal(r.kals.plan, "ai");
   assert.equal((await handle(post("/v1/topup", { transactionId: PACK1 }), s.env, s.deps)).status, 400, "the plan's account takes only its own token's packs");
-  // The plan's pack presented as a pay-as-you-go credential: its record belongs to the plan, so nothing opens.
+  // Review 2026-12-12 (stranded packs): the plan's pack presented as a pay-as-you-go credential (the plan lapsed) spends
+  // the plan's packs — packs only, never the plan's allowance. (It opened nothing before: the credits were stranded.)
   const planPack = await signTx({ productId: PRODUCTS.credits500, originalTransactionId: "4000000000000001", transactionId: "4000000000000001",
                                   appAccountToken: subToken, expiresDate: undefined });
-  assert.equal((await handle(ask(question, planPack), s.env, s.deps)).status, 402);
+  const lapsed = await kals(await handle(ask(question, planPack), s.env, s.deps));
+  assert.equal(lapsed.topUps, 500 - lapsed.charged);
+  assert.equal(s.store.allowance.get(`${SUB}|${period(w)}`) ?? 0, 0, "the plan's allowance is not touched");
   // The subscriber spends allowance then the plan's packs, as before.
   s.store.allowance.set(`${SUB}|${period(w)}`, PLANS.ai.monthlyCredits);
   const k = await kals(await handle(ask(question), s.env, s.deps));
-  assert.equal(k.topUps, 500 - k.charged);
+  assert.equal(k.topUps, 500 - lapsed.charged - k.charged);
 });
 
 test("pay as you go: Sandbox packs have their own account at the Sandbox ceiling; PAYG_DAILY_CREDITS sets the Production day; the global cap and size limits apply as for plans", async () => {
@@ -946,4 +957,92 @@ test("second review: text in other scripts is counted at its weight — never re
   const english = estimateMessagesInput({ system: "", messages: [{ role: "user", content: "paid" }] }).chars;
   const hindi = estimateMessagesInput({ system: "", messages: [{ role: "user", content: "भुगतान" }] }).chars;
   assert.ok(hindi > english * 4, `${hindi} vs ${english}`);
+});
+
+// MARK: - Review 2026-12-12: the deep dive's open relay money items
+
+test("review 2026-12-12: non-Latin text is reserved for Anthropic's exact count, never below the estimate; ASCII is not counted", async () => {
+  const hindi = "भुगतान की तारीख क्या थी? ".repeat(40);   // 1,000 UTF-16 units, all but spaces and "?" Devanagari
+  assert.ok([...hindi].filter((c) => c.charCodeAt(0) >= 0x80).length >= EXACT_COUNT_NON_ASCII);
+  const body = { max_tokens: 2000, messages: [{ role: "user", content: hindi }] };
+  const size = estimateMessagesInput(body);
+  const estimate = maxInputTokens(size.chars, size.images);
+  // The count is far above the weighted estimate: the reservation follows the count.
+  const w = world({ counted: estimate * 3 }); const s = await setup(w);
+  const k = await kals(await handle(ask(body), s.env, s.deps));
+  assert.equal(w.countCalls, 1);
+  const expected = creditsFor(worstCaseCost(estimate * 3 + TOKEN_OVERHEAD, 2000, rr("claude-opus-5-5"), "none"));
+  assert.equal(k.reserved, expected, "reserved for the counted tokens");
+  assert.equal(JSON.parse(w.providerBodies[0]).messages[0].content, hindi, "the request itself is unchanged");
+  // A count below the estimate never lowers the reservation.
+  const low = world({ counted: 10 }); const sl = await setup(low);
+  assert.equal((await kals(await handle(ask(body), sl.env, sl.deps))).reserved, creditsFor(worstCaseCost(estimate, 2000, rr("claude-opus-5-5"), "none")));
+  // The count fails: the byte ceiling (3 UTF-8 bytes of each Devanagari unit), never the weighted estimate.
+  const down = world({ counted: null }); const sd = await setup(down);
+  const kd = await kals(await handle(ask(body), sd.env, sd.deps));
+  assert.equal(kd.reserved, creditsFor(worstCaseCost(maxInputTokens(boundLength(hindi), 0), 2000, rr("claude-opus-5-5"), "none")));
+  assert.ok(boundLength(hindi) > weightedLength(hindi));
+  // English (or a few accented letters): no count request, the estimate as before.
+  const en = world(); const se = await setup(en);
+  await handle(ask({ ...question, messages: [{ role: "user", content: "Zoë paid Müller € 5,000 — when? ".repeat(20) }] }), se.env, se.deps);
+  assert.equal(en.countCalls ?? 0, 0);
+});
+
+test("review 2026-12-12: the byte ceiling — ASCII 1, two-byte letters 6, three-byte 9, a four-byte emoji 12 (per 3 characters a token)", () => {
+  assert.equal(boundLength("abc"), 3);
+  assert.equal(boundLength("é"), 6);
+  assert.equal(boundLength("中"), 9);
+  assert.equal(boundLength("भ"), 9);
+  assert.equal(boundLength("😀"), 12);
+  // Text with no ASCII: three times its UTF-8 bytes (one token per byte at most); ASCII keeps the English rate.
+  assert.equal(boundLength("Zoë"), 2 + 6);
+  for (const t of ["éüñ", "中文测试", "हिन्दी", "ภาษาไทย", "😀👍"]) {
+    const bytes = new TextEncoder().encode(t).length;
+    assert.equal(boundLength(t), 3 * bytes, `${t}: never fewer tokens reserved than UTF-8 bytes`);
+  }
+});
+
+test("review 2026-12-12 (stranded packs): a lapsed plan's packs are spent with the pack's own signed transaction — never another plan's", async () => {
+  const subToken = await accountToken(SUB);
+  const PLAN_PACK = "4000000000000002";
+  const w = world({ packs: { [PLAN_PACK]: { productId: PRODUCTS.credits2000, purchaseDate: NOW.getTime() - DAY, appAccountToken: subToken } } });
+  const s = await setup(w);
+  assert.equal(((await (await handle(post("/v1/topup", { transactionId: PLAN_PACK }), s.env, s.deps)).json()) as { credited: boolean }).credited, true);
+  // The plan lapses (Apple: expired). The plan's credential opens nothing; the pack's own credential spends the pack.
+  w.subs = [{ ...w.subs[0], status: APPLE_STATUS.expired }]; await s.store.forgetStatus(SUB);
+  assert.equal((await handle(ask(question), s.env, s.deps)).status, 402);
+  const cred = await signTx({ productId: PRODUCTS.credits2000, originalTransactionId: PLAN_PACK, transactionId: PLAN_PACK, appAccountToken: subToken, expiresDate: undefined });
+  const k = await kals(await handle(ask(question, cred), s.env, s.deps)) as unknown as Record<string, unknown>;
+  assert.equal(k.packsOnly, true);
+  assert.equal(k.topUps, 2_000 - (k.charged as number));
+  assert.equal(s.store.topups.get(PLAN_PACK)!.remaining, 2_000 - (k.charged as number));
+  // A pack whose token is not that plan's derived token, presented for the plan's record: refused.
+  const forged = await signTx({ productId: PRODUCTS.credits2000, originalTransactionId: PLAN_PACK, transactionId: PLAN_PACK, appAccountToken: TOKEN, expiresDate: undefined });
+  assert.equal((await handle(ask(question, forged), s.env, s.deps)).status, 402);
+});
+
+test("review 2026-12-12 (stranded packs): a plan request may also spend this person's pay-as-you-go packs — after the allowance and the plan's own packs", async () => {
+  const w = paygWorld(); w.subs = world().subs; const s = await setup(w);
+  const payg = await packCred(PACK1);
+  await handle(post("/v1/topup", { transactionId: PACK1 }, {}, payg), s.env, s.deps);   // 500 credits on token:<TOKEN>
+  // The plan's allowance is used up: without the header the plan has nothing left.
+  s.store.allowance.set(`${SUB}|${period(w)}`, PLANS.ai.monthlyCredits);
+  assert.equal((await handle(ask(question), s.env, s.deps)).status, 402);
+  // With the pay-as-you-go pack's signed transaction beside the plan's credential: the packs are spent.
+  const k = await kals(await handle(ask(question, CRED, { [PACK_TRANSACTION_HEADER]: payg }), s.env, s.deps));
+  assert.equal(k.topUps, 500 - k.charged);
+  assert.equal(s.store.topups.get(PACK1)!.remaining, 500 - k.charged);
+  // The allowance first while it lasts: nothing from the packs.
+  s.store.allowance.set(`${SUB}|${period(w)}`, 0);
+  const before = s.store.topups.get(PACK1)!.remaining;
+  const a = await kals(await handle(ask(question, CRED, { [PACK_TRANSACTION_HEADER]: payg }), s.env, s.deps));
+  assert.equal(s.store.topups.get(PACK1)!.remaining, before);
+  assert.equal(a.allowanceLeft, PLANS.ai.monthlyCredits - a.charged);
+  // A pack not on the relay's record, a refunded one, or a forged one links nothing (the plan alone answers).
+  s.store.allowance.set(`${SUB}|${period(w)}`, PLANS.ai.monthlyCredits);
+  for (const header of [await packCred(PACK2, { productId: PRODUCTS.credits2000 }), await packCred(PACK1, {}, { key: CHAIN.rogueLeafKeyPkcs8 }), "garbage"]) {
+    assert.equal((await handle(ask(question, CRED, { [PACK_TRANSACTION_HEADER]: header }), s.env, s.deps)).status, 402);
+  }
+  await s.store.revokeTopUp(PACK1);
+  assert.equal((await handle(ask(question, CRED, { [PACK_TRANSACTION_HEADER]: payg }), s.env, s.deps)).status, 402);
 });
