@@ -85,6 +85,20 @@ public nonisolated struct PrivilegeReviewItem: Codable, Sendable, Equatable, Ide
     public var recipients: [PrivilegeRecipient]
     public var attachments: [PrivilegeAttachment]
     public var reviewedBy: String?
+    // Form standards §B2 (2026-12-12) — the log's original metadata, kept through the review (all optional, so a review
+    // saved before them reads unchanged): the document's date, type, author and role, copy recipients, control (Bates)
+    // number, a neutral description (what the document is, never what it says), its disposition and related documents,
+    // and the entry of the saved log it was migrated from.
+    public var documentDate: String?
+    public var documentType: String?
+    public var author: String?
+    public var authorRole: String?
+    public var cc: [PrivilegeRecipient]?
+    public var controlNumber: String?
+    public var neutralDescription: String?
+    public var disposition: PrivilegeDisposition?
+    public var relatedDocuments: [String]?
+    public var migratedFrom: UUID?
     public init(sourceVersionID: UUID? = nil, documentName: String, preview: String, recipients: [PrivilegeRecipient] = [], attachments: [PrivilegeAttachment] = []) {
         self.sourceVersionID = sourceVersionID; self.documentName = documentName; self.preview = preview
         self.classification = nil; self.reason = ""; self.furtherReview = false; self.recipients = recipients; self.attachments = attachments
@@ -114,29 +128,58 @@ public nonisolated struct PrivilegeReview: PersonaCaseWork, Equatable {
     public var cursor: Int
     public var redactedCopies: [PrivilegeRedactedCopy]
     public var decisions: [PersonaDecision]
+    /// Form standards §B2 — the columns the printed log shows, in order (nil: every column).
+    public var columns: [PrivilegeLogColumn]?
+    /// Form standards §B2 — categories agreed for this matter (with whom, when), offered beside the scheme's own.
+    public var agreedCategories: [PrivilegeAgreedCategory]?
+    /// Form standards §B2 — India: electronic-record certificate worksheets (Bharatiya Sakshya Adhiniyam, s.63 Schedule).
+    public var certificates: [BSAElectronicRecordCertificate]?
 
     public init(caseID: UUID, title: String, scheme: PrivilegeReviewScheme, items: [PrivilegeReviewItem]) {
         self.caseID = caseID; self.title = title; self.scheme = scheme; self.items = items; self.cursor = 0
         self.redactedCopies = []; self.decisions = []
     }
 
-    /// A saved FRCP privilege log keeps its historical US meanings: each entry's AC/WP code under the US scheme.
+    /// A saved FRCP privilege log keeps its historical US meanings: each entry's AC/WP code under the US scheme. Form
+    /// standards §B2 — and every field of the entry: date, type, author, recipients, CC, control number and the
+    /// description (as the neutral description), each in its own field (`reconcile(with:)` accounts for every one).
     public static func fromSavedLog(_ log: PrivilegeLog, caseID: UUID) -> PrivilegeReview {
-        var r = PrivilegeReview(caseID: caseID, title: log.title, scheme: .usFRCP, items: log.entries.map { e in
-            var i = PrivilegeReviewItem(documentName: e.bates.isEmpty ? e.docType : e.bates, preview: e.descriptionText,
-                                        recipients: e.recipients.split(separator: ";").map { PrivilegeRecipient(name: $0.trimmingCharacters(in: .whitespaces), restricted: false) })
-            i.classification = e.privilege.code; i.reason = e.descriptionText
-            return i
-        })
+        var r = PrivilegeReview(caseID: caseID, title: log.title, scheme: .usFRCP, items: log.entries.map(Self.migrated))
         r.cursor = r.items.count
         return r
     }
+
+    static func people(_ s: String) -> [PrivilegeRecipient] {
+        s.split(separator: ";").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.map { PrivilegeRecipient(name: $0, restricted: false) }
+    }
+
+    static func migrated(_ e: PLEntry) -> PrivilegeReviewItem {
+        var i = PrivilegeReviewItem(documentName: e.bates.isEmpty ? e.docType : e.bates, preview: e.descriptionText, recipients: people(e.recipients))
+        i.classification = e.privilege.code; i.reason = e.descriptionText
+        i.documentDate = PrivilegeLogColumn.blankToNil(e.date); i.documentType = PrivilegeLogColumn.blankToNil(e.docType)
+        i.author = PrivilegeLogColumn.blankToNil(e.author); i.cc = people(e.cc)
+        i.controlNumber = PrivilegeLogColumn.blankToNil(e.bates); i.neutralDescription = PrivilegeLogColumn.blankToNil(e.descriptionText)
+        i.disposition = .withheldInFull; i.migratedFrom = e.id
+        return i
+    }
+
+    /// The classifications this matter offers: the scheme's own, then the categories agreed for the matter.
+    public var classifications: [(id: String, label: String)] {
+        let agreed = (agreedCategories ?? []).map { (id: $0.id, label: $0.label) }
+        let base = scheme.classifications
+        guard let none = base.firstIndex(where: { $0.id == "none" }) else { return base + agreed }
+        var out = base
+        out.insert(contentsOf: agreed, at: none)
+        return out
+    }
+
+    public func label(of classification: String?) -> String? { classifications.first { $0.id == classification }?.label }
 
     /// Classify the current document with its reason and further-review flag, then move to the next (save-and-advance).
     /// Refused without a classification this scheme offers, or without a reason for a withheld document.
     public mutating func classifyAndAdvance(classification: String, reason: String, furtherReview: Bool, by reviewer: String) throws {
         guard items.indices.contains(cursor) else { throw PersonaWorkError.invalid(CaseContextText.text("slice.law.done", "Every document is classified.")) }
-        guard scheme.classifications.contains(where: { $0.id == classification }) else {
+        guard classifications.contains(where: { $0.id == classification }) else {
             throw PersonaWorkError.invalid(CaseContextText.text("slice.law.badCode", "That classification is not part of this matter's review scheme."))
         }
         let r = reason.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -180,31 +223,15 @@ public nonisolated struct PrivilegeReview: PersonaCaseWork, Equatable {
     public var remaining: Int { items.filter { $0.classification == nil }.count }
 
     /// The privilege log in the scheme's own wording (no withheld attachment name or restricted recipient appears).
+    /// Form standards §B2 — a table of the matter's configured columns (control number, date, type, author and role,
+    /// recipients, CC, neutral description, basis, disposition, related documents), then the notes per entry.
     public func markdown() -> String {
         var o = "# " + CaseContextText.text("slice.law.title", "Privilege review log") + " — \(title)\n\n"
         o += "**" + CaseContextText.text("slice.law.scheme", "Review scheme") + ":** \(scheme.label)\n\n"
         if remaining > 0 { o += "_" + String(format: CaseContextText.text("slice.common.partial", "Partial: %lld item(s) not yet done."), remaining) + "_\n\n" }
-        for (n, i) in items.enumerated() {
-            let label = scheme.classifications.first { $0.id == i.classification }?.label ?? CaseContextText.text("slice.law.unclassified", "Not yet classified")
-            o += "\(n + 1). **\(i.documentName)** — \(label)"
-            if !i.reason.isEmpty { o += " — \(i.reason)" }
-            if i.furtherReview { o += " · " + CaseContextText.text("slice.law.further", "flagged for further review") }
-            o += "\n"
-            let open = i.recipients.filter { !$0.restricted }.map(\.name)
-            if !open.isEmpty { o += "   - " + CaseContextText.text("slice.law.recipients", "Recipients") + ": " + open.joined(separator: "; ") + "\n" }
-            let restricted = i.recipients.filter(\.restricted).count
-            if restricted > 0 { o += "   - " + String(format: CaseContextText.text("slice.law.restricted", "%lld recipient(s) withheld"), restricted) + "\n" }
-            for a in i.attachments {
-                if scheme.isWithheld(a.classification) {
-                    o += "   - " + CaseContextText.text("slice.law.attachmentWithheld", "Attachment withheld") + ": " + (scheme.classifications.first { $0.id == a.classification }?.label ?? a.classification) + " — \(a.reason)\n"
-                } else {
-                    o += "   - " + CaseContextText.text("slice.law.attachment", "Attachment") + ": \(a.name)\n"
-                }
-            }
-            if let c = redactedCopies.first(where: { $0.itemID == i.id }) {
-                o += "   - " + (c.validated ? CaseContextText.text("slice.law.copyValid", "Outgoing redacted copy validated") : CaseContextText.text("slice.law.copyInvalid", "Outgoing redacted copy FAILED validation")) + " (SHA-256 \(c.sha256.prefix(12))…)\n"
-            }
-        }
+        o += PrivilegeLogTable.agreedLegend(self)
+        o += PrivilegeLogTable.table(self)
+        o += PrivilegeLogTable.notes(self)
         return o + PersonaSliceText.decisions(decisions)
     }
 }

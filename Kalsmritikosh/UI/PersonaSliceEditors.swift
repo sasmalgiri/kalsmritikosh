@@ -53,6 +53,10 @@ struct LawyerSliceEditor: View {
     @State private var newRecipients = ""
     @State private var newRestricted = ""
     @State private var newAttachments = ""
+    @State private var agreedLabel = ""
+    @State private var agreedWith = ""
+    @State private var agreedOn = ""
+    @State private var executionEvidence = ""
 
     private var current: Int? { review.items.indices.contains(review.cursor) ? review.cursor : nil }
 
@@ -69,6 +73,8 @@ struct LawyerSliceEditor: View {
                 if let i = current { reviewPane(i) } else { doneNote }
             }
             addDocument
+            logSettings
+            if review.scheme == .indiaPilot { certificateSection }
         }
     }
 
@@ -91,7 +97,7 @@ struct LawyerSliceEditor: View {
     }
 
     private func label(_ code: String?) -> String {
-        review.scheme.classifications.first { $0.id == code }?.label ?? CaseContextText.text("slice.law.unclassified", "Not yet classified")
+        review.classifications.first { $0.id == code }?.label ?? CaseContextText.text("slice.law.unclassified", "Not yet classified")
     }
 
     private func reviewPane(_ i: Int) -> some View {
@@ -123,7 +129,7 @@ struct LawyerSliceEditor: View {
             SliceBox(title: CaseContextText.text("slice.ui.law.coding", "Classification")) {
                 Picker(CaseContextText.text("slice.ui.law.classification", "Classification"), selection: $classification) {
                     Text(CaseContextText.text("slice.ui.choose", "Choose…")).tag("")
-                    ForEach(review.scheme.classifications, id: \.id) { Text($0.label).tag($0.id) }
+                    ForEach(review.classifications, id: \.id) { Text($0.label).tag($0.id) }
                 }
                 .labelsHidden()
                 TextField(CaseContextText.text("slice.ui.law.reason", "Reason (required when withheld)"), text: $reason, axis: .vertical)
@@ -133,13 +139,14 @@ struct LawyerSliceEditor: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(String(format: CaseContextText.text("slice.ui.law.attachment", "Attachment: %@"), att.name)).font(.caption.weight(.semibold))
                         Picker(att.name, selection: Binding(get: { review.items[i].attachments[a].classification }, set: { review.items[i].attachments[a].classification = $0 })) {
-                            ForEach(review.scheme.classifications, id: \.id) { Text($0.label).tag($0.id) }
+                            ForEach(review.classifications, id: \.id) { Text($0.label).tag($0.id) }
                         }
                         .labelsHidden()
                         TextField(CaseContextText.text("slice.ui.law.attReason", "Why it is withheld"),
                                   text: Binding(get: { review.items[i].attachments[a].reason }, set: { review.items[i].attachments[a].reason = $0 }))
                     }
                 }
+                logDetails(i)
                 Button(CaseContextText.text("slice.ui.law.saveNext", "Save and next")) { saveAndAdvance() }
                     .buttonStyle(.borderedProminent)
                     .disabled(reason: classification.isEmpty ? CaseContextText.text("slice.ui.law.chooseFirst", "Choose a classification first.") : nil)
@@ -171,6 +178,140 @@ struct LawyerSliceEditor: View {
             }
             .padding(.top, 4)
         }
+    }
+
+    // MARK: Form standards §B2 — the log's metadata, columns, agreed categories and the India certificate worksheet
+
+    private func text(_ i: Int, _ kp: WritableKeyPath<PrivilegeReviewItem, String?>) -> Binding<String> {
+        Binding(get: { review.items[i][keyPath: kp] ?? "" }, set: { review.items[i][keyPath: kp] = $0.isEmpty ? nil : $0 })
+    }
+
+    private func peopleBinding(_ i: Int) -> Binding<String> {
+        Binding(get: { (review.items[i].cc ?? []).map(\.name).joined(separator: "; ") },
+                set: { v in review.items[i].cc = names(v).map { PrivilegeRecipient(name: $0, restricted: false) } })
+    }
+
+    private func relatedBinding(_ i: Int) -> Binding<String> {
+        Binding(get: { (review.items[i].relatedDocuments ?? []).joined(separator: "; ") }, set: { review.items[i].relatedDocuments = names($0) })
+    }
+
+    @ViewBuilder
+    private func logDetails(_ i: Int) -> some View {
+        DisclosureGroup(CaseContextText.text("slice.ui.law.details", "Log details")) {
+            VStack(alignment: .leading, spacing: 4) {
+                TextField(PrivilegeLogColumn.control.label, text: text(i, \.controlNumber))
+                TextField(PrivilegeLogColumn.date.label, text: text(i, \.documentDate))
+                TextField(PrivilegeLogColumn.type.label, text: text(i, \.documentType))
+                TextField(CaseContextText.text("slice.ui.law.author", "Author"), text: text(i, \.author))
+                TextField(CaseContextText.text("slice.ui.law.role", "Author's role"), text: text(i, \.authorRole))
+                TextField(CaseContextText.text("slice.ui.law.cc", "CC (separated by ;)"), text: peopleBinding(i))
+                ForEach(Array((review.items[i].cc ?? []).enumerated()), id: \.offset) { n, rec in
+                    Toggle(String(format: CaseContextText.text("slice.ui.law.withhold", "Withhold “%@” from the outgoing copy"), rec.name),
+                           isOn: Binding(get: { review.items[i].cc?[n].restricted ?? false }, set: { review.items[i].cc?[n].restricted = $0 }))
+                        .font(.caption)
+                }
+                TextField(CaseContextText.text("slice.ui.law.neutral", "Neutral description (what it is, never what it says)"), text: text(i, \.neutralDescription), axis: .vertical)
+                    .lineLimit(1...3)
+                Picker(PrivilegeLogColumn.disposition.label, selection: Binding(get: { review.items[i].disposition }, set: { review.items[i].disposition = $0 })) {
+                    Text(CaseContextText.text("slice.ui.choose", "Choose…")).tag(PrivilegeDisposition?.none)
+                    ForEach(PrivilegeDisposition.allCases, id: \.self) { Text($0.label).tag(PrivilegeDisposition?.some($0)) }
+                }
+                TextField(CaseContextText.text("slice.ui.law.related", "Related documents (separated by ;)"), text: relatedBinding(i))
+                ForEach(review.descriptionLeaks, id: \.self) { Text($0).font(.caption).foregroundStyle(.red) }
+            }
+            .font(.caption)
+        }
+    }
+
+    private func columnOn(_ c: PrivilegeLogColumn) -> Binding<Bool> {
+        Binding(get: { review.printedColumns.contains(c) }, set: { on in
+            let current = Set(review.printedColumns)
+            let next = on ? current.union([c]) : current.subtracting([c])
+            review.columns = PrivilegeLogColumn.allCases.filter { next.contains($0) }
+        })
+    }
+
+    private var logSettings: some View {
+        DisclosureGroup(CaseContextText.text("slice.ui.law.settings", "Log columns and agreed categories")) {
+            VStack(alignment: .leading, spacing: 6) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), alignment: .leading)], alignment: .leading) {
+                    ForEach(PrivilegeLogColumn.allCases, id: \.self) { c in Toggle(c.label, isOn: columnOn(c)).font(.caption) }
+                }
+                ForEach(review.agreedCategories ?? []) { c in
+                    Text(c.label + " — " + String(format: CaseContextText.text("slice.law.agreed.with", "agreed with %1$@ on %2$@"), c.agreedWith, c.agreedOn)).font(.caption)
+                }
+                HStack {
+                    TextField(CaseContextText.text("slice.ui.law.agreedLabel", "Agreed category"), text: $agreedLabel)
+                    TextField(CaseContextText.text("slice.ui.law.agreedWith", "Agreed with"), text: $agreedWith)
+                    TextField(CaseContextText.text("slice.ui.law.agreedOn", "Agreed on"), text: $agreedOn)
+                    Button(CaseContextText.text("slice.ui.add", "Add")) {
+                        do { _ = try review.agreeCategory(label: agreedLabel, agreedWith: agreedWith, agreedOn: agreedOn); agreedLabel = ""; agreedWith = ""; agreedOn = "" }
+                        catch { act.fail(error) }
+                    }
+                }
+            }
+            .padding(.top, 4)
+        }
+    }
+
+    private func certField(_ n: Int, _ kp: WritableKeyPath<BSAElectronicRecordCertificate, String>) -> Binding<String> {
+        Binding(get: { review.certificates?[n][keyPath: kp] ?? "" }, set: { review.certificates?[n][keyPath: kp] = $0 })
+    }
+
+    @ViewBuilder
+    private func partFields(_ n: Int, _ part: WritableKeyPath<BSAElectronicRecordCertificate, BSACertificatePart>, _ title: String) -> some View {
+        Text(title).font(.caption.weight(.semibold))
+        TextField(CaseContextText.text("bsa.l.suppliedBy", "Supplied by"), text: certField(n, part.appending(path: \.suppliedBy)))
+        TextField(CaseContextText.text("bsa.l.device", "Device or source"), text: certField(n, part.appending(path: \.deviceOrSource)))
+        TextField(CaseContextText.text("bsa.l.declarations", "Declarations (as printed in the official form)"), text: certField(n, part.appending(path: \.declarationsAsPrinted)), axis: .vertical)
+            .lineLimit(1...4)
+        HStack {
+            TextField(CaseContextText.text("bsa.field.algorithm", "hash algorithm"), text: certField(n, part.appending(path: \.hashAlgorithm)))
+            TextField(CaseContextText.text("bsa.field.hash", "hash value"), text: certField(n, part.appending(path: \.hashValue)))
+        }
+        HStack {
+            TextField(CaseContextText.text("bsa.l.signedBy", "To be signed by"), text: certField(n, part.appending(path: \.signedBy)))
+            TextField(CaseContextText.text("bsa.field.signedOn", "date signed"), text: certField(n, part.appending(path: \.signedOn)))
+            TextField(CaseContextText.text("bsa.field.signedAt", "place signed"), text: certField(n, part.appending(path: \.signedAt)))
+        }
+        TextField(CaseContextText.text("bsa.field.signature", "evidence of the signature"), text: certField(n, part.appending(path: \.signatureEvidence)))
+    }
+
+    private var certificateSection: some View {
+        DisclosureGroup(CaseContextText.text("bsa.title", "Electronic record certificate — worksheet")) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(CaseContextText.text("bsa.ui.note", "Structure only: copy the declarations from the current official form. It stays a draft until both parts are signed and the execution is recorded with its evidence.")).font(.caption).foregroundStyle(.secondary)
+                ForEach(Array((review.certificates ?? []).enumerated()), id: \.element.id) { n, c in
+                    VStack(alignment: .leading, spacing: 4) {
+                        TextField(CaseContextText.text("bsa.record", "Electronic record"), text: certField(n, \.record))
+                        partFields(n, \.partA, CaseContextText.text("bsa.partA", "Part A"))
+                        partFields(n, \.partB, CaseContextText.text("bsa.partB", "Part B"))
+                        Toggle(CaseContextText.text("bsa.enclosed", "enclosed"), isOn: Binding(get: { review.certificates?[n].hashReportEnclosed ?? false },
+                                                                                              set: { review.certificates?[n].hashReportEnclosed = $0 }))
+                        TextField(CaseContextText.text("bsa.field.report", "the enclosed hash report"), text: certField(n, \.hashReportReference))
+                        Text(c.status == .executed ? CaseContextText.text("bsa.executed", "EXECUTED — evidence recorded") : CaseContextText.text("bsa.draft", "DRAFT — not executed"))
+                            .font(.caption.weight(.semibold))
+                        if c.status == .draft {
+                            HStack {
+                                TextField(CaseContextText.text("bsa.evidence", "Evidence of execution"), text: $executionEvidence)
+                                Button(CaseContextText.text("bsa.ui.record", "Record as executed")) { recordExecuted(n) }
+                            }
+                        }
+                    }
+                    .font(.caption)
+                }
+                Button(CaseContextText.text("bsa.ui.add", "Add a certificate worksheet")) {
+                    review.certificates = (review.certificates ?? []) + [BSAElectronicRecordCertificate(record: "")]
+                }
+            }
+            .padding(.top, 4)
+        }
+    }
+
+    private func recordExecuted(_ n: Int) {
+        guard var c = review.certificates?[n] else { return }
+        do { try c.recordExecuted(evidence: executionEvidence, by: act.actor); review.certificates?[n] = c; executionEvidence = ""; act.save() }
+        catch { act.fail(error) }
     }
 
     private func names(_ s: String) -> [String] { s.split(separator: ";").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } }

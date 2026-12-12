@@ -146,7 +146,8 @@ struct PersonaSliceSheet: View {
             PersonaSliceHost<PrivilegeReview, LawyerSliceEditor>(caseID: caseID, slice: slice, actorName: actorName, done: done, make: { c, country in
                 if case .privilegeLog(let log)? = prior { return PrivilegeReview.fromSavedLog(log, caseID: c) }
                 return PrivilegeReview(caseID: c, title: "", scheme: .forNewMatter(country: country), items: [])
-            }, outputs: [SliceOutput(id: "law.privilegeReview", label: CaseContextText.text("slice.law.title", "Privilege review log")) { $0.markdown() }]) {
+            }, outputs: [SliceOutput(id: "law.privilegeReview", label: CaseContextText.text("slice.law.title", "Privilege review log")) { $0.markdown() },
+                         SliceOutput(id: "law.bsa63", label: CaseContextText.text("bsa.title", "Electronic record certificate — worksheet")) { try $0.certificateWorksheets() }]) {
                 LawyerSliceEditor(review: $0, act: $1)
             }
         case .hr:

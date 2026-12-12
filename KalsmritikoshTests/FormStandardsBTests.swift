@@ -108,4 +108,87 @@ struct FormStandardsBTests {
         let pmd = try await L10n.withLanguage(.en) { try await svc.render(caseID: police, templateID: "gb-ew.register") }
         #expect(pmd.contains("# Annex — action returns") && !pmd.contains("Internal investigation report"))
     }
+
+    // MARK: B2 Lawyer
+
+    static func savedLog() -> PrivilegeLog {
+        var log = PrivilegeLog(title: "Doe v Acme", now: Date())
+        var email = PLEntry()
+        email.date = "2026-01-14"; email.docType = "Email"; email.author = "R. Manager"; email.recipients = "A. Counsel; HR Director"; email.cc = "J. Smith"
+        email.privilege = .attorneyClient; email.descriptionText = "Email seeking legal advice on the termination"; email.bates = "ACME-PRIV-0001"
+        var a1 = PLEntry()
+        a1.date = "2026-01-14"; a1.docType = "Attachment"; a1.author = "R. Manager"; a1.recipients = "A. Counsel; HR Director"; a1.cc = "J. Smith"
+        a1.privilege = .attorneyClient; a1.descriptionText = "Draft letter attached to ACME-PRIV-0001"; a1.bates = "ACME-PRIV-0002"
+        var a2 = PLEntry()
+        a2.date = "2026-01-15"; a2.docType = "Attachment"; a2.author = "A. Counsel"; a2.recipients = "R. Manager; HR Director"; a2.cc = ""
+        a2.privilege = .workProduct; a2.descriptionText = "Counsel's notes attached to ACME-PRIV-0001"; a2.bates = "ACME-PRIV-0003"
+        log.entries = [email, a1, a2]
+        return log
+    }
+
+    @Test("B2: an email and two attachments migrated from the saved log keep date, type, author, recipients, CC and control number")
+    func b2() throws {
+        let log = Self.savedLog()
+        let review = PrivilegeReview.fromSavedLog(log, caseID: UUID())
+        let md = review.markdown()
+        for words in ["ACME-PRIV-0001", "ACME-PRIV-0003", "2026-01-15", "Attachment", "R. Manager", "J. Smith", "Counsel's notes attached to ACME-PRIV-0001"] {
+            #expect(md.contains(words), "the migrated log keeps “\(words)”")
+        }
+        // Every field of every source entry is accounted for: all retained after the migration.
+        var r = review
+        let before = r.reconcile(with: log)
+        #expect(before.count == 3 * 6 + 6 + 2, "date, type, author, control, description, basis per entry; 6 recipients; 2 CC")
+        #expect(before.allSatisfy { $0.status == .retained })
+        // One attachment restricted (its recipient HR Director withheld): suppressed with the reason, nowhere in its row.
+        r.items[2].recipients[1].restricted = true
+        let after = r.reconcile(with: log)
+        let suppressed = after.filter { if case .suppressed = $0.status { return true } else { return false } }
+        #expect(suppressed.count == 1 && suppressed.first?.entry == 3 && suppressed.first?.sourceValue == "HR Director")
+        #expect(suppressed.first?.status == .suppressed("person withheld from the log"))
+        let rows = r.markdown().components(separatedBy: "\n").filter { $0.hasPrefix("| ") }
+        let row3 = try #require(rows.first { $0.contains("ACME-PRIV-0003 |") && $0.hasPrefix("| 3 ") })
+        #expect(!row3.contains("HR Director") && row3.contains("1 recipient(s) withheld") && rows[1].contains("HR Director"))
+        #expect(rows[0].contains("| CC |") && rows[0].contains("| Author (role) |") && rows[0].contains("| Control no. |"))
+        // Configurable columns: without CC, the CC values are suppressed as not printed.
+        r.columns = [.number, .control, .date, .type, .author, .recipients, .description, .basis, .disposition]
+        #expect(!r.markdown().contains("| CC |") && !r.markdown().contains("J. Smith"))
+        #expect(r.reconcile(with: log).filter { $0.field == .cc }.allSatisfy { $0.status == .suppressed("column not printed for this matter") })
+        // A category agreed for the matter, a neutral description that may not name a withheld person.
+        let joint = try r.agreeCategory(label: "Common-interest material", agreedWith: "Claimant's solicitors", agreedOn: "2026-12-03")
+        #expect(r.classifications.contains { $0.id == joint.id })
+        #expect(throws: PersonaWorkError.self) { _ = try r.agreeCategory(label: "x", agreedWith: " ", agreedOn: "2026-12-03") }
+        r.items[2].classification = joint.id
+        let md2 = r.markdown()
+        #expect(md2.contains("Categories agreed for this matter") && md2.contains("agreed with Claimant's solicitors on 2026-12-03") && md2.contains("| Common-interest material"))
+        r.items[2].neutralDescription = "Notes sent to HR Director"
+        #expect(r.descriptionLeaks.count == 1)
+    }
+
+    @Test("B2: India — an incomplete section 63 certificate worksheet stays a draft; a checksum or the app's export receipt cannot execute it; completed and evidenced, it is executed; another scheme has none")
+    func b2Certificate() throws {
+        var review = PrivilegeReview(caseID: UUID(), title: "Harbour v Wells", scheme: .indiaPilot, items: [])
+        var c = BSAElectronicRecordCertificate(record: "WhatsApp export of 14 March 2026 (phone of A. Rao)")
+        c.partA.suppliedBy = "A. Rao (party)"; c.partA.deviceOrSource = "Mobile phone, make and model as on the box"
+        c.partA.hashAlgorithm = "SHA-256"; c.partA.hashValue = "9f2c…"
+        c.appExportReceipt = "Receipt sha256 4be1…"
+        #expect(throws: PersonaWorkError.self) { try c.recordExecuted(evidence: "9f2c…", by: "Adv. Rao") }
+        #expect(throws: PersonaWorkError.self) { try c.recordExecuted(evidence: "Receipt sha256 4be1…", by: "Adv. Rao") }
+        #expect(c.status == .draft)
+        review.certificates = [c]
+        let text = try review.certificateWorksheets()
+        #expect(text.contains("DRAFT — not executed") && text.contains("not reviewed by a practitioner; check the current official form before filing"))
+        #expect(text.contains("Part B: who supplied it") && text.contains("not signed") && text.contains("it is not this certificate"))
+        // Completed by both signatories, the hash report enclosed: still refused with a checksum; executed with evidence.
+        for kp in [\BSAElectronicRecordCertificate.partA, \BSAElectronicRecordCertificate.partB] {
+            c[keyPath: kp].suppliedBy = "x"; c[keyPath: kp].deviceOrSource = "Mobile phone"; c[keyPath: kp].declarationsAsPrinted = "As printed"
+            c[keyPath: kp].hashAlgorithm = "SHA-256"; c[keyPath: kp].hashValue = "9f2c…"; c[keyPath: kp].signedBy = "Signer"
+            c[keyPath: kp].signedOn = "2026-12-12"; c[keyPath: kp].signedAt = "New Delhi"; c[keyPath: kp].signatureEvidence = "Signed page scan"
+        }
+        c.hashReportEnclosed = true; c.hashReportReference = "Hash report annex 1"
+        #expect(throws: PersonaWorkError.self) { try c.recordExecuted(evidence: "9f2c…", by: "Adv. Rao") }
+        try c.recordExecuted(evidence: "Certificate as filed with the reply, diary no. 4411", by: "Adv. Rao")
+        #expect(c.status == .executed && c.markdown().contains("EXECUTED — evidence recorded"))
+        let us = PrivilegeReview(caseID: UUID(), title: "t", scheme: .usFRCP, items: [])
+        #expect(throws: PersonaWorkError.self) { _ = try us.certificateWorksheets() }
+    }
 }
