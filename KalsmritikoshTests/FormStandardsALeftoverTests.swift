@@ -71,4 +71,18 @@ struct FormStandardsALeftoverTests {
         #expect(CaseOutputService.citations([], adding: [CaseOutputSourceReference(sourceVersionID: UUID(), locator: "x", withheld: true)]).isEmpty,
                 "a withheld reference is never cited")
     }
+
+    @Test("(b) The case-file report: an empty body is refused and recorded — no package, no file; a report with content still prepares")
+    func reportEmptyBody() async throws {
+        let s = try await SliceRig.make(); defer { s.cleanup() }
+        await #expect(throws: CaseOutputError.emptyBusinessContent) {
+            _ = try await s.outputs.prepareReportDocument(caseID: s.caseID, format: .pdf, actor: "Ada", issuance: .testDefault) { _ in " \n" }
+        }
+        let records = try await s.outputs.outputs(caseID: s.caseID)
+        #expect(records.filter { $0.status == .refused }.count == 1 && !records.contains { $0.status == .written })
+        let ok = try await s.outputs.prepareReportDocument(caseID: s.caseID, format: .pdf, actor: "Ada", issuance: .testDefault) {
+            CaseFileDocuments.caseFileReport($0, by: "Ada")
+        }
+        #expect(ok.data.starts(with: Data("%PDF".utf8)))
+    }
 }

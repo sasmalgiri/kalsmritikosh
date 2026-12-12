@@ -1132,12 +1132,30 @@ extension CaseOutputService {
         // already recorded, plus this one), and a client recipient named in the issue dialog is the cover's client.
         var cover = CaseReportCover(version: try await issuedReportCount(caseID: caseID) + 1)
         if issuance.recipient.kind == .client { cover.recipientClient = issuance.recipient.name }
-        let base = try await CaseReportCover.$current.withValue(cover) {
-            try await L10n.withLanguage(lang) {
-                try await prepare(caseID: caseID, kind: .caseFileReport, route: .file, actor: actor, render: { snapshot in
-                    CaseCitationText.insertBeforeAppendix(CaseIssuedText.block(issuance), into: render(snapshot))
-                })
+        // A_RESULT leftover (b) — the Form standards §A5 guard on this route too: the report's own body is checked BEFORE the
+        // issue details are inserted; an empty body is refused (recorded, no file, no receipt), never issued as a document
+        // holding only its issue details and supplied sections.
+        let emptyBody = OSAllocatedUnfairLock(initialState: false)
+        let base: CaseOutputPackage
+        do {
+            base = try await CaseReportCover.$current.withValue(cover) {
+                try await L10n.withLanguage(lang) {
+                    try await prepare(caseID: caseID, kind: .caseFileReport, route: .file, actor: actor, render: { snapshot in
+                        let body = render(snapshot)
+                        guard !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                            emptyBody.withLock { $0 = true }
+                            return ""
+                        }
+                        return CaseCitationText.insertBeforeAppendix(CaseIssuedText.block(issuance), into: body)
+                    })
+                }
             }
+        } catch CaseOutputError.emptyContent where emptyBody.withLock({ $0 }) {
+            throw CaseOutputError.emptyBusinessContent   // prepare recorded the refusal
+        }
+        if emptyBody.withLock({ $0 }) {
+            await recordRefusal(caseID: caseID, kind: .caseFileReport, route: .file, actor: actor, CaseOutputError.emptyBusinessContent)
+            throw CaseOutputError.emptyBusinessContent
         }
         let drawn: Data? = L10n.withLanguage(lang) {
             switch format {
