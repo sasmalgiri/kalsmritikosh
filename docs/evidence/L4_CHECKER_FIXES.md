@@ -96,3 +96,45 @@ re-run — the recorded AI replies of the last fair run played through the old a
 - A fresh blind LIVE run (L4's acceptance: no confident-wrong on a fresh held-out set, ≥ 98 %) needs the owner's paid key and
   budget approval (≈ US$40 for the FAIR12-LIVE subset). The one confident-wrong (hard-vantage q2) is the reader's verdict, not
   the checker.
+
+## 2026-12-12 — the remaining items, and the same replies re-run at the current branch
+
+Owner bar confirmed 2026-12-12: 98 %. Each open item was checked against the code first:
+
+| Item | State found | Done |
+|---|---|---|
+| E21 question-date stripping passes an unsupported yes | fixed in b3ea1ec6 (`L4CheckerFixesTests.questionDateNeedsOwnDate`) | nothing to do |
+| "bound" words counted as comparisons | fixed in b3ea1ec6 (`boundsAreNotComparisons`) | nothing to do |
+| verifier drops "seven-and-a-half" | fixed in 75babd5f (`SecondReviewFixesTests.checkerLiveRunDrops`); the remaining live-run drop of that line is a claim adding figures from three quotes, rightly dropped | nothing to do |
+| verifier drops "£1,042220" | open (75babd5f left it as the AI's typo) | **fe58f642**: a figure grouped wrongly whose digits are exactly a grouped figure of its own quote is rewritten as the quote writes it, then checked; any other digit difference is still dropped (`L4MoneyLineTests.misgroupedFigure`) |
+| intl5-barclays q1 money line ("Oldcoft Ltd current account: … money out none recorded" beside "Oldcoft Ltd: money out GBP 11,700,000") | open | **fe58f642**: a holder's own account ("X current account", "X Euro account", "X's account"; not client, escrow or trust accounts) is the holder, one party; no "kept" figure is computed in a currency whose counted amounts are bounds ("more than £13.9 million"), the line says it is not an exact figure (`L4MoneyLineTests.holderAccountsAndBounds`, `ownAccountNegatives`; `AccuracyE20Tests.totalWithParts` had pinned the false-precise GBP 2,200,000) |
+| Ask view loses its check line on reopen | fixed in fbe6794c (`AnswerCheckTests.reopenedAnswerKeepsItsCheckLine`) | nothing to do |
+
+**Replay.** The same 477 recorded FAIR12-LIVE replies (`build/agent-eval-fair11-live-2026-12-04`, copied into
+`build/agent-eval-fair11`; the folder's 12-08 contents kept as `build/agent-eval-fair11-live-2026-12-08`), played through
+`AgentReaderEvalTests/run()` + `AgentReaderHardEvalTests/run()` in one Xcode test run, no network. One adjustment, mechanical
+and disclosed: 3db7d553 (2026-12-09) renamed fixture names in the shipped INV-104 documents (Kestrel Supplies → Kestrova
+Supplies, Western Coast Bank → Wenmoor Coast Bank), so the inv104 replies — recorded before — were renamed the same way
+(otherwise every inv104 request was MISFILED against its own question). After that: 477 of 477 requests answered from a file,
+0 MISFILED, 0 LEAK (26 UNPARSEABLE = the known ```json fences). Scored against the git-ignored keys; changed answers read one
+by one against the 2026-12-04 scores.
+
+| | Questions | Correct (C + honest not-stated) | Partly | Confident-wrong |
+|---|---|---|---|---|
+| Before — branch c9d12780 | 106 | **103 (97.2 %)** | 2 | 1 |
+| After — fe58f642 | 106 | **103 (97.2 %)** | 2 | 1 |
+
+- Before vs the 2026-12-04 scored snapshot: 14 shown answers differ — the five inv104 answers only by the renamed names;
+  hard-harbor q1 P→C, q2 C and hard-kiln q3 C (the 12-07 L4 fixes, as recorded above); hard-vantage q2 (one more statement
+  dropped, still CW by its conclusion); intl5-cook q6 and mix6-crash q4 (one second-look line each dropped, a number not in its
+  quote — scores unchanged, C and C-strict); hard-kiln q1 and q6, new9-visa q5 differ only in which number of a pair a drop
+  names (the known nondeterminism).
+- Before → after: 6 answers differ. **intl5-barclays q1**: one Oldcoft line ("money in GBP 13,900,000; money out GBP
+  11,700,000, EUR 1,795,000; GBP kept not an exact figure — the amounts are bounds") instead of the contradicting three; C stays
+  C. The other five differ only in which number of a pair a dropped second-look line names. No answer better or worse.
+- **The three misses are the reader's own conclusions**, not app mechanics: hard-vantage q2 CW ("the real gap in deposit money
+  is EUR 600,000" — every statement under it checks out, the figure is the app's own 2,400,000 − 1,800,000; the key's wrong
+  list), mix6-glencore q7 P (declines the key's rough cross-currency comparison), new9-visa q7 P (declines the key's
+  inferential link). On the same replies only the app's checks can change; none of these is a check that went wrong, and the
+  scoring key and protocol are not changed. **98 % (104/106) is not reachable offline on these replies by an honest
+  agent-side change.** Only a fresh live run (new replies) can measure it; the owner waived that run on 2026-12-12.
