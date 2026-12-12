@@ -6937,5 +6937,6 @@
  "The look could not run: %@": "AI 檢查無法執行：%@",
  "The rules no longer decide what is a conflict: use “Look for conflicts with AI…” — the AI finds conflicts and every quote is checked against its document.": "規則不再決定什麼是衝突：請使用「以 AI 尋找衝突…」——AI 會尋找衝突，每則引文都會與其文件核對。",
  "To look for conflicts of any kind with AI, check what would be sent and the estimate, then choose “Run the look”.": "若要以 AI 尋找任何類型的衝突，請先查看將傳送的內容與估算，然後選擇「執行檢查」。",
- "Use this folder": "使用此檔案夾"
+ "Use this folder": "使用此檔案夾",
+ "Sound not read on this Mac": "未能在此 Mac 上讀取聲音"
 }

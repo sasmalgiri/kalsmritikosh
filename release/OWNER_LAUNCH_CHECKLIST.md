@@ -193,17 +193,20 @@ App Store Connect ▸ the app ▸ macOS App ▸ version **1.0**:
 
 ## Decisions for the owner
 
-- **Video files the app keeps but does not read: `.mkv`, `.avi`, `.webm` (also `.wmv`, `.flv`)** — you asked on 2026-11-29 to
-  be told about file types the app does not read. Checked in the code 2026-12-08: these extensions have no reader
-  (`SourceType.detect` in `Kalsmritikosh/Core/Models/SourceType.swift` sends them to `unknown`; they are not in the attachable
-  list there, ~line 501, nor in the recordings the transcriber takes, `Ingestion/ASR/PiecedTranscriber.swift:159`), and
-  the reading progress bar leaves them out (`App/AppState.swift:611`). The file stays where it is and is named as not read
-  ("Kept, not read"); nothing is transcribed from it (`docs/MAKE_IT_EASY_PLAN.md` R3). `.mp4`, `.m4v` and `.mov` are read.
-  The trade-off:
-  - **Leave as is** — no new code or dependency; a person with such a recording sees it named as not read and has to
-    convert it themselves (e.g. to `.mp4`) before it can be transcribed.
-  - **Read them** — Apple's AVFoundation, which the app uses for audio and video, does not open these containers, so the app
-    would need a bundled decoder (a third-party dependency such as FFmpeg/libav, with its licence and App Store review
-    weight, and more code that touches untrusted files), or
-  - **Offer a conversion step** — which itself needs a decoder for these containers, so it is the same dependency question.
-  Nothing has been decided; the app does the first today.
+- **Video files `.mkv`, `.avi`, `.webm` — owner 2026-12-12: "the app should read them", no third-party dependency.** Done
+  as far as macOS allows (measured on this Mac, macOS 27.2, 2026-12-12, with files built byte by byte in
+  `KalsmritikoshTests/VideoContainersTests.swift`; no FFmpeg is installed and none is used):
+  - **`.avi`** — AVFoundation lists AVI among the formats it opens (`public.avi`) and opens the file: its length and its sound
+    track are read, and it goes through the same reader as `.mp4`/`.mov` (sound taken out, transcribed on this Mac, timecodes
+    cited). On our hand-made uncompressed-PCM test file macOS opened the file but would not hand over the sound; then the
+    document says plainly "its sound could not be read on this Mac — macOS opened the file but could not take its sound out".
+    Real AVI files from cameras (MJPEG/PCM, DivX/Xvid with MP3) have not been tried; each one either transcribes or carries
+    that line, never silence.
+  - **`.mkv` and `.webm`** — AVFoundation cannot open them ("This media format is not supported"). They are now recognised
+    (by name and by their first bytes), kept as a known document with what the file's own header says — its kind, length and
+    tracks with their codec names (`MatroskaInfo`, no third-party code) — and the line "its sound could not be read on this
+    Mac — macOS cannot open the Matroska (.mkv) / WebM format, so it was not transcribed"; Sources shows "Sound not read on
+    this Mac". `.wmv` and `.flv` are unchanged (not recognised).
+  - **Still your decision:** transcribing the sound of `.mkv`/`.webm` needs a decoder that macOS does not have — a bundled
+    third-party library (e.g. FFmpeg/libav or libwebm + an Opus/Vorbis decoder: licence, App Store review weight, more code
+    touching untrusted files). Until you decide, the person converts such a file to `.mp4` to have it transcribed.

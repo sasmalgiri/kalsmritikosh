@@ -562,7 +562,8 @@ public struct SourcesView: View {
     private func fileStatusChip(for row: KnowledgeObjectSummaryRow) -> some View {
         let status = FileIndexStatus.classify(
             sourceType: row.sourceType,
-            chunkCount: row.preview.isEmpty ? 0 : 1)
+            chunkCount: row.preview.isEmpty ? 0 : 1,
+            soundNotRead: MediaSoundNotRead.isMarked(row.preview))
         // A2 (module .importLifecycle) — when on, show the unified lifecycle state
         // (adds needs-password / failed / partial with omission disclosure). Off ⇒
         // the original FileIndexStatus label.
@@ -590,7 +591,7 @@ public struct SourcesView: View {
             switch status {
             case .indexed, .transcribed, .expanded: return .green
             case .limitedScan:                      return .yellow
-            case .notTranscribed, .notExpanded:     return .orange
+            case .notTranscribed, .notExpanded, .soundNotRead: return .orange
             case .unsupported:                      return .secondary
             }
         }()
@@ -610,6 +611,7 @@ public struct SourcesView: View {
         case .limitedScan: return String(localized: "Partly read (scan)", bundle: L10n.bundle, comment: "A file's reading state, short label")
         case .transcribed: return String(localized: "Transcribed", bundle: L10n.bundle, comment: "A file's reading state, short label")
         case .notTranscribed: return String(localized: "Not transcribed yet", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .soundNotRead: return String(localized: "Sound not read on this Mac", bundle: L10n.bundle, comment: "A video's reading state, short label: the file is kept but its sound could not be read on this Mac")
         case .expanded: return String(localized: "Opened", bundle: L10n.bundle, comment: "A file's reading state, short label")
         case .notExpanded: return String(localized: "Not opened yet", bundle: L10n.bundle, comment: "A file's reading state, short label")
         case .unsupported: return String(localized: "Kept, not read", bundle: L10n.bundle, comment: "A file's reading state, short label")

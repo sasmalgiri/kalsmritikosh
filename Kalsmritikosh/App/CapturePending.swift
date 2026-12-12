@@ -51,7 +51,7 @@ nonisolated struct CapturePendingItem: Codable, Identifiable, Sendable, Equatabl
         switch (name as NSString).pathExtension.lowercased() {
         case "jpg", "jpeg", "png", "heic", "heif", "tif", "tiff", "gif", "bmp": return .image
         case "m4a", "mp3", "wav", "aiff", "aif", "caf", "aac", "flac": return .audio
-        case "mov", "mp4", "m4v": return .video
+        case "mov", "mp4", "m4v", "avi", "mkv", "webm": return .video
         default: return .other
         }
     }

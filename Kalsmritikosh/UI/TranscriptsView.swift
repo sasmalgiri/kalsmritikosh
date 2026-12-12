@@ -33,7 +33,7 @@ public struct TranscriptsView: View {
     @State private var renameFrom = ""
     @State private var renameTo = ""
 
-    private let mediaTypes: Set<SourceType> = [.mp3, .wav, .m4a, .aac, .mp4, .mov]
+    private let mediaTypes: Set<SourceType> = [.mp3, .wav, .m4a, .aac, .mp4, .mov, .avi, .mkv, .webm]
 
     public init() {}
 
@@ -86,7 +86,7 @@ public struct TranscriptsView: View {
             select(file)
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: file.sourceType == .mp4 || file.sourceType == .mov ? "film" : "waveform")
+                Image(systemName: file.sourceType.category == .video ? "film" : "waveform")
                     .foregroundStyle(.tint).frame(width: 18)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(file.url.lastPathComponent).font(.caption.weight(.medium)).lineLimit(1)

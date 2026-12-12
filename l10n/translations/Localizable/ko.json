@@ -6937,5 +6937,6 @@
  "The look could not run: %@": "검토를 실행할 수 없습니다: %@",
  "The rules no longer decide what is a conflict: use “Look for conflicts with AI…” — the AI finds conflicts and every quote is checked against its document.": "이제 규칙이 무엇이 충돌인지 정하지 않습니다. “AI로 충돌 찾기…”를 사용하세요. AI가 충돌을 찾고, 모든 인용문은 해당 문서와 대조해 확인됩니다.",
  "To look for conflicts of any kind with AI, check what would be sent and the estimate, then choose “Run the look”.": "AI로 모든 종류의 충돌을 찾으려면 보낼 내용과 예상치를 확인한 다음 “검토 실행”을 선택하세요.",
- "Use this folder": "이 폴더 사용"
+ "Use this folder": "이 폴더 사용",
+ "Sound not read on this Mac": "이 Mac에서 소리를 읽지 못함"
 }

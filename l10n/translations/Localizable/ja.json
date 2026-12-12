@@ -6937,5 +6937,6 @@
  "The look could not run: %@": "AIによる確認を実行できませんでした：%@",
  "The rules no longer decide what is a conflict: use “Look for conflicts with AI…” — the AI finds conflicts and every quote is checked against its document.": "対立かどうかをルールで決めることはなくなりました。「AIで対立を探す…」を使ってください。AIが対立を見つけ、引用はすべて元の書類と照合されます。",
  "To look for conflicts of any kind with AI, check what would be sent and the estimate, then choose “Run the look”.": "あらゆる種類の対立をAIで探すには、送信される内容と見積もりを確認してから「確認を実行」を選択してください。",
- "Use this folder": "このフォルダを使用"
+ "Use this folder": "このフォルダを使用",
+ "Sound not read on this Mac": "このMacでは音声を読み取れませんでした"
 }

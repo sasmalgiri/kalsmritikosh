@@ -74,7 +74,8 @@ Coverage states (from the locked product contract):
 | tiff | image | PARTIAL (OCR) | image-vision-ocr | 1 |
 | webp | image | PARTIAL (OCR) | image-vision-ocr | 1 |
 | mp3, wav, m4a, aac, aiff, caf, flac, 3gp | audio | PARTIAL (ASR) / DEFERRED | apple-speech | 1 |
-| mp4, mov | video | PARTIAL (ASR) / DEFERRED | apple-speech | 1 |
+| mp4, m4v, mov, avi | video | PARTIAL (ASR) / DEFERRED | apple-speech | 1 |
+| mkv, webm | video | kept with the container's own facts (kind, length, tracks) and the line "its sound could not be read on this Mac" — macOS cannot open these containers (owner 2026-12-12) / DEFERRED | video-header (MatroskaInfo) | 1 |
 | ppt, keynote | presentation | PRESERVED-ONLY | — | — |
 | chatExport (WhatsApp/Signal/Slack) | chat | FULL when opted in, else PRESERVED-ONLY | discussion-export | 1 |
 | imessage | chat | PRESERVED-ONLY | — | — |
@@ -113,6 +114,7 @@ when this copy is stale.
 | aiff | none | opens in another app | none | hash + size + type recorded; copy kept in managed mode | DEFERRED |
 | amcache | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
 | appleMail | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
+| avi | none | opens in another app | none | hash + size + type recorded; copy kept in managed mode | DEFERRED |
 | caf | none | opens in another app | none | hash + size + type recorded; copy kept in managed mode | DEFERRED |
 | chatExport | none | opens in another app | none | hash + size + type recorded; copy kept in managed mode | PRESERVED-ONLY |
 | chromeHistory | none | opens in another app | none | hash + size + type recorded; copy kept in managed mode | PRESERVED-ONLY |
@@ -140,6 +142,7 @@ when this copy is stale.
 | markdown | structured (exact locators) | text in the app | none | hash + size + type recorded; copy kept in managed mode | FULL |
 | masterFileTable | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
 | mbox | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
+| mkv | none | opens in another app | none | hash + size + type recorded; copy kept in managed mode | DEFERRED |
 | mov | none | opens in another app | none | hash + size + type recorded; copy kept in managed mode | DEFERRED |
 | mp3 | none | opens in another app | none | hash + size + type recorded; copy kept in managed mode | DEFERRED |
 | mp4 | none | opens in another app | none | hash + size + type recorded; copy kept in managed mode | DEFERRED |
@@ -166,6 +169,7 @@ when this copy is stale.
 | tiff | structured (exact locators) | opens in another app | images | hash + size + type recorded; copy kept in managed mode | PARTIAL |
 | txt | structured (exact locators) | text in the app | none | hash + size + type recorded; copy kept in managed mode | FULL |
 | wav | none | opens in another app | none | hash + size + type recorded; copy kept in managed mode | DEFERRED |
+| webm | none | opens in another app | none | hash + size + type recorded; copy kept in managed mode | DEFERRED |
 | webp | structured (exact locators) | opens in another app | images | hash + size + type recorded; copy kept in managed mode | PARTIAL |
 | xls | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
 | xlsx | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
@@ -173,7 +177,7 @@ when this copy is stale.
 | zip | none | opens in another app | none | hash + size + type recorded; copy kept in managed mode | CONTAINER |
 | any other file (unrecognised, e.g. an arbitrary attachment) | text only, when the bytes are text | opens in another app | none | hash + size + type recorded; copy kept in managed mode | UNSUPPORTED — kept and listed; read only if it is plain text |
 
-_Generated from the universal parser registry: 3 CONTAINER · 10 DEFERRED · 36 FULL · 7 PARTIAL · 4 PRESERVED-ONLY · 2 TEXT-ONLY · 1 UNSUPPORTED._
+_Generated from the universal parser registry: 3 CONTAINER · 13 DEFERRED · 36 FULL · 7 PARTIAL · 4 PRESERVED-ONLY · 2 TEXT-ONLY · 1 UNSUPPORTED._
 <!-- processing-matrix:end -->
 
 ## Caveats (honest limits)

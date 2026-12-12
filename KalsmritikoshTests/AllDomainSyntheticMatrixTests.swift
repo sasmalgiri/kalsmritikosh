@@ -286,7 +286,7 @@ struct AllDomainSyntheticMatrixTests {
 
         // No parser by design — preserved-only or deferred.
         case .ppt, .keynote, .zip, .rar, .sevenZip,
-             .mp3, .wav, .m4a, .aac, .aiff, .caf, .flac, .threegp, .mp4, .mov,
+             .mp3, .wav, .m4a, .aac, .aiff, .caf, .flac, .threegp, .mp4, .mov, .avi, .mkv, .webm,
              .imessage, .safariHistory, .chromeHistory, .unknown:
             return nil
         }
@@ -327,7 +327,7 @@ struct AllDomainSyntheticMatrixTests {
         .ppt, .keynote,                                   // legacy Office, no reader
         .rar, .sevenZip,                                  // proprietary compression (3rd-party)
         .zip,                                             // container lane, not structural
-        .mp3, .wav, .m4a, .aac, .aiff, .caf, .flac, .threegp, .mp4, .mov,   // media deferred
+        .mp3, .wav, .m4a, .aac, .aiff, .caf, .flac, .threegp, .mp4, .mov, .avi, .mkv, .webm,   // media deferred
         // Feature-gated. chatExport LEFT this bucket in DISC-6: it now has a real
         // structural parser (per-message records), so it is probed with a fixture
         // above. imessage / browser history remain adapter-only.
@@ -450,7 +450,7 @@ struct AllDomainSyntheticMatrixTests {
     }
 
     private static func isMediaType(_ t: SourceType) -> Bool {
-        [.mp3, .wav, .m4a, .aac, .aiff, .caf, .flac, .threegp, .mp4, .mov].contains(t)
+        [.mp3, .wav, .m4a, .aac, .aiff, .caf, .flac, .threegp, .mp4, .mov, .avi, .mkv, .webm].contains(t)
     }
 
     /// The whole measured matrix, as the committed markdown document.

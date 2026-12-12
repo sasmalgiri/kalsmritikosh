@@ -7351,5 +7351,6 @@
  "The look could not run: %@": "AI जाँच नहीं चल सकी: %@",
  "The rules no longer decide what is a conflict: use “Look for conflicts with AI…” — the AI finds conflicts and every quote is checked against its document.": "अब नियम तय नहीं करते कि विरोधाभास क्या है: “AI से विरोधाभास खोजें…” का उपयोग करें — AI विरोधाभास ढूँढता है और हर उद्धरण को उसके दस्तावेज़ से जाँचा जाता है।",
  "To look for conflicts of any kind with AI, check what would be sent and the estimate, then choose “Run the look”.": "AI से किसी भी तरह के विरोधाभास खोजने के लिए, देखें कि क्या भेजा जाएगा और अनुमान क्या है, फिर “जाँच चलाएँ” चुनें।",
- "Use this folder": "इस फ़ोल्डर का उपयोग करें"
+ "Use this folder": "इस फ़ोल्डर का उपयोग करें",
+ "Sound not read on this Mac": "इस Mac पर आवाज़ नहीं पढ़ी गई"
 }

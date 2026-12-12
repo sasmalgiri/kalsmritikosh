@@ -264,7 +264,7 @@ public nonisolated struct ParserCapabilityManifest: Sendable {
 
     nonisolated static func isMedia(_ t: SourceType) -> Bool {
         switch t {
-        case .mp3, .wav, .m4a, .aac, .aiff, .caf, .flac, .threegp, .mp4, .mov: return true
+        case .mp3, .wav, .m4a, .aac, .aiff, .caf, .flac, .threegp, .mp4, .mov, .avi, .mkv, .webm: return true
         default: return false
         }
     }

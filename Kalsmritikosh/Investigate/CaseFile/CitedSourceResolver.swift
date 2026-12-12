@@ -173,7 +173,7 @@ public nonisolated enum CitedSourceResolver {
     public static let spreadsheetExtensions: Set<String> = ["csv", "xlsx", "xls", "ods"]
     public static let presentationExtensions: Set<String> = ["pptx"]
 
-    public static let recordingExtensions: Set<String> = ["mp3", "m4a", "wav", "aif", "aiff", "aac", "caf", "mp4", "mov", "m4v"]
+    public static let recordingExtensions: Set<String> = ["mp3", "m4a", "wav", "aif", "aiff", "aac", "caf", "mp4", "mov", "m4v", "avi"]
     public static let imageExtensions: Set<String> = ["png", "jpg", "jpeg", "heic", "heif", "tif", "tiff", "gif", "bmp", "webp"]
 
     /// The place to open `l` at in a file with this extension, nil when the viewer cannot go there for that file

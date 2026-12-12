@@ -7351,5 +7351,6 @@
  "The look could not run: %@": "Impossibile eseguire la verifica: %@",
  "The rules no longer decide what is a conflict: use “Look for conflicts with AI…” — the AI finds conflicts and every quote is checked against its document.": "Le regole non decidono più cos'è un conflitto: usa “Cerca conflitti con l'AI…”; l'AI trova i conflitti e ogni citazione viene verificata sul suo documento.",
  "To look for conflicts of any kind with AI, check what would be sent and the estimate, then choose “Run the look”.": "Per cercare conflitti di qualsiasi tipo con l'AI, controlla cosa verrebbe inviato e la stima, poi scegli “Esegui la verifica”.",
- "Use this folder": "Usa questa cartella"
+ "Use this folder": "Usa questa cartella",
+ "Sound not read on this Mac": "Audio non letto su questo Mac"
 }

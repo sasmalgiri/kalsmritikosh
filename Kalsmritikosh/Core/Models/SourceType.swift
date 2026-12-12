@@ -108,8 +108,10 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
     // AVFoundation decodes natively (aiff, caf, flac, AAC-in-3GP).
     case mp3, wav, m4a, aac, aiff, caf, flac, threegp
 
-    // Video
-    case mp4, mov
+    // Video. Owner 2026-12-12: AVI, Matroska (.mkv) and WebM are recognised and read the same way as MP4/MOV where
+    // macOS can open them (AVFoundation opens AVI; it cannot open Matroska or WebM: those are kept with what the app can
+    // read of the file itself — its kind, length and tracks — and a plain line that their sound was not read on this Mac).
+    case mp4, mov, avi, mkv, webm
 
     // Archives
     case zip, rar, sevenZip
@@ -306,6 +308,9 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         case "3gp", "3gpp": return .threegp
         case "mp4", "m4v": return .mp4   // R3: .m4v is the MPEG-4 container AVFoundation reads
         case "mov": return .mov
+        case "avi": return .avi
+        case "mkv": return .mkv
+        case "webm": return .webm
         case "zip": return .zip
         // E-6 — a Cellebrite UFDR is a plain ZIP (report.xml + extracted media), so
         // it expands as a container and its report.xml routes to the discussion
@@ -333,6 +338,10 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         if has([0x49, 0x49, 0x2A, 0x00]) || has([0x4D, 0x4D, 0x00, 0x2A]) { return .tiff }
         if has([0x52, 0x49, 0x46, 0x46]), b.count >= 12,
            Array(b[8..<12]) == [0x57, 0x45, 0x42, 0x50] { return .webp }        // RIFF....WEBP
+        if has([0x52, 0x49, 0x46, 0x46]), b.count >= 12,
+           Array(b[8..<12]) == [0x41, 0x56, 0x49, 0x20] { return .avi }         // RIFF....AVI
+        // EBML (Matroska / WebM): the header's DocType says which.
+        if has([0x1A, 0x45, 0xDF, 0xA3]) { return MatroskaInfo.docType(in: data) == "webm" ? .webm : .mkv }
         // USF-M2 — unambiguous archive signatures precede the ZIP check. An extensionless RAR/7z is
         // classified correctly even though USF-M2 cannot yet DECODE its contents (honest unsupported).
         if has([0x52, 0x61, 0x72, 0x21, 0x1A, 0x07]) { return .rar }           // "Rar!\x1A\x07" (RAR4 + RAR5)
@@ -453,7 +462,7 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         case .mbox, .pst, .eml, .msg, .appleMail, .nsf: return .email
         case .png, .jpg, .heic, .tiff, .webp: return .image
         case .mp3, .wav, .m4a, .aac, .aiff, .caf, .flac, .threegp: return .audio
-        case .mp4, .mov: return .video
+        case .mp4, .mov, .avi, .mkv, .webm: return .video
         case .zip, .rar, .sevenZip: return .archive
         case .imessage, .chatExport: return .chat
         case .safariHistory, .chromeHistory: return .browserHistory
@@ -498,7 +507,7 @@ public extension SourceType {
         // Audio
         "mp3", "wav", "m4a", "aac", "aiff", "aif", "aifc", "caf", "flac", "3gp", "3gpp",
         // Video
-        "mp4", "m4v", "mov",
+        "mp4", "m4v", "mov", "avi", "mkv", "webm",
         // Archives (incl. a Cellebrite .ufdr report, which is a ZIP)
         "zip", "ufdr",
         // Unified path IN-24 (owner 2026-11-22, round 2) — not tested yet. RAR and 7z through the system libarchive.

@@ -114272,67 +114272,67 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aufnahmen: Ist „Audio & Video transkribieren“ eingeschaltet (Einstellungen ▸ Module, Standard), werden Aufnahmen beim Import auf Ihrem Mac transkribiert (Apple Speech, in der ersten für diesen Mac eingestellten Sprache, die er auf dem Mac transkribieren kann, sonst Englisch). Ist es ausgeschaltet, werden Aufnahmen katalogisiert und aufbewahrt und können bei Bedarf unter „Transkripte“ transkribiert werden. Transkripte belegen, was das Sprachmodell gehört hat, sie sind kein beglaubigtes Transkript."
+            "value" : "Aufnahmen: Ist „Audio & Video transkribieren“ eingeschaltet (Einstellungen ▸ Module, Standard), werden Aufnahmen beim Import auf Ihrem Mac transkribiert (Apple Speech, in der ersten für diesen Mac eingestellten Sprache, die er auf dem Mac transkribieren kann, sonst Englisch). Ist es ausgeschaltet, werden Aufnahmen katalogisiert und aufbewahrt und können bei Bedarf unter „Transkripte“ transkribiert werden. Transkripte belegen, was das Sprachmodell gehört hat, sie sind kein beglaubigtes Transkript. Video: MP4, M4V, MOV und AVI werden transkribiert; MKV- und WebM-Dateien werden mit ihrer Länge und ihren Spuren aufbewahrt, aber macOS kann sie nicht öffnen, daher wird ihr Ton auf diesem Mac nicht gelesen — wandeln Sie eine solche Datei in MP4 um, damit sie transkribiert wird."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recordings: with “Transcribe audio & video” on (Settings ▸ Modules, the default) recordings are transcribed on your Mac while importing (Apple Speech, in the first language this Mac is set to use that it can transcribe on the Mac, otherwise English). With it off, recordings are catalogued and kept, and can be transcribed on demand in Transcripts. Transcripts are evidence of what the speech model heard, not a certified transcript."
+            "value" : "Recordings: with “Transcribe audio & video” on (Settings ▸ Modules, the default) recordings are transcribed on your Mac while importing (Apple Speech, in the first language this Mac is set to use that it can transcribe on the Mac, otherwise English). With it off, recordings are catalogued and kept, and can be transcribed on demand in Transcripts. Transcripts are evidence of what the speech model heard, not a certified transcript. Video: MP4, M4V, MOV and AVI are transcribed; MKV and WebM files are kept with their length and tracks, but macOS cannot open them, so their sound is not read on this Mac — convert such a file to MP4 to have it transcribed."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Grabaciones: con «Transcribir audio y vídeo» activado (Ajustes ▸ Módulos, el valor predeterminado), las grabaciones se transcriben en tu Mac durante la importación (Apple Speech, en el primer idioma configurado en este Mac que pueda transcribir en el Mac y, si no, en inglés). Con él desactivado, las grabaciones se catalogan y se conservan, y se pueden transcribir cuando quieras en Transcripciones. Las transcripciones son prueba de lo que oyó el modelo de voz, no una transcripción certificada."
+            "value" : "Grabaciones: con «Transcribir audio y vídeo» activado (Ajustes ▸ Módulos, el valor predeterminado), las grabaciones se transcriben en tu Mac durante la importación (Apple Speech, en el primer idioma configurado en este Mac que pueda transcribir en el Mac y, si no, en inglés). Con él desactivado, las grabaciones se catalogan y se conservan, y se pueden transcribir cuando quieras en Transcripciones. Las transcripciones son prueba de lo que oyó el modelo de voz, no una transcripción certificada. Vídeo: MP4, M4V, MOV y AVI se transcriben; los archivos MKV y WebM se conservan con su duración y sus pistas, pero macOS no puede abrirlos, así que su sonido no se lee en este Mac: convierte un archivo así a MP4 para que se transcriba."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Enregistrements : avec « Transcrire l’audio et la vidéo » activé (Réglages ▸ Modules, par défaut), les enregistrements sont transcrits sur votre Mac pendant l’importation (Apple Speech, dans la première langue définie sur ce Mac qu’il peut transcrire localement, sinon en anglais). Lorsqu’il est désactivé, les enregistrements sont catalogués et conservés, et peuvent être transcrits à la demande dans Transcriptions. Les transcriptions attestent de ce que le modèle vocal a entendu ; ce ne sont pas des transcriptions certifiées."
+            "value" : "Enregistrements : avec « Transcrire l’audio et la vidéo » activé (Réglages ▸ Modules, par défaut), les enregistrements sont transcrits sur votre Mac pendant l’importation (Apple Speech, dans la première langue définie sur ce Mac qu’il peut transcrire localement, sinon en anglais). Lorsqu’il est désactivé, les enregistrements sont catalogués et conservés, et peuvent être transcrits à la demande dans Transcriptions. Les transcriptions attestent de ce que le modèle vocal a entendu ; ce ne sont pas des transcriptions certifiées. Vidéo : les fichiers MP4, M4V, MOV et AVI sont transcrits ; les fichiers MKV et WebM sont conservés avec leur durée et leurs pistes, mais macOS ne peut pas les ouvrir, donc leur son n’est pas lu sur ce Mac — convertissez un tel fichier en MP4 pour qu’il soit transcrit."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "रिकॉर्डिंग: “ऑडियो और वीडियो ट्रांसक्राइब करें” चालू होने पर (सेटिंग्ज़ ▸ मॉड्यूल, डिफ़ॉल्ट) रिकॉर्डिंग आयात के दौरान आपके Mac पर ट्रांसक्राइब की जाती हैं (Apple Speech, इस Mac पर सेट उस पहली भाषा में जिसे वह Mac पर ट्रांसक्राइब कर सकता है, अन्यथा अंग्रेज़ी में)। इसके बंद होने पर, रिकॉर्डिंग सूचीबद्ध करके रखी जाती हैं, और ट्रांसक्रिप्ट में माँगने पर ट्रांसक्राइब की जा सकती हैं। ट्रांसक्रिप्ट इस बात का साक्ष्य हैं कि स्पीच मॉडल ने क्या सुना, प्रमाणित ट्रांसक्रिप्ट नहीं।"
+            "value" : "रिकॉर्डिंग: “ऑडियो और वीडियो ट्रांसक्राइब करें” चालू होने पर (सेटिंग्ज़ ▸ मॉड्यूल, डिफ़ॉल्ट) रिकॉर्डिंग आयात के दौरान आपके Mac पर ट्रांसक्राइब की जाती हैं (Apple Speech, इस Mac पर सेट उस पहली भाषा में जिसे वह Mac पर ट्रांसक्राइब कर सकता है, अन्यथा अंग्रेज़ी में)। इसके बंद होने पर, रिकॉर्डिंग सूचीबद्ध करके रखी जाती हैं, और ट्रांसक्रिप्ट में माँगने पर ट्रांसक्राइब की जा सकती हैं। ट्रांसक्रिप्ट इस बात का साक्ष्य हैं कि स्पीच मॉडल ने क्या सुना, प्रमाणित ट्रांसक्रिप्ट नहीं। वीडियो: MP4, M4V, MOV और AVI का ट्रांसक्रिप्शन होता है; MKV और WebM फ़ाइलें उनकी अवधि और ट्रैक के साथ रखी जाती हैं, पर macOS उन्हें खोल नहीं सकता, इसलिए इस Mac पर उनकी आवाज़ नहीं पढ़ी जाती — ट्रांसक्रिप्शन के लिए ऐसी फ़ाइल को MP4 में बदलें।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Registrazioni: con “Trascrivi audio e video” attivo (Impostazioni ▸ Moduli, l'impostazione predefinita) le registrazioni vengono trascritte sul tuo Mac durante l'importazione (Apple Speech, nella prima lingua impostata su questo Mac che può trascrivere sul Mac, altrimenti in inglese). Se è disattivato, le registrazioni vengono catalogate e conservate e possono essere trascritte su richiesta in Trascrizioni. Le trascrizioni sono la prova di ciò che il modello vocale ha sentito, non una trascrizione certificata."
+            "value" : "Registrazioni: con “Trascrivi audio e video” attivo (Impostazioni ▸ Moduli, l'impostazione predefinita) le registrazioni vengono trascritte sul tuo Mac durante l'importazione (Apple Speech, nella prima lingua impostata su questo Mac che può trascrivere sul Mac, altrimenti in inglese). Se è disattivato, le registrazioni vengono catalogate e conservate e possono essere trascritte su richiesta in Trascrizioni. Le trascrizioni sono la prova di ciò che il modello vocale ha sentito, non una trascrizione certificata. Video: MP4, M4V, MOV e AVI vengono trascritti; i file MKV e WebM vengono conservati con la loro durata e le loro tracce, ma macOS non può aprirli, quindi il loro audio non viene letto su questo Mac: converti un file del genere in MP4 per farlo trascrivere."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "録音：「音声とビデオを文字起こし」がオン（「設定 ▸ モジュール」、既定）の場合、録音は取り込み中にMac上で文字起こしされます（Apple Speech。このMacで使うよう設定されている言語のうち、Mac上で文字起こしできる最初の言語、それ以外は英語）。オフの場合、録音は目録に登録されて保持され、「文字起こし」で必要なときに文字起こしできます。文字起こしは、音声モデルが聞き取った内容の証拠であり、認証済みの文字起こしではありません。"
+            "value" : "録音：「音声とビデオを文字起こし」がオン（「設定 ▸ モジュール」、既定）の場合、録音は取り込み中にMac上で文字起こしされます（Apple Speech。このMacで使うよう設定されている言語のうち、Mac上で文字起こしできる最初の言語、それ以外は英語）。オフの場合、録音は目録に登録されて保持され、「文字起こし」で必要なときに文字起こしできます。文字起こしは、音声モデルが聞き取った内容の証拠であり、認証済みの文字起こしではありません。 ビデオ：MP4、M4V、MOV、AVI は文字起こしされます。MKV と WebM のファイルは長さとトラックの情報とともに保管されますが、macOS では開けないため、このMacでは音声を読み取れません。文字起こしするには、そのファイルを MP4 に変換してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "녹음: ‘오디오 및 비디오 받아쓰기’가 켜져 있으면(설정 ▸ 모듈, 기본값) 녹음은 가져오는 동안 Mac에서 받아쓰기됩니다(Apple Speech, 이 Mac에 설정된 언어 중 Mac에서 받아쓰기할 수 있는 첫 번째 언어로, 그렇지 않으면 영어로). 꺼져 있으면 녹음은 목록에 등록되어 보관되며, 녹취록에서 필요할 때 받아쓰기할 수 있습니다. 녹취록은 음성 모델이 들은 것의 증거일 뿐, 공인된 녹취록이 아닙니다."
+            "value" : "녹음: ‘오디오 및 비디오 받아쓰기’가 켜져 있으면(설정 ▸ 모듈, 기본값) 녹음은 가져오는 동안 Mac에서 받아쓰기됩니다(Apple Speech, 이 Mac에 설정된 언어 중 Mac에서 받아쓰기할 수 있는 첫 번째 언어로, 그렇지 않으면 영어로). 꺼져 있으면 녹음은 목록에 등록되어 보관되며, 녹취록에서 필요할 때 받아쓰기할 수 있습니다. 녹취록은 음성 모델이 들은 것의 증거일 뿐, 공인된 녹취록이 아닙니다. 동영상: MP4, M4V, MOV, AVI는 받아쓰기됩니다. MKV와 WebM 파일은 길이와 트랙 정보와 함께 보관되지만 macOS가 열 수 없어 이 Mac에서는 소리를 읽지 못합니다. 받아쓰기하려면 해당 파일을 MP4로 변환하십시오."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gravações: com “Transcrever áudio e vídeo” ativado (Ajustes ▸ Módulos, o padrão), as gravações são transcritas no seu Mac durante a importação (Apple Speech, no primeiro idioma configurado neste Mac que ele consiga transcrever no Mac, senão em inglês). Com a opção desligada, as gravações são catalogadas e mantidas e podem ser transcritas sob demanda em Transcrições. As transcrições são evidência do que o modelo de fala ouviu, não uma transcrição certificada."
+            "value" : "Gravações: com “Transcrever áudio e vídeo” ativado (Ajustes ▸ Módulos, o padrão), as gravações são transcritas no seu Mac durante a importação (Apple Speech, no primeiro idioma configurado neste Mac que ele consiga transcrever no Mac, senão em inglês). Com a opção desligada, as gravações são catalogadas e mantidas e podem ser transcritas sob demanda em Transcrições. As transcrições são evidência do que o modelo de fala ouviu, não uma transcrição certificada. Vídeo: MP4, M4V, MOV e AVI são transcritos; arquivos MKV e WebM são guardados com sua duração e suas faixas, mas o macOS não consegue abri-los, então o som deles não é lido neste Mac — converta esse arquivo para MP4 para que seja transcrito."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "录音：开启“转写音频和视频”（设置 ▸ 模块，默认开启）后，录音会在导入时于你的 Mac 上转写（Apple Speech，使用这台 Mac 设定使用的语言中第一个能在 Mac 上转写的语言，否则使用英文）。关闭时，录音会被编目并保留，可以在“转写稿”中按需转写。转写稿是语音模型所听到内容的证据，而不是经认证的转写稿。"
+            "value" : "录音：开启“转写音频和视频”（设置 ▸ 模块，默认开启）后，录音会在导入时于你的 Mac 上转写（Apple Speech，使用这台 Mac 设定使用的语言中第一个能在 Mac 上转写的语言，否则使用英文）。关闭时，录音会被编目并保留，可以在“转写稿”中按需转写。转写稿是语音模型所听到内容的证据，而不是经认证的转写稿。 视频：MP4、M4V、MOV 和 AVI 会被转写；MKV 和 WebM 文件会连同其时长和轨道一起保留，但 macOS 无法打开它们，因此无法在此 Mac 上读取其声音——如需转写，请将此类文件转换为 MP4。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "錄音：開啟「轉錄音訊與影片」時（位於「設定 ▸ 模組」，預設開啟），錄音會在匯入時於您的 Mac 上轉錄（Apple Speech，使用這台 Mac 所設定的語言中第一個能在 Mac 上轉錄的語言，否則使用英文）。關閉時，錄音會被編目並保留，並可隨時在「逐字稿」中轉錄。逐字稿是語音模型所聽到內容的證據，而不是經認證的逐字稿。"
+            "value" : "錄音：開啟「轉錄音訊與影片」時（位於「設定 ▸ 模組」，預設開啟），錄音會在匯入時於您的 Mac 上轉錄（Apple Speech，使用這台 Mac 所設定的語言中第一個能在 Mac 上轉錄的語言，否則使用英文）。關閉時，錄音會被編目並保留，並可隨時在「逐字稿」中轉錄。逐字稿是語音模型所聽到內容的證據，而不是經認證的逐字稿。 影片：MP4、M4V、MOV 與 AVI 會被轉寫；MKV 與 WebM 檔案會連同其長度與音軌一併保留，但 macOS 無法開啟它們，因此無法在此 Mac 上讀取其聲音——如需轉寫，請將此類檔案轉換為 MP4。"
           }
         }
       }

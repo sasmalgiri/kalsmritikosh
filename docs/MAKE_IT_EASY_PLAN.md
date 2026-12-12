@@ -69,7 +69,7 @@ suites that pin it.
 | A3 | done (3fc266b9) — "Amounts that repeat": same kind and amount, same payee or reference, different days |
 | R1 | done (9c29c037) — Messages and browser-history readers on by default for copies; this Mac's own live stores never read |
 | R2 | done (9c29c037) — WhatsApp `_chat.txt`, "WhatsApp Chat - Name", Android lines and notices |
-| R3 | done (9c29c037) — .m4v → video reader; .gif/.bmp → picture reader. .mkv/.avi/.webm stay kept-not-read (AVFoundation cannot read them) |
+| R3 | done (9c29c037) — .m4v → video reader; .gif/.bmp → picture reader. .mkv/.avi/.webm stay kept-not-read (AVFoundation cannot read them). **2026-12-12 (owner):** .avi read like .mp4 (AVFoundation opens it); .mkv/.webm recognised and kept with their kind, length and tracks and the line "its sound could not be read on this Mac" |
 | R5 | done (9c29c037) — Convert uses the same format readers as the pipeline |
 | R6/P1 | done (9c29c037) — the case's Add documents takes folders and drops, reads several files at once |
 | P2 | done (573bb9fa) — long recordings in overlapping pieces, retried alone, budget by length |

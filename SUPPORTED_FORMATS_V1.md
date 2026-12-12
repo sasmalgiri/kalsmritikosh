@@ -37,7 +37,8 @@ Verified against `origin/main`. Structural parsers live in `Ingestion/Structural
 | HTML/JSON/XML/LOG | `.html/.json/.xml/.log` | Structural | `StructuredTextStructuralParser` | typed blocks per format (PAR-008) | StructuredTextParserTests |
 | SQLite | `.sqlite` | Structural | `SQLiteStructuralParser` | table + row blocks (PAR-009) | read-only, schema-walked; SQLiteStructuralParserTests |
 | Audio | `.mp3/.wav/.m4a/.aac` | **Deferred/experimental** | `AudioLoader`+ASR | transcript (no timecodes yet) | advertise only after timecoded evidence (A3.13) |
-| Video | `.mp4/.mov` | **Deferred/experimental** | `AudioLoader` | audio transcript only | NOT "video understanding" |
+| Video | `.mp4/.m4v/.mov/.avi` | **Deferred/experimental** | `VideoLoader`+ASR | audio transcript only | NOT "video understanding"; AVI through AVFoundation (owner 2026-12-12) |
+| Video | `.mkv/.webm` | Recognised, sound not read | `VideoLoader` (`MatroskaInfo`) | the container's kind, length and tracks + "its sound could not be read on this Mac" | macOS cannot open Matroska/WebM; reading their sound needs a decoder dependency (owner decision) |
 
 ## Deferred (locked exclusions — do not advertise)
 `PPT` `.ppt` · `PST/OST` · `MSG` · `NSF` · `RAR`/`7z` (recognized, custody preserved,

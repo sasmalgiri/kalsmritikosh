@@ -156,7 +156,7 @@ public struct PiecedTranscriber: AudioTranscribing {
     /// The import time budget for a file: a recording gets about twice its length (at least 3 minutes); others `fallback`.
     public static func ingestBudget(for url: URL, fallback: Double) async -> Double {
         let ext = url.pathExtension.lowercased()
-        guard ["mp3", "wav", "m4a", "aac", "aiff", "aif", "aifc", "caf", "flac", "3gp", "3gpp", "mp4", "m4v", "mov"].contains(ext),
+        guard ["mp3", "wav", "m4a", "aac", "aiff", "aif", "aifc", "caf", "flac", "3gp", "3gpp", "mp4", "m4v", "mov", "avi"].contains(ext),
               let d = await duration(url) else { return fallback }
         return max(fallback, d * 2 + 120)
     }

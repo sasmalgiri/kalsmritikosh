@@ -134,7 +134,9 @@ public nonisolated struct ExistingParserPluginAdapter: UniversalParserPlugin {
             status = doc.extractionStatus
         } else {
             let hasText = objects.contains { !$0.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-            status = hasText ? .complete : .empty
+            // Owner 2026-12-12 — a video whose sound could not be read is kept with what could be read of the file: partial.
+            let soundNotRead = objects.contains { MediaSoundNotRead.isMarked($0.content) }
+            if soundNotRead { status = .partial } else { status = hasText ? .complete : .empty }
             surfaces = ContentSurfaceProjector.projectFromObjects(objects, extractionStatus: status)
         }
 
