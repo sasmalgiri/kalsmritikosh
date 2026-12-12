@@ -164,6 +164,18 @@ public nonisolated struct PrivilegeReview: PersonaCaseWork, Equatable {
         return copy
     }
 
+    /// A_RESULT leftover (a), owner 2026-12-12 — what the log rests on. A document the log withholds (or has not yet
+    /// classified) is DESCRIBED, not released: recorded as "withheld — described, not released" with its version, never
+    /// cited, so a log of privileged documents still issues. A document classified as not withheld is released and cited
+    /// (rechecked at prepare and at write like any source). An entry with no linked document is a manual reference.
+    public var sourceReferences: [CaseOutputSourceReference] {
+        items.map { i in
+            guard let v = i.sourceVersionID else { return CaseOutputSourceReference(sourceVersionID: nil, locator: i.documentName) }
+            let released = i.classification.map { !scheme.isWithheld($0) } ?? false
+            return CaseOutputSourceReference(sourceVersionID: v, locator: i.documentName, withheld: !released)
+        }
+    }
+
     /// Documents classified, still to classify, and flagged for further review (partial review is reported as partial).
     public var remaining: Int { items.filter { $0.classification == nil }.count }
 

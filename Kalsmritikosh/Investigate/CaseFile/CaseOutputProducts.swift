@@ -34,12 +34,20 @@ import os
 /// the revisions of the records in it, the source versions it cites and what was left out.
 /// Form standards §A6 — a field of an issued document that rests on a source: its source version and locator when it is
 /// linked to a document of the case, or only the reference as the person supplied it (manual).
+/// A_RESULT leftover (a), owner 2026-12-12 — a WITHHELD reference: a document the output describes without releasing it
+/// (a privilege log's withheld entry). It is recorded in the manifest as "withheld — described, not released" with its
+/// version and locator, and is NOT cited, so it is not rechecked as a released source (a log of privileged documents issues).
 public nonisolated struct CaseOutputSourceReference: Codable, Sendable, Equatable, Hashable {
     public var sourceVersionID: UUID?
     /// Where in the source, as written ("Bank statement p.3", a shelf mark …).
     public var locator: String
+    /// true: described, not released (nil on every reference recorded before, and on released ones).
+    public var withheld: Bool?
     public var isManual: Bool { sourceVersionID == nil }
-    public init(sourceVersionID: UUID?, locator: String) { self.sourceVersionID = sourceVersionID; self.locator = locator }
+    public var isWithheld: Bool { withheld == true }
+    public init(sourceVersionID: UUID?, locator: String, withheld: Bool = false) {
+        self.sourceVersionID = sourceVersionID; self.locator = locator; self.withheld = withheld ? true : nil
+    }
 }
 
 public nonisolated struct CaseOutputManifest: Codable, Sendable, Equatable {
@@ -73,6 +81,10 @@ public nonisolated struct CaseOutputManifest: Codable, Sendable, Equatable {
     /// Form standards §A6 — references the person supplied by hand, not linked to a document of the case (printed as
     /// written, never checked against the case's sources); nil on outputs recorded before.
     public var manualReferences: [String]? = nil
+    /// A_RESULT leftover (a) — documents the output describes but does not release ("withheld — described, not released"),
+    /// by source version (version id → the locators as written); never cited, never rechecked as released sources. nil on
+    /// outputs recorded before and on outputs with none.
+    public var withheldReferences: [String: [String]]? = nil
 
     public init(caseID: UUID, kind: CaseOutputKind, revisionFence: String, scopeFingerprint: String?, readAt: Date, selection: String, format: String,
                 counts: [String: Int], pinned: [String: String], sourceVersions: [String], omitted: [String: Int], approval: String?, state: String) {

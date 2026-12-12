@@ -1252,7 +1252,8 @@ extension CaseOutputService {
     static func citations(_ given: [StudioEvidenceRef], adding references: [CaseOutputSourceReference]) -> [StudioEvidenceRef] {
         var out = given
         var cited = Set(given.compactMap(\.sourceVersionID))
-        for r in references {
+        // A withheld reference is described, not released: it is never cited, so it is not rechecked as a released source.
+        for r in references where !r.isWithheld {
             guard let v = r.sourceVersionID, !cited.contains(v) else { continue }
             cited.insert(v)
             out.append(StudioEvidenceRef(sourceVersionID: v))
@@ -1265,8 +1266,12 @@ extension CaseOutputService {
         guard !references.isEmpty else { return }
         var locators: [String: [String]] = [:]
         var manual: [String] = []
+        var withheld: [String: [String]] = [:]
         for r in references {
-            if let v = r.sourceVersionID {
+            if r.isWithheld, let v = r.sourceVersionID {
+                let key = v.uuidString
+                if !(withheld[key] ?? []).contains(r.locator) { withheld[key, default: []].append(r.locator) }
+            } else if let v = r.sourceVersionID {
                 let key = v.uuidString
                 if !(locators[key] ?? []).contains(r.locator) { locators[key, default: []].append(r.locator) }
             } else if !manual.contains(r.locator) {
@@ -1275,6 +1280,7 @@ extension CaseOutputService {
         }
         m.sourceLocators = locators.isEmpty ? nil : locators
         m.manualReferences = manual.isEmpty ? nil : manual
+        m.withheldReferences = withheld.isEmpty ? nil : withheld
     }
 
     /// The issuance an output was recorded with (nil: none, or recorded before CS5).
