@@ -7,5 +7,6 @@
  "NSDocumentsFolderUsageDescription": "メール、書類、PDF、その他のファイルを、プライベートなナレッジ台帳に取り込むために使用します。",
  "NSDownloadsFolderUsageDescription": "ダウンロードフォルダに置いたファイルを取り込むために使用します。",
  "NSHumanReadableCopyright": "© 2026 Shrabani Sasmal. All rights reserved.",
- "NSSpeechRecognitionUsageDescription": "Kalsmritikoshは、変換または取り込んだオーディオとビデオをデバイス上で文字起こしし、検索できるようにします。"
+ "NSSpeechRecognitionUsageDescription": "Kalsmritikoshは、変換または取り込んだオーディオとビデオをデバイス上で文字起こしし、検索できるようにします。",
+ "CFBundleName": "Investigations Made Easy"
 }

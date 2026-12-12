@@ -1,7 +1,6 @@
 {
  "_about": "Keys whose English (source-language) value is the correct value in every language: product and bundle names, identifiers. Counted as valid fallbacks, never as missing; marked shouldTranslate=false in the catalogue by `l10n.py merge`.",
  "InfoPlist": {
-  "CFBundleName": "bundle name (identifier)",
   "CFBundleDisplayName": "product name Investigations Made Easy (owner decision 2026-10-23: the product's name)"
  },
  "ShareInfoPlist": {

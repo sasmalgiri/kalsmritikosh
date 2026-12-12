@@ -204,6 +204,27 @@ struct LocalizationCatalogueTests {
         #expect(purposes >= 5, "desktop, documents, downloads, speech (main app) and camera (Viewer)")
     }
 
+    /// GUI walk 2026-12-12 remaining 4: the application menu's title read "Kalsmritikosh" (the bundle name) in every
+    /// language. macOS takes that title from the localized CFBundleName, so each language's InfoPlist.strings — English
+    /// included — names the product as the App Store listing does. The bundle identifier, executable and paths are unchanged.
+    @Test("The application menu names the product, Investigations Made Easy, in all 11 languages; the bundle identifier stays")
+    func applicationMenuName() throws {
+        let entry = try #require(try L10nTestSupport.strings("Kalsmritikosh/InfoPlist.xcstrings")["CFBundleName"])
+        let locs = entry["localizations"] as? [String: Any] ?? [:]
+        for lang in ["en"] + L10nTestSupport.targets {
+            #expect(Array(L10nTestSupport.values(locs[lang] as? [String: Any]).values) == ["Investigations Made Easy"], "\(lang)")
+        }
+        #expect(entry["shouldTranslate"] as? Bool != false, "a do-not-translate entry is not compiled into any InfoPlist.strings")
+        // The app as built (the test host): the compiled English and German names, and the identifier.
+        for lang in ["en", "de", "hi", "zh-Hans"] {
+            let url = try #require(Bundle.main.url(forResource: "InfoPlist", withExtension: "strings", subdirectory: nil, localization: lang), "\(lang)")
+            let table = try #require(NSDictionary(contentsOf: url) as? [String: String])
+            #expect(table["CFBundleName"] == "Investigations Made Easy", "\(lang)")
+        }
+        #expect(Bundle.main.bundleIdentifier == "ecosanskritiinnovation.Kalsmritikosh")
+        #expect(Bundle.main.executableURL?.lastPathComponent == "Kalsmritikosh")
+    }
+
     @Test("The glossary names every concept in every interface language, with the acronyms kept in the original")
     func glossaryComplete() throws {
         let g = try L10nTestSupport.json("docs/localization/glossary.json")

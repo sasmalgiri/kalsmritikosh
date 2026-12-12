@@ -7,5 +7,6 @@
  "NSDocumentsFolderUsageDescription": "Para incorporar correos, documentos, PDF y otros archivos a tu registro privado de conocimiento.",
  "NSDownloadsFolderUsageDescription": "Para incorporar los archivos que has guardado en Descargas.",
  "NSHumanReadableCopyright": "© 2026 Shrabani Sasmal. Todos los derechos reservados.",
- "NSSpeechRecognitionUsageDescription": "Kalsmritikosh transcribe en el dispositivo el audio y el vídeo que conviertes o incorporas, para que se puedan buscar."
+ "NSSpeechRecognitionUsageDescription": "Kalsmritikosh transcribe en el dispositivo el audio y el vídeo que conviertes o incorporas, para que se puedan buscar.",
+ "CFBundleName": "Investigations Made Easy"
 }

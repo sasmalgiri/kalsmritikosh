@@ -7,5 +7,6 @@
  "NSDocumentsFolderUsageDescription": "Um E-Mails, Dokumente, PDFs und andere Dateien in Ihr privates Wissensverzeichnis aufzunehmen.",
  "NSDownloadsFolderUsageDescription": "Um Dateien aufzunehmen, die Sie im Ordner „Downloads“ abgelegt haben.",
  "NSHumanReadableCopyright": "© 2026 Shrabani Sasmal. Alle Rechte vorbehalten.",
- "NSSpeechRecognitionUsageDescription": "Kalsmritikosh transkribiert Audio und Video, das Sie konvertieren oder aufnehmen, auf dem Gerät, um es durchsuchbar zu machen."
+ "NSSpeechRecognitionUsageDescription": "Kalsmritikosh transkribiert Audio und Video, das Sie konvertieren oder aufnehmen, auf dem Gerät, um es durchsuchbar zu machen.",
+ "CFBundleName": "Investigations Made Easy"
 }

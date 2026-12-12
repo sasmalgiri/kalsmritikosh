@@ -12,7 +12,9 @@ R="$SIM_OUT/window-journeys.md"
 sim_banner "$R" "real-window journeys — Agent participants (simulated), not human"
 APP="${1:-}"
 [ -n "$APP" ] && { open -n "$APP"; sleep 8; }
-PROC="${PROC_NAME:-Kalsmritikosh}"
+# The process is found by its bundle identifier: the app's name on screen is "Investigations Made Easy" (CFBundleName),
+# the executable stays Kalsmritikosh, so neither name is a stable handle.
+PROC="${PROC_BUNDLE_ID:-ecosanskritiinnovation.Kalsmritikosh}"
 {
   echo "## Displays"
   system_profiler SPDisplaysDataType 2>/dev/null | grep -E "Resolution|Display Type|Main Display" | sed 's/^ */- /'
@@ -29,7 +31,7 @@ on run argv
   set w to (item 2 of argv) as integer
   set h to (item 3 of argv) as integer
   tell application "System Events"
-    tell process procName
+    tell (first process whose bundle identifier is procName)
       set frontmost to true
       set win to front window
       set size of win to {w, h}
@@ -68,7 +70,7 @@ on run argv
   set procName to item 1 of argv
   set outText to ""
   tell application "System Events"
-    tell process procName
+    tell (first process whose bundle identifier is procName)
       set frontmost to true
       repeat with i from 1 to 15
         key code 48
