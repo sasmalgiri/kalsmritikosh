@@ -96,8 +96,11 @@ struct AccuracyE20Tests {
         ]
         let account = try #require(Self.flow(records, "Oldcoft Ltd current account"))
         #expect(account.outTotals == ["GBP": 11_700_000], "\(account.outTotals)")
-        #expect(account.keptTotals == ["GBP": 2_200_000], "\(account.keptTotals)")
+        // L4 (2026-12-12): "more than £13.9 million" in and "more than £11.7 million" out are bounds — no exact kept figure
+        // (was GBP 2,200,000, a precision the release does not give).
+        #expect(account.keptTotals.isEmpty, "\(account.keptTotals)")
         let line = CaseAIUnderstanding.flowLine(account, number: [release: 1])
+        #expect(line.contains("GBP 13,900,000 − GBP 11,700,000 — not an exact figure"), Comment(rawValue: line))
         #expect(line.contains("not counted:"), Comment(rawValue: line))
         #expect(line.contains("part of the stated total GBP 11,700,000"), Comment(rawValue: line))
         // The payees "other connected companies" are not the 10 connected companies that paid in.

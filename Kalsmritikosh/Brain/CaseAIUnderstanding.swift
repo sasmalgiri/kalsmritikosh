@@ -194,6 +194,32 @@ public nonisolated enum CaseAIUnderstanding {
         /// Accuracy E23 (FAIR11 mix6-bec q2) — one of two or more documents' differing statements of the same total between
         /// the same parties: listed, not counted (adding them counts one total twice).
         public var restatedTotal: Bool = false
+        /// L4 (FAIR12-LIVE intl5-barclays q1, 2026-12-12) — the amount is written as a bound or an approximation ("more than
+        /// £13.9 million", "at least £1.545 million", "about"): it is listed and summed as written, but no "kept" figure is
+        /// computed from it (in − out of two bounds is not what the party kept).
+        public var bound: Bool = false
+    }
+
+    /// L4 — a money record's amount written as a bound or an approximation, not an exact figure.
+    static func isBoundAmount(_ written: String?) -> Bool {
+        guard let written else { return false }
+        let pattern = #"(?i)(?<![\p{L}])(more\s+than|over|at\s+least|in\s+excess\s+of|upwards\s+of|almost|nearly|about|around|approximately|approx\.?|roughly|some|up\s+to|under|less\s+than|just\s+over|just\s+under|circa|c\.|~|>|<|≈)(?![\p{L}])"#
+        return written.range(of: pattern, options: .regularExpression) != nil
+    }
+
+    /// L4 (FAIR12-LIVE intl5-barclays q1) — words that only say WHICH of a holder's accounts ("Oldcoft Ltd current account",
+    /// "Oldcoft Ltd Euro account", "Old3 Ltd's account"). Money held for others ("client", "escrow", "trust") is not in it.
+    static let ownAccountWords: Set<String> = ["s", "current", "cheque", "checking", "savings", "deposit", "business", "operating",
+        "main", "currency", "foreign", "euro", "sterling", "dollar", "bank", "account", "accounts"]
+
+    /// L4 — `long` is the holder `short` followed only by words naming one of its own accounts, with "account" among them
+    /// ("oldcoft current account" of "oldcoft"): the holder's money, one party. The holder's name has a word of three or more
+    /// letters; a group ("other connected companies") never.
+    static func ownAccount(_ long: [String], of short: [String]) -> Bool {
+        guard !short.isEmpty, long.count > short.count, Array(long.prefix(short.count)) == short,
+              short.contains(where: { $0.count >= 3 && $0.contains(where: \.isLetter) }) else { return false }
+        let tail = long.dropFirst(short.count)
+        return tail.contains { $0 == "account" || $0 == "accounts" } && tail.allSatisfy(ownAccountWords.contains)
     }
 
     /// Accuracy D3b — a month with no day and no year in a money record's date ("June", "in June", "advance released in
@@ -403,7 +429,9 @@ public nonisolated enum CaseAIUnderstanding {
                     if !differentAccounts && (sameName || aliased) { union(i, j) }
                     continue
                 }
-                if sameAccount || (!differentAccounts && (sameName || contained || aliased || labelled)) { union(i, j) }
+                // L4: a holder's own account ("Oldcoft Ltd current account") is the holder ("Oldcoft Ltd").
+                let owned = ownAccount(a.tokens, of: b.tokens) || ownAccount(b.tokens, of: a.tokens)
+                if sameAccount || (!differentAccounts && (sameName || contained || aliased || labelled || owned)) { union(i, j) }
             }
         }
         var order: [Int] = []
@@ -657,6 +685,8 @@ public nonisolated enum CaseAIUnderstanding {
             m.maybeSameAsDocuments = possibleKept[i].flatMap(\.documents)
             // Accuracy E15: an undated movement that may be one of several dated ones is listed but NOT counted.
             m.notCounted = !possibleKept[i].isEmpty
+            // A bound only when no record of the movement writes the figure exactly.
+            m.bound = c.allSatisfy { Self.isBoundAmount($0.record.relation) }
             // L4: the movement's payer is the one a record names as a party, not a ledger's own expense account.
             let payer = Self.ledgerAccount(first.record.from) ? (c.first { !Self.ledgerAccount($0.record.from) }?.payer ?? first.payer) : first.payer
             return Cluster(movement: m, payer: payer, payee: first.payee)
@@ -744,10 +774,15 @@ public nonisolated enum CaseAIUnderstanding {
             var keptT: [String: Decimal] = [:]
             var keptText: String?
             if !incoming.isEmpty && !outgoing.isEmpty {
-                for cur in Set(inT.keys).union(outT.keys) { keptT[cur] = (inT[cur] ?? 0) - (outT[cur] ?? 0) }
-                keptText = keptT.keys.sorted().map { cur in
-                    CaseAgent.format(inT[cur] ?? 0, cur.isEmpty ? nil : cur) + " − " + CaseAgent.format(outT[cur] ?? 0, cur.isEmpty ? nil : cur)
-                        + " = " + CaseAgent.format(keptT[cur] ?? 0, cur.isEmpty ? nil : cur)
+                // L4: a currency with a counted figure written as a bound ("more than £13.9 million") has no exact kept figure.
+                let boundCurrencies = Set((incoming + outgoing).filter { !$0.notCounted && $0.bound }.map(\.currency))
+                let currencies = Set(inT.keys).union(outT.keys)
+                for cur in currencies where !boundCurrencies.contains(cur) { keptT[cur] = (inT[cur] ?? 0) - (outT[cur] ?? 0) }
+                keptText = currencies.sorted().map { cur in
+                    let c: String? = cur.isEmpty ? nil : cur
+                    let difference = CaseAgent.format(inT[cur] ?? 0, c) + " − " + CaseAgent.format(outT[cur] ?? 0, c)
+                    guard let k = keptT[cur] else { return difference + " — not an exact figure: an amount is written as a bound (\"more than\", \"at least\", \"about\")" }
+                    return difference + " = " + CaseAgent.format(k, c)
                 }.joined(separator: "; ")
             }
             let balanceRecords = money.filter { $0.role == "balance" && (member($0.to, of: r) || ($0.to == nil && member($0.from, of: r))) }
@@ -805,7 +840,8 @@ public nonisolated enum CaseAIUnderstanding {
         var parts: [String] = []
         // Kept first (the line may be shortened for length; the per-party result must survive).
         if let kept = f.kept {
-            parts.append(f.keptTotals.count == 1 ? "kept (in − out) " + kept : "kept (in − out, per currency) " + kept + " (currencies never added together)")
+            let currencies = Set(f.inTotals.keys).union(f.outTotals.keys)
+            parts.append(currencies.count <= 1 ? "kept (in − out) " + kept : "kept (in − out, per currency) " + kept + " (currencies never added together)")
         }
         parts.append("money in " + list(f.incoming))
         parts.append("money out " + list(f.outgoing))

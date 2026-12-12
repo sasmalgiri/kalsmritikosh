@@ -246,7 +246,7 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
     static func verify(_ reply: Reply, passages: [Passage], question: String, person: String?, context: Bool = false) -> Verification {
         var out = Verification()
         guard context || (reply.status ?? "answered").lowercased() != "not_stated" else { return out }
-        let claims = reply.claims ?? []
+        let claims = (reply.claims ?? []).map(regrouped)
         var results: [CheckResult?] = Array(repeating: nil, count: claims.count)
         var verifiedQuotes: [(passage: Int, quote: String)] = []
         for round in 0..<4 {
@@ -275,6 +275,43 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
             }
         }
         return out
+    }
+
+    /// L4 (live run 2026-12-05, intl5-barclays q2) — a claim with a figure the AI grouped wrongly, as its quote writes it.
+    static func regrouped(_ claim: Claim) -> Claim {
+        guard let text = claim.text, let quote = claim.quote else { return claim }
+        let fixed = regroupingFigures(text, quote: quote)
+        return fixed == text ? claim : Claim(text: fixed, quote: claim.quote, passage: claim.passage, about: claim.about)
+    }
+
+    /// L4 — a figure written with commas that is no valid grouping ("£1,042220": a group of four or more digits after a comma,
+    /// or a first group of four or more before one) whose digits are exactly those of a grouped figure its quote writes
+    /// ("£1,042,220") is that figure: it is rewritten as the quote writes it, so it is checked and shown correctly. Any other
+    /// difference in the digits stays a different number (and is dropped as before); a decimal comma ("12,50") is no grouping.
+    static func regroupingFigures(_ claim: String, quote: String) -> String {
+        let token = #"(?<![\d.,])\d+(?:,\d+)+(?![\d]|[.,]\d)"#
+        guard let re = try? NSRegularExpression(pattern: token) else { return claim }
+        let qns = quote as NSString
+        var grouped: [String: String] = [:]
+        for m in re.matches(in: quote, range: NSRange(location: 0, length: qns.length)) {
+            let w = qns.substring(with: m.range)
+            let key = w.replacingOccurrences(of: ",", with: "")
+            if validGrouping(w), grouped[key] == nil { grouped[key] = w }
+        }
+        guard !grouped.isEmpty else { return claim }
+        let ns = claim as NSString
+        var out = claim
+        for m in re.matches(in: claim, range: NSRange(location: 0, length: ns.length)).reversed() {
+            let w = ns.substring(with: m.range)
+            guard !validGrouping(w), let r = Range(m.range, in: out), let right = grouped[w.replacingOccurrences(of: ",", with: "")] else { continue }
+            out.replaceSubrange(r, with: right)
+        }
+        return out
+    }
+
+    /// A comma-written number in a valid style: "1,234,567", Indian "1,23,456", or a decimal comma "12,50".
+    static func validGrouping(_ w: String) -> Bool {
+        w.range(of: #"^(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3}|\d+,\d{1,2})$"#, options: .regularExpression) != nil
     }
 
     /// One claim's check: nil `why` = verified; `support` = what backs a value its own quote does not hold.
