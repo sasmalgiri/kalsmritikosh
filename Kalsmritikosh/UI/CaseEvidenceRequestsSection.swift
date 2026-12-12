@@ -275,6 +275,12 @@ struct EvidenceRequestRow: View {
                             Text(item.label).font(.caption.weight(focusedItem == item.id ? .semibold : .regular))
                             Text(receivedLine(got))
                                 .font(.caption).foregroundStyle(.secondary)
+                            // Gap review §3 — a requested item that arrived recently is marked; whether the request is
+                            // fulfilled stays the person's decision.
+                            if got.contains(where: { Date().timeIntervalSince($0.linkedAt) < CaseDailyView.recentArrival }) {
+                                Text(CaseContextText.text("daily.new", "New")).font(.caption2.weight(.semibold))
+                                    .padding(.horizontal, 4).background(Color.orange.opacity(0.2), in: Capsule())
+                            }
                         }
                         .padding(.horizontal, focusedItem == item.id ? 4 : 0)
                         .background(focusedItem == item.id ? Color.orange.opacity(0.18) : Color.clear, in: RoundedRectangle(cornerRadius: 4))

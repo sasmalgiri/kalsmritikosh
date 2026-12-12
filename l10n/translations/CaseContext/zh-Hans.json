@@ -1399,5 +1399,22 @@
  "uncertain.correct": "更正…",
  "uncertain.keep": "按读取保留",
  "uncertain.leave": "保持未解决",
- "uncertain.updated": "已按更正更新的记录：%@。之前的措辞保留在案件历史中。"
+ "uncertain.updated": "已按更正更新的记录：%@。之前的措辞保留在案件历史中。",
+ "daily.open": "打开",
+ "daily.open.a11y": "打开：%@",
+ "daily.establish": "我要查明什么？",
+ "daily.establish.none": "尚未记录问题——写下此案件必须回答的问题。",
+ "daily.show": "我能证明什么？",
+ "daily.show.none": "尚无引用——将文档中的一段加入时间线。",
+ "daily.show.some": "引用文档的记录：%@。最新：“%@”",
+ "daily.change.document": "一份文档",
+ "daily.change.arrived": "“%@”已收到：%@——请核对并记录请求是否已满足",
+ "daily.change.missing": "“%@”仍缺：%@",
+ "daily.change.contradictions": "等待决定的矛盾：%@",
+ "daily.change.notRead": "未读取的文档：%@——搜索无法在其中找到任何内容",
+ "daily.change": "什么可能改变答案？",
+ "daily.change.none": "没有记录可能改变它的内容——即使什么也没找到，也请记下反向核对了什么。",
+ "daily.next": "下一步该做什么？",
+ "daily.next.none": "没有记录下一步——请选择接下来要核对的内容。",
+ "daily.new": "新"
 }

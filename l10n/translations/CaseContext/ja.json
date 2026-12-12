@@ -1399,5 +1399,22 @@
  "uncertain.correct": "訂正…",
  "uncertain.keep": "読み取りどおり残す",
  "uncertain.leave": "未解決のままにする",
- "uncertain.updated": "訂正で更新した記載：%@。以前の表現は案件の履歴に残ります。"
+ "uncertain.updated": "訂正で更新した記載：%@。以前の表現は案件の履歴に残ります。",
+ "daily.open": "開く",
+ "daily.open.a11y": "開く：%@",
+ "daily.establish": "何を明らかにしようとしているか？",
+ "daily.establish.none": "まだ問いが記録されていません — この案件が答えるべきことを書いてください。",
+ "daily.show": "何を示せるか？",
+ "daily.show.none": "まだ引用がありません — 文書の一節を時系列に追加してください。",
+ "daily.show.some": "文書を引用している記載：%@。最新：「%@」",
+ "daily.change.document": "文書",
+ "daily.change.arrived": "「%@」に届いたもの：%@ — 確認し、依頼が満たされたかを記録してください",
+ "daily.change.missing": "「%@」でまだ不足：%@",
+ "daily.change.contradictions": "判断待ちの矛盾：%@",
+ "daily.change.notRead": "読み取れなかった文書：%@ — 検索ではその中は見つかりません",
+ "daily.change": "答えを変えうるものは？",
+ "daily.change.none": "答えを変えうるものは記録されていません — 何も見つからなくても、反対方向に何を確認したかを記録してください。",
+ "daily.next": "次に何をすべきか？",
+ "daily.next.none": "次のステップは記録されていません — 次に確認することを選んでください。",
+ "daily.new": "新着"
 }

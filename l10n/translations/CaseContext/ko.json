@@ -1399,5 +1399,22 @@
  "uncertain.correct": "정정…",
  "uncertain.keep": "읽은 대로 유지",
  "uncertain.leave": "미해결로 두기",
- "uncertain.updated": "정정으로 갱신된 기록: %@. 이전 문구는 사건 기록에 남습니다."
+ "uncertain.updated": "정정으로 갱신된 기록: %@. 이전 문구는 사건 기록에 남습니다.",
+ "daily.open": "열기",
+ "daily.open.a11y": "열기: %@",
+ "daily.establish": "무엇을 밝히려 하는가?",
+ "daily.establish.none": "아직 기록된 질문이 없음 — 이 사건이 답해야 할 것을 적으세요.",
+ "daily.show": "무엇을 보여 줄 수 있는가?",
+ "daily.show.none": "아직 인용된 것이 없음 — 문서의 한 구절을 연대기에 추가하세요.",
+ "daily.show.some": "문서를 인용한 기록: %@. 최근: “%@”",
+ "daily.change.document": "문서",
+ "daily.change.arrived": "“%@”에 도착함: %@ — 확인하고 요청이 충족되었는지 기록하세요",
+ "daily.change.missing": "“%@”에서 아직 누락: %@",
+ "daily.change.contradictions": "결정을 기다리는 모순: %@",
+ "daily.change.notRead": "읽지 못한 문서: %@ — 검색으로는 그 안에서 아무것도 찾지 못함",
+ "daily.change": "무엇이 답을 바꿀 수 있는가?",
+ "daily.change.none": "답을 바꿀 만한 기록이 없음 — 아무것도 찾지 못했더라도 반대로 무엇을 확인했는지 적으세요.",
+ "daily.next": "다음에 무엇을 해야 하는가?",
+ "daily.next.none": "기록된 다음 단계가 없음 — 다음에 확인할 것을 고르세요.",
+ "daily.new": "새 항목"
 }

@@ -1399,5 +1399,22 @@
  "uncertain.correct": "Corriger…",
  "uncertain.keep": "Garder tel que lu",
  "uncertain.leave": "Laisser non résolu",
- "uncertain.updated": "Entrées mises à jour avec la correction : %@. L’ancienne formulation reste dans l’historique du dossier."
+ "uncertain.updated": "Entrées mises à jour avec la correction : %@. L’ancienne formulation reste dans l’historique du dossier.",
+ "daily.open": "Ouvrir",
+ "daily.open.a11y": "Ouvrir : %@",
+ "daily.establish": "Qu’est-ce que je cherche à établir ?",
+ "daily.establish.none": "Aucune question consignée — écrivez ce à quoi ce dossier doit répondre.",
+ "daily.show": "Que puis-je montrer ?",
+ "daily.show.none": "Rien de cité pour l’instant — ajoutez à la chronologie un passage d’un document.",
+ "daily.show.some": "Entrées citant un document : %@. La dernière : « %@ »",
+ "daily.change.document": "un document",
+ "daily.change.arrived": "Reçu pour « %@ » : %@ — vérifiez-le et indiquez si la demande est satisfaite",
+ "daily.change.missing": "Manque encore pour « %@ » : %@",
+ "daily.change.contradictions": "Contradictions en attente de décision : %@",
+ "daily.change.notRead": "Documents non lus : %@ — une recherche n’y trouve rien",
+ "daily.change": "Qu’est-ce qui pourrait changer la réponse ?",
+ "daily.change.none": "Rien de consigné qui pourrait la changer — notez ce qui a été vérifié contre elle, même si rien n’a été trouvé.",
+ "daily.next": "Que dois-je faire ensuite ?",
+ "daily.next.none": "Aucune étape suivante consignée — choisissez quoi vérifier ensuite.",
+ "daily.new": "Nouveau"
 }

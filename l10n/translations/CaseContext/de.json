@@ -1399,5 +1399,22 @@
  "uncertain.correct": "Korrigieren…",
  "uncertain.keep": "Wie gelesen behalten",
  "uncertain.leave": "Offen lassen",
- "uncertain.updated": "Mit der Korrektur aktualisierte Einträge: %@. Die frühere Formulierung bleibt im Verlauf des Falls."
+ "uncertain.updated": "Mit der Korrektur aktualisierte Einträge: %@. Die frühere Formulierung bleibt im Verlauf des Falls.",
+ "daily.open": "Öffnen",
+ "daily.open.a11y": "Öffnen: %@",
+ "daily.establish": "Was will ich feststellen?",
+ "daily.establish.none": "Noch keine Frage festgehalten — schreiben Sie, was dieser Fall beantworten muss.",
+ "daily.show": "Was kann ich belegen?",
+ "daily.show.none": "Noch nichts belegt — fügen Sie der Chronologie eine Stelle aus einem Dokument hinzu.",
+ "daily.show.some": "Einträge mit Dokumentbeleg: %@. Zuletzt: „%@“",
+ "daily.change.document": "ein Dokument",
+ "daily.change.arrived": "Eingegangen für „%@“: %@ — prüfen Sie es und halten Sie fest, ob die Anforderung erfüllt ist",
+ "daily.change.missing": "Fehlt noch bei „%@“: %@",
+ "daily.change.contradictions": "Widersprüche, die auf eine Entscheidung warten: %@",
+ "daily.change.notRead": "Nicht gelesene Dokumente: %@ — eine Suche findet darin nichts",
+ "daily.change": "Was könnte die Antwort ändern?",
+ "daily.change.none": "Nichts festgehalten, was sie ändern könnte — notieren Sie, was dagegen geprüft wurde, auch wenn nichts gefunden wurde.",
+ "daily.next": "Was sollte ich als Nächstes tun?",
+ "daily.next.none": "Kein nächster Schritt festgehalten — wählen Sie, was Sie als Nächstes prüfen.",
+ "daily.new": "Neu"
 }

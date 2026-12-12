@@ -70,6 +70,11 @@ struct CaseMapBriefPanel: View {
             Divider().padding(.top, 8)
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
+                    // Gap review §3 — the four lines, at the top of the brief and of "Since you were here".
+                    if part == .brief || part == .returning {
+                        CaseDailyLinesView(model: model, fromMap: true, onOpen: onDone)
+                        Divider()
+                    }
                     if let p = map.liveProjection {
                         switch part {
                         case .brief: briefPart(p)

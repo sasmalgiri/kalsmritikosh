@@ -1396,6 +1396,9 @@ struct CaseGlanceSection: View {
         let work = persona == nil || persona == .investigator || persona == .compliance ? "the investigation" : "the \(word)"
         let reports = ShellWords.for(persona).takesInReports
         CaseSection(title: "\((persona?.caseNoun ?? .case).atAGlance())", subtitle: "What \(work) is to answer, what limits what the app could read, and what is waiting for you.") {
+            // Gap review §3 — the four lines a case starts or resumes with.
+            CaseDailyLinesView(model: model)
+            Divider()
             VStack(alignment: .leading, spacing: 4) {
                 Text("Question").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Text(glance.question ?? (reports ? "No question recorded yet — write what was reported in Intake below, or give the \(word) a purpose."
@@ -2701,6 +2704,7 @@ struct CaseChronologyTab: View {
                         model.run(appState) { try await $0.file.retractJournal(caseID: model.caseID, id: id, actor: model.actor) }
                     }.buttonStyle(.borderless).font(.caption).foregroundStyle(.secondary)
                 }
+                .caseNextRecord(model, e.id)
             }
         }
     }

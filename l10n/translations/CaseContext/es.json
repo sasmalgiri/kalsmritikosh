@@ -1399,5 +1399,22 @@
  "uncertain.correct": "Corregir…",
  "uncertain.keep": "Mantener como se leyó",
  "uncertain.leave": "Dejar sin resolver",
- "uncertain.updated": "Entradas actualizadas con la corrección: %@. La redacción anterior queda en el historial del caso."
+ "uncertain.updated": "Entradas actualizadas con la corrección: %@. La redacción anterior queda en el historial del caso.",
+ "daily.open": "Abrir",
+ "daily.open.a11y": "Abrir: %@",
+ "daily.establish": "¿Qué intento establecer?",
+ "daily.establish.none": "Aún no hay pregunta registrada: escriba lo que este caso debe responder.",
+ "daily.show": "¿Qué puedo demostrar?",
+ "daily.show.none": "Aún no hay nada citado: añada a la cronología un pasaje de un documento.",
+ "daily.show.some": "Entradas que citan un documento: %@. La última: «%@»",
+ "daily.change.document": "un documento",
+ "daily.change.arrived": "Recibido para «%@»: %@ — revíselo y registre si la solicitud está cumplida",
+ "daily.change.missing": "Aún falta en «%@»: %@",
+ "daily.change.contradictions": "Contradicciones pendientes de decisión: %@",
+ "daily.change.notRead": "Documentos no leídos: %@ — una búsqueda no encuentra nada en ellos",
+ "daily.change": "¿Qué podría cambiar la respuesta?",
+ "daily.change.none": "No hay nada registrado que pueda cambiarla: anote lo que se comprobó en contra, aunque no se encontrara nada.",
+ "daily.next": "¿Qué debo hacer a continuación?",
+ "daily.next.none": "No hay un siguiente paso registrado: elija qué comprobar ahora.",
+ "daily.new": "Nuevo"
 }
