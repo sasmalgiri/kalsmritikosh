@@ -71740,6 +71740,71 @@
         }
       }
     },
+    "A reading did not finish." : {
+      "comment" : "What the second AI check found.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eine Auswertung wurde nicht abgeschlossen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una lectura no terminó."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Une lecture ne s’est pas terminée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "एक पठन पूरा नहीं हुआ।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una lettura non si è conclusa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "読み取りが完了しませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "판독이 끝나지 않았습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uma leitura não terminou."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一次阅读未完成。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一次閱讀未完成。"
+          }
+        }
+      }
+    },
     "A reason is needed." : {
       "localizations" : {
         "de" : {
@@ -111824,6 +111889,201 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "兩方說法並列"
+          }
+        }
+      }
+    },
+    "both readings" : {
+      "comment" : "Which reading the deciding AI chose.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "beide Auswertungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ambas lecturas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "les deux lectures"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दोनों पठन"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "entrambe le letture"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "両方の読み取り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "두 판독 모두"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "as duas leituras"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "两次阅读都"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "兩次閱讀都"
+          }
+        }
+      }
+    },
+    "Both readings found no statement of the answer." : {
+      "comment" : "What the second AI check found.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beide Auswertungen fanden keine Aussage zur Antwort."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ambas lecturas no encontraron ninguna declaración de la respuesta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les deux lectures n’ont trouvé aucune déclaration de la réponse."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दोनों पठनों में उत्तर का कोई कथन नहीं मिला।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entrambe le letture non hanno trovato alcuna dichiarazione della risposta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "どちらの読み取りも、回答についての記載を見つけられませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "두 판독 모두 답변에 대한 기재를 찾지 못했습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "As duas leituras não encontraram nenhuma afirmação da resposta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "两次阅读都没有找到关于答案的陈述。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "兩次閱讀都沒有找到關於答案的陳述。"
+          }
+        }
+      }
+    },
+    "Both readings give the same dates and amounts." : {
+      "comment" : "What the second AI check found.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beide Auswertungen nennen dieselben Daten und Beträge."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ambas lecturas dan las mismas fechas e importes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les deux lectures donnent les mêmes dates et montants."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दोनों पठन समान तिथियाँ और राशियाँ देते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entrambe le letture indicano le stesse date e importi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "どちらの読み取りも、同じ日付と金額を示しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "두 판독 모두 같은 날짜와 금액을 제시합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "As duas leituras apresentam as mesmas datas e valores."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "两次阅读给出的日期和金额相同。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "兩次閱讀給出的日期與金額相同。"
           }
         }
       }
@@ -198187,6 +198447,71 @@
         }
       }
     },
+    "Highest Precision checks every answer" : {
+      "comment" : "Why the second AI check runs: the plan.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Highest Precision prüft jede Antwort"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Highest Precision comprueba cada respuesta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Highest Precision vérifie chaque réponse"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Highest Precision हर उत्तर की जाँच करता है"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Highest Precision controlla ogni risposta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Highest Precisionはすべての回答をチェックします"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Highest Precision이 모든 답변을 확인함"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "o Highest Precision confere cada resposta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Highest Precision 会核查每个回答"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Highest Precision 會查核每個回答"
+          }
+        }
+      }
+    },
     "Highlight" : {
       "localizations" : {
         "de" : {
@@ -233772,6 +234097,71 @@
         }
       }
     },
+    "neither reading" : {
+      "comment" : "Which reading the deciding AI chose.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "keine der beiden Auswertungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ninguna de las dos lecturas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "aucune des deux lectures"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "न तो कोई पठन"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "nessuna delle due letture"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "どちらの読み取りでもない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "어느 판독도 아님"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "nenhuma das leituras"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "两次阅读都不是"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "兩次閱讀都不是"
+          }
+        }
+      }
+    },
     "Net" : {
       "comment" : "The word for the difference between the amount paid out and the amount received.",
       "isCommentAutoGenerated" : true,
@@ -248630,6 +249020,71 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "尚無查看位置：此案件中記錄的所有內容都已列出。"
+          }
+        }
+      }
+    },
+    "No separate text-only reading: no page of the case had been read from its picture, so the second reading already had the documents' own text only." : {
+      "comment" : "What the second AI check found.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keine gesonderte reine Textauswertung: Keine Seite des Falls war aus ihrem Bild gelesen worden, daher hatte die zweite Auswertung ohnehin nur den eigenen Text der Dokumente vorliegen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin lectura aparte de solo texto: ninguna página del caso se había leído a partir de su imagen, así que la segunda lectura ya disponía únicamente del texto propio de los documentos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pas de lecture distincte en texte seul : aucune page de l’affaire n’avait été lue à partir de son image, donc la seconde lecture ne disposait déjà que du texte propre des documents."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "कोई अलग केवल-पाठ पठन नहीं: केस के किसी भी पृष्ठ को उसकी तस्वीर से नहीं पढ़ा गया था, इसलिए दूसरे पठन के पास पहले से ही दस्तावेज़ों का अपना पाठ ही था।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nessuna lettura separata di solo testo: nessuna pagina del caso era stata letta dalla sua immagine, quindi la seconda lettura disponeva già soltanto del testo proprio dei documenti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "テキストのみの読み取りは別途行われていません：この案件のどのページも画像からは読み取られていなかったため、2回目の読み取りはすでに書類自体のテキストのみを使用していました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "별도의 텍스트 전용 판독은 없습니다: 이 사건의 어떤 페이지도 이미지로부터 판독되지 않았으므로, 두 번째 판독은 이미 문서 자체의 텍스트만 가지고 있었습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nenhuma leitura somente de texto em separado: nenhuma página do caso havia sido lida a partir de sua imagem, de modo que a segunda leitura já contava apenas com o próprio texto dos documentos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "没有单独的纯文本阅读：此案件没有任何页面是从图片中读取的，因此第二次阅读本来就只使用文稿自身的文本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "沒有另外的純文字閱讀：此案件沒有任何頁面是從圖片中讀取的，因此第二次閱讀本來就只使用文件本身的文字。"
           }
         }
       }
@@ -266226,6 +266681,71 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "一個問題，每個來源一列——每份文件中最符合的段落，逐字引用並註明出處。不摘要，不猜測。"
+          }
+        }
+      }
+    },
+    "One reading says yes, the other no." : {
+      "comment" : "What the second AI check found.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eine Auswertung sagt Ja, die andere Nein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una lectura dice que sí, la otra que no."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Une lecture dit oui, l’autre non."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "एक पठन हाँ कहता है, दूसरा नहीं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una lettura dice sì, l'altra no."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一方の読み取りは「はい」、もう一方は「いいえ」としています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "한 판독은 '예'라고 하고, 다른 판독은 '아니요'라고 합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uma leitura diz que sim, a outra que não."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一次阅读说是，另一次说不是。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一次閱讀說是，另一次說不是。"
           }
         }
       }
@@ -347066,6 +347586,526 @@
         }
       }
     },
+    "Second AI check: a separate AI reading of the case is under way (%@)…" : {
+      "comment" : "Under an answer. The argument is why the check runs.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zweite AI-Prüfung: Eine gesonderte AI-Auswertung des Falls läuft (%@)…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segunda comprobación de AI: una lectura de AI independiente del caso está en curso (%@)…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seconde vérification par l’AI : une lecture AI distincte de l’affaire est en cours (%@)…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दूसरी AI जाँच: केस का एक अलग AI पठन जारी है (%@)…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seconda verifica AI: una lettura AI separata del caso è in corso (%@)…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2回目のAIチェック：案件の別のAIによる読み取りを実行中です（%@）…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "두 번째 AI 확인: 사건에 대한 별도의 AI 판독이 진행 중입니다 (%@)…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segunda verificação por AI: uma leitura separada do caso pela AI está em andamento (%@)…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次 AI 核查：另一个 AI 对此案件的阅读正在进行（%@）……"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次 AI 查核：另一個 AI 對此案件的閱讀正在進行中（%@）……"
+          }
+        }
+      }
+    },
+    "Second AI check: an independent second reading agrees. %@" : {
+      "comment" : "Under an answer. The argument is what the check found (already in the interface language).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zweite AI-Prüfung: Eine unabhängige zweite Auswertung stimmt überein. %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segunda comprobación de AI: una segunda lectura independiente coincide. %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seconde vérification par l’AI : une seconde lecture indépendante concorde. %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दूसरी AI जाँच: एक स्वतंत्र दूसरा पठन सहमत है। %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seconda verifica AI: una seconda lettura indipendente concorda. %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2回目のAIチェック：独立した2回目の読み取りも一致しています。%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "두 번째 AI 확인: 독립적인 두 번째 판독도 동일합니다. %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segunda verificação por AI: uma segunda leitura independente concorda. %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次 AI 核查：独立的第二次阅读结果一致。%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次 AI 查核：獨立的第二次閱讀結果一致。%@"
+          }
+        }
+      }
+    },
+    "Second AI check: comparing the two readings…" : {
+      "comment" : "Under an answer, while the check runs.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zweite AI-Prüfung: Die beiden Auswertungen werden verglichen…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segunda comprobación de AI: comparando las dos lecturas…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seconde vérification par l’AI : comparaison des deux lectures…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दूसरी AI जाँच: दोनों पठनों की तुलना हो रही है…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seconda verifica AI: confronto tra le due letture…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2回目のAIチェック：2つの読み取りを比較しています…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "두 번째 AI 확인: 두 판독을 비교하는 중입니다…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segunda verificação por AI: comparando as duas leituras…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次 AI 核查：正在比较两次阅读……"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次 AI 查核：正在比較兩次閱讀……"
+          }
+        }
+      }
+    },
+    "Second AI check: could not finish (%@)." : {
+      "comment" : "Under an answer. The argument is why it stopped.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zweite AI-Prüfung: Konnte nicht abgeschlossen werden (%@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segunda comprobación de AI: no se pudo completar (%@)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seconde vérification par l’AI : n’a pas pu se terminer (%@)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दूसरी AI जाँच: पूरी नहीं हो सकी (%@)।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seconda verifica AI: non si è potuta concludere (%@)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2回目のAIチェック：完了できませんでした（%@）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "두 번째 AI 확인: 완료되지 못했습니다 (%@)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segunda verificação por AI: não foi possível concluir (%@)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次 AI 核查：未能完成（%@）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次 AI 查核：未能完成（%@）。"
+          }
+        }
+      }
+    },
+    "Second AI check: the readings differ — an AI is deciding from the documents…" : {
+      "comment" : "Under an answer, while the check runs.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zweite AI-Prüfung: Die Auswertungen weichen voneinander ab — eine AI entscheidet anhand der Dokumente…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segunda comprobación de AI: las lecturas difieren — una AI está decidiendo a partir de los documentos…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seconde vérification par l’AI : les lectures diffèrent — une AI décide à partir des documents…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दूसरी AI जाँच: पठन अलग-अलग हैं — एक AI दस्तावेज़ों के आधार पर निर्णय ले रही है…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seconda verifica AI: le letture differiscono — un'AI sta decidendo in base ai documenti…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2回目のAIチェック：読み取り結果が異なります — AIが書類をもとに判断しています…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "두 번째 AI 확인: 판독 결과가 다릅니다 — AI가 문서를 바탕으로 판단하는 중입니다…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segunda verificação por AI: as leituras divergem — uma AI está decidindo com base nos documentos…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次 AI 核查：两次阅读结果不同 — AI 正在根据文稿作出判断……"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次 AI 查核：兩次閱讀結果不同 — AI 正在根據文件作出判斷……"
+          }
+        }
+      }
+    },
+    "Second AI check: the two readings differ and no decision checked out — check both against the sources. %@" : {
+      "comment" : "Under an answer. The argument is what the check found (already in the interface language).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zweite AI-Prüfung: Die beiden Auswertungen weichen voneinander ab, und keine Entscheidung hat sich bestätigt — prüfen Sie beide anhand der Quellen. %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segunda comprobación de AI: las dos lecturas difieren y ninguna decisión se confirmó — compruebe ambas con las fuentes. %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seconde vérification par l’AI : les deux lectures diffèrent et aucune décision ne s’est confirmée — vérifiez les deux auprès des sources. %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दूसरी AI जाँच: दोनों पठन अलग-अलग हैं और कोई निर्णय सत्यापित नहीं हुआ — दोनों को स्रोतों से जाँचें। %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seconda verifica AI: le due letture differiscono e nessuna decisione si è confermata — verificare entrambe con le fonti. %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2回目のAIチェック：2つの読み取りが異なり、どの判断も裏付けが取れませんでした — 両方を情報源と照合してください。%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "두 번째 AI 확인: 두 판독이 다르며 어떤 판단도 검증되지 않았습니다 — 두 판독 모두 원본 자료와 대조해 확인하세요. %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segunda verificação por AI: as duas leituras divergem e nenhuma decisão se confirmou — confira as duas com as fontes. %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次 AI 核查：两次阅读结果不同，且没有任何判断得到核实 — 请将两者都与原始来源核对。%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次 AI 查核：兩次閱讀結果不同，且沒有任何判斷得到核實 — 請將兩者都與原始來源核對。%@"
+          }
+        }
+      }
+    },
+    "Second AI check: the two readings differed; an AI decided from the documents (checked against every quote). %@" : {
+      "comment" : "Under an answer. The argument is what the check found (already in the interface language).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zweite AI-Prüfung: Die beiden Auswertungen wichen voneinander ab; eine AI hat anhand der Dokumente entschieden (gegen jedes Zitat geprüft). %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segunda comprobación de AI: las dos lecturas difirieron; una AI decidió a partir de los documentos (comprobado contra cada cita). %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seconde vérification par l’AI : les deux lectures différaient ; une AI a décidé à partir des documents (vérifié par rapport à chaque citation). %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दूसरी AI जाँच: दोनों पठन अलग-अलग थे; एक AI ने दस्तावेज़ों के आधार पर निर्णय लिया (हर उद्धरण से मिलाकर जाँचा गया)। %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seconda verifica AI: le due letture differivano; un'AI ha deciso in base ai documenti (verificato rispetto a ogni citazione). %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2回目のAIチェック：2つの読み取りが異なっていたため、AIが書類をもとに判断しました（すべての引用箇所と照合済み）。%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "두 번째 AI 확인: 두 판독이 서로 달라 AI가 문서를 바탕으로 판단했습니다 (모든 인용문과 대조 확인됨). %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segunda verificação por AI: as duas leituras divergiram; uma AI decidiu com base nos documentos (conferida com cada citação). %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次 AI 核查：两次阅读结果不同；AI 已根据文稿作出判断（已与每一条引述核对）。%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次 AI 查核：兩次閱讀結果不同；AI 已根據文件作出判斷（已與每一條引述核對）。%@"
+          }
+        }
+      }
+    },
+    "Second AI check: waiting to start (%@)." : {
+      "comment" : "Under an answer. The argument is why the check runs.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zweite AI-Prüfung: Wartet auf den Start (%@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segunda comprobación de AI: esperando para empezar (%@)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seconde vérification par l’AI : en attente de démarrage (%@)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दूसरी AI जाँच: शुरू होने की प्रतीक्षा में (%@)।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seconda verifica AI: in attesa di iniziare (%@)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2回目のAIチェック：開始を待っています（%@）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "두 번째 AI 확인: 시작을 기다리는 중입니다 (%@)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segunda verificação por AI: aguardando início (%@)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次 AI 核查：正在等待开始（%@）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次 AI 查核：正在等待開始（%@）。"
+          }
+        }
+      }
+    },
     "Second entity" : {
       "comment" : "Label for the second entity picker field.",
       "isCommentAutoGenerated" : true,
@@ -351449,6 +352489,71 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "設定 ▸ 您的工作：職業與案件類型。輔助說明、範例與工具名稱會隨之調整；App 找到的內容不會改變。"
+          }
+        }
+      }
+    },
+    "several readings" : {
+      "comment" : "Which reading the deciding AI chose.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "mehrere Auswertungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "varias lecturas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "plusieurs lectures"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "कई पठन"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "più letture"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "複数回の読み取り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "여러 판독"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "várias leituras"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "多次阅读"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "多次閱讀"
           }
         }
       }
@@ -365633,6 +366738,71 @@
         }
       }
     },
+    "statements of the first reading did not check out" : {
+      "comment" : "Why the second AI check runs.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aussagen der ersten Auswertung haben sich nicht bestätigt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "declaraciones de la primera lectura no se confirmaron"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "des déclarations de la première lecture ne se sont pas confirmées"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "पहले पठन के कथन सत्यापित नहीं हुए"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "dichiarazioni della prima lettura non si sono confermate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "最初の読み取りの記載が裏付けられなかったため"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "첫 번째 판독의 기재가 검증되지 않았기 때문"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "as afirmações da primeira leitura não se confirmaram"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第一次阅读的陈述未能核实"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第一次閱讀的陳述未能核實"
+          }
+        }
+      }
+    },
     "States" : {
       "comment" : "A heading for the states of a case map.",
       "isCommentAutoGenerated" : true,
@@ -367962,6 +369132,71 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "停止監看（保留已學到的內容）"
+          }
+        }
+      }
+    },
+    "stopped" : {
+      "comment" : "Why the second AI check could not finish: it was stopped.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "gestoppt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "detenida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "arrêtée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "रोक दी गई"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "interrotta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "停止しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "중단됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "interrompida"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已停止"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已停止"
           }
         }
       }
@@ -380252,6 +381487,71 @@
         }
       }
     },
+    "The AI chose: %@." : {
+      "comment" : "Which reading the deciding AI chose. The argument is first, second, third, both, several or neither (already translated).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die AI hat sich entschieden: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La AI eligió: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’AI a choisi : %@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI ने चुना: %@।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L'AI ha scelto: %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AIの選択：%@。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI의 선택: %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A AI escolheu: %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI 选择了：%@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI 選擇了：%@。"
+          }
+        }
+      }
+    },
     "The AI could not draft from that text — structure it manually below." : {
       "comment" : "Error message when the AI fails to draft from the",
       "isCommentAutoGenerated" : true,
@@ -381612,6 +382912,71 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "分析失敗：%@"
+          }
+        }
+      }
+    },
+    "the answer carries a conflict" : {
+      "comment" : "Why the second AI check runs.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "die Antwort enthält einen Widerspruch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la respuesta presenta un conflicto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la réponse comporte un conflit"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "उत्तर में विरोधाभास है"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la risposta presenta un conflitto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "回答に矛盾があるため"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "답변에 충돌이 있기 때문"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "a resposta apresenta um conflito"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "该回答存在冲突"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "該回答存在衝突"
           }
         }
       }
@@ -387145,6 +388510,136 @@
         }
       }
     },
+    "The decision could not finish: %@." : {
+      "comment" : "The argument is the reason as recorded.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Entscheidung konnte nicht abgeschlossen werden: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La decisión no se pudo completar: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La décision n’a pas pu se terminer : %@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "निर्णय पूरा नहीं हो सका: %@।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La decisione non si è potuta concludere: %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "判断を完了できませんでした：%@。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "판단을 완료하지 못했습니다: %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A decisão não pôde ser concluída: %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "判断未能完成：%@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "判斷未能完成：%@。"
+          }
+        }
+      }
+    },
+    "The decision: the documents do not state the answer." : {
+      "comment" : "What the second AI check decided.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Entscheidung: Die Dokumente nennen die Antwort nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La decisión: los documentos no indican la respuesta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La décision : les documents n’indiquent pas la réponse."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "निर्णय: दस्तावेज़ उत्तर नहीं बताते।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La decisione: i documenti non indicano la risposta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "判断：書類には回答についての記載がありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "판단: 문서에 답변에 대한 기재가 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A decisão: os documentos não afirmam a resposta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "判断：文稿没有陈述该答案。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "判斷：文件沒有陳述該答案。"
+          }
+        }
+      }
+    },
     "The disposition and who authorised it are needed." : {
       "localizations" : {
         "de" : {
@@ -387335,6 +388830,136 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "文件會從開頭開啟；請依引用的文字找到該位置。"
+          }
+        }
+      }
+    },
+    "The documents do not state the answer (the AI decision after three readings)." : {
+      "comment" : "The decided answer of the second AI check.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Dokumente nennen die Antwort nicht (die AI-Entscheidung nach drei Auswertungen)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los documentos no indican la respuesta (la decisión de la AI tras tres lecturas)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les documents n’indiquent pas la réponse (décision de l’AI après trois lectures)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दस्तावेज़ उत्तर नहीं बताते (तीन पठनों के बाद AI का निर्णय)।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "I documenti non indicano la risposta (la decisione dell'AI dopo tre letture)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "書類には回答についての記載がありません（3回の読み取りを経たAIの判断）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "문서에 답변에 대한 기재가 없습니다 (세 번의 판독을 거친 AI의 판단)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Os documentos não afirmam a resposta (a decisão da AI após três leituras)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文稿没有陈述该答案（经过三次阅读后 AI 作出的判断）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文件沒有陳述該答案（經過三次閱讀後 AI 作出的判斷）。"
+          }
+        }
+      }
+    },
+    "The documents do not state the answer (the AI decision after two readings)." : {
+      "comment" : "The decided answer of the second AI check.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Dokumente nennen die Antwort nicht (die AI-Entscheidung nach zwei Auswertungen)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los documentos no indican la respuesta (la decisión de la AI tras dos lecturas)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les documents n’indiquent pas la réponse (décision de l’AI après deux lectures)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दस्तावेज़ उत्तर नहीं बताते (दो पठनों के बाद AI का निर्णय)।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "I documenti non indicano la risposta (la decisione dell'AI dopo due letture)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "書類には回答についての記載がありません（2回の読み取りを経たAIの判断）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "문서에 답변에 대한 기재가 없습니다 (두 번의 판독을 거친 AI의 판단)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Os documentos não afirmam a resposta (a decisão da AI após duas leituras)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文稿没有陈述该答案（经过两次阅读后 AI 作出的判断）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文件沒有陳述該答案（經過兩次閱讀後 AI 作出的判斷）。"
           }
         }
       }
@@ -388574,6 +390199,71 @@
         }
       }
     },
+    "the first conclusion was withheld" : {
+      "comment" : "Why the second AI check runs.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "die erste Schlussfolgerung wurde zurückgehalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la primera conclusión se retuvo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la première conclusion a été retenue"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "पहला निष्कर्ष रोक दिया गया था"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la prima conclusione è stata trattenuta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "最初の結論が保留されたため"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "첫 번째 결론이 보류되었기 때문"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "a primeira conclusão foi retida"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第一个结论被保留未发布"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第一個結論被保留未發布"
+          }
+        }
+      }
+    },
     "The first month is after the last." : {
       "comment" : "Error message when the start and end months of a monthly evidence request are reversed.",
       "isCommentAutoGenerated" : true,
@@ -388636,6 +390326,136 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "第一個月份晚於最後一個月份。"
+          }
+        }
+      }
+    },
+    "the first reading" : {
+      "comment" : "Which reading the deciding AI chose.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "die erste Auswertung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la primera lectura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la première lecture"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "पहला पठन"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la prima lettura"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "最初の読み取り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "첫 번째 판독"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "a primeira leitura"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第一次阅读"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第一次閱讀"
+          }
+        }
+      }
+    },
+    "the first reading found no statement" : {
+      "comment" : "Why the second AI check runs.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "die erste Auswertung fand keine Aussage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la primera lectura no encontró ninguna declaración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la première lecture n’a trouvé aucune déclaration"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "पहले पठन में कोई कथन नहीं मिला"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la prima lettura non ha trovato alcuna dichiarazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "最初の読み取りで記載が見つからなかったため"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "첫 번째 판독에서 기재를 찾지 못했기 때문"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "a primeira leitura não encontrou nenhuma afirmação"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第一次阅读没有找到陈述"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第一次閱讀沒有找到陳述"
           }
         }
       }
@@ -394589,6 +396409,71 @@
         }
       }
     },
+    "the question compares figures" : {
+      "comment" : "Why the second AI check runs.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "die Frage vergleicht Zahlen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la pregunta compara cifras"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la question compare des chiffres"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "प्रश्न आंकड़ों की तुलना करता है"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la domanda confronta cifre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "質問が数値を比較しているため"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "질문이 수치를 비교하기 때문"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "a pergunta compara valores"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "该问题涉及数字比较"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "該問題涉及數字比較"
+          }
+        }
+      }
+    },
     "The question to review the methods against" : {
       "comment" : "A label for a text field that lets the user enter the question to review the methods against.",
       "isCommentAutoGenerated" : true,
@@ -394915,6 +396800,136 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "閱讀引擎本身的計數器、背景服務和檢查 — 供支援使用，或在出現異常時查看。"
+          }
+        }
+      }
+    },
+    "The readings differ on %@." : {
+      "comment" : "What the second AI check found. The argument is the dates or amounts as the readings write them (never translated).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Auswertungen weichen bei %@ voneinander ab."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las lecturas difieren en %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les lectures diffèrent sur %@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "पठन %@ पर अलग-अलग हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le letture differiscono su %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "読み取り結果は%@で異なります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "판독 결과가 %@에서 다릅니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "As leituras divergem quanto a %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "两次阅读在%@上不同。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "兩次閱讀在%@上不同。"
+          }
+        }
+      }
+    },
+    "The readings name different people." : {
+      "comment" : "What the second AI check found.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Auswertungen nennen unterschiedliche Personen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las lecturas nombran a personas distintas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les lectures citent des personnes différentes."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "पठन अलग-अलग लोगों के नाम बताते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le letture indicano persone diverse."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "読み取り結果は異なる人物を示しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "판독 결과가 서로 다른 사람을 지목합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "As leituras indicam pessoas diferentes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "两次阅读提到的是不同的人。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "兩次閱讀提到的是不同的人。"
           }
         }
       }
@@ -397046,6 +399061,266 @@
         }
       }
     },
+    "the second look corrected the first reading" : {
+      "comment" : "Why the second AI check runs.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "der zweite Blick hat die erste Auswertung korrigiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la segunda mirada corrigió la primera lectura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "le second regard a corrigé la première lecture"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दूसरी नज़र ने पहले पठन को ठीक किया"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "il secondo sguardo ha corretto la prima lettura"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2回目の確認で最初の読み取りが訂正されたため"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "두 번째 확인에서 첫 번째 판독이 정정되었기 때문"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "o segundo olhar corrigiu a primeira leitura"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次查看纠正了第一次阅读"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次查看糾正了第一次閱讀"
+          }
+        }
+      }
+    },
+    "the second reading" : {
+      "comment" : "Which reading the deciding AI chose.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "die zweite Auswertung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la segunda lectura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la seconde lecture"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दूसरा पठन"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la seconda lettura"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2回目の読み取り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "두 번째 판독"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "a segunda leitura"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次阅读"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次閱讀"
+          }
+        }
+      }
+    },
+    "The second reading found an answer the first did not." : {
+      "comment" : "What the second AI check found.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die zweite Auswertung fand eine Antwort, die die erste nicht fand."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La segunda lectura encontró una respuesta que la primera no encontró."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La seconde lecture a trouvé une réponse que la première n’a pas trouvée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दूसरे पठन में वह उत्तर मिला जो पहले में नहीं मिला था।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La seconda lettura ha trovato una risposta che la prima non aveva trovato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2回目の読み取りは、最初の読み取りにはなかった回答を見つけました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "두 번째 판독은 첫 번째 판독에 없던 답변을 찾았습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A segunda leitura encontrou uma resposta que a primeira não encontrou."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次阅读找到了第一次阅读没有找到的答案。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次閱讀找到了第一次閱讀沒有找到的答案。"
+          }
+        }
+      }
+    },
+    "The second reading found no statement of the answer." : {
+      "comment" : "What the second AI check found.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die zweite Auswertung fand keine Aussage zur Antwort."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La segunda lectura no encontró ninguna declaración de la respuesta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La seconde lecture n’a trouvé aucune déclaration de la réponse."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दूसरे पठन में उत्तर का कोई कथन नहीं मिला।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La seconda lettura non ha trovato alcuna dichiarazione della risposta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2回目の読み取りは、回答についての記載を見つけられませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "두 번째 판독은 답변에 대한 기재를 찾지 못했습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A segunda leitura não encontrou nenhuma afirmação da resposta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次阅读没有找到关于答案的陈述。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第二次閱讀沒有找到關於答案的陳述。"
+          }
+        }
+      }
+    },
     "The selected item: %@" : {
       "comment" : "A button that adds a step to a briefing. The argument is the name of the selected item.",
       "isCommentAutoGenerated" : true,
@@ -398616,6 +400891,396 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "文字已不再與已確認的指紋相符。"
+          }
+        }
+      }
+    },
+    "The text-only reading (the documents' own text, without page readings) agrees too." : {
+      "comment" : "What the second AI check found.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die reine Textauswertung (der eigene Text der Dokumente, ohne Seitenauswertungen) stimmt ebenfalls überein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lectura de solo texto (el texto propio de los documentos, sin lecturas de página) también coincide."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lecture en texte seul (le texte propre des documents, sans lectures de page) concorde elle aussi."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "केवल-पाठ पठन (दस्तावेज़ों का अपना पाठ, बिना पृष्ठ पठन के) भी सहमत है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lettura di solo testo (il testo proprio dei documenti, senza letture di pagina) concorda anch'essa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "テキストのみの読み取り（ページの読み取りを行わない、書類自体のテキスト）も一致しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "텍스트 전용 판독(페이지 판독 없이 문서 자체의 텍스트만 사용)도 동일합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A leitura somente de texto (o próprio texto dos documentos, sem leituras de página) também concorda."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "纯文本阅读（仅使用文稿自身的文本，不包含页面阅读）结果也一致。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "純文字閱讀（僅使用文件本身的文字，不含頁面閱讀）結果也一致。"
+          }
+        }
+      }
+    },
+    "The text-only reading (the documents' own text, without page readings) differs: %@" : {
+      "comment" : "What the second AI check found. The argument is how it differs (already in the interface language).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die reine Textauswertung (der eigene Text der Dokumente, ohne Seitenauswertungen) weicht ab: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lectura de solo texto (el texto propio de los documentos, sin lecturas de página) difiere: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lecture en texte seul (le texte propre des documents, sans lectures de page) diffère : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "केवल-पाठ पठन (दस्तावेज़ों का अपना पाठ, बिना पृष्ठ पठन के) अलग है: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lettura di solo testo (il testo proprio dei documenti, senza letture di pagina) differisce: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "テキストのみの読み取り（ページの読み取りを行わない、書類自体のテキスト）は異なります：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "텍스트 전용 판독(페이지 판독 없이 문서 자체의 텍스트만 사용)은 다릅니다: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A leitura somente de texto (o próprio texto dos documentos, sem leituras de página) diverge: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "纯文本阅读（仅使用文稿自身的文本，不包含页面阅读）结果不同：%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "純文字閱讀（僅使用文件本身的文字，不含頁面閱讀）結果不同：%@"
+          }
+        }
+      }
+    },
+    "The text-only reading could not finish (%@)." : {
+      "comment" : "What the second AI check found. The argument is the reason as recorded.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die reine Textauswertung konnte nicht abgeschlossen werden (%@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lectura de solo texto no se pudo completar (%@)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lecture en texte seul n’a pas pu se terminer (%@)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "केवल-पाठ पठन पूरा नहीं हो सका (%@)।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lettura di solo testo non si è potuta concludere (%@)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "テキストのみの読み取りが完了できませんでした（%@）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "텍스트 전용 판독이 완료되지 못했습니다 (%@)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A leitura somente de texto não pôde ser concluída (%@)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "纯文本阅读未能完成（%@）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "純文字閱讀未能完成（%@）。"
+          }
+        }
+      }
+    },
+    "The text-only reading found an answer the first did not." : {
+      "comment" : "What the second AI check found.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die reine Textauswertung fand eine Antwort, die die erste nicht fand."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lectura de solo texto encontró una respuesta que la primera no encontró."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lecture en texte seul a trouvé une réponse que la première n’a pas trouvée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "केवल-पाठ पठन में वह उत्तर मिला जो पहले में नहीं मिला था।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lettura di solo testo ha trovato una risposta che la prima non aveva trovato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "テキストのみの読み取りは、最初の読み取りにはなかった回答を見つけました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "텍스트 전용 판독은 첫 번째 판독에 없던 답변을 찾았습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A leitura somente de texto encontrou uma resposta que a primeira não encontrou."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "纯文本阅读找到了第一次阅读没有找到的答案。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "純文字閱讀找到了第一次閱讀沒有找到的答案。"
+          }
+        }
+      }
+    },
+    "The text-only reading found no statement of the answer." : {
+      "comment" : "What the second AI check found.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die reine Textauswertung fand keine Aussage zur Antwort."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lectura de solo texto no encontró ninguna declaración de la respuesta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lecture en texte seul n’a trouvé aucune déclaration de la réponse."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "केवल-पाठ पठन में उत्तर का कोई कथन नहीं मिला।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lettura di solo testo non ha trovato alcuna dichiarazione della risposta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "テキストのみの読み取りは、回答についての記載を見つけられませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "텍스트 전용 판독은 답변에 대한 기재를 찾지 못했습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A leitura somente de texto não encontrou nenhuma afirmação da resposta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "纯文本阅读没有找到关于答案的陈述。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "純文字閱讀沒有找到關於答案的陳述。"
+          }
+        }
+      }
+    },
+    "the third reading" : {
+      "comment" : "Which reading the deciding AI chose.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "die dritte Auswertung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la tercera lectura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la troisième lecture"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "तीसरा पठन"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la terza lettura"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3回目の読み取り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "세 번째 판독"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "a terceira leitura"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第三次阅读"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第三次閱讀"
           }
         }
       }
