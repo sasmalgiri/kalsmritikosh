@@ -34273,6 +34273,1734 @@
         }
       }
     },
+    "repair.affected" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beantwortet, während dieses Dokument nicht gelesen werden konnte — fragen Sie erneut, um es zu prüfen:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answered while this document could not be read — ask again to check them:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Respondidas mientras este documento no se podía leer; pregunte de nuevo para comprobarlas:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Réponses données pendant que ce document était illisible — reposez la question pour les vérifier :"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "जब यह दस्तावेज़ पढ़ा नहीं जा सका था तब दिए गए उत्तर — जाँचने के लिए फिर से पूछें:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Risposte date mentre questo documento non era leggibile: chiedi di nuovo per verificarle:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この文書を読み取れなかった間に回答されたもの。確認するには再度質問してください："
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 문서를 읽을 수 없던 동안 답변된 질문 — 확인하려면 다시 질문하세요:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Respondidas enquanto este documento não podia ser lido — pergunte novamente para verificá-las:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在此文档无法读取期间作出的回答——请重新提问以核对："
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在此文件無法讀取期間作出的回答——請重新提問以核對："
+          }
+        }
+      }
+    },
+    "repair.askAgain" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Erneut fragen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Preguntar de nuevo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reposer la question"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "फिर से पूछें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chiedi di nuovo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "再度質問"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다시 질문"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Perguntar novamente"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重新提问"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重新提問"
+          }
+        }
+      }
+    },
+    "repair.copy" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bessere Kopie wählen…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a clearer copy…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elegir una copia más clara…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Choisir une copie plus nette…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "साफ़ प्रति चुनें…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Scegli una copia più leggibile…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "より鮮明なコピーを選択…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "더 선명한 사본 선택…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escolher uma cópia mais nítida…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择更清晰的副本…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "選擇更清晰的副本…"
+          }
+        }
+      }
+    },
+    "repair.copy.added" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eine bessere Kopie von %@ wird hinzugefügt. Das Original bleibt so im Fall, wie es eingegangen ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A clearer copy of %@ is being added. The original stays in the case as received."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se está añadiendo una copia más clara de %@. El original sigue en el caso tal como se recibió."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Une copie plus nette de %@ est en cours d’ajout. L’original reste dans le dossier tel que reçu."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ की साफ़ प्रति जोड़ी जा रही है। मूल वैसा ही केस में रहता है जैसा मिला था।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "È in corso l’aggiunta di una copia più leggibile di %@. L’originale resta nel caso così come è stato ricevuto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ のより鮮明なコピーを追加しています。原本は受け取ったまま案件に残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@의 더 선명한 사본을 추가하는 중입니다. 원본은 받은 그대로 사건에 남습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uma cópia mais nítida de %@ está sendo adicionada. O original permanece no caso como foi recebido."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在添加 %@ 的更清晰副本。原件按收到时的样子保留在案件中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在加入 %@ 的更清晰副本。原件依收到時的樣子保留在案件中。"
+          }
+        }
+      }
+    },
+    "repair.copy.help" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fügt dem Fall eine weitere Kopie dieses Dokuments hinzu. Das Original bleibt so im Fall, wie es eingegangen ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adds another copy of this document to the case. The original stays in the case as received."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Añade otra copia de este documento al caso. El original sigue en el caso tal como se recibió."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajoute une autre copie de ce document au dossier. L’original reste dans le dossier tel que reçu."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इस दस्तावेज़ की एक और प्रति केस में जोड़ता है। मूल वैसा ही केस में रहता है जैसा मिला था।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aggiunge al caso un’altra copia di questo documento. L’originale resta nel caso così come è stato ricevuto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この文書の別のコピーを案件に追加します。原本は受け取ったまま案件に残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 문서의 다른 사본을 사건에 추가합니다. 원본은 받은 그대로 사건에 남습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adiciona outra cópia deste documento ao caso. O original permanece no caso como foi recebido."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将此文档的另一份副本加入案件。原件按收到时的样子保留在案件中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "將此文件的另一份副本加入案件。原件依收到時的樣子保留在案件中。"
+          }
+        }
+      }
+    },
+    "repair.copy.panel" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wählen Sie eine bessere Kopie von %@. Das Original bleibt so im Fall, wie es eingegangen ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a clearer copy of %@. The original stays in the case as received."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elija una copia más clara de %@. El original sigue en el caso tal como se recibió."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Choisissez une copie plus nette de %@. L’original reste dans le dossier tel que reçu."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ की साफ़ प्रति चुनें। मूल वैसा ही केस में रहता है जैसा मिला था।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Scegli una copia più leggibile di %@. L’originale resta nel caso così come è stato ricevuto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ のより鮮明なコピーを選択してください。原本は受け取ったまま案件に残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@의 더 선명한 사본을 선택하세요. 원본은 받은 그대로 사건에 남습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escolha uma cópia mais nítida de %@. O original permanece no caso como foi recebido."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择 %@ 的更清晰副本。原件按收到时的样子保留在案件中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "選擇 %@ 的更清晰副本。原件依收到時的樣子保留在案件中。"
+          }
+        }
+      }
+    },
+    "repair.counts" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gelesen: %@ → %@ · Nicht gelesen: %@ → %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read: %@ → %@ · Not read: %@ → %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leídos: %@ → %@ · No leídos: %@ → %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lus : %@ → %@ · Non lus : %@ → %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "पढ़े गए: %@ → %@ · नहीं पढ़े गए: %@ → %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Letti: %@ → %@ · Non letti: %@ → %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "読み取り済み：%@ → %@ · 未読み取り：%@ → %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "읽음: %@ → %@ · 읽지 못함: %@ → %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lidos: %@ → %@ · Não lidos: %@ → %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已读取：%@ → %@ · 未读取：%@ → %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已讀取：%@ → %@ · 未讀取：%@ → %@"
+          }
+        }
+      }
+    },
+    "repair.decided.reason" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "für diesen Fall bereits entschieden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "already decided for this case"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ya decidido para este caso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "déjà décidé pour ce dossier"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इस केस के लिए पहले ही तय"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "già deciso per questo caso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この案件ですでに決定済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 사건에서 이미 결정됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "já decidido para este caso"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已为此案件作出决定"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已為此案件作出決定"
+          }
+        }
+      }
+    },
+    "repair.deliberate" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Für diesen Fall bereits entschieden (ein Duplikat, schon enthalten oder ausgeschlossen). Bleibt, wie es ist — es wird nur erneut gelesen, wenn Sie das wählen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decided for this case before (a duplicate, already in it, or excluded). Left as it is — it is not read again unless you choose to."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya decidido para este caso (un duplicado, ya incluido o excluido). Se deja como está: no se vuelve a leer salvo que usted lo elija."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Déjà décidé pour ce dossier (un doublon, déjà inclus ou exclu). Laissé tel quel : il n’est relu que si vous le choisissez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इस केस के लिए पहले ही तय (डुप्लिकेट, पहले से शामिल, या बाहर रखा गया)। जैसा है वैसा छोड़ा गया — जब तक आप न चुनें, फिर से नहीं पढ़ा जाता।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Già deciso per questo caso (un duplicato, già incluso o escluso). Lasciato com’è: non viene riletto a meno che tu non lo scelga."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この案件ですでに決定済み（重複、すでに含まれている、または除外）。そのままにします。あなたが選ばない限り再読み込みはしません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 사건에서 이미 결정됨(중복, 이미 포함, 또는 제외). 그대로 둡니다. 직접 선택하지 않는 한 다시 읽지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Já decidido para este caso (uma duplicata, já incluído ou excluído). Mantido como está — não é lido novamente a menos que você escolha."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已为此案件作出决定（重复、已包含或已排除）。保持原样——除非你选择，否则不会重新读取。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已為此案件作出決定（重複、已包含或已排除）。保持原樣——除非你選擇，否則不會重新讀取。"
+          }
+        }
+      }
+    },
+    "repair.done" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ist jetzt gelesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is read now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ya está leído."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ est maintenant lu."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ अब पढ़ लिया गया है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ora è letto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ は読み取り済みになりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이제 %@을(를) 읽었습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ agora está lido."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 现已读取。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 現已讀取。"
+          }
+        }
+      }
+    },
+    "repair.limit" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Einschränkung festhalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record limitation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrar la limitación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Consigner la limite"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "सीमा दर्ज करें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registra il limite"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "制約を記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "제한 사항 기록"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrar a limitação"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "记录限制"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "記錄限制"
+          }
+        }
+      }
+    },
+    "repair.limit.done" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Im Fallprotokoll festgehalten: %@ konnte nicht gelesen werden (%@)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorded in the case log: %@ could not be read (%@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrado en el registro del caso: %@ no se pudo leer (%@)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Consigné dans le journal du dossier : %@ n’a pas pu être lu (%@)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "केस लॉग में दर्ज: %@ नहीं पढ़ा जा सका (%@)।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrato nel registro del caso: %@ non è stato letto (%@)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "案件ログに記録しました：%@ を読み取れませんでした（%@）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "사건 기록에 남김: %@을(를) 읽을 수 없었음(%@)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrado no log do caso: %@ não pôde ser lido (%@)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已记录到案件日志：%@ 无法读取（%@）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已記錄到案件日誌：%@ 無法讀取（%@）。"
+          }
+        }
+      }
+    },
+    "repair.limit.help" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hält im Fallprotokoll fest, dass dieses Dokument nicht gelesen werden konnte und warum, damit Bericht und Antworten es nennen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records in the case log that this document could not be read and why, so the report and answers state it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registra en el registro del caso que este documento no se pudo leer y por qué, para que el informe y las respuestas lo indiquen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Consigne dans le journal du dossier que ce document n’a pas pu être lu et pourquoi, afin que le rapport et les réponses l’indiquent."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "केस लॉग में दर्ज करता है कि यह दस्तावेज़ नहीं पढ़ा जा सका और क्यों, ताकि रिपोर्ट और उत्तर इसे बताएँ।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registra nel registro del caso che questo documento non è stato letto e perché, così che il rapporto e le risposte lo dichiarino."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この文書を読み取れなかったことと理由を案件ログに記録し、報告書と回答に記載されるようにします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 문서를 읽을 수 없었다는 사실과 이유를 사건 기록에 남겨 보고서와 답변에 표시되도록 합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registra no log do caso que este documento não pôde ser lido e por quê, para que o relatório e as respostas informem isso."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在案件日志中记录此文档无法读取及其原因，以便报告和回答说明这一点。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在案件日誌中記錄此文件無法讀取及其原因，讓報告和回答說明這一點。"
+          }
+        }
+      }
+    },
+    "repair.negative" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Dokument(e) konnten nicht gelesen werden. „Nichts gefunden“ bedeutet: kein Treffer im lesbaren Material — nicht, dass es nicht geschehen ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ document(s) could not be read. “Nothing found” means no match in the readable material — not that it did not happen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudieron leer %@ documento(s). «No se encontró nada» significa que no hay coincidencias en el material legible, no que no ocurriera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ document(s) n’ont pas pu être lus. « Rien trouvé » signifie aucune correspondance dans le contenu lisible — pas que cela ne s’est pas produit."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ दस्तावेज़ नहीं पढ़े जा सके। “कुछ नहीं मिला” का अर्थ है पढ़ने योग्य सामग्री में कोई मेल नहीं — यह नहीं कि ऐसा हुआ ही नहीं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non è stato possibile leggere %@ documento/i. «Nessun risultato» significa nessuna corrispondenza nel materiale leggibile, non che non sia accaduto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 件の文書を読み取れませんでした。「何も見つからない」とは読み取れた資料に一致がないという意味で、起きなかったという意味ではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "문서 %@개를 읽을 수 없었습니다. “찾은 내용 없음”은 읽을 수 있는 자료에 일치하는 것이 없다는 뜻이지, 일어나지 않았다는 뜻이 아닙니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ documento(s) não puderam ser lidos. “Nada encontrado” significa nenhuma correspondência no material legível — não que não tenha acontecido."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "有 %@ 份文档无法读取。“未找到”表示在可读材料中没有匹配——并不表示事情没有发生。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "有 %@ 份文件無法讀取。「未找到」表示在可讀資料中沒有相符——並不表示事情沒有發生。"
+          }
+        }
+      }
+    },
+    "repair.notChanged" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ wurde erneut gelesen, ist aber weiterhin nicht lesbar. Versuchen Sie eine bessere Kopie oder halten Sie die Einschränkung fest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ was read again, but it is still not readable. Try a clearer copy, or record the limitation."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ se volvió a leer, pero sigue sin ser legible. Pruebe una copia más clara o registre la limitación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ a été relu, mais reste illisible. Essayez une copie plus nette ou consignez la limite."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ फिर से पढ़ा गया, पर अब भी पढ़ने योग्य नहीं है। साफ़ प्रति आज़माएँ, या सीमा दर्ज करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ è stato riletto, ma non è ancora leggibile. Prova una copia più leggibile o registra il limite."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ を再読み込みしましたが、まだ読み取れません。より鮮明なコピーを試すか、制約を記録してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@을(를) 다시 읽었지만 여전히 읽을 수 없습니다. 더 선명한 사본을 시도하거나 제한 사항을 기록하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ foi lido novamente, mas continua ilegível. Tente uma cópia mais nítida ou registre a limitação."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已重新读取 %@，但仍无法读取。请尝试更清晰的副本，或记录限制。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已重新讀取 %@，但仍無法讀取。請嘗試更清晰的副本，或記錄限制。"
+          }
+        }
+      }
+    },
+    "repair.request" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fehlende Seite anfordern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request the missing page"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solicitar la página que falta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Demander la page manquante"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "छूटा हुआ पृष्ठ माँगें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Richiedi la pagina mancante"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "欠落ページを依頼"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "누락된 페이지 요청"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solicitar a página que falta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "索取缺失的页面"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "索取缺少的頁面"
+          }
+        }
+      }
+    },
+    "repair.request.help" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Erstellt eine Beweisanforderung für eine vollständige, lesbare Kopie. Die App sendet nichts; Sie senden sie."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creates an evidence request for a complete, readable copy. The app sends nothing; you send it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Crea una solicitud de pruebas para una copia completa y legible. La app no envía nada; la envía usted."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Crée une demande de pièces pour une copie complète et lisible. L’app n’envoie rien ; c’est vous qui l’envoyez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "पूरी, पढ़ने योग्य प्रति के लिए साक्ष्य अनुरोध बनाता है। ऐप कुछ नहीं भेजता; आप भेजते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Crea una richiesta di prove per una copia completa e leggibile. L’app non invia nulla; la invii tu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "完全で読み取れるコピーを求める証拠依頼を作成します。アプリは何も送信しません。送信するのはあなたです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "완전하고 읽을 수 있는 사본을 위한 증거 요청을 만듭니다. 앱은 아무것도 보내지 않으며, 직접 보내야 합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cria uma solicitação de prova para uma cópia completa e legível. O app não envia nada; você envia."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "创建一份索取完整、可读副本的证据请求。App 不会发送任何内容；由你发送。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "建立一份索取完整、可讀副本的證據請求。App 不會傳送任何內容；由你傳送。"
+          }
+        }
+      }
+    },
+    "repair.request.item" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die fehlenden oder unlesbaren Seiten von %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The missing or unreadable pages of %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las páginas que faltan o no se pueden leer de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les pages manquantes ou illisibles de %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ के छूटे या न पढ़े जा सकने वाले पृष्ठ"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le pagine mancanti o illeggibili di %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ の欠落または読み取れないページ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@의 누락되었거나 읽을 수 없는 페이지"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "As páginas faltantes ou ilegíveis de %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 缺失或无法读取的页面"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 缺少或無法讀取的頁面"
+          }
+        }
+      }
+    },
+    "repair.request.made" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Für die fehlenden Seiten wurde eine Beweisanforderung angelegt. Senden Sie sie selbst über „Anforderungstext entwerfen…“ — die App sendet nichts."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An evidence request was created for the missing pages. Use “Draft request text…” to send it yourself — the app sends nothing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se creó una solicitud de pruebas para las páginas que faltan. Use «Redactar texto de la solicitud…» para enviarla usted; la app no envía nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Une demande de pièces a été créée pour les pages manquantes. Utilisez « Rédiger le texte de la demande… » pour l’envoyer vous-même — l’app n’envoie rien."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "छूटे पृष्ठों के लिए साक्ष्य अनुरोध बनाया गया। इसे स्वयं भेजने के लिए “अनुरोध का पाठ तैयार करें…” का उपयोग करें — ऐप कुछ नहीं भेजता।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "È stata creata una richiesta di prove per le pagine mancanti. Usa «Prepara il testo della richiesta…» per inviarla tu: l’app non invia nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "欠落ページの証拠依頼を作成しました。「依頼文を下書き…」を使ってご自身で送信してください。アプリは何も送信しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "누락된 페이지에 대한 증거 요청을 만들었습니다. “요청 문안 작성…”을 사용해 직접 보내세요. 앱은 아무것도 보내지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Foi criada uma solicitação de prova para as páginas faltantes. Use “Redigir texto da solicitação…” para enviá-la você mesmo — o app não envia nada."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已为缺失的页面创建证据请求。请使用“起草请求文本…”自行发送——App 不会发送任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已為缺少的頁面建立證據請求。請使用「草擬請求文字…」自行傳送——App 不會傳送任何內容。"
+          }
+        }
+      }
+    },
+    "repair.request.what" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vollständige, lesbare Kopie von %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete, readable copy of %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Copia completa y legible de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Copie complète et lisible de %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ की पूरी, पढ़ने योग्य प्रति"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Copia completa e leggibile di %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ の完全で読み取れるコピー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@의 완전하고 읽을 수 있는 사본"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cópia completa e legível de %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 的完整、可读副本"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 的完整、可讀副本"
+          }
+        }
+      }
+    },
+    "repair.retry" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Erneut lesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry reading"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Volver a leer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Relire"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "फिर से पढ़ें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rileggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "再読み込み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다시 읽기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ler novamente"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重新读取"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重新讀取"
+          }
+        }
+      }
+    },
+    "repair.retry.failed" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Konnte nicht erneut gelesen werden: %@. Das Original und alles bisher Gelesene bleiben erhalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not read it again: %@. The original and everything read before are kept."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo volver a leer: %@. Se conservan el original y todo lo leído antes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible de le relire : %@. L’original et tout ce qui a déjà été lu sont conservés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "फिर से नहीं पढ़ा जा सका: %@। मूल और पहले पढ़ा गया सब कुछ रखा गया है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossibile rileggerlo: %@. L’originale e tutto ciò che è stato letto prima vengono conservati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "再読み込みできませんでした：%@。原本とこれまでに読み取った内容は保持されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다시 읽을 수 없습니다: %@. 원본과 이전에 읽은 내용은 모두 보존됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível ler novamente: %@. O original e tudo o que foi lido antes são mantidos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法重新读取：%@。原件和之前读取的所有内容都已保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法重新讀取：%@。原件和之前讀取的所有內容都已保留。"
+          }
+        }
+      }
+    },
+    "repair.retry.help" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Liest dasselbe Original auf diesem Mac erneut. Das Original und alles bisher Gelesene bleiben erhalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads the same original again on this Mac. The original and anything read before are kept."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vuelve a leer el mismo original en este Mac. Se conservan el original y todo lo leído antes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Relit le même original sur ce Mac. L’original et tout ce qui a déjà été lu sont conservés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इसी Mac पर उसी मूल को फिर से पढ़ता है। मूल और पहले पढ़ा गया सब कुछ रखा जाता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rilegge lo stesso originale su questo Mac. L’originale e tutto ciò che è stato letto prima vengono conservati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このMacで同じ原本をもう一度読み取ります。原本とこれまでに読み取った内容は保持されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 Mac에서 같은 원본을 다시 읽습니다. 원본과 이전에 읽은 내용은 모두 보존됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lê o mesmo original novamente neste Mac. O original e tudo o que foi lido antes são mantidos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在这台 Mac 上重新读取同一原件。原件和之前读取的所有内容都会保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在這台 Mac 上重新讀取同一份原件。原件和之前讀取的所有內容都會保留。"
+          }
+        }
+      }
+    },
+    "repair.retry.refused" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nicht erneut gelesen: Dieses Dokument ist jetzt nicht im Fall (es wurde ausgeschlossen oder ersetzt)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not read again: this document is not in the case now (it was excluded or replaced)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se volvió a leer: este documento ya no está en el caso (se excluyó o se sustituyó)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non relu : ce document n’est plus dans le dossier (il a été exclu ou remplacé)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "फिर से नहीं पढ़ा गया: यह दस्तावेज़ अब केस में नहीं है (इसे बाहर रखा गया या बदला गया)।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non riletto: questo documento ora non è nel caso (è stato escluso o sostituito)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "再読み込みしません：この文書は現在案件にありません（除外または差し替えられました）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다시 읽지 않음: 이 문서는 현재 사건에 없습니다(제외되었거나 교체됨)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não lido novamente: este documento não está no caso agora (foi excluído ou substituído)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未重新读取：此文档现在不在案件中（已被排除或替换）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未重新讀取：此文件現在不在案件中（已被排除或取代）。"
+          }
+        }
+      }
+    },
     "report.ai.check" : {
       "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
       "extractionState" : "manual",

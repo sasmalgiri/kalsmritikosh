@@ -25,7 +25,12 @@ import os
 
 /// What one "Add documents…" did.
 public nonisolated struct CaseDocumentsAddReceipt: Sendable, Equatable {
-    public struct Line: Sendable, Equatable { public let name: String; public let reason: String }
+    public struct Line: Sendable, Equatable {
+        public let name: String
+        public let reason: String
+        /// Gap review E06 — the document's version in the case (nil: not taken in), so a repair acts on exactly it.
+        public var sourceVersionID: UUID? = nil
+    }
     /// Files now in the case (read).
     public var added: [String] = []
     /// Files in the case but not read, with why (they count as not read in coverage, search and reports).
@@ -171,9 +176,11 @@ public struct CaseDocumentAdder: Sendable {
         if !approved.isEmpty {
             receipt.included = try await intake.include(caseID: caseID, approved: approved, actor: actor, at: date).included
         }
+        var versionOfFile: [UUID: UUID] = [:]
+        for (version, file) in roots { versionOfFile[file] = version }
         for id in added.added {
             let name = names[id] ?? "a file"
-            if let why = added.notRead[id] { receipt.notRead.append(.init(name: name, reason: why)) }
+            if let why = added.notRead[id] { receipt.notRead.append(.init(name: name, reason: why, sourceVersionID: versionOfFile[id])) }
             else if !receipt.alreadyDecided.contains(name) { receipt.added.append(name) }
         }
         receipt.alreadyDecided.sort()

@@ -79,6 +79,9 @@ final class CaseFileModel {
     var nextOpened: CaseNextOpened?
     var requestFilter: CaseRequestFilter?
     var nextNotice: String?
+    /// Gap review E06 — what the last repair of a file not read said, and what it changed.
+    var repairNotice: String?
+    var repairResult: ImportRepairOutcome?
 
     /// Living case map (M2) — the map workspace over the same workspace preference and the same review model.
     let map: CaseMapWorkspaceModel
@@ -845,7 +848,7 @@ public struct CaseFileView: View {
                     Text(n).foregroundStyle(.secondary).font(.callout).lineLimit(3).help(n)
                         .accessibilityIdentifier("case.output.notice")
                     // CS6 — the unreadable-file count stays visible; the names and reasons are one accessible action away.
-                    if let d = model.addNotice, d.text == n, d.receipt.hasDetails { CaseAddNoticeDetailsButton(receipt: d.receipt) }
+                    if let d = model.addNotice, d.text == n, d.receipt.hasDetails { CaseAddNoticeDetailsButton(receipt: d.receipt, model: model) }
                 }
                 .padding(.horizontal, 20).padding(.top, 8)
             }
@@ -1410,7 +1413,7 @@ struct CaseGlanceSection: View {
                        go: .tab(.evidence), hint: Self.evidenceHint, read: glance.reads.requests)
                 Spacer(minLength: 0)
             }
-            if let c = model.coverage { CaseCoverageBlock(coverage: c) }
+            if let c = model.coverage { CaseCoverageBlock(coverage: c, model: model) }
             if !glance.limitations.isEmpty {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Reading limits").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
@@ -1542,13 +1545,27 @@ struct CaseReadLine: View {
 /// Package B (P0-A display) — read, partly read and not read, with each reason, as visible text.
 struct CaseCoverageBlock: View {
     let coverage: CaseCoverageReadout
+    /// Gap review E06 — with the case's model, each document not read carries its remedies (nil: lines only).
+    var model: CaseFileModel? = nil
     @State private var showAll = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text("What the app could read").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             Text(coverage.summaryLine).font(.caption).fixedSize(horizontal: false, vertical: true)
-            let lines = coverage.entryLines + coverage.notes
+            let lines = (model == nil ? coverage.entryLines : []) + coverage.notes
+            if let model {
+                // Gap review E06 — the remedy beside each document, matched to its reason.
+                let items = coverage.entries.compactMap { ImportRepair.item($0, excluded: []) }
+                ImportRepairList(model: model, items: showAll ? items : Array(items.prefix(5)))
+                if items.count > 5 {
+                    Button(showAll ? "Show fewer" : "Show all \(items.count)") { showAll.toggle() }.buttonStyle(.borderless).font(.caption)
+                }
+                if let scope = ImportRepair.negativeScope(notRead: coverage.notRead.count) {
+                    Text(scope).font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("case.glance.negativeScope")
+                }
+            }
             ForEach(Array((showAll ? lines : Array(lines.prefix(5))).enumerated()), id: \.offset) { _, line in
                 Label(line, systemImage: "doc.badge.ellipsis").font(.caption).fixedSize(horizontal: false, vertical: true)
             }

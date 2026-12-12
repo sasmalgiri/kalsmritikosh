@@ -20,7 +20,14 @@ public nonisolated struct CaseCoverageReadout: Sendable, Equatable {
         public let status: Status
         /// Why it was partly or not read (nil for a read document).
         public let reason: String?
-        public init(name: String, status: Status, reason: String?) { self.name = name; self.status = status; self.reason = reason }
+        /// Gap review E06 — the document's version in the case (nil: an archive member not taken out), so its remedy acts on it.
+        public let sourceVersionID: UUID?
+        public init(name: String, status: Status, reason: String?, sourceVersionID: UUID? = nil) {
+            self.name = name; self.status = status; self.reason = reason; self.sourceVersionID = sourceVersionID
+        }
+        /// Two entries are the same line when they say the same thing; the version only points the remedy at the document.
+        public static func == (a: Entry, b: Entry) -> Bool { a.name == b.name && a.status == b.status && a.reason == b.reason }
+        public func hash(into h: inout Hasher) { h.combine(name); h.combine(status); h.combine(reason) }
     }
 
     public let read: Int
@@ -121,7 +128,7 @@ public nonisolated struct CaseCoverageReadout: Sendable, Equatable {
             let name = labels[item.sourceVersionID] ?? "Source \(item.sourceVersionID.uuidString.prefix(8))"
             switch classify(item, hasLedgerText: hasLedgerText.contains(item.sourceVersionID)) {
             case (.read, _): read += 1
-            case (let status, let reason): entries.append(Entry(name: name, status: status, reason: reason))
+            case (let status, let reason): entries.append(Entry(name: name, status: status, reason: reason, sourceVersionID: item.sourceVersionID))
             }
         }
         // LS14 — a document in the case that the coverage record does not list is still counted: read when
@@ -134,7 +141,7 @@ public nonisolated struct CaseCoverageReadout: Sendable, Equatable {
                 if let logical = logicalSources[v] { guard counted.insert(logical).inserted else { continue } }
                 if hasLedgerText.contains(v) { read += 1; continue }
                 let name = labels[v] ?? "Source \(v.uuidString.prefix(8))"
-                entries.append(Entry(name: name, status: .notRead, reason: noReadingRecord))
+                entries.append(Entry(name: name, status: .notRead, reason: noReadingRecord, sourceVersionID: v))
             }
         }
         let parents = Set(items.map(\.sourceVersionID))

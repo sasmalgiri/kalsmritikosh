@@ -19,6 +19,8 @@ struct CaseAddNotice: Equatable {
 /// button; VoiceOver: the button's name, then the list).
 struct CaseAddNoticeDetailsButton: View {
     let receipt: CaseDocumentsAddReceipt
+    /// Gap review E06 — the case, so each file carries its remedy (nil: the list only).
+    var model: CaseFileModel? = nil
     @State private var open = false
 
     var body: some View {
@@ -28,13 +30,14 @@ struct CaseAddNoticeDetailsButton: View {
         .buttonStyle(.link).font(.callout).fixedSize()
         .help(CaseContextText.text("workspace.added.which.help", "Lists each file not read, not taken in or already decided, with its reason."))
         .accessibilityIdentifier("case.output.notice.details")
-        .popover(isPresented: $open, arrowEdge: .bottom) { CaseAddNoticeDetails(receipt: receipt).padding(14).frame(width: 460) }
+        .popover(isPresented: $open, arrowEdge: .bottom) { CaseAddNoticeDetails(receipt: receipt, model: model).padding(14).frame(width: 460) }
     }
 }
 
 /// The receipt's files and reasons, by group.
 struct CaseAddNoticeDetails: View {
     let receipt: CaseDocumentsAddReceipt
+    var model: CaseFileModel? = nil
 
     /// The groups shown, in order: (heading, lines of "name — reason").
     static func groups(_ r: CaseDocumentsAddReceipt) -> [(title: String, lines: [String])] {
@@ -55,6 +58,10 @@ struct CaseAddNoticeDetails: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
+                if let model {
+                    // Gap review E06 — each file with the remedies its reason allows; a decision is said to be one.
+                    ImportRepairList(model: model, items: ImportRepair.items(receipt: receipt, excluded: []))
+                } else {
                 ForEach(Array(Self.groups(receipt).enumerated()), id: \.offset) { _, g in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(g.title).font(.callout.weight(.semibold)).accessibilityAddTraits(.isHeader)
@@ -62,6 +69,7 @@ struct CaseAddNoticeDetails: View {
                             Text(line).font(.callout).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                         }
                     }
+                }
                 }
                 Text(CaseContextText.text("workspace.added.which.footnote", "A document not read here was not searched, quoted or sent to an AI. Sources ▸ Needs attention can read some of them again."))
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
