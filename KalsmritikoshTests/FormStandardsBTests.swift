@@ -264,4 +264,78 @@ struct FormStandardsBTests {
         let decoded = try JSONDecoder().decode(WorkplaceProcessRecord.self, from: Data(old.utf8))
         #expect(decoded.allegations.first?.parties == nil && !decoded.isReportFrozen)
     }
+
+    // MARK: B4 Forensic
+
+    @Test("B4: the schedule prints a row ID and the reversal reference")
+    func b4() throws {
+        let p = FormStandardsATests.usd("100.00"), refund = FormStandardsATests.usd("-30.00", "Acme refund")
+        var fa = ForensicScheduleRecord(caseID: UUID(), title: "T", lines: [p, refund])
+        try fa.resolve(lineID: refund.id, reversalOf: p.id)
+        let md = fa.markdown(locale: Locale(identifier: "en_US"))
+        #expect(md.contains("Row") && md.contains("R1") && md.contains("Reverses R1"))
+        #expect(!md.contains("statement of truth"))
+    }
+
+    @Test("B4: an external reviewer re-adds each total from the schedule's rows alone; the control difference is printed; correcting a reversal invalidates the review; conclusions need exhibits; the ordinary workpaper carries no expert declaration; the Part 35 report exists only when commissioned and keeps signing status apart from the typed name")
+    func b4Workpaper() throws {
+        var p = FAScheduleLine(date: "2026-03-04", payee: "Acme", amountAsWritten: "100.00", statedCurrency: "USD", sourceRef: "Bank statement March")
+        p.account = "Client a/c 1234"; p.counterAccount = "Acme Ltd"; p.sourcePage = "p.2"
+        let refund = FormStandardsATests.usd("-30.00", "Acme refund"), other = FormStandardsATests.usd("25.00", "Beta")
+        let wrong = FormStandardsATests.usd("-10.00", "Beta credit")
+        var fa = ForensicScheduleRecord(caseID: UUID(), title: "Tracing", lines: [p, refund, other, wrong], expectsPairing: [other.id])
+        fa.scheduleNumber = "Schedule 3"; fa.signConvention = .positiveIsDebit
+        fa.controlTotals = ["USD": FAControlTotal(amount: Decimal(string: "60")!, source: "Statement closing figure, p.4")]
+        try fa.resolve(lineID: refund.id, reversalOf: p.id)
+        fa.preparedBy = FASignOff(typedName: "Ada Clerk", role: "Senior", signatureEvidence: nil)
+        fa.reviewSignOff = FASignOff(typedName: "Rita Review", role: "Manager", signatureEvidence: "Initialled workpaper scan")
+        let md = fa.markdown(locale: Locale(identifier: "en_US"))
+        // The reviewer's reconstruction: the rows marked in the selected total, re-added, equal the printed total.
+        let rows = md.components(separatedBy: "\n").filter { $0.range(of: #"^\| R\d+ \|"#, options: .regularExpression) != nil }
+        #expect(rows.count == 4)
+        var sum = Decimal(0)
+        for r in rows {
+            let cells = r.split(separator: "|", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespaces) }
+            guard cells[9].hasPrefix("Yes") else { continue }
+            sum += try #require(Decimal(string: cells[6].replacingOccurrences(of: "USD ", with: "")))
+        }
+        #expect(sum == fa.totals["USD"] && sum == Decimal(string: "60"), "100 − 30 − 10 (25 unpaired is left out)")
+        #expect(md.contains("- USD: 60.00") && md.contains("USD: control 60.00 (Statement closing figure, p.4) − selected 60.00 = difference 0.00"))
+        #expect(md.contains("Schedule no.: Schedule 3") && md.contains("| R1 | 2026-03-04 | Acme | Client a/c 1234 → Acme Ltd |") && md.contains("| Dr |"))
+        #expect(md.contains("Reversed by R2") && md.contains("Reverses R1") && md.contains("Bank statement March, p.2"))
+        #expect(md.contains("Prepared by: typed name: Ada Clerk (Senior) · signature: not signed") && md.contains("Reviewed by: typed name: Rita Review (Manager) · signature: signed"))
+        // Correcting a reversal invalidates the review.
+        try fa.resolve(lineID: wrong.id, reversalOf: p.id)
+        #expect(fa.reviewSignOff == nil && fa.invalidatedReviews?.count == 1)
+        let md2 = fa.markdown(locale: Locale(identifier: "en_US"))
+        #expect(md2.contains("Reviewed by: not signed off") && md2.contains("Review by Rita Review of") && md2.contains("invalidated"))
+        // Conclusions tied to exhibits.
+        #expect(throws: PersonaWorkError.self) { try fa.addOpinion("Funds were diverted", exhibits: []) }
+        #expect(throws: PersonaWorkError.self) { try fa.addOpinion("Funds were diverted", exhibits: ["R9"]) }
+        try fa.addOpinion("Net 60 left the client account to Acme", exhibits: ["R1", "R2", "Bank statement March p.2"])
+        let md3 = fa.markdown(locale: Locale(identifier: "en_US"))
+        #expect(md3.contains("Net 60 left the client account to Acme — exhibits: R1, R2, Bank statement March p.2"))
+        // The ordinary workpaper: no expert declaration.
+        for words in ["statement of truth", "Statement of truth", "duty to the court", "contempt of court"] { #expect(!md3.contains(words)) }
+        #expect(throws: PersonaWorkError.self) { _ = try fa.expertReport(locale: Locale(identifier: "en_US")) }
+        // Commissioned in England and Wales: the PD 35 structure; typed name without signature stays a draft.
+        try fa.commissionExpert(forum: .englandWalesPart35, instructedBy: "Mays & Kerr LLP for the claimant", instructionsReference: "Letter of instruction 2 Dec 2026")
+        fa.expertEngagement?.court = "High Court, Business and Property Courts"
+        fa.expertEngagement?.assumptions = ["The statements supplied are complete"]
+        fa.expertEngagement?.contributors = [FAContributor(name: "B. Analyst", qualifications: "ACA", work: "Re-performed the bank reconciliation", underSupervision: true)]
+        fa.expertEngagement?.signature = FASignOff(typedName: "Dr Expert", role: "FCA")
+        fa.expertEngagement?.truthConfirmed = true; fa.expertEngagement?.dutyConfirmed = true
+        var report = try fa.expertReport(locale: Locale(identifier: "en_US"))
+        for words in ["Addressed to the court: High Court", "The expert's qualifications", "Literature and other material relied on",
+                      "The substance of the material facts and instructions", "Facts within the expert's own knowledge", "The statements supplied are complete",
+                      "B. Analyst (ACA) — Re-performed the bank reconciliation — under the expert's supervision", "Range of opinion", "Summary of conclusions",
+                      "Qualification of the opinion", "I understand my duty to the court", FAExpertEngagement.pd35StatementOfTruth,
+                      "Net 60 left the client account to Acme — exhibits: R1, R2", "DRAFT — not signed", "typed name: Dr Expert (FCA) · signature: not signed",
+                      "not reviewed by a practitioner"] {
+            #expect(report.contains(words), "the expert report holds “\(words)”")
+        }
+        fa.expertEngagement?.signature?.signatureEvidence = "Wet-ink signature page, scanned"
+        report = try fa.expertReport(locale: Locale(identifier: "en_US"))
+        #expect(report.contains("**Status:** Signed") && report.contains("signature: signed — Wet-ink signature page"))
+    }
 }

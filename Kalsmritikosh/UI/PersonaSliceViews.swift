@@ -164,7 +164,8 @@ struct PersonaSliceSheet: View {
             PersonaSliceHost<ForensicScheduleRecord, ForensicSliceEditor>(caseID: caseID, slice: slice, actorName: actorName, done: done, make: { c, _ in
                 if case .forensic(let e)? = prior { return ForensicScheduleRecord(from: e, caseID: c) }
                 return ForensicScheduleRecord(caseID: c, title: "", lines: [])
-            }, outputs: [SliceOutput(id: "fa.schedule", label: CaseContextText.text("slice.fa.title", "Schedule of movements")) { $0.markdown(locale: L10n.locale) }]) {
+            }, outputs: [SliceOutput(id: "fa.schedule", label: CaseContextText.text("slice.fa.title", "Schedule of movements")) { $0.markdown(locale: L10n.locale) },
+                         SliceOutput(id: "fa.expertReport", label: CaseContextText.text("slice.fa.expert.title", "Expert report")) { try $0.expertReport(locale: L10n.locale) }]) {
                 ForensicSliceEditor(record: $0, act: $1)
             }
         case .siu:

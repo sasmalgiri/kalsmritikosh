@@ -99,7 +99,9 @@ struct FormStandardsATests {
         #expect(ForensicScheduleRecord.format(Decimal(string: "1234567.5")!, currency: "INR", locale: Locale(identifier: "en_IN")) == "12,34,567.50")
         try await s.store.save(fa, actor: "Ada")
         for format in [CaseIssuedFormat.markdown, .pdf, .docx] {
-            let (_, text) = try await s.issue(fa, template: "fa.schedule.kwd.\(format.rawValue)", format: format) { [fa] in fa.markdown(locale: Locale(identifier: "en_US")) }
+            let (_, issuedText) = try await s.issue(fa, template: "fa.schedule.kwd.\(format.rawValue)", format: format) { [fa] in fa.markdown(locale: Locale(identifier: "en_US")) }
+            // Form standards §B4 — the wider workpaper row wraps in the PDF's label/value layout; a line break is a space.
+            let text = issuedText.replacingOccurrences(of: "\n", with: " ")
             #expect(text.contains("KWD: 3.003") && text.contains("KWD 1.001") && text.contains("KWD 2.002"), "\(format.rawValue)")
             #expect(text.contains("JPY 1,500") && text.contains("JPY: 1,500") && !text.contains("JPY 1,500.00"), "\(format.rawValue)")
             #expect(text.contains("INR 1,234,567.50") && text.contains("USD 0.125"), "\(format.rawValue)")

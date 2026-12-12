@@ -649,12 +649,22 @@ struct ForensicSliceEditor: View {
     @State private var openingSource: CaseMoneySourceTarget?
     /// CS5 follow-up — the case's documents, to tie a line with only a written reference to one ("Link to a document…").
     @State private var documents: [CaseMoneyDocument] = []
+    // Form standards §B4 — the workpaper's fields.
+    @State private var account = ""
+    @State private var counterAccount = ""
+    @State private var page = ""
+    @State private var opinionText = ""
+    @State private var opinionExhibits = ""
+    @State private var instructedBy = ""
+    @State private var instructions = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             schedule
             totals
             addLine
+            workpaper
+            expert
         }
         .sheet(item: $openingSource) { t in CaseMoneySourceSheet(target: t) { openingSource = nil }.environment(appState) }
         .task(id: act.caseID) {
@@ -839,15 +849,135 @@ struct ForensicSliceEditor: View {
                 TextField(CaseContextText.text("slice.ui.fa.statedCurrency", "Currency stated (if any)"), text: $currency).frame(width: 150)
             }
             HStack {
+                TextField(CaseContextText.text("slice.ui.fa.account", "Account"), text: $account).frame(width: 150)
+                TextField(CaseContextText.text("slice.ui.fa.counter", "Counter-account"), text: $counterAccount).frame(width: 150)
+                TextField(CaseContextText.text("slice.ui.fa.page", "Page"), text: $page).frame(width: 80)
+            }
+            HStack {
                 TextField(CaseContextText.text("slice.ui.fa.sourceRef", "Where it is written (statement, page)"), text: $sourceRef)
                 Button(CaseContextText.text("slice.ui.add", "Add")) {
-                    record.lines.append(FAScheduleLine(date: date, payee: payee, amountAsWritten: amount, statedCurrency: clean(currency), sourceRef: sourceRef))
+                    var l = FAScheduleLine(date: date, payee: payee, amountAsWritten: amount, statedCurrency: clean(currency), sourceRef: sourceRef)
+                    l.account = clean(account); l.counterAccount = clean(counterAccount); l.sourcePage = clean(page)
+                    record.lines.append(l)
+                    record.assignRowIDs()
                     record.reviewedTotals = nil
-                    date = ""; payee = ""; amount = ""; currency = ""; sourceRef = ""
+                    date = ""; payee = ""; amount = ""; currency = ""; sourceRef = ""; account = ""; counterAccount = ""; page = ""
                 }
                 .disabled(reason: blank(amount) || blank(sourceRef) ? CaseContextText.text("slice.ui.fa.amountFirst", "Type the amount as written and where it is written.") : nil)
             }
         }
+    }
+
+    // MARK: Form standards §B4 — schedule number, sign convention, sign-off, conclusions, the commissioned expert report
+
+    private func signOff(_ kp: WritableKeyPath<ForensicScheduleRecord, FASignOff?>, evidence: Bool) -> Binding<String> {
+        Binding(get: { evidence ? (record[keyPath: kp]?.signatureEvidence ?? "") : (record[keyPath: kp]?.typedName ?? "") }, set: { v in
+            var so = record[keyPath: kp] ?? FASignOff(typedName: "")
+            if evidence { so.signatureEvidence = v.isEmpty ? nil : v } else { so.typedName = v }
+            so.at = Date()
+            record[keyPath: kp] = so.typedName.isEmpty && so.signatureEvidence == nil ? nil : so
+        })
+    }
+
+    private var workpaper: some View {
+        DisclosureGroup(CaseContextText.text("slice.ui.fa.workpaper", "Workpaper: number, sign-off, conclusions")) {
+            VStack(alignment: .leading, spacing: 6) {
+                TextField(CaseContextText.text("slice.fa.scheduleNo", "Schedule no."), text: Binding(get: { record.scheduleNumber ?? "" }, set: { record.scheduleNumber = $0.isEmpty ? nil : $0 }))
+                Picker(CaseContextText.text("slice.fa.sign", "Sign convention"), selection: $record.signConvention) {
+                    Text(CaseContextText.text("slice.fa.sign.none", "Sign convention not stated — debit and credit are not shown")).tag(FASignConvention?.none)
+                    ForEach(FASignConvention.allCases, id: \.self) { Text($0.label).tag(FASignConvention?.some($0)) }
+                }
+                HStack {
+                    TextField(CaseContextText.text("slice.fa.preparer", "Prepared by"), text: signOff(\.preparedBy, evidence: false))
+                    TextField(CaseContextText.text("slice.ui.fa.sigEvidence", "Signature evidence (empty: not signed)"), text: signOff(\.preparedBy, evidence: true))
+                }
+                HStack {
+                    TextField(CaseContextText.text("slice.fa.reviewer", "Reviewed by"), text: signOff(\.reviewSignOff, evidence: false))
+                    TextField(CaseContextText.text("slice.ui.fa.sigEvidence", "Signature evidence (empty: not signed)"), text: signOff(\.reviewSignOff, evidence: true))
+                }
+                ForEach(record.invalidatedReviews ?? [], id: \.at) { r in
+                    Text(String(format: CaseContextText.text("slice.fa.reviewInvalidated", "Review by %1$@ of %2$@ invalidated: the pairing or a reversal changed afterwards."),
+                                r.typedName, ProcedureOutputService.day(r.at))).font(.caption).foregroundStyle(.orange)
+                }
+                ForEach(record.opinions ?? []) { o in Text(o.text + " — " + o.exhibits.joined(separator: ", ")).font(.caption) }
+                HStack {
+                    TextField(CaseContextText.text("slice.ui.fa.conclusion", "Conclusion"), text: $opinionText)
+                    TextField(CaseContextText.text("slice.ui.fa.exhibits", "Rows or records it rests on (R1; R2; …)"), text: $opinionExhibits)
+                    Button(CaseContextText.text("slice.ui.add", "Add")) {
+                        do {
+                            try record.addOpinion(opinionText, exhibits: opinionExhibits.split(separator: ";").map(String.init))
+                            opinionText = ""; opinionExhibits = ""
+                        } catch { act.fail(error) }
+                    }
+                }
+            }
+            .font(.caption)
+        }
+    }
+
+    private func expertText(_ kp: WritableKeyPath<FAExpertEngagement, String>) -> Binding<String> {
+        Binding(get: { record.expertEngagement?[keyPath: kp] ?? "" }, set: { record.expertEngagement?[keyPath: kp] = $0 })
+    }
+
+    private func expertOptional(_ kp: WritableKeyPath<FAExpertEngagement, String?>) -> Binding<String> {
+        Binding(get: { record.expertEngagement?[keyPath: kp] ?? "" }, set: { record.expertEngagement?[keyPath: kp] = $0.isEmpty ? nil : $0 })
+    }
+
+    private func expertList(_ kp: WritableKeyPath<FAExpertEngagement, [String]>) -> Binding<String> {
+        Binding(get: { (record.expertEngagement?[keyPath: kp] ?? []).joined(separator: "\n") },
+                set: { record.expertEngagement?[keyPath: kp] = $0.split(separator: "\n").map(String.init) })
+    }
+
+    private func expertFlag(_ kp: WritableKeyPath<FAExpertEngagement, Bool>) -> Binding<Bool> {
+        Binding(get: { record.expertEngagement?[keyPath: kp] ?? false }, set: { record.expertEngagement?[keyPath: kp] = $0 })
+    }
+
+    private func expertSignature(_ evidence: Bool) -> Binding<String> {
+        Binding(get: { evidence ? (record.expertEngagement?.signature?.signatureEvidence ?? "") : (record.expertEngagement?.signature?.typedName ?? "") }, set: { v in
+            var so = record.expertEngagement?.signature ?? FASignOff(typedName: "")
+            if evidence { so.signatureEvidence = v.isEmpty ? nil : v } else { so.typedName = v }
+            record.expertEngagement?.signature = so
+        })
+    }
+
+    @ViewBuilder
+    private var expert: some View {
+        DisclosureGroup(CaseContextText.text("slice.fa.expert.title", "Expert report")) {
+            VStack(alignment: .leading, spacing: 4) {
+                if record.expertEngagement == nil {
+                    Text(CaseContextText.text("slice.ui.fa.expertNote", "Only when you are commissioned as an expert. The ordinary workpaper never carries an expert's declaration.")).foregroundStyle(.secondary)
+                    TextField(CaseContextText.text("slice.fa.expert.instructedBy", "Instructed by"), text: $instructedBy)
+                    TextField(CaseContextText.text("slice.ui.fa.letter", "Letter of instruction"), text: $instructions)
+                    HStack {
+                        Button(CaseContextText.text("slice.ui.fa.commissionEW", "Commissioned: England and Wales, CPR Part 35")) { commission(.englandWalesPart35) }
+                        Button(CaseContextText.text("slice.ui.fa.commissionOther", "Commissioned: another forum")) { commission(.other) }
+                    }
+                } else {
+                    TextField(CaseContextText.text("slice.fa.expert.toCourt", "Addressed to the court"), text: expertOptional(\.court))
+                    TextField(CaseContextText.text("slice.fa.expert.q", "The expert's qualifications"), text: expertText(\.expertQualifications), axis: .vertical).lineLimit(1...3)
+                    TextField(CaseContextText.text("slice.fa.expert.material", "Literature and other material relied on"), text: expertList(\.materialRelied), axis: .vertical).lineLimit(1...3)
+                    TextField(CaseContextText.text("slice.fa.expert.instructions", "The substance of the material facts and instructions"), text: expertText(\.factsAndInstructions), axis: .vertical).lineLimit(1...4)
+                    TextField(CaseContextText.text("slice.fa.expert.own", "Facts within the expert's own knowledge"), text: expertList(\.ownKnowledge), axis: .vertical).lineLimit(1...3)
+                    TextField(CaseContextText.text("slice.fa.expert.assumptions", "Facts assumed or relied on, not within the expert's own knowledge"), text: expertList(\.assumptions), axis: .vertical).lineLimit(1...3)
+                    TextField(CaseContextText.text("slice.fa.expert.range", "Range of opinion"), text: expertOptional(\.rangeOfOpinion), axis: .vertical).lineLimit(1...3)
+                    TextField(CaseContextText.text("slice.fa.expert.reasons", "Reasons for the expert's own opinion"), text: expertOptional(\.reasonsForOwnOpinion), axis: .vertical).lineLimit(1...3)
+                    TextField(CaseContextText.text("slice.fa.expert.summary", "Summary of conclusions"), text: expertText(\.conclusionsSummary), axis: .vertical).lineLimit(1...3)
+                    TextField(CaseContextText.text("slice.fa.expert.qualification", "Qualification of the opinion"), text: expertOptional(\.qualificationOfOpinion), axis: .vertical).lineLimit(1...3)
+                    Toggle(CaseContextText.text("slice.ui.fa.duty", "The expert confirms the statement of duty"), isOn: expertFlag(\.dutyConfirmed))
+                    Toggle(CaseContextText.text("slice.ui.fa.truth", "The expert confirms the statement of truth"), isOn: expertFlag(\.truthConfirmed))
+                    HStack {
+                        TextField(CaseContextText.text("slice.fa.expert.signature", "Expert"), text: expertSignature(false))
+                        TextField(CaseContextText.text("slice.ui.fa.sigEvidence", "Signature evidence (empty: not signed)"), text: expertSignature(true))
+                    }
+                }
+            }
+            .font(.caption)
+        }
+    }
+
+    private func commission(_ forum: FAExpertForum) {
+        do { try record.commissionExpert(forum: forum, instructedBy: instructedBy, instructionsReference: instructions); instructedBy = ""; instructions = "" }
+        catch { act.fail(error) }
     }
 }
 

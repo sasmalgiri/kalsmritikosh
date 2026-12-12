@@ -31,6 +31,13 @@ public nonisolated struct FAScheduleLine: Codable, Sendable, Equatable, Identifi
     /// Form standards §A3 — how a reversal in another currency than its original is treated (nil: none recorded; such a
     /// reversal then does not reconcile).
     public var reversalTreatment: String?
+    // Form standards §B4 (2026-12-12) — the workpaper's columns (optional: older schedules read unchanged): the row's
+    // stable id (kept once assigned, so a matching or reversal reference never shifts), the account and the
+    // counter-account, and the page of the source.
+    public var rowID: String?
+    public var account: String?
+    public var counterAccount: String?
+    public var sourcePage: String?
     public init(date: String, payee: String, amountAsWritten: String, statedCurrency: String? = nil, sourceVersionID: UUID? = nil, sourceRef: String) {
         self.date = date; self.payee = payee; self.amountAsWritten = amountAsWritten; self.statedCurrency = statedCurrency
         self.sourceVersionID = sourceVersionID; self.sourceRef = sourceRef
@@ -125,6 +132,17 @@ public nonisolated struct ForensicScheduleRecord: PersonaCaseWork, Equatable {
     public var decisions: [PersonaDecision]
     /// The figures a review approved (invalidated when they change).
     public var reviewedTotals: [String: Decimal]?
+    // Form standards §B4 — the workpaper (ForensicScheduleWorkpaper.swift): schedule number, sign convention, control
+    // totals from the source, preparer and reviewer sign-off (a typed name kept apart from the signature), the reviews a
+    // change invalidated, conclusions tied to their exhibits, and — only when commissioned — the expert engagement.
+    public var scheduleNumber: String?
+    public var signConvention: FASignConvention?
+    public var controlTotals: [String: FAControlTotal]?
+    public var preparedBy: FASignOff?
+    public var reviewSignOff: FASignOff?
+    public var invalidatedReviews: [FASignOff]?
+    public var opinions: [FAOpinion]?
+    public var expertEngagement: FAExpertEngagement?
 
     public init(caseID: UUID, title: String, lines: [FAScheduleLine], expectsPairing: Set<UUID> = []) {
         self.caseID = caseID; self.title = title; self.lines = lines; self.expectsPairing = expectsPairing; self.decisions = []
@@ -304,6 +322,9 @@ public nonisolated struct ForensicScheduleRecord: PersonaCaseWork, Equatable {
         }
         lines = next.lines
         reviewedTotals = nil
+        // Form standards §B4 — correcting a pairing or a reversal invalidates the reviewer's sign-off (kept as invalidated).
+        if let r = reviewSignOff { invalidatedReviews = (invalidatedReviews ?? []) + [r]; reviewSignOff = nil }
+        assignRowIDs()
         if isApproved { decisions.append(PersonaDecision(kind: .returnedForRevision, decidedBy: "—", recordedBy: "—",
                                                          reason: CaseContextText.text("slice.fa.invalidated", "Figures changed after the review; the review no longer applies."))) }
     }
@@ -325,16 +346,14 @@ public nonisolated struct ForensicScheduleRecord: PersonaCaseWork, Equatable {
         var o = "# " + CaseContextText.text("slice.fa.title", "Schedule of movements") + " — \(title)\n\n"
         let ex = exceptions
         let st = statuses
+        o += FAWorkpaperText.header(self)
         if let b = banner { o += "_" + b + "_\n\n" }
-        o += "| " + CaseContextText.text("slice.fa.col.date", "Date") + " | " + CaseContextText.text("slice.fa.col.payee", "Payee") + " | "
-        o += CaseContextText.text("slice.fa.col.written", "As written") + " | " + CaseContextText.text("slice.fa.col.value", "Value") + " | "
-        o += CaseContextText.text("slice.fa.col.inTotal", "In selected total") + " | "
-        o += CaseContextText.text("slice.fa.col.source", "Source") + " |\n|---|---|---|---|---|---|\n"
+        o += FAWorkpaperText.tableHead()
         for (l, s) in zip(lines, st) {
             let value: String
             if let r = l.reading, !l.currency.isEmpty { value = "\(l.currency) " + Self.format(r.value, currency: l.currency, locale: locale) }
             else { value = ex.first { $0.lineID == l.id }?.label ?? "—" }
-            o += "| \(l.date) | \(l.payee) | \(l.amountAsWritten) | \(value) | \(Self.inclusionCell(s)) | \(l.sourceRef) |\n"
+            o += FAWorkpaperText.row(l, value: value, inclusion: Self.inclusionCell(s), in: self)
         }
         let selected = totals, unresolved = unresolvedTotals
         o += "\n## " + CaseContextText.text("slice.fa.totals", "Totals by currency") + "\n"
@@ -352,11 +371,14 @@ public nonisolated struct ForensicScheduleRecord: PersonaCaseWork, Equatable {
                 o += "- " + line + "\n"
             }
         }
+        o += FAWorkpaperText.controlDifferences(self, selected: selected, locale: locale)
         o += "\n_" + CaseContextText.text("slice.fa.rounding", "Amounts are shown at each currency's own decimal places (ISO 4217: JPY 0, INR 2, KWD 3) and never rounded — an amount with more digits shows them all; a currency with no known precision shows exactly the digits interpreted. Each amount as written is kept beside its value.") + "_\n"
         if !ex.isEmpty {
             o += "\n## " + CaseContextText.text("slice.fa.exceptions", "Exceptions to review") + "\n"
             for e in ex { o += "- " + (lines.first { $0.id == e.lineID }.map { "\($0.date) \($0.payee) “\($0.amountAsWritten)”" } ?? "") + " — \(e.label)\n" }
         }
+        o += FAWorkpaperText.conclusions(self)
+        o += FAWorkpaperText.signOffs(self)
         return o + PersonaSliceText.decisions(decisions)
     }
 
