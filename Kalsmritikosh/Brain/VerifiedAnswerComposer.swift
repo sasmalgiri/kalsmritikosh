@@ -2075,6 +2075,7 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         let prose = Self.prose(claims)
         var body = ""
         var derived: [String] = []
+        var balance: BalanceShortfallCheck.Result?
         let c = conclusion?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let offQuestion = Self.offQuestion(asked: question, answersQuestion: answersQuestion, hasConclusion: !c.isEmpty)
         let otherQuestion = offQuestion != nil && !(answersQuestion ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -2085,7 +2086,13 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         } else if !c.isEmpty {
             // Accuracy E10: the app's own sums / differences over quoted figures the conclusion names, shown with the arithmetic.
             derived = derivedArithmetic(c, claims: claims, arithmetic: arithmetic + lookSupport, passages: passages)
-            if let why = conclusionWithheld(c, claims: claims, arithmetic: arithmetic + lookSupport + derived, passages: passages) {
+            // Gap review E04: a shortfall the account's own balances by date do not give is withheld, with the calculation.
+            balance = BalanceShortfallCheck.check(question: question ?? "", conclusion: c, passages: passages)
+            if let why = balance?.conflict {
+                KalsmritikoshLog.brain.info("AI conclusion not shown: balance check: \(why, privacy: .private)")
+                body += "(The AI's conclusion is not shown: \(why).)\n\n"
+                derived = []
+            } else if let why = conclusionWithheld(c, claims: claims, arithmetic: arithmetic + lookSupport + derived, passages: passages) {
                 KalsmritikoshLog.brain.info("AI conclusion not shown: \(why, privacy: .public)")
                 body += "(The AI's conclusion is not shown: \(why).)\n\n"
                 derived = []
@@ -2099,10 +2106,20 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         if !arithmetic.isEmpty || !derived.isEmpty {
             body += "\n\n" + arithmeticLabel + "\n" + (arithmetic + derived).map { "• " + $0 }.joined(separator: "\n")
         }
+        if let b = balance, !b.lines.isEmpty {
+            body += "\n\n" + BalanceShortfallCheck.label + "\n" + b.lines.map { "• " + $0 }.joined(separator: "\n")
+        }
         body += "\n\n" + receipt(passages: passages.count)
         if dropped > 0 { body += " \(dropped) statement\(dropped == 1 ? "" : "s") the AI proposed did not check out and \(dropped == 1 ? "is" : "are") not shown." }
-        return VerifiedAnswer(body: body, answerText: prose, intentKind: verifiedKind, citations: citations(claims, passages: passages),
-                              confidence: Confidence(otherQuestion ? 0.4 : 0.7), source: .experts)
+        var cites = citations(claims, passages: passages)
+        // Gap review E04: each statement line of the calculation opens in its document.
+        for r in balance?.cited ?? [] where r.passage < passages.count {
+            let p = passages[r.passage]
+            let c = VerifiedAnswer.Citation(objectID: p.objectID, chunkID: p.chunkID, snippet: String(r.line.prefix(300)))
+            if !cites.contains(c) { cites.append(c) }
+        }
+        return VerifiedAnswer(body: body, answerText: prose, intentKind: verifiedKind, citations: cites,
+                              confidence: Confidence(otherQuestion ? 0.4 : (balance?.conflict != nil ? 0.4 : 0.7)), source: .experts)
     }
 
     static func withConfidence(_ a: VerifiedAnswer, _ c: Confidence) -> VerifiedAnswer {
