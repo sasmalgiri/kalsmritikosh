@@ -132,6 +132,12 @@ public nonisolated struct ForensicScheduleRecord: PersonaCaseWork, Equatable {
 
     private func line(_ id: UUID) -> FAScheduleLine? { lines.first { $0.id == id } }
 
+    /// Form standards §A6 — each line's source: the case document it is linked to with the reference as written, or the
+    /// reference alone (manual) when it is not linked.
+    public var sourceReferences: [CaseOutputSourceReference] {
+        lines.map { CaseOutputSourceReference(sourceVersionID: $0.sourceVersionID, locator: $0.sourceRef) }
+    }
+
     /// Form standards §A3 — why each line's `reversalOf` does not reconcile (absent: it does, or the line reverses nothing).
     /// A full or partial reversal must name a distinct, readable original in a stated currency that is not itself a
     /// reversal; run in the opposite direction; stay within what earlier valid reversals (in schedule order) left

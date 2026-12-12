@@ -46,6 +46,10 @@ struct ProcedureOutputTests {
         let issuance = try #require(try await outputs.issuance(outputID: rec.id))
         #expect(issuance.templateID == "in.cl.dates" && issuance.templateVersion == "1" && issuance.language == "hi" && issuance.paper == "a4")
         #expect(issuance.packID == ProcedurePacksBundled.indiaCourtLinkedID)
+        // Form standards §A6 — the dates' sources are references the person recorded, not linked documents: marked manual.
+        let row = try await r.db.query("SELECT manifest_json FROM case_document_outputs WHERE id = ?;", [.uuid(rec.id)])
+        let manifest = try #require(row.first?.string(0).flatMap(CaseOutputManifest.decode))
+        #expect(manifest.sourceVersions.isEmpty && manifest.manualReferences?.contains("Order sheet p.1") == true)
     }
 
     @Test("England and Wales: the enquiry register and the decision log, issued in French; a general-workflow case is offered none")

@@ -26,6 +26,9 @@ public nonisolated protocol PersonaCaseWork: Codable, Sendable, Identifiable whe
     var title: String { get set }
     /// Decisions recorded on the work (each with a stable id: a retried save never adds a second one).
     var decisions: [PersonaDecision] { get set }
+    /// Form standards §A6 — the fields that rest on a source: linked to a case document (version + locator) or supplied by
+    /// hand (locator only). An issue cites every linked one (re-checked at prepare and at write) and records all of them.
+    var sourceReferences: [CaseOutputSourceReference] { get }
 }
 
 /// A decision on a work product: who decided, who recorded it, on what authority, and whether it sends the work back.
@@ -48,6 +51,9 @@ public nonisolated struct PersonaDecision: Codable, Sendable, Equatable, Identif
 }
 
 nonisolated public extension PersonaCaseWork {
+    /// None by default: a work whose references are typed text only (see A_RESULT for the slices that declare theirs).
+    var sourceReferences: [CaseOutputSourceReference] { [] }
+
     /// Add a decision once (a retry with the same id changes nothing).
     mutating func record(_ d: PersonaDecision) {
         guard !decisions.contains(where: { $0.id == d.id }) else { return }
@@ -178,6 +184,8 @@ public actor PersonaWorkStore {
         try await CaseAccessPolicy.requireChange(database, caseID: m.caseID, actor: actor, .export)
         guard let outputs else { throw PersonaWorkError.invalid("No output service.") }
         let digest = StudioRecordRepository.sha256(try Self.encoder.encode(m))
+        let references = m.sourceReferences
+        let citations = CaseOutputService.citations(citations, adding: references)
         let config = try await outputs.issueConfiguration(issuance: issuance, format: format, contentDigest: digest, citations: citations)
         var selection = "\(M.studio) \(m.id.uuidString) sha256 \(digest) \(issuance.templateID)@\(issuance.templateVersion) \(issuance.language) \(format.rawValue)"
         selection += " request \(requestID.uuidString) config \(config)"
@@ -186,7 +194,7 @@ public actor PersonaWorkStore {
             return PersonaIssued(outputID: existing.id, fileSHA256: existing.fileSHA256, reused: true)
         }
         let pkg = try await outputs.prepareIssuedDocument(caseID: m.caseID, kind: .studioReport, format: format, issuance: issuance, actor: actor,
-                                                          citations: citations, selection: selection, render: render)
+                                                          citations: citations, selection: selection, references: references, render: render)
         let receipt = await outputs.writeRechecked(pkg, to: url)
         guard receipt.status == .written else { throw PersonaWorkError.invalid(receipt.summary) }
         return PersonaIssued(outputID: receipt.id, fileSHA256: receipt.fileSHA256, reused: false)

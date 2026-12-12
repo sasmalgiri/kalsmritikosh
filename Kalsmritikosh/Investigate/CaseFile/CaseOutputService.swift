@@ -1199,8 +1199,12 @@ extension CaseOutputService {
     /// text is rendered in the issuance's language, protected and revalidated (`prepareText`), drawn on the frozen paper
     /// and carries a manifest with the issuance, so the written file is read back as its format and recorded with it.
     public func prepareIssuedDocument(caseID: UUID, kind: CaseOutputKind, format: CaseIssuedFormat, issuance: CaseIssuanceContext,
-                                      actor: String, citations: [StudioEvidenceRef], selection: String, counts: [String: Int] = [:],
+                                      actor: String, citations given: [StudioEvidenceRef], selection: String, counts: [String: Int] = [:],
+                                      references: [CaseOutputSourceReference] = [],
                                       render: @Sendable () throws -> String) async throws -> CaseOutputPackage {
+        // Form standards §A6 — every source-backed field is cited (so its source is re-checked at prepare and at write)
+        // and recorded in the manifest with its locator; manual references are recorded as such.
+        let citations = Self.citations(given, adding: references)
         try await requireExport(caseID: caseID, actor: actor, recording: kind, route: .file)
         let lang = issuance.appLanguage
         // Form standards §A5 — the document's own content is rendered and validated BEFORE the issue details are appended
@@ -1239,8 +1243,38 @@ extension CaseOutputService {
                                    sourceVersions: Set(citations.compactMap(\.sourceVersionID)).map(\.uuidString).sorted(), omitted: [:],
                                    approval: nil, state: "draft")
         m.issuance = issuance
+        Self.record(references, in: &m)
         pkg.manifest = m
         return pkg
+    }
+
+    /// The citations plus one for each source-backed reference not already cited.
+    static func citations(_ given: [StudioEvidenceRef], adding references: [CaseOutputSourceReference]) -> [StudioEvidenceRef] {
+        var out = given
+        var cited = Set(given.compactMap(\.sourceVersionID))
+        for r in references {
+            guard let v = r.sourceVersionID, !cited.contains(v) else { continue }
+            cited.insert(v)
+            out.append(StudioEvidenceRef(sourceVersionID: v))
+        }
+        return out
+    }
+
+    /// The references' locators (by version) and the manual references, in the manifest (left nil when there are none).
+    static func record(_ references: [CaseOutputSourceReference], in m: inout CaseOutputManifest) {
+        guard !references.isEmpty else { return }
+        var locators: [String: [String]] = [:]
+        var manual: [String] = []
+        for r in references {
+            if let v = r.sourceVersionID {
+                let key = v.uuidString
+                if !(locators[key] ?? []).contains(r.locator) { locators[key, default: []].append(r.locator) }
+            } else if !manual.contains(r.locator) {
+                manual.append(r.locator)
+            }
+        }
+        m.sourceLocators = locators.isEmpty ? nil : locators
+        m.manualReferences = manual.isEmpty ? nil : manual
     }
 
     /// The issuance an output was recorded with (nil: none, or recorded before CS5).

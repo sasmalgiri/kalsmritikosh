@@ -41,7 +41,16 @@ public actor ProcedureOutputService {
 
     /// The template's text for the case, in the language lookups speak now.
     public func render(caseID: UUID, templateID: String) async throws -> String {
+        try await compose(caseID: caseID, templateID: templateID).text
+    }
+
+    /// The text and the source references it prints. Form standards §A6 — the four pack templates print sources only as
+    /// the person recorded them (a date's or a hearing's source reference, a decision's source): none is linked to a
+    /// document of the case, so each is a manual reference, recorded as such in the issue's manifest.
+    func compose(caseID: UUID, templateID: String) async throws -> (text: String, references: [CaseOutputSourceReference]) {
         try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        var refs: [CaseOutputSourceReference] = []
+        func manual(_ r: String?) { if let r, !r.isEmpty { refs.append(CaseOutputSourceReference(sourceVersionID: nil, locator: r)) } }
         guard let t = try await offered(caseID: caseID).first(where: { $0.id == templateID }) else { throw ProcedureOutputError.notOffered(templateID) }
         let s = try await procedures.state(caseID: caseID)
         var o = "# \(t.label.text)\n\n" + CaseContextText.text("issue.block.procedure", "Procedure") + ": \(s.statement)\n\n"
@@ -54,6 +63,7 @@ public actor ProcedureOutputService {
                 let when = supplied.map { $0.dateText ?? Self.day($0.date) } ?? "—"
                 let what = r.field("summary") ?? r.field("purpose") ?? ""
                 o += "- \(when) · \(kind) — \(what)" + (supplied?.sourceRef.map { " [\($0)]" } ?? "") + "\n"
+                manual(supplied?.sourceRef)
             }
         case "in.cl.dates":
             let dates = try await procedures.dates(caseID: caseID)
@@ -63,7 +73,7 @@ public actor ProcedureOutputService {
                 if ofKind.isEmpty { o += "_" + CaseContextText.text("procout.none", "Nothing recorded yet.") + "_\n" }
                 for d in ofKind {
                     var line = "- \(d.dateText ?? Self.day(d.date)) — \(d.purpose)"
-                    if let src = d.sourceRef { line += " [\(src)]" }
+                    if let src = d.sourceRef { line += " [\(src)]"; manual(src) }
                     if let b = d.basisText { line += " · " + CaseContextText.text("procout.basis", "basis") + ": \(b)" }
                     if let why = d.reason { line += " · " + CaseContextText.text("procout.reason", "reason") + ": \(why)" }
                     if let by = d.confirmedBy { line += " · " + CaseContextText.text("procout.confirmedBy", "confirmed by") + " \(by)" }
@@ -93,14 +103,14 @@ public actor ProcedureOutputService {
                 o += "- \(Self.day(r.recordedAt)) — \(what)"
                 o += " · " + CaseContextText.text("slice.common.decidedBy", "decided by") + " \(r.decidedBy ?? r.actor)"
                 if (r.decidedBy ?? r.actor) != r.actor { o += " · " + CaseContextText.text("slice.common.recordedBy", "recorded by") + " \(r.actor)" }
-                if let src = r.decisionSource { o += " · " + CaseContextText.text("procout.source", "source") + ": \(src)" }
+                if let src = r.decisionSource { o += " · " + CaseContextText.text("procout.source", "source") + ": \(src)"; manual(src) }
                 if let why = r.reason { o += " — \(why)" }
                 o += "\n"
             }
         default:
             throw ProcedureOutputError.notOffered(templateID)
         }
-        return o
+        return (o, refs)
     }
 
     /// Issue a pack output through the frozen path: the template's id and version, the case and pack, the language and
@@ -111,9 +121,11 @@ public actor ProcedureOutputService {
         guard let t = try await offered(caseID: caseID).first(where: { $0.id == templateID }) else { throw ProcedureOutputError.notOffered(templateID) }
         let issuance = try await outputs.resolveIssuance(caseID: caseID, deliverable: CaseDeliverable(templateID: t.id, version: t.version), choice: choice,
                                                          interface: interface, exportPreference: exportPreference)
-        let text = try await L10n.withLanguage(issuance.appLanguage) { try await render(caseID: caseID, templateID: templateID) }
+        let composed = try await L10n.withLanguage(issuance.appLanguage) { try await compose(caseID: caseID, templateID: templateID) }
+        let text = composed.text
         let pkg = try await outputs.prepareIssuedDocument(caseID: caseID, kind: .studioReport, format: format, issuance: issuance, actor: actor,
-                                                          citations: [], selection: "procedure output \(t.id)@\(t.version)") { text }
+                                                          citations: [], selection: "procedure output \(t.id)@\(t.version)",
+                                                          references: composed.references) { text }
         return await outputs.writeRechecked(pkg, to: url)
     }
 

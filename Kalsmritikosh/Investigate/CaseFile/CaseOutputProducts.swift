@@ -32,6 +32,16 @@ import os
 
 /// What an output froze: the revision of the case it was read at, what was selected, how many of each thing it holds,
 /// the revisions of the records in it, the source versions it cites and what was left out.
+/// Form standards §A6 — a field of an issued document that rests on a source: its source version and locator when it is
+/// linked to a document of the case, or only the reference as the person supplied it (manual).
+public nonisolated struct CaseOutputSourceReference: Codable, Sendable, Equatable, Hashable {
+    public var sourceVersionID: UUID?
+    /// Where in the source, as written ("Bank statement p.3", a shelf mark …).
+    public var locator: String
+    public var isManual: Bool { sourceVersionID == nil }
+    public init(sourceVersionID: UUID?, locator: String) { self.sourceVersionID = sourceVersionID; self.locator = locator }
+}
+
 public nonisolated struct CaseOutputManifest: Codable, Sendable, Equatable {
     public var formatVersion = 1
     public var caseID: UUID
@@ -57,6 +67,12 @@ public nonisolated struct CaseOutputManifest: Codable, Sendable, Equatable {
     public var issuance: CaseIssuanceContext? = nil
     /// Form standards §A1 — a verified copy names the issue it copies (its receipt id); nil for an issue itself.
     public var copyOf: UUID? = nil
+    /// Form standards §A6 — each source-backed field's locator, by source version (version id → the locators as written,
+    /// "Bank statement p.3"); nil on outputs recorded before.
+    public var sourceLocators: [String: [String]]? = nil
+    /// Form standards §A6 — references the person supplied by hand, not linked to a document of the case (printed as
+    /// written, never checked against the case's sources); nil on outputs recorded before.
+    public var manualReferences: [String]? = nil
 
     public init(caseID: UUID, kind: CaseOutputKind, revisionFence: String, scopeFingerprint: String?, readAt: Date, selection: String, format: String,
                 counts: [String: Int], pinned: [String: String], sourceVersions: [String], omitted: [String: Int], approval: String?, state: String) {

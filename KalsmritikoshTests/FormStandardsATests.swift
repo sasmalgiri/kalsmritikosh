@@ -206,5 +206,52 @@ struct FormStandardsATests {
         let copyManifest = try #require(manifests.first?.string(0).flatMap(CaseOutputManifest.decode))
         #expect(copyManifest.copyOf == issuedPlain.outputID, "recorded as a copy of the issue, not a new issue")
     }
+    static func manifest(_ s: SliceRig, _ id: UUID) async throws -> CaseOutputManifest {
+        let rows = try await s.f.db.query("SELECT manifest_json FROM case_document_outputs WHERE id = ?;", [.uuid(id)])
+        return try #require(rows.first?.string(0).flatMap(CaseOutputManifest.decode))
+    }
+
+    @Test("A6: every source-backed line is in the issued manifest with its version and locator, a manual reference is marked manual; a source restricted after the preview refuses the issue with the reason; reissued once the line is unlinked; earlier receipts still verify")
+    func a6() async throws {
+        let s = try await SliceRig.make(); defer { s.cleanup() }
+        let stmt = try await CaseFileTestSources.seedPassage(s.f.db, cases: s.f.cases, caseID: s.caseID, name: "stmt.txt", text: "Paid 100.00 to Acme.")
+        let inv = try await CaseFileTestSources.seedPassage(s.f.db, cases: s.f.cases, caseID: s.caseID, name: "invoice.txt", text: "Invoice 40.00.")
+        var l1 = Self.usd("100.00"); l1.sourceVersionID = stmt.version; l1.sourceRef = "Northbank statement p.3"
+        var l2 = Self.usd("40.00", "Beta"); l2.sourceVersionID = inv.version; l2.sourceRef = "Invoice F-9"
+        let l3 = Self.usd("7.00", "Gamma")   // "Statement p.1", typed only
+        var fa = ForensicScheduleRecord(caseID: s.caseID, title: "Payments", lines: [l1, l2, l3])
+        #expect(fa.sourceReferences.filter(\.isManual).map(\.locator) == ["Statement p.1"])
+        try await s.store.save(fa, actor: "Ada")
+        let i = try await s.outputs.resolveIssuance(caseID: s.caseID, deliverable: CaseDeliverable(templateID: "fa.schedule.final", version: "1"),
+                                                    choice: CaseIssuanceChoice(recipient: CaseOutputRecipient(kind: .reviewer)), interface: .en, exportPreference: nil)
+        let u1 = s.temp.appendingPathComponent("first.docx")
+        let first = try await s.store.issue(fa, format: .docx, issuance: i, to: u1, actor: "Ada", requestID: UUID()) { [fa] in fa.markdown(locale: Locale(identifier: "en_US")) }
+        let m1 = try await Self.manifest(s, first.outputID)
+        #expect(Set(m1.sourceVersions) == [stmt.version.uuidString, inv.version.uuidString], "every linked line is cited")
+        #expect(m1.sourceLocators?[stmt.version.uuidString] == ["Northbank statement p.3"] && m1.sourceLocators?[inv.version.uuidString] == ["Invoice F-9"])
+        #expect(m1.manualReferences == ["Statement p.1"], "the typed reference is recorded as manual")
+        let bytes1 = try Data(contentsOf: u1)
+        // The invoice is restricted after the preview: the issue is refused with its reason, nothing is written.
+        _ = fa.markdown(locale: Locale(identifier: "en_US"))
+        _ = try await SensitiveScopeRepository(database: s.f.db).assign(
+            target: SensitiveScopeTarget(kind: .sourceVersion, id: inv.version), sensitivity: .confidential,
+            authority: .userConfirmed(actorID: "Ada", confirmationID: UUID(), privileged: true), reason: "legal advice")
+        let u2 = s.temp.appendingPathComponent("refused.docx")
+        let refused = await #expect(throws: CaseOutputError.self) {
+            _ = try await s.store.issue(fa, format: .docx, issuance: i, to: u2, actor: "Ada", requestID: UUID()) { [fa] in fa.markdown(locale: Locale(identifier: "en_US")) }
+        }
+        #expect(refused == .sourcesWithdrawn(1) && refused?.errorDescription?.contains("no longer cleared for export") == true)
+        #expect(!FileManager.default.fileExists(atPath: u2.path))
+        // Reissue a permitted version: the line no longer links the restricted document (its reference is kept, manual).
+        fa.lines[1].sourceVersionID = nil
+        try await s.store.save(fa, actor: "Ada")
+        let u3 = s.temp.appendingPathComponent("reissued.docx")
+        let again = try await s.store.issue(fa, format: .docx, issuance: i, to: u3, actor: "Ada", requestID: UUID()) { [fa] in fa.markdown(locale: Locale(identifier: "en_US")) }
+        let m3 = try await Self.manifest(s, again.outputID)
+        #expect(m3.sourceVersions == [stmt.version.uuidString] && Set(m3.manualReferences ?? []) == ["Invoice F-9", "Statement p.1"])
+        // The earlier receipt is preserved and still verifies.
+        #expect(try await s.outputs.verifyIssued(outputID: first.outputID, bytes: bytes1) == .matches(outputID: first.outputID, issuance: i))
+        #expect(try await s.outputs.issuedOutputs(caseID: s.caseID).count == 2)
+    }
 }
 
