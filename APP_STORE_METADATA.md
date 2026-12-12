@@ -91,7 +91,10 @@ https://sasmalgiri.github.io/kalsmritikosh/support.html
 https://sasmalgiri.github.io/kalsmritikosh/
 
 ## Copyright
-© 2026 Eco Sanskriti Innovation
+© 2026 Shrabani Sasmal
+
+(Owner decision 2026-12-12: the publisher, seller and copyright holder is Shrabani Sasmal — the individual Apple Developer
+account. Identifiers such as the bundle ID `ecosanskritiinnovation.Kalsmritikosh` and the product IDs are unchanged.)
 
 ## App Review Information
 - Sign-in required: NO (uncheck — the app has no accounts at all)

@@ -8,7 +8,7 @@ the owner or counsel can make**. File references are to this repository.
 
 | Fact | Where | Open |
 |---|---|---|
-| Publisher named as "Eco Sanskriti Innovation" | `docs/terms.html`, `docs/privacy.html`, `docs/index.html`, `docs/sop-register.html`, `docs/support.html`, `APP_STORE_METADATA.md`, `ComplianceBoardView.swift` | Is this the exact registered legal name and form? Is it the App Store seller? Does it own the rights to the app, the bundled models' use and the assets? (`OWNER_ACCEPTANCE_CHECKLIST.md` already lists this open.) |
+| Publisher — **decided 2026-12-12: Shrabani Sasmal** (individual Apple Developer account; formerly named as "Eco Sanskriti Innovation"; identifiers containing `ecosanskritiinnovation` stay) | `docs/terms.html`, `docs/privacy.html`, `docs/index.html`, `docs/sop-register.html`, `docs/support.html`, `APP_STORE_METADATA.md`, `ComplianceBoardView.swift` | Is this the exact registered legal name and form? Is it the App Store seller? Does it own the rights to the app, the bundled models' use and the assets? (`OWNER_ACCEPTANCE_CHECKLIST.md` already lists this open.) |
 | Contact: email only (sasmalgiri@gmail.com) | terms, privacy, support | Apple's custom-EULA minimum terms expect a name, address, telephone and email for questions, complaints and claims |
 | Product name "Investigations Made Easy"; internal "Kalsmritikosh" | listing, site | Trademark search: registers (incl. IP India), similar/phonetic marks, classes (software and services), launch markets. Not done. |
 

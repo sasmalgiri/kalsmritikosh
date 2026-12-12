@@ -156,13 +156,13 @@ latency, Fast latency, Full Evidence latency, peak memory (Activity Monitor), DB
   are present. Also confirm the bundled `THIRD_PARTY_NOTICES.txt` is present
   in the archived app.
 
-- [ ] **Confirm the App Store seller/legal entity name** (fifteenth review): a
-  paid app's seller name in App Store Connect must be the registered legal
-  entity. Confirm whether "Eco Sanskriti Innovation" is the exact registered
-  name (or replace with the full registered company name) across
-  App Store Connect, `docs/privacy.html`, `docs/terms.html`, and
-  `APP_STORE_METADATA.md` — repository-internal consistency alone proves
-  nothing legally.
+- [x] **Confirm the App Store seller/legal entity name** (fifteenth review) — **decided by the owner 2026-12-12:** the
+  publisher, seller and copyright holder is **Shrabani Sasmal** (individual Apple Developer account), replacing
+  "Eco Sanskriti Innovation". Display text names her everywhere (app copyright, `docs/privacy.html`, `docs/terms.html`
+  and its translations, support, `APP_STORE_METADATA.md`, `release/APP_STORE_LISTING.md`). Identifiers that contain
+  `ecosanskritiinnovation` (bundle IDs, App Group, keychain services, StoreKit product IDs, log subsystems, relay
+  `BUNDLE_ID`) are deliberately unchanged — changing them would break installs, purchases and stored keys. The owner
+  still enters the same name as the seller in App Store Connect.
 
 - [ ] **Pin the developer signing key**: on the RELEASE Mac, open Compliance Board →
   "Copy my signer fingerprint" (16 hex chars). Paste it into
