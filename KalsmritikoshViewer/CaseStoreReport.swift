@@ -57,6 +57,8 @@ nonisolated enum CaseReportProblem: Sendable, Equatable {
     case recipientNotInCase(String)
     case referenceNotCurrent(UUID)
     case exhibitNotInCase(UUID)
+    /// S7: decisions made on two devices while apart wait for a person's choice before anything is issued.
+    case competingDecisions(Int)
 }
 
 nonisolated struct CaseWithheldMatch: Sendable, Equatable { let term: String; let excerpt: String }
@@ -237,6 +239,8 @@ extension CaseStore {
                 withheld.append(CaseWithheldMatch(term: term, excerpt: String(l.text.prefix(160))))
             }
         }
+        let competing = try openSyncConflictCount(db, caseID)
+        if competing > 0 { problems.append(.competingDecisions(competing)) }
         return CaseIssuePreview(lines: lines, references: refs, withheld: withheld, problems: problems,
                                  findings: findings.map { CaseReportFindingRef(id: $0.id, revision: $0.revision) })
     }

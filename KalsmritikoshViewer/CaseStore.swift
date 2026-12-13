@@ -174,7 +174,9 @@ nonisolated struct CaseStoreRecoveryKit: Codable, Sendable, Equatable {
 
 /// Test-only failure points (a task-local: no launch argument or setting reaches it).
 nonisolated struct CaseStoreFaults: Sendable {
-    enum Point: Sendable, Hashable { case migrationStep, afterStaging, afterObjectCommit, lowStorage, reportWrite }
+    enum Point: Sendable, Hashable { case migrationStep, afterStaging, afterObjectCommit, lowStorage, reportWrite
+        /// S7: a transfer stopped after its originals were stored and before its rows; a key rotation stopped part-way.
+        case transferAfterObjects, rotationAfterObjects, rotationAfterRekey, rotationAfterKeySaved }
     let points: Set<Point>
     init(_ p: Point...) { points = Set(p) }
     @TaskLocal static var current: CaseStoreFaults?
@@ -282,7 +284,7 @@ nonisolated extension Array where Element == CaseSQL.Value {
 // MARK: - Schema (versioned; each version in one transaction after a rollback copy)
 
 nonisolated enum CaseStoreSchema {
-    static let migrations: [(Int, String)] = [(1, v1), (2, v2)]
+    static let migrations: [(Int, String)] = [(1, v1), (2, v2), (3, v3)]
     static var latest: Int { migrations.last?.0 ?? 0 }
 
     static let v1 = """
@@ -341,7 +343,7 @@ nonisolated enum CaseStoreState: Sendable, Equatable {
 
 actor CaseStore {
     let root: URL
-    private let keyring: any CaseStoreKeyring
+    let keyring: any CaseStoreKeyring
     private var sql: CaseSQL?
     private var fileKey: SymmetricKey?
     private(set) var state: CaseStoreState = .unavailable(.keyMissing)
@@ -394,12 +396,14 @@ actor CaseStore {
             do { try keyring.save(fresh) } catch { state = .unavailable(.keyMissing); return state }
             key = fresh
         }
-        guard let key else { state = .unavailable(.keyMissing); return state }
+        guard let loaded = key else { state = .unavailable(.keyMissing); return state }
+        // S7: a key rotation stopped part-way is finished or abandoned here, once, before the store is opened.
+        let storeKey = exists ? finishKeyRotation(loaded) : loaded
         do {
-            let db = try CaseSQL(path: databaseURL.path, key: key)
+            let db = try CaseSQL(path: databaseURL.path, key: storeKey)
             try migrate(db)
             sql = db
-            fileKey = HKDF<SHA256>.deriveKey(inputKeyMaterial: SymmetricKey(data: key), info: Data("kalsmritikosh.caseStore.files".utf8), outputByteCount: 32)
+            fileKey = Self.filesKey(for: storeKey)
             state = .ready
             recoverInterruptedWrites()
         } catch let u as CaseUnavailable {
@@ -412,10 +416,19 @@ actor CaseStore {
 
     func close() { sql = nil; fileKey = nil; state = .unavailable(.keyMissing) }
 
+    /// The key for objects/ and staging plans, derived from the store key.
+    nonisolated static func filesKey(for storeKey: Data) -> SymmetricKey {
+        HKDF<SHA256>.deriveKey(inputKeyMaterial: SymmetricKey(data: storeKey), info: Data("kalsmritikosh.caseStore.files".utf8), outputByteCount: 32)
+    }
+
     /// The recovery kit for the open store's key (the person saves it somewhere of their choosing).
     func recoveryKit(passphrase: String) throws -> CaseStoreRecoveryKit {
         guard state == .ready, let key = try keyring.load() else { throw CaseUnavailable(reason: .keyMissing, intended: nil) }
-        return try CaseStoreRecoveryKit.make(key: key, passphrase: passphrase)
+        let kit = try CaseStoreRecoveryKit.make(key: key, passphrase: passphrase)
+        // S7: a kit made after the last key rotation is current (an earlier one no longer opens the store).
+        if let db = sql { try? db.exec("INSERT INTO store_info (k, v) VALUES ('recovery_kit_at', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v;",
+                                       [.text(String(Date().timeIntervalSince1970))]) }
+        return kit
     }
 
     /// Restore the key from a recovery kit (a clean profile, a replacement device). The key is checked against the

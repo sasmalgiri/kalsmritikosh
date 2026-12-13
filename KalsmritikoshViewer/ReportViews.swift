@@ -196,6 +196,7 @@ struct PreviewSections: View {
         case .recipientNotInCase: return ViewerText.text("problem.recipient", "The recipient is not one of the case's recipients.")
         case .referenceNotCurrent: return ViewerText.text("problem.reference", "A reference points at a page that is no longer in the newest version.")
         case .exhibitNotInCase: return ViewerText.text("problem.exhibit", "An exhibit is not in this case.")
+        case .competingDecisions(let n): return ViewerText.format("problem.competing", "%1$@ decision(s) were made differently on another device. Choose which stands under Devices and copies first.", String(n))
         }
     }
 }
