@@ -1,0 +1,133 @@
+//
+//  CompanionExportSheet.swift
+//  Kalsmritikosh
+//
+//  iOS gap analysis 2026-12-13, C03 (Mac side) — the explicit choice of what travels to a phone, with a preview: a
+//  personal full archive (your own devices), or one case's package for a named recipient (the case, the recipient, the
+//  permission, the documents that go and those left out with the reason). Originals are off by default (C02) and, when
+//  included, are encrypted inside the package with their names.
+//
+
+import SwiftUI
+import os
+
+struct CompanionExportSheet: View {
+    @Environment(AppState.self) private var appState
+    let onExport: (CompanionExportScope, Bool) -> Void
+    let onCancel: () -> Void
+
+    enum Choice: String, CaseIterable, Identifiable { case casePackage, personal; var id: String { rawValue } }
+    @State private var choice: Choice = .casePackage
+    @State private var cases: [InvestigationCase] = []
+    @State private var caseID: UUID?
+    @State private var recipient = ""
+    @State private var permitted = false
+    @State private var includeOriginals = false
+    @State private var preview: CompanionPackagePreview?
+    @State private var problem: String?
+    @State private var loading = false
+
+    private var ready: Bool {
+        switch choice {
+        case .personal: return true
+        case .casePackage:
+            return caseID != nil && permitted && !recipient.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (preview?.included.isEmpty == false)
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(CaseContextText.text("companion.export.title", "Export for iPhone or iPad")).font(.title3.bold()).padding([.top, .horizontal], 20)
+            Form {
+                Picker(CaseContextText.text("companion.export.what", "What to send"), selection: $choice) {
+                    Text(CaseContextText.text("companion.export.case", "One case, for someone")).tag(Choice.casePackage)
+                    Text(CaseContextText.text("companion.export.personal", "My whole library, for my own devices")).tag(Choice.personal)
+                }
+                .pickerStyle(.radioGroup)
+                if choice == .personal {
+                    Text(CaseContextText.text("companion.export.personalNote", "Everything in this library travels: every case, document and passage. Choose this only for your own iPhone or iPad — never to give to someone else."))
+                        .font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Picker(CaseContextText.text("companion.export.caseLabel", "Case"), selection: $caseID) {
+                        Text(CaseContextText.text("companion.export.choose", "Choose a case")).tag(UUID?.none)
+                        ForEach(cases) { Text($0.title).tag(UUID?.some($0.id)) }
+                    }
+                    TextField(CaseContextText.text("companion.export.recipient", "Recipient"), text: $recipient)
+                    Toggle(CaseContextText.text("companion.export.permission", "I may give this case's documents to this recipient"), isOn: $permitted)
+                    casePreview
+                }
+                Toggle(CaseContextText.text("companion.export.originals", "Include original files"), isOn: $includeOriginals)
+                Text(CaseContextText.text("companion.export.originalsNote", "Off by default. When included, the original files and their names are encrypted inside the package with the passphrase you set next, like the passages."))
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                if let problem { Text(problem).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
+            }
+            .formStyle(.grouped)
+            HStack {
+                Spacer()
+                Button(CaseContextText.text("companion.export.cancel", "Cancel")) { onCancel() }.keyboardShortcut(.cancelAction)
+                Button(CaseContextText.text("companion.export.go", "Export…")) {
+                    let scope: CompanionExportScope = choice == .personal ? .personalArchive
+                        : .casePackage(caseID: caseID ?? UUID(), recipient: recipient.trimmingCharacters(in: .whitespacesAndNewlines))
+                    onExport(scope, includeOriginals)
+                }
+                .keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent).disabled(!ready)
+                .accessibilityIdentifier("companion.export.go")
+            }
+            .padding(20)
+        }
+        .frame(width: 620, height: 640)
+        .task { await loadCases() }
+        .onChange(of: caseID) { _, _ in Task { await loadPreview() } }
+    }
+
+    @ViewBuilder private var casePreview: some View {
+        if loading {
+            ProgressView()
+        } else if let p = preview {
+            Section(CaseContextText.text("companion.export.goes", "What goes")) {
+                Text(CaseContextText.text("companion.export.only", "Only this case's documents, their passages and their search index. No other case, person, summary, history or report is in the package."))
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                ForEach(p.included.prefix(50), id: \.self) { Label($0.title, systemImage: "doc.text").font(.callout) }
+                if p.included.count > 50 { Text(verbatim: "+\(p.included.count - 50)").font(.caption).foregroundStyle(.secondary) }
+                if p.included.isEmpty { Text(CaseContextText.text("companion.export.none", "No document of this case may be sent.")).foregroundStyle(.orange) }
+            }
+            if !p.excluded.isEmpty {
+                Section(CaseContextText.text("companion.export.left", "Left out")) {
+                    ForEach(p.excluded, id: \.self) { e in
+                        LabeledContent(e.title, value: Self.reason(e.reason)).font(.callout)
+                    }
+                }
+            }
+        }
+    }
+
+    static func reason(_ r: CompanionPackagePreview.Reason) -> String {
+        switch r {
+        case .privileged: return CaseContextText.text("companion.export.reason.privileged", "Marked privileged")
+        case .codedPrivileged: return CaseContextText.text("companion.export.reason.coded", "Coded privileged in this case")
+        case .restricted: return CaseContextText.text("companion.export.reason.restricted", "Restricted or not labelled")
+        }
+    }
+
+    private func loadCases() async {
+        guard let ws = appState.workspaces, let repo = appState.investigationCases else { return }
+        do {
+            var all: [InvestigationCase] = []
+            for w in try await ws.all(includeArchived: false) { all += try await repo.listCases(workspaceID: w.id) }
+            cases = all.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+        } catch {
+            KalsmritikoshLog.app.error("Companion export: cases not listed: \(error.localizedDescription, privacy: .public)")
+            problem = error.localizedDescription
+        }
+    }
+
+    private func loadPreview() async {
+        preview = nil; problem = nil
+        guard let caseID else { return }
+        loading = true; defer { loading = false }
+        do { preview = try await appState.companionCasePreview(caseID: caseID) } catch {
+            KalsmritikoshLog.app.error("Companion export: preview failed: \(error.localizedDescription, privacy: .public)")
+            problem = error.localizedDescription
+        }
+    }
+}

@@ -37,6 +37,11 @@ nonisolated enum SyncCrypto {
 
     /// The store key for `passphrase` with this store's salt.
     static func storeKey(passphrase: String, salt: Data, rounds: Int) throws -> SymmetricKey {
+        try derivedKey(passphrase: passphrase, salt: salt, rounds: rounds, info: "kalsmritikosh.sync.store.v1")
+    }
+
+    /// PBKDF2-HMAC-SHA256 then HKDF-SHA256 with a purpose label (`info`), so keys for different uses never coincide.
+    static func derivedKey(passphrase: String, salt: Data, rounds: Int, info: String) throws -> SymmetricKey {
         guard !passphrase.isEmpty else { throw Failure.emptyPassphrase }
         let password = Array(passphrase.utf8)
         var derived = [UInt8](repeating: 0, count: 32)
@@ -52,7 +57,7 @@ nonisolated enum SyncCrypto {
         }
         guard status == kCCSuccess else { throw Failure.derivationFailed }
         return HKDF<SHA256>.deriveKey(inputKeyMaterial: SymmetricKey(data: derived), salt: salt,
-                                      info: Data("kalsmritikosh.sync.store.v1".utf8), outputByteCount: 32)
+                                      info: Data(info.utf8), outputByteCount: 32)
     }
 
     static func seal(_ data: Data, key: SymmetricKey) throws -> Data {

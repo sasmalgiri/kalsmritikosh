@@ -1417,7 +1417,7 @@ public struct SettingsView: View {
     @State private var backupStatus: String?
     /// Deep dive batch 5 — the latest erasure's backups-made-before choice, read from the register beside the ledger.
     @State private var erasureBackups: AppState.PendingErasureBackups?
-    @State private var snapshotIncludeOriginals = false
+    @State private var showCompanionExport = false
     @State private var backingUp = false
     @State private var cleanupStatus: String?
     @State private var cleaningUp = false
@@ -1876,16 +1876,22 @@ public struct SettingsView: View {
                 .disabled(backingUp)
                 .help("Replace this library with a verified backup. The app quits and restores it when it opens again; the current library is kept in a “Before restore” folder.")
                 MoveToNewMacButton()
-                // W4-6 — signed read-only snapshot for the iPhone/iPad viewer (shown to everyone since 2026-11-15).
-                Toggle("Include original files in snapshots (so citations open on the device)", isOn: $snapshotIncludeOriginals)
-                    .font(.caption)
+                // W4-6 — signed read-only snapshot for the iPhone/iPad viewer (shown to everyone since 2026-11-15). iOS gap C03:
+                // the export sheet asks first what travels — one case for a recipient, or the whole library for your own devices.
                 HStack {
                     Button {
-                        exportSnapshot()
+                        showCompanionExport = true
                     } label: {
                         Label("Export signed snapshot…", systemImage: "ipad.and.iphone")
                     }
                     .disabled(backingUp)
+                    .sheet(isPresented: $showCompanionExport) {
+                        CompanionExportSheet(onExport: { scope, originals in
+                            showCompanionExport = false
+                            exportSnapshot(scope, includeOriginals: originals)
+                        }, onCancel: { showCompanionExport = false })
+                        .environment(appState)
+                    }
                     Button {
                         checkSnapshot()
                     } label: {
@@ -2087,8 +2093,9 @@ public struct SettingsView: View {
         #endif
     }
 
-    /// W4-6 — write a signed snapshot folder (ledger + optional originals).
-    private func exportSnapshot() {
+    /// W4-6 — write a signed snapshot folder (ledger + optional originals). iOS gap C03: `scope` was chosen in the export
+    /// sheet (a case package for a recipient, or the personal archive).
+    private func exportSnapshot(_ scope: CompanionExportScope, includeOriginals include: Bool) {
         #if canImport(AppKit)
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true; panel.canChooseFiles = false; panel.canCreateDirectories = true
@@ -2096,12 +2103,11 @@ public struct SettingsView: View {
         guard panel.runModal() == .OK, let dir = panel.url else { return }
         guard let passphrase = askSnapshotPassphrase() else { return }
         backingUp = true; backupStatus = nil
-        let include = snapshotIncludeOriginals
         Task {
             let scoped = dir.startAccessingSecurityScopedResource()
             defer { if scoped { dir.stopAccessingSecurityScopedResource() } }
             do {
-                let summary = try await appState.exportCompanionSnapshot(to: dir, includeOriginals: include, passphrase: passphrase)
+                let summary = try await appState.exportCompanionPackage(to: dir, scope: scope, includeOriginals: include, passphrase: passphrase)
                 backupStatus = summary
             } catch {
                 backupStatus = String(localized: "Snapshot failed: \(error.localizedDescription)", bundle: L10n.bundle)

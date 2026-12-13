@@ -75,6 +75,7 @@ actor SyncEngine {
         var summary = Summary()
         try await redactErasedFromOwnBatches(into: &summary)
         try await importAll(into: &summary)
+        await writeAck()
         try await exportPending(into: &summary)
         try await setState("last_sync", String(Date().timeIntervalSince1970))
         return summary
@@ -128,6 +129,27 @@ actor SyncEngine {
             return
         }
         try await setState("erasure_redacted_through", String(last))
+    }
+
+    // MARK: - iOS gap C08 — the signed acknowledgement a phone reads
+
+    /// Which batches of every other device this Mac has applied (its read cursor) and which it refused (quarantined),
+    /// sealed and signed into `acks/<this Mac>.json`. A phone shows "applied on your Mac" only from this.
+    private func writeAck() async {
+        do {
+            var applied: [String: Int] = [:]
+            for device in store.loggedDevices() where device != deviceID {
+                if let c = Int(try await state("cursor.\(device)") ?? ""), c > 0 { applied[device] = c }
+            }
+            var refused: [String: [Int]] = [:]
+            for r in try await database.query("SELECT device, seq FROM sync_quarantine;", []) {
+                if let d = r.string(0), let seq = r.int(1) { refused[d, default: []].append(Int(seq)) }
+            }
+            let ack = SyncAck(device: deviceID, appliedThrough: applied, refused: refused.mapValues { $0.sorted() }, at: Date())
+            try store.writeAck(ack, signingKey: signingKey)
+        } catch {
+            KalsmritikoshLog.app.error("Sync: acknowledgement not written: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     // MARK: - State

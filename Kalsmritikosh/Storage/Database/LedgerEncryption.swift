@@ -311,6 +311,22 @@ enum LedgerCipher {
         }
     }
 
+    /// iOS gap C03 — a new, empty database file keyed with `key` (a case package's ledger is built in it, then re-keyed to
+    /// the export passphrase by `exportCopy`; plaintext never touches the disk).
+    nonisolated static func createKeyed(at url: URL, key: LedgerKey) throws {
+        try? FileManager.default.removeItem(at: url)
+        var h: OpaquePointer?
+        guard sqlite3_open_v2(url.path, &h, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nil) == SQLITE_OK, let db = h else {
+            sqlite3_close(h)
+            throw LedgerEncryptionError.conversionFailed("the package ledger could not be created")
+        }
+        defer { sqlite3_close(db) }
+        try apply(key, to: db)
+        guard sqlite3_exec(db, "CREATE TABLE IF NOT EXISTS package_info (k TEXT PRIMARY KEY NOT NULL, v TEXT);", nil, nil, nil) == SQLITE_OK else {
+            throw LedgerEncryptionError.conversionFailed("the package ledger could not be written")
+        }
+    }
+
     /// ALCOA ALC-21 — run statements with text/blob/real binds on a keyed ledger file (a rotation writes its record into the
     /// re-keyed copy before the swap, so a crash can never leave a rotated ledger without it). Raw sqlite3 stays here, as
     /// for the other file-level conversions.

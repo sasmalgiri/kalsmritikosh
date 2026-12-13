@@ -34,6 +34,7 @@ nonisolated enum L10nTestSupport {
         ("ShareInfoPlist", "KalsmritikoshShare/InfoPlist.xcstrings"),
         ("NetworkHelperInfoPlist", "KalsmritikoshNetworkHelper/InfoPlist.xcstrings"),
         ("ViewerInfoPlist", "KalsmritikoshViewer/KalsmritikoshViewer-InfoPlist.xcstrings"),
+        ("Viewer", "KalsmritikoshViewer/Viewer.xcstrings"),
     ]
     static let plurals: [String: Set<String>] = ["de": ["one", "other"], "es": ["one", "other"], "fr": ["one", "other"],
                                                  "hi": ["one", "other"], "it": ["one", "other"], "pt-BR": ["one", "other"],

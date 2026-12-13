@@ -13,8 +13,14 @@
 import Foundation
 import CryptoKit
 
+#if canImport(Kalsmritikosh)
+@testable import Kalsmritikosh   // the test target compiles this file too; SyncCore's types come from the app module there
+#endif
+
 nonisolated enum SnapshotVerdict: Equatable, Sendable {
-    case verified(signer: String, files: Int)
+    /// iOS gap C07 — `signer` is the short form shown in a line; `fingerprint` the full key fingerprint (64 hex) used to
+    /// recognise the sender; `sender` the name the package claims (signed, but only a claim until confirmed).
+    case verified(signer: String, files: Int, fingerprint: String, sender: String?)
     case unsigned
     case badSignature
     case damaged(String)
@@ -23,7 +29,7 @@ nonisolated enum SnapshotVerdict: Equatable, Sendable {
 
     var message: String {
         switch self {
-        case .verified(let signer, let files): return "Signature valid (Mac key \(signer)); all \(files) files match."
+        case .verified(let signer, let files, _, _): return "Signature valid (Mac key \(signer)); all \(files) files match."
         case .unsigned: return "This snapshot is not signed, so it cannot be trusted and is not opened."
         case .badSignature: return "The signature does not match: the snapshot was changed after it was made. Not opened."
         case .damaged(let why): return "The snapshot is damaged: \(why). Not opened."
@@ -42,7 +48,13 @@ nonisolated enum SnapshotVerifier {
         let sha256: String
         let kind: String
     }
-    private struct Manifest: Decodable { let entries: [Entry] }
+    private struct Manifest: Decodable { let entries: [Entry]; let createdAtEpoch: Double? }
+
+    /// When the snapshot was made (the manifest's time), for the search coverage line (C05).
+    static func createdAt(_ folder: URL) -> Date? {
+        (try? Data(contentsOf: folder.appendingPathComponent(manifestName)))
+            .flatMap { try? JSONDecoder().decode(Manifest.self, from: $0) }?.createdAtEpoch.map { Date(timeIntervalSince1970: $0) }
+    }
 
     static func verify(_ folder: URL) -> (SnapshotVerdict, [Entry]) {
         guard let manifest = try? Data(contentsOf: folder.appendingPathComponent(manifestName)) else {
@@ -70,8 +82,17 @@ nonisolated enum SnapshotVerifier {
             guard let (size, digest) = measure(folder.appendingPathComponent(p)) else { return (.damaged("“\(p)” is missing"), []) }
             guard size == e.byteSize, digest == e.sha256 else { return (.damaged("“\(p)” does not match its record"), []) }
         }
-        let fp = SHA256.hash(data: keyData).map { String(format: "%02x", $0) }.joined().prefix(16)
-        return (.verified(signer: String(fp), files: m.entries.count), m.entries)
+        let full = SHA256.hash(data: keyData).map { String(format: "%02x", $0) }.joined()
+        // The sender file is listed in the signed manifest (so it was not changed); its fingerprint must be the signing
+        // key's, or its name is not used at all.
+        var sender: String?
+        if let d = try? Data(contentsOf: folder.appendingPathComponent(CompanionPackage.senderFile)),
+           let s = try? SyncStore.decoder.decode(CompanionPackage.Sender.self, from: d),
+           m.entries.contains(where: { $0.relativePath == CompanionPackage.senderFile }),
+           CompanionPackage.normalisedFingerprint(s.fingerprint) == full {
+            sender = s.name
+        }
+        return (.verified(signer: String(full.prefix(16)), files: m.entries.count, fingerprint: full, sender: sender), m.entries)
     }
 
     /// Streaming SHA-256, so a large original is never read into memory at once.

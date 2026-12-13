@@ -168,6 +168,35 @@ nonisolated struct SyncStore {
         return batch
     }
 
+    // MARK: - Acknowledgements (iOS gap C08)
+
+    /// Write this device's acknowledgement (sealed and signed; replaced in one move).
+    func writeAck(_ ack: SyncAck, signingKey: Curve25519.Signing.PrivateKey) throws {
+        let folder = root.appendingPathComponent(SyncFormat.acksFolder, isDirectory: true)
+        try Self.fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        let sealed = try SyncCrypto.seal(try Self.encoder.encode(ack), key: key)
+        let envelope = SyncEnvelope(device: ack.device, seq: 0, sealed: sealed.base64EncodedString(),
+                                    signature: try SyncCrypto.sign(sealed, with: signingKey))
+        try Self.encoder.encode(envelope).write(to: folder.appendingPathComponent("\(ack.device).json"), options: .atomic)
+    }
+
+    /// Every acknowledgement that verifies: signed by its registered device and opening under the store key. Anything
+    /// else is ignored (never read as an acknowledgement).
+    func acks() -> [SyncAck] {
+        let dir = root.appendingPathComponent(SyncFormat.acksFolder, isDirectory: true)
+        let files = (try? Self.fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
+        let known = Dictionary(devices().map { ($0.id, $0.publicKey) }, uniquingKeysWith: { a, _ in a })
+        return files.filter { $0.pathExtension == "json" }.compactMap { url -> SyncAck? in
+            guard let data = try? Data(contentsOf: url), let env = try? Self.decoder.decode(SyncEnvelope.self, from: data),
+                  let pub = known[env.device], let sealed = Data(base64Encoded: env.sealed),
+                  (try? SyncCrypto.verifySignature(env.signature, of: sealed, publicKey: pub)) != nil,
+                  let plain = try? SyncCrypto.open(sealed, key: key),
+                  let ack = try? Self.decoder.decode(SyncAck.self, from: plain), ack.device == env.device,
+                  url.deletingPathExtension().lastPathComponent == env.device else { return nil }
+            return ack
+        }.sorted { $0.device < $1.device }
+    }
+
     // MARK: - Blobs
 
     private func blobURL(_ sha: String) -> URL {

@@ -38,6 +38,9 @@ nonisolated struct SyncReplay {
     private(set) var titles: [String: String] = [:]
     private(set) var maxLamport: Int64 = 0
     private(set) var problems: [String] = []
+    /// iOS gap C08 — every version of each note seen, and the notes with competing edits (both versions kept).
+    private(set) var noteVersions: [String: [SyncFileOp]] = [:]
+    private(set) var noteConflicts: [String: [SyncFileOp]] = [:]
 
     /// Read and apply every batch in the store, oldest clock first.
     static func replay(_ store: SyncStore) -> SyncReplay {
@@ -72,7 +75,17 @@ nonisolated struct SyncReplay {
             let incoming = SyncClock(lamport: f.lamport, device: f.device)
             switch f.kind {
             case .note:
+                noteVersions[f.name, default: []].append(f)
                 if let current = notes[f.name], SyncClock(lamport: current.lamport, device: current.device) >= incoming { continue }
+                // iOS gap C08 — an edit made on top of an earlier version than the current one, on another device, competes
+                // with it: both are kept (each has its own blob) and listed for review; the later clock shows by default.
+                if let open = noteConflicts[f.name], let base = f.baseSHA256, open.contains(where: { $0.sha256 == base }) {
+                    // A later edit made on top of one of the competing versions resolves the conflict.
+                    noteConflicts[f.name] = nil
+                } else if let current = notes[f.name], current.device != f.device, current.sha256 != f.sha256,
+                   f.baseSHA256 != current.sha256, !(f.trashed || current.trashed) {
+                    noteConflicts[f.name] = [current, f]
+                }
                 notes[f.name] = f
             case .intake:
                 if intake.values.contains(where: { $0.sha256 == f.sha256 }) { continue }
@@ -145,6 +158,16 @@ nonisolated struct SyncReplay {
         rows("annotations").compactMap { _, r in
             guard !r.isRemoved, Self.refers(r.text("object_id"), to: doc) else { return nil }
             return (r.text("quote") ?? "", r.text("note"))
+        }
+    }
+
+    /// iOS gap C06 — the highlights of `doc` with their row ids and, for a citation selected on a phone, its anchor
+    /// (typed text without an anchor is a note, never a quote).
+    func anchoredHighlights(of doc: Document) -> [(id: String, quote: String, note: String?, anchor: QuoteAnchor?)] {
+        rows("annotations").compactMap { key, r in
+            guard !r.isRemoved, Self.refers(r.text("object_id"), to: doc) else { return nil }
+            let quote = r.text("quote") ?? ""
+            return (key, quote, r.text("note"), quote.isEmpty ? nil : QuoteAnchor(quote: quote, fields: r.fields))
         }
     }
 

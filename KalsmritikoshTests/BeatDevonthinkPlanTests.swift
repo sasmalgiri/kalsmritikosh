@@ -647,15 +647,30 @@ struct CompanionViewerRoundTripTests {
             _ = try SnapshotLedger(folder: snap, entries: entries, passphrase: "not the passphrase")
         }
         let ledger = try SnapshotLedger(folder: snap, entries: entries, passphrase: Self.passphrase)
-        let docs = ledger.documents()
+        let docs = try ledger.documents().items
         let doc = try #require(docs.first { $0.title == "Patent grant notice.txt" }, "documents: \(docs.map(\.title))")
-        #expect(!ledger.passages(of: doc.id).isEmpty)
-        let hits = ledger.search("examiner Iyer")
+        #expect(!(try ledger.passages(of: doc.id)).isEmpty)
+        let hits = try ledger.search("examiner Iyer").items
         #expect(hits.contains { $0.documentID == doc.id && $0.text.contains("Meera Iyer") })
-        // The citation opens its source: the snapshot's own copy of the original, byte for byte.
-        let original = try #require(ledger.originalURL(fileID: doc.fileID))
-        #expect(try Data(contentsOf: original) == Data(contentsOf: snap.deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent("docs/Patent grant notice.txt")))
+        // iOS gap C02 — package format 2: the original and its name are encrypted inside; nothing in the folder names or
+        // holds it without the passphrase; the sender is named and signed.
+        #expect(!ledger.isLegacy && ledger.package?.kind == .personalArchive && ledger.package?.originalsEncrypted == true)
+        let plain = try Data(contentsOf: snap.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("docs/Patent grant notice.txt"))
+        for f in try FileManager.default.contentsOfDirectory(atPath: snap.path) {
+            #expect(!f.contains("Patent"), "a file in the package is named after the original: \(f)")
+            let bytes = try Data(contentsOf: snap.appendingPathComponent(f))
+            #expect(bytes.range(of: Data("Patent grant notice".utf8)) == nil && bytes.range(of: Data("Meera Iyer".utf8)) == nil, "\(f) holds readable content")
+        }
+        #expect(!FileManager.default.fileExists(atPath: snap.appendingPathComponent(SnapshotVerifier.sourcesName).path), "no readable file map")
+        if case .verified(_, _, let fp, let sender) = SnapshotVerifier.verify(snap).0 { #expect(fp.count == 64 && sender != nil) } else { Issue.record("verified") }
+        // The citation opens its source: decrypted into a unique preview file only, byte for byte.
+        let previews = CompanionPreviewStore(root: FileManager.default.temporaryDirectory.appendingPathComponent("rt-previews-\(UUID().uuidString)"))
+        defer { previews.removeAll() }
+        #expect(ledger.originalURL(fileID: doc.fileID) == nil, "a version-2 original has no plain URL")
+        let original = try ledger.previewOriginal(fileID: doc.fileID, store: previews)
+        #expect(try Data(contentsOf: original) == plain && original.lastPathComponent == "Patent grant notice.txt")
+        // The package's sealed list does not open with another passphrase.
+        #expect(throws: SnapshotLedger.OpenError.wrongPassphrase) { _ = try SnapshotLedger(folder: snap, entries: entries, passphrase: "another passphrase") }
         await cleanup()
     }
 
@@ -663,7 +678,7 @@ struct CompanionViewerRoundTripTests {
     func oneChangedByteOrAMissingSignatureIsRefused() async throws {
         let (snap, cleanup) = try await exportSnapshot()
         let (_, entries) = SnapshotVerifier.verify(snap)
-        let original = try #require(entries.first { $0.kind == "originalSource" && $0.relativePath.hasSuffix(".txt") })
+        let original = try #require(entries.first { $0.kind == "originalSource" && $0.relativePath.hasSuffix(".kenc") })
         let url = snap.appendingPathComponent(original.relativePath)
         var bytes = try Data(contentsOf: url)
         bytes[0] ^= 0x01

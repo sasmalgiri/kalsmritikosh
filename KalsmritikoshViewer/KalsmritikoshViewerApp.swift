@@ -3,6 +3,8 @@
 //  KalsmritikoshViewer
 //
 //  Created by Shirshendu Sasmal on 15/10/26.
+//  iOS gap analysis 2026-12-13: the Start tab (C10) and the privacy cover, re-lock and preview clean-up (C04) live in
+//  RootView (ViewerShell.swift).
 //
 
 import SwiftUI
@@ -11,12 +13,7 @@ import SwiftUI
 struct KalsmritikoshViewerApp: App {
     var body: some Scene {
         WindowGroup {
-            TabView {
-                SyncLibraryView()
-                    .tabItem { Label("Your archive", systemImage: "arrow.triangle.2.circlepath") }
-                ContentView()
-                    .tabItem { Label("Snapshot", systemImage: "archivebox") }
-            }
+            RootView()
         }
     }
 }
