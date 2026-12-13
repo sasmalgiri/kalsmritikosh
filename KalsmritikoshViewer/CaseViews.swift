@@ -101,6 +101,8 @@ enum CaseWords {
         case .migrationFailed: return ViewerText.text("case.unavailable.migration", "Your cases could not be updated to this version. They are kept unchanged; try again or contact support.")
         case .lowStorage: return ViewerText.text("case.unavailable.storage", "Not enough free space on this device. Nothing was saved; free some space and try again.")
         case .interrupted: return ViewerText.text("case.unavailable.interrupted", "This was not finished. What reached storage is kept; try again.")
+        case .caseClosed: return ViewerText.text("case.unavailable.closed", "The case is closed. Its record stays readable; someone who manages the case can reopen it with a reason.")
+        case .incomplete: return ViewerText.text("case.unavailable.incomplete", "Something required is missing (a reason, a note, a passage or an approval). Nothing was saved.")
         }
     }
 
@@ -124,6 +126,24 @@ enum CaseWords {
         case "received": return ViewerText.text("case.action.received", "Received")
         case "assigned": return ViewerText.text("case.action.assigned", "Moved from the inbox")
         case "derived": return ViewerText.text("case.action.derived", "Copy made from it")
+        case "textRead": return ViewerText.text("case.action.textRead", "Text read on this device")
+        case "revised": return ViewerText.text("case.action.revised", "New version (page added or replaced)")
+        case "handedOver": return ViewerText.text("case.action.handedOver", "Handed over")
+        case "requestAnswered": return ViewerText.text("case.action.requestAnswered", "Received for a request")
+        case "closed": return ViewerText.text("case.action.closed", "Case closed")
+        case "reopened": return ViewerText.text("case.action.reopened", "Case reopened")
+        case "findingDrafted": return ViewerText.text("case.action.findingDrafted", "Finding written")
+        case "findingRevised": return ViewerText.text("case.action.findingRevised", "Finding revised")
+        case "findingApproved": return ViewerText.text("case.action.findingApproved", "Finding approved")
+        case "findingReturned": return ViewerText.text("case.action.findingReturned", "Finding returned")
+        case "conflictOpened": return ViewerText.text("case.action.conflictOpened", "Contradiction recorded")
+        case "conflictResolved": return ViewerText.text("case.action.conflictResolved", "Contradiction resolved")
+        case "enquiryAssigned": return ViewerText.text("case.action.enquiryAssigned", "Line of enquiry assigned")
+        case "requestPrepared": return ViewerText.text("case.action.requestPrepared", "Request prepared")
+        case "roleGranted": return ViewerText.text("case.action.roleGranted", "Role given")
+        case "roleRevoked": return ViewerText.text("case.action.roleRevoked", "Role taken away")
+        case "reportIssued": return ViewerText.text("case.action.reportIssued", "Report issued")
+        case "reportFailed": return ViewerText.text("case.action.reportFailed", "Report not issued (failed)")
         default: return a
         }
     }

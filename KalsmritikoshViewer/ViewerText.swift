@@ -17,6 +17,19 @@ nonisolated enum ViewerText {
         Bundle.main.localizedString(forKey: key, value: english, table: table)
     }
 
+    /// The same word in a chosen language (a report's output language, apart from the interface language). A language
+    /// the app does not carry falls back to the English given.
+    static func text(_ key: String, _ english: String, language: String) -> String {
+        guard let path = Bundle.main.path(forResource: language, ofType: "lproj"), let bundle = Bundle(path: path) else { return english }
+        return bundle.localizedString(forKey: key, value: english, table: table)
+    }
+
+    static func format(_ key: String, _ english: String, language: String, _ args: String...) -> String {
+        var out = text(key, english, language: language)
+        for (i, a) in args.enumerated() { out = out.replacingOccurrences(of: "%\(i + 1)$@", with: a) }
+        return out
+    }
+
     /// A sentence with numbered placeholders (%1$@, %2$@ …) filled in the order given; the translation may reorder them.
     static func format(_ key: String, _ english: String, _ args: String...) -> String {
         let pattern = text(key, english)

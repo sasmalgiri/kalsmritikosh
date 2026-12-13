@@ -69,6 +69,8 @@ nonisolated struct EvidenceRecord: Sendable, Equatable, Identifiable {
     let pageCount: Int?
     let durationSeconds: Double?
     let consent: String?
+    /// The source version shown (the newest); `parts` are its parts.
+    let version: Int
     let parts: [EvidencePart]
     let derivatives: [EvidenceDerivativeRecord]
     let custody: [CustodyLine]
@@ -126,6 +128,7 @@ extension CaseStore {
                 guard let r = try self.role(of: actor, in: caseID), r.operations.contains(.work) || r.operations.contains(.contribute) else {
                     return .unavailable(CaseUnavailable(reason: .notPermitted, intended: input.title))
                 }
+                if try isClosed(caseID) { return .unavailable(CaseUnavailable(reason: .caseClosed, intended: input.title)) }
                 role = r
             } else {
                 guard input.collector == actor.name else { return .unavailable(CaseUnavailable(reason: .notPermitted, intended: input.title)) }
@@ -229,7 +232,7 @@ extension CaseStore {
         } catch { try? db.exec("ROLLBACK;"); throw error }
     }
 
-    private func custody(_ db: CaseSQL, _ evidenceID: UUID, _ caseID: UUID?, action: String, actor: String, role: String, detail: String,
+    func custody(_ db: CaseSQL, _ evidenceID: UUID, _ caseID: UUID?, action: String, actor: String, role: String, detail: String,
                          at date: Date, tz: String) throws {
         try db.exec("""
             INSERT INTO custody_events (id, evidence_id, case_id, seq, action, actor, role, at, tz, detail)
@@ -287,8 +290,10 @@ extension CaseStore {
                 guard r.s(4) == actor.name else { return .unavailable(CaseUnavailable(reason: .notPermitted, intended: id.uuidString)) }
                 role = .owner; revision = 0
             }
-            let parts = try db.query("SELECT id, part, sha256, byte_size, object_file FROM source_versions WHERE evidence_id = ? ORDER BY version, part;",
-                                     [.text(id.uuidString)]).compactMap { p -> EvidencePart? in
+            // The newest source version's parts (S3: a replaced or added page is a new version; the earlier ones stay).
+            let version = try db.query("SELECT COALESCE(MAX(version), 1) FROM source_versions WHERE evidence_id = ?;", [.text(id.uuidString)]).first?.i(0) ?? 1
+            let parts = try db.query("SELECT id, part, sha256, byte_size, object_file FROM source_versions WHERE evidence_id = ? AND version = ? ORDER BY part;",
+                                     [.text(id.uuidString), .int(Int64(version))]).compactMap { p -> EvidencePart? in
                 guard let sv = p.s(0).flatMap(UUID.init(uuidString:)) else { return nil }
                 return EvidencePart(sourceVersionID: sv, part: p.i(1) ?? 0, sha256: p.s(2) ?? "", byteSize: Int64(p.i(3) ?? 0), objectFile: p.s(4) ?? "")
             }
@@ -310,7 +315,7 @@ extension CaseStore {
                 id: id, context: context, kind: EvidenceKind(rawValue: r.s(1) ?? "") ?? .file, title: r.s(2) ?? "", origin: r.s(3) ?? "",
                 collector: r.s(4) ?? "", acquiredAt: r.date(5) ?? Date(), acquiredTimeZone: r.s(6) ?? "", location: location,
                 rawCameraOriginal: (r.i(8) ?? 0) != 0, captureNote: r.s(9) ?? "", pageCount: r.i(10), durationSeconds: r.d(11),
-                consent: r.s(12), parts: parts, derivatives: derived, custody: custody))
+                consent: r.s(12), version: version, parts: parts, derivatives: derived, custody: custody))
         } catch let u as CaseUnavailable { return .unavailable(u) } catch {
             return .unavailable(CaseUnavailable(reason: .storeUnreadable, intended: id.uuidString))
         }

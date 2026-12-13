@@ -50,6 +50,10 @@ nonisolated struct CaseRecordContext: Sendable, Equatable, Codable {
 /// Why something is unavailable — always said, never an empty list.
 nonisolated enum CaseUnavailableReason: String, Sendable, Equatable, Codable {
     case caseMissing, recordMissing, notPermitted, keyMissing, storeUnreadable, migrationFailed, lowStorage, interrupted
+    /// The case is closed: its work, material and reports wait until someone who administers it reopens it.
+    case caseClosed
+    /// Something required is not given (a reason, a statement, an approval) — `intended` names it.
+    case incomplete
 }
 
 nonisolated struct CaseUnavailable: Error, Sendable, Equatable {
@@ -170,7 +174,7 @@ nonisolated struct CaseStoreRecoveryKit: Codable, Sendable, Equatable {
 
 /// Test-only failure points (a task-local: no launch argument or setting reaches it).
 nonisolated struct CaseStoreFaults: Sendable {
-    enum Point: Sendable, Hashable { case migrationStep, afterStaging, afterObjectCommit, lowStorage }
+    enum Point: Sendable, Hashable { case migrationStep, afterStaging, afterObjectCommit, lowStorage, reportWrite }
     let points: Set<Point>
     init(_ p: Point...) { points = Set(p) }
     @TaskLocal static var current: CaseStoreFaults?
@@ -278,7 +282,7 @@ nonisolated extension Array where Element == CaseSQL.Value {
 // MARK: - Schema (versioned; each version in one transaction after a rollback copy)
 
 nonisolated enum CaseStoreSchema {
-    static let migrations: [(Int, String)] = [(1, v1)]
+    static let migrations: [(Int, String)] = [(1, v1), (2, v2)]
     static var latest: Int { migrations.last?.0 ?? 0 }
 
     static let v1 = """
@@ -478,6 +482,10 @@ actor CaseStore {
             guard let r = try role(of: actor, in: caseID), r.operations.contains(operation) else {
                 throw CaseUnavailable(reason: .notPermitted, intended: intended)
             }
+            // inv.closure — a closed case keeps its record; changing its work or issuing from it waits for a reopening.
+            if [.contribute, .work, .export].contains(operation), try isClosed(caseID) {
+                throw CaseUnavailable(reason: .caseClosed, intended: intended)
+            }
             return r
         } catch let u as CaseUnavailable {
             throw CaseUnavailable(reason: u.reason, intended: intended ?? u.intended)
@@ -543,7 +551,7 @@ actor CaseStore {
                   .text(s.exclusions), .text(actor.name), .text(role.rawValue), .real(date.timeIntervalSince1970), .text(Self.zone())])
     }
 
-    private func appendEvent(_ db: CaseSQL, _ caseID: UUID, revision: Int, action: String, actor: CaseActor, role: CaseAccessRole,
+    func appendEvent(_ db: CaseSQL, _ caseID: UUID, revision: Int, action: String, actor: CaseActor, role: CaseAccessRole,
                              detail: String, at date: Date) throws {
         let seq = (try db.query("SELECT COALESCE(MAX(seq), 0) FROM case_events WHERE case_id = ?;", [.text(caseID.uuidString)]).first?.i(0) ?? 0) + 1
         try db.exec("INSERT INTO case_events (id, case_id, seq, revision, action, actor, role, detail, at, tz) VALUES (?,?,?,?,?,?,?,?,?,?);",
