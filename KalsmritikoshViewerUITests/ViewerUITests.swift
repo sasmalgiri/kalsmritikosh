@@ -47,17 +47,6 @@ final class ViewerUITests: XCTestCase {
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'folder'")).firstMatch.waitForExistence(timeout: 10))
     }
 
-    /// §7 S1 — a fresh install offers Cases without a Mac: the person's name first, then New case.
-    func testCasesTabOffersANewCaseWithoutAMac() {
-        let app = XCUIApplication()
-        app.launch()
-        guard UIDevice.current.userInterfaceIdiom == .phone else { return }
-        XCTAssertTrue(app.tabBars.buttons.element(boundBy: 1).waitForExistence(timeout: 20))
-        app.tabBars.buttons.element(boundBy: 1).tap()           // Cases
-        XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 10), "the name field is shown before the first case")
-        XCTAssertTrue(app.buttons["case.new"].exists)
-    }
-
     /// §7 S6 — Reports is reachable without a Mac (under More on iPhone) and asks for a case first.
     func testReportsTabAsksForACase() {
         let app = XCUIApplication()
@@ -69,5 +58,24 @@ final class ViewerUITests: XCTestCase {
         XCTAssertTrue(reports.waitForExistence(timeout: 10))
         reports.tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'case'")).firstMatch.waitForExistence(timeout: 10))
+    }
+}
+
+/// Runs after `ViewerUITests` (the scheme runs test classes in alphabetical order, not randomised): opening Cases creates
+/// the device's encrypted case store, and from the next launch a device holding a case store starts locked (P0-03), so
+/// the Start / archive / Reports checks above must see the app before it exists. The simulator keeps app data between
+/// tests of one run (CI 49140537225: with Keychain access working, these ran after the Cases test and met the lock).
+final class ViewerUITestsWithCaseStore: XCTestCase {
+    override func setUp() { continueAfterFailure = false }
+
+    /// §7 S1 — a fresh install offers Cases without a Mac: the person's name first, then New case.
+    func testCasesTabOffersANewCaseWithoutAMac() {
+        let app = XCUIApplication()
+        app.launch()
+        guard UIDevice.current.userInterfaceIdiom == .phone else { return }
+        XCTAssertTrue(app.tabBars.buttons.element(boundBy: 1).waitForExistence(timeout: 20))
+        app.tabBars.buttons.element(boundBy: 1).tap()           // Cases
+        XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 10), "the name field is shown before the first case")
+        XCTAssertTrue(app.buttons["case.new"].exists)
     }
 }
