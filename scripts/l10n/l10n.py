@@ -244,7 +244,7 @@ def generated_sources():
     # constants of LegalNotice.swift, by property name; the English text governs.
     for prop, en in legal_notice_bodies().items():
         out["CaseContext"][f"legal.{prop}"] = (en, LEGAL_COMMENT)
-    pc = open(os.path.join(ROOT, "Kalsmritikosh/Investigate/CaseFile/CaseProfessionalContext.swift"), encoding="utf-8").read()
+    pc = open(os.path.join(ROOT, "SyncCore/CaseDomain/CaseIdentity.swift"), encoding="utf-8").read()
     for m in re.finditer(r'a\(\.(\w+),\s*"(\w+)",\s*"((?:[^"\\]|\\.)*)"', pc):
         out["CaseContext"][f"context.assignment.{m.group(1)}.{m.group(2)}"] = (
             unescape_swift(m.group(3)), f"Assignment type of the profession '{m.group(1)}' (New case sheet, case header).")

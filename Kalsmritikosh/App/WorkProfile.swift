@@ -16,9 +16,8 @@
 
 import Foundation
 
-public nonisolated enum WorkPersona: String, CaseIterable, Identifiable, Sendable {
-    case investigator, lawyer, journalist, researcher, siu, forensicAccountant, compliance, genealogist, individual, contentCreator
-    public var id: String { rawValue }
+// The professions' stable ids (WorkPersona's cases) live in SyncCore/CaseDomain/CaseIdentity.swift (shared with the phone).
+nonisolated extension WorkPersona {
 
     public var title: String { title(L10n.bundle) }
 
