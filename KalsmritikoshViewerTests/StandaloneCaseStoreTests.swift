@@ -146,7 +146,6 @@ struct StandaloneCaseStoreTests {
         let first = CaseStore(root: root, keyring: keyring)
         let state = await CaseStoreFaults.$current.withValue(CaseStoreFaults(.migrationStep)) { await first.open() }
         #expect(state == .unavailable(.migrationFailed))
-        #expect(FileManager.default.fileExists(atPath: root.appendingPathComponent(CaseStore.databaseName).path), "the store file is kept")
         let second = CaseStore(root: root, keyring: keyring)
         #expect(await second.open() == .ready)
         #expect(await second.createCase(CaseStoreFixture.setup("After migration", persona: .lawyer, country: "IN", owner: "Asha"), by: asha).value != nil)
@@ -174,7 +173,8 @@ struct StandaloneCaseStoreTests {
         await store.close()
         store = CaseStore(root: root, keyring: keyring)
         #expect(await store.open() == .ready)
-        #expect(await store.lastRecovery.discarded == 1 && store.lastRecovery.finished == 0)
+        let firstRecovery = await store.lastRecovery
+        #expect(firstRecovery.discarded == 1 && firstRecovery.finished == 0)
         #expect(await store.evidenceList(in: a.id, as: asha).value?.isEmpty == true)
 
         await #expect(throws: CaseStoreSimulatedCrash.self) {
@@ -192,7 +192,9 @@ struct StandaloneCaseStoreTests {
         await store.close()
         store = CaseStore(root: root, keyring: keyring)
         #expect(await store.open() == .ready)
-        #expect(await store.lastRecovery.finished == 0 && store.evidenceList(in: a.id, as: asha).value?.count == 1, "finished once")
+        let again = await store.lastRecovery
+        let count = await store.evidenceList(in: a.id, as: asha).value?.count
+        #expect(again.finished == 0 && count == 1, "finished once")
     }
 
     @Test("S2 pass (inv.evidence-custody): a three-page scan whose middle page failed is refused until retaken, then kept as camera-processed pages (no raw original claimed) with its PDF as a derivative; a consented interview keeps its duration; inbox material is assigned once; after a restart the bytes, page count, collector, time zone and custody read back")

@@ -22,6 +22,7 @@
 
 import Foundation
 import CryptoKit
+import Security
 import SQLCipher
 #if canImport(Kalsmritikosh)
 @testable import Kalsmritikosh   // the Mac test target compiles this file too; SyncCore's types come from the app module there
@@ -179,9 +180,23 @@ nonisolated struct CaseStoreFaults: Sendable {
 /// What a simulated crash throws: the call stops where it is, as the process would.
 nonisolated struct CaseStoreSimulatedCrash: Error, Equatable {}
 
+/// S1 — the template suggested for a new case: the profession's first pilot job (Appendix A, §8 order). It is a general
+/// workflow, never a validated local procedure; the person confirms it. Writers (no Appendix A journey) get none.
+nonisolated enum CaseTemplateSuggestion {
+    static let intakeJobs: [String: String] = [
+        WorkPersona.investigator.rawValue: "inv.case-intake", WorkPersona.lawyer.rawValue: "law.matter-intake",
+        WorkPersona.compliance.rawValue: "hr.complaint-intake", WorkPersona.forensicAccountant.rawValue: "fa.engagement",
+        WorkPersona.siu.rawValue: "siu.claim-intake", WorkPersona.journalist.rawValue: "jrn.story-intake",
+        WorkPersona.researcher.rawValue: "res.protocol", WorkPersona.genealogist.rawValue: "gen.research-plan",
+        WorkPersona.individual.rawValue: "ind.personal-records",
+    ]
+    static func suggested(forPersona personaID: String) -> String? { intakeJobs[personaID] }
+}
+
 // MARK: - SQL (raw sqlite3, as the rest of the project)
 
-nonisolated final class CaseSQL {
+/// One connection (SQLITE_OPEN_FULLMUTEX), used by the CaseStore actor; tests read it for the append-only checks.
+nonisolated final class CaseSQL: @unchecked Sendable {
     enum Value: Sendable, Equatable { case null, int(Int64), real(Double), text(String) }
     private(set) var db: OpaquePointer?
 
@@ -328,6 +343,8 @@ actor CaseStore {
     private(set) var state: CaseStoreState = .unavailable(.keyMissing)
     /// The rollback copy kept from the last migration (nil when none was needed).
     private(set) var lastRollbackCopy: URL?
+    /// What the last open's recovery did: admissions finished after an interruption, staged parts removed.
+    var lastRecovery: (finished: Int, discarded: Int) = (0, 0)
 
     static let databaseName = "cases.sqlite"
     var databaseURL: URL { root.appendingPathComponent(Self.databaseName) }
@@ -392,7 +409,7 @@ actor CaseStore {
     /// The recovery kit for the open store's key (the person saves it somewhere of their choosing).
     func recoveryKit(passphrase: String) throws -> CaseStoreRecoveryKit {
         guard state == .ready, let key = try keyring.load() else { throw CaseUnavailable(reason: .keyMissing, intended: nil) }
-        return try CaseStoreRecoveryKit.make(key: key, passphrase: passphrase, rounds: 10_000)
+        return try CaseStoreRecoveryKit.make(key: key, passphrase: passphrase)
     }
 
     /// Restore the key from a recovery kit (a clean profile, a replacement device). The key is checked against the
@@ -494,17 +511,21 @@ actor CaseStore {
             do {
                 try db.exec("INSERT INTO cases (id, created_at, created_by, created_tz) VALUES (?,?,?,?);",
                             [.text(id.uuidString), .real(date.timeIntervalSince1970), .text(actor.name), .text(tz)])
-                try insertRevision(db, id, 1, s, actor, .owner, date)
-                for (who, role) in Set([(s.owner, CaseAccessRole.owner.rawValue), (actor.name, CaseAccessRole.owner.rawValue)].map { "\($0.0)\u{1F}\($0.1)" }).sorted()
-                    .map({ ($0.components(separatedBy: "\u{1F}")[0], $0.components(separatedBy: "\u{1F}")[1]) }) {
+                try insertRevision(db, id, 1, s, actor, s.owner == actor.name ? .owner : .investigator, date)
+                // The named owner owns the case; a creator who named someone else works in it as an investigator.
+                var members = [(s.owner, CaseAccessRole.owner)]
+                if s.owner != actor.name { members.append((actor.name, .investigator)) }
+                for (who, role) in members {
                     try db.exec("INSERT INTO case_members (case_id, actor, role, granted_at, granted_by) VALUES (?,?,?,?,?);",
-                                [.text(id.uuidString), .text(who), .text(role), .real(date.timeIntervalSince1970), .text(actor.name)])
+                                [.text(id.uuidString), .text(who), .text(role.rawValue), .real(date.timeIntervalSince1970), .text(actor.name)])
                 }
-                try appendEvent(db, id, revision: 1, action: "created", actor: actor, role: .owner,
+                let creatorRole: CaseAccessRole = s.owner == actor.name ? .owner : .investigator
+                try appendEvent(db, id, revision: 1, action: "created", actor: actor, role: creatorRole,
                                 detail: "profession \(s.personaID); assignment \(s.assignmentID ?? "-"); country \(s.country)", at: date)
                 try db.exec("COMMIT;")
             } catch { try? db.exec("ROLLBACK;"); throw error }
-            return .available(StandaloneCase(id: id, createdAt: date, createdBy: actor.name, revision: 1, setup: s, role: .owner))
+            return .available(StandaloneCase(id: id, createdAt: date, createdBy: actor.name, revision: 1, setup: s,
+                                             role: s.owner == actor.name ? .owner : .investigator))
         } catch let u as CaseUnavailable { return .unavailable(u) } catch {
             return .unavailable(CaseUnavailable(reason: .storeUnreadable, intended: nil))
         }
