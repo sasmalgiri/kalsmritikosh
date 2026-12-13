@@ -158,10 +158,9 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build 2>&1 | tee viewer-release-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)"
           APP=build/derived-viewer/Build/Products/Release-iphoneos/KalsmritikoshViewer.app
-          # The release bundle carries its icon, its 11 languages and the sample, and no unexpected encryption answer.
-          test -f "$APP/Assets.car" && test -f "$APP/SampleArchive.json" && test -f "$APP/de.lproj/Viewer.strings"
-          plutil -extract CFBundleIcons xml1 -o - "$APP/Info.plist" | grep -q "<string>AppIcon</string>"
-          /usr/libexec/PlistBuddy -c "Print :NSFaceIDUsageDescription" "$APP/Info.plist"
+          # iOS completion 2026-12-13 §5 item 4: all 11 languages (viewer and permission strings), the privacy manifest,
+          # the sample, the icon, the kept identifier, version/build, both device families and SQLCipher.
+          bash ci/ios-bundle-check.sh "$APP"
 
       - name: Test (full KalsmritikoshTests target)
         # 2026-11-13: ten batches of ~6,300 tests took 75 min 13 s and the 75-minute limit cut the merge off
@@ -277,6 +276,46 @@ jobs:
             build/batches/*.log
             build/TestResults.xcresult
           retention-days: 14
+          if-no-files-found: ignore
+
+  # ── iPhone/iPad tests on a simulator ─────────────────────────────────────
+  # iOS completion instructions 2026-12-13, §5: the viewer's unit tests (hosted by the app) and UI tests run on a real
+  # simulator. Pull requests and pushes run the focused set (the four critical fixes, the bundle check, the UI smoke
+  # tests); a manual run (workflow_dispatch) runs both targets whole for a release candidate. No simulator runtime, zero
+  # executed tests, a skipped test or a failure fails the job (ci/ios-viewer-tests.sh). The Mac jobs are unchanged.
+  ios-viewer-tests:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          lfs: false
+
+      - name: Select Xcode (newest available on the runner)
+        run: |
+          NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; fi
+          xcodebuild -version
+          xcrun simctl list runtimes available
+
+      - name: iPhone/iPad tests (simulator)
+        timeout-minutes: 50
+        env:
+          NSUnbufferedIO: YES
+        run: |
+          MODE=focused
+          [ "${{ github.event_name }}" = "workflow_dispatch" ] && MODE=full
+          bash ci/ios-viewer-tests.sh build/derived-ios build/ViewerTests.xcresult "$MODE"
+
+      - name: Upload iOS test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-viewer-tests
+          path: |
+            build/ViewerTests.xcresult
+            ios-tests.log
           if-no-files-found: ignore
 
   # ── Release-configuration build gate ──────────────────────────────────────

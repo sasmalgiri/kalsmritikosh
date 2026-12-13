@@ -44,6 +44,20 @@
 			remoteGlobalIDString = B4C1CE093081000000D67076;
 			remoteInfo = KalsmritikoshClipper;
 		};
+		B4E10E073090000000D67076 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B4B18B362FD0E4B300840C82 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B490DF243080FAD500D67076;
+			remoteInfo = KalsmritikoshViewer;
+		};
+		B4E10E173090000000D67076 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B4B18B362FD0E4B300840C82 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B490DF243080FAD500D67076;
+			remoteInfo = KalsmritikoshViewer;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -80,6 +94,8 @@
 		B490DF253080FAD500D67076 /* KalsmritikoshViewer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KalsmritikoshViewer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B4B18B3E2FD0E4B300840C82 /* Kalsmritikosh.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kalsmritikosh.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B4C1CE003081000000D67076 /* KalsmritikoshClipper.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = KalsmritikoshClipper.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B4E10E013090000000D67076 /* KalsmritikoshViewerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KalsmritikoshViewerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B4E10E113090000000D67076 /* KalsmritikoshViewerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KalsmritikoshViewerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -202,6 +218,16 @@
 			path = SyncCore;
 			sourceTree = "<group>";
 		};
+		B4E10E023090000000D67076 /* KalsmritikoshViewerTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = KalsmritikoshViewerTests;
+			sourceTree = "<group>";
+		};
+		B4E10E123090000000D67076 /* KalsmritikoshViewerUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = KalsmritikoshViewerUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -257,6 +283,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B4E10E053090000000D67076 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B4E10E153090000000D67076 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -271,6 +311,8 @@
 				B490DF263080FAD500D67076 /* KalsmritikoshViewer */,
 				B4C1CEA03081000000D67076 /* SyncCore */,
 				B481F94830C542DD00CC2FBB /* KalsmritikoshUITests */,
+				B4E10E023090000000D67076 /* KalsmritikoshViewerTests */,
+				B4E10E123090000000D67076 /* KalsmritikoshViewerUITests */,
 				B4B18B3F2FD0E4B300840C82 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -285,6 +327,8 @@
 				B4C1CE003081000000D67076 /* KalsmritikoshClipper.appex */,
 				B490DF253080FAD500D67076 /* KalsmritikoshViewer.app */,
 				B481F94730C542DD00CC2FBB /* KalsmritikoshUITests.xctest */,
+				B4E10E013090000000D67076 /* KalsmritikoshViewerTests.xctest */,
+				B4E10E113090000000D67076 /* KalsmritikoshViewerUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -309,6 +353,7 @@
 				B47CBE673010B2DF0079FE03 /* KalsmritikoshTests */,
 				B490DF263080FAD500D67076 /* KalsmritikoshViewer */,
 				B4C1CE053081000000D67076 /* KalsmritikoshClipper */,
+				B4E10E023090000000D67076 /* KalsmritikoshViewerTests */,
 			);
 			name = KalsmritikoshTests;
 			packageProductDependencies = (
@@ -459,6 +504,52 @@
 			productReference = B4C1CE003081000000D67076 /* KalsmritikoshClipper.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		B4E10E033090000000D67076 /* KalsmritikoshViewerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B4E10E0B3090000000D67076 /* Build configuration list for PBXNativeTarget "KalsmritikoshViewerTests" */;
+			buildPhases = (
+				B4E10E043090000000D67076 /* Sources */,
+				B4E10E053090000000D67076 /* Frameworks */,
+				B4E10E063090000000D67076 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B4E10E083090000000D67076 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B4E10E023090000000D67076 /* KalsmritikoshViewerTests */,
+			);
+			name = KalsmritikoshViewerTests;
+			packageProductDependencies = (
+			);
+			productName = KalsmritikoshViewerTests;
+			productReference = B4E10E013090000000D67076 /* KalsmritikoshViewerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		B4E10E133090000000D67076 /* KalsmritikoshViewerUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B4E10E1B3090000000D67076 /* Build configuration list for PBXNativeTarget "KalsmritikoshViewerUITests" */;
+			buildPhases = (
+				B4E10E143090000000D67076 /* Sources */,
+				B4E10E153090000000D67076 /* Frameworks */,
+				B4E10E163090000000D67076 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B4E10E183090000000D67076 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B4E10E123090000000D67076 /* KalsmritikoshViewerUITests */,
+			);
+			name = KalsmritikoshViewerUITests;
+			packageProductDependencies = (
+			);
+			productName = KalsmritikoshViewerUITests;
+			productReference = B4E10E113090000000D67076 /* KalsmritikoshViewerUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -490,6 +581,14 @@
 					};
 					B4C1CE093081000000D67076 = {
 						CreatedOnToolsVersion = 27.0;
+					};
+					B4E10E033090000000D67076 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = B490DF243080FAD500D67076;
+					};
+					B4E10E133090000000D67076 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = B490DF243080FAD500D67076;
 					};
 				};
 			};
@@ -527,6 +626,8 @@
 				B490DF243080FAD500D67076 /* KalsmritikoshViewer */,
 				B4C1CE093081000000D67076 /* KalsmritikoshClipper */,
 				B481F94630C542DD00CC2FBB /* KalsmritikoshUITests */,
+				B4E10E033090000000D67076 /* KalsmritikoshViewerTests */,
+				B4E10E133090000000D67076 /* KalsmritikoshViewerUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -575,6 +676,20 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		B4C1CE073081000000D67076 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B4E10E063090000000D67076 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B4E10E163090000000D67076 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -633,6 +748,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B4E10E043090000000D67076 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B4E10E143090000000D67076 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -655,6 +784,16 @@
 			isa = PBXTargetDependency;
 			target = B4C1CE093081000000D67076 /* KalsmritikoshClipper */;
 			targetProxy = B4C1CE023081000000D67076 /* PBXContainerItemProxy */;
+		};
+		B4E10E083090000000D67076 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B490DF243080FAD500D67076 /* KalsmritikoshViewer */;
+			targetProxy = B4E10E073090000000D67076 /* PBXContainerItemProxy */;
+		};
+		B4E10E183090000000D67076 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B490DF243080FAD500D67076 /* KalsmritikoshViewer */;
+			targetProxy = B4E10E173090000000D67076 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1346,6 +1485,104 @@
 			};
 			name = Release;
 		};
+		B4E10E093090000000D67076 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6TPTCJD42Q;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ecosanskritiinnovation.KalsmritikoshViewerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/KalsmritikoshViewer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/KalsmritikoshViewer";
+			};
+			name = Debug;
+		};
+		B4E10E0A3090000000D67076 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6TPTCJD42Q;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ecosanskritiinnovation.KalsmritikoshViewerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/KalsmritikoshViewer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/KalsmritikoshViewer";
+			};
+			name = Release;
+		};
+		B4E10E193090000000D67076 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6TPTCJD42Q;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ecosanskritiinnovation.KalsmritikoshViewerUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = KalsmritikoshViewer;
+			};
+			name = Debug;
+		};
+		B4E10E1A3090000000D67076 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6TPTCJD42Q;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ecosanskritiinnovation.KalsmritikoshViewerUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = KalsmritikoshViewer;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1417,6 +1654,24 @@
 			buildConfigurations = (
 				B4C1CE0B3081000000D67076 /* Debug */,
 				B4C1CE0C3081000000D67076 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B4E10E0B3090000000D67076 /* Build configuration list for PBXNativeTarget "KalsmritikoshViewerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B4E10E093090000000D67076 /* Debug */,
+				B4E10E0A3090000000D67076 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B4E10E1B3090000000D67076 /* Build configuration list for PBXNativeTarget "KalsmritikoshViewerUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B4E10E193090000000D67076 /* Debug */,
+				B4E10E1A3090000000D67076 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
