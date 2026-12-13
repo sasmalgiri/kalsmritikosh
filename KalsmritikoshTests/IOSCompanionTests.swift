@@ -346,7 +346,8 @@ struct IOSCompanionTests {
         #expect(a.excluded.map(\.title) == ["investigator-press-release.txt"] && a.excluded.first?.reason == .privileged)
         let out = f.temp.appendingPathComponent("out", isDirectory: true)
         try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
-        let summary = try await f.state.exportCompanionPackage(to: out, scope: .casePackage(caseID: f.caseB, recipient: "Mays & Kerr"), includeOriginals: true,
+        let review = try await f.state.companionDisclosureReview(caseID: f.caseB, recipient: "Mays & Kerr", includeOriginals: true)
+        let summary = try await f.state.exportCompanionPackage(to: out, scope: .casePackage(caseID: f.caseB, recipient: "Mays & Kerr", approved: review), includeOriginals: true,
                                                                passphrase: "correct horse battery")
         #expect(summary.contains("Sender fingerprint"))
         let snap = try #require(try FileManager.default.contentsOfDirectory(at: out, includingPropertiesForKeys: nil).first { $0.pathExtension == "kalsnapshot" })
@@ -366,6 +367,43 @@ struct IOSCompanionTests {
         #expect(opened.lastPathComponent == "lawyer-decision.txt")
         for name in try FileManager.default.contentsOfDirectory(atPath: snap.path) { #expect(!name.contains("press") && !name.contains("decision")) }
         #expect(try l.counts().documents == 1)
+    }
+
+    @Test("C03 (2026-12-13): a case package exports only the approved review — no review, another case's or recipient's review, a privilege change after the preview and a file replaced at the same path are all refused with nothing written", .timeLimit(.minutes(5)))
+    func disclosureBoundToReview() async throws {
+        let f = try await CaseErasureTests.boot()
+        defer { try? FileManager.default.removeItem(at: f.temp) }
+        let out = f.temp.appendingPathComponent("out-review", isDirectory: true)
+        try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+        func export(_ scope: CompanionExportScope, originals: Bool = true) async throws {
+            _ = try await f.state.exportCompanionPackage(to: out, scope: scope, includeOriginals: originals, passphrase: "correct horse battery")
+        }
+        func written() throws -> Int { try FileManager.default.contentsOfDirectory(atPath: out.path).count }
+        let review = try await f.state.companionDisclosureReview(caseID: f.caseB, recipient: "Mays & Kerr", includeOriginals: true)
+        #expect(review.items.map(\.title) == ["lawyer-decision.txt"] && review.items.allSatisfy { $0.contentSHA256 != nil })
+        // The revision changes with the recipient and the originals choice; who reviewed does not change it.
+        let other = try await f.state.companionDisclosureReview(caseID: f.caseB, recipient: "Someone else", includeOriginals: true)
+        #expect(other.revision != review.revision)
+        #expect(try await f.state.companionDisclosureReview(caseID: f.caseB, recipient: "Mays & Kerr", includeOriginals: false).revision != review.revision)
+        await #expect(throws: CompanionDisclosureError.notApproved) { try await export(.casePackage(caseID: f.caseB, recipient: "Mays & Kerr", approved: nil)) }
+        await #expect(throws: CompanionDisclosureError.notApproved) { try await export(.casePackage(caseID: f.caseB, recipient: "Mays & Kerr", approved: other)) }
+        await #expect(throws: CompanionDisclosureError.notApproved) { try await export(.casePackage(caseID: f.caseA, recipient: "Mays & Kerr", approved: review)) }
+        await #expect(throws: CompanionDisclosureError.notApproved) { try await export(.casePackage(caseID: f.caseB, recipient: "Mays & Kerr", approved: review), originals: false) }
+        // A file replaced at the same path after the review: the bytes no longer match the approved digest.
+        let url = try #require(try await f.db.query("SELECT url FROM files WHERE url LIKE '%lawyer-decision%' LIMIT 1;", []).first?.string(0).flatMap(URL.init(string:)))
+        let original = try Data(contentsOf: url)
+        try Data("a different decision".utf8).write(to: url)
+        await #expect(throws: CompanionDisclosureError.originalChanged("lawyer-decision.txt")) {
+            try await export(.casePackage(caseID: f.caseB, recipient: "Mays & Kerr", approved: review))
+        }
+        try original.write(to: url)
+        // Privilege changed after the preview: the review no longer describes the case.
+        try await f.db.exec("UPDATE files SET privileged = 1 WHERE url LIKE '%lawyer-decision%';", [])
+        await #expect(throws: CompanionDisclosureError.reviewChanged) { try await export(.casePackage(caseID: f.caseB, recipient: "Mays & Kerr", approved: review)) }
+        #expect(try written() == 0, "no package from any refused export")
+        try await f.db.exec("UPDATE files SET privileged = 0 WHERE url LIKE '%lawyer-decision%';", [])
+        try await export(.casePackage(caseID: f.caseB, recipient: "Mays & Kerr", approved: review))
+        #expect(try written() == 1, "the approved package, once")
     }
 
     static func tables(_ url: URL, passphrase: String) throws -> Set<String> {

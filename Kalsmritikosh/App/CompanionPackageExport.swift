@@ -16,10 +16,56 @@ import Foundation
 import CryptoKit
 import os
 
-/// What a companion export contains.
+/// What a companion export contains. A case package carries the review the person approved (C03, 2026-12-13).
 nonisolated enum CompanionExportScope: Sendable, Equatable {
     case personalArchive
-    case casePackage(caseID: UUID, recipient: String)
+    case casePackage(caseID: UUID, recipient: String, approved: CompanionDisclosureReview?)
+}
+
+/// iOS completion 2026-12-13, C03 — the versioned review a disclosure is bound to: the case, the recipient, who approved,
+/// whether originals go, every item with the exact digest of the original approved, and every omission with its reason.
+/// `revision` is the SHA-256 of what goes (not who looked): any change of case, recipient, source set, digest, omission or
+/// options is a new revision, so an approval never carries over to a different package.
+nonisolated struct CompanionDisclosureReview: Sendable, Equatable, Codable {
+    struct Item: Sendable, Equatable, Codable, Hashable { let objectID: UUID; let fileID: UUID?; let title: String; let contentSHA256: String? }
+    struct Omission: Sendable, Equatable, Codable, Hashable { let title: String; let reason: String }
+    let caseID: UUID
+    let recipient: String
+    let actor: String
+    let includeOriginals: Bool
+    let items: [Item]
+    let omissions: [Omission]
+    let revision: String
+
+    init(caseID: UUID, recipient: String, actor: String, includeOriginals: Bool, items: [Item], omissions: [Omission]) {
+        self.caseID = caseID; self.recipient = recipient; self.actor = actor; self.includeOriginals = includeOriginals
+        self.items = items.sorted { $0.objectID.uuidString < $1.objectID.uuidString }
+        self.omissions = omissions.sorted { ($0.title, $0.reason) < ($1.title, $1.reason) }
+        var parts = [caseID.uuidString, recipient, includeOriginals ? "originals" : "no-originals"]
+        parts += self.items.map { "+\($0.objectID.uuidString)|\($0.fileID?.uuidString ?? "")|\($0.contentSHA256 ?? "")" }
+        parts += self.omissions.map { "-\($0.title)|\($0.reason)" }
+        revision = SHA256.hash(data: Data(parts.joined(separator: "\n").utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// The same disclosure (case, recipient, items, digests, omissions, options).
+    func sameDisclosure(as other: CompanionDisclosureReview) -> Bool { revision == other.revision }
+}
+
+/// C03 — why a case package was not written. Nothing is substituted: the person reviews again.
+nonisolated enum CompanionDisclosureError: Error, Equatable, LocalizedError {
+    case notApproved
+    case reviewChanged
+    case originalChanged(String)
+    case originalMissing(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .notApproved: return "This case package has no approved review. Review what goes, then export."
+        case .reviewChanged: return "The case changed since the review (access, privilege, restrictions or its documents). Nothing was exported; review it again."
+        case .originalChanged(let t): return "“\(t)” is not the version that was reviewed. Nothing was exported; review it again."
+        case .originalMissing(let t): return "“\(t)” cannot be read to check it against the review. Nothing was exported; review it again."
+        }
+    }
 }
 
 /// The preview shown before a case package is written: the case, the recipient, what goes and what does not (and why).
@@ -80,6 +126,37 @@ extension AppState {
             .sorted { ($0.title, $0.objectID.uuidString) < ($1.title, $1.objectID.uuidString) }
         return CompanionPackagePreview(caseID: caseID, caseTitle: title, included: included,
                                        excluded: excluded.sorted { ($0.title, $0.reason.rawValue) < ($1.title, $1.reason.rawValue) }, passages: passages)
+    }
+
+    /// C03 — the review to approve for a case package: the preview (access checked) plus the exact digest of every
+    /// original that would travel. The export re-builds it and refuses if anything differs.
+    func companionDisclosureReview(caseID: UUID, recipient: String, includeOriginals: Bool) async throws -> CompanionDisclosureReview {
+        guard let database else { throw BackupService.BackupError.notADatabaseBackup }
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        let preview = try await companionCasePreview(caseID: caseID)
+        var items: [CompanionDisclosureReview.Item] = []
+        for i in preview.included {
+            let r = try await database.query("""
+                SELECT ko.file_id, f.content_hash FROM knowledge_objects ko JOIN files f ON f.id = ko.file_id WHERE ko.id = ? LIMIT 1;
+                """, [.uuid(i.objectID)]).first
+            items.append(.init(objectID: i.objectID, fileID: r?.uuid(0), title: i.title, contentSHA256: r?.string(1)?.lowercased()))
+        }
+        let omissions = preview.excluded.map { CompanionDisclosureReview.Omission(title: $0.title, reason: $0.reason.rawValue) }
+        return CompanionDisclosureReview(caseID: caseID, recipient: recipient, actor: NSFullUserName(), includeOriginals: includeOriginals,
+                                         items: items, omissions: omissions)
+    }
+
+    /// C03 — a private copy of an original, checked to be the approved bytes (the digest of the same bytes that are then
+    /// encrypted). Throws when it changed or cannot be read; never substitutes a newer file.
+    nonisolated static func verifiedCopy(of source: URL, expected: String?, title: String, into scratch: URL) throws -> URL {
+        let copy = scratch.appendingPathComponent("verify-\(UUID().uuidString)")
+        do { try FileManager.default.copyItem(at: source, to: copy) } catch { throw CompanionDisclosureError.originalMissing(title) }
+        guard let expected, let data = try? Data(contentsOf: copy, options: .mappedIfSafe),
+              SHA256.hash(data: data).map({ String(format: "%02x", $0) }).joined() == expected.lowercased() else {
+            try? FileManager.default.removeItem(at: copy)
+            throw CompanionDisclosureError.originalChanged(title)
+        }
+        return copy
     }
 
     nonisolated static func companionTitle(_ url: String) -> String {
@@ -154,6 +231,7 @@ extension AppState {
 
         // 1. The ledger copy: the whole library, or only the case's permitted records.
         var fileRows: [(fileID: UUID, url: URL?, contentHash: String?)] = []
+        var approvedTitles: [UUID: String]?
         let kind: CompanionPackage.Kind
         var caseLine = ""
         switch scope {
@@ -170,15 +248,26 @@ extension AppState {
                     fileRows.append((id, r.string(1).flatMap(URL.init(string:)), r.string(2)))
                 }
             }
-        case .casePackage(let caseID, let recipient):
+        case .casePackage(let caseID, let recipient, let approved):
             kind = .casePackage
+            // C03 — export only what was approved: access, privilege, restrictions and membership are checked again now.
+            guard let approved, approved.caseID == caseID, approved.recipient == recipient, approved.includeOriginals == includeOriginals else {
+                throw CompanionDisclosureError.notApproved
+            }
+            let current = try await companionDisclosureReview(caseID: caseID, recipient: recipient, includeOriginals: includeOriginals)
+            guard current.sameDisclosure(as: approved) else { throw CompanionDisclosureError.reviewChanged }
             let preview = try await companionCasePreview(caseID: caseID)
             let temp = scratch.appendingPathComponent("case.sqlite")
             let tempKey = LedgerKey.random()
             let rows = try await writeCompanionCaseLedger(preview, to: temp, key: tempKey)
             try await Task.detached { try LedgerCipher.exportCopy(from: temp, key: tempKey, to: snapshot, passphrase: passphrase) }.value
             try? FileManager.default.removeItem(at: temp)
-            if includeOriginals { fileRows = rows }
+            if includeOriginals {
+                // C03 — every original that goes is checked against the digest approved for it (below, on a private copy).
+                let digests = Dictionary(approved.items.compactMap { i in i.fileID.map { ($0, i) } }, uniquingKeysWith: { a, _ in a })
+                fileRows = rows.map { (fileID: $0.fileID, url: $0.url, contentHash: digests[$0.fileID]?.contentSHA256) }
+                approvedTitles = digests.mapValues(\.title)
+            }
             caseLine = " Case “\(preview.caseTitle)” for \(recipient): \(preview.included.count) document(s), \(preview.excluded.count) left out."
         }
 
@@ -191,12 +280,20 @@ extension AppState {
         for root in bookmarks.roots { if let u = try? bookmarks.resolve(root) { opened.append(u) } }
         defer { for u in opened { bookmarks.stopAccessing(u) } }
         for row in fileRows {
-            guard let url = row.url, let readableURL = await companionReadableOriginal(url, contentHash: row.contentHash) else { unreadable += 1; continue }
+            let title = approvedTitles?[row.fileID] ?? row.url?.lastPathComponent ?? ""
+            guard let url = row.url, let readableURL = await companionReadableOriginal(url, contentHash: row.contentHash) else {
+                if approvedTitles != nil { throw CompanionDisclosureError.originalMissing(title) }   // C03: never silently left out
+                unreadable += 1; continue
+            }
             let name = UUID().uuidString.lowercased() + "." + CompanionPackage.encryptedExtension
             let out = scratch.appendingPathComponent(name)
+            // C03 — a case package encrypts a private copy whose digest is the approved one (the same bytes).
+            let bytes = approvedTitles != nil ? try Self.verifiedCopy(of: readableURL, expected: row.contentHash, title: title, into: scratch) : readableURL
             do {
-                try CompanionPackage.encryptFile(readableURL, to: out, key: packageKey)
+                try CompanionPackage.encryptFile(bytes, to: out, key: packageKey)
+                if bytes != readableURL { try? FileManager.default.removeItem(at: bytes) }
             } catch {
+                if approvedTitles != nil { throw error }
                 KalsmritikoshLog.storage.error("Companion package: an original was not encrypted: \(error.localizedDescription, privacy: .public)")
                 unreadable += 1; continue
             }

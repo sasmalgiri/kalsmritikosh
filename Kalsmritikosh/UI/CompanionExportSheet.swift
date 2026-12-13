@@ -26,12 +26,17 @@ struct CompanionExportSheet: View {
     @State private var preview: CompanionPackagePreview?
     @State private var problem: String?
     @State private var loading = false
+    /// C03 (2026-12-13) — the versioned review the permission is given for; rebuilt (and the permission cleared) whenever
+    /// the case, the recipient or the originals choice changes. A late answer for an earlier selection is discarded.
+    @State private var review: CompanionDisclosureReview?
+    @State private var selection = 0
 
     private var ready: Bool {
         switch choice {
         case .personal: return true
         case .casePackage:
-            return caseID != nil && permitted && !recipient.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (preview?.included.isEmpty == false)
+            return caseID != nil && permitted && review != nil && !recipient.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                && (preview?.included.isEmpty == false)
         }
     }
 
@@ -67,7 +72,7 @@ struct CompanionExportSheet: View {
                 Button(CaseContextText.text("companion.export.cancel", "Cancel")) { onCancel() }.keyboardShortcut(.cancelAction)
                 Button(CaseContextText.text("companion.export.go", "Export…")) {
                     let scope: CompanionExportScope = choice == .personal ? .personalArchive
-                        : .casePackage(caseID: caseID ?? UUID(), recipient: recipient.trimmingCharacters(in: .whitespacesAndNewlines))
+                        : .casePackage(caseID: caseID ?? UUID(), recipient: recipient.trimmingCharacters(in: .whitespacesAndNewlines), approved: review)
                     onExport(scope, includeOriginals)
                 }
                 .keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent).disabled(!ready)
@@ -78,6 +83,8 @@ struct CompanionExportSheet: View {
         .frame(width: 620, height: 640)
         .task { await loadCases() }
         .onChange(of: caseID) { _, _ in Task { await loadPreview() } }
+        .onChange(of: recipient) { _, _ in Task { await loadPreview() } }
+        .onChange(of: includeOriginals) { _, _ in Task { await loadPreview() } }
     }
 
     @ViewBuilder private var casePreview: some View {
@@ -122,10 +129,19 @@ struct CompanionExportSheet: View {
     }
 
     private func loadPreview() async {
-        preview = nil; problem = nil
+        selection += 1
+        let mine = selection
+        preview = nil; review = nil; problem = nil; permitted = false
         guard let caseID else { return }
-        loading = true; defer { loading = false }
-        do { preview = try await appState.companionCasePreview(caseID: caseID) } catch {
+        let who = recipient.trimmingCharacters(in: .whitespacesAndNewlines)
+        loading = true; defer { if mine == selection { loading = false } }
+        do {
+            let p = try await appState.companionCasePreview(caseID: caseID)
+            let r = try await appState.companionDisclosureReview(caseID: caseID, recipient: who, includeOriginals: includeOriginals)
+            guard mine == selection else { return }      // an answer for an earlier selection
+            preview = p; review = r
+        } catch {
+            guard mine == selection else { return }
             KalsmritikoshLog.app.error("Companion export: preview failed: \(error.localizedDescription, privacy: .public)")
             problem = error.localizedDescription
         }
