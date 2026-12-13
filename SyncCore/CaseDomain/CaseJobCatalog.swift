@@ -14,7 +14,7 @@ public nonisolated enum CaseJobCatalog {
 
     /// Every pilot job the phone runs as a professional job (the investigator pilot has its own screens; listed for the
     /// work-product register only).
-    public static var pilot: [CaseJobDefinition] { investigator + lawyer + hr + forensic + siu + journalist + researcher }
+    public static var pilot: [CaseJobDefinition] { investigator + lawyer + hr + forensic + siu + journalist + researcher + genealogist }
 
     public static func definition(_ id: String) -> CaseJobDefinition? { pilot.first { $0.id == id } }
 
@@ -313,5 +313,52 @@ public nonisolated enum CaseJobCatalog {
             CaseJobField("searchLog", .longText, required: true), CaseJobField("issuedWork", .longText, required: true),
             CaseJobField("reopenTrigger", .longText, required: true),
         ], citations: .none, title: "corpusDescription"),
+    ]
+
+    // MARK: Genealogist
+
+    static let genealogist: [CaseJobDefinition] = [
+        CaseJobDefinition("gen.research-plan", .genealogist, order: 1, pilot: 1, doc: "IMP", op: "open", kind: .intake, fields: [
+            CaseJobField("question", .longText, required: true), CaseJobField("person", .text, required: true),
+            CaseJobField("relationship", .text), CaseJobField("place", .text, required: true), CaseJobField("period", .text, required: true),
+            CaseJobField("jurisdictionsToSearch", .longText, required: true), CaseJobField("recordTypes", .longText, required: true),
+        ], citations: .none, title: "question"),
+        // Every search, including the ones that found nothing, with the coverage it had (the Mac's structured outcome).
+        CaseJobDefinition("gen.research-log", .genealogist, order: 2, pilot: 2, doc: "LOG", op: "produce", kind: .register, fields: [
+            CaseJobField("repository", .text, required: true), CaseJobField("collection", .text, required: true),
+            CaseJobField("searchVariants", .text, required: true),
+            CaseJobField("outcome", .choice, required: true, choices: GNSearchOutcome.allCases.map(\.rawValue)),
+            CaseJobField("coverage", .longText), CaseJobField("result", .longText), CaseJobField("item", .evidence),
+        ], citations: .optional, title: "collection"),
+        CaseJobDefinition("gen.originals", .genealogist, order: 3, pilot: 3, doc: "PRS", op: "seal", kind: .register, fields: [
+            CaseJobField("item", .evidence, required: true), CaseJobField("fullCitation", .longText, required: true),
+            CaseJobField("collectionContext", .text, required: true), CaseJobField("page", .text, required: true),
+            CaseJobField("entryNumber", .text), CaseJobField("imageReference", .text),
+        ], citations: .optional, title: "fullCitation"),
+        ask("gen.ask", .genealogist, order: 4, pilot: 4),
+        // Same-name candidates stay distinct until evidence resolves identity; a match is a reviewed, revisable decision.
+        CaseJobDefinition("gen.same-person", .genealogist, order: 7, pilot: 5, doc: "RPT", op: "record", kind: .register, fields: [
+            CaseJobField("candidateA", .text, required: true), CaseJobField("candidateB", .text, required: true),
+            CaseJobField("comparison", .longText, required: true),
+            CaseJobField("decision", .choice, required: true, choices: ["keptDistinct", "samePerson"]),
+            CaseJobField("reasons", .longText, required: true), CaseJobField("sources", .records, recordsOf: ["gen.originals"]),
+        ], citations: .optional, title: "candidateA"),
+        CaseJobDefinition("gen.conflicts", .genealogist, order: 10, pilot: 6, doc: "RPT", op: "produce", kind: .register, fields: [
+            CaseJobField("point", .text, required: true), CaseJobField("evidenceA", .longText, required: true),
+            CaseJobField("evidenceB", .longText, required: true), CaseJobField("informantKnowledge", .longText, required: true),
+            CaseJobField("sources", .records, recordsOf: ["gen.originals"]), CaseJobField("resolution", .longText),
+            CaseJobField("nextAction", .longText),
+        ], citations: .optional, title: "point", open: CaseJobCondition("resolution", [""])),
+        CaseJobDefinition("gen.proof-argument", .genealogist, order: 14, pilot: 7, doc: "RPT", op: "produce", kind: .report, fields: [
+            CaseJobField("recipient", .text, required: true), CaseJobField("conclusion", .longText, required: true),
+            CaseJobField("searches", .records, required: true, recordsOf: ["gen.research-log"]),
+            CaseJobField("sources", .records, required: true, recordsOf: ["gen.originals"]),
+            CaseJobField("candidates", .records, recordsOf: ["gen.same-person"]), CaseJobField("conflicts", .records, recordsOf: ["gen.conflicts"]),
+            CaseJobField("correlation", .longText, required: true),
+        ], citations: .optional, title: "conclusion"),
+        CaseJobDefinition("gen.close-question", .genealogist, order: 16, pilot: 8, doc: "EXP", op: "produce", kind: .closure, fields: [
+            CaseJobField("conclusion", .longText, required: true), CaseJobField("remainingLeads", .longText),
+            CaseJobField("revisionTrigger", .longText, required: true),
+        ], citations: .none, title: "conclusion"),
     ]
 }

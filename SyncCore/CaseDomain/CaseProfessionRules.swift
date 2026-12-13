@@ -251,6 +251,21 @@ public nonisolated enum EditorialInterventionKind: String, Codable, Sendable, Ca
     public static func fits(_ asInSource: String, _ transcription: String) -> Bool { transcription.contains(asInSource) }
 }
 
+// MARK: - Genealogist (from GenealogyProofStandard.swift)
+
+public nonisolated enum GNSearchOutcome: String, Codable, Sendable, CaseIterable {
+    /// Searched and found what is recorded.
+    case found
+    /// Searched the stated coverage and found nothing (a negative search — it counts).
+    case negative
+    /// Part of the collection could not be searched (damaged, missing years, closed).
+    case partial
+    /// A negative or partial search counts only with the coverage that was searched.
+    public func coverageMissing(_ coverage: String?) -> Bool {
+        self != .found && (coverage ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+}
+
 // MARK: - Applying the rules to a job record
 
 public nonisolated enum CaseProfessionRules {
@@ -299,6 +314,9 @@ public nonisolated enum CaseProfessionRules {
                 : [CaseJobProblem("interventionAsInSource", "res.interventionNotInTranscription")]
         case "res.bibliography":
             return v["checkResult"] == "discrepanciesFound" && blank(v, "discrepancies") ? [CaseJobProblem("discrepancies", "required")] : []
+        case "gen.research-log":
+            guard let o = GNSearchOutcome(rawValue: v["outcome"] ?? ""), o.coverageMissing(v["coverage"]) else { return [] }
+            return [CaseJobProblem("coverage", "gen.coverageRequired")]
         default: return []
         }
     }

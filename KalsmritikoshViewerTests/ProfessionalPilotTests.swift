@@ -801,4 +801,100 @@ struct ProfessionalPilotTests {
         #expect(await store.reopenCase(c.id, reason: "1856 volume found", as: f.owner).value != nil)
         #expect(await store.stageHistory(of: c.id, as: f.owner).value?.map(\.closed) == [true, false])
     }
+
+    @Test("Genealogist (8 jobs): question and plan → research log → source citations → search → same-name candidates → conflicting evidence → proof argument → complete the question; scenario: two namesakes kept distinct, a negative register search with its coverage, a later matching record revising the proof without overwriting it")
+    func genealogistPilot() async throws {
+        let f = try await PilotFixture.make("gen"); defer { f.cleanUp() }
+        var store = f.store
+        let c = try await f.openCase("Parentage of John Hale (b. c. 1842)", .genealogist, country: "GB", assignment: "genealogist.relationship",
+                                     jurisdiction: "GB-WLS", recipients: ["Client"])
+        let plan = ["question": "Who were the parents of John Hale, born about 1842 in Monmouthshire?", "person": "John Hale", "relationship": "Parents",
+                    "place": "Monmouthshire", "period": "1835–1850", "jurisdictionsToSearch": "Monmouthshire parishes; Newport registration district",
+                    "recordTypes": "Baptisms, civil births, 1851 census"]
+        #expect(await store.saveJobRecord("gen.research-plan", fields: plan, in: c.id, as: f.viewer).unavailable?.reason == .notPermitted)
+        let opened = try #require(await store.saveJobRecord("gen.research-plan", fields: plan, in: c.id, as: f.owner).value)
+
+        // gen.research-log — the negative search counts only with its coverage.
+        var neg = ["repository": "Gwent Archives", "collection": "St Woolos baptism register", "searchVariants": "Hale, Hail, Hayle", "outcome": "negative"]
+        #expect(await store.saveJobRecord("gen.research-log", fields: neg, in: c.id, as: f.worker).unavailable?.intended == "coverage:gen.coverageRequired")
+        neg["coverage"] = "1838–1846 complete; 1840 pages 3–4 damaged"
+        let negative = try #require(await store.saveJobRecord("gen.research-log", fields: neg, in: c.id, as: f.worker).value)
+
+        // gen.originals
+        let census = try await f.source("1851 census, Newport, folio 14", ["John Hale, son, 9, scholar, born Mon. Newport", "Thomas Hale, head, 41, collier"], in: c.id)
+        let census2 = try await f.source("1851 census, Abergavenny, folio 3", ["John Hale, lodger, 9, born Mon. Llanover"], in: c.id)
+        let o1 = try #require(await store.saveJobRecord("gen.originals", fields: ["item": census.id.uuidString, "fullCitation": "1851 census, HO 107/2460, f. 14, p. 21, Newport",
+                                                                                  "collectionContext": "HO 107", "page": "21", "entryNumber": "schedule 88"],
+                                                        citing: [try await f.cite("son, 9", in: c.id)], in: c.id, as: f.worker).value)
+        let o2 = try #require(await store.saveJobRecord("gen.originals", fields: ["item": census2.id.uuidString, "fullCitation": "1851 census, HO 107/2461, f. 3, p. 5, Abergavenny",
+                                                                                  "collectionContext": "HO 107", "page": "5"],
+                                                        citing: [try await f.cite("lodger, 9", in: c.id)], in: c.id, as: f.worker).value)
+
+        // gen.ask
+        let found = try #require(await store.findPassages("John Hale", in: c.id, as: f.owner).value)
+        #expect(await store.recordJobSearch("gen.ask", question: "Where is a John Hale aged 9 in 1851?", result: found, in: c.id, as: f.owner).value?.citations.count == 2)
+
+        // gen.same-person — two namesakes kept distinct, with reasons; a reviewer accepts the decision.
+        let namesakes = try #require(await store.saveJobRecord("gen.same-person", fields: [
+            "candidateA": "John Hale, son of Thomas, Newport", "candidateB": "John Hale, lodger, Abergavenny",
+            "comparison": "Same age; different birthplaces (Newport / Llanover); one with a father, one a lodger.", "decision": "keptDistinct",
+            "reasons": "Birthplaces differ; no shared associates.", "sources": [o1, o2].map(\.id.uuidString).joined(separator: ",")],
+            in: c.id, as: f.worker).value)
+        #expect(await store.decideJobRecord(namesakes.id, accept: true, note: "Agree: two people", as: f.reviewer).value?.status == .accepted)
+
+        // gen.conflicts — open until resolved; a proof cannot rely on it while open.
+        let conflict = try #require(await store.saveJobRecord("gen.conflicts", fields: [
+            "point": "Birthplace of John, son of Thomas", "evidenceA": "1851: born Newport", "evidenceB": "Family bible: born Caerleon",
+            "informantKnowledge": "The census informant was the father; the bible entry was written decades later.",
+            "sources": o1.id.uuidString], in: c.id, as: f.worker).value)
+
+        // gen.proof-argument v1 — on the negative search, the census and the kept-apart namesake.
+        var proof = ["recipient": "Client", "conclusion": "John Hale (b. c. 1842, Newport) was the son of Thomas Hale, collier.",
+                     "searches": negative.id.uuidString, "sources": o1.id.uuidString, "candidates": namesakes.id.uuidString,
+                     "conflicts": conflict.id.uuidString, "correlation": "The 1851 household names Thomas as head and John as son."]
+        let p1 = try #require(await store.saveJobRecord("gen.proof-argument", fields: proof, in: c.id, as: f.worker).value)
+        for r in [negative, o1, conflict, p1] { _ = await store.decideJobRecord(r.id, accept: true, note: "Checked", as: f.reviewer) }
+        let draft = CaseReportDraft(recipient: "Client", language: "en", template: "gen.proof-argument", findingIDs: [], jobRecordIDs: [p1.id])
+        #expect(try #require(await store.previewReport(draft, in: c.id, as: f.owner).value).problems.contains(.professional("gen.conflictUnresolved")))
+        _ = await store.saveJobRecord("gen.conflicts", fields: [
+            "point": "Birthplace of John, son of Thomas", "evidenceA": "1851: born Newport", "evidenceB": "Family bible: born Caerleon",
+            "informantKnowledge": "The census informant was the father; the bible entry was written decades later.", "sources": o1.id.uuidString,
+            "resolution": "Caerleon lies in Newport registration district; both describe the same place at different scales."], revising: conflict.id, in: c.id, as: f.worker)
+        _ = await store.decideJobRecord(conflict.id, accept: true, note: "Resolved", as: f.reviewer)
+        let (v1, text1, check1) = try await f.issueAndRead(draft, in: c.id, on: store)
+        #expect(check1.passed)
+        for line in ["Outcome: Searched; nothing found", "Coverage searched (years, places, volumes): 1838–1846 complete; 1840 pages 3–4 damaged",
+                     "Decision: Kept as two people", "Candidate 2: John Hale, lodger, Abergavenny", "Full citation: 1851 census, HO 107/2460, f. 14, p. 21, Newport"] {
+            #expect(text1.contains(PilotFixture.flat(line)), "\(line)")
+        }
+
+        // A later matching record: the baptism found; the proof revised (revision 2) and issued as version 2; version 1 kept.
+        let bap = try await f.source("Llanover baptism register 1842", ["1842 March 6 John son of Thomas and Ann Hale, collier"], in: c.id)
+        let o3 = try #require(await store.saveJobRecord("gen.originals", fields: ["item": bap.id.uuidString, "fullCitation": "Llanover baptisms 1842, entry 112",
+                                                                                  "collectionContext": "Parish register", "page": "14", "entryNumber": "112"],
+                                                        citing: [try await f.cite("son of Thomas and Ann", in: c.id)], in: c.id, as: f.worker).value)
+        proof["sources"] = [o1, o3].map(\.id.uuidString).joined(separator: ",")
+        proof["conclusion"] = "John Hale (bapt. 6 March 1842, Llanover) was the son of Thomas and Ann Hale."
+        let p2 = try #require(await store.saveJobRecord("gen.proof-argument", fields: proof, revising: p1.id, in: c.id, as: f.worker).value)
+        #expect(p2.revision == 2)
+        #expect(await store.jobRecord(p1.id, revision: 1, as: f.owner).value?.fields["conclusion"]?.contains("Newport") == true, "revision 1 not overwritten")
+        for r in [o3, p2] { _ = await store.decideJobRecord(r.id, accept: true, note: "Checked", as: f.reviewer) }
+        let (v2, text2, check2) = try await f.issueAndRead(draft, in: c.id, on: store)
+        #expect(check2.passed && v2.version == v1.version + 1 && v2.supersedes == v1.id)
+        #expect(text2.contains(PilotFixture.flat("Full citation: Llanover baptisms 1842, entry 112")) && !text1.contains("Llanoverbaptisms"))
+        #expect(await store.reportIssues(in: c.id, as: f.owner).value?.filter(\.issued).count == 2, "version 1 is kept beside version 2")
+        #expect(v1.receipt?.findings.contains(CaseReportFindingRef(id: p1.id, revision: 1)) == true && v2.receipt?.findings.contains(CaseReportFindingRef(id: p1.id, revision: 2)) == true)
+
+        // Amended source → the citation resting on it is looked at again.
+        _ = try await f.amend(census2, ["John Hale, lodger, 19, born Mon. Llanover"], reason: "Age misread")
+        #expect(await store.jobRecord(o2.id, as: f.owner).value?.status == .needsReview)
+
+        store = await f.relaunch()
+        #expect(await store.jobRecord(opened.id, as: f.owner).value?.fields == opened.fields)
+        let closed = try #require(await store.closeWithJobRecord("gen.close-question", fields: [
+            "conclusion": "Parents: Thomas and Ann Hale.", "remainingLeads": "Ann's maiden name", "revisionTrigger": "A marriage record naming Ann's father"],
+            reason: "Question answered", recipient: "Client", reopenConditions: "A marriage record naming Ann's father", in: c.id, as: f.owner).value)
+        #expect(closed.unresolved.contains { $0.hasPrefix("gen.originals: 1851 census, HO 107/2461") })
+        #expect(await store.reopenCase(c.id, reason: "Marriage record found", as: f.owner).value != nil)
+    }
 }

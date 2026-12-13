@@ -70,6 +70,14 @@ nonisolated enum ProfessionalJobWords {
         case "res.interpretation": return ViewerText.text("job.res.interpretation", "Compare interpretations", language: l)
         case "res.bibliography": return ViewerText.text("job.res.bibliography", "Bibliography and citation check", language: l)
         case "res.matter-closure": return ViewerText.text("job.res.matter-closure", "Archive research project", language: l)
+        case "gen.research-plan": return ViewerText.text("job.gen.research-plan", "Research question and plan", language: l)
+        case "gen.research-log": return ViewerText.text("job.gen.research-log", "Research log", language: l)
+        case "gen.originals": return ViewerText.text("job.gen.originals", "Source citations and images", language: l)
+        case "gen.ask": return ViewerText.text("job.gen.ask", "Search family records", language: l)
+        case "gen.same-person": return ViewerText.text("job.gen.same-person", "Compare same-name candidates", language: l)
+        case "gen.conflicts": return ViewerText.text("job.gen.conflicts", "Resolve conflicting evidence", language: l)
+        case "gen.proof-argument": return ViewerText.text("job.gen.proof-argument", "Write proof argument", language: l)
+        case "gen.close-question": return ViewerText.text("job.gen.close-question", "Complete research question", language: l)
         default: return jobID
         }
     }
@@ -272,6 +280,34 @@ nonisolated enum ProfessionalJobWords {
         case "permittedMaterials": return ViewerText.text("jobfield.permittedMaterials", "Permitted materials", language: l)
         case "searchLog": return ViewerText.text("jobfield.searchLog", "Search log", language: l)
         case "issuedWork": return ViewerText.text("jobfield.issuedWork", "Issued work", language: l)
+        case "person": return ViewerText.text("jobfield.person", "Person", language: l)
+        case "relationship": return ViewerText.text("jobfield.relationship", "Relationship", language: l)
+        case "place": return ViewerText.text("jobfield.place", "Place", language: l)
+        case "jurisdictionsToSearch": return ViewerText.text("jobfield.jurisdictionsToSearch", "Jurisdictions to search", language: l)
+        case "recordTypes": return ViewerText.text("jobfield.recordTypes", "Record types", language: l)
+        case "searchVariants": return ViewerText.text("jobfield.searchVariants", "Name and spelling variants searched", language: l)
+        case "coverage": return ViewerText.text("jobfield.coverage", "Coverage searched (years, places, volumes)", language: l)
+        case "result": return ViewerText.text("jobfield.result", "Result", language: l)
+        case "fullCitation": return ViewerText.text("jobfield.fullCitation", "Full citation", language: l)
+        case "collectionContext": return ViewerText.text("jobfield.collectionContext", "Collection", language: l)
+        case "page": return ViewerText.text("jobfield.page", "Page", language: l)
+        case "entryNumber": return ViewerText.text("jobfield.entryNumber", "Entry number", language: l)
+        case "imageReference": return ViewerText.text("jobfield.imageReference", "Image reference", language: l)
+        case "candidateA": return ViewerText.text("jobfield.candidateA", "Candidate 1", language: l)
+        case "candidateB": return ViewerText.text("jobfield.candidateB", "Candidate 2", language: l)
+        case "comparison": return ViewerText.text("jobfield.comparison", "Age, occupation, residence and associates compared", language: l)
+        case "decision": return ViewerText.text("jobfield.decision", "Decision", language: l)
+        case "reasons": return ViewerText.text("jobfield.reasons", "Reasons", language: l)
+        case "sources": return ViewerText.text("jobfield.sources", "Sources", language: l)
+        case "evidenceA": return ViewerText.text("jobfield.evidenceA", "First piece of evidence", language: l)
+        case "evidenceB": return ViewerText.text("jobfield.evidenceB", "Conflicting evidence", language: l)
+        case "informantKnowledge": return ViewerText.text("jobfield.informantKnowledge", "What each informant could know", language: l)
+        case "resolution": return ViewerText.text("jobfield.resolution", "Resolution", language: l)
+        case "searches": return ViewerText.text("jobfield.searches", "Searches relied on", language: l)
+        case "candidates": return ViewerText.text("jobfield.candidates", "Candidates compared", language: l)
+        case "correlation": return ViewerText.text("jobfield.correlation", "Correlation of the evidence", language: l)
+        case "remainingLeads": return ViewerText.text("jobfield.remainingLeads", "Remaining leads", language: l)
+        case "revisionTrigger": return ViewerText.text("jobfield.revisionTrigger", "New evidence that would justify revision", language: l)
         default: return id
         }
     }
@@ -361,6 +397,10 @@ nonisolated enum ProfessionalJobWords {
         case "conjecture": return ViewerText.text("jobchoice.conjecture", "Conjectural reading", language: l)
         case "allMatch": return ViewerText.text("jobchoice.allMatch", "Every quotation matches its source", language: l)
         case "discrepanciesFound": return ViewerText.text("jobchoice.discrepanciesFound", "Discrepancies found", language: l)
+        case "negative": return ViewerText.text("jobchoice.negative", "Searched; nothing found", language: l)
+        case "partial": return ViewerText.text("jobchoice.partial", "Partly searched", language: l)
+        case "keptDistinct": return ViewerText.text("jobchoice.keptDistinct", "Kept as two people", language: l)
+        case "samePerson": return ViewerText.text("jobchoice.samePerson", "The same person (reviewed match)", language: l)
         default: return PrivilegeBasis.allCases.first { $0.code == v }.map { $0.label } ?? v
         }
     }
@@ -405,6 +445,8 @@ nonisolated enum ProfessionalJobWords {
         case "jrn.replyAffects": return ViewerText.text("jobrule.jrn.replyAffects", "A reply received since concerns this paragraph; look at it again and revise it.", language: l)
         case "res.interventionNotInTranscription": return ViewerText.text("jobrule.res.interventionNotInTranscription", "The passage is not in the transcription; the transcription is never changed to fit a reading.", language: l)
         case "res.quotationWithoutReference": return ViewerText.text("jobrule.res.quotationWithoutReference", "A quotation cites an item whose archival reference is not in the bibliography.", language: l)
+        case "gen.coverageRequired": return ViewerText.text("jobrule.gen.coverageRequired", "A search that found nothing (or only part) needs the coverage searched.", language: l)
+        case "gen.conflictUnresolved": return ViewerText.text("jobrule.gen.conflictUnresolved", "A conflict the proof relies on is not resolved.", language: l)
         default: return r
         }
     }

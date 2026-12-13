@@ -126,6 +126,12 @@ extension CaseStore {
     /// Rules a profession applies when its records leave the case.
     func reportProblems(_ db: CaseSQL, _ r: CaseJobRecord, _ d: CaseReportDraft, _ caseID: UUID) throws -> [String] {
         switch r.jobID {
+        case "gen.proof-argument":
+            // A proof argument resolves the material conflicts it relies on (GenealogyProofElements.proofGaps).
+            for id in CaseJobRules.ids(r.fields["conflicts"]).compactMap(UUID.init(uuidString:)) {
+                if let x = try jobRecordRow(db, id, revision: nil, restrictedVisible: true), (x.fields["resolution"] ?? "").isEmpty { return ["gen.conflictUnresolved"] }
+            }
+            return []
         case "jrn.fact-verification":
             return try repliesAffecting(db, r).isEmpty ? [] : ["jrn.replyAffects"]
         case "hr.findings-memo":

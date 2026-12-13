@@ -13,14 +13,9 @@
 
 import Foundation
 
-public nonisolated enum GNSearchOutcome: String, Codable, Sendable, CaseIterable {
-    /// Searched and found what is recorded.
-    case found
-    /// Searched the stated coverage and found nothing (a negative search — it counts).
-    case negative
-    /// Part of the collection could not be searched (damaged, missing years, closed).
-    case partial
-    public var label: String {
+// The cases and the coverage rule are shared (SyncCore/CaseDomain/CaseProfessionRules.swift); the words stay here.
+public extension GNSearchOutcome {
+    var label: String {
         switch self {
         case .found: return CaseContextText.text("gen.outcome.found", "found")
         case .negative: return CaseContextText.text("slice.gen.noResult", "no result")
@@ -58,7 +53,7 @@ nonisolated public extension GenealogyProofFile {
         if log.isEmpty { o.append(CaseContextText.text("gen.gap.noSearch", "No search recorded")) }
         let unclassified = log.filter { $0.outcome == nil }.count
         if unclassified > 0 { o.append(String(format: CaseContextText.text("gen.gap.unclassified", "%lld search result(s) not classified"), unclassified)) }
-        let noCoverage = log.filter { $0.outcome != nil && $0.outcome != .found && Self.blank($0.coverage) }.count
+        let noCoverage = log.filter { $0.outcome?.coverageMissing($0.coverage) == true }.count
         if noCoverage > 0 { o.append(String(format: CaseContextText.text("gen.gap.coverage", "%lld negative or partial search(es) without the coverage searched"), noCoverage)) }
         if Self.blank(p.researchScope) { o.append(CaseContextText.text("gen.gap.scope", "The scope and adequacy of the research are not documented")) }
         if p.assertions.isEmpty { o.append(CaseContextText.text("gen.gap.assertions", "No material assertion recorded with its citation")) }

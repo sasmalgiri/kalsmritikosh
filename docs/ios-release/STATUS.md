@@ -134,6 +134,7 @@ practitioner approval is claimed.
 | siu | 7 | 7 | ProfessionalPilotTests/siuPilot — pass | compiled (build-for-testing), not run | 0 | 0 |
 | jrn | 8 | 8 | ProfessionalPilotTests/journalistPilot — pass | compiled (build-for-testing), not run | 0 | 0 |
 | res | 8 | 8 | ProfessionalPilotTests/researcherPilot — pass | compiled (build-for-testing), not run | 0 | 0 |
+| gen | 8 | 8 | ProfessionalPilotTests/genealogistPilot — pass | compiled (build-for-testing), not run | 0 | 0 |
 
 Reconciliation with `Kalsmritikosh/WorkCenter/WCJobDefinitionsData.swift`:
 
