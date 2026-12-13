@@ -100,6 +100,16 @@ public nonisolated struct CaseIssuanceContext: Sendable, Codable, Equatable {
     public var translationOf: UUID?
     /// The Mac's region at issue — recorded, never used to choose anything.
     public var macRegion: String?
+    // Form standards §C — optional, so an output recorded earlier still decodes.
+    /// The registry entry the output was issued under (CaseTemplateRegistry).
+    public var form: CaseTemplateStamp?
+    /// Who did what: author, reviewer, the recorder of an external decision, the signer (with the evidence of signing).
+    public var roles: CaseIssueRoles?
+    /// An amendment names the exact issued output it amends, and that output's file digest.
+    public var amends: UUID?
+    public var amendsSHA256: String?
+    /// The reader the output's text was verified with and the known extraction limits of its language.
+    public var reading: String?
 
     public var appLanguage: AppLanguage { AppLanguage(rawValue: language) ?? .en }
     public var reportPaper: CaseReportPaper { CaseReportPaper(rawValue: paper) ?? .a4 }
@@ -108,12 +118,15 @@ public nonisolated struct CaseIssuanceContext: Sendable, Codable, Equatable {
 public nonisolated enum CaseIssuanceError: LocalizedError, Equatable, Sendable {
     case deviationNeedsReason(defaultPaper: String, chosen: String)
     case unknownTemplate(String)
+    case amendmentTarget
     public var errorDescription: String? {
         switch self {
         case .deviationNeedsReason(let d, let c):
             return String(format: CaseContextText.text("issue.error.deviation", "The paper differs from this output's default (%1$@ → %2$@). Say why before issuing it."), d, c)
         case .unknownTemplate(let t):
             return String(format: CaseContextText.text("issue.error.template", "No output template “%@” exists in this build."), t)
+        case .amendmentTarget:
+            return CaseContextText.text("issue.error.amends", "An amendment must name an output of this case issued from the same template.")
         }
     }
 }
@@ -125,10 +138,15 @@ public nonisolated struct CaseIssuanceChoice: Sendable, Equatable {
     public var paper: CaseReportPaper?
     public var deviationReason: String?
     public var translationOf: UUID?
+    /// Form standards §C — the issued output this one amends, and who signs it (with the evidence of signing).
+    public var amends: UUID?
+    public var signer: String?
+    public var signatureEvidence: String?
     public init(recipient: CaseOutputRecipient, language: AppLanguage? = nil, paper: CaseReportPaper? = nil,
-                deviationReason: String? = nil, translationOf: UUID? = nil) {
+                deviationReason: String? = nil, translationOf: UUID? = nil, amends: UUID? = nil, signer: String? = nil, signatureEvidence: String? = nil) {
         self.recipient = recipient; self.language = language; self.paper = paper
         self.deviationReason = deviationReason; self.translationOf = translationOf
+        self.amends = amends; self.signer = signer; self.signatureEvidence = signatureEvidence
     }
 }
 
@@ -183,7 +201,7 @@ public nonisolated enum CaseIssuanceDefaults {
             throw CaseIssuanceError.deviationNeedsReason(defaultPaper: defPaper.rawValue, chosen: paper.rawValue)
         }
         let lang = choice.language ?? defLang
-        return CaseIssuanceContext(templateID: deliverable.templateID, templateVersion: deliverable.version, recipient: choice.recipient,
+        var out = CaseIssuanceContext(templateID: deliverable.templateID, templateVersion: deliverable.version, recipient: choice.recipient,
                                    language: lang.rawValue, languageSource: choice.language == nil || choice.language == defLang ? defLangSource : .chosen,
                                    interfaceLanguage: interface.rawValue, paper: paper.rawValue,
                                    paperSource: paper == defPaper ? defPaperSource : .chosen, defaultPaper: defPaper.rawValue,
@@ -191,6 +209,13 @@ public nonisolated enum CaseIssuanceDefaults {
                                    caseContextRevision: context?.revision, country: context?.country,
                                    packID: context?.packID, packVersion: context?.packVersion,
                                    translationOf: choice.translationOf, macRegion: macRegion)
+        out.form = CaseTemplateRegistry.entry(deliverable.templateID, country: context?.country)?.stamp
+        out.amends = choice.amends
+        out.reading = CaseIssuedReading.note(lang)
+        if choice.signer != nil || choice.signatureEvidence != nil {
+            out.roles = CaseIssueRoles(signer: choice.signer, signatureEvidence: choice.signatureEvidence)
+        }
+        return out
     }
 }
 
@@ -230,6 +255,17 @@ public nonisolated enum CaseIssuedText {
         if let rev = i.caseContextRevision { lines.append("- " + CaseContextText.text("issue.block.context", "Case context revision") + ": \(rev)") }
         if let p = i.packID { lines.append("- " + CaseContextText.text("issue.block.procedure", "Procedure") + ": \(p)" + (i.packVersion.map { " · \($0)" } ?? "")) }
         if let t = i.translationOf { lines.append("- " + CaseContextText.text("issue.block.translationOf", "Translation of the issued output") + ": \(t.uuidString)") }
+        // Form standards §C — the form's identity, who did what, the amendment link and the reading note.
+        if let f = i.form {
+            var line = "- " + CaseContextText.text("issue.block.form", "Form") + ": \(f.kind.label) · \(f.id) · " + CaseContextText.text("issue.block.edition", "edition") + " \(f.edition) · \(f.jurisdiction) · \(f.review.label)"
+            if let a = f.authority { line += " · \(a)" }
+            lines.append(line)
+        }
+        if let r = i.roles { lines += r.lines }
+        if let a = i.amends {
+            lines.append("- " + CaseContextText.text("issue.block.amends", "Amends the issued output") + ": \(a.uuidString)" + (i.amendsSHA256.map { " (SHA-256 \($0))" } ?? ""))
+        }
+        if let r = i.reading { lines.append("- " + CaseContextText.text("issue.block.reading", "Reading") + ": \(r)") }
         return lines.joined(separator: "\n") + "\n"
     }
 }
@@ -295,4 +331,48 @@ public nonisolated struct CaseReceivedReport: Sendable, Equatable {
 public nonisolated struct CaseReceivedHeading: Sendable, Equatable {
     public let level: Int
     public let text: String
+}
+
+// MARK: - Form standards §C: roles and reading
+
+/// Who did what on an issue, each kept apart: the author, the reviewer, the recorder of a decision made elsewhere, the
+/// signer and the evidence of signing (a typed name is never a signature). The recipient is the issuance's own.
+public nonisolated struct CaseIssueRoles: Codable, Sendable, Equatable {
+    public var author: String?
+    public var reviewer: String?
+    public var decisionRecordedBy: String?
+    public var signer: String?
+    public var signatureEvidence: String?
+    public init(author: String? = nil, reviewer: String? = nil, decisionRecordedBy: String? = nil, signer: String? = nil, signatureEvidence: String? = nil) {
+        self.author = author; self.reviewer = reviewer; self.decisionRecordedBy = decisionRecordedBy
+        self.signer = signer; self.signatureEvidence = signatureEvidence
+    }
+
+    var lines: [String] {
+        var o: [String] = []
+        if let a = author { o.append("- " + CaseContextText.text("issue.role.author", "Prepared by") + ": \(a)") }
+        if let r = reviewer { o.append("- " + CaseContextText.text("issue.role.reviewer", "Reviewed by") + ": \(r)") }
+        if let d = decisionRecordedBy { o.append("- " + CaseContextText.text("issue.role.recorder", "Decision recorded by (made elsewhere)") + ": \(d)") }
+        if let s = signer {
+            let state = signatureEvidence.map { CaseContextText.text("issue.role.signed", "signed") + " — \($0)" } ?? CaseContextText.text("issue.role.notSigned", "not signed (typed name only)")
+            o.append("- " + CaseContextText.text("issue.role.signer", "Signer") + ": \(s) · \(state)")
+        }
+        return o
+    }
+}
+
+/// Form standards §C (multilingual output) — the reader an issued file's text was verified with and the known extraction
+/// limits of its language (CS5_RESULT, owner instructions 2026-12-10: PDFKit drops Devanagari conjuncts and vowel signs;
+/// they are present as Core Text ActualText, which Acrobat honours; CJK extracts correctly).
+public nonisolated enum CaseIssuedReading {
+    public static func note(_ language: AppLanguage) -> String {
+        switch language {
+        case .hi:
+            return CaseContextText.text("issue.reading.indic", "Visible text verified as drawn; PDF text copied or searched with PDFKit-based readers (Preview) loses Devanagari conjuncts and vowel signs — readers that honour ActualText (Acrobat) keep them; the Word file holds the full text.")
+        case .ja, .ko, .zhHans, .zhHant:
+            return CaseContextText.text("issue.reading.cjk", "Text verified by reading the PDF back with PDFKit and the Word file's XML.")
+        default:
+            return CaseContextText.text("issue.reading.latin", "Text verified by reading the PDF back with PDFKit and the Word file's XML.")
+        }
+    }
 }

@@ -32,6 +32,10 @@ public nonisolated protocol PersonaCaseWork: Codable, Sendable, Identifiable whe
     /// Form standards §B6 — identities that may never appear anywhere in an outgoing package of this work (body, title,
     /// file name, attachments, metadata). Empty by default.
     var protectedTerms: [String] { get }
+    /// Form standards §C — the work's material fields with their provenance (recorded in every issue's manifest).
+    var fieldRecords: [CaseFieldRecord] { get }
+    /// Form standards §C — acknowledgments recorded on the work (a filing confirmed, a publication made).
+    var externalEvents: [CaseDocumentEvent] { get }
 }
 
 /// A decision on a work product: who decided, who recorded it, on what authority, and whether it sends the work back.
@@ -57,6 +61,20 @@ nonisolated public extension PersonaCaseWork {
     /// None by default: a work whose references are typed text only (see A_RESULT for the slices that declare theirs).
     var sourceReferences: [CaseOutputSourceReference] { [] }
     var protectedTerms: [String] { [] }
+    var fieldRecords: [CaseFieldRecord] { [] }
+    var externalEvents: [CaseDocumentEvent] { [] }
+
+    /// Form standards §C — the roles of an issue from the work's own decisions: the reviewer of the latest approval, and
+    /// the person who recorded it when the decision was made by someone else. The signer comes from the issue's choice.
+    func issueRoles(author: String, base: CaseIssueRoles?) -> CaseIssueRoles {
+        var r = base ?? CaseIssueRoles()
+        r.author = author
+        if let d = decisions.last(where: { $0.kind == .approved }) {
+            r.reviewer = d.decidedBy
+            if d.recordedBy != d.decidedBy { r.decisionRecordedBy = d.recordedBy }
+        }
+        return r
+    }
 
     /// Add a decision once (a retry with the same id changes nothing).
     mutating func record(_ d: PersonaDecision) {
@@ -187,6 +205,8 @@ public actor PersonaWorkStore {
                                           render: @escaping @Sendable () throws -> String) async throws -> PersonaIssued {
         try await CaseAccessPolicy.requireChange(database, caseID: m.caseID, actor: actor, .export)
         guard let outputs else { throw PersonaWorkError.invalid("No output service.") }
+        var issuance = issuance
+        issuance.roles = m.issueRoles(author: actor, base: issuance.roles)
         let digest = StudioRecordRepository.sha256(try Self.encoder.encode(m))
         let references = m.sourceReferences
         let citations = CaseOutputService.citations(citations, adding: references)
@@ -198,7 +218,8 @@ public actor PersonaWorkStore {
             return PersonaIssued(outputID: existing.id, fileSHA256: existing.fileSHA256, reused: true)
         }
         let pkg = try await outputs.prepareIssuedDocument(caseID: m.caseID, kind: .studioReport, format: format, issuance: issuance, actor: actor,
-                                                          citations: citations, selection: selection, references: references, render: render)
+                                                          citations: citations, selection: selection, references: references,
+                                                          fields: m.fieldRecords, render: render)
         let receipt = await outputs.writeRechecked(pkg, to: url)
         guard receipt.status == .written else { throw PersonaWorkError.invalid(receipt.summary) }
         return PersonaIssued(outputID: receipt.id, fileSHA256: receipt.fileSHA256, reused: false)
@@ -214,6 +235,60 @@ public actor PersonaWorkStore {
         var copy = r
         copy.reconcileEnclosures(present: present, checkedBy: actor)
         return copy
+    }
+
+    /// Form standards §C — the audience preview of the ACTUAL outgoing package: prepared exactly as the issue would prepare
+    /// it (eligibility, protection, content checks), drawn, and read back — file name, properties, headers and footers,
+    /// hidden text, attachments, protected identities. Nothing is written or recorded.
+    public func preview<M: PersonaCaseWork>(_ m: M, format: CaseIssuedFormat, issuance: CaseIssuanceContext, fileName: String, actor: String,
+                                            render: @escaping @Sendable () throws -> String) async throws -> CaseOutgoingPreview {
+        try await CaseAccessPolicy.requireChange(database, caseID: m.caseID, actor: actor, .export)
+        guard let outputs else { throw PersonaWorkError.invalid("No output service.") }
+        var issuance = issuance
+        issuance.roles = m.issueRoles(author: actor, base: issuance.roles)
+        let references = m.sourceReferences
+        let citations = CaseOutputService.citations([], adding: references)
+        let pkg = try await outputs.prepareIssuedDocument(caseID: m.caseID, kind: .studioReport, format: format, issuance: issuance, actor: actor,
+                                                          citations: citations, selection: "preview \(M.studio) \(m.id.uuidString)", references: references,
+                                                          fields: m.fieldRecords, render: render)
+        return CaseOutgoingInspector.inspect(pkg.data, format: format, fileName: fileName, text: pkg.text, protectedTerms: m.protectedTerms,
+                                             issuance: issuance)
+    }
+
+    /// Form standards §C — the release was rejected at the preview: recorded as a refusal with the reason; the saved draft
+    /// stays exactly as it was (its revision is returned so the screen can reopen it).
+    public func rejectRelease<M: PersonaCaseWork>(_ m: M, reason: String, actor: String) async throws -> Int {
+        guard !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw PersonaWorkError.reasonRequired }
+        try await CaseAccessPolicy.requireChange(database, caseID: m.caseID, actor: actor, .export)
+        guard let outputs else { throw PersonaWorkError.invalid("No output service.") }
+        try await outputs.recordReleaseRejected(caseID: m.caseID, kind: .studioReport, actor: actor, reason: reason)
+        return try await revision(of: m)
+    }
+
+    /// Form standards §C — the work's events, each kept apart: drafts saved, reviews, decisions recorded for someone else,
+    /// files generated (to whom, amending what) and external acknowledgments.
+    public func documentEvents<M: PersonaCaseWork>(_ m: M) async throws -> [CaseDocumentEvent] {
+        try await CaseAccessPolicy.requireRead(database, caseID: m.caseID)
+        var out: [CaseDocumentEvent] = []
+        let rev = try await repo.records(studio: M.studio, caseID: m.caseID).first { $0.id == m.id }
+        if let rev { out.append(CaseDocumentEvent(kind: .drafted, by: "", detail: "revision \(rev.revision)", at: rev.updatedAt)) }
+        for d in m.decisions {
+            out.append(CaseDocumentEvent(kind: .reviewed, by: d.decidedBy, detail: d.kind.rawValue + ": " + d.reason, at: d.at))
+            if d.recordedBy != d.decidedBy {
+                out.append(CaseDocumentEvent(kind: .externalDecisionRecorded, by: d.recordedBy, detail: d.decidedBy, at: d.at))
+            }
+        }
+        let rows = try await database.query("""
+            SELECT released_by, released_at, manifest_json FROM case_document_outputs WHERE case_id = ? AND status = 'written' ORDER BY released_at;
+            """, [.uuid(m.caseID)])
+        for r in rows {
+            guard let man = r.string(2).flatMap(CaseOutputManifest.decode), man.selection.contains(m.id.uuidString), man.copyOf == nil,
+                  let i = man.issuance else { continue }
+            var detail = "\(i.templateID) → \(i.recipient.kind.rawValue)" + (i.recipient.name.map { " (\($0))" } ?? "")
+            if let a = i.amends { detail += " · amends \(a.uuidString)" }
+            out.append(CaseDocumentEvent(kind: .generated, by: r.string(0) ?? "", detail: detail, at: r.date(1)))
+        }
+        return out + m.externalEvents
     }
 
     /// Form standards §A1 — "Save a verified copy again": another file of an issue already made, from the issued file's own

@@ -85,3 +85,15 @@ was checked; nothing here is a marketing claim.
 
 Validated country/procedure workflows are published separately from the interface languages (CS4). Today every case runs
 the **general workflow**: no country pack is validated (`docs/owner-instructions-2026-12-10/CS2_RESULT.md`).
+
+## 10. Issued-document readers (form standards §C, 2026-12-13)
+
+Every issued document records, with its issuance (`CaseIssuanceContext.reading`, printed in the issue details), the reader its text was verified with and the known extraction limits of its language (`CaseIssuedReading.note`):
+
+| Export language | Verified with | Known limit |
+|---|---|---|
+| Hindi (Devanagari) | Visible glyphs as drawn by Core Text; the Word file's XML | PDFKit-based readers (Preview copy, search, extraction) drop conjuncts and vowel signs. The characters are present as ActualText, which Acrobat honours. The Word file holds the full text (CS5_RESULT, 2026-12-10) |
+| Japanese, Korean, Chinese (Simplified, Traditional) | PDF read back with PDFKit; the Word file's XML | None measured beyond those checks |
+| English, German, Spanish, French, Italian, Portuguese (Brazil) | PDF read back with PDFKit; the Word file's XML | None measured beyond those checks |
+
+Not measured: redaction and search in recipients' own PDF readers other than PDFKit and Acrobat; a second independent reader was not run for every language.

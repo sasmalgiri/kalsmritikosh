@@ -97,6 +97,8 @@ public nonisolated enum CaseOutputError: LocalizedError, Equatable, Sendable {
     case renderFailed(String)
     /// Form standards §A5 — the document's own content is empty: only the issue details would have been written.
     case emptyBusinessContent
+    /// Form standards §C — the person rejected the release at the audience preview.
+    case releaseRejected(String)
     /// Form standards §A1 — "Save a verified copy again": the output named is not a written issue of this ledger.
     case notAnIssuedOutput
     /// Form standards §A1 — the file chosen as the original is not the issued file (its SHA-256 differs from the receipt).
@@ -124,6 +126,7 @@ public nonisolated enum CaseOutputError: LocalizedError, Equatable, Sendable {
         case .notAnIssuedOutput: return "No copy was saved: that output is not a written issue recorded in this case."
         case .copyDiffersFromReceipt: return "No copy was saved: the file chosen is not the issued file — its SHA-256 differs from the receipt. Choose the file that was issued."
         case .emptyBusinessContent: return "Nothing was issued: the document has no content of its own — only the issue details would have been written. No file was written and no receipt recorded; the saved draft is unchanged."
+        case .releaseRejected(let why): return String(format: CaseContextText.text("issue.preview.rejected", "Release rejected at the preview: %@. Nothing was written; the saved draft is unchanged."), why)
         case .notEnoughSpace(let needed, let available):
             let f = ByteCountFormatter()
             return "Nothing was written: the destination has \(f.string(fromByteCount: available)) free and this export needs \(f.string(fromByteCount: needed)) with a safety margin. The case is unchanged; free some space or choose another place, then export again."
@@ -1224,8 +1227,18 @@ extension CaseOutputService {
                                 interface: AppLanguage, exportPreference: AppLanguage?) async throws -> CaseIssuanceContext {
         try await CaseAccessPolicy.requireRead(database, caseID: caseID)
         let (ctx, pack) = try await issuanceInputs(caseID: caseID)
-        return try CaseIssuanceDefaults.resolve(deliverable: deliverable, context: ctx, pack: pack, interface: interface,
-                                                exportPreference: exportPreference, choice: choice)
+        var out = try CaseIssuanceDefaults.resolve(deliverable: deliverable, context: ctx, pack: pack, interface: interface,
+                                                   exportPreference: exportPreference, choice: choice)
+        // Form standards §C — an amendment names the exact earlier output of this case and template; its digest is recorded.
+        if let a = choice.amends {
+            let sql = "SELECT case_id, file_sha256, manifest_json FROM case_document_outputs WHERE id = ? AND status = 'written' LIMIT 1;"
+            guard let row = try await database.query(sql, [.uuid(a)]).first, row.uuid(0) == caseID,
+                  row.string(2).flatMap(CaseOutputManifest.decode)?.issuance?.templateID == deliverable.templateID else {
+                throw CaseIssuanceError.amendmentTarget
+            }
+            out.amendsSHA256 = row.string(1)
+        }
+        return out
     }
 
     /// CS5 — an authored document that is not the whole case file (a persona deliverable, a procedure-pack output): its
@@ -1233,7 +1246,7 @@ extension CaseOutputService {
     /// and carries a manifest with the issuance, so the written file is read back as its format and recorded with it.
     public func prepareIssuedDocument(caseID: UUID, kind: CaseOutputKind, format: CaseIssuedFormat, issuance: CaseIssuanceContext,
                                       actor: String, citations given: [StudioEvidenceRef], selection: String, counts: [String: Int] = [:],
-                                      references: [CaseOutputSourceReference] = [],
+                                      references: [CaseOutputSourceReference] = [], fields: [CaseFieldRecord] = [],
                                       render: @Sendable () throws -> String) async throws -> CaseOutputPackage {
         // Form standards §A6 — every source-backed field is cited (so its source is re-checked at prepare and at write)
         // and recorded in the manifest with its locator; manual references are recorded as such.
@@ -1276,9 +1289,17 @@ extension CaseOutputService {
                                    sourceVersions: Set(citations.compactMap(\.sourceVersionID)).map(\.uuidString).sorted(), omitted: [:],
                                    approval: nil, state: "draft")
         m.issuance = issuance
+        m.fields = fields.isEmpty ? nil : fields
         Self.record(references, in: &m)
         pkg.manifest = m
         return pkg
+    }
+
+    /// Form standards §C — a release the person rejected at the audience preview: recorded as a refusal with the reason;
+    /// nothing is written, and the saved draft stays as it is.
+    public func recordReleaseRejected(caseID: UUID, kind: CaseOutputKind, actor: String, reason: String) async throws {
+        try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .export)
+        await recordRefusal(caseID: caseID, kind: kind, route: .file, actor: actor, CaseOutputError.releaseRejected(reason))
     }
 
     /// The citations plus one for each source-backed reference not already cited.

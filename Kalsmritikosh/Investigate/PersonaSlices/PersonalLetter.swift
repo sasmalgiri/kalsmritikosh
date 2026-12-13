@@ -41,6 +41,8 @@ public nonisolated struct ComplaintLetter: Codable, Sendable, Equatable {
     public var remedy = ""
     public var replyBy = ""
     public var enclosures: [LetterEnclosure] = []
+    /// Form standards §C — for an empty optional field, which kind of absence it is (unknown when not said).
+    public var fieldAvailability: [String: CaseFieldAvailability]?
     public init() {}
 }
 
@@ -161,6 +163,8 @@ nonisolated public extension PersonalDisputeRecord {
         o += "- " + CaseContextText.text("slice.ind.theirStatus", "Their status") + ": \(externalState.label)\n"
         o += "- " + CaseContextText.text("slice.ind.myOutcome", "What actually happened for me") + ": \(personalOutcome.label)" + (actualResult.map { " — \($0)" } ?? "") + "\n"
         if let line = refundLine { o += "- \(line)\n" }
+        let fields = CaseIssuedFields.table(fieldRecords)
+        if !fields.isEmpty { o += "\n## " + CaseContextText.text("ind.track.fields", "The letter's details and where they come from") + "\n\n" + fields }
         for e in missingEnclosures {
             o += "- " + String(format: CaseContextText.text("ind.preview.missing", "Not enclosed: %@ — not found in the case"), name(e)) + "\n"
         }

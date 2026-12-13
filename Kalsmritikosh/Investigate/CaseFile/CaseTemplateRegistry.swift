@@ -1,0 +1,188 @@
+//
+//  CaseTemplateRegistry.swift
+//  Kalsmritikosh
+//
+//  Form standards §C (owner instructions 2026-12-12) — form identity. Every output the app issues has a registry entry:
+//  a stable ID, its purpose, the recipient types it is for, its edition, the country and subdivision it applies to, the
+//  authority it rests on, its effective period, its review status and the link to the controlling source, and its kind —
+//  a HOUSE FORMAT (the app's own layout), a PILOT TEMPLATE (a country procedure pack, not yet validated) or a worksheet
+//  based on a PRESCRIBED EXTERNAL FORM (the official form governs). Nothing here is practitioner-reviewed; every entry says
+//  so. The issue block and the manifest carry the stamp of the entry used; the scorecard (docs/owner-instructions-
+//  2026-12-12/FORM_SCORECARD.md) is generated from this list.
+//
+
+import Foundation
+
+public nonisolated enum CaseTemplateKind: String, Codable, Sendable, CaseIterable {
+    case houseFormat, pilotTemplate, prescribedExternalForm
+    public var label: String {
+        switch self {
+        case .houseFormat: return CaseContextText.text("form.kind.house", "House format")
+        case .pilotTemplate: return CaseContextText.text("form.kind.pilot", "Pilot template")
+        case .prescribedExternalForm: return CaseContextText.text("form.kind.prescribed", "Worksheet based on a prescribed external form")
+        }
+    }
+}
+
+public nonisolated enum CaseTemplateReview: String, Codable, Sendable {
+    case notReviewed
+    public var label: String { CaseContextText.text("form.review.none", "Not reviewed by a practitioner") }
+}
+
+public nonisolated struct CaseTemplateEntry: Sendable, Equatable {
+    public let id: String
+    public let purpose: String
+    public let recipients: [CaseOutputRecipientKind]
+    public let edition: String
+    /// ISO country code; nil: any country.
+    public let country: String?
+    /// ISO 3166-2 subdivision or a named legal area ("England and Wales"); nil: the whole country.
+    public let subdivision: String?
+    public let authority: String?
+    public let effectiveFrom: String?
+    public let effectiveTo: String?
+    public let review: CaseTemplateReview
+    public let controllingSource: String?
+    public let kind: CaseTemplateKind
+    /// The automated tests that cover its fields and behaviour.
+    public let tests: String
+    /// How its output is read back (output fidelity).
+    public let fidelity: String
+
+    public var jurisdiction: String {
+        guard let c = country else { return "Any" }
+        return c + (subdivision.map { " — \($0)" } ?? "")
+    }
+
+    /// The stamp an issue records.
+    public var stamp: CaseTemplateStamp {
+        CaseTemplateStamp(id: id, edition: edition, kind: kind, review: review, jurisdiction: jurisdiction, authority: authority, controllingSource: controllingSource)
+    }
+}
+
+/// What an issued output records of the registry entry it was issued under (in its manifest, with the issuance).
+public nonisolated struct CaseTemplateStamp: Codable, Sendable, Equatable {
+    public let id: String
+    public let edition: String
+    public let kind: CaseTemplateKind
+    public let review: CaseTemplateReview
+    public let jurisdiction: String
+    public let authority: String?
+    public let controllingSource: String?
+}
+
+public nonisolated enum CaseTemplateRegistry {
+    static let frozen = "Frozen issue path: Markdown, PDF and Word read back (FormStandardsCTests.pageDesign)"
+    static let ownWriter = "Own writer; prepared, authorised and recorded by CaseOutputService (OUTPUT-01)"
+
+    private static func house(_ id: String, _ purpose: String, _ r: [CaseOutputRecipientKind], tests: String, fidelity: String = frozen) -> CaseTemplateEntry {
+        CaseTemplateEntry(id: id, purpose: purpose, recipients: r, edition: "1", country: nil, subdivision: nil, authority: nil, effectiveFrom: nil,
+                          effectiveTo: nil, review: .notReviewed, controllingSource: nil, kind: .houseFormat, tests: tests, fidelity: fidelity)
+    }
+
+    private static func pilot(_ id: String, _ purpose: String, _ r: [CaseOutputRecipientKind], country: String, subdivision: String?, pack: String,
+                              tests: String) -> CaseTemplateEntry {
+        CaseTemplateEntry(id: id, purpose: purpose, recipients: r, edition: "1", country: country, subdivision: subdivision,
+                          authority: "Pilot procedure pack \(pack) (not validated by a practitioner)", effectiveFrom: nil, effectiveTo: nil,
+                          review: .notReviewed, controllingSource: nil, kind: .pilotTemplate, tests: tests, fidelity: frozen)
+    }
+
+    /// Every output the app issues. One entry per template and jurisdiction.
+    public static let entries: [CaseTemplateEntry] = slices + prescribed + packs + caseOutputs + kinds
+
+    static let slices: [CaseTemplateEntry] = [
+        house("law.privilegeReview", "Privilege log of withheld documents", [.court, .client, .other], tests: "FormStandardsBTests.b2; PersonaSliceTests.lawyer"),
+        house("hr.outcome", "Workplace investigation outcome (short)", [.employer, .internalFile], tests: "FormStandardsBTests.b3; PersonaSliceTests.hr"),
+        house("hr.report", "Complete workplace investigation report", [.employer, .internalFile], tests: "FormStandardsBTests.b3Appeal"),
+        house("hr.summary", "Outcome summary for one person", [.employer, .other], tests: "FormStandardsBTests.b3Appeal"),
+        house("hr.process", "Restricted hearing and appeal record", [.employer, .internalFile], tests: "FormStandardsBTests.b3Appeal"),
+        house("fa.schedule", "Schedule of movements (reconciled workpaper)", [.reviewer, .client, .internalFile], tests: "FormStandardsATests.a2–a4; FormStandardsBTests.b4Workpaper"),
+        house("fa.expertReport", "Expert report (forum other than England and Wales)", [.court, .client], tests: "FormStandardsBTests.b4Workpaper"),
+        house("siu.referral", "SIU referral report", [.insurer, .internalFile], tests: "FormStandardsBTests.b5; PersonaSliceTests.siu"),
+        house("siu.return", "Return to the claims handler", [.insurer], tests: "FormStandardsBTests.b5"),
+        house("siu.submission", "Referral submission worksheet (generic structure)", [.regulator, .insurer], tests: "FormStandardsBTests.b5"),
+        house("jrn.memo", "Fact-check memo (internal)", [.internalFile, .reviewer], tests: "PersonaSliceTests.journalist"),
+        house("jrn.public", "Approved public copy", [.publicAudience], tests: "FormStandardsB6B9Tests.b6; PersonaSliceTests.journalist"),
+        house("jrn.correction", "Public corrections and clarifications notice", [.publicAudience], tests: "FormStandardsB6B9Tests.b6"),
+        house("jrn.history", "Publication history (internal)", [.internalFile], tests: "FormStandardsB6B9Tests.b6"),
+        house("res.archival", "Archival transcription, locator and interpretation", [.reviewer, .publicAudience, .other], tests: "FormStandardsB6B9Tests.b7; PersonaSliceTests.researcher"),
+        house("gen.proof", "Proof argument or progress report", [.client, .family, .reviewer], tests: "FormStandardsB6B9Tests.b8; PersonaSliceTests.genealogist"),
+        house("ind.packet", "Packet to share", [.other, .family], tests: "PersonaSliceTests.individual"),
+        house("ind.letter", "Complaint letter ready to send", [.other], tests: "FormStandardsB6B9Tests.b9"),
+        house("ind.tracking", "Private tracking record", [.internalFile], tests: "FormStandardsB6B9Tests.b9"),
+        house("ind.binder", "Family binder", [.family], tests: "FormStandardsB6B9Tests.b9")
+    ]
+
+    static let prescribed: [CaseTemplateEntry] = [
+        CaseTemplateEntry(id: "law.bsa63", purpose: "Electronic record certificate worksheet (Part A and Part B)", recipients: [.court],
+                          edition: "1 (structure only; the Schedule's text could not be read)", country: "IN", subdivision: nil,
+                          authority: "Bharatiya Sakshya Adhiniyam 2023, section 63 and Schedule", effectiveFrom: "2024-07-01", effectiveTo: nil,
+                          review: .notReviewed, controllingSource: "https://www.indiacode.nic.in/indiacode/bitstream/123456789/20063/1/aa202347.pdf#page=52",
+                          kind: .prescribedExternalForm, tests: "FormStandardsBTests.b2Certificate", fidelity: frozen),
+        CaseTemplateEntry(id: "fa.expertReport", purpose: "Expert report under CPR Part 35", recipients: [.court],
+                          edition: "PD 35 as read 2026-12-13 (page last updated 2023-10-01)", country: "GB", subdivision: "England and Wales",
+                          authority: "Civil Procedure Rules Part 35; Practice Direction 35 paras 3.1–3.3", effectiveFrom: "2023-10-01", effectiveTo: nil,
+                          review: .notReviewed, controllingSource: "https://www.justice.gov.uk/courts/procedure-rules/civil/rules/part35/pd_part35",
+                          kind: .prescribedExternalForm, tests: "FormStandardsBTests.b4Workpaper", fidelity: frozen),
+        CaseTemplateEntry(id: "siu.submission", purpose: "eFD-1 suspected fraudulent claim referral worksheet", recipients: [.regulator],
+                          edition: "eFD-1 portal questions as read 2026-12-13", country: "US", subdivision: "US-CA",
+                          authority: "10 CCR §2698.38(d)(9) as quoted by the CDI eFD-1 portal", effectiveFrom: nil, effectiveTo: nil,
+                          review: .notReviewed, controllingSource: "https://cdiapps.insurance.ca.gov/crims",
+                          kind: .prescribedExternalForm, tests: "FormStandardsBTests.b5", fidelity: frozen)
+    ]
+
+    static let packs: [CaseTemplateEntry] = [
+        pilot("in.cl.chronology", "Hearings and orders chronology", [.court, .client, .internalFile], country: "IN", subdivision: nil, pack: "in.court-linked-matter 2026.12-pilot.1",
+              tests: "ProcedureOutputTests.indiaOutputs"),
+        pilot("in.cl.dates", "Dates schedule (supplied, calculated, confirmed)", [.client, .internalFile], country: "IN", subdivision: nil, pack: "in.court-linked-matter 2026.12-pilot.1",
+              tests: "ProcedureOutputTests.indiaOutputs"),
+        pilot("gb-ew.register", "Enquiry and action register with the action-return annex", [.reviewer, .internalFile], country: "GB",
+              subdivision: "England and Wales", pack: "gb-ew.investigation 2026.12-pilot.1", tests: "FormStandardsBTests.b1; FormStandardsBTests.b1Internal"),
+        pilot("gb-ew.decisionLog", "Decision log", [.reviewer, .internalFile], country: "GB", subdivision: "England and Wales",
+              pack: "gb-ew.investigation 2026.12-pilot.1", tests: "ProcedureOutputTests (decision log PDF)")
+    ]
+
+    static let caseOutputs: [CaseTemplateEntry] = [
+        house("caseFileReport", "Case file report", [.internalFile, .reviewer, .client, .court, .regulator, .employer, .insurer], tests: "CaseOutputServiceTests; LovableReportTests"),
+        house("caseMap", "Case map with its relationship and evidence table", [.internalFile, .reviewer, .client], tests: "ExportLanguageTests", fidelity: ownWriter),
+        house("claimTable", "Claim table (fact-check record)", [.internalFile, .reviewer], tests: "ExportLanguageTests", fidelity: ownWriter),
+        house("integrityReport", "Data integrity report", [.internalFile, .reviewer], tests: "ALCOAGroup4Tests", fidelity: ownWriter)
+    ]
+
+    /// Every other output kind the case output door records (its own writer), one entry each.
+    static let kinds: [CaseTemplateEntry] = CaseOutputKind.allCases.filter { $0 != .caseFileReport && $0 != .caseMap }.map {
+        house("kind." + $0.rawValue, "Case output of kind “\($0.rawValue)”", [.internalFile, .reviewer], tests: "CaseOutputServiceTests", fidelity: ownWriter)
+    }
+
+    /// The entry an issue of `id` uses in `country` (and `subdivision`): the jurisdiction's own entry, else the general one.
+    public static func entry(_ id: String, country: String?, subdivision: String? = nil) -> CaseTemplateEntry? {
+        let all = entries.filter { $0.id == id }
+        if let c = country {
+            if let exact = all.first(where: { $0.country == c && $0.subdivision == subdivision }) { return exact }
+            if let whole = all.first(where: { $0.country == c && $0.subdivision == nil }) { return whole }
+        }
+        if let general = all.first(where: { $0.country == nil }) { return general }
+        // A template that exists only for one jurisdiction (a pack's output) is that jurisdiction's.
+        return all.first { $0.country == country }
+    }
+
+    /// The scorecard: one row per template × jurisdiction × edition × audience.
+    public static func scorecardMarkdown() -> String {
+        var o = "# Form scorecard\n\n"
+        o += "Generated from `CaseTemplateRegistry.entries` (Kalsmritikosh/Investigate/CaseFile/CaseTemplateRegistry.swift); checked by "
+        o += "`FormStandardsCTests.scorecardIsCurrent` — do not edit by hand. One row per template × jurisdiction × edition × audience "
+        o += "(Form Standards Gap Audit 2026-12-12, §D coverage judgment). Signed-build evidence and professional acceptance are not done: "
+        o += "no signed build was walked and no practitioner has reviewed any template (the owner waived checking on 2026-12-12).\n\n"
+        o += "| Template | Kind | Jurisdiction | Edition | Audience | Fields | Behaviour | Output fidelity | Signed-build evidence | Professional acceptance |\n"
+        o += "|---|---|---|---|---|---|---|---|---|---|\n"
+        for e in entries {
+            for r in e.recipients {
+                o += "| \(e.id) | \(e.kind.rawValue) | \(e.jurisdiction) | \(e.edition) | \(r.rawValue) | \(e.tests) | \(e.tests) | \(e.fidelity) | not done | not done |\n"
+            }
+        }
+        let rows = entries.reduce(0) { $0 + $1.recipients.count }
+        o += "\n_\(entries.count) registry entries, \(rows) rows; \(entries.filter { $0.kind == .prescribedExternalForm }.count) worksheets based on a prescribed "
+        o += "external form, \(entries.filter { $0.kind == .pilotTemplate }.count) pilot templates, the rest house formats. Every entry: not reviewed by a practitioner._\n"
+        return o
+    }
+}

@@ -85,6 +85,8 @@ public nonisolated struct CaseOutputManifest: Codable, Sendable, Equatable {
     /// by source version (version id → the locators as written); never cited, never rechecked as released sources. nil on
     /// outputs recorded before and on outputs with none.
     public var withheldReferences: [String: [String]]? = nil
+    /// Form standards §C — the work's material fields with their provenance and kind of absence (CaseIssuedFields).
+    public var fields: [CaseFieldRecord]? = nil
 
     public init(caseID: UUID, kind: CaseOutputKind, revisionFence: String, scopeFingerprint: String?, readAt: Date, selection: String, format: String,
                 counts: [String: Int], pinned: [String: String], sourceVersions: [String], omitted: [String: Int], approval: String?, state: String) {

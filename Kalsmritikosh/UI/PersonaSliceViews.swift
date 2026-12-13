@@ -216,6 +216,17 @@ struct PersonaSliceSheet: View {
     }
 }
 
+/// Form standards §C — an outgoing package waiting for Release or Reject.
+struct SliceOutgoing: Identifiable {
+    let id = UUID()
+    let output: String
+    let label: String
+    let format: CaseIssuedFormat
+    let url: URL
+    let issuance: CaseIssuanceContext
+    let preview: CaseOutgoingPreview
+}
+
 /// One document a slice issues (its template id, its name and its text in the export language).
 struct SliceOutput<M: Sendable>: Identifiable, Sendable {
     let id: String
@@ -274,6 +285,9 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
     @State private var unfinished: (output: String, format: CaseIssuedFormat, id: UUID)?
     /// The issue a retry found already recorded (offers "Save a verified copy again…").
     @State private var alreadyIssued: UUID?
+    /// Form standards §C — the actual outgoing package, shown before it is released.
+    @State private var outgoing: SliceOutgoing?
+    @State private var rejectReason = ""
 
     private var actor: String { actorName ?? InvestigatorProfile.name }
     private var store: PersonaWorkStore? { appState.personaWorkStore }
@@ -318,6 +332,9 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
         .sheet(item: $issueRequest) { request in
             CaseIssueSheet(request: request, caseID: caseID, onIssue: { choice in issueRequest = nil; issue(choice) },
                            onCancel: { issueRequest = nil; pendingOutput = nil })
+        }
+        .sheet(item: $outgoing) { o in
+            outgoingSheet(o)
                 .environment(appState)
         }
     }
@@ -552,21 +569,78 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
             refusal = CaseContextText.text("jrn.leak.filename", "The file name names a protected source; choose another name. Nothing was written.")
             return
         }
-        let caseID = caseID, actor = actor, render = pending.output.render, request = requestID
-        unfinished = (pending.output.id, pending.format, request)
+        let actor = actor, render = pending.output.render
+        busy = true
+        Task {
+            defer { busy = false }
+            do {
+                revision = try await store.save(w, actor: actor)   // the issued file is of the saved content (the draft stays recoverable)
+                saved = w
+                let issuance = try await outputs.resolveIssuance(caseID: caseID, deliverable: CaseDeliverable(templateID: pending.output.id, version: "1"),
+                                                                 choice: choice, interface: InterfaceLanguage.running,
+                                                                 exportPreference: InterfaceLanguage.exportLanguage())
+                // Form standards §C — preview the actual outgoing package before anything is written.
+                let preview = try await store.preview(w, format: pending.format, issuance: issuance, fileName: url.lastPathComponent, actor: actor) { try render(w) }
+                rejectReason = ""
+                outgoing = SliceOutgoing(output: pending.output.id, label: pending.output.label, format: pending.format, url: url, issuance: issuance, preview: preview)
+            } catch {
+                show(error)
+            }
+        }
+        #endif
+    }
+
+    /// Form standards §C — the preview: who receives it, the file name, properties, headers and footers, hidden text,
+    /// attachments and any protected identity found; Release writes it, Reject records why and keeps the draft.
+    private func outgoingSheet(_ o: SliceOutgoing) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(CaseContextText.text("issue.preview.title", "What will be sent")).font(.headline)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 3) {
+                    ForEach(o.preview.lines, id: \.self) { Text($0).font(.caption).textSelection(.enabled) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(minHeight: 160)
+            TextField(CaseContextText.text("issue.preview.why", "Why it is not released (to reject)"), text: $rejectReason)
+            HStack {
+                Button(CaseContextText.text("issue.preview.reject", "Reject")) { reject(o) }
+                    .disabled(rejectReason.trimmingCharacters(in: .whitespaces).isEmpty)
+                Spacer()
+                Button(CaseContextText.text("issue.preview.release", "Release")) { release(o) }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(!o.preview.protectedFindings.isEmpty)
+            }
+        }
+        .padding(16)
+        .frame(width: 560)
+    }
+
+    private func reject(_ o: SliceOutgoing) {
+        guard let w = work, let store else { return }
+        outgoing = nil
+        let reason = rejectReason, actor = actor
+        Task {
+            do {
+                let rev = try await store.rejectRelease(w, reason: reason, actor: actor)
+                message = String(format: CaseContextText.text("issue.preview.kept", "Not released; the draft is kept (revision %lld)."), rev)
+                refusal = nil
+            } catch { show(error) }
+        }
+    }
+
+    private func release(_ o: SliceOutgoing) {
+        guard let w = work, let store, let render = outputs.first(where: { $0.id == o.output })?.render else { return }
+        outgoing = nil
+        let actor = actor, request = requestID, url = o.url
+        unfinished = (o.output, o.format, request)
         alreadyIssued = nil
         busy = true
         Task {
             defer { busy = false }
             do {
-                revision = try await store.save(w, actor: actor)   // the issued file is of the saved content
-                saved = w
-                let issuance = try await outputs.resolveIssuance(caseID: caseID, deliverable: CaseDeliverable(templateID: pending.output.id, version: "1"),
-                                                                 choice: choice, interface: InterfaceLanguage.running,
-                                                                 exportPreference: InterfaceLanguage.exportLanguage())
-                // Form standards §A5 — a render that fails now (after the preview passed) is shown with its reason; nothing is
-                // written or recorded as issued, and the saved draft stays.
-                let issued = try await store.issue(w, format: pending.format, issuance: issuance, to: url, actor: actor, requestID: request) { try render(w) }
+                // Form standards §A5 — a render that fails now is shown with its reason; nothing is written, the draft stays.
+                let issued = try await store.issue(w, format: o.format, issuance: o.issuance, to: url, actor: actor, requestID: request) { try render(w) }
                 refusal = nil
                 unfinished = nil
                 alreadyIssued = issued.reused ? issued.outputID : nil
@@ -577,7 +651,6 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
                 show(error)
             }
         }
-        #endif
     }
 
     /// Form standards §A1 — another file of an issue already made: the person picks the issued file (checked against its

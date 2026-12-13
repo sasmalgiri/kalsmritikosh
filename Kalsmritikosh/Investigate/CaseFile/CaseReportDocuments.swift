@@ -197,7 +197,11 @@ public nonisolated enum CaseReportDocumentRenderer {
         }
         for b in blocks(text) {
             switch b {
-            case .heading(let level, let t): add(t, size: level == 1 ? 18 : (level == 2 ? 14 : 12), bold: true, after: 6)
+            case .heading(let level, let t):
+                let from = out.length
+                add(t, size: level == 1 ? 18 : (level == 2 ? 14 : 12), bold: true, after: 6)
+                // Form standards §C — a heading is kept with what follows it (never left alone at the foot of a page).
+                out.addAttribute(headingKey, value: true, range: NSRange(location: from, length: out.length - from))
             case .bullet(let level, let t): add("• " + t, size: 10.5, indent: CGFloat(12 + level * 14), hanging: 8)
             case .quote(let t): add(t, size: 10.5, bold: true, after: 6, color: grey)
             case .paragraph(let t): add(t, size: 10.5)
@@ -207,6 +211,11 @@ public nonisolated enum CaseReportDocumentRenderer {
         }
         return out
     }
+
+    /// Form standards §C — layout marks read by the paginator: a heading paragraph, and a table body row carrying its
+    /// header row (drawn again at the top of a continuation page).
+    static let headingKey = NSAttributedString.Key("kalsmritikosh.heading")
+    static let tableHeaderKey = NSAttributedString.Key("kalsmritikosh.tableHeader")
 
     /// The width a PDF table may use: the text column (page width less the two 54-point margins), A4 being the narrower.
     static let tableWidth: CGFloat = CaseReportPaper.a4.size.width - 108
@@ -238,9 +247,12 @@ public nonisolated enum CaseReportDocumentRenderer {
                     return CTParagraphStyleCreate(settings, settings.count)
                 }
             }
+            let headerLine = NSAttributedString(string: header.joined(separator: "\t"),
+                                                attributes: [fontKey: font(size, bold: true, italic: false), styleKey: style])
             for (r, row) in rows.enumerated() {
-                out.append(NSAttributedString(string: row.joined(separator: "\t") + "\n",
-                                              attributes: [fontKey: font(size, bold: r == 0, italic: false), styleKey: style]))
+                var attrs: [NSAttributedString.Key: Any] = [fontKey: font(size, bold: r == 0, italic: false), styleKey: style]
+                if r > 0 { attrs[tableHeaderKey] = headerLine }
+                out.append(NSAttributedString(string: row.joined(separator: "\t") + "\n", attributes: attrs))
             }
         } else {
             let style = paragraphStyle(indent: 12, spacingAfter: 3, hanging: 8)
@@ -264,17 +276,7 @@ public nonisolated enum CaseReportDocumentRenderer {
         // ALCOA ALC-20 — an archival PDF: fonts embedded, sRGB output intent, XMP metadata (PDF/A-2b not claimed).
         guard let ctx = ArchivalPDF.context(into: out, mediaBox: &media, title: title(text), author: InvestigatorProfile.name) else { return nil }
         let fs = CTFramesetterCreateWithAttributedString(body)
-        let path = CGPath(rect: CGRect(x: 54, y: 72, width: media.width - 108, height: media.height - 126), transform: nil)
-        // First pass: where each page starts, so the foot can say "of M".
-        var ranges: [CFRange] = []
-        var start = 0
-        while start < body.length && ranges.count < 5_000 {
-            let frame = CTFramesetterCreateFrame(fs, CFRange(location: start, length: 0), path, nil)
-            let shown = CTFrameGetVisibleStringRange(frame)
-            if shown.length <= 0 { break }
-            ranges.append(CFRange(location: start, length: shown.length))
-            start += shown.length
-        }
+        let pages = paginate(body, framesetter: fs, media: media)
         let fontKey = NSAttributedString.Key(kCTFontAttributeName as String)
         let colorKey = NSAttributedString.Key(kCTForegroundColorAttributeName as String)
         let grey = CGColor(red: 0.4, green: 0.4, blue: 0.4, alpha: 1)
@@ -282,14 +284,18 @@ public nonisolated enum CaseReportDocumentRenderer {
             CTLineCreateWithAttributedString(NSAttributedString(string: s, attributes: [fontKey: font(8.5, bold: false, italic: false), colorKey: grey]))
         }
         let head = String(title(text).prefix(90))
-        for (i, range) in ranges.enumerated() {
+        for (i, page) in pages.enumerated() {
             ctx.beginPDFPage(nil)
-            CTFrameDraw(CTFramesetterCreateFrame(fs, range, path, nil), ctx)
+            CTFrameDraw(CTFramesetterCreateFrame(fs, page.range, page.path, nil), ctx)
+            if let header = page.repeatedHeader {
+                ctx.textPosition = CGPoint(x: 54, y: media.height - 54 - 10)
+                CTLineDraw(CTLineCreateWithAttributedString(header), ctx)
+            }
             if i > 0 {
                 ctx.textPosition = CGPoint(x: 54, y: media.height - 36)
                 CTLineDraw(small(head), ctx)
             }
-            let foot = small(String(format: CaseContextText.text("report.footer.pageOf", "Page %1$lld of %2$lld"), i + 1, ranges.count))
+            let foot = small(String(format: CaseContextText.text("report.footer.pageOf", "Page %1$lld of %2$lld"), i + 1, pages.count))
             let width = CTLineGetTypographicBounds(foot, nil, nil, nil)
             ctx.textPosition = CGPoint(x: media.width - 54 - CGFloat(width), y: 40)
             CTLineDraw(foot, ctx)
@@ -297,6 +303,43 @@ public nonisolated enum CaseReportDocumentRenderer {
         }
         ctx.closePDF()
         return out as Data
+    }
+
+    /// One PDF page: the text range it shows, the frame it is laid out in, and the table header repeated at its top.
+    struct PDFPage {
+        let range: CFRange
+        let path: CGPath
+        let repeatedHeader: NSAttributedString?
+    }
+
+    /// Form standards §C — where each page starts. A page that begins inside a table repeats the table's header row at
+    /// its top (the frame starts below it); a heading that would be the last thing on a page moves to the next page with
+    /// the text it introduces.
+    static func paginate(_ body: NSAttributedString, framesetter fs: CTFramesetter, media: CGRect) -> [PDFPage] {
+        let full = CGRect(x: 54, y: 72, width: media.width - 108, height: media.height - 126)
+        let text = body.string as NSString
+        var pages: [PDFPage] = []
+        var start = 0
+        while start < body.length && pages.count < 5_000 {
+            let header = body.attribute(tableHeaderKey, at: start, effectiveRange: nil) as? NSAttributedString
+            var rect = full
+            if header != nil { rect.size.height -= 16 }
+            let path = CGPath(rect: rect, transform: nil)
+            let frame = CTFramesetterCreateFrame(fs, CFRange(location: start, length: 0), path, nil)
+            var length = CTFrameGetVisibleStringRange(frame).length
+            if length <= 0 { break }
+            let end = start + length
+            if end < body.length {
+                // The last paragraph on the page: a heading moves to the next page.
+                let last = text.paragraphRange(for: NSRange(location: end - 1, length: 0))
+                if last.location > start, body.attribute(headingKey, at: last.location, effectiveRange: nil) != nil {
+                    length = last.location - start
+                }
+            }
+            pages.append(PDFPage(range: CFRange(location: start, length: length), path: path, repeatedHeader: header))
+            start += length
+        }
+        return pages
     }
 
     // MARK: Word (Office Open XML)
@@ -320,8 +363,8 @@ public nonisolated enum CaseReportDocumentRenderer {
     }
 
     static func paragraphXML(_ s: String, size: Int, bold: Bool = false, italic: Bool = false, indentTwips: Int = 0, afterTwips: Int = 80,
-                             color: String? = nil) -> String {
-        var p = "<w:p><w:pPr><w:spacing w:after=\"\(afterTwips)\"/>"
+                             color: String? = nil, keepNext: Bool = false) -> String {
+        var p = "<w:p><w:pPr>" + (keepNext ? "<w:keepNext/>" : "") + "<w:spacing w:after=\"\(afterTwips)\"/>"
         if indentTwips > 0 { p += "<w:ind w:left=\"\(indentTwips)\" w:hanging=\"220\"/>" }
         p += "</w:pPr>"
         for r in runs(s) {
@@ -342,7 +385,8 @@ public nonisolated enum CaseReportDocumentRenderer {
         var t = "<w:tbl><w:tblPr><w:tblW w:w=\"5000\" w:type=\"pct\"/><w:tblBorders><w:top \(border)/><w:left \(border)/><w:bottom \(border)/><w:right \(border)/><w:insideH \(border)/><w:insideV \(border)/></w:tblBorders><w:tblCellMar><w:left w:w=\"80\" w:type=\"dxa\"/><w:right w:w=\"80\" w:type=\"dxa\"/></w:tblCellMar></w:tblPr><w:tblGrid>"
         t += String(repeating: "<w:gridCol/>", count: columns) + "</w:tblGrid>"
         for (r, row) in rows.enumerated() {
-            t += "<w:tr>" + (r == 0 ? "<w:trPr><w:tblHeader/></w:trPr>" : "")
+            // Form standards §C — a row never splits across pages; the header row repeats on each page.
+            t += "<w:tr>" + (r == 0 ? "<w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>" : "<w:trPr><w:cantSplit/></w:trPr>")
             for c in 0..<columns {
                 t += "<w:tc>" + paragraphXML(c < row.count ? row[c] : "", size: 19, bold: r == 0, afterTwips: 0) + "</w:tc>"
             }
@@ -357,7 +401,7 @@ public nonisolated enum CaseReportDocumentRenderer {
         var body = ""
         for b in blocks(text) {
             switch b {
-            case .heading(let level, let t): body += paragraphXML(t, size: level == 1 ? 36 : (level == 2 ? 28 : 24), bold: true, afterTwips: 120)
+            case .heading(let level, let t): body += paragraphXML(t, size: level == 1 ? 36 : (level == 2 ? 28 : 24), bold: true, afterTwips: 120, keepNext: true)
             case .bullet(let level, let t): body += paragraphXML("• " + t, size: 21, indentTwips: 360 + level * 280)
             case .quote(let t): body += paragraphXML(t, size: 21, bold: true, afterTwips: 120, color: "4D4D4D")
             case .paragraph(let t): body += paragraphXML(t, size: 21)

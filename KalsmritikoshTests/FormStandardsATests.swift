@@ -251,8 +251,10 @@ struct FormStandardsATests {
         let again = try await s.store.issue(fa, format: .docx, issuance: i, to: u3, actor: "Ada", requestID: UUID()) { [fa] in fa.markdown(locale: Locale(identifier: "en_US")) }
         let m3 = try await Self.manifest(s, again.outputID)
         #expect(m3.sourceVersions == [stmt.version.uuidString] && Set(m3.manualReferences ?? []) == ["Invoice F-9", "Statement p.1"])
-        // The earlier receipt is preserved and still verifies.
-        #expect(try await s.outputs.verifyIssued(outputID: first.outputID, bytes: bytes1) == .matches(outputID: first.outputID, issuance: i))
+        // The earlier receipt is preserved and still verifies (recorded with the issue's roles, form standards §C).
+        var recorded = i
+        recorded.roles = fa.issueRoles(author: "Ada", base: nil)
+        #expect(try await s.outputs.verifyIssued(outputID: first.outputID, bytes: bytes1) == .matches(outputID: first.outputID, issuance: recorded))
         #expect(try await s.outputs.issuedOutputs(caseID: s.caseID).count == 2)
     }
 }
