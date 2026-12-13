@@ -266,3 +266,47 @@ public nonisolated enum CaseTemplateRegistry {
         return o
     }
 }
+
+// MARK: - The region a prescribed form needs (owner 2026-12-13, B6_B9_C follow-ups item 1)
+
+/// When a person picks a prescribed external form (the CPR Part 35 expert report, the California eFD-1 referral) in a case
+/// whose recorded region is not that form's jurisdiction, the screen says so plainly and offers to open the case's context.
+/// The region is never set automatically: the case's recorded context, chosen by the person, establishes the jurisdiction.
+/// The test is the same one the issue stamp uses (`CaseIssuanceDefaults.form`), so the prompt disappears exactly when an
+/// issue would be stamped with the prescribed entry.
+public nonisolated enum PrescribedFormRegion {
+    /// The prompt to show, or nil when the work does not follow a prescribed form or the case's region already matches.
+    public static func prompt(templateID: String, followsPrescribed: Bool?, context: CaseProfessionalContext?) -> String? {
+        guard followsPrescribed == true, let message = message(templateID) else { return nil }
+        let subs = context?.primaryJurisdictions.compactMap(ProcedureLoader.subdivision(of:)) ?? []
+        let stamp = CaseIssuanceDefaults.form(templateID, country: context?.country, subdivisions: subs, followsPrescribed: true)
+        return stamp?.kind == .prescribedExternalForm ? nil : message
+    }
+
+    /// The sentence for each prescribed form (complete sentences, so each language can word them whole).
+    static func message(_ templateID: String) -> String? {
+        switch templateID {
+        case "fa.expertReport":
+            return CaseContextText.text("form.region.part35", "To use the CPR Part 35 expert report form, set this case's region to England and Wales.")
+        case "siu.submission":
+            return CaseContextText.text("form.region.efd1", "To use the California eFD-1 referral form, set this case's region to California.")
+        default:
+            return nil
+        }
+    }
+
+    /// The button that opens the case's context (the region is chosen there, explicitly).
+    public static var actionLabel: String { CaseContextText.text("form.region.action", "Set the case's region…") }
+
+    /// What the person enters there, so the prompt is followed without guessing.
+    public static func hint(_ templateID: String) -> String? {
+        switch templateID {
+        case "fa.expertReport":
+            return CaseContextText.text("form.region.part35.hint", "Choose the country United Kingdom and enter GB-ENG (England) or GB-WLS (Wales).")
+        case "siu.submission":
+            return CaseContextText.text("form.region.efd1.hint", "Choose the country United States and enter US-CA (California).")
+        default:
+            return nil
+        }
+    }
+}

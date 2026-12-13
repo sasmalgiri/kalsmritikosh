@@ -72,6 +72,40 @@ struct FormStandardsCFollowUpTests {
         #expect(other.1.contains("- Form: House format · fa.expertReport"))
     }
 
+    @Test("1b: picking Part 35 or the eFD-1 in a case whose region does not match prompts to set the region (never set automatically); the prompt goes exactly when the stamp would be prescribed")
+    func regionPrompt() throws {
+        let ew = Self.context(country: "GB", ["GB-ENG"]), wales = Self.context(country: "GB", ["GB-WLS"])
+        let scot = Self.context(country: "GB", ["GB-SCT"]), gbNone = Self.context(country: "GB", [])
+        let ca = Self.context(country: "US", ["US-CA"]), tx = Self.context(country: "US", ["US-TX"])
+        let typed = Self.context(country: "US", [], typed: "California")
+        let p35 = try #require(PrescribedFormRegion.prompt(templateID: "fa.expertReport", followsPrescribed: true, context: scot))
+        #expect(p35.contains("England and Wales") && p35.contains("Part 35"))
+        for c in [gbNone, ca, nil] as [CaseProfessionalContext?] {
+            #expect(PrescribedFormRegion.prompt(templateID: "fa.expertReport", followsPrescribed: true, context: c) == p35)
+        }
+        #expect(PrescribedFormRegion.prompt(templateID: "fa.expertReport", followsPrescribed: true, context: ew) == nil)
+        #expect(PrescribedFormRegion.prompt(templateID: "fa.expertReport", followsPrescribed: true, context: wales) == nil)
+        #expect(PrescribedFormRegion.prompt(templateID: "fa.expertReport", followsPrescribed: false, context: scot) == nil, "another forum: no prompt")
+        #expect(PrescribedFormRegion.prompt(templateID: "fa.expertReport", followsPrescribed: nil, context: scot) == nil, "not commissioned: no prompt")
+        let efd = try #require(PrescribedFormRegion.prompt(templateID: "siu.submission", followsPrescribed: true, context: tx))
+        #expect(efd.contains("California") && efd.contains("eFD-1"))
+        #expect(PrescribedFormRegion.prompt(templateID: "siu.submission", followsPrescribed: true, context: typed) == efd, "a typed name is not a code")
+        #expect(PrescribedFormRegion.prompt(templateID: "siu.submission", followsPrescribed: true, context: ca) == nil)
+        #expect(PrescribedFormRegion.prompt(templateID: "siu.submission", followsPrescribed: false, context: tx) == nil)
+        #expect(PrescribedFormRegion.prompt(templateID: "privilege.log", followsPrescribed: true, context: tx) == nil, "not a prescribed form")
+        #expect(PrescribedFormRegion.hint("fa.expertReport")?.contains("GB-ENG") == true && PrescribedFormRegion.hint("siu.submission")?.contains("US-CA") == true)
+        #expect(!PrescribedFormRegion.actionLabel.isEmpty)
+        // Agreement with the stamp: no prompt ⇔ the issue would be stamped with the prescribed entry.
+        for (id, c) in [("fa.expertReport", ew), ("fa.expertReport", scot), ("siu.submission", ca), ("siu.submission", tx)] {
+            let stamped = try Self.resolve(id, c).form?.kind == .prescribedExternalForm
+            #expect(stamped == (PrescribedFormRegion.prompt(templateID: id, followsPrescribed: true, context: c) == nil))
+        }
+        // The records' own choice drives it.
+        var fa = ForensicScheduleRecord(caseID: UUID(), title: "t", lines: [])
+        try fa.commissionExpert(forum: .englandWalesPart35, instructedBy: "Mays & Kerr LLP", instructionsReference: "Letter")
+        #expect(PrescribedFormRegion.prompt(templateID: "fa.expertReport", followsPrescribed: fa.followsPrescribedForm("fa.expertReport"), context: gbNone) == p35)
+    }
+
     @Test("2: every slice output declares its material fields (source, locator, author, uncertainty, origin, kind of absence); recorded in the manifest; no protected identity among them")
     func fieldDeclarations() async throws {
         let c = UUID()

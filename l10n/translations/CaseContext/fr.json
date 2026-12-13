@@ -1914,5 +1914,10 @@
  "issue.hidden.invisible": "tracé de façon invisible",
  "issue.hidden.pdf": "page %1$lld, %2$@ : %3$@",
  "issue.hidden.tiny": "trop petit pour être lu",
- "issue.hidden.unread": "texte illisible"
+ "issue.hidden.unread": "texte illisible",
+ "form.region.part35": "Pour utiliser le formulaire de rapport d’expert CPR Part 35, définissez la région de ce dossier sur Angleterre et pays de Galles.",
+ "form.region.efd1": "Pour utiliser le formulaire de signalement eFD-1 de Californie, définissez la région de ce dossier sur Californie.",
+ "form.region.action": "Définir la région du dossier…",
+ "form.region.part35.hint": "Choisissez le pays Royaume-Uni et saisissez GB-ENG (Angleterre) ou GB-WLS (pays de Galles).",
+ "form.region.efd1.hint": "Choisissez le pays États-Unis et saisissez US-CA (Californie)."
 }

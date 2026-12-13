@@ -1914,5 +1914,10 @@
  "issue.hidden.invisible": "unsichtbar gezeichnet",
  "issue.hidden.pdf": "Seite %1$lld, %2$@: %3$@",
  "issue.hidden.tiny": "zu klein zum Lesen",
- "issue.hidden.unread": "Text nicht lesbar"
+ "issue.hidden.unread": "Text nicht lesbar",
+ "form.region.part35": "Um das Formular für Sachverständigengutachten nach CPR Part 35 zu verwenden, legen Sie als Region dieses Falls England und Wales fest.",
+ "form.region.efd1": "Um das kalifornische Meldeformular eFD-1 zu verwenden, legen Sie als Region dieses Falls Kalifornien fest.",
+ "form.region.action": "Region des Falls festlegen…",
+ "form.region.part35.hint": "Wählen Sie das Land Vereinigtes Königreich und geben Sie GB-ENG (England) oder GB-WLS (Wales) ein.",
+ "form.region.efd1.hint": "Wählen Sie das Land Vereinigte Staaten und geben Sie US-CA (Kalifornien) ein."
 }

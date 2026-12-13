@@ -1914,5 +1914,10 @@
  "issue.hidden.invisible": "不可視で描画",
  "issue.hidden.pdf": "%1$lld ページ、%2$@：%3$@",
  "issue.hidden.tiny": "小さすぎて読めない",
- "issue.hidden.unread": "テキストを読み取れません"
+ "issue.hidden.unread": "テキストを読み取れません",
+ "form.region.part35": "CPR Part 35 の専門家報告書フォームを使うには、この案件の地域をイングランドおよびウェールズに設定してください。",
+ "form.region.efd1": "カリフォルニア州 eFD-1 通報フォームを使うには、この案件の地域をカリフォルニア州に設定してください。",
+ "form.region.action": "案件の地域を設定…",
+ "form.region.part35.hint": "国としてイギリスを選び、GB-ENG（イングランド）または GB-WLS（ウェールズ）を入力してください。",
+ "form.region.efd1.hint": "国としてアメリカ合衆国を選び、US-CA（カリフォルニア州）を入力してください。"
 }

@@ -197,6 +197,52 @@ struct CaseContextStrip: View {
     }
 }
 
+// MARK: - A prescribed form in a case whose region does not match (B6_B9_C follow-ups item 1)
+
+/// Shown under a prescribed-form choice (the CPR Part 35 expert report, the California eFD-1 worksheet) while the case's
+/// recorded region is not that form's jurisdiction. The button opens the case's context; nothing is set automatically.
+struct PrescribedFormRegionNote: View {
+    @Environment(AppState.self) private var appState
+    let caseID: UUID
+    let templateID: String
+    let followsPrescribed: Bool?
+    @State private var changing = false
+
+    private var context: CaseProfessionalContext? { CaseContextBook.shared.resolution(for: caseID)?.context }
+    private var loaded: Bool { CaseContextBook.shared.resolution(for: caseID) != nil }
+
+    var body: some View {
+        Group {
+            if loaded, let prompt = PrescribedFormRegion.prompt(templateID: templateID, followsPrescribed: followsPrescribed, context: context) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label(prompt, systemImage: "mappin.and.ellipse").font(.callout).fixedSize(horizontal: false, vertical: true)
+                    if let hint = PrescribedFormRegion.hint(templateID) {
+                        Text(hint).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Button(PrescribedFormRegion.actionLabel) { changing = true }
+                        .controlSize(.small)
+                        .accessibilityIdentifier("formRegion.setRegion")
+                }
+                .padding(8)
+                .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("formRegion.prompt")
+            }
+        }
+        .task(id: caseID) { await refresh() }
+        .sheet(isPresented: $changing) {
+            CaseContextChangeSheet(caseID: caseID) { changing = false; Task { await refresh() } }.environment(appState)
+        }
+    }
+
+    private func refresh() async {
+        guard let contexts = appState.caseContexts else { return }
+        do { _ = try await contexts.resolve(caseID: caseID) } catch {
+            KalsmritikoshLog.app.error("Form region: the case's context was not read: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+}
+
 // MARK: - Change (with preview) and the one legacy confirmation
 
 struct CaseContextChangeSheet: View {

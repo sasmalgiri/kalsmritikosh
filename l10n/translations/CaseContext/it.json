@@ -1914,5 +1914,10 @@
  "issue.hidden.invisible": "disegnato in modo invisibile",
  "issue.hidden.pdf": "pagina %1$lld, %2$@: %3$@",
  "issue.hidden.tiny": "troppo piccolo per essere letto",
- "issue.hidden.unread": "testo non leggibile"
+ "issue.hidden.unread": "testo non leggibile",
+ "form.region.part35": "Per usare il modulo di perizia CPR Part 35, imposta come regione di questo caso Inghilterra e Galles.",
+ "form.region.efd1": "Per usare il modulo di segnalazione eFD-1 della California, imposta come regione di questo caso la California.",
+ "form.region.action": "Imposta la regione del caso…",
+ "form.region.part35.hint": "Scegli il paese Regno Unito e inserisci GB-ENG (Inghilterra) o GB-WLS (Galles).",
+ "form.region.efd1.hint": "Scegli il paese Stati Uniti e inserisci US-CA (California)."
 }

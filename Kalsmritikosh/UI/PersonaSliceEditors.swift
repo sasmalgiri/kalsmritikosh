@@ -953,6 +953,7 @@ struct ForensicSliceEditor: View {
                         Button(CaseContextText.text("slice.ui.fa.commissionOther", "Commissioned: another forum")) { commission(.other) }
                     }
                 } else {
+                    PrescribedFormRegionNote(caseID: act.caseID, templateID: "fa.expertReport", followsPrescribed: record.followsPrescribedForm("fa.expertReport"))
                     TextField(CaseContextText.text("slice.fa.expert.toCourt", "Addressed to the court"), text: expertOptional(\.court))
                     TextField(CaseContextText.text("slice.fa.expert.q", "The expert's qualifications"), text: expertText(\.expertQualifications), axis: .vertical).lineLimit(1...3)
                     TextField(CaseContextText.text("slice.fa.expert.material", "Literature and other material relied on"), text: expertList(\.materialRelied), axis: .vertical).lineLimit(1...3)
@@ -1032,6 +1033,7 @@ struct SIUSliceEditor: View {
                 ForEach(SIUSubmissionForm.allCases, id: \.self) { Text($0.label).tag(SIUSubmissionForm?.some($0)) }
             }
             .frame(maxWidth: 520)
+            PrescribedFormRegionNote(caseID: act.caseID, templateID: "siu.submission", followsPrescribed: record.followsPrescribedForm("siu.submission"))
             if let current = record.submission {
                 VStack(alignment: .leading, spacing: 4) {
                     TextField(CaseContextText.text("slice.siu.ws.g1", "Source of the allegation"), text: sub(\.allegationSource), axis: .vertical).lineLimit(1...3)

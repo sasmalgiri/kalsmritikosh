@@ -1914,5 +1914,10 @@
  "issue.hidden.invisible": "以不可見方式繪製",
  "issue.hidden.pdf": "第 %1$lld 頁，%2$@：%3$@",
  "issue.hidden.tiny": "太小無法閱讀",
- "issue.hidden.unread": "文字無法讀取"
+ "issue.hidden.unread": "文字無法讀取",
+ "form.region.part35": "要使用 CPR Part 35 專家報告表格，請將此案件的地區設為英格蘭和威爾斯。",
+ "form.region.efd1": "要使用加州 eFD-1 移交表格，請將此案件的地區設為加州。",
+ "form.region.action": "設定案件地區…",
+ "form.region.part35.hint": "選擇國家「英國」，並輸入 GB-ENG（英格蘭）或 GB-WLS（威爾斯）。",
+ "form.region.efd1.hint": "選擇國家「美國」，並輸入 US-CA（加州）。"
 }

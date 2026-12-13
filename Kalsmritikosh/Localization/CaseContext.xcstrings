@@ -13897,6 +13897,366 @@
         }
       }
     },
+    "form.region.action" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Region des Falls festlegen…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set the case's region…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Establecer la región del caso…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Définir la région du dossier…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "मामले का क्षेत्र सेट करें…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Imposta la regione del caso…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "案件の地域を設定…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "사건 지역 설정…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Definir a região do caso…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "设置案件地区…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "設定案件地區…"
+          }
+        }
+      }
+    },
+    "form.region.efd1" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um das kalifornische Meldeformular eFD-1 zu verwenden, legen Sie als Region dieses Falls Kalifornien fest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To use the California eFD-1 referral form, set this case's region to California."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para usar el formulario de remisión eFD-1 de California, establezca como región de este caso California."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pour utiliser le formulaire de signalement eFD-1 de Californie, définissez la région de ce dossier sur Californie."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "कैलिफ़ोर्निया eFD-1 रेफ़रल फ़ॉर्म का उपयोग करने के लिए, इस मामले का क्षेत्र कैलिफ़ोर्निया पर सेट करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Per usare il modulo di segnalazione eFD-1 della California, imposta come regione di questo caso la California."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "カリフォルニア州 eFD-1 通報フォームを使うには、この案件の地域をカリフォルニア州に設定してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "캘리포니아 eFD-1 신고 양식을 사용하려면 이 사건의 지역을 캘리포니아로 설정하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para usar o formulário de comunicação eFD-1 da Califórnia, defina a região deste caso como Califórnia."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "要使用加利福尼亚州 eFD-1 移交表格，请将此案件的地区设为加利福尼亚州。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "要使用加州 eFD-1 移交表格，請將此案件的地區設為加州。"
+          }
+        }
+      }
+    },
+    "form.region.efd1.hint" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wählen Sie das Land Vereinigte Staaten und geben Sie US-CA (Kalifornien) ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the country United States and enter US-CA (California)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elija el país Estados Unidos e introduzca US-CA (California)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Choisissez le pays États-Unis et saisissez US-CA (Californie)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "देश संयुक्त राज्य अमेरिका चुनें और US-CA (कैलिफ़ोर्निया) दर्ज करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Scegli il paese Stati Uniti e inserisci US-CA (California)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "国としてアメリカ合衆国を選び、US-CA（カリフォルニア州）を入力してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "국가로 미국을 선택하고 US-CA(캘리포니아)를 입력하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escolha o país Estados Unidos e informe US-CA (Califórnia)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择国家“美国”，并输入 US-CA（加利福尼亚州）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "選擇國家「美國」，並輸入 US-CA（加州）。"
+          }
+        }
+      }
+    },
+    "form.region.part35" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um das Formular für Sachverständigengutachten nach CPR Part 35 zu verwenden, legen Sie als Region dieses Falls England und Wales fest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To use the CPR Part 35 expert report form, set this case's region to England and Wales."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para usar el formulario de informe pericial de la CPR Part 35, establezca como región de este caso Inglaterra y Gales."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pour utiliser le formulaire de rapport d’expert CPR Part 35, définissez la région de ce dossier sur Angleterre et pays de Galles."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "CPR Part 35 विशेषज्ञ रिपोर्ट फ़ॉर्म का उपयोग करने के लिए, इस मामले का क्षेत्र इंग्लैंड और वेल्स पर सेट करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Per usare il modulo di perizia CPR Part 35, imposta come regione di questo caso Inghilterra e Galles."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "CPR Part 35 の専門家報告書フォームを使うには、この案件の地域をイングランドおよびウェールズに設定してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "CPR Part 35 전문가 보고서 양식을 사용하려면 이 사건의 지역을 잉글랜드 및 웨일스로 설정하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para usar o formulário de laudo pericial da CPR Part 35, defina a região deste caso como Inglaterra e País de Gales."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "要使用 CPR Part 35 专家报告表格，请将此案件的地区设为英格兰和威尔士。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "要使用 CPR Part 35 專家報告表格，請將此案件的地區設為英格蘭和威爾斯。"
+          }
+        }
+      }
+    },
+    "form.region.part35.hint" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wählen Sie das Land Vereinigtes Königreich und geben Sie GB-ENG (England) oder GB-WLS (Wales) ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the country United Kingdom and enter GB-ENG (England) or GB-WLS (Wales)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elija el país Reino Unido e introduzca GB-ENG (Inglaterra) o GB-WLS (Gales)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Choisissez le pays Royaume-Uni et saisissez GB-ENG (Angleterre) ou GB-WLS (pays de Galles)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "देश यूनाइटेड किंगडम चुनें और GB-ENG (इंग्लैंड) या GB-WLS (वेल्स) दर्ज करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Scegli il paese Regno Unito e inserisci GB-ENG (Inghilterra) o GB-WLS (Galles)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "国としてイギリスを選び、GB-ENG（イングランド）または GB-WLS（ウェールズ）を入力してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "국가로 영국을 선택하고 GB-ENG(잉글랜드) 또는 GB-WLS(웨일스)를 입력하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escolha o país Reino Unido e informe GB-ENG (Inglaterra) ou GB-WLS (País de Gales)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择国家“英国”，并输入 GB-ENG（英格兰）或 GB-WLS（威尔士）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "選擇國家「英國」，並輸入 GB-ENG（英格蘭）或 GB-WLS（威爾斯）。"
+          }
+        }
+      }
+    },
     "form.review.none" : {
       "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",

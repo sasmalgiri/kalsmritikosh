@@ -1914,5 +1914,10 @@
  "issue.hidden.invisible": "dibujado de forma invisible",
  "issue.hidden.pdf": "página %1$lld, %2$@: %3$@",
  "issue.hidden.tiny": "demasiado pequeño para leerse",
- "issue.hidden.unread": "texto no legible"
+ "issue.hidden.unread": "texto no legible",
+ "form.region.part35": "Para usar el formulario de informe pericial de la CPR Part 35, establezca como región de este caso Inglaterra y Gales.",
+ "form.region.efd1": "Para usar el formulario de remisión eFD-1 de California, establezca como región de este caso California.",
+ "form.region.action": "Establecer la región del caso…",
+ "form.region.part35.hint": "Elija el país Reino Unido e introduzca GB-ENG (Inglaterra) o GB-WLS (Gales).",
+ "form.region.efd1.hint": "Elija el país Estados Unidos e introduzca US-CA (California)."
 }

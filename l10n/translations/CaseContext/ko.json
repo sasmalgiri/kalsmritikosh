@@ -1914,5 +1914,10 @@
  "issue.hidden.invisible": "보이지 않게 그려짐",
  "issue.hidden.pdf": "%1$lld쪽, %2$@: %3$@",
  "issue.hidden.tiny": "너무 작아 읽을 수 없음",
- "issue.hidden.unread": "텍스트를 읽을 수 없음"
+ "issue.hidden.unread": "텍스트를 읽을 수 없음",
+ "form.region.part35": "CPR Part 35 전문가 보고서 양식을 사용하려면 이 사건의 지역을 잉글랜드 및 웨일스로 설정하세요.",
+ "form.region.efd1": "캘리포니아 eFD-1 신고 양식을 사용하려면 이 사건의 지역을 캘리포니아로 설정하세요.",
+ "form.region.action": "사건 지역 설정…",
+ "form.region.part35.hint": "국가로 영국을 선택하고 GB-ENG(잉글랜드) 또는 GB-WLS(웨일스)를 입력하세요.",
+ "form.region.efd1.hint": "국가로 미국을 선택하고 US-CA(캘리포니아)를 입력하세요."
 }
