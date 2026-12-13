@@ -310,4 +310,108 @@ struct ProfessionalPilotTests {
         #expect(history.map(\.closed) == [true, false] && history.first?.reason == "Matter settled")
         #expect(await store.jobRecords("law.matter-closure", in: c.id, as: f.owner).value?.first?.fields["reopenTrigger"] == "An appeal")
     }
+
+    @Test("HR / compliance (7 jobs): record complaint → allegations and terms of reference → evidence register → search → compare accounts → investigation report → close complaint; scenario: two allegations and one response, the unresolved allegation kept apart, the witness note restricted, who made each decision shown")
+    func hrPilot() async throws {
+        let f = try await PilotFixture.make("hr"); defer { f.cleanUp() }
+        var store = f.store
+        let c = try await f.openCase("Warehouse conduct complaint", .compliance, country: "GB", assignment: "compliance.complaintInvestigation",
+                                     jurisdiction: nil, recipients: ["Head of People"])
+        #expect(CaseProcedureScopeRule.coverage(country: "GB", assignmentID: c.setup.assignmentID, jurisdictions: []) == .general(reason: "noPack"))
+
+        // hr.complaint-intake — the impartial reviewer is not the reporter; a viewer cannot record it.
+        var intake = ["reportedBy": "Ravi", "reporterAccount": "My supervisor shouted at me on two shifts.", "conflicts": "None known",
+                      "impartialReviewer": "Ravi", "supportNeeds": "Change of shift pattern"]
+        #expect(await store.saveJobRecord("hr.complaint-intake", fields: intake, in: c.id, as: f.owner).unavailable?.intended == "impartialReviewer:hr.reviewerIsReporter")
+        intake["reportedBy"] = "Priya Shah"
+        #expect(await store.saveJobRecord("hr.complaint-intake", fields: intake, in: c.id, as: f.viewer).unavailable?.reason == .notPermitted)
+        let opened = try #require(await store.saveJobRecord("hr.complaint-intake", fields: intake, in: c.id, as: f.owner).value)
+
+        // hr.allegations — the period runs forwards; no outcome before the respondent was asked; an outcome needs reasons and the standard.
+        var a = ["allegation": "Shouting on 4 March", "conduct": "Raised voice and insults", "policyVersion": "Dignity at Work policy v3 (2025)",
+                 "periodFrom": "2026-03-05", "periodTo": "2026-03-04", "question": "Did the supervisor shout insults on 4 March?",
+                 "response": "notYetPut", "outcome": "substantiated"]
+        let aProblems = Set(await store.jobProblems("hr.allegations", a, in: c.id, as: f.owner).value ?? [])
+        #expect(aProblems.isSuperset(of: [CaseJobProblem("periodTo", "hr.periodOrder"), CaseJobProblem("outcome", "hr.responseFirst"),
+                                         CaseJobProblem("standard", "required"), CaseJobProblem("reasoning", "required")]))
+        a["periodFrom"] = "2026-03-04"; a["response"] = "responded"; a["standard"] = "balanceOfProbabilities"
+        a["reasoning"] = "Two witnesses heard it; the respondent accepts raising his voice."
+        let first = try #require(await store.saveJobRecord("hr.allegations", fields: a, in: c.id, as: f.worker).value)
+        let b = ["allegation": "Exclusion from overtime", "conduct": "Overtime offered to others only", "policyVersion": "Overtime procedure 2024",
+                 "periodFrom": "2026-02-01", "periodTo": "2026-03-31", "question": "Was overtime withheld because of the complaint?", "response": "notYetPut"]
+        let second = try #require(await store.saveJobRecord("hr.allegations", fields: b, in: c.id, as: f.worker).value)
+
+        // hr.evidence-custody and hr.ask
+        let notes = try await f.source("Interview notes — Ms Shah", ["He shouted that I was useless in front of the team.", "This happened on 4 March at 14:00."], in: c.id)
+        let resp = try await f.source("Interview notes — Mr Kerr", ["I raised my voice once about safety.", "I did not insult anyone."], in: c.id)
+        let witness = try await f.source("Witness note — confidential", ["Witness W1 heard the word useless shouted."], in: c.id)
+        let reg = try #require(await store.saveJobRecord("hr.evidence-custody", fields: ["item": witness.id.uuidString, "source": "W1 (identity withheld)",
+                                                                                         "receivedDay": "2026-03-06", "access": "Investigator and reviewer only",
+                                                                                         "transfers": "None"], restricted: true, in: c.id, as: f.owner).value)
+        #expect(reg.restricted)
+        let found = try #require(await store.findPassages("useless", in: c.id, as: f.owner).value)
+        #expect(await store.recordJobSearch("hr.ask", question: "Was the word 'useless' used?", result: found, in: c.id, as: f.owner).value?.fields["answer"] == "found")
+
+        // hr.statements — opposing accounts at their passages; a material disagreement names its allegation; the witness note restricted.
+        var cmp = ["point": "Whether insults were used", "speakerA": "Ms Shah", "speakerB": "Mr Kerr", "difference": "material",
+                   "nextAction": "Put W1's note to Mr Kerr"]
+        let accounts = [try await f.cite("useless in front", .accountA, in: c.id), try await f.cite("did not insult", .accountB, in: c.id)]
+        #expect(await store.saveJobRecord("hr.statements", fields: cmp, citing: accounts, in: c.id, as: f.worker).unavailable?.intended == "allegation:hr.materialNeedsAllegation")
+        cmp["allegation"] = first.id.uuidString
+        let statement = try #require(await store.saveJobRecord("hr.statements", fields: cmp, citing: accounts, in: c.id, as: f.worker).value)
+        let note = try #require(await store.saveJobRecord("hr.statements", fields: ["point": "W1's account", "speakerA": "W1", "speakerB": "Mr Kerr",
+                                                                                   "difference": "vantagePoint", "nextAction": "Keep confidential"],
+                                                          citing: [try await f.cite("Witness W1", .accountA, in: c.id)], restricted: true, in: c.id, as: f.worker).value)
+        #expect(await store.jobRecords("hr.statements", in: c.id, as: f.viewer).value?.map(\.id) == [statement.id], "a viewer does not see the restricted note")
+        #expect(await store.jobRecord(note.id, as: f.viewer).unavailable?.reason == .notPermitted)
+        #expect(await store.jobRecords("hr.statements", in: c.id, as: f.reviewer).value?.count == 2)
+
+        // Decisions — each by the reviewer, recorded with who and when.
+        for r in [first, second, statement, note] { #expect(await store.decideJobRecord(r.id, accept: true, note: "Reviewed", as: f.reviewer).value?.status == .accepted) }
+
+        // hr.findings-memo — an allegation without an outcome cannot be decided in it; the restricted note cannot go out.
+        let memoFields = ["recipient": "Head of People", "allegations": [first.id, second.id].map(\.uuidString).joined(separator: ","),
+                          "standard": "balanceOfProbabilities", "respondentAccount": "Mr Kerr accepts raising his voice once about safety and denies insults.",
+                          "uncertainty": "The overtime allegation has not yet been put to Mr Kerr."]
+        let wide = try #require(await store.saveJobRecord("hr.findings-memo", fields: memoFields, in: c.id, as: f.worker).value)
+        _ = await store.decideJobRecord(wide.id, accept: true, note: "OK", as: f.reviewer)
+        let wideDraft = CaseReportDraft(recipient: "Head of People", language: "en", template: "hr.findings-memo", findingIDs: [], jobRecordIDs: [wide.id])
+        #expect(try #require(await store.previewReport(wideDraft, in: c.id, as: f.owner).value).problems.contains(.professional("hr.allegationUndecided")))
+        var narrow = memoFields; narrow["allegations"] = first.id.uuidString
+        let memo = try #require(await store.saveJobRecord("hr.findings-memo", fields: narrow, revising: wide.id, in: c.id, as: f.worker).value)
+        _ = await store.decideJobRecord(memo.id, accept: true, note: "Approved for issue", as: f.reviewer)
+        let leaky = CaseReportDraft(recipient: "Head of People", language: "en", template: "hr.findings-memo", findingIDs: [], jobRecordIDs: [memo.id, note.id])
+        #expect(try #require(await store.previewReport(leaky, in: c.id, as: f.owner).value).problems.contains(.restrictedRecord(note.id)))
+        let draft = CaseReportDraft(recipient: "Head of People", language: "en", template: "hr.findings-memo", findingIDs: [], jobRecordIDs: [memo.id])
+        let (issue, text, check) = try await f.issueAndRead(draft, in: c.id, on: store)
+        #expect(check.passed)
+        #expect(text.contains(PilotFixture.flat("Outcome: Substantiated")) && text.contains(PilotFixture.flat("Standard of proof: Balance of probabilities")))
+        #expect(text.contains(PilotFixture.flat("Not decided in this memo: Exclusion from overtime")), "the unresolved allegation kept apart")
+        #expect(text.contains(PilotFixture.flat("Revision 1 written by Joe")) && text.contains(PilotFixture.flat("Accepted by Ravi on")), "who made each decision")
+        #expect(text.contains(PilotFixture.flat("Period from: 2026-03-04")))
+        #expect(!text.contains("WitnessW1") && !text.contains("identitywithheld"), "nothing from the restricted note or register")
+        #expect(issue.receipt?.findings.contains(CaseReportFindingRef(id: memo.id, revision: 2)) == true)
+
+        // An amended source marks the comparison that cites it; both versions kept.
+        _ = try await f.amend(resp, ["I raised my voice once about safety.", "I may have said useless once."], reason: "Mr Kerr corrected his notes")
+        #expect(await store.jobRecord(statement.id, as: f.owner).value?.status == .needsReview)
+        #expect(await store.jobRecord(first.id, as: f.owner).value?.status == .accepted, "records that do not cite it are untouched")
+
+        // Relaunch: the same role, scope, assignment and records.
+        store = await f.relaunch()
+        #expect(await store.openCase(c.id, as: f.worker).value?.role == .investigator)
+        #expect(await store.jobRecord(opened.id, as: f.owner).value?.fields["impartialReviewer"] == "Ravi")
+
+        // hr.closure — authorised by a member; the undecided allegation and the comparison to look at again stay listed; reopen kept.
+        let closing = ["authorisedBy": "Asha", "permittedCommunications": "Outcome letter to both parties only", "reopenCriteria": "New evidence on overtime",
+                       "retention": "Restricted HR file"]
+        #expect(await store.closeWithJobRecord("hr.closure", fields: closing, reason: "Decided", recipient: "Head of People", reopenConditions: "Appeal",
+                                               in: c.id, as: f.worker).unavailable?.reason == .notPermitted)
+        let closed = try #require(await store.closeWithJobRecord("hr.closure", fields: closing, reason: "First allegation decided", recipient: "Head of People",
+                                                                 reopenConditions: "Appeal or new evidence", in: c.id, as: f.owner).value)
+        #expect(closed.unresolved.contains { $0.hasPrefix("hr.allegations: Exclusion from overtime") })
+        #expect(closed.unresolved.contains { $0.hasPrefix("hr.statements: Whether insults were used — needs review") })
+        #expect(await store.reopenCase(c.id, reason: "Appeal received", as: f.owner).value != nil)
+        #expect(await store.stageHistory(of: c.id, as: f.owner).value?.map(\.closed) == [true, false])
+    }
 }

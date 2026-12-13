@@ -68,30 +68,10 @@ public struct WIAllegation: Codable, Identifiable, Hashable, Sendable {
 }
 
 /// Whether the respondent had the allegation put to them, and what happened.
-public nonisolated enum WIResponseState: String, Codable, Sendable, CaseIterable {
-    case notYetPut, awaitingResponse, responded, declined
-    public var label: String {
-        switch self {
-        case .notYetPut: return "Not yet put to the respondent"
-        case .awaitingResponse: return "Put to them — awaiting a response"
-        case .responded: return "Responded"
-        case .declined: return "Given the chance; declined to respond"
-        }
-    }
-}
+// WIResponseState moved to SyncCore/CaseDomain/CaseProfessionRules.swift (shared with the iPhone/iPad app).
 
 /// The standard of proof the findings apply.
-public nonisolated enum WIStandard: String, Codable, Sendable, CaseIterable {
-    case balanceOfProbabilities, preponderance, clearAndConvincing, beyondReasonableDoubt
-    public var label: String {
-        switch self {
-        case .balanceOfProbabilities: return "Balance of probabilities"
-        case .preponderance: return "Preponderance of the evidence"
-        case .clearAndConvincing: return "Clear and convincing evidence"
-        case .beyondReasonableDoubt: return "Beyond reasonable doubt"
-        }
-    }
-}
+// WIStandard moved to SyncCore/CaseDomain/CaseProfessionRules.swift (shared with the iPhone/iPad app).
 
 /// One item of evidence considered (a document, record, or interview).
 public struct WIEvidence: Codable, Identifiable, Hashable, Sendable {

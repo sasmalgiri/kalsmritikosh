@@ -23,7 +23,14 @@ extension CaseStore {
         guard !d.jobRecordIDs.isEmpty else { return d }
         let db = try ledger()
         var out = d
+        // An output's linked records (a memo's allegations, …) go out with it, each checked like the output itself.
         for id in d.jobRecordIDs {
+            guard let r = try jobRecordRow(db, id, revision: nil, restrictedVisible: true), let def = r.definition, def.kind == .report else { continue }
+            for f in def.fields where f.type == .records {
+                for x in CaseJobRules.ids(r.fields[f.id]).compactMap(UUID.init(uuidString:)) where !out.jobRecordIDs.contains(x) { out.jobRecordIDs.append(x) }
+            }
+        }
+        for id in out.jobRecordIDs {
             guard let r = try jobRecordRow(db, id, revision: nil, restrictedVisible: true), r.caseID == caseID, let def = r.definition else { continue }
             for f in def.fields where !f.restricted {
                 if f.type == .evidence, def.kind == .report {
@@ -86,6 +93,7 @@ extension CaseStore {
                 lines.append(.init(style: .body, text: ProfessionalJobWords.field(f.id, language: lang) + ": " + (try displayValue(db, f, raw, lang))))
             }
             for x in r.citations { lines.append(.init(style: .body, text: "\(try ref(x)) “\(x.quote)”")) }
+            lines += try extraLines(db, r, caseID, lang)
             let written = ViewerText.format("report.record.written", "Revision %1$@ written by %2$@ on %3$@ (%4$@)", language: lang,
                                             String(r.revision), r.author, Self.isoDay(r.at), r.timeZone)
             lines.append(.init(style: .small, text: written))
@@ -97,6 +105,31 @@ extension CaseStore {
         return (lines, problems, refs)
     }
 
-    /// Rules a profession applies when its records leave the case (none beyond the record rules yet for law).
-    func reportProblems(_ db: CaseSQL, _ r: CaseJobRecord, _ d: CaseReportDraft, _ caseID: UUID) throws -> [String] { [] }
+    /// Rules a profession applies when its records leave the case.
+    func reportProblems(_ db: CaseSQL, _ r: CaseJobRecord, _ d: CaseReportDraft, _ caseID: UUID) throws -> [String] {
+        switch r.jobID {
+        case "hr.findings-memo":
+            // Every allegation the memo decides has its outcome; the undecided ones are named apart, never decided by default.
+            for id in CaseJobRules.ids(r.fields["allegations"]).compactMap(UUID.init(uuidString:)) {
+                if let a = try jobRecordRow(db, id, revision: nil, restrictedVisible: true), (a.fields["outcome"] ?? "").isEmpty { return ["hr.allegationUndecided"] }
+            }
+            return []
+        default:
+            return []
+        }
+    }
+
+    /// Lines a profession adds after a record (an HR memo names the allegations it does not decide).
+    func extraLines(_ db: CaseSQL, _ r: CaseJobRecord, _ caseID: UUID, _ lang: String) throws -> [CaseReportLine] {
+        switch r.jobID {
+        case "hr.findings-memo":
+            let decided = Set(CaseJobRules.ids(r.fields["allegations"]))
+            let open = try jobRecordRows(db, caseID, jobID: "hr.allegations", restrictedVisible: false).filter { !decided.contains($0.id.uuidString) }
+            guard !open.isEmpty else { return [] }
+            return [.init(style: .body, text: ViewerText.text("report.hr.notDecided", "Not decided in this memo", language: lang) + ": "
+                          + open.map(\.title).joined(separator: "; "))]
+        default:
+            return []
+        }
+    }
 }

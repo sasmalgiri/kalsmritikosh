@@ -14,7 +14,7 @@ public nonisolated enum CaseJobCatalog {
 
     /// Every pilot job the phone runs as a professional job (the investigator pilot has its own screens; listed for the
     /// work-product register only).
-    public static var pilot: [CaseJobDefinition] { investigator + lawyer }
+    public static var pilot: [CaseJobDefinition] { investigator + lawyer + hr }
 
     public static func definition(_ id: String) -> CaseJobDefinition? { pilot.first { $0.id == id } }
 
@@ -79,5 +79,46 @@ public nonisolated enum CaseJobCatalog {
             CaseJobField("finalFile", .longText, required: true), CaseJobField("remainingDates", .longText),
             CaseJobField("handlingInstructions", .longText, required: true), CaseJobField("reopenTrigger", .longText, required: true),
         ], citations: .none, title: "finalFile"),
+    ]
+
+    // MARK: HR / compliance
+
+    static let hr: [CaseJobDefinition] = [
+        CaseJobDefinition("hr.complaint-intake", .compliance, order: 1, pilot: 1, doc: "IMP", op: "open", kind: .intake, fields: [
+            CaseJobField("reportedBy", .text, required: true), CaseJobField("reporterAccount", .longText, required: true),
+            CaseJobField("supportNeeds", .longText), CaseJobField("conflicts", .longText, required: true),
+            CaseJobField("impartialReviewer", .member, required: true),
+        ], citations: .none, title: "reportedBy"),
+        CaseJobDefinition("hr.allegations", .compliance, order: 2, pilot: 2, doc: "ALG", op: "status", kind: .register, fields: [
+            CaseJobField("allegation", .text, required: true), CaseJobField("conduct", .longText, required: true),
+            CaseJobField("policyVersion", .text, required: true), CaseJobField("periodFrom", .day, required: true),
+            CaseJobField("periodTo", .day, required: true), CaseJobField("question", .longText, required: true),
+            CaseJobField("response", .choice, required: true, choices: WIResponseState.allCases.map(\.rawValue)),
+            CaseJobField("outcome", .choice, choices: WIAllegationOutcome.allCases.map(\.rawValue)),
+            CaseJobField("standard", .choice, choices: WIStandard.allCases.map(\.rawValue), when: CaseJobCondition("outcome", WIAllegationOutcome.allCases.map(\.rawValue))),
+            CaseJobField("reasoning", .longText, when: CaseJobCondition("outcome", WIAllegationOutcome.allCases.map(\.rawValue))),
+        ], citations: .optional, title: "allegation", open: CaseJobCondition("outcome", [""])),
+        CaseJobDefinition("hr.evidence-custody", .compliance, order: 3, pilot: 3, doc: "PRS", op: "seal", kind: .register, fields: [
+            CaseJobField("item", .evidence, required: true), CaseJobField("source", .text, required: true),
+            CaseJobField("receivedDay", .day, required: true), CaseJobField("access", .longText, required: true),
+            CaseJobField("transfers", .longText),
+        ], citations: .none, title: "source"),
+        ask("hr.ask", .compliance, order: 7, pilot: 4),
+        CaseJobDefinition("hr.statements", .compliance, order: 10, pilot: 5, doc: "RPT", op: "produce", kind: .register, fields: [
+            CaseJobField("point", .text, required: true), CaseJobField("speakerA", .text, required: true),
+            CaseJobField("speakerB", .text, required: true),
+            CaseJobField("difference", .choice, required: true, choices: ["material", "vantagePoint", "recollection"]),
+            CaseJobField("allegation", .records, recordsOf: ["hr.allegations"]), CaseJobField("nextAction", .longText, required: true),
+            CaseJobField("disposition", .longText),
+        ], citations: .required, title: "point", open: CaseJobCondition("disposition", [""])),
+        CaseJobDefinition("hr.findings-memo", .compliance, order: 14, pilot: 6, doc: "RPT", op: "produce", kind: .report, fields: [
+            CaseJobField("recipient", .text, required: true), CaseJobField("allegations", .records, required: true, recordsOf: ["hr.allegations"]),
+            CaseJobField("standard", .choice, required: true, choices: WIStandard.allCases.map(\.rawValue)),
+            CaseJobField("respondentAccount", .longText, required: true), CaseJobField("uncertainty", .longText, required: true),
+        ], citations: .optional, title: "recipient"),
+        CaseJobDefinition("hr.closure", .compliance, order: 17, pilot: 7, doc: "EXP", op: "produce", kind: .closure, fields: [
+            CaseJobField("authorisedBy", .member, required: true), CaseJobField("permittedCommunications", .longText, required: true),
+            CaseJobField("reopenCriteria", .longText, required: true), CaseJobField("retention", .longText, required: true),
+        ], citations: .none, title: "authorisedBy"),
     ]
 }

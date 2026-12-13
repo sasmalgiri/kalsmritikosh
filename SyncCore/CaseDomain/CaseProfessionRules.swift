@@ -71,6 +71,39 @@ public nonisolated enum PrivilegeDisposition: String, Codable, Sendable, CaseIte
     case withheldInFull, producedRedacted, produced
 }
 
+// MARK: - HR / workplace (from WorkplaceInvestigation.swift, WorkplaceProcess.swift)
+
+public nonisolated enum WIResponseState: String, Codable, Sendable, CaseIterable {
+    case notYetPut, awaitingResponse, responded, declined
+    public var label: String {
+        switch self {
+        case .notYetPut: return "Not yet put to the respondent"
+        case .awaitingResponse: return "Put to them — awaiting a response"
+        case .responded: return "Responded"
+        case .declined: return "Given the chance; declined to respond"
+        }
+    }
+    /// An allegation is decided only after it was put to the respondent (WorkplaceProcessRecord.decide).
+    public var allowsDecision: Bool { self != .notYetPut }
+}
+
+/// The standard of proof the findings apply.
+public nonisolated enum WIStandard: String, Codable, Sendable, CaseIterable {
+    case balanceOfProbabilities, preponderance, clearAndConvincing, beyondReasonableDoubt
+    public var label: String {
+        switch self {
+        case .balanceOfProbabilities: return "Balance of probabilities"
+        case .preponderance: return "Preponderance of the evidence"
+        case .clearAndConvincing: return "Clear and convincing evidence"
+        case .beyondReasonableDoubt: return "Beyond reasonable doubt"
+        }
+    }
+}
+
+public nonisolated enum WIAllegationOutcome: String, Codable, Sendable, CaseIterable {
+    case substantiated, notSubstantiated, partlySubstantiated, inconclusive
+}
+
 // MARK: - Applying the rules to a job record
 
 public nonisolated enum CaseProfessionRules {
@@ -81,8 +114,22 @@ public nonisolated enum CaseProfessionRules {
         case "law.privilege": return privilege(v, country: country)
         // A production set is released only after its privilege dispositions were checked.
         case "law.production": return v["privilegeChecked"] == "no" ? [CaseJobProblem("privilegeChecked", "production.privilegeNotChecked")] : []
+        case "hr.complaint-intake":
+            let same = !blank(v, "impartialReviewer") && v["impartialReviewer"]?.lowercased() == v["reportedBy"]?.lowercased()
+            return same ? [CaseJobProblem("impartialReviewer", "hr.reviewerIsReporter")] : []
+        case "hr.allegations": return allegation(v)
+        case "hr.statements":
+            return v["difference"] == "material" && blank(v, "allegation") ? [CaseJobProblem("allegation", "hr.materialNeedsAllegation")] : []
         default: return []
         }
+    }
+
+    /// The period runs forwards; an outcome only after the allegation was put to the respondent (the Mac's decide rule).
+    static func allegation(_ v: [String: String]) -> [CaseJobProblem] {
+        var out: [CaseJobProblem] = []
+        if let a = v["periodFrom"], let b = v["periodTo"], CaseJobRules.isDay(a), CaseJobRules.isDay(b), b < a { out.append(CaseJobProblem("periodTo", "hr.periodOrder")) }
+        if !blank(v, "outcome"), let r = WIResponseState(rawValue: v["response"] ?? ""), !r.allowsDecision { out.append(CaseJobProblem("outcome", "hr.responseFirst")) }
+        return out
     }
 
     static func blank(_ v: [String: String], _ k: String) -> Bool { (v[k] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }

@@ -28,9 +28,9 @@ public nonisolated struct WITermBinding: Codable, Sendable, Equatable {
     public var isBound: Bool { concept != nil }
 }
 
-public nonisolated enum WIAllegationOutcome: String, Codable, Sendable, CaseIterable {
-    case substantiated, notSubstantiated, partlySubstantiated, inconclusive
-    public var label: String {
+// The cases are shared (SyncCore/CaseDomain/CaseProfessionRules.swift); the words stay here.
+public extension WIAllegationOutcome {
+    var label: String {
         switch self {
         case .substantiated: return CaseContextText.text("slice.hr.outcome.substantiated", "Substantiated")
         case .notSubstantiated: return CaseContextText.text("slice.hr.outcome.not", "Not substantiated")
@@ -150,7 +150,7 @@ public nonisolated struct WorkplaceProcessRecord: PersonaCaseWork, Equatable {
         }
         guard let i = allegations.firstIndex(where: { $0.id == id }) else { throw PersonaWorkError.notFound }
         guard !reasoning.trimmingCharacters(in: .whitespaces).isEmpty else { throw PersonaWorkError.reasonRequired }
-        guard allegations[i].response != .notYetPut else {
+        guard allegations[i].response.allowsDecision else {
             throw PersonaWorkError.invalid(CaseContextText.text("slice.hr.response", "Put the allegation to the respondent before deciding it."))
         }
         allegations[i].outcome = outcome; allegations[i].reasoning = reasoning

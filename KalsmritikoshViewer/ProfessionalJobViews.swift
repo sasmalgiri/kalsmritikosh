@@ -339,7 +339,8 @@ struct JobRecordEditor: View {
                     }
                 }
                 if definition.citations != .none {
-                    CasePassagePicker(workspace: workspace, caseID: standalone.id, chosen: $chosen, labels: $labels)
+                    CasePassagePicker(workspace: workspace, caseID: standalone.id, chosen: $chosen, labels: $labels,
+                                      stances: [.supports, .contradicts, .context, .accountA, .accountB])
                 }
                 Section {
                     Toggle(ViewerText.text("jobs.restrict", "Restricted (never in an output; only people who work on or review the case see it)"), isOn: $restricted)
