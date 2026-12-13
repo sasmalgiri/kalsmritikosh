@@ -284,3 +284,87 @@ struct GenealogyProofEditor: View {
         }
     }
 }
+
+// MARK: - B9 Individual / Family
+
+/// The letter, its enclosures (checked against the case now), the explicit preview of who receives what, the refund and
+/// the family binder.
+struct PersonalLetterEditor: View {
+    @Environment(AppState.self) private var appState
+    @Binding var record: PersonalDisputeRecord
+    let act: SliceActions
+    @State private var requested = ""
+    @State private var paid = ""
+    @State private var currency = ""
+
+    private func letter(_ kp: WritableKeyPath<ComplaintLetter, String>) -> Binding<String> {
+        Binding(get: { record.letter?[keyPath: kp] ?? "" },
+                set: { var l = record.letter ?? ComplaintLetter(); l[keyPath: kp] = $0; record.letter = l })
+    }
+    private func binder(_ kp: WritableKeyPath<FamilyBinder, String>) -> Binding<String> {
+        Binding(get: { record.binder?[keyPath: kp] ?? "" },
+                set: { var b = record.binder ?? FamilyBinder(); b[keyPath: kp] = $0; record.binder = b })
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SliceBox(title: CaseContextText.text("ind.letter.title", "Letter ready to send")) {
+                SliceField(CaseContextText.text("ind.l.sender", "Your name"), text: letter(\.senderName))
+                SliceField(CaseContextText.text("ind.l.contact", "Your contact details"), text: letter(\.senderContact))
+                SliceField(CaseContextText.text("ind.l.recipient", "Recipient"), text: letter(\.recipientName))
+                SliceField(CaseContextText.text("ind.l.address", "Recipient's address or email"), text: letter(\.recipientAddress))
+                SliceField(CaseContextText.text("ind.l.date", "Date of the letter"), text: letter(\.date))
+                SliceField(CaseContextText.text("ind.l.reference", "Order or policy number"), text: letter(\.reference))
+                SliceField(CaseContextText.text("ind.l.product", "Product or service"), text: letter(\.product))
+                SliceField(CaseContextText.text("ind.l.purchaseDate", "Bought on"), text: letter(\.purchaseDate))
+                SliceField(CaseContextText.text("ind.l.amount", "Amount"), text: letter(\.amount))
+                SliceField(CaseContextText.text("ind.l.issue", "What went wrong"), text: letter(\.issue))
+                SliceField(CaseContextText.text("ind.l.remedy", "What you ask for"), text: letter(\.remedy))
+                SliceField(CaseContextText.text("ind.l.replyBy", "Reply expected by"), text: letter(\.replyBy))
+                ForEach(record.documents.filter(\.linkedToDispute)) { d in
+                    Toggle(d.name, isOn: Binding(get: { record.letter?.enclosures.contains { $0.documentID == d.id } ?? false },
+                                                 set: { on in
+                                                     if on { do { try record.enclose(d.id) } catch { act.fail(error) } }
+                                                     else { record.letter?.enclosures.removeAll { $0.documentID == d.id } }
+                                                 }))
+                }
+                Button(CaseContextText.text("ind.ui.check", "Check the enclosures in the case")) { check() }
+                ForEach(record.letterGaps, id: \.self) { Text($0).font(.caption).foregroundStyle(.orange) }
+                Text(LocalizedStringKey(record.recipientPreview())).font(.caption).fixedSize(horizontal: false, vertical: true)
+            }
+            SliceBox(title: CaseContextText.text("ind.ui.refund", "Refund")) {
+                HStack {
+                    TextField(CaseContextText.text("ind.ui.currency", "Currency"), text: $currency).frame(width: 80)
+                    TextField(CaseContextText.text("ind.ui.requested", "Asked for"), text: $requested)
+                    TextField(CaseContextText.text("ind.ui.paid", "Paid so far"), text: $paid)
+                    Button(CaseContextText.text("slice.ui.add", "Add")) {
+                        guard let r = Decimal(string: requested), let p = Decimal(string: paid.isEmpty ? "0" : paid) else { return }
+                        record.refund = RefundTracking(currency: currency, requested: r, paid: p)
+                    }
+                    .disabled(Decimal(string: requested) == nil || currency.isEmpty)
+                }
+                if let line = record.refundLine { Text(line).font(.caption).foregroundStyle(.orange) }
+            }
+            SliceBox(title: CaseContextText.text("ind.binder.short", "Family binder")) {
+                SliceField(CaseContextText.text("ind.ui.binderFor", "Binder for"), text: binder(\.intendedRecipient))
+                SliceField(CaseContextText.text("ind.binder.reviewed", "Last reviewed"), text: binder(\.lastReviewed))
+                SliceField(CaseContextText.text("ind.binder.emergency", "Emergency contact"), text: binder(\.emergencyContact))
+                ForEach($record.documents) { $d in
+                    HStack {
+                        Toggle(d.name, isOn: Binding(get: { d.inBinder == true }, set: { d.inBinder = $0 })).frame(width: 220, alignment: .leading)
+                        TextField(CaseContextText.text("ind.ui.original", "Where the original is"), text: Binding(get: { d.originalLocation ?? "" },
+                                                                                                                  set: { d.originalLocation = blank($0) ? nil : $0 }))
+                    }
+                }
+            }
+        }
+    }
+
+    private func check() {
+        guard let store = appState.personaWorkStore else { return }
+        let r = record, actor = act.actor
+        Task {
+            do { record = try await store.verifyEnclosures(r, actor: actor) } catch { act.fail(error) }
+        }
+    }
+}

@@ -560,6 +560,21 @@ public actor CaseOutputService {
     /// `prepareData` as one of `texts`.
     public func protectedText(_ text: String) async throws -> String { try await protect(text) }
 
+    /// Form standards §B9 — which of these document versions the case could release now (each still in the case, cleared
+    /// for export and not marked privileged): an enclosure is checked against this before it is listed in a letter's index.
+    public func releasableVersions(caseID: UUID, _ versions: Set<UUID>) async throws -> Set<UUID> {
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        guard let ctx = await context(caseID) else { throw CaseOutputError.scopeUnavailable }
+        var ok = versions.intersection(ctx.eligibleSourceVersions)
+        for v in ok {
+            let privileged = try await database.withSavepoint("case_out_encl_\(UUID().uuidString.prefix(8))") { db in
+                try CaseProtectionNow.privilegedCount(db, versions: [v], objects: [])
+            }
+            if privileged > 0 { ok.remove(v) }
+        }
+        return ok
+    }
+
     /// Every cited version must be eligible under the export policy now. Returns the scope fingerprint.
     private func revalidate(caseID: UUID, citations: [StudioEvidenceRef]) async throws -> String {
         guard let ctx = await context(caseID) else { throw CaseOutputError.scopeUnavailable }

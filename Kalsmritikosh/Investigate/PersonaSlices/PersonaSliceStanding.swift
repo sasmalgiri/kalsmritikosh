@@ -87,6 +87,12 @@ extension PersonalDisputeRecord: nonisolated PersonaWorkStanding {
         if externalState == .closedByThem, personalOutcome != .remedyReceived {
             o.append(DisputeExternalState.closedByThem.label + " — " + personalOutcome.label)
         }
+        // Form standards §B9 — an unpaid refund stays open whatever their portal says; a missing enclosure is flagged.
+        if let r = refundLine { o.append(r) }
+        for e in missingEnclosures {
+            let n = documents.first { $0.id == e.documentID }?.name ?? "—"
+            o.append(String(format: CaseContextText.text("ind.preview.missing", "Not enclosed: %@ — not found in the case"), n))
+        }
         return o
     }
 }

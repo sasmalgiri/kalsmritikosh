@@ -208,4 +208,66 @@ struct FormStandardsB6B9Tests {
         let forms = try String(contentsOf: Self.repo("Kalsmritikosh/UI/PersonaSliceEditorsForms.swift"), encoding: .utf8)
         #expect(forms.contains("file.proofGaps"))
     }
+
+    // MARK: B9 Individual
+
+    @Test("B9: a refund letter with two selected enclosures, one missing — the missing item is flagged and the final index reconciled; the private tracking record is separate; a portal's closure leaves the unpaid refund outstanding; the family binder carries review date, recipient, emergency contact and pointers to originals; the recipient preview is explicit; unrelated family documents are excluded")
+    func b9() async throws {
+        let src = try String(contentsOf: Self.repo("Kalsmritikosh/UI/PersonaSliceViews.swift"), encoding: .utf8)
+        #expect(src.contains("\"ind.letter\"") && src.contains("\"ind.tracking\"") && src.contains("\"ind.binder\""))
+        let s = try await SliceRig.make(); defer { s.cleanup() }
+        let receipt = try await CaseFileTestSources.seedPassage(s.f.db, cases: s.f.cases, caseID: s.caseID, name: "receipt.pdf", text: "Kettle, 49.99, 2 Nov 2026")
+        var d = PersonalDisputeRecord(caseID: s.caseID, title: "Kettle refund", counterparty: "ShopCo", remedyRequested: "A full refund of GBP 49.99")
+        var r1 = HouseholdDocument(name: "Receipt", member: "Asha", linkedToDispute: true); r1.sourceVersionID = receipt.version
+        var r2 = HouseholdDocument(name: "Photo of the fault", member: "Asha", linkedToDispute: true); r2.sourceVersionID = UUID()   // not in the case
+        var passport = HouseholdDocument(name: "Ravi's passport", member: "Ravi", linkedToDispute: false)
+        passport.inBinder = true; passport.originalLocation = "Fire safe, top shelf"
+        var will = HouseholdDocument(name: "Mother's will", member: "Meena", linkedToDispute: false); will.inBinder = false
+        d.documents = [r1, r2, passport, will]
+        #expect(throws: PersonaWorkError.self) { try d.enclose(passport.id) }   // an unrelated family document is never enclosed
+        try d.enclose(r1.id); try d.enclose(r2.id)
+        var l = d.letter ?? ComplaintLetter()
+        l.senderName = "Asha Rao"; l.senderContact = "12 Hill Road, Leeds · asha@example.com"; l.recipientName = "ShopCo Customer Relations"
+        l.recipientAddress = "1 Market St, Leeds"; l.date = "2026-12-01"; l.reference = "Order 77812"; l.product = "Kettle KX-2"
+        l.purchaseDate = "2026-11-02"; l.amount = "GBP 49.99"; l.issue = "The kettle stopped heating after three days."; l.replyBy = "2026-12-15"
+        d.letter = l
+        #expect(throws: PersonaWorkError.self) { _ = try d.readyToSendLetter() }   // enclosures not yet checked
+        d = try await s.store.verifyEnclosures(d, actor: "Asha")
+        #expect(d.verifiedEnclosures.count == 1 && d.missingEnclosures.count == 1)
+        #expect(d.openItems.contains("Not enclosed: Photo of the fault — not found in the case"))
+        let letter = try d.readyToSendLetter()
+        for words in ["Asha Rao", "12 Hill Road, Leeds", "2026-12-01", "ShopCo Customer Relations", "Order or policy number:** Order 77812",
+                      "Product or service: Kettle KX-2", "Bought on: 2026-11-02", "Amount: GBP 49.99", "The kettle stopped heating",
+                      "A full refund of GBP 49.99", "Please reply by 2026-12-15.", "## Enclosures (1)\n1. Receipt"] {
+            #expect(letter.contains(words), "the letter holds “\(words)”")
+        }
+        #expect(!letter.contains("Photo of the fault") && !letter.contains("passport") && !letter.contains("will"))
+        let preview = d.recipientPreview()
+        #expect(preview.contains("Goes to: ShopCo Customer Relations, 1 Market St, Leeds") && preview.contains("Encloses: Receipt")
+                && preview.contains("Not enclosed: Photo of the fault — not found in the case") && preview.contains("2 family document(s) not linked to this matter are left out"))
+        // Issued through the frozen path: the verified enclosure is cited at its version in the manifest.
+        let (issued, text) = try await s.issue(d, template: "ind.letter") { [d] in (try? d.readyToSendLetter()) ?? "" }
+        #expect(text.contains("Enclosures (1)") && !issued.reused)
+        let row = try await s.f.db.query("SELECT manifest_json FROM case_document_outputs WHERE id = ?;", [.uuid(issued.outputID)])
+        let manifest = try #require(row.first?.string(0).flatMap(CaseOutputManifest.decode))
+        #expect(manifest.sourceVersions == [receipt.version.uuidString])
+        // The portal closes the case; the refund is still unpaid.
+        d.acknowledged(reference: "T-1", replyPromisedBy: "2026-12-10")
+        d.externalState = .closedByThem
+        d.refund = RefundTracking(currency: "GBP", requested: Decimal(string: "49.99")!, paid: 0)
+        #expect(d.openItems.contains("Refund outstanding: GBP 49.99"))
+        let tracking = d.trackingRecord()
+        #expect(tracking.contains("Private tracking record — not for sending") && tracking.contains("Closed by them") && tracking.contains("Refund outstanding: GBP 49.99"))
+        #expect(!letter.contains("not for sending") && !letter.contains("Their status"))
+        d.refund?.paid = Decimal(string: "49.99")!
+        #expect(d.refundLine == nil)
+        // The family binder: its own recipient, review date, emergency contact, pointers to originals; only binder documents.
+        #expect(throws: PersonaWorkError.self) { _ = try d.binderDocument() }
+        var b = FamilyBinder(); b.intendedRecipient = "Ravi (son)"; b.lastReviewed = "2026-10-01"; b.emergencyContact = "Dr Mehta, 0113 555 0100"
+        d.binder = b
+        let binder = try d.binderDocument()
+        #expect(binder.contains("Family binder — for Ravi (son)") && binder.contains("Last reviewed: 2026-10-01") && binder.contains("Emergency contact: Dr Mehta")
+                && binder.contains("Ravi's passport (Ravi) — Fire safe, top shelf"))
+        #expect(!binder.contains("Mother's will") && !binder.contains("Receipt"))
+    }
 }

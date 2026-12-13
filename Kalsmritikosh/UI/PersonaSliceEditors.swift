@@ -1698,6 +1698,7 @@ struct DisputeSliceEditor: View {
                 SliceField(CaseContextText.text("slice.ui.ind.organisation", "Organisation"), text: $record.counterparty)
                 SliceField(CaseContextText.text("slice.ind.asked", "What I asked for"), text: $record.remedyRequested)
             }
+            PersonalLetterEditor(record: $record, act: act)
             sent
             replyBox
             outcome

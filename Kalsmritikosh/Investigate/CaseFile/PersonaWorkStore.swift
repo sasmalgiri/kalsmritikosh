@@ -204,6 +204,18 @@ public actor PersonaWorkStore {
         return PersonaIssued(outputID: receipt.id, fileSHA256: receipt.fileSHA256, reused: false)
     }
 
+    /// Form standards §B9 — check each selected enclosure of a letter against the case now: present and releasable is
+    /// verified, anything else is missing (it stays flagged and out of the letter's index).
+    public func verifyEnclosures(_ r: PersonalDisputeRecord, actor: String) async throws -> PersonalDisputeRecord {
+        try await CaseAccessPolicy.requireRead(database, caseID: r.caseID)
+        guard let outputs else { throw PersonaWorkError.invalid("No output service.") }
+        let wanted = Set(r.letter?.enclosures.compactMap { e in r.documents.first { $0.id == e.documentID }?.sourceVersionID } ?? [])
+        let present = try await outputs.releasableVersions(caseID: r.caseID, wanted)
+        var copy = r
+        copy.reconcileEnclosures(present: present, checkedBy: actor)
+        return copy
+    }
+
     /// Form standards §A1 — "Save a verified copy again": another file of an issue already made, from the issued file's own
     /// bytes (checked against the receipt, eligibility rechecked now), recorded as a copy of that issue — not a new issue.
     public func saveVerifiedCopy(outputID: UUID, original: Data, to url: URL, actor: String) async throws -> PersonaIssued {

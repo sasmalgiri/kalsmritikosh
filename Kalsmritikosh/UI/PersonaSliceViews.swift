@@ -206,7 +206,10 @@ struct PersonaSliceSheet: View {
             PersonaSliceHost<PersonalDisputeRecord, DisputeSliceEditor>(caseID: caseID, slice: slice, actorName: actorName, done: done, make: { c, _ in
                 if case .dispute(let d)? = prior { return PersonalDisputeRecord(from: d, caseID: c) }
                 return PersonalDisputeRecord(caseID: c, title: "", counterparty: "", remedyRequested: "")
-            }, outputs: [SliceOutput(id: "ind.packet", label: CaseContextText.text("slice.ui.ind.packet", "Packet to share")) { $0.markdown() }]) {
+            }, outputs: [SliceOutput(id: "ind.packet", label: CaseContextText.text("slice.ui.ind.packet", "Packet to share")) { $0.markdown() },
+                         SliceOutput(id: "ind.letter", label: CaseContextText.text("ind.letter.title", "Letter ready to send")) { try $0.readyToSendLetter() },
+                         SliceOutput(id: "ind.tracking", label: CaseContextText.text("ind.track.short", "Private tracking record")) { $0.trackingRecord() },
+                         SliceOutput(id: "ind.binder", label: CaseContextText.text("ind.binder.short", "Family binder")) { try $0.binderDocument() }]) {
                 DisputeSliceEditor(record: $0, act: $1)
             }
         }

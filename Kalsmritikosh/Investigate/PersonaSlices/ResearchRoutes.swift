@@ -254,6 +254,11 @@ public nonisolated struct HouseholdDocument: Codable, Sendable, Equatable, Ident
     public let member: String
     /// Linked to this dispute (only linked documents go into a shared packet).
     public let linkedToDispute: Bool
+    /// Form standards §B9 — the case document it is (so an enclosure can be checked), where the original is kept, and
+    /// whether it belongs in the family binder.
+    public var sourceVersionID: UUID? = nil
+    public var originalLocation: String? = nil
+    public var inBinder: Bool? = nil
 }
 
 public nonisolated struct PersonalDisputeRecord: PersonaCaseWork, Equatable {
@@ -273,6 +278,10 @@ public nonisolated struct PersonalDisputeRecord: PersonaCaseWork, Equatable {
     public var actualResult: String?
     public var documents: [HouseholdDocument]
     public var decisions: [PersonaDecision]
+    /// Form standards §B9 — the letter, the refund and the family binder (PersonalLetter.swift).
+    public var letter: ComplaintLetter?
+    public var refund: RefundTracking?
+    public var binder: FamilyBinder?
 
     /// Short intake: who, what was asked for.
     public init(caseID: UUID, title: String, counterparty: String, remedyRequested: String) {
@@ -290,6 +299,13 @@ public nonisolated struct PersonalDisputeRecord: PersonaCaseWork, Equatable {
 
     /// The documents a shared packet carries: only those linked to this dispute (unrelated household records excluded).
     public var packetDocuments: [HouseholdDocument] { documents.filter(\.linkedToDispute) }
+
+    /// Form standards §B9 — the verified enclosures are cited at their case version, so the issue rechecks them.
+    public var sourceReferences: [CaseOutputSourceReference] {
+        verifiedEnclosures.compactMap { e in
+            documents.first { $0.id == e.documentID }.flatMap { d in d.sourceVersionID.map { CaseOutputSourceReference(sourceVersionID: $0, locator: d.name) } }
+        }
+    }
 
     public func markdown() -> String {
         var o = "# \(title)\n\n"
