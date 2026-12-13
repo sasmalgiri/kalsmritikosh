@@ -699,5 +699,8 @@
  "work.products": "成果物",
  "work.requests": "リクエスト(%1$@)",
  "work.requests.title": "リクエスト",
- "work.search": "案件内を検索"
+ "work.search": "案件内を検索",
+ "search.record": "この検索を案件に記録",
+ "search.recorded": "対象範囲とともに案件ログに記録しました。",
+ "case.action.searchRecorded": "検索を記録"
 }

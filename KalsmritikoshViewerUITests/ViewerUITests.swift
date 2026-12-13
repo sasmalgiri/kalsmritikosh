@@ -18,7 +18,7 @@ final class ViewerUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         XCTAssertTrue(app.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 20), "the Start tab is shown")
-        // iPhone: Start, Cases, Capture, Review and More (Your archive, Snapshot); iPad shows them in a sidebar.
+        // iPhone: Start, Cases, Capture, Review and More (Reports, Your archive, Snapshot); iPad shows them in a sidebar.
         if UIDevice.current.userInterfaceIdiom == .phone {
             XCTAssertEqual(app.tabBars.buttons.count, 5, "Start, Cases, Capture, Review, More")
         }
@@ -56,5 +56,18 @@ final class ViewerUITests: XCTestCase {
         app.tabBars.buttons.element(boundBy: 1).tap()           // Cases
         XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 10), "the name field is shown before the first case")
         XCTAssertTrue(app.buttons["case.new"].exists)
+    }
+
+    /// §7 S6 — Reports is reachable without a Mac (under More on iPhone) and asks for a case first.
+    func testReportsTabAsksForACase() {
+        let app = XCUIApplication()
+        app.launch()
+        guard UIDevice.current.userInterfaceIdiom == .phone else { return }
+        XCTAssertTrue(app.tabBars.buttons.element(boundBy: 4).waitForExistence(timeout: 20))
+        app.tabBars.buttons.element(boundBy: 4).tap()          // More
+        let reports = app.staticTexts["Reports"]
+        XCTAssertTrue(reports.waitForExistence(timeout: 10))
+        reports.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'case'")).firstMatch.waitForExistence(timeout: 10))
     }
 }

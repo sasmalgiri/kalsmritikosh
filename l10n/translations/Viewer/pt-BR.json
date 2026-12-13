@@ -699,5 +699,8 @@
  "work.products": "Produtos de trabalho",
  "work.requests": "Solicitações (%1$@)",
  "work.requests.title": "Solicitações",
- "work.search": "Pesquisar no caso"
+ "work.search": "Pesquisar no caso",
+ "search.record": "Registrar esta busca no caso",
+ "search.recorded": "Registrada no registro do caso com o que ela abrangeu.",
+ "case.action.searchRecorded": "Busca registrada"
 }

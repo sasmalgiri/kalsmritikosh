@@ -699,5 +699,8 @@
  "work.products": "작업 결과물",
  "work.requests": "요청(%1$@건)",
  "work.requests.title": "요청",
- "work.search": "사건 검색"
+ "work.search": "사건 검색",
+ "search.record": "이 검색을 사건에 기록",
+ "search.recorded": "검색 범위와 함께 사건 기록에 남겼습니다.",
+ "case.action.searchRecorded": "검색 기록됨"
 }

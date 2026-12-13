@@ -120,6 +120,10 @@ struct StandaloneSliceTests {
         let none = try #require(await store.findPassages("canteen", in: c.id, as: asha).value)
         #expect(none.answer == .noneWithinLimits)
         #expect(Set(none.coverage.limits.map(\.evidenceID)) == [photo.id, memo.id])
+        // inv.ask: the no-result search is kept as a documented record with what it did not cover.
+        #expect(await store.recordSearch(none, in: c.id, as: asha).value != nil)
+        let recorded = try #require(await store.log(c.id, as: asha).value?.last)
+        #expect(recorded.action == "searchRecorded" && recorded.detail.contains("none within limits") && recorded.detail.contains(photo.id.uuidString))
         // A missing case: unavailable, the words kept, nothing else searched. Someone without a role: refused.
         #expect(await store.findPassages("INV-77", in: UUID(), as: asha).unavailable == CaseUnavailable(reason: .caseMissing, intended: "INV-77"))
         #expect(await store.findPassages("INV-77", in: c.id, as: ravi).unavailable?.reason == .notPermitted)

@@ -699,5 +699,8 @@
  "work.products": "Arbeitsergebnisse",
  "work.requests": "Anfragen (%1$@)",
  "work.requests.title": "Anfragen",
- "work.search": "Den Fall durchsuchen"
+ "work.search": "Den Fall durchsuchen",
+ "search.record": "Diese Suche im Fall festhalten",
+ "search.recorded": "Im Fallprotokoll festgehalten, mit dem, was sie abgedeckt hat.",
+ "case.action.searchRecorded": "Suche festgehalten"
 }

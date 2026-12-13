@@ -142,6 +142,7 @@ enum CaseWords {
         case "requestPrepared": return ViewerText.text("case.action.requestPrepared", "Request prepared")
         case "roleGranted": return ViewerText.text("case.action.roleGranted", "Role given")
         case "roleRevoked": return ViewerText.text("case.action.roleRevoked", "Role taken away")
+        case "searchRecorded": return ViewerText.text("case.action.searchRecorded", "Search recorded")
         case "reportIssued": return ViewerText.text("case.action.reportIssued", "Report issued")
         case "reportFailed": return ViewerText.text("case.action.reportFailed", "Report not issued (failed)")
         default: return a

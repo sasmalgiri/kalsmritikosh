@@ -699,5 +699,8 @@
  "work.products": "Livrables",
  "work.requests": "Demandes (%1$@)",
  "work.requests.title": "Demandes",
- "work.search": "Rechercher dans le dossier"
+ "work.search": "Rechercher dans le dossier",
+ "search.record": "Consigner cette recherche dans le dossier",
+ "search.recorded": "Consignée dans le journal du dossier avec ce qu’elle a couvert.",
+ "case.action.searchRecorded": "Recherche consignée"
 }

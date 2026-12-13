@@ -443,6 +443,25 @@ extension CaseStore {
         }
     }
 
+    /// inv.ask — keep a search as a scoped answer or a documented no-result record in the case log: the words, what was
+    /// found (passage ids), or "none within limits" with the sources not (fully) searched, or "confirmed none", and the
+    /// coverage index revision it ran against. Appended; the person decides to record it.
+    func recordSearch(_ result: CaseSearchResult, in caseID: UUID, as actor: CaseActor, at date: Date = Date()) -> CaseOutcome<Void> {
+        outcome(result.words) {
+            let role = try require(.read, actor, caseID, intended: result.words)
+            let db = try ledger()
+            let answer: String
+            switch result.answer {
+            case .found(let n): answer = "found \(n): " + result.hits.map { $0.id.uuidString }.joined(separator: ",")
+            case .noneWithinLimits: answer = "none within limits; not (fully) searched: " + result.coverage.limits.map { "\($0.evidenceID.uuidString) \($0.status.rawValue)" }.joined(separator: ",")
+            case .confirmedNone: answer = "confirmed none"
+            }
+            try transaction(db) {
+                try log(db, caseID, "searchRecorded", actor, role, "“\(result.words)” — \(answer) — coverage record \(result.coverage.indexRevision)", date)
+            }
+        }
+    }
+
     /// One passage (any version — an earlier one stays readable for comparison), checked against the case.
     func passage(_ id: UUID, as actor: CaseActor) -> CaseOutcome<(text: String, evidenceID: UUID, partSHA: String, locator: CaseLocatorKind, start: Double, end: Double)> {
         outcome(id.uuidString) {

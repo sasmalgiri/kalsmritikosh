@@ -155,6 +155,7 @@ struct CaseSearchView: View {
     @State private var words = ""
     @State private var result: CaseSearchResult?
     @State private var problem: String?
+    @State private var recorded: String?
 
     var body: some View {
         List {
@@ -172,6 +173,8 @@ struct CaseSearchView: View {
                     ForEach(r.hits) { h in
                         NavigationLink { CasePassageView(workspace: workspace, hit: h) } label: { hitRow(h) }
                     }
+                    Button(ViewerText.text("search.record", "Record this search in the case")) { Task { await record(r) } }
+                    if let recorded { Text(recorded).font(.caption) }
                 }
             } else {
                 Section { Text(ViewerText.text("search.help", "Search the text read from this case's sources. Exact words; nothing leaves this device and no AI is used.")).font(.callout) }
@@ -197,7 +200,13 @@ struct CaseSearchView: View {
         }
     }
 
+    private func record(_ r: CaseSearchResult) async {
+        if let u = await workspace.store.recordSearch(r, in: caseID, as: workspace.actor).unavailable { recorded = CaseWords.reason(u.reason) }
+        else { recorded = ViewerText.text("search.recorded", "Recorded in the case log with what it covered.") }
+    }
+
     private func run() async {
+        recorded = nil
         switch await workspace.store.findPassages(words, in: caseID, as: workspace.actor) {
         case .available(let r): result = r; problem = nil
             _ = await workspace.store.setWorkspaceValue(words, for: "lastSearch", in: caseID, as: workspace.actor)

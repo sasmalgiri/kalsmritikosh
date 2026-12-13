@@ -699,5 +699,8 @@
  "work.products": "कार्य उत्पाद",
  "work.requests": "अनुरोध (%1$@)",
  "work.requests.title": "अनुरोध",
- "work.search": "केस में खोजें"
+ "work.search": "केस में खोजें",
+ "search.record": "इस खोज को केस में दर्ज करें",
+ "search.recorded": "केस लॉग में दर्ज की गई, इसके दायरे के साथ।",
+ "case.action.searchRecorded": "खोज दर्ज की गई"
 }

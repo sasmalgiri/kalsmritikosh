@@ -699,5 +699,8 @@
  "work.products": "工作成果",
  "work.requests": "請求（%1$@）",
  "work.requests.title": "請求",
- "work.search": "搜尋案件"
+ "work.search": "搜尋案件",
+ "search.record": "將此次搜尋記錄到案件中",
+ "search.recorded": "已連同搜尋範圍記入案件日誌。",
+ "case.action.searchRecorded": "已記錄搜尋"
 }
