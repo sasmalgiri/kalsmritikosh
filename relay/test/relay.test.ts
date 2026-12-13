@@ -1046,3 +1046,46 @@ test("review 2026-12-12 (stranded packs): a plan request may also spend this per
   await s.store.revokeTopUp(PACK1);
   assert.equal((await handle(ask(question, CRED, { [PACK_TRANSACTION_HEADER]: payg }), s.env, s.deps)).status, 402);
 });
+
+test("compatibility (app builds before d6a03591): a plan request with no pay-as-you-go pack beside it is accepted and charged as before — allowance, then the plan's own packs; the person's pay-as-you-go packs untouched; the receipt keeps its fields", async () => {
+  const subToken = await accountToken(SUB);
+  const PLAN_PACK = "4000000000000009";
+  const w = paygWorld(); w.subs = world().subs;
+  w.packs[PLAN_PACK] = { productId: PRODUCTS.credits500, purchaseDate: NOW.getTime() - 2 * DAY, appAccountToken: subToken };
+  const s = await setup(w);
+  // The old app's calls: credit the plan's pack with the plan credential; the pay-as-you-go pack exists on its own account.
+  assert.equal(((await (await handle(post("/v1/topup", { transactionId: PLAN_PACK }), s.env, s.deps)).json()) as { credited: boolean }).credited, true);
+  await handle(post("/v1/topup", { transactionId: PACK1 }, {}, await packCred(PACK1)), s.env, s.deps);
+  // 1. The allowance pays (no header sent: the request shape of the previous app version).
+  const r1 = await handle(ask(question), s.env, s.deps);
+  assert.equal(r1.status, 200);
+  const k1 = (await r1.json() as { kals: Record<string, unknown> }).kals;
+  // The receipt's fields as the deployed relay (a11c3594) returns them — the receipt function is unchanged by bb2657de.
+  assert.deepEqual(Object.keys(k1).sort(), ["allowanceLeft", "allowanceUsed", "caseReadCredits", "charged", "dailyLimit", "dailyUsed",
+                   "fallback", "model_requested", "model_served", "monthlyCredits", "perRequestCredits", "periodEndsAt", "periodStartsAt", "plan",
+                   "reserved", "topUps"]);
+  for (const key of ["plan", "monthlyCredits", "allowanceUsed", "allowanceLeft", "topUps", "dailyUsed", "dailyLimit", "periodStartsAt", "periodEndsAt"]) {
+    assert.ok(key in k1, `the receipt still carries ${key}`);
+  }
+  assert.equal(k1.allowanceLeft, PLANS.ai.monthlyCredits - (k1.charged as number));
+  assert.equal(k1.topUps, 500, "the plan's own pack only — the pay-as-you-go pack is not counted without the header");
+  assert.equal(s.store.topups.get(PLAN_PACK)!.remaining, 500);
+  // 2. The allowance used up: the plan's own pack pays, exactly as before; the pay-as-you-go pack is not touched.
+  s.store.allowance.set(`${SUB}|${period(w)}`, PLANS.ai.monthlyCredits);
+  const k2 = await kals(await handle(ask(question), s.env, s.deps));
+  assert.equal(s.store.topups.get(PLAN_PACK)!.remaining, 500 - k2.charged);
+  assert.equal(s.store.topups.get(PACK1)!.remaining, 500, "no pay-as-you-go pack is spent for a plan request that did not send it");
+  // 3. The plan's packs used up: credits-used (402), as the previous relay answered — nothing sent.
+  s.store.topups.get(PLAN_PACK)!.remaining = 0;
+  const sent = w.providerBodies.length;
+  const r3 = await handle(ask(question), s.env, s.deps);
+  assert.equal(r3.status, 402);
+  assert.equal(((await r3.json()) as { error: { code: string } }).error.code, "credits-used");
+  assert.equal(w.providerBodies.length, sent);
+  // 4. The old pay-as-you-go request (the pack's own credential, its own account) is unchanged: packs only.
+  const k4 = await kals(await handle(ask(question, await packCred(PACK1)), s.env, s.deps)) as unknown as Record<string, unknown>;
+  assert.equal(k4.packsOnly, true);
+  assert.equal(s.store.topups.get(PACK1)!.remaining, 500 - (k4.charged as number));
+  // 5. An English request is never sent to the count endpoint (the old sizing is kept for it).
+  assert.equal(w.countCalls ?? 0, 0);
+});
