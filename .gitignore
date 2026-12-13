@@ -65,3 +65,6 @@ release/simulated/
 
 # CS3: translator work files exported by scripts/l10n/l10n.py export (scratch, regenerated on demand)
 l10n/work/
+
+# Cloudflare deploy cache (holds account details)
+relay/.wrangler/
