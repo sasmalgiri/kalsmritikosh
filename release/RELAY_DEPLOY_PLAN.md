@@ -1,6 +1,6 @@
 # Relay deploy plan — packs follow the person, non-Latin sizing, allowance under contention
 
-Prepared 2026-12-13. **Not deployed.** The owner runs the deploy.
+Prepared 2026-12-13. **Deployed 2026-12-13** (owner approved "do as per your recommendation" + "continue"): version `83f45627-24e5-4076-897e-938f7ebe83ae` from the relay source of CI-green commit `970528c2` (unchanged at HEAD); rollback target `35fda726`. Before deploy: `npm test` 58/58. After deploy: `/v1/sellable` → `{"sellable":true,"transcription":false}`; unauthenticated `/v1/messages` → 402. Sandbox-plan checks (step 4) and the next-day cron check (step 5) are still to do.
 
 ## What is deployed now
 
