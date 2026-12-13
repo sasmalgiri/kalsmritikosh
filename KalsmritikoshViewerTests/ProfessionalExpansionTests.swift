@@ -55,6 +55,7 @@ struct ProfessionalExpansionTests {
     func catalogue() throws {
         let counts = Dictionary(grouping: CaseJobCatalog.expansion, by: { String($0.id.split(separator: ".")[0]) }).mapValues(\.count)
         #expect(counts["inv"] == 10)
+        #expect(counts["law"] == 15)
         #expect(Set(CaseJobCatalog.all.map(\.id)).count == CaseJobCatalog.all.count, "job IDs are unique")
         for p in ["investigator", "lawyer", "compliance", "forensicAccountant", "siu"] {
             let jobs = CaseJobCatalog.jobs(forPersona: p)
@@ -66,6 +67,12 @@ struct ProfessionalExpansionTests {
             #expect(!d.fields.isEmpty && d.field(d.titleField) != nil, "\(d.id) has fields and a title field")
             #expect(d.operation.hasPrefix(d.id + "."))
             for f in d.fields where f.type == .choice { #expect(!f.choices.isEmpty, "\(d.id).\(f.id) offers choices") }
+            // Every title, field and choice has its words (no stable ID shown raw).
+            #expect(ProfessionalJobWords.title(d.id, language: "en") != d.id, "\(d.id) title")
+            for f in d.fields {
+                #expect(ProfessionalJobWords.field(f.id, language: "en") != f.id, "\(d.id).\(f.id) label")
+                for c in f.choices { #expect(ProfessionalJobWords.choice(c, language: "en") != c, "\(d.id).\(f.id) choice \(c)") }
+            }
         }
         // The moved Mac rules.
         #expect(WorkflowEffectivenessAssessment.allCases.filter(\.needsFurtherAction) == [.partiallyEffective, .ineffective, .inconclusive])
@@ -234,5 +241,153 @@ struct ProfessionalExpansionTests {
         #expect(closed.unresolved.contains("inv.linkage: Jin Park and the Orbis director may be related — suggested"))
         #expect(closed.unresolved.contains("inv.capa-register: Restore the two-approver rule — acknowledged"))
         #expect(await store.reopenCase(c.id, reason: "Re-test in September", as: f.owner).value != nil)
+    }
+
+    @Test("Lawyer (15 expansion jobs): parties and issues → party names → contract obligations → document review → assess a source → chronology → issues and evidence → witness summaries → case theory → causation → damages → examination outline → exhibit index and bundle → outstanding obligations → verify compliance")
+    func lawyerExpansion() async throws {
+        let f = try await PilotFixture.make("lawx"); defer { f.cleanUp() }
+        var store = f.store
+        let c = try await f.openCase("Orion v. Kappa — late delivery", .lawyer, country: "GB", assignment: "lawyer.litigation", jurisdiction: nil, recipients: ["Counsel"])
+        let agreement = try await f.source("Supply agreement v2", ["Between Orion GmbH and Kappa Components Ltd (company no. 0451).",
+                                                                   "Clause 7.2: The supplier shall deliver 500 units by 31 March 2026.",
+                                                                   "Clause 7.4: Delay caused by force majeure excuses performance."], in: c.id)
+        let email = try await f.source("Email from Kappa, 2 April 2026", ["From Kappa Ltd, company no. 0451.", "The trucks were held at the border.",
+                                                                          "We will deliver the 500 units in May."], in: c.id)
+        let rao = try await f.source("Witness note — Ms Rao", ["I saw the empty loading bay on 1 April.", "Mr Singh told me the line stopped for six days."], in: c.id)
+        let invoice = try await f.source("Overtime invoice", ["Overtime for six days 18,000.00 EUR", "Insurance recovery 3,000.00 EUR"], in: c.id)
+
+        // law.parties-issues — an unclear issue has its follow-up; the issue reopens with what must be established.
+        let issue = try await f.exercise("law.parties-issues", ["issue": "Late delivery", "parties": "Orion (client); Kappa (counterparty); Ms Rao (witness)",
+                                                               "claim": "Breach of clause 7.2", "mustEstablish": "Delivery was due by 31 March and not made",
+                                                               "issueStatus": "disputed", "followUp": "Ask Kappa for border records"],
+                                         broken: [(["followUp": ""], "followUp:required")], in: c.id)
+
+        // law.party-resolution — trading name against the registered name: both records shown, an identifier, a reviewer.
+        let both = [try await f.cite("Kappa Components Ltd", .accountA, in: c.id), try await f.cite("From Kappa Ltd", .accountB, in: c.id)]
+        let party = try await f.exercise("law.party-resolution", ["candidateA": "Kappa Components Ltd", "candidateB": "Kappa Ltd",
+                                                                 "identifiersCompared": "Company number in the agreement and the email",
+                                                                 "independentIdentifier": "Company no. 0451", "decision": "mergeConfirmed",
+                                                                 "reasons": "Same company number", "relatedEntity": "Kappa Ltd is the trading name"],
+                                         citing: both, broken: [(["independentIdentifier": ""], "independentIdentifier:identity.independentIdentifierRequired")], in: c.id)
+        #expect(await store.decideJobRecord(party.id, accept: true, note: "Registry checked", as: f.reviewer).value?.status == .accepted)
+
+        // law.obligations — the clause at its passage; performance needs its evidence; a disputed obligation stays open.
+        let clause = [try await f.cite("deliver 500 units by 31 March", in: c.id)]
+        let obligation = try await f.exercise("law.obligations", ["agreement": "Supply agreement", "operativeVersion": "v2 (signed 4 January 2026)",
+                                                                  "clause": "7.2", "obligation": "Deliver 500 units", "obligationTrigger": "31 March 2026",
+                                                                  "exception": "Force majeure (7.4)", "performance": "disputed"], citing: clause,
+                                              broken: [(["performance": "performed"], "performanceEvidence:required")], in: c.id)
+        #expect(await store.saveJobRecord("law.obligations", fields: obligation.fields, in: c.id, as: f.worker).unavailable?.intended == "passages:required")
+
+        // law.document-coding — a family member coded differently from its parent says why.
+        let parent = try await f.exercise("law.document-coding", ["document": "Email 2 April", "item": email.id.uuidString, "custodian": "Orion procurement",
+                                                                  "documentDay": "2026-04-02", "issues": issue.id.uuidString, "responsiveness": "responsive",
+                                                                  "sensitivity": "noSensitivity"], in: c.id)
+        let attachment = try await f.exercise("law.document-coding", ["document": "Email 2 April — attachment (canteen menu)", "item": email.id.uuidString,
+                                                                      "custodian": "Orion procurement", "responsiveness": "notResponsive", "sensitivity": "noSensitivity",
+                                                                      "familyOf": parent.id.uuidString, "reasons": "Unrelated attachment; produced with the family"],
+                                              broken: [(["reasons": ""], "familyOf:law.familySplitNeedsReason")], in: c.id)
+
+        // law.source-desk — a secondhand account needing its context confirmed stays open.
+        let desk = try await f.exercise("law.source-desk", ["item": rao.id.uuidString, "authorship": "Ms Rao, shift lead", "firsthand": "secondhand",
+                                                            "consistency": "Matches the email's border delay", "needsConfirmation": "context",
+                                                            "reasons": "The six days come from Mr Singh"], broken: [(["reasons": ""], "reasons:required")], in: c.id)
+
+        // law.fact-chronology — the event date apart from when somebody later described it.
+        let event = try await f.exercise("law.fact-chronology", ["event": "Loading bay empty; line stopped", "dateAsWritten": "1 April", "day": "2026-04-01",
+                                                                 "certainty": "exact", "timeZone": "Europe/Berlin", "describedOn": "2026-04-05", "describedBy": "Ms Rao"],
+                                         citing: [try await f.cite("empty loading bay", in: c.id)],
+                                         broken: [(["describedOn": "2026-03-30"], "describedOn:chron.describedBeforeEvent")], in: c.id)
+
+        // law.fact-evidence — a proposition with its exhibit (or its gap), contrary passage and next action.
+        let matrix = try await f.exercise("law.fact-evidence", ["proposition": "Kappa did not deliver by 31 March", "issues": issue.id.uuidString,
+                                                                "supportingExhibits": email.id.uuidString, "contrary": "Force majeure claimed (border hold)",
+                                                                "witnessLeads": "Mr Singh", "nextAction": "Obtain border records"],
+                                          citing: [try await f.cite("deliver the 500 units in May", in: c.id), try await f.cite("held at the border", .contradicts, in: c.id)],
+                                          broken: [(["supportingExhibits": ""], "gaps:law.propositionNeedsSupportOrGap")], in: c.id)
+
+        // law.witness-profiles — how the witness knows; what she was told is attributed.
+        let witness = try await f.exercise("law.witness-profiles", ["name": "Ms Rao", "personalKnowledge": "Saw the empty loading bay on 1 April",
+                                                                    "knowledgeBasis": "sawOrHeard", "earlierStatements": rao.id.uuidString, "issues": issue.id.uuidString],
+                                           citing: [try await f.cite("empty loading bay", in: c.id)],
+                                           broken: [(["knowledgeBasis": "toldBySomeone"], "toldBy:required")], in: c.id)
+
+        // law.methods and law.causation — counsel's questions kept; nothing established while a link is open.
+        let theory = try await f.exercise("law.methods", ["question": "Was the delay excused?", "clientAccount": "No force majeure: other suppliers crossed",
+                                                          "competingAccount": "A border closure held every truck", "evidenceConsidered": email.id.uuidString,
+                                                          "unresolvedQuestions": "Was the border closed to all freight?"],
+                                          broken: [(["unresolvedQuestions": ""], "unresolvedQuestions:required")], in: c.id)
+        let causation = try await f.exercise("law.causation", ["allegedAct": "Late delivery", "claimedConsequence": "Six days of overtime",
+                                                               "interveningEvents": "Machine fault on 3 April (unconfirmed)", "proposedCause": "No parts, line stopped",
+                                                               "mechanism": "Line idles without parts", "sequence": "Due 31 March; line stopped 1 April",
+                                                               "alternatives": "Machine fault", "unresolvedLinks": "Maintenance log for 3 April",
+                                                               "determination": "inconclusive", "whereEvidenceRunsOut": "No maintenance log"],
+                                             broken: [(["determination": "established"], "determination:causal.unresolvedLinks")], in: c.id)
+
+        // law.damages — one currency; offsets and the disputed part within the amount; what remains after offsets worked out exactly.
+        let costs = [try await f.cite("Overtime for six days", in: c.id)]
+        let damages = try await f.exercise("law.damages", ["component": "Overtime", "periodFrom": "2026-04-01", "periodTo": "2026-04-06", "amount": "18000.00 EUR",
+                                                           "offsets": "3000.00 EUR", "disputed": "yes", "disputedAmount": "6000.00 EUR",
+                                                           "workingAssumptions": "Overtime rate per the works agreement", "workings": "6 days × 3,000.00 EUR"],
+                                           citing: costs, broken: [(["offsets": "20000.00 EUR"], "offsets:law.offsetsExceedAmount"),
+                                                                   (["offsets": "3000.00 USD"], "disputedAmount:fa.currencyMismatch"),
+                                                                   (["disputedAmount": ""], "disputedAmount:required"), (["periodTo": "2026-03-01"], "periodTo:hr.periodOrder")], in: c.id)
+        #expect(await store.jobRecordNotes(damages.id, as: f.owner).value == ["After offsets: EUR 15,000.00"])
+
+        // law.deposition — once conducted: the responses and the matrix entries it was reconciled with.
+        let depo = try await f.exercise("law.deposition", ["interviewee": "Mr Singh", "topics": "The stoppage", "questions": "What did you see on 1 April?",
+                                                           "exhibits": rao.id.uuidString, "interviewStatus": "conducted", "conductedOn": "2026-06-10",
+                                                           "responses": "Line stopped from 1 to 6 April; no machine fault", "conductedBy": "Counsel (K. Shah)",
+                                                           "matrix": matrix.id.uuidString],
+                                         broken: [(["responses": ""], "responses:required"), (["matrix": ""], "matrix:required")], in: c.id)
+
+        // law.exhibit-binder — one identifier per exhibit, versions checked, issued; a later version of an exhibit stops reissue.
+        var bundle = ["recipient": "Counsel", "exhibits": [agreement.id, email.id].map(\.uuidString).joined(separator: ","), "exhibitNumbers": "E-1\nE-2",
+                      "versionsChecked": "yes"]
+        let binder = try await f.exercise("law.exhibit-binder", bundle, broken: [(["exhibitNumbers": "E-1"], "exhibitNumbers:law.exhibitNumbersCount"),
+                                                                                (["exhibitNumbers": "E-1\nE-1"], "exhibitNumbers:law.exhibitNumbersDuplicate"),
+                                                                                (["versionsChecked": "no"], "versionsChecked:law.versionsNotChecked")], in: c.id)
+        _ = await store.decideJobRecord(binder.id, accept: true, note: "Bundle checked", as: f.reviewer)
+        let draft = CaseReportDraft(recipient: "Counsel", language: "en", template: "law.exhibit-binder", findingIDs: [], jobRecordIDs: [binder.id])
+        let (issue1, text1, check1) = try await f.issueAndRead(draft, in: c.id, on: store)
+        #expect(check1.passed)
+        #expect(text1.contains(PilotFixture.flat("E-1 — Supply agreement v2 (version 1)")) && text1.contains(PilotFixture.flat("E-2 — Email from Kappa, 2 April 2026 (version 1)")))
+        #expect(issue1.receipt?.findings.contains(CaseReportFindingRef(id: binder.id, revision: 1)) == true)
+
+        // law.remediation and law.remediation-review — a shortfall reported to counsel.
+        let remedy = try await f.exercise("law.remediation", ["task": "Kappa to deliver the 500 units", "owner": "Joe", "dueDay": "2026-07-31", "status": "acknowledged",
+                                                              "basis": "Settlement term 2", "expectedEvidence": "Signed delivery notes"], in: c.id)
+        let check = try await f.exercise("law.remediation-review", ["actionReviewed": remedy.id.uuidString, "reviewDay": "2026-08-05", "reviewedBy": "Ravi",
+                                                                    "evidenceInspected": "Delivery notes for 300 units", "assessment": "partiallyEffective",
+                                                                    "recurrence": "noRecurrence", "furtherAction": "Demand the remaining 200 units",
+                                                                    "shortfall": "200 units not delivered", "reportedTo": "Counsel"],
+                                         broken: [(["shortfall": ""], "shortfall:required"), (["reviewedBy": "Joe"], "reviewedBy:review.notIndependent")], in: c.id, as: f.owner)
+
+        _ = await store.saveJobDraft("law.damages", record: nil, fields: ["component": "Lost profit"], in: c.id, as: f.worker)
+
+        // The amended agreement: the clause-based record is marked; the bundle cannot be reissued until its index is revised.
+        _ = try await f.amend(agreement, ["Between Orion GmbH and Kappa Components Ltd (company no. 0451).", "Clause 7.2: The supplier shall deliver 500 units by 31 March 2026.",
+                                          "Clause 7.4: Delay caused by force majeure excuses performance.", "Schedule 1: delivery address Werk 2."], reason: "Signed copy with schedule")
+        #expect(await store.jobRecord(obligation.id, as: f.owner).value?.status == .needsReview)
+        #expect(await store.jobRecord(obligation.id, revision: 1, as: f.owner).value?.citations.first?.quote == "Clause 7.2: The supplier shall deliver 500 units by 31 March 2026.")
+        #expect(try #require(await store.previewReport(draft, in: c.id, as: f.owner).value).problems.contains(.professional("law.exhibitChangedSinceIndexed")))
+        bundle["objections"] = "None"
+        let binder2 = try #require(await store.saveJobRecord("law.exhibit-binder", fields: bundle, revising: binder.id, in: c.id, as: f.worker).value)
+        _ = await store.decideJobRecord(binder2.id, accept: true, note: "Re-checked against version 2", as: f.reviewer)
+        let (_, text2, _) = try await f.issueAndRead(draft, in: c.id, on: store)
+        #expect(text2.contains(PilotFixture.flat("E-1 — Supply agreement v2 (version 2)")))
+
+        store = await f.relaunch()
+        await f.reopened([issue, party, parent, attachment, desk, event, matrix, witness, theory, causation, damages, depo, binder2, remedy, check], on: store)
+        #expect(await store.jobDraft("law.damages", record: nil, in: c.id, as: f.worker).value == ["component": "Lost profit"])
+        #expect(await store.jobRecord(binder.id, revision: 1, as: f.owner).value?.fields["objections"] == nil, "the issued revision is kept as it was")
+        _ = invoice
+
+        let closed = try #require(await store.closeWithJobRecord("law.matter-closure", fields: ["finalFile": "Bundle v2 to counsel", "handlingInstructions": "Hold",
+                                                                                                 "reopenTrigger": "Kappa's reply"],
+                                                                 reason: "Stage complete", recipient: "Counsel", reopenConditions: "New delivery", in: c.id, as: f.owner).value)
+        #expect(closed.unresolved.contains("law.damages: Overtime — open"), "a disputed amount stays open")
+        #expect(closed.unresolved.contains("law.source-desk: Ms Rao, shift lead — context"))
+        #expect(closed.unresolved.contains { $0.hasPrefix("law.obligations: 7.2 — needs review") })
     }
 }

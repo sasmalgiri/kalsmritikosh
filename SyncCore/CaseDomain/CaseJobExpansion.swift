@@ -83,7 +83,7 @@ public nonisolated enum IdentityDecisionKind: String, Codable, Sendable, Equatab
 extension CaseJobCatalog {
 
     /// Every expansion job the phone runs.
-    public static var expansion: [CaseJobDefinition] { investigatorExpansion }
+    public static var expansion: [CaseJobDefinition] { investigatorExpansion + lawyerExpansion }
 
     static let certainty = ["exact", "approximate", "uncertain"]
     static let actionStatus = ["open", "acknowledged", "resolved"]
@@ -222,6 +222,11 @@ public nonisolated enum CaseExpansionRules {
             guard v["quality"] == "complete" else { return [] }
             if blank(v, "day") { return [CaseJobProblem("quality", "datalab.missingDate")] }
             return !blank(v, "value") && blank(v, "unit") ? [CaseJobProblem("quality", "datalab.missingUnit")] : []
+        case "law.fact-evidence":
+            // A proposition is either supported by an exhibit or its gap is written down.
+            return blank(v, "supportingExhibits") && blank(v, "gaps") ? [CaseJobProblem("gaps", "law.propositionNeedsSupportOrGap")] : []
+        case "law.damages": return damages(v)
+        case "law.exhibit-binder": return binder(v)
         default: return []
         }
     }
@@ -229,8 +234,30 @@ public nonisolated enum CaseExpansionRules {
     /// Open for a reason no single field value states (an unreconciled statement, a disputed amount …).
     public static func stillOpen(_ jobID: String, _ v: [String: String]) -> Bool {
         switch jobID {
+        case "law.damages": return v["disputed"] == "yes"
         default: return false
         }
+    }
+
+    /// A head of loss: offsets and the disputed part never exceed the amount (one currency: the field rule).
+    static func damages(_ v: [String: String]) -> [CaseJobProblem] {
+        guard let a = CaseJobRules.money(v["amount"] ?? "") else { return [] }
+        var out: [CaseJobProblem] = []
+        if let o = CaseJobRules.money(v["offsets"] ?? ""), o.currency == a.currency, o.value > a.value { out.append(CaseJobProblem("offsets", "law.offsetsExceedAmount")) }
+        if let d = CaseJobRules.money(v["disputedAmount"] ?? ""), d.currency == a.currency, d.value > a.value {
+            out.append(CaseJobProblem("disputedAmount", "law.disputedExceedsAmount"))
+        }
+        return out
+    }
+
+    /// An exhibit index: one distinct identifier per exhibit, every reference checked against its intended version.
+    static func binder(_ v: [String: String]) -> [CaseJobProblem] {
+        var out: [CaseJobProblem] = []
+        let numbers = lines(v["exhibitNumbers"])
+        if !blank(v, "exhibits"), numbers.count != CaseJobRules.ids(v["exhibits"]).count { out.append(CaseJobProblem("exhibitNumbers", "law.exhibitNumbersCount")) }
+        if Set(numbers).count != numbers.count { out.append(CaseJobProblem("exhibitNumbers", "law.exhibitNumbersDuplicate")) }
+        if v["versionsChecked"] == "no" { out.append(CaseJobProblem("versionsChecked", "law.versionsNotChecked")) }
+        return out
     }
 
     /// Jobs whose records show two source records side by side (one passage for each).

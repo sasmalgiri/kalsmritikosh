@@ -32,12 +32,34 @@ extension CaseStore {
                 }
             }
         }
+        switch d.id {
+        case "law.document-coding":
+            // A family is coded together: a member coded differently from its parent says why.
+            let split = try linked(db, v, "familyOf").contains { $0.fields["responsiveness"] != v["responsiveness"] }
+            if split && CaseProfessionRules.blank(v, "reasons") { out.append(CaseJobProblem("familyOf", "law.familySplitNeedsReason")) }
+        default: break
+        }
         return out
+    }
+
+    /// The version of an evidence item current at a moment (the newest source version made by then).
+    func evidenceVersion(_ db: CaseSQL, _ id: String, at date: Date? = nil) throws -> Int {
+        var sql = "SELECT MAX(version) FROM source_versions WHERE evidence_id = ?"
+        var binds: [CaseSQL.Value] = [.text(id)]
+        if let date { sql += " AND created_at <= ?"; binds.append(.real(date.timeIntervalSince1970)) }
+        return try db.query(sql + ";", binds).first?.i(0) ?? 0
     }
 
     /// Checks an output makes when an expansion record leaves the case.
     func expansionReportProblems(_ db: CaseSQL, _ r: CaseJobRecord, _ caseID: UUID) throws -> [String] {
         switch r.jobID {
+        case "law.exhibit-binder":
+            // Each reference is checked against its intended version: an exhibit changed since the index was made stops it.
+            for e in CaseJobRules.ids(r.fields["exhibits"]) {
+                let now = try evidenceVersion(db, e), then = try evidenceVersion(db, e, at: r.at)
+                if now != then { return ["law.exhibitChangedSinceIndexed"] }
+            }
+            return []
         default: return []
         }
     }
@@ -57,6 +79,21 @@ extension CaseStore {
             // The Admiralty code (source letter, information number) — "B2".
             if let g = SourceReliabilityGrade(rawValue: r.fields["reliability"] ?? ""), let c = InformationCredibilityGrade(rawValue: r.fields["credibility"] ?? "") {
                 out.append(.init(style: .body, text: ViewerText.format("report.inv.admiralty", "Grading: %1$@", language: lang, g.letter + String(c.number))))
+            }
+        case "law.damages":
+            // What remains after the offsets, at the currency's precision.
+            if let a = CaseJobRules.money(r.fields["amount"] ?? "") {
+                let o = CaseJobRules.money(r.fields["offsets"] ?? "").flatMap { $0.currency == a.currency ? $0.value : nil } ?? 0
+                let net = a.currency + " " + FAMoney.format(a.value - o, currency: a.currency)
+                out.append(.init(style: .body, text: ViewerText.format("report.law.net", "After offsets: %1$@", language: lang, net)))
+            }
+        case "law.exhibit-binder":
+            // The index: identifier, exhibit and the version it refers to.
+            let numbers = CaseExpansionRules.lines(r.fields["exhibitNumbers"])
+            for (n, e) in zip(numbers, CaseJobRules.ids(r.fields["exhibits"])) {
+                let title = try db.query("SELECT title FROM evidence WHERE id = ?;", [.text(e)]).first?.s(0) ?? e
+                let line = ViewerText.format("report.law.exhibit", "%1$@ — %2$@ (version %3$@)", language: lang, n, title, String(try evidenceVersion(db, e, at: r.at)))
+                out.append(.init(style: .body, text: line))
             }
         default: break
         }
