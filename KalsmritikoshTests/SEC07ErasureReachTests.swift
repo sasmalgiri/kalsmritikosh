@@ -193,6 +193,8 @@ struct SEC07ErasureReachTests {
         "Kalsmritikosh/Routing/Providers/CloudEndpointRegistry.swift": "configured cloud endpoint keys (one per endpoint)",
         "Kalsmritikosh/Sync/SyncSettings.swift": "the folder-sync key (one per Mac; a full erase stops syncing and forgets it)",
         "KalsmritikoshViewer/SyncLibrary.swift": "the viewer's sync key (iPhone/iPad viewer)",
+        // iOS §7 standalone store: ST-29 in docs/STORAGE_KEY_INVENTORY.md.
+        "KalsmritikoshViewer/CaseStore.swift": "the iPhone/iPad standalone case store key (one per device for the whole store, account \"store\"; not per case)",
     ]
 
     @Test("(c) no Keychain item is case-scoped (source audit); a case or person erasure removes none and leaves the ledger key; a full erase keeps it")
