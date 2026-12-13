@@ -137,6 +137,9 @@ extension CaseStore {
             var solo = false
             if accept {
                 guard try openFlagCount(db, owner: "jobRecord", id) == 0 else { throw CaseUnavailable(reason: .incomplete, intended: "review the changed source first") }
+                if let rec = try jobRecordRow(db, id, revision: nil, restrictedVisible: true), !(try repliesAffecting(db, rec)).isEmpty {
+                    throw CaseUnavailable(reason: .incomplete, intended: "jrn.replyAffects")
+                }
                 if CaseJobCatalog.definition(head.s(1) ?? "")?.citations == .required,
                    try citations(db, owner: "jobRecord", id, revision: revision).isEmpty { throw CaseUnavailable(reason: .incomplete, intended: "passages:required") }
                 if rev.s(1) == actor.name {
@@ -295,6 +298,7 @@ extension CaseStore {
         try jobRecordRows(db, caseID, jobID: nil, restrictedVisible: true).compactMap { r in
             guard let d = r.definition else { return nil }
             if r.status == .needsReview { return "\(d.id): \(r.title) — needs review" }
+            if !(try repliesAffecting(db, r)).isEmpty { return "\(d.id): \(r.title) — affected by a reply" }
             if CaseJobRules.isOpen(d, r.fields), let f = d.openWhen?.field { return "\(d.id): \(r.title) — \(r.fields[f] ?? "")" }
             // Registers and outputs wait for a reviewer; a lookup, an intake and a closure record do not.
             guard [.register, .report].contains(d.kind), r.status != .accepted else { return nil }

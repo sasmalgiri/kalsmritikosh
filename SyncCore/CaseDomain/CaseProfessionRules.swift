@@ -209,6 +209,28 @@ public nonisolated enum SIUDispositionScheme: String, Codable, Sendable {
     public static func forCountry(_ c: String?) -> SIUDispositionScheme { c == "US" ? .us : .general }
 }
 
+// MARK: - Journalist (from FactCheckMemo.swift, FactCheckStory.swift)
+
+public nonisolated enum ClaimVerification: String, Codable, Sendable, CaseIterable, Equatable {
+    case verified, partiallyVerified, unverified, disputed
+    public var label: String {
+        switch self {
+        case .verified: return "Verified"
+        case .partiallyVerified: return "Partially verified"
+        case .unverified: return "Unverified"
+        case .disputed: return "Disputed"
+        }
+    }
+    /// Anything short of verified must be framed as alleged/unconfirmed in copy.
+    public var mustBeLabelledAlleged: Bool { self != .verified }
+}
+
+public nonisolated enum SourcePermission: String, Codable, Sendable, CaseIterable {
+    case onRecord, background, confidential
+    /// Only a source on the record may be named in anything that leaves the newsroom (FactCheckStory.privateIdentities).
+    public var mayBeNamed: Bool { self == .onRecord }
+}
+
 // MARK: - Applying the rules to a job record
 
 public nonisolated enum CaseProfessionRules {
@@ -238,6 +260,19 @@ public nonisolated enum CaseProfessionRules {
             if let k = SIUSearchKind(rawValue: v["searchKind"] ?? ""), k.authorityMissing(v["authority"]) { out.append(CaseJobProblem("authority", "siu.authorityRequired")) }
             if v["identityStatus"] == "confirmed", blank(v, "identityBasis") { out.append(CaseJobProblem("identityBasis", "required")) }
             return out
+        case "jrn.claim-board", "jrn.fact-verification":
+            // A claim that is not verified is framed as alleged in copy (ClaimVerification.mustBeLabelledAlleged).
+            guard let st = ClaimVerification(rawValue: v["verification"] ?? ""), st.mustBeLabelledAlleged, v["framedAsAlleged"] == "no" else { return [] }
+            return [CaseJobProblem("framedAsAlleged", "jrn.mustBeAlleged")]
+        case "jrn.source-vault":
+            // A protected source has a public attribution that does not name them.
+            guard let p = SourcePermission(rawValue: v["permission"] ?? ""), !p.mayBeNamed else { return [] }
+            if blank(v, "publicAttribution") { return [CaseJobProblem("publicAttribution", "required")] }
+            let id = (v["identity"] ?? "").lowercased()
+            return !id.isEmpty && (v["publicAttribution"] ?? "").lowercased().contains(id) ? [CaseJobProblem("publicAttribution", "jrn.attributionNamesSource")] : []
+        case "jrn.right-of-reply":
+            if v["outcome"] == "replied", blank(v, "reply") { return [CaseJobProblem("reply", "required")] }
+            return []
         default: return []
         }
     }

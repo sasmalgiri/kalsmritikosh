@@ -14,7 +14,7 @@ public nonisolated enum CaseJobCatalog {
 
     /// Every pilot job the phone runs as a professional job (the investigator pilot has its own screens; listed for the
     /// work-product register only).
-    public static var pilot: [CaseJobDefinition] { investigator + lawyer + hr + forensic + siu }
+    public static var pilot: [CaseJobDefinition] { investigator + lawyer + hr + forensic + siu + journalist }
 
     public static func definition(_ id: String) -> CaseJobDefinition? { pilot.first { $0.id == id } }
 
@@ -211,5 +211,55 @@ public nonisolated enum CaseJobCatalog {
             CaseJobField("authorisedBy", .member, required: true), CaseJobField("outstandingIssues", .longText),
             CaseJobField("retention", .longText, required: true), CaseJobField("reopenTrigger", .longText, required: true),
         ], citations: .none, title: "disposition"),
+    ]
+
+    // MARK: Journalist
+
+    static let unverifiedStates = ClaimVerification.allCases.filter(\.mustBeLabelledAlleged).map(\.rawValue)
+    static let journalist: [CaseJobDefinition] = [
+        CaseJobDefinition("jrn.story-intake", .journalist, order: 1, pilot: 1, doc: "IMP", op: "open", kind: .intake, fields: [
+            CaseJobField("question", .longText, required: true), CaseJobField("reportingScope", .longText, required: true),
+            CaseJobField("editor", .member, required: true), CaseJobField("affected", .longText, required: true),
+        ], citations: .none, title: "question"),
+        CaseJobDefinition("jrn.claim-board", .journalist, order: 2, pilot: 2, doc: "RPT", op: "produce", kind: .register, fields: [
+            CaseJobField("claim", .longText, required: true),
+            CaseJobField("verification", .choice, required: true, choices: ClaimVerification.allCases.map(\.rawValue)),
+            CaseJobField("owner", .member, required: true), CaseJobField("framedAsAlleged", .yesNo, required: true),
+            CaseJobField("adverseTo", .text),
+        ], citations: .optional, title: "claim", open: CaseJobCondition("verification", unverifiedStates)),
+        // The identity is restricted: never in an output and hidden from anyone without work or review rights.
+        CaseJobDefinition("jrn.source-vault", .journalist, order: 4, pilot: 3, doc: "PRS", op: "seal", kind: .register, fields: [
+            CaseJobField("item", .evidence, required: true), CaseJobField("identity", .text, required: true, restricted: true),
+            CaseJobField("permission", .choice, required: true, choices: SourcePermission.allCases.map(\.rawValue)),
+            CaseJobField("publicAttribution", .text), CaseJobField("attributionAgreement", .longText, required: true),
+            CaseJobField("access", .longText),
+        ], citations: .none, title: "publicAttribution"),
+        ask("jrn.ask", .journalist, order: 7, pilot: 4),
+        CaseJobDefinition("jrn.quote-book", .journalist, order: 10, pilot: 5, doc: "RPT", op: "produce", kind: .register, fields: [
+            CaseJobField("quote", .longText, required: true), CaseJobField("attribution", .text, required: true),
+            CaseJobField("context", .longText, required: true), CaseJobField("source", .records, recordsOf: ["jrn.source-vault"]),
+            CaseJobField("claims", .records, recordsOf: ["jrn.claim-board"]),
+            CaseJobField("translated", .yesNo, required: true), CaseJobField("checkedAgainstRecording", .yesNo, required: true),
+        ], citations: .required, title: "attribution"),
+        CaseJobDefinition("jrn.fact-verification", .journalist, order: 15, pilot: 6, doc: "RPT", op: "produce", kind: .register, fields: [
+            CaseJobField("paragraph", .text, required: true), CaseJobField("sentence", .longText, required: true),
+            CaseJobField("verification", .choice, required: true, choices: ClaimVerification.allCases.map(\.rawValue)),
+            CaseJobField("framedAsAlleged", .yesNo, required: true), CaseJobField("claims", .records, recordsOf: ["jrn.claim-board"]),
+            CaseJobField("quotes", .records, recordsOf: ["jrn.quote-book"]), CaseJobField("nextAction", .longText),
+        ], citations: .optional, title: "paragraph", open: CaseJobCondition("verification", unverifiedStates)),
+        CaseJobDefinition("jrn.right-of-reply", .journalist, order: 17, pilot: 7, doc: "RPT", op: "produce", kind: .register, fields: [
+            CaseJobField("party", .text, required: true), CaseJobField("allegationsPut", .longText, required: true),
+            CaseJobField("claims", .records, required: true, recordsOf: ["jrn.claim-board"]),
+            CaseJobField("sentDay", .day, required: true), CaseJobField("replyBy", .day, required: true),
+            CaseJobField("contactAttempts", .longText, required: true),
+            CaseJobField("outcome", .choice, required: true, choices: ["awaiting", "replied", "declined", "noResponse"]),
+            CaseJobField("reply", .longText), CaseJobField("replyDay", .day),
+        ], citations: .optional, title: "party", open: CaseJobCondition("outcome", ["awaiting"])),
+        CaseJobDefinition("jrn.publication-package", .journalist, order: 18, pilot: 8, doc: "PUB", op: "produce", kind: .report, fields: [
+            CaseJobField("recipient", .text, required: true), CaseJobField("draft", .longText, required: true),
+            CaseJobField("attributionNotes", .longText, required: true),
+            CaseJobField("paragraphs", .records, required: true, recordsOf: ["jrn.fact-verification"]),
+            CaseJobField("replies", .records, recordsOf: ["jrn.right-of-reply"]), CaseJobField("exhibits", .evidence),
+        ], citations: .none, title: "recipient"),
     ]
 }

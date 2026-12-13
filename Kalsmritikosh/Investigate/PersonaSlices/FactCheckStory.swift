@@ -11,9 +11,9 @@
 
 import Foundation
 
-public nonisolated enum SourcePermission: String, Codable, Sendable {
-    case onRecord, background, confidential
-    public var label: String {
+// The cases and the naming rule are shared (SyncCore/CaseDomain/CaseProfessionRules.swift); the words stay here.
+public extension SourcePermission {
+    var label: String {
         switch self {
         case .onRecord: return CaseContextText.text("slice.jrn.onRecord", "On the record")
         case .background: return CaseContextText.text("slice.jrn.background", "Background — not named")
@@ -92,7 +92,7 @@ public nonisolated struct FactCheckStory: PersonaCaseWork, Equatable {
     }
 
     /// The protected identities (anything not on the record).
-    public var privateIdentities: [String] { sources.filter { $0.permission != .onRecord }.map(\.identity) }
+    public var privateIdentities: [String] { sources.filter { !$0.permission.mayBeNamed }.map(\.identity) }
     public var protectedTerms: [String] { privateIdentities }
 
     /// The internal memo: every claim, its state, its sources by identity and permission, and the replies verbatim.

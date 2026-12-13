@@ -54,6 +54,14 @@ nonisolated enum ProfessionalJobWords {
         case "siu.statements": return ViewerText.text("job.siu.statements", "Compare accounts", language: l)
         case "siu.referral-report": return ViewerText.text("job.siu.referral-report", "SIU report and disposition", language: l)
         case "siu.closure": return ViewerText.text("job.siu.closure", "Close SIU investigation", language: l)
+        case "jrn.story-intake": return ViewerText.text("job.jrn.story-intake", "Pitch a story", language: l)
+        case "jrn.claim-board": return ViewerText.text("job.jrn.claim-board", "Claims to check", language: l)
+        case "jrn.source-vault": return ViewerText.text("job.jrn.source-vault", "Source documents", language: l)
+        case "jrn.ask": return ViewerText.text("job.jrn.ask", "Search story materials", language: l)
+        case "jrn.quote-book": return ViewerText.text("job.jrn.quote-book", "Quotes and attribution", language: l)
+        case "jrn.fact-verification": return ViewerText.text("job.jrn.fact-verification", "Verify copy", language: l)
+        case "jrn.right-of-reply": return ViewerText.text("job.jrn.right-of-reply", "Request for comment", language: l)
+        case "jrn.publication-package": return ViewerText.text("job.jrn.publication-package", "File copy for editing", language: l)
         default: return jobID
         }
     }
@@ -187,6 +195,38 @@ nonisolated enum ProfessionalJobWords {
         case "identityBasis": return ViewerText.text("jobfield.identityBasis", "Basis for the identity", language: l)
         case "chronology": return ViewerText.text("jobfield.chronology", "Chronology entries", language: l)
         case "outstandingIssues": return ViewerText.text("jobfield.outstandingIssues", "Outstanding issues", language: l)
+        case "reportingScope": return ViewerText.text("jobfield.reportingScope", "Reporting scope agreed with the editor", language: l)
+        case "editor": return ViewerText.text("jobfield.editor", "Editor", language: l)
+        case "affected": return ViewerText.text("jobfield.affected", "Who could be affected", language: l)
+        case "claim": return ViewerText.text("jobfield.claim", "Claim", language: l)
+        case "verification": return ViewerText.text("jobfield.verification", "Verification", language: l)
+        case "framedAsAlleged": return ViewerText.text("jobfield.framedAsAlleged", "Framed as alleged in copy", language: l)
+        case "adverseTo": return ViewerText.text("jobfield.adverseTo", "Adverse to", language: l)
+        case "identity": return ViewerText.text("jobfield.identity", "Identity (protected)", language: l)
+        case "permission": return ViewerText.text("jobfield.permission", "Permission", language: l)
+        case "publicAttribution": return ViewerText.text("jobfield.publicAttribution", "Public attribution", language: l)
+        case "attributionAgreement": return ViewerText.text("jobfield.attributionAgreement", "Attribution agreement", language: l)
+        case "quote": return ViewerText.text("jobfield.quote", "Quote, exactly as said", language: l)
+        case "attribution": return ViewerText.text("jobfield.attribution", "Agreed attribution", language: l)
+        case "context": return ViewerText.text("jobfield.context", "Context", language: l)
+        case "claims": return ViewerText.text("jobfield.claims", "Claims", language: l)
+        case "translated": return ViewerText.text("jobfield.translated", "Translated", language: l)
+        case "checkedAgainstRecording": return ViewerText.text("jobfield.checkedAgainstRecording", "Checked against the recording", language: l)
+        case "paragraph": return ViewerText.text("jobfield.paragraph", "Paragraph", language: l)
+        case "sentence": return ViewerText.text("jobfield.sentence", "Sentence or figure", language: l)
+        case "quotes": return ViewerText.text("jobfield.quotes", "Quotes", language: l)
+        case "party": return ViewerText.text("jobfield.party", "Party asked for comment", language: l)
+        case "allegationsPut": return ViewerText.text("jobfield.allegationsPut", "Allegations put to them", language: l)
+        case "sentDay": return ViewerText.text("jobfield.sentDay", "Sent on", language: l)
+        case "replyBy": return ViewerText.text("jobfield.replyBy", "Reply requested by", language: l)
+        case "contactAttempts": return ViewerText.text("jobfield.contactAttempts", "Contact attempts", language: l)
+        case "reply": return ViewerText.text("jobfield.reply", "Their reply, verbatim", language: l)
+        case "replyDay": return ViewerText.text("jobfield.replyDay", "Reply received on", language: l)
+        case "draft": return ViewerText.text("jobfield.draft", "Draft copy", language: l)
+        case "attributionNotes": return ViewerText.text("jobfield.attributionNotes", "Attribution notes", language: l)
+        case "paragraphs": return ViewerText.text("jobfield.paragraphs", "Verified paragraphs", language: l)
+        case "replies": return ViewerText.text("jobfield.replies", "Replies", language: l)
+        case "exhibits": return ViewerText.text("jobfield.exhibits", "Supporting exhibits", language: l)
         default: return id
         }
     }
@@ -252,6 +292,16 @@ nonisolated enum ProfessionalJobWords {
         case "referDOI": return ViewerText.text("jobchoice.referDOI", "Referred to the insurance regulator", language: l)
         case "referNICB": return ViewerText.text("jobchoice.referNICB", "Referred to the industry fraud bureau", language: l)
         case "referLawEnforcement": return ViewerText.text("jobchoice.referLawEnforcement", "Referred to law enforcement", language: l)
+        case "verified": return ViewerText.text("jobchoice.verified", "Verified", language: l)
+        case "partiallyVerified": return ViewerText.text("jobchoice.partiallyVerified", "Partially verified", language: l)
+        case "unverified": return ViewerText.text("jobchoice.unverified", "Unverified", language: l)
+        case "disputed": return ViewerText.text("jobchoice.disputed", "Disputed", language: l)
+        case "onRecord": return ViewerText.text("jobchoice.onRecord", "On the record", language: l)
+        case "background": return ViewerText.text("jobchoice.background", "Background — not named", language: l)
+        case "confidential": return ViewerText.text("jobchoice.confidential", "Confidential source — identity protected", language: l)
+        case "awaiting": return ViewerText.text("jobchoice.awaiting", "Awaiting a reply", language: l)
+        case "replied": return ViewerText.text("jobchoice.replied", "Replied", language: l)
+        case "noResponse": return ViewerText.text("jobchoice.noResponse", "No response by the deadline given", language: l)
         default: return PrivilegeBasis.allCases.first { $0.code == v }.map { $0.label } ?? v
         }
     }
@@ -291,6 +341,9 @@ nonisolated enum ProfessionalJobWords {
         case "siu.exactNeedsDay": return ViewerText.text("jobrule.siu.exactNeedsDay", "An exact time needs its date.", language: l)
         case "siu.authorityRequired": return ViewerText.text("jobrule.siu.authorityRequired", "An external search needs the authority it is made under.", language: l)
         case "siu.identityNotDecided": return ViewerText.text("jobrule.siu.identityNotDecided", "No reviewer has decided that these are the same person; keep the identity tentative.", language: l)
+        case "jrn.mustBeAlleged": return ViewerText.text("jobrule.jrn.mustBeAlleged", "Anything short of verified must be framed as alleged in copy.", language: l)
+        case "jrn.attributionNamesSource": return ViewerText.text("jobrule.jrn.attributionNamesSource", "The public attribution names a protected source.", language: l)
+        case "jrn.replyAffects": return ViewerText.text("jobrule.jrn.replyAffects", "A reply received since concerns this paragraph; look at it again and revise it.", language: l)
         default: return r
         }
     }

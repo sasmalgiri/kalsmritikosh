@@ -47,8 +47,26 @@ extension CaseStore {
         return out
     }
 
-    /// Words a record's profession withholds from every output without being asked (none yet for law).
-    func autoRedactions(_ db: CaseSQL, _ r: CaseJobRecord, _ caseID: UUID) throws -> [String] { [] }
+    /// Words a record's profession withholds from every output without being asked: in a story, the identity of every
+    /// source who is not on the record (FactCheckStory.privateIdentities, the shared SourcePermission rule).
+    func autoRedactions(_ db: CaseSQL, _ r: CaseJobRecord, _ caseID: UUID) throws -> [String] {
+        guard r.jobID.hasPrefix("jrn.") else { return [] }
+        return try jobRecordRows(db, caseID, jobID: "jrn.source-vault", restrictedVisible: true).compactMap { s in
+            guard let p = SourcePermission(rawValue: s.fields["permission"] ?? ""), !p.mayBeNamed else { return nil }
+            return s.fields["identity"]
+        }
+    }
+
+    /// The parties whose reply arrived after this paragraph's current revision and concerns one of its claims
+    /// (FactCheckStory.affected(by:)): the paragraph must be looked at again.
+    func repliesAffecting(_ db: CaseSQL, _ r: CaseJobRecord) throws -> [String] {
+        guard r.jobID == "jrn.fact-verification" else { return [] }
+        let mine = Set(CaseJobRules.ids(r.fields["claims"]))
+        return try jobRecordRows(db, r.caseID, jobID: "jrn.right-of-reply", restrictedVisible: true).compactMap { x in
+            guard x.fields["outcome"] == "replied", x.at > r.at, !mine.isDisjoint(with: CaseJobRules.ids(x.fields["claims"])) else { return nil }
+            return x.fields["party"]
+        }
+    }
 
     /// A field's value as written in an output (and on the screens): choices in words, amounts at the currency's
     /// precision with the currency, evidence and records by their titles.
@@ -108,6 +126,8 @@ extension CaseStore {
     /// Rules a profession applies when its records leave the case.
     func reportProblems(_ db: CaseSQL, _ r: CaseJobRecord, _ d: CaseReportDraft, _ caseID: UUID) throws -> [String] {
         switch r.jobID {
+        case "jrn.fact-verification":
+            return try repliesAffecting(db, r).isEmpty ? [] : ["jrn.replyAffects"]
         case "hr.findings-memo":
             // Every allegation the memo decides has its outcome; the undecided ones are named apart, never decided by default.
             for id in CaseJobRules.ids(r.fields["allegations"]).compactMap(UUID.init(uuidString:)) {
@@ -128,6 +148,11 @@ extension CaseStore {
             guard !open.isEmpty else { return [] }
             return [.init(style: .body, text: ViewerText.text("report.hr.notDecided", "Not decided in this memo", language: lang) + ": "
                           + open.map(\.title).joined(separator: "; "))]
+        case "jrn.fact-verification":
+            let parties = try repliesAffecting(db, r)
+            guard !parties.isEmpty else { return [] }
+            return [.init(style: .body, text: ViewerText.format("report.jrn.affected", "Affected by a reply received since: %1$@", language: lang,
+                                                              parties.joined(separator: "; ")))]
         case "fa.tracing-schedule":
             let f = try tracingFigures(db, caseID, row: r.id)
             var out: [CaseReportLine] = []

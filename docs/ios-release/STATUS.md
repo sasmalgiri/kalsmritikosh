@@ -132,6 +132,7 @@ practitioner approval is claimed.
 | hr | 7 | 7 | ProfessionalPilotTests/hrPilot — pass | compiled (build-for-testing), not run | 0 | 0 |
 | fa | 7 | 7 | ProfessionalPilotTests/forensicPilot — pass | compiled (build-for-testing), not run | 0 | 0 |
 | siu | 7 | 7 | ProfessionalPilotTests/siuPilot — pass | compiled (build-for-testing), not run | 0 | 0 |
+| jrn | 8 | 8 | ProfessionalPilotTests/journalistPilot — pass | compiled (build-for-testing), not run | 0 | 0 |
 
 Reconciliation with `Kalsmritikosh/WorkCenter/WCJobDefinitionsData.swift`:
 

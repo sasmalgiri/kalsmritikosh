@@ -623,4 +623,101 @@ struct ProfessionalPilotTests {
         #expect(await store.reopenCase(c.id, reason: "Regulator request", as: f.owner).value != nil)
         #expect(await store.stageHistory(of: c.id, as: f.owner).value?.map(\.closed) == [true, false])
     }
+
+    @Test("Journalist (8 jobs): pitch → claims to check → source documents → search → quotes and attribution → verify copy → request for comment → file copy for editing; scenario: an interview excerpt linked to a claim, a reply added, the affected paragraph flagged, the shared draft free of protected source details")
+    func journalistPilot() async throws {
+        let f = try await PilotFixture.make("jrn"); defer { f.cleanUp() }
+        var store = f.store
+        let c = try await f.openCase("Harbour authority contracts", .journalist, country: "GB", assignment: "journalist.investigativeReporting",
+                                     jurisdiction: "GB-ENG", recipients: ["Night editor"])
+        #expect(!CaseProcedureScopeRule.coverage(country: "GB", assignmentID: c.setup.assignmentID, jurisdictions: c.setup.jurisdictions).isPilot,
+                "the England and Wales pilot is for investigations; a journalist's case stays general")
+        let t0 = Date(timeIntervalSince1970: 1_790_000_000)
+
+        // jrn.story-intake — the editor is a member of the case.
+        var pitch = ["question": "Did the harbour authority award contracts to a director's firm?", "reportingScope": "Contracts 2024–2026; no private lives",
+                     "editor": "Someone else", "affected": "The director; the contractor's staff"]
+        #expect(await store.saveJobRecord("jrn.story-intake", fields: pitch, in: c.id, as: f.owner, at: t0).unavailable?.intended == "editor:member")
+        pitch["editor"] = "Ravi"
+        let opened = try #require(await store.saveJobRecord("jrn.story-intake", fields: pitch, in: c.id, as: f.owner, at: t0).value)
+
+        // jrn.source-vault — the interview recording; the source's identity is protected.
+        let interview = try await f.source("Interview recording transcript — source A", [
+            "00:01 I saw the director sign the contract himself.", "00:45 The tender was never advertised."], in: c.id)
+        var vault = ["item": interview.id.uuidString, "identity": "Meera Iyer", "permission": "confidential", "publicAttribution": "Meera Iyer, a former finance officer",
+                     "attributionAgreement": "Not to be named; may be described as a former finance officer."]
+        #expect(await store.saveJobRecord("jrn.source-vault", fields: vault, in: c.id, as: f.worker, at: t0).unavailable?.intended == "publicAttribution:jrn.attributionNamesSource")
+        vault["publicAttribution"] = "a former finance officer"
+        let src = try #require(await store.saveJobRecord("jrn.source-vault", fields: vault, in: c.id, as: f.worker, at: t0).value)
+        #expect(await store.jobRecord(src.id, as: f.viewer).value?.fields["identity"] == nil, "a viewer never sees the protected identity")
+        #expect(await store.jobRecord(src.id, as: f.reviewer).value?.fields["identity"] == "Meera Iyer")
+
+        // jrn.claim-board — not verified must be framed as alleged.
+        var claim = ["claim": "The director signed the contract himself.", "verification": "partiallyVerified", "owner": "Joe", "framedAsAlleged": "no",
+                     "adverseTo": "The director"]
+        #expect(await store.saveJobRecord("jrn.claim-board", fields: claim, in: c.id, as: f.worker, at: t0).unavailable?.intended == "framedAsAlleged:jrn.mustBeAlleged")
+        claim["framedAsAlleged"] = "yes"
+        let k1 = try #require(await store.saveJobRecord("jrn.claim-board", fields: claim, citing: [try await f.cite("sign the contract", in: c.id)],
+                                                        in: c.id, as: f.worker, at: t0).value)
+
+        // jrn.ask
+        let found = try #require(await store.findPassages("advertised", in: c.id, as: f.owner).value)
+        #expect(await store.recordJobSearch("jrn.ask", question: "Was the tender advertised?", result: found, in: c.id, as: f.owner).value?.fields["answer"] == "found")
+
+        // jrn.quote-book — the interview excerpt at its place, linked to the claim, with the agreed attribution.
+        let quote = try #require(await store.saveJobRecord("jrn.quote-book", fields: [
+            "quote": "I saw the director sign the contract himself.", "attribution": "a former finance officer", "context": "Asked who signed",
+            "source": src.id.uuidString, "claims": k1.id.uuidString, "translated": "no", "checkedAgainstRecording": "yes"],
+            citing: [try await f.cite("sign the contract", in: c.id)], in: c.id, as: f.worker, at: t0).value)
+        #expect(quote.citations.first?.evidenceID == interview.id)
+
+        // jrn.fact-verification — paragraph 3 rests on the claim and the quote.
+        let para = try #require(await store.saveJobRecord("jrn.fact-verification", fields: [
+            "paragraph": "¶3", "sentence": "The director is alleged to have signed the contract himself, a former finance officer said.",
+            "verification": "partiallyVerified", "framedAsAlleged": "yes", "claims": k1.id.uuidString, "quotes": quote.id.uuidString],
+            in: c.id, as: f.worker, at: t0).value)
+
+        // jrn.right-of-reply — the reply arrives; the paragraph is flagged.
+        var reply = ["party": "The director (via press office)", "allegationsPut": "That he signed the contract himself.", "claims": k1.id.uuidString,
+                     "sentDay": "2026-09-20", "replyBy": "2026-09-23", "contactAttempts": "Email 20 Sep; phone 21 Sep", "outcome": "replied"]
+        #expect(await store.saveJobRecord("jrn.right-of-reply", fields: reply, in: c.id, as: f.worker, at: t0).unavailable?.intended == "reply:required")
+        reply["reply"] = "The director signed only as a witness; the chief executive approved the contract."; reply["replyDay"] = "2026-09-22"
+        let rr = try #require(await store.saveJobRecord("jrn.right-of-reply", fields: reply, in: c.id, as: f.worker, at: t0.addingTimeInterval(3600)).value)
+        #expect(await store.jobRecordNotes(para.id, as: f.owner).value == ["Affected by a reply received since: The director (via press office)"])
+        #expect(await store.decideJobRecord(para.id, accept: true, note: "", as: f.reviewer).unavailable?.intended == "jrn.replyAffects")
+        let para2 = try #require(await store.saveJobRecord("jrn.fact-verification", fields: [
+            "paragraph": "¶3", "sentence": "The director is alleged to have signed the contract himself, a former finance officer said. He says he signed only as a witness.",
+            "verification": "disputed", "framedAsAlleged": "yes", "claims": k1.id.uuidString, "quotes": quote.id.uuidString],
+            revising: para.id, in: c.id, as: f.worker, at: t0.addingTimeInterval(7200)).value)
+        #expect(await store.jobRecordNotes(para.id, as: f.owner).value == [])
+        for r in [para2, rr, quote, k1] { #expect(await store.decideJobRecord(r.id, accept: true, note: "Checked", as: f.reviewer).value?.status == .accepted) }
+
+        // jrn.publication-package — the protected identity is withheld from the shared copy even where the draft names her.
+        let pkg = try #require(await store.saveJobRecord("jrn.publication-package", fields: [
+            "recipient": "Night editor", "draft": "Harbour contracts: the director is alleged to have signed (source: Meera Iyer). He says he signed only as a witness.",
+            "attributionNotes": "Source A: a former finance officer (confidential).", "paragraphs": para2.id.uuidString, "replies": rr.id.uuidString,
+            "exhibits": interview.id.uuidString], in: c.id, as: f.worker, at: t0.addingTimeInterval(7300)).value)
+        _ = await store.decideJobRecord(pkg.id, accept: true, note: "For the night editor", as: f.reviewer)
+        let draft = CaseReportDraft(recipient: "Night editor", language: "en", template: "jrn.publication-package", findingIDs: [], jobRecordIDs: [pkg.id])
+        let preview = try #require(await store.previewReport(draft, in: c.id, as: f.owner).value)
+        #expect(preview.withheld.contains { $0.term == "Meera Iyer" }, "the preview shows the protected name before anything is made")
+        let (_, text, check) = try await f.issueAndRead(draft, in: c.id, on: store)
+        #expect(check.passed && check.withheldAbsent)
+        #expect(!text.contains("MeeraIyer") && !text.lowercased().contains("meera"), "no protected source detail in the shared copy")
+        for line in ["Verification: Disputed", "Their reply, verbatim: The director signed only as a witness", "Party asked for comment: The director (via press office)",
+                     "Paragraph: ¶3", "Framed as alleged in copy: Yes"] {
+            #expect(text.contains(PilotFixture.flat(line)), "\(line)")
+        }
+
+        // Amended source → the claim and quote citing it are looked at again.
+        _ = try await f.amend(interview, ["00:01 I saw the director sign the contract.", "00:45 The tender was never advertised."], reason: "Corrected transcript")
+        #expect(await store.jobRecord(quote.id, as: f.owner).value?.status == .needsReview)
+
+        store = await f.relaunch()
+        #expect(await store.jobRecord(opened.id, as: f.owner).value?.fields["editor"] == "Ravi")
+        #expect(await store.jobRecords("jrn.claim-board", in: c.id, as: f.viewer).value?.first?.fields["verification"] == "partiallyVerified")
+        #expect(await store.saveJobRecord("jrn.claim-board", fields: claim, in: c.id, as: f.viewer).unavailable?.reason == .notPermitted)
+        #expect(await store.closeCase(c.id, reason: "Published", recipient: "Night editor", reopenConditions: "A correction", as: f.owner).value?.unresolved
+                    .contains { $0.hasPrefix("jrn.claim-board: The director signed the contract himself.") } == true, "an unverified claim stays listed")
+    }
 }

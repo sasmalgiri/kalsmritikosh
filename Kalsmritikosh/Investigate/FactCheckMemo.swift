@@ -15,19 +15,8 @@
 
 import Foundation
 
-public nonisolated enum ClaimVerification: String, Codable, Sendable, CaseIterable, Equatable {
-    case verified, partiallyVerified, unverified, disputed
-    public var label: String {
-        switch self {
-        case .verified: return "Verified"
-        case .partiallyVerified: return "Partially verified"
-        case .unverified: return "Unverified"
-        case .disputed: return "Disputed"
-        }
-    }
-    /// Anything short of verified must be framed as alleged/unconfirmed in copy.
-    public var mustBeLabelledAlleged: Bool { self != .verified }
-}
+// ClaimVerification moved to SyncCore/CaseDomain/CaseProfessionRules.swift (shared with the iPhone/iPad app).
+
 
 public struct JClaim: Codable, Identifiable, Hashable, Sendable {
     public var id: UUID = UUID()
