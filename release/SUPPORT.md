@@ -47,6 +47,25 @@ and cited reports).
 large corpora may take longer to fully process; search becomes available before deep enrichment
 finishes (the Sources screen shows both dimensions).
 
+## The iPhone and iPad app (companion)
+
+Requires iOS or iPadOS 18. Asking questions, case work, reports and reading new files happen on the Mac; the phone reads
+your archive, scans, notes, tags, files, quotes and opens signed snapshots, offline.
+
+- **Try it first:** Start ▸ Open the sample archive (fictional). No Mac or folder needed.
+- **Set up sync:** Mac: Settings ▸ Your data ▸ Sync through a folder (Settings ▸ Modules if it is not shown) ▸ choose a
+  folder and a sync passphrase. Phone: Your archive ▸ Choose sync folder… ▸ the same folder ▸ the same passphrase.
+- **Snapshot or case package:** Mac: Settings ▸ Your data ▸ Export signed snapshot… ▸ My whole library (your own
+  devices) or One case (a named recipient, after reviewing what goes). Phone: Snapshot ▸ Open Snapshot; compare the
+  fingerprint the sender gives you.
+- **"2 of 3 pages saved. Page 2 needs attention."** The good pages are kept; Retry, or Scan page 2 again. A scan is
+  saved only when every page is there.
+- **"Unsaved work on this device"** is kept per archive (also after Disconnect) until the folder holds it.
+- **"Two versions"** of a note: keep only one, or keep both as separate notes. Nothing is resolved while a version
+  cannot be read.
+- **Locked, no Face ID or passcode:** set a device passcode, or unlock with your sync passphrase. Nothing is deleted.
+- **Forgotten passphrase:** cannot be recovered; set up the folder again on the Mac with a new one.
+
 ## Reporting a bug (privacy-safe)
 
 1. In the App, reproduce the issue.

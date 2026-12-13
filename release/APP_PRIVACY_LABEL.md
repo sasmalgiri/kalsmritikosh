@@ -88,3 +88,22 @@ as in the table; "Do you or your third-party partners use this data for tracking
    helper's AI hosts are `api.anthropic.com` and the relay only. Nothing to declare for the own key (the person's own account).
 4. **Age rating 18+** (owner decision 2026-11-02) is set in the age-rating questionnaire, not here; answer "Unrestricted Web
    Access: Yes" (web capture) and choose 18+.
+
+## The iPhone and iPad app (separate listing, `ecosanskritiinnovation.KalsmritikoshViewer`) — 2026-12-13
+
+Proposed answer: **"No, we do not collect data from this app."** For the owner to confirm before submission.
+
+Why, against Apple's definitions (collected = transmitted off the device so that the developer or its partners can access it):
+
+- The app has no network code (checked 2026-12-13: no URLSession, socket or web view; the only URLs are the privacy and
+  support links, opened in Safari). It sends nothing to the developer or to any partner.
+- Sync files travel only through a folder **the person chooses** (iCloud Drive, Dropbox or another Files provider). The
+  person's own provider moves them, encrypted with the person's passphrase; the developer cannot read or receive them.
+  The privacy policy says so plainly and does not claim that the chosen folder never transfers data.
+- Case packages are handed over by the person themselves.
+- `KalsmritikoshViewer/PrivacyInfo.xcprivacy`: no collected data types, no tracking, no tracking domains; one
+  required-reason API, UserDefaults (CA92.1, the app's own settings). Re-check the archived build's manifests (including
+  the SQLCipher package's) at submission.
+- If a later version adds third-party AI or any network service on the phone, this answer must be redone, with explicit
+  permission before personal data leaves the device. A Mac permission does not authorise a phone transfer.
+

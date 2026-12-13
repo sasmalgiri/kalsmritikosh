@@ -198,10 +198,19 @@
   <p data-claim="privacy.clipper-no-fetch">The Safari clipper downloads nothing: it hands the page your browser already shows, or your
   selection, to the app on your Mac, and only when you clip.</p>
 
-  <h2 data-claims-exempt="heading">Share menu, Services and the iPhone/iPad viewer</h2>
+  <h2 data-claims-exempt="heading">Share menu and Services</h2>
   <p data-claims-exempt="narrative">Anything you send to Investigations Made Easy from the Share or Services menu is saved into the app's own folder on your Mac
-  with a record of when and from where; nothing is downloaded. A snapshot you export for the iPhone/iPad viewer is a folder
-  you carry yourself (AirDrop, Files, a disk); its database is encrypted with a passphrase you set, and the viewer only reads it.</p>
+  with a record of when and from where; nothing is downloaded.</p>
+
+  <h2 data-claims-exempt="heading">The iPhone and iPad app</h2>
+  <p data-claims-exempt="narrative">The iPhone and iPad app sends nothing over the network itself. It works with three different things, and each is kept apart on the device:</p>
+  <ul>
+    <li data-claims-exempt="narrative"><strong>Your archive (personal sync).</strong> On your Mac you choose a sync folder (iCloud Drive, Dropbox or another Files location) and a sync passphrase. The phone opens the same folder through the Files app. Every change is written into that folder as an encrypted, signed file; the service that holds the folder (Apple, Dropbox or another provider) moves those files between your devices under its own terms. This app does not choose or contact that service.</li>
+    <li data-claims-exempt="narrative"><strong>A signed snapshot of your own library.</strong> A read-only copy you export on the Mac (Settings ▸ Your data ▸ Export signed snapshot… ▸ My whole library) and carry yourself (AirDrop, Files, a disk). Its database and any originals in it are encrypted with the passphrase you set. Snapshots made by earlier versions open with a warning: their original files and names were not encrypted.</li>
+    <li data-claims-exempt="narrative"><strong>A case package for someone else.</strong> One case's permitted documents, exported for a named recipient after you review what goes and what is left out (privileged and restricted documents never go). It is encrypted with the passphrase you give the recipient and signed with your Mac's key; the recipient compares the key fingerprint you give them separately. Giving it to them is a disclosure: a copy they hold cannot be withdrawn.</li>
+  </ul>
+  <p data-claims-exempt="narrative">On the phone: scans and notes are kept as drafts on the device (protected while it is locked and excluded from device backups) until the sync folder holds them, then removed. Unsaved work is kept separately for each archive. Previews of documents are temporary files removed when the preview closes, when you leave the app and at the next launch. The sync key is stored in this device's keychain, available only on this device. With "Lock when I leave the app" on (the default), the archive and snapshots need Face ID, Touch ID or the device passcode — or your sync passphrase — when you come back; the Start tab, help and the fictional sample do not.</p>
+  <p data-claims-exempt="narrative">Disconnecting removes the sync key and the folder link from the phone; your archive stays in the folder and on your Mac, and unsaved work stays on the phone for that archive unless you choose to discard it. Deleting the app removes its drafts and previews; choose Disconnect first to remove the sync key from the device's keychain too. A lost sync or snapshot passphrase cannot be recovered by anyone, including us; the encrypted files cannot be opened without it.</p>
 
   <h2 data-claims-exempt="heading">Data you export</h2>
   <p data-claim="privacy.exports-local">Any export you trigger (answers, reports, diagnostics) is written to a location you choose or an app-private
