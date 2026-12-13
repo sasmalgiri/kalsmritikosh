@@ -123,7 +123,7 @@ nonisolated struct CaseContinuity: Sendable, Equatable {
 
 nonisolated struct CaseHeldRow: Sendable, Equatable { let table: String; let reason: String; let actor: String }
 
-typealias CaseRow = [String: SyncValue]
+typealias CaseSyncRow = [String: SyncValue]
 
 // MARK: - Rows ↔ case events
 
@@ -147,12 +147,12 @@ extension CaseStore {
         }
     }
 
-    nonisolated static func digest(_ r: CaseRow, excluding: Set<String> = []) -> String {
+    nonisolated static func digest(_ r: CaseSyncRow, excluding: Set<String> = []) -> String {
         let kept = r.filter { !excluding.contains($0.key) }
         return SyncCrypto.sha256Hex((try? CaseTransferPackage.encoder().encode(kept)) ?? Data())
     }
 
-    nonisolated static func time(_ r: CaseRow, _ k: String?) -> Double? {
+    nonisolated static func time(_ r: CaseSyncRow, _ k: String?) -> Double? {
         guard let k else { return nil }
         switch r[k] { case .real(let v): return v; case .int(let v): return Double(v); default: return nil }
     }
@@ -161,18 +161,18 @@ extension CaseStore {
         try db.query("PRAGMA table_info(\(table));").compactMap { $0.s(1) }
     }
 
-    func select(_ db: CaseSQL, _ table: String, _ filter: String, _ caseID: UUID) throws -> [CaseRow] {
+    func select(_ db: CaseSQL, _ table: String, _ filter: String, _ caseID: UUID) throws -> [CaseSyncRow] {
         let cols = try columns(db, table)
         let rows = try db.query("SELECT \(cols.joined(separator: ", ")) FROM \(table) WHERE \(filter) ORDER BY rowid;", [.text(caseID.uuidString)])
         return rows.map { r in
-            var out: CaseRow = [:]
+            var out: CaseSyncRow = [:]
             for (i, c) in cols.enumerated() { out[c] = Self.syncValue(r[i]) }
             return out
         }
     }
 
     /// The operation ID of a row (coverage records take their index's content as part of theirs).
-    nonisolated static func op(_ spec: CaseSyncTable, _ r: CaseRow) -> String {
+    nonisolated static func op(_ spec: CaseSyncTable, _ r: CaseSyncRow) -> String {
         switch spec.identity {
         case .uuid(let col, _): return spec.name + ":" + (r[col]?.text ?? "")
         case .sequenced(let seq, _): return spec.name + ":" + digest(r, excluding: [seq])
@@ -613,7 +613,7 @@ extension CaseStore {
     nonisolated static let parentColumns = ["evidence_id", "request_id", "conflict_id", "enquiry_id", "finding_id", "flag_id", "citation_id", "owner_id"]
 
     /// The held marker of a keyed row ("finding_id/r2"), so the work that cites that revision waits with it.
-    nonisolated static func revisionMarker(_ r: CaseRow) -> String? {
+    nonisolated static func revisionMarker(_ r: CaseSyncRow) -> String? {
         if r["finding_id"] != nil, r["revision"] != nil { return CaseSyncTable.t(r, "finding_id") + "/r" + String(CaseSyncTable.n(r, "revision")) }
         if CaseSyncTable.t(r, "owner_kind") == "finding" { return CaseSyncTable.t(r, "owner_id") + "/r" + String(CaseSyncTable.n(r, "owner_revision")) }
         return nil
@@ -697,11 +697,11 @@ extension CaseStore {
                         let key = try openConflict(spec.name, subject, local: [localOp], incoming: [r.op])
                         try hold(r, "competing", key: key); continue
                     }
-                    try insert(db, spec.name, cols)
+                    try insertRow(db, spec.name, cols)
                 case .uuid(_, let seq):
                     var row = cols
                     if let (seqCol, scope) = seq { row[seqCol] = .int(try freeSeq(db, spec.name, seqCol, scope, row)) }
-                    try insert(db, spec.name, row)
+                    try insertRow(db, spec.name, row)
                     if spec.name == "case_events", CaseSyncTable.t(cols, "action") == "roleRevoked",
                        let (name, role) = RoleTimeline.parse(CaseSyncTable.t(cols, "detail")) {
                         let owners = try members(db, c.caseID).filter { $0.role == .owner }.count
@@ -713,7 +713,7 @@ extension CaseStore {
                 case .sequenced(let seqCol, let scope):
                     var row = cols
                     row[seqCol] = .int(try freeSeq(db, spec.name, seqCol, scope, row))
-                    try insert(db, spec.name, row)
+                    try insertRow(db, spec.name, row)
                 case .member:
                     let name = CaseSyncTable.t(cols, "actor")
                     guard let role = CaseAccessRole(rawValue: CaseSyncTable.t(cols, "role")) else { continue }
@@ -726,10 +726,10 @@ extension CaseStore {
                     let next = (try db.query("SELECT COALESCE(MAX(index_revision), 0) FROM coverage_index WHERE case_id = ?;", [.text(c.caseID.uuidString)]).first?.i(0) ?? 0) + 1
                     let theirs = CaseSyncTable.n(cols, "index_revision")
                     var row = cols; row["index_revision"] = .int(Int64(next))
-                    try insert(db, "coverage_index", row)
+                    try insertRow(db, "coverage_index", row)
                     for rec in coverageRecords where CaseSyncTable.n(rec.columns, "index_revision") == theirs {
                         var rr = rec.columns; rr["index_revision"] = .int(Int64(next))
-                        try insert(db, "coverage_records", rr)
+                        try insertRow(db, "coverage_records", rr)
                         appliedOps.insert(rec.op); result.applied += 1
                     }
                 }
@@ -759,7 +759,7 @@ extension CaseStore {
     }
 
     /// The row's sequence number, or the next free one in its scope when that number is already taken here.
-    private func freeSeq(_ db: CaseSQL, _ table: String, _ seqCol: String, _ scope: String, _ row: CaseRow) throws -> Int64 {
+    private func freeSeq(_ db: CaseSQL, _ table: String, _ seqCol: String, _ scope: String, _ row: CaseSyncRow) throws -> Int64 {
         let mine = CaseSyncTable.n(row, seqCol)
         let scopeValue = Self.sqlValue(row[scope] ?? .null)
         let taken = try !db.query("SELECT 1 FROM \(table) WHERE \(scope) = ? AND \(seqCol) = ?;", [scopeValue, .int(mine)]).isEmpty
@@ -767,7 +767,7 @@ extension CaseStore {
         return Int64((try db.query("SELECT COALESCE(MAX(\(seqCol)), 0) FROM \(table) WHERE \(scope) = ?;", [scopeValue]).first?.i(0) ?? 0) + 1)
     }
 
-    private func insert(_ db: CaseSQL, _ table: String, _ row: CaseRow) throws {
+    private func insertRow(_ db: CaseSQL, _ table: String, _ row: CaseSyncRow) throws {
         let keys = row.keys.sorted()
         let marks = Array(repeating: "?", count: keys.count).joined(separator: ", ")
         try db.exec("INSERT INTO \(table) (\(keys.joined(separator: ", "))) VALUES (\(marks));", keys.map { Self.sqlValue(row[$0] ?? .null) })
@@ -785,14 +785,14 @@ extension CaseStore {
             """, [.text(caseID.uuidString)]).first?.i(0) ?? 0
     }
 
-    nonisolated static func sideValue(_ r: CaseRow) -> String {
+    nonisolated static func sideValue(_ r: CaseSyncRow) -> String {
         for k in ["decision", "state", "stage", "holder", "value", "outcome", "title", "text", "status", "action", "question"] {
             if let v = r[k]?.text, !v.isEmpty { return v }
         }
         return ""
     }
 
-    private func side(_ op: String, _ origin: CaseSyncSide.Origin, rows: [String: CaseTransferRow], held: [String: CaseRow]) -> CaseSyncSide {
+    private func side(_ op: String, _ origin: CaseSyncSide.Origin, rows: [String: CaseTransferRow], held: [String: CaseSyncRow]) -> CaseSyncSide {
         let r = rows[op]?.columns ?? held[op] ?? [:]
         let actor = CaseSyncTable.t(r, "actor")
         return CaseSyncSide(op: op, origin: origin, actor: actor, at: Self.time(r, "at").map { Date(timeIntervalSince1970: $0) },
@@ -801,9 +801,9 @@ extension CaseStore {
 
     func syncConflicts(_ db: CaseSQL, _ caseID: UUID) throws -> [CaseSyncConflict] {
         let rows = Dictionary(try caseEvents(db, caseID).map { ($0.op, $0) }, uniquingKeysWith: { a, _ in a })
-        var held: [String: CaseRow] = [:]
+        var held: [String: CaseSyncRow] = [:]
         for h in try db.query("SELECT op, row_json FROM sync_held WHERE case_id = ?;", [.text(caseID.uuidString)]) {
-            if let op = h.s(0), let json = h.s(1), let r = try? JSONDecoder().decode(CaseRow.self, from: Data(json.utf8)) { held[op] = r }
+            if let op = h.s(0), let json = h.s(1), let r = try? JSONDecoder().decode(CaseSyncRow.self, from: Data(json.utf8)) { held[op] = r }
         }
         return try db.query("SELECT conflict_key, tbl, subject, local_ops, incoming_ops, opened_at FROM sync_conflicts WHERE case_id = ? ORDER BY opened_at, conflict_key;",
                             [.text(caseID.uuidString)]).map { c in
@@ -830,7 +830,7 @@ extension CaseStore {
             guard let spec = CaseSyncTable.named(conflict.table) else { throw CaseUnavailable(reason: .recordMissing, intended: conflict.table) }
             let rows = try caseEvents(db, caseID)
             let heldRow = try db.query("SELECT row_json FROM sync_held WHERE case_id = ? AND op = ? LIMIT 1;", [.text(caseID.uuidString), .text(op)])
-                .first?.s(0).flatMap { try? JSONDecoder().decode(CaseRow.self, from: Data($0.utf8)) }
+                .first?.s(0).flatMap { try? JSONDecoder().decode(CaseSyncRow.self, from: Data($0.utf8)) }
             let inTable = rows.first(where: { $0.op == op })?.columns
             guard let row = inTable ?? heldRow else { throw CaseUnavailable(reason: .recordMissing, intended: op) }
             let role = try require(spec.operation(row) ?? .work, actor, caseID)
@@ -845,7 +845,7 @@ extension CaseStore {
         }
     }
 
-    private func putInForce(_ db: CaseSQL, _ spec: CaseSyncTable, _ row: CaseRow, held: Bool, caseID: UUID, packageKey: String, _ date: Date) throws {
+    private func putInForce(_ db: CaseSQL, _ spec: CaseSyncTable, _ row: CaseSyncRow, held: Bool, caseID: UUID, packageKey: String, _ date: Date) throws {
         switch spec.identity {
         case .keyed(let keyCols) where spec.name == "review_flag_closures":
             guard held else { return }
@@ -857,19 +857,19 @@ extension CaseStore {
                              .text(Self.encode(local)), .text(packageKey), .real(date.timeIntervalSince1970)])
             }
             try db.exec("DELETE FROM review_flag_closures WHERE \(keyCols[0]) = ?;", [.text(flag)])
-            try insert(db, spec.name, row)
+            try insertRow(db, spec.name, row)
         case .keyed:
             guard held else { return }
             // A competing revision becomes the next revision; the passages it cited come with it.
             let parent = spec.name == "finding_revisions" ? "finding_id" : "case_id"
             let next = (try db.query("SELECT COALESCE(MAX(revision), 0) FROM \(spec.name) WHERE \(parent) = ?;", [Self.sqlValue(row[parent] ?? .null)]).first?.i(0) ?? 0) + 1
             var r = row; r["revision"] = .int(Int64(next)); r["at"] = .real(date.timeIntervalSince1970)
-            try insert(db, spec.name, r)
+            try insertRow(db, spec.name, r)
             if spec.name == "finding_revisions", let marker = Self.revisionMarker(row) {
                 for h in try db.query("SELECT row_json FROM sync_held WHERE case_id = ? AND tbl = 'citations' AND reason = 'dependent';", [.text(caseID.uuidString)]) {
-                    guard var cite = h.s(0).flatMap({ try? JSONDecoder().decode(CaseRow.self, from: Data($0.utf8)) }), Self.revisionMarker(cite) == marker else { continue }
+                    guard var cite = h.s(0).flatMap({ try? JSONDecoder().decode(CaseSyncRow.self, from: Data($0.utf8)) }), Self.revisionMarker(cite) == marker else { continue }
                     cite["id"] = .text(UUID().uuidString); cite["owner_revision"] = .int(Int64(next))
-                    try insert(db, "citations", cite)
+                    try insertRow(db, "citations", cite)
                 }
             }
         case .uuid(let idCol, let seq) where spec.name != "report_issues":
@@ -880,13 +880,13 @@ extension CaseStore {
                 let scopeValue = Self.sqlValue(row[scope] ?? .null)
                 r[seqCol] = .int(Int64((try db.query("SELECT COALESCE(MAX(\(seqCol)), 0) FROM \(spec.name) WHERE \(scope) = ?;", [scopeValue]).first?.i(0) ?? 0) + 1))
             }
-            try insert(db, spec.name, r)
+            try insertRow(db, spec.name, r)
         case .sequenced(let seqCol, let scope):
             var r = row
             r["at"] = .real(date.timeIntervalSince1970)
             let scopeValue = Self.sqlValue(row[scope] ?? .null)
             r[seqCol] = .int(Int64((try db.query("SELECT COALESCE(MAX(\(seqCol)), 0) FROM \(spec.name) WHERE \(scope) = ?;", [scopeValue]).first?.i(0) ?? 0) + 1))
-            try insert(db, spec.name, r)
+            try insertRow(db, spec.name, r)
         default:
             return   // two issued reports both stay issued; the choice is recorded
         }
@@ -942,7 +942,7 @@ extension CaseStore {
         outcome(caseID.uuidString) {
             _ = try require(.read, actor, caseID)
             return try ledger().query("SELECT tbl, reason, row_json FROM sync_held WHERE case_id = ? ORDER BY at, op;", [.text(caseID.uuidString)]).map { r in
-                let row = r.s(2).flatMap { try? JSONDecoder().decode(CaseRow.self, from: Data($0.utf8)) } ?? [:]
+                let row = r.s(2).flatMap { try? JSONDecoder().decode(CaseSyncRow.self, from: Data($0.utf8)) } ?? [:]
                 return CaseHeldRow(table: r.s(0) ?? "", reason: r.s(1) ?? "", actor: CaseSyncTable.t(row, "actor"))
             }
         }
