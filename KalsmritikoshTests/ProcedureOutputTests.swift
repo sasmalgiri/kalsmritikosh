@@ -44,7 +44,7 @@ struct ProcedureOutputTests {
         #expect(reminder != order)
         let rec = try #require(try await outputs.outputs(caseID: matter).first { $0.status == .written })
         let issuance = try #require(try await outputs.issuance(outputID: rec.id))
-        #expect(issuance.templateID == "in.cl.dates" && issuance.templateVersion == "1" && issuance.language == "hi" && issuance.paper == "a4")
+        #expect(issuance.templateID == "in.cl.dates" && issuance.templateVersion == "2" && issuance.language == "hi" && issuance.paper == "a4")
         #expect(issuance.packID == ProcedurePacksBundled.indiaCourtLinkedID)
         // Form standards §A6 — the dates' sources are references the person recorded, not linked documents: marked manual.
         let row = try await r.db.query("SELECT manifest_json FROM case_document_outputs WHERE id = ?;", [.uuid(rec.id)])

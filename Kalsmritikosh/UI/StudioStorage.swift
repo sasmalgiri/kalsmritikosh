@@ -386,7 +386,9 @@ final class StudioStorage {
             // credentials are checked there immediately before the bytes leave, and the release is recorded in the case's outputs.
             var caseOutput: CaseOutputPackage?
             if let caseID = caseOf[model.id], let outputs = caseOutputs(app) {
-                let prepared = try await outputs.prepareText(caseID: caseID, kind: .studioReport, route: .file, actor: actor, citations: [], text: text)
+                // Follow-up 5 — recorded under the studio's own registry entry.
+                let prepared = try await outputs.prepareText(caseID: caseID, kind: .studioReport, route: .file, actor: actor, citations: [], text: text,
+                                                             templateID: "studio." + studio)
                 try await outputs.authorizeExternalRelease(prepared)
                 text = prepared.text
                 caseOutput = prepared

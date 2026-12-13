@@ -552,7 +552,7 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
         pendingOutput = (o, format)
         if let u = unfinished, u.output == o.id, u.format == format { requestID = u.id } else { requestID = UUID() }
         issueRequest = CaseIssueRequest(format: format == .pdf ? .pdf : .docx, name: o.label + " — " + (w.title.isEmpty ? slice.title : w.title),
-                                        deliverable: CaseDeliverable(templateID: o.id, version: "1"), render: { _ in "" })
+                                        deliverable: CaseDeliverable(templateID: o.id, version: CaseTemplateRegistry.currentVersion(o.id) ?? "1"), render: { _ in "" })
     }
 
     private func issue(_ choice: CaseIssuanceChoice) {
@@ -576,7 +576,7 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
             do {
                 revision = try await store.save(w, actor: actor)   // the issued file is of the saved content (the draft stays recoverable)
                 saved = w
-                let issuance = try await outputs.resolveIssuance(caseID: caseID, deliverable: CaseDeliverable(templateID: pending.output.id, version: "1"),
+                let issuance = try await outputs.resolveIssuance(caseID: caseID, deliverable: CaseDeliverable(templateID: pending.output.id, version: CaseTemplateRegistry.currentVersion(pending.output.id) ?? "1"),
                                                                  choice: choice, interface: InterfaceLanguage.running,
                                                                  exportPreference: InterfaceLanguage.exportLanguage())
                 // Form standards §C — preview the actual outgoing package before anything is written.

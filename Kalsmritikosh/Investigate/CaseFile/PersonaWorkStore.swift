@@ -36,6 +36,9 @@ public nonisolated protocol PersonaCaseWork: Codable, Sendable, Identifiable whe
     var fieldRecords: [CaseFieldRecord] { get }
     /// Form standards §C — acknowledgments recorded on the work (a filing confirmed, a publication made).
     var externalEvents: [CaseDocumentEvent] { get }
+    /// Follow-up 1 — whether the output `templateID` of this work follows a prescribed external form (true), the generic
+    /// structure (false), or the work has no such choice (nil).
+    func followsPrescribedForm(_ templateID: String) -> Bool?
 }
 
 /// A decision on a work product: who decided, who recorded it, on what authority, and whether it sends the work back.
@@ -63,6 +66,7 @@ nonisolated public extension PersonaCaseWork {
     var protectedTerms: [String] { [] }
     var fieldRecords: [CaseFieldRecord] { [] }
     var externalEvents: [CaseDocumentEvent] { [] }
+    func followsPrescribedForm(_ templateID: String) -> Bool? { nil }
 
     /// Form standards §C — the roles of an issue from the work's own decisions: the reviewer of the latest approval, and
     /// the person who recorded it when the decision was made by someone else. The signer comes from the issue's choice.
@@ -205,7 +209,7 @@ public actor PersonaWorkStore {
                                           render: @escaping @Sendable () throws -> String) async throws -> PersonaIssued {
         try await CaseAccessPolicy.requireChange(database, caseID: m.caseID, actor: actor, .export)
         guard let outputs else { throw PersonaWorkError.invalid("No output service.") }
-        var issuance = issuance
+        var issuance = CaseIssuanceDefaults.stamped(issuance, followsPrescribed: m.followsPrescribedForm(issuance.templateID))
         issuance.roles = m.issueRoles(author: actor, base: issuance.roles)
         let digest = StudioRecordRepository.sha256(try Self.encoder.encode(m))
         let references = m.sourceReferences
@@ -244,7 +248,7 @@ public actor PersonaWorkStore {
                                             render: @escaping @Sendable () throws -> String) async throws -> CaseOutgoingPreview {
         try await CaseAccessPolicy.requireChange(database, caseID: m.caseID, actor: actor, .export)
         guard let outputs else { throw PersonaWorkError.invalid("No output service.") }
-        var issuance = issuance
+        var issuance = CaseIssuanceDefaults.stamped(issuance, followsPrescribed: m.followsPrescribedForm(issuance.templateID))
         issuance.roles = m.issueRoles(author: actor, base: issuance.roles)
         let references = m.sourceReferences
         let citations = CaseOutputService.citations([], adding: references)

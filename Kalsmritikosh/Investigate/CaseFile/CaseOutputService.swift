@@ -160,6 +160,8 @@ public nonisolated struct CaseOutputPackage: Sendable, Equatable {
     public var manifest: CaseOutputManifest? = nil
     /// S11 (OUTPUT-08) — the approval of exactly this revision the output was prepared under (nil: a draft).
     public var approvalID: UUID? = nil
+    /// Follow-up 5 — the registry entry of an output that carries no issuance (a studio export), recorded with its release.
+    public var form: CaseTemplateStamp? = nil
 }
 
 /// What happened to a release.
@@ -338,7 +340,7 @@ public actor CaseOutputService {
     /// Freeze free text that is not a case-file document (an ACH report, a hold notice): its
     /// citations are revalidated against the case (when it has one) and the text is protected.
     public func prepareText(caseID: UUID?, kind: CaseOutputKind, route: CaseOutputRoute, actor: String,
-                            citations: [StudioEvidenceRef], text raw: String) async throws -> CaseOutputPackage {
+                            citations: [StudioEvidenceRef], text raw: String, templateID: String? = nil) async throws -> CaseOutputPackage {
         do {
             guard !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw CaseOutputError.emptyContent }
             var fingerprint: String?
@@ -348,9 +350,11 @@ public actor CaseOutputService {
                 fingerprint = try await revalidate(caseID: caseID, citations: citations)
             }
             let text = try await protect(raw)
-            return CaseOutputPackage(id: UUID(), caseID: caseID, kind: kind, route: route, text: text, data: Data(text.utf8), digest: StudioRecordRepository.sha256(Data(text.utf8)),
-                                     scopeFingerprint: fingerprint, approved: false, custodyIncomplete: false, actor: actor, preparedAt: Date(),
-                                     citations: citations)
+            var pkg = CaseOutputPackage(id: UUID(), caseID: caseID, kind: kind, route: route, text: text, data: Data(text.utf8), digest: StudioRecordRepository.sha256(Data(text.utf8)),
+                                        scopeFingerprint: fingerprint, approved: false, custodyIncomplete: false, actor: actor, preparedAt: Date(),
+                                        citations: citations)
+            pkg.form = templateID.flatMap { CaseTemplateRegistry.entry($0, country: nil)?.stamp }
+            return pkg
         } catch {
             if let caseID { await recordRefusal(caseID: caseID, kind: kind, route: route, actor: actor, error) }
             throw error
@@ -725,8 +729,9 @@ public actor CaseOutputService {
             return CaseOutputReceipt(id: pkg.id, status: status, fileName: fileName, fileSHA256: fileSHA256, recorded: false, pendingRetained: false,
                                      detail: (detail.map { $0 + "; " } ?? "") + "no case to record it in")
         }
-        let logDetail = "\(pkg.kind.rawValue) · \(pkg.route.rawValue)" + (fileName.map { " · \($0)" } ?? "") + " · sha256 \((fileSHA256 ?? pkg.digest).prefix(16))"
+        var logDetail = "\(pkg.kind.rawValue) · \(pkg.route.rawValue)" + (fileName.map { " · \($0)" } ?? "") + " · sha256 \((fileSHA256 ?? pkg.digest).prefix(16))"
             + (pkg.custodyIncomplete ? " · custody incomplete" : "")
+        if let f = pkg.form { logDetail += " · form \(f.id) v\(f.version ?? "1")" }
         // One record per release attempt (the same package may be written twice, or fail then succeed).
         var pending = PendingRecord(id: UUID(), caseID: caseID, kind: pkg.kind.rawValue, route: pkg.route.rawValue, snapshotSHA256: pkg.digest,
                                     fileName: fileName, fileSHA256: fileSHA256, status: status.rawValue, detail: detail, releasedBy: pkg.actor,
@@ -1487,6 +1492,7 @@ extension CaseOutputService {
                                          actor: pkg.actor, preparedAt: pkg.preparedAt, citations: pkg.citations)
         released.manifest = pkg.manifest
         released.approvalID = pkg.approvalID
+        released.form = pkg.form
         guard let url else {
             return await record(released, status: .released, fileName: nil, fileSHA256: nil,
                                 detail: "\(route.rawValue): digest of the released text, not of the \(route == .print ? "printer's" : "recipient's") bytes")

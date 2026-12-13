@@ -29,6 +29,15 @@ public nonisolated enum CaseTemplateReview: String, Codable, Sendable {
     public var label: String { CaseContextText.text("form.review.none", "Not reviewed by a practitioner") }
 }
 
+/// One version of a template's issued layout (follow-up 5): the version number an issue records (`templateVersion`), when
+/// it took effect and what changed. Earlier versions stay listed, so an output issued under one still names a version the
+/// registry knows; its bytes keep verifying against its receipt (verification never re-renders).
+public nonisolated struct CaseTemplateVersion: Sendable, Equatable {
+    public let version: String
+    public let since: String?
+    public let change: String
+}
+
 public nonisolated struct CaseTemplateEntry: Sendable, Equatable {
     public let id: String
     public let purpose: String
@@ -48,6 +57,17 @@ public nonisolated struct CaseTemplateEntry: Sendable, Equatable {
     public let tests: String
     /// How its output is read back (output fidelity).
     public let fidelity: String
+    /// The versions of its issued layout, oldest first; the last is current (follow-up 5).
+    public var versions: [CaseTemplateVersion] = [CaseTemplateRegistry.first]
+
+    public var currentVersion: String { versions.last?.version ?? "1" }
+
+    /// The entry with a new version of its issued layout.
+    func revised(_ v: CaseTemplateVersion) -> CaseTemplateEntry {
+        var e = self
+        e.versions.append(v)
+        return e
+    }
 
     public var jurisdiction: String {
         guard let c = country else { return "Any" }
@@ -56,7 +76,10 @@ public nonisolated struct CaseTemplateEntry: Sendable, Equatable {
 
     /// The stamp an issue records.
     public var stamp: CaseTemplateStamp {
-        CaseTemplateStamp(id: id, edition: edition, kind: kind, review: review, jurisdiction: jurisdiction, authority: authority, controllingSource: controllingSource)
+        var s = CaseTemplateStamp(id: id, edition: edition, kind: kind, review: review, jurisdiction: jurisdiction, authority: authority,
+                                  controllingSource: controllingSource)
+        s.version = currentVersion
+        return s
     }
 }
 
@@ -69,9 +92,17 @@ public nonisolated struct CaseTemplateStamp: Codable, Sendable, Equatable {
     public let jurisdiction: String
     public let authority: String?
     public let controllingSource: String?
+    /// The template version it was issued at (follow-up 5); nil on a stamp recorded before versions were kept.
+    public var version: String? = nil
 }
 
 public nonisolated enum CaseTemplateRegistry {
+    static let first = CaseTemplateVersion(version: "1", since: nil, change: "First issued layout")
+    /// Follow-up 5 — the issue details every authored document carries gained the form, the roles (author, reviewer,
+    /// recorder, signer) and the reading lines (form standards §C, c09713b2), and are kept whole on one page.
+    static let issueBlockV2 = CaseTemplateVersion(version: "2", since: "2026-12-13",
+                                                  change: "Issue details gained the form, roles and reading lines and are kept whole on one page")
+
     static let frozen = "Frozen issue path: Markdown, PDF and Word read back (FormStandardsCTests.pageDesign)"
     static let ownWriter = "Own writer; prepared, authorised and recorded by CaseOutputService (OUTPUT-01)"
 
@@ -88,7 +119,7 @@ public nonisolated enum CaseTemplateRegistry {
     }
 
     /// Every output the app issues. One entry per template and jurisdiction.
-    public static let entries: [CaseTemplateEntry] = slices + prescribed + packs + caseOutputs + kinds
+    public static let entries: [CaseTemplateEntry] = (slices + prescribed + packs).map { $0.revised(issueBlockV2) } + caseOutputs + studios + kinds
 
     static let slices: [CaseTemplateEntry] = [
         house("law.privilegeReview", "Privilege log of withheld documents", [.court, .client, .other], tests: "FormStandardsBTests.b2; PersonaSliceTests.lawyer"),
@@ -143,10 +174,29 @@ public nonisolated enum CaseTemplateRegistry {
     ]
 
     static let caseOutputs: [CaseTemplateEntry] = [
-        house("caseFileReport", "Case file report", [.internalFile, .reviewer, .client, .court, .regulator, .employer, .insurer], tests: "CaseOutputServiceTests; LovableReportTests"),
+        house("caseFileReport", "Case file report", [.internalFile, .reviewer, .client, .court, .regulator, .employer, .insurer],
+              tests: "CaseOutputServiceTests; LovableReportTests").revised(issueBlockV2),
         house("caseMap", "Case map with its relationship and evidence table", [.internalFile, .reviewer, .client], tests: "ExportLanguageTests", fidelity: ownWriter),
         house("claimTable", "Claim table (fact-check record)", [.internalFile, .reviewer], tests: "ExportLanguageTests", fidelity: ownWriter),
         house("integrityReport", "Data integrity report", [.internalFile, .reviewer], tests: "ALCOAGroup4Tests", fidelity: ownWriter)
+    ]
+
+    /// Follow-up 5 — the older studios' exports, one entry per studio (each exports one report, as Markdown, PDF, the
+    /// clipboard or print, through the case output door: prepared, protected and recorded by CaseOutputService). The
+    /// StudioStorage key is the entry's suffix.
+    static let studioFidelity = "Studio export: frozen revision, read back against its SHA-256 (StudioStorage.exported)"
+    static let studios: [CaseTemplateEntry] = [
+        house("studio.siu", "SIU referral studio report", [.insurer, .internalFile], tests: "SIUReferralTests; FormStandardsCFollowUpTests.studiosAndVersions", fidelity: studioFidelity),
+        house("studio.forensic", "Forensic engagement studio report", [.client, .internalFile], tests: "ForensicEngagementTests; FormStandardsCFollowUpTests.studiosAndVersions", fidelity: studioFidelity),
+        house("studio.journalist", "Fact-check memo studio report", [.internalFile, .reviewer], tests: "FormStandardsCFollowUpTests.studiosAndVersions", fidelity: studioFidelity),
+        house("studio.workplace", "Workplace investigation studio report", [.employer, .internalFile], tests: "WorkplaceInvestigationTests; FormStandardsCFollowUpTests.studiosAndVersions", fidelity: studioFidelity),
+        house("studio.privilegeLog", "Privilege log studio report", [.court, .client, .internalFile], tests: "PrivilegeLogTests; FormStandardsCFollowUpTests.studiosAndVersions", fidelity: studioFidelity),
+        house("studio.reasoning", "Causal analysis studio report", [.internalFile, .reviewer], tests: "FormStandardsCFollowUpTests.studiosAndVersions", fidelity: studioFidelity),
+        house("studio.rs", "Research protocol studio report", [.reviewer, .internalFile], tests: "FormStandardsCFollowUpTests.studiosAndVersions", fidelity: studioFidelity),
+        house("studio.gn", "Genealogy proof studio report", [.client, .family], tests: "FormStandardsCFollowUpTests.studiosAndVersions", fidelity: studioFidelity),
+        house("studio.in", "Emergency pack studio report", [.family], tests: "FormStandardsCFollowUpTests.studiosAndVersions", fidelity: studioFidelity),
+        house("studio.ds", "Applications tracker studio report", [.internalFile], tests: "FormStandardsCFollowUpTests.studiosAndVersions", fidelity: studioFidelity),
+        house("studio.cc", "Content research studio report", [.internalFile, .reviewer], tests: "FormStandardsCFollowUpTests.studiosAndVersions", fidelity: studioFidelity)
     ]
 
     /// Every other output kind the case output door records (its own writer), one entry each.
@@ -154,16 +204,40 @@ public nonisolated enum CaseTemplateRegistry {
         house("kind." + $0.rawValue, "Case output of kind “\($0.rawValue)”", [.internalFile, .reviewer], tests: "CaseOutputServiceTests", fidelity: ownWriter)
     }
 
+    /// Legal areas named by an entry and the ISO 3166-2 subdivisions they cover (follow-up 1).
+    static let legalAreas: [String: Set<String>] = ["England and Wales": ["GB-ENG", "GB-WLS"]]
+
+    /// The entry's subdivision covers `code` (an ISO 3166-2 code, or the area's own name).
+    static func covers(_ entrySubdivision: String, _ code: String) -> Bool {
+        entrySubdivision.uppercased() == code.uppercased() || legalAreas[entrySubdivision]?.contains(code.uppercased()) == true
+    }
+
     /// The entry an issue of `id` uses in `country` (and `subdivision`): the jurisdiction's own entry, else the general one.
     public static func entry(_ id: String, country: String?, subdivision: String? = nil) -> CaseTemplateEntry? {
+        entry(id, country: country, subdivisions: subdivision.map { [$0] } ?? [])
+    }
+
+    /// Follow-up 1 — the entry for a case whose context names `country` and, explicitly, the subdivisions `subdivisions`
+    /// (ISO 3166-2 codes the person chose; never inferred): the subdivision's own entry, else the whole country's, else the
+    /// general one. No subdivision stated: never a subdivision's entry.
+    public static func entry(_ id: String, country: String?, subdivisions: [String]) -> CaseTemplateEntry? {
         let all = entries.filter { $0.id == id }
         if let c = country {
-            if let exact = all.first(where: { $0.country == c && $0.subdivision == subdivision }) { return exact }
+            let exact = all.first { e in e.country == c && e.subdivision.map { s in subdivisions.contains { covers(s, $0) } } == true }
+            if let exact { return exact }
             if let whole = all.first(where: { $0.country == c && $0.subdivision == nil }) { return whole }
         }
         if let general = all.first(where: { $0.country == nil }) { return general }
         // A template that exists only for one jurisdiction (a pack's output) is that jurisdiction's.
         return all.first { $0.country == country }
+    }
+
+    /// The current version of a registered template (nil: not registered — the deliverable's own version stands).
+    public static func currentVersion(_ id: String) -> String? { entries.first { $0.id == id }?.currentVersion }
+
+    /// The registry knows `version` of `id` (current or earlier): an output issued under it names a known version.
+    public static func knows(_ id: String, version: String) -> Bool {
+        entries.contains { $0.id == id && $0.versions.contains { $0.version == version } }
     }
 
     /// The scorecard: one row per template × jurisdiction × edition × audience.
@@ -173,12 +247,18 @@ public nonisolated enum CaseTemplateRegistry {
         o += "`FormStandardsCTests.scorecardIsCurrent` — do not edit by hand. One row per template × jurisdiction × edition × audience "
         o += "(Form Standards Gap Audit 2026-12-12, §D coverage judgment). Signed-build evidence and professional acceptance are not done: "
         o += "no signed build was walked and no practitioner has reviewed any template (the owner waived checking on 2026-12-12).\n\n"
-        o += "| Template | Kind | Jurisdiction | Edition | Audience | Fields | Behaviour | Output fidelity | Signed-build evidence | Professional acceptance |\n"
-        o += "|---|---|---|---|---|---|---|---|---|---|\n"
+        o += "| Template | Kind | Jurisdiction | Edition | Version | Audience | Fields | Behaviour | Output fidelity | Signed-build evidence | Professional acceptance |\n"
+        o += "|---|---|---|---|---|---|---|---|---|---|---|\n"
         for e in entries {
             for r in e.recipients {
-                o += "| \(e.id) | \(e.kind.rawValue) | \(e.jurisdiction) | \(e.edition) | \(r.rawValue) | \(e.tests) | \(e.tests) | \(e.fidelity) | not done | not done |\n"
+                o += "| \(e.id) | \(e.kind.rawValue) | \(e.jurisdiction) | \(e.edition) | \(e.currentVersion) | \(r.rawValue) | \(e.tests) | \(e.tests) | \(e.fidelity) | not done | not done |\n"
             }
+        }
+        o += "\n## Template versions\n\nEarlier versions stay listed: an output issued under one names a version the registry knows, and its bytes keep "
+        o += "verifying against its receipt (verification never re-renders).\n\n| Template | Version | Since | Change |\n|---|---|---|---|\n"
+        var listed = Set<String>()
+        for e in entries where e.versions.count > 1 && listed.insert(e.id).inserted {
+            for v in e.versions { o += "| \(e.id) | \(v.version) | \(v.since ?? "—") | \(v.change) |\n" }
         }
         let rows = entries.reduce(0) { $0 + $1.recipients.count }
         o += "\n_\(entries.count) registry entries, \(rows) rows; \(entries.filter { $0.kind == .prescribedExternalForm }.count) worksheets based on a prescribed "

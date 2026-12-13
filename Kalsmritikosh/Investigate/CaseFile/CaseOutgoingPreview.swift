@@ -134,7 +134,19 @@ public nonisolated struct CaseDocumentEvent: Sendable, Equatable {
 
 // MARK: - External acknowledgments and fields declared by the slices
 
+extension ForensicScheduleRecord {
+    /// Follow-up 1 — the expert report follows CPR Part 35 / PD 35 only when the engagement is commissioned for that forum.
+    public func followsPrescribedForm(_ templateID: String) -> Bool? {
+        templateID == "fa.expertReport" ? expertEngagement.map { $0.forum == .englandWalesPart35 } : nil
+    }
+}
+
 extension SIUReferralRecord {
+    /// Follow-up 1 — the submission worksheet follows the eFD-1 only when that form was chosen.
+    public func followsPrescribedForm(_ templateID: String) -> Bool? {
+        templateID == "siu.submission" ? submission.map { $0.form == .californiaEFD1 } : nil
+    }
+
     /// The official submission's acknowledgment, once recorded with its evidence.
     public var externalEvents: [CaseDocumentEvent] {
         guard let c = submission?.confirmation else { return [] }

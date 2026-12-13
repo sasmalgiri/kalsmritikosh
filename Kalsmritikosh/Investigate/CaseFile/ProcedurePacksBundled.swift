@@ -103,8 +103,8 @@ public nonisolated enum ProcedurePacksBundled {
                     ProcedureDocument(id: "orderCopy", label: PackText("procedure.in.doc.order", "The order as issued by the court (a certified copy where the matter needs one)"), ruleID: "in.cl.supplied"),
                 ],
                 outputs: [
-                    ProcedureOutputTemplate(id: "in.cl.chronology", label: PackText("procedure.in.output.chronology", "Hearings and orders chronology"), version: "1"),
-                    ProcedureOutputTemplate(id: "in.cl.dates", label: PackText("procedure.in.output.dates", "Dates schedule (supplied, calculated, confirmed)"), version: "1"),
+                    ProcedureOutputTemplate(id: "in.cl.chronology", label: PackText("procedure.in.output.chronology", "Hearings and orders chronology"), version: "2"),
+                    ProcedureOutputTemplate(id: "in.cl.dates", label: PackText("procedure.in.output.dates", "Dates schedule (supplied, calculated, confirmed)"), version: "2"),
                 ],
                 dateRules: [
                     ProcedureDateRule(id: "orderDate", kind: .supplied, label: PackText("procedure.in.date.order", "Order date (as the order gives it)"),
@@ -238,8 +238,8 @@ public nonisolated enum ProcedurePacksBundled {
                 ProcedureDocument(id: "disposition", label: PackText("procedure.ew.doc.disposition", "Each enquiry's disposition with its rationale"), ruleID: "ew.disposition"),
             ],
             outputs: [
-                ProcedureOutputTemplate(id: "gb-ew.register", label: PackText("procedure.ew.output.register", "Enquiry and action register"), version: "1"),
-                ProcedureOutputTemplate(id: "gb-ew.decisionLog", label: PackText("procedure.ew.output.log", "Decision log"), version: "1"),
+                ProcedureOutputTemplate(id: "gb-ew.register", label: PackText("procedure.ew.output.register", "Enquiry and action register"), version: "2"),
+                ProcedureOutputTemplate(id: "gb-ew.decisionLog", label: PackText("procedure.ew.output.log", "Decision log"), version: "2"),
             ],
             dateRules: [
                 ProcedureDateRule(id: "target", kind: .supplied, label: PackText("procedure.ew.date.target", "Target date (yours, not a legal deadline)"),

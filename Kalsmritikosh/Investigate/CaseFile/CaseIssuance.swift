@@ -110,6 +110,9 @@ public nonisolated struct CaseIssuanceContext: Sendable, Codable, Equatable {
     public var amendsSHA256: String?
     /// The reader the output's text was verified with and the known extraction limits of its language.
     public var reading: String?
+    /// Follow-up 1 — the subdivisions the case's context names explicitly (ISO 3166-2 codes of its primary jurisdictions,
+    /// as the person chose them; never inferred). nil on an output recorded before, or when the case names none.
+    public var subdivisions: [String]?
 
     public var appLanguage: AppLanguage { AppLanguage(rawValue: language) ?? .en }
     public var reportPaper: CaseReportPaper { CaseReportPaper(rawValue: paper) ?? .a4 }
@@ -159,7 +162,7 @@ public nonisolated struct CaseDeliverable: Sendable, Equatable, Hashable {
     public init(templateID: String, version: String, paper: CaseReportPaper? = nil) {
         self.templateID = templateID; self.version = version; self.paper = paper
     }
-    public static let caseFileReport = CaseDeliverable(templateID: "caseFileReport", version: "1")
+    public static let caseFileReport = CaseDeliverable(templateID: "caseFileReport", version: CaseTemplateRegistry.currentVersion("caseFileReport") ?? "1")
     /// The case map export (export language, CS5 follow-up).
     public static let caseMap = CaseDeliverable(templateID: "caseMap", version: "1")
     /// The claim table (journalist's fact-check record).
@@ -188,6 +191,25 @@ public nonisolated enum CaseIssuanceDefaults {
         return (interface, .interface)
     }
 
+    /// Follow-up 1 — the registry stamp of an issue: the entry of the case's country and the subdivision its context names
+    /// explicitly (none named, or a legacy case: the general entry). A worksheet based on a prescribed external form is
+    /// stamped as such only when the work itself follows that form too (`followsPrescribed`: the expert report's forum,
+    /// the SIU submission form); a work written to the generic structure is stamped with the general entry. A work that
+    /// follows the prescribed form in a case whose context does not name its jurisdiction stays general: the case's
+    /// recorded context, never the work, establishes the jurisdiction.
+    public static func form(_ id: String, country: String?, subdivisions: [String], followsPrescribed: Bool?) -> CaseTemplateStamp? {
+        guard let e = CaseTemplateRegistry.entry(id, country: country, subdivisions: subdivisions) else { return nil }
+        guard e.kind == .prescribedExternalForm, followsPrescribed == false else { return e.stamp }
+        return (CaseTemplateRegistry.entries.first { $0.id == id && $0.country == nil } ?? e).stamp
+    }
+
+    /// The issuance with the stamp the work's own form choice allows (PersonaWorkStore.issue and .preview).
+    public static func stamped(_ i: CaseIssuanceContext, followsPrescribed: Bool?) -> CaseIssuanceContext {
+        var out = i
+        if let f = form(i.templateID, country: i.country, subdivisions: i.subdivisions ?? [], followsPrescribed: followsPrescribed) { out.form = f }
+        return out
+    }
+
     /// Resolve and freeze. A paper other than the default needs a reason; a language chosen in the dialog is recorded as
     /// chosen.
     public static func resolve(deliverable: CaseDeliverable, context: CaseProfessionalContext?, pack: ProcedurePack?,
@@ -201,7 +223,9 @@ public nonisolated enum CaseIssuanceDefaults {
             throw CaseIssuanceError.deviationNeedsReason(defaultPaper: defPaper.rawValue, chosen: paper.rawValue)
         }
         let lang = choice.language ?? defLang
-        var out = CaseIssuanceContext(templateID: deliverable.templateID, templateVersion: deliverable.version, recipient: choice.recipient,
+        // Follow-up 5 — a registered template is issued at the registry's current version.
+        let version = CaseTemplateRegistry.currentVersion(deliverable.templateID) ?? deliverable.version
+        var out = CaseIssuanceContext(templateID: deliverable.templateID, templateVersion: version, recipient: choice.recipient,
                                    language: lang.rawValue, languageSource: choice.language == nil || choice.language == defLang ? defLangSource : .chosen,
                                    interfaceLanguage: interface.rawValue, paper: paper.rawValue,
                                    paperSource: paper == defPaper ? defPaperSource : .chosen, defaultPaper: defPaper.rawValue,
@@ -209,7 +233,9 @@ public nonisolated enum CaseIssuanceDefaults {
                                    caseContextRevision: context?.revision, country: context?.country,
                                    packID: context?.packID, packVersion: context?.packVersion,
                                    translationOf: choice.translationOf, macRegion: macRegion)
-        out.form = CaseTemplateRegistry.entry(deliverable.templateID, country: context?.country)?.stamp
+        let subs = context?.primaryJurisdictions.compactMap(ProcedureLoader.subdivision(of:)) ?? []
+        out.subdivisions = subs.isEmpty ? nil : subs
+        out.form = form(deliverable.templateID, country: context?.country, subdivisions: subs, followsPrescribed: nil)
         out.amends = choice.amends
         out.reading = CaseIssuedReading.note(lang)
         if choice.signer != nil || choice.signatureEvidence != nil {
