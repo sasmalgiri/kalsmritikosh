@@ -39,6 +39,8 @@ public nonisolated protocol PersonaCaseWork: Codable, Sendable, Identifiable whe
     /// Follow-up 1 — whether the output `templateID` of this work follows a prescribed external form (true), the generic
     /// structure (false), or the work has no such choice (nil).
     func followsPrescribedForm(_ templateID: String) -> Bool?
+    /// Follow-up 2 — the material fields of one output of this work (default: the work's own `fieldRecords`).
+    func fieldRecords(for templateID: String) -> [CaseFieldRecord]
 }
 
 /// A decision on a work product: who decided, who recorded it, on what authority, and whether it sends the work back.
@@ -67,6 +69,7 @@ nonisolated public extension PersonaCaseWork {
     var fieldRecords: [CaseFieldRecord] { [] }
     var externalEvents: [CaseDocumentEvent] { [] }
     func followsPrescribedForm(_ templateID: String) -> Bool? { nil }
+    func fieldRecords(for templateID: String) -> [CaseFieldRecord] { fieldRecords }
 
     /// Form standards §C — the roles of an issue from the work's own decisions: the reviewer of the latest approval, and
     /// the person who recorded it when the decision was made by someone else. The signer comes from the issue's choice.
@@ -223,7 +226,7 @@ public actor PersonaWorkStore {
         }
         let pkg = try await outputs.prepareIssuedDocument(caseID: m.caseID, kind: .studioReport, format: format, issuance: issuance, actor: actor,
                                                           citations: citations, selection: selection, references: references,
-                                                          fields: m.fieldRecords, render: render)
+                                                          fields: m.fieldRecords(for: issuance.templateID), render: render)
         let receipt = await outputs.writeRechecked(pkg, to: url)
         guard receipt.status == .written else { throw PersonaWorkError.invalid(receipt.summary) }
         return PersonaIssued(outputID: receipt.id, fileSHA256: receipt.fileSHA256, reused: false)
@@ -254,7 +257,7 @@ public actor PersonaWorkStore {
         let citations = CaseOutputService.citations([], adding: references)
         let pkg = try await outputs.prepareIssuedDocument(caseID: m.caseID, kind: .studioReport, format: format, issuance: issuance, actor: actor,
                                                           citations: citations, selection: "preview \(M.studio) \(m.id.uuidString)", references: references,
-                                                          fields: m.fieldRecords, render: render)
+                                                          fields: m.fieldRecords(for: issuance.templateID), render: render)
         return CaseOutgoingInspector.inspect(pkg.data, format: format, fileName: fileName, text: pkg.text, protectedTerms: m.protectedTerms,
                                              issuance: issuance)
     }
@@ -274,8 +277,20 @@ public actor PersonaWorkStore {
     public func documentEvents<M: PersonaCaseWork>(_ m: M) async throws -> [CaseDocumentEvent] {
         try await CaseAccessPolicy.requireRead(database, caseID: m.caseID)
         var out: [CaseDocumentEvent] = []
-        let rev = try await repo.records(studio: M.studio, caseID: m.caseID).first { $0.id == m.id }
-        if let rev { out.append(CaseDocumentEvent(kind: .drafted, by: "", detail: "revision \(rev.revision)", at: rev.updatedAt)) }
+        // Follow-up 6 — every saved revision is a draft event with the person who saved it (from the record's append-only
+        // revision history); a revision written by a decision is the review below, not a second draft.
+        if let row = try await repo.records(studio: M.studio, caseID: m.caseID).first(where: { $0.id == m.id }) {
+            let decided = Set(m.decisions.map { "\($0.kind.rawValue): \($0.reason)" })
+            let revisions = try await repo.revisions(recordID: m.id)
+            for r in revisions where !decided.contains(r.reason) {
+                let detail = "revision \(r.revision)" + (r.reason.isEmpty ? "" : " — \(r.reason)")
+                out.append(CaseDocumentEvent(kind: .drafted, by: r.savedBy, detail: detail, at: r.savedAt))
+            }
+            // An edit saved since the last revision was cut (edits close together share a revision) is its editor's draft too.
+            if let last = revisions.last, row.updatedAt > last.savedAt, row.payloadSHA256 != last.payloadSHA256 {
+                out.append(CaseDocumentEvent(kind: .drafted, by: row.updatedBy, detail: "revision \(row.revision) — edited", at: row.updatedAt))
+            }
+        }
         for d in m.decisions {
             out.append(CaseDocumentEvent(kind: .reviewed, by: d.decidedBy, detail: d.kind.rawValue + ": " + d.reason, at: d.at))
             if d.recordedBy != d.decidedBy {
