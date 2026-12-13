@@ -42,12 +42,12 @@ Legend: `—` not started · `n/a` not applicable.
 
 | ID | What | Implemented | Automated test | Device verified | Approval | Blocker |
 |---|---|---|---|---|---|---|
-| S1 | Create a case on the phone | `c254ec59` (shared domain), `9ef307ae` (store), `3f796af4` (Cases screens) | Mac host: twoCasesOfflineNoLeakage — pass. iOS: same compiled for the simulator, not run; UI testCasesTabOffersANewCaseWithoutAMac compiled, not run | — (D02 airplane mode) | — | no simulator runtime here (CI ios-viewer-tests focus now includes StandaloneCaseStoreTests); granting another person a role on the phone is not built; the case's work-product states (Ready to prepare … Reviewed) are not on iOS |
-| S2 | Capture evidence offline | `9ef307ae` (admission, custody, recovery), `3f796af4` (Capture, Review screens; camera/microphone purposes) | Mac host: captureOffline, restartDuringWrite, missingKeyRecoveryAndCleanProfileRestore, interruptedMigration — pass. iOS: compiled, not run | — (D02) | — | camera, microphone, Files, lock and call interruptions need a device; OCR and transcripts are not produced (the derivative slots exist; nothing makes them yet); location is never recorded (no location permission in the build) |
-| S3 | Find and verify evidence | — | — | — | — | S1, S2 |
-| S4 | Decide what to check next | — | — | — | — | S3 |
-| S5 | Complete professional work | — | — | — | practitioner review | S4; JOBS.csv |
-| S6 | Produce and verify a report | — | — | — | — | S5 |
+| S1 | Create a case on the phone | `c254ec59` (shared domain), `9ef307ae` (store), `3f796af4` (Cases screens), `d1ef2093` + `b316a84a` (roles given and taken away on the phone; work-product states) | Mac host: twoCasesOfflineNoLeakage, closureCustodyIntake (IMP states), contradictionAndFindings (roles decide each step) — pass. iOS: compiled for the simulator, not run; UI testCasesTabOffersANewCaseWithoutAMac compiled, not run | — (D02 airplane mode) | — | no simulator runtime here (CI ios-viewer-tests focus now includes StandaloneSliceTests) |
+| S2 | Capture evidence offline | `9ef307ae` (admission, custody, recovery), `3f796af4` (Capture, Review screens; camera/microphone purposes), `d1ef2093` (OCR text and transcripts now made on the device and kept as derivatives; custody handover) | Mac host: captureOffline, restartDuringWrite, missingKeyRecoveryAndCleanProfileRestore, interruptedMigration, closureCustodyIntake (handover) — pass. iOS: compiled, not run | — (D02) | — | camera, microphone, Files, lock and call interruptions need a device; location is never recorded (no location permission in the build) |
+| S3 | Find and verify evidence | `d1ef2093` (store: text versions and passages at page/time/row from plain text, PDF text, Vision OCR, on-device Speech — injectable readers; evidence language and scope per source; coverage record per index revision; scoped deterministic search, limits before a negative result; manual typed text; page replace/add as a new source version flagging only dependent work), `b316a84a` (Search, Coverage, Passage and source screens), `bc0bbd71` (search recorded as an answer or no-result record) | Mac host: findAndVerify (mixed-language scan opened at its page, interview at its time, inaccessible/out-of-scope named before 'not found', recorded no-result, manual route, a missing case never widens, replacing page 2 flags only the finding and contradiction that cite it, both versions kept), workedStandaloneTest — pass (readers scripted: Vision/Speech need a device). iOS: compiled, not run | — (D02/D03: real OCR and speech per language) | — | no simulator runtime here (CI ios-viewer-tests focus now includes StandaloneSliceTests); AI answers are not offered on the phone (deterministic search only) |
+| S4 | Decide what to check next | `1a4cbb33` (the Mac's request order and evidence balance moved into SyncCore and used by both), `d1ef2093` (case board: question, position, missing proof, one next action as a deep link by case/record/item/revision with its return location; chronology, people with identity decided by a person, findings for/against, contradictions, requests with owners and deadlines, page-sequence gaps, settlement check, focused map), `b316a84a` (above-the-fold section; small local map on iPhone, larger on iPad, same as a list; link destination focuses the record) | Mac host: decideNext (25 similar requests → the overdue one's missing item in one action, return location kept; several overdue in the shared order; changed case said on arrival; another case's record and a missing case open nothing; identity suggestion until a reviewer decides), findAndVerify (changed source with both versions), workedStandaloneTest (map focus) — pass. iOS: compiled, not run | — (D02/D03 narrow and wide layouts) | — | no simulator runtime here (CI ios-viewer-tests focus now includes StandaloneSliceTests); CaseMapProjection itself is not portable (depends on the Mac ledger) — the phone has its own small projection |
+| S5 | Complete professional work | `d1ef2093` + `b316a84a` for the investigator pilot only: inv.contradiction-gap (two accounts, line of enquiry with member owner and due date, disposition, revisit on correction, both versions kept), inv.findings (passages for/against, limits, revisions, reviewer decision), roles on the phone, work-product states, inv.closure | Mac host: contradictionAndFindings, closureCustodyIntake, workedStandaloneTest — pass. iOS: compiled, not run | — | practitioner review | the other eight professions' journeys are not built; general workflow only (no validated local procedure); D02/D03 |
+| S6 | Produce and verify a report | `d1ef2093` (review separate from issue; Core Text PDF with page x of y and source references; read back before it is kept; immutable issue record; receipt with its own digest; failed export → failed record, no receipt; reissue keeps the earlier copy), `b316a84a` (Reports tab) | Mac host: produceReport (recipient outside the case, unapproved finding and withheld words shown first; withheld words absent from text and bytes; tampered copy fails; v1 unchanged after v2), workedStandaloneTest — pass. iOS: compiled, not run | — (D02: open the shared PDF in another app) | — | Word / structured schedules / media packages not built; no simulator runtime here (CI ios-viewer-tests focus now includes StandaloneSliceTests) |
 | S7 | Continue safely between devices | — | — | — | — | S1–S6 |
 
 ## Physical-device runs (§5)
@@ -72,7 +72,7 @@ Every row needs a person with the device; the agent has none. Record model, OS, 
 | iOS unit and UI test targets, shared Test action | engineering | done `9f4c5b7c`: 16 unit tests + 2 UI tests compile for the simulator (build-for-testing succeeded) | not executed locally: no iOS simulator runtime installed (`simctl list runtimes` empty) |
 | iOS CI job (focused tests, zero/skip = fail) | engineering | done `9f4c5b7c` (`ci/ios-viewer-tests.sh`) | first run happens on the next push (not pushed by the agent) |
 | Bundle check: 11 languages, privacy manifest, icon, sample | engineering | done `9f4c5b7c` (`ci/ios-bundle-check.sh`); passed on the local simulator build | — |
-| Privacy and support copy (HTML + release sources) | engineering | done `293cc6ff` for the companion | the standalone cases (encrypted store on the phone, camera photo/video, microphone for interviews, recovery kit) are not described yet — must be added before a build with the Cases/Capture/Review tabs is submitted; publishing needs the owner; phone privacy label answer to confirm |
+| Privacy and support copy (HTML + release sources) | engineering | done `293cc6ff` for the companion | the standalone cases (encrypted store on the phone, camera photo/video, microphone for interviews, on-device speech recognition and text recognition, reports made and shared from the phone, roles for other people on the same device, recovery kit) are not described yet — must be added before a build with the Cases/Capture/Review tabs is submitted; publishing needs the owner; phone privacy label answer to confirm |
 | Reviewer fixtures under `release/ios-review/` | engineering | generator built `885e8124` (throwaway keys; passphrase an input only); `generatorEndToEnd` pass on the Mac; `scripts/ios-review/make-reviewer-fixtures.sh` written | the script was not executed end to end (its second full build would take the disk below 6 GB); whether the sandboxed test host may write to the chosen folder is unverified; the owner chooses the passphrase and runs it at submission |
 | Release summary template | engineering | done (`docs/ios-release/RELEASE_SUMMARY.md`) | — |
 | Encryption decision (L-5, including case packages) | counsel + owner | open | counsel |
@@ -94,13 +94,25 @@ LocaleIndependentResolution, LocalizationCatalogue pass after the move):
 | `CaseCountry` stored form, `CaseJurisdictionRef` (unknown fields kept) | `Kalsmritikosh/Investigate/CaseFile/CaseProfessionalContext.swift` | labels (Mac CaseContextText; phone CaseWords) |
 | `CaseAssignmentCatalog`, `CaseAssignmentType` | same | labels; `scripts/l10n/l10n.py` reads the list from its new file |
 
+Second move, commit `1a4cbb33` (Mac suites CaseFile, CaseNextSteps, ContradictionReviewInPlace, DeepDiveBatch3, EaseFixesA,
+ForensicEngagement, FundsTrace, GapReviewE05, SmartMapS7Money 76/76 pass after it):
+
+| Type | From | Used by |
+|---|---|---|
+| `FAKind`, `FAMoney` (exact Decimal amounts with an explicit currency; display at the currency's precision) — `CaseMoney.swift` | `Kalsmritikosh/Investigate/FAMoney.swift` | Mac schedule, reconciliation and reports; phone chronology amounts and settlement check |
+| `CaseRequestOrder` (overdue request order; overdue rule), `CaseEvidenceBalance` (nothing linked / only supporting / contrary considered) — `CaseNextRules.swift` | `CaseNextSteps.swift`, `InvestigationHypothesis.swift` | Mac next steps and evidence requests; phone case board and findings |
+
+Not ported, with the reason: `CaseMapProjection` (1,693 lines over the Mac case snapshot and ledger) — the phone builds its own
+small projection (`CaseBoard.swift`); `WorkProductReceiptBuilder` (needs the Mac `AssembledWorkProduct`/`SealedReceipt`) — the
+phone's issue receipt follows the same fail-closed idea (every reference pinned to a source-part SHA-256) in `CaseStoreReport.swift`.
+
 Not extracted (the Mac versions depend on the ledger actor and many repositories): CaseContextService, CaseFileService,
 the custody/evidence repositories. The phone's store (`KalsmritikoshViewer/CaseStore*.swift`) is its own SQLCipher
 ledger with the §7 contract; bringing a phone case to the Mac is S7.
 
 ## Jobs (Appendix A)
 
-168 jobs, 65 pilot and 103 expansion, in `JOBS.csv`. iOS implemented: 0 complete, 2 partial (`inv.case-intake`, `inv.evidence-custody`: store, screens and shared-logic tests; work-product states and device runs missing). Device verified: 0. Practitioner reviewed: 0.
+168 jobs, 65 pilot and 103 expansion, in `JOBS.csv`. iOS implemented (shared logic + screens, Mac-host tests pass, iOS compiled but not run): the six investigator pilot jobs `inv.case-intake`, `inv.evidence-custody`, `inv.ask`, `inv.contradiction-gap`, `inv.findings`, `inv.closure`. None is accepted: no simulator or device run, no practitioner review. The other 162 jobs: not implemented on iOS. Device verified: 0. Practitioner reviewed: 0.
 
 Reconciliation with `Kalsmritikosh/WorkCenter/WCJobDefinitionsData.swift`:
 
@@ -138,3 +150,19 @@ no phone case store).
 Baseline failures were not recorded before the fixes: the acceptance tests were written together with the new APIs they
 call (on the baseline they do not compile). The one behavioural proof of the old defect is C08's earlier assertion that an
 ordinary edit on top of one version closes a conflict (P0-04), now inverted.
+
+
+### Runs on 2026-12-13 (third session: S3–S6, investigator pilot)
+
+| Destination | Command | Discovered / executed | Result |
+|---|---|---|---|
+| macOS (My Mac) | after the shared-rules move: CaseFile, CaseNextSteps, ContradictionReviewInPlace, DeepDiveBatch3, EaseFixesA, ForensicEngagement, FundsTrace, GapReviewE05, SmartMapS7Money | 76 / 76 | pass |
+| macOS (My Mac) | StandaloneSliceTests (6) + StandaloneCaseStoreTests (5) | 11 / 11 | pass on the first run and on two reruns |
+| macOS (My Mac) | + LocalizationCatalogue, LocalizationConcept, LocaleIndependentResolution, IOSCompanion, ScanCompleteness, ArchiveIsolation, KeepBoth, AccessGate | 47 / 47 | 41 pass, 6 fail — IOSCompanion drafts/previews/casePackage/disclosureHistory, ScanCompleteness scanInterruptionRecovery, ArchiveIsolation draftIsolationAcrossArchives — all with `NSCocoaErrorDomain 513 / EPERM` (or `.writeFailed`) writing files with complete file protection in the test host's container. Reproduced twice. The code they exercise (SyncCore drafts/previews, SnapshotLedger) is not changed by these commits, and the same tests passed earlier today; cause not established (suspected: data-protection class A refused while this Mac's session was locked). Must be rerun before relying on them |
+| iOS Simulator (generic) | `xcodebuild -scheme KalsmritikoshViewer -destination 'generic/platform=iOS Simulator' build-for-testing` | compiled / 0 executed | TEST BUILD SUCCEEDED, no warnings in viewer, SyncCore or test files; not executed (no runtime) |
+| iOS device (generic) | Release build, `CODE_SIGNING_ALLOWED=NO` + `ci/ios-bundle-check.sh` | — | BUILD SUCCEEDED; bundle check OK (now also requires the speech recognition purpose, present in 11 languages) |
+
+The new tests were written with the APIs they call; on the earlier code they do not compile, so no behavioural failing run of
+the old code exists. Readers are scripted in tests for page images and audio (Vision and Speech need a device; Vision is known to
+stall GitHub runners); plain-text and PDF reading, storage, coverage, search, flags, roles, closure, custody, the PDF and its
+PDFKit read-back run for real.
