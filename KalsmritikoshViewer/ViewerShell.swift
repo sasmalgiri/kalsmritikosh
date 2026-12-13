@@ -15,20 +15,26 @@ import SwiftUI
 import UIKit
 import LocalAuthentication
 
-/// C04 — privacy cover, re-lock and the "close previews" signal.
+/// C04 + P0-03 — privacy cover, lock and the "close previews" signal. The lock decision itself is `ViewerAccessGate`
+/// (one decision for every screen); this adds the cover window over EVERY scene (iPad windows included) and the
+/// lifecycle: inactive covers, background covers, locks, closes previews and invalidates any pending unlock answer.
 @MainActor
 @Observable
 final class PrivacyGuard {
     /// Bumped whenever the app leaves the foreground: every open preview closes and its file is removed.
     private(set) var epoch = 0
-    private(set) var locked = false
-    var lockEnabled: Bool = UserDefaults.standard.object(forKey: PrivacyGuard.lockKey) as? Bool ?? true {
-        didSet { UserDefaults.standard.set(lockEnabled, forKey: Self.lockKey) }
-    }
-    var unlockProblem: String?
-    private var cover: UIWindow?
+    let gate: ViewerAccessGate
+    /// A signed snapshot is open in the Snapshot tab (protected material even without a saved archive).
+    var snapshotOpen = false
+    /// Set by the root view: is an archive saved on this device?
+    var hasSavedArchive: () -> Bool = { false }
+    private var covers: [ObjectIdentifier: UIWindow] = [:]
 
-    static let lockKey = "kalsmritikosh.viewer.lockOnLeave"
+    init(gate: ViewerAccessGate) { self.gate = gate }
+
+    var locked: Bool { gate.locked }
+    /// How many scenes are covered right now (tests check every window scene is).
+    var coverCount: Int { covers.count }
 
     func phaseChanged(_ phase: ScenePhase) {
         switch phase {
@@ -37,57 +43,42 @@ final class PrivacyGuard {
             if phase == .background {
                 epoch += 1
                 CompanionPreviewStore.standard().removeAll()
-                if lockEnabled { locked = true }
+                gate.lock(protectedNow: hasSavedArchive() || snapshotOpen)
             }
         case .active:
-            if !locked { hideCover() }
+            // The protected tabs show the lock screen themselves while locked, so the cover can go; the authentication
+            // sheet's own inactive/active cycle therefore never re-prompts.
+            hideCover()
         @unknown default: break
         }
     }
 
-    func unlock() async {
-        let context = LAContext()
-        var error: NSError?
-        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
-            // No passcode on this device: nothing to check against; the cover is lifted.
-            locked = false; hideCover(); return
-        }
-        do {
-            if try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: ViewerText.text("lock.reason", "Unlock your archive")) {
-                locked = false; unlockProblem = nil; hideCover()
-            }
-        } catch {
-            unlockProblem = error.localizedDescription
-        }
-    }
-
-    /// A window above everything (sheets and Quick Look included), so the app switcher's snapshot shows no content.
+    /// A window above everything (sheets and Quick Look included) in every connected scene, so no app-switcher
+    /// snapshot shows content.
     private func showCover() {
-        guard cover == nil, let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
-        let w = UIWindow(windowScene: scene)
-        w.windowLevel = .alert + 1
-        w.rootViewController = UIHostingController(rootView: PrivacyCover(guardian: self))
-        w.makeKeyAndVisible()
-        cover = w
+        for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+            let key = ObjectIdentifier(scene)
+            guard covers[key] == nil else { continue }
+            let w = UIWindow(windowScene: scene)
+            w.windowLevel = .alert + 1
+            w.rootViewController = UIHostingController(rootView: PrivacyCover())
+            w.accessibilityViewIsModal = true
+            w.isHidden = false
+            covers[key] = w
+        }
     }
 
     private func hideCover() {
-        cover?.isHidden = true
-        cover = nil
+        for w in covers.values { w.isHidden = true }
+        covers = [:]
     }
 }
 
 struct PrivacyCover: View {
-    let guardian: PrivacyGuard
     var body: some View {
         VStack(spacing: 16) {
             Image(systemName: "lock.shield").font(.system(size: 56)).foregroundStyle(.tint).accessibilityHidden(true)
             Text(ViewerText.text("app.name", "Investigations Made Easy")).font(.title2.bold())
-            if guardian.locked {
-                Button(ViewerText.text("lock.unlock", "Unlock")) { Task { await guardian.unlock() } }
-                    .buttonStyle(.borderedProminent).controlSize(.large)
-                if let p = guardian.unlockProblem { Text(p).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center) }
-            }
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -95,21 +86,104 @@ struct PrivacyCover: View {
     }
 }
 
+/// P0-03 — shown instead of the archive or a snapshot while locked. Nothing protected is built behind it, so nothing
+/// can be read visually or through accessibility. Every non-success outcome stays here, with what to do next.
+struct LockedArchiveView: View {
+    let guardian: PrivacyGuard
+    let library: SyncLibrary
+    @State private var passphrase = ""
+    @State private var proofProblem: String?
+
+    private var gate: ViewerAccessGate { guardian.gate }
+
+    var body: some View {
+        Form {
+            Section {
+                Label(ViewerText.text("lock.locked", "Your archive is locked."), systemImage: "lock.fill").font(.headline)
+                Button(ViewerText.text("lock.unlock", "Unlock")) {
+                    Task { await gate.unlock(reason: ViewerText.text("lock.reason", "Unlock your archive")) }
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(gate.unlocking)
+                .accessibilityIdentifier("lock.unlock")
+                if let o = gate.lastOutcome, o != .success {
+                    Text(Self.words(o)).font(.callout).foregroundStyle(.secondary).accessibilityIdentifier("lock.outcome")
+                }
+            }
+            if let o = gate.lastOutcome, o == .unavailable || o == .noPasscode || o == .lockout {
+                if library.hasSavedArchive {
+                    Section(ViewerText.text("lock.proof.header", "Unlock with your sync passphrase")) {
+                        SecureField(ViewerText.text("archive.passphrase.field", "Sync passphrase"), text: $passphrase).textContentType(.password)
+                        Button(ViewerText.text("lock.proof.button", "Check passphrase")) {
+                            let p = passphrase; passphrase = ""
+                            Task {
+                                if await library.verifyOwner(passphrase: p) { gate.unlockWithOwnerProof(); proofProblem = nil }
+                                else { proofProblem = ViewerText.text("lock.proof.wrong", "That passphrase does not open the archive saved on this device. Nothing was changed.") }
+                            }
+                        }
+                        .disabled(passphrase.isEmpty)
+                        if let proofProblem { Text(proofProblem).font(.caption).foregroundStyle(.orange) }
+                    }
+                } else {
+                    Section {
+                        Button(ViewerText.text("lock.closeSnapshot", "Close the snapshot and continue")) {
+                            guardian.snapshotOpen = false
+                            gate.releaseNothingProtected()
+                        }
+                    } footer: {
+                        Text(ViewerText.text("lock.closeSnapshot.footer", "The snapshot is closed; open it again with its passphrase."))
+                    }
+                }
+            }
+            Section {
+                Text(ViewerText.text("lock.public", "Start, help and the fictional sample stay available without unlocking.")).font(.caption)
+            }
+        }
+    }
+
+    static func words(_ o: ViewerAuthOutcome) -> String {
+        switch o {
+        case .success: return ""
+        case .unavailable: return ViewerText.text("lock.unavailable", "Face ID, Touch ID and the passcode are not available on this device, so the archive stays locked. Set a device passcode in Settings, or unlock with your sync passphrase.")
+        case .noPasscode: return ViewerText.text("lock.noPasscode", "This device has no passcode, so it cannot confirm it is you. Set a passcode in Settings ▸ Face ID & Passcode, or unlock with your sync passphrase. Nothing is deleted.")
+        case .cancelled: return ViewerText.text("lock.cancelled", "Unlocking was cancelled. The archive stays locked.")
+        case .lockout: return ViewerText.text("lock.lockout", "Face ID or Touch ID is locked after too many tries. Unlock the device with its passcode, then try again.")
+        case .failed: return ViewerText.text("lock.failed", "It could not be confirmed that it is you. The archive stays locked; try again.")
+        case .stale: return ViewerText.text("lock.stale", "The app was left while unlocking. Try again.")
+        }
+    }
+}
+
 struct RootView: View {
     @Environment(\.scenePhase) private var phase
-    @State private var guardian = PrivacyGuard()
+    @State private var library: SyncLibrary
+    @State private var guardian: PrivacyGuard
+
+    init() {
+        let library = SyncLibrary()
+        _library = State(initialValue: library)
+        _guardian = State(initialValue: PrivacyGuard(gate: ViewerAccessGate(protectedAtStart: library.hasSavedArchive)))
+    }
 
     var body: some View {
         TabView {
             StartView()
                 .tabItem { Label(ViewerText.text("tab.start", "Start"), systemImage: "house") }
-            SyncLibraryView()
-                .tabItem { Label(ViewerText.text("tab.archive", "Your archive"), systemImage: "arrow.triangle.2.circlepath") }
-            ContentView()
-                .tabItem { Label(ViewerText.text("tab.snapshot", "Snapshot"), systemImage: "archivebox") }
+            Group {
+                if guardian.gate.mayShowProtected { SyncLibraryView(library: library) } else { LockedArchiveView(guardian: guardian, library: library) }
+            }
+            .tabItem { Label(ViewerText.text("tab.archive", "Your archive"), systemImage: "arrow.triangle.2.circlepath") }
+            Group {
+                if guardian.gate.mayShowProtected { ContentView() } else { LockedArchiveView(guardian: guardian, library: library) }
+            }
+            .tabItem { Label(ViewerText.text("tab.snapshot", "Snapshot"), systemImage: "archivebox") }
         }
         .environment(guardian)
-        .onChange(of: phase) { _, p in guardian.phaseChanged(p) }
+        .onAppear { guardian.hasSavedArchive = { [library] in library.hasSavedArchive } }
+        .onChange(of: phase) { _, p in
+            guardian.phaseChanged(p)
+            if p == .background { library.lockScreen() }
+        }
         .task { CompanionPreviewStore.standard().removeAll() }   // previews left by a previous run are removed at launch
     }
 }
@@ -126,7 +200,6 @@ struct StartView: View {
     @AppStorage(ViewerSample.removedKey) private var sampleRemoved = false
 
     var body: some View {
-        @Bindable var guardian = guardian
         NavigationStack {
             List {
                 Section {
@@ -163,7 +236,10 @@ struct StartView: View {
                             text: ViewerText.text("help.passphrase", "Use the sync passphrase set on your Mac (or the snapshot passphrase given by the sender) — not this device's passcode. A forgotten passphrase cannot be recovered."))
                 }
                 Section(ViewerText.text("start.privacy", "Privacy")) {
-                    Toggle(ViewerText.text("lock.toggle", "Lock when I leave the app"), isOn: $guardian.lockEnabled)
+                    // P0-03 — locking cannot be turned off from a locked session.
+                    Toggle(ViewerText.text("lock.toggle", "Lock when I leave the app"),
+                           isOn: Binding(get: { guardian.gate.lockEnabled }, set: { _ = guardian.gate.setLockEnabled($0) }))
+                        .disabled(guardian.gate.locked)
                     if let u = ViewerLinks.privacy { Link(ViewerText.text("link.privacy", "Privacy policy"), destination: u) }
                     if let u = ViewerLinks.support { Link(ViewerText.text("link.support", "Support"), destination: u) }
                     Text(ViewerText.text("privacy.note", "This app sends nothing over the network itself. The folder's own service (iCloud Drive, Dropbox…) moves the folder's encrypted files."))

@@ -38,9 +38,18 @@ final class SyncLibrary {
     private(set) var folderName: String?
     private var folder: URL?
 
-    /// C01 — drafts kept on this device, and draft folders that could not be read.
+    /// C01 — drafts kept on this device for the OPEN archive only (P0-02), and draft folders that could not be read.
     private(set) var drafts: [CompanionDraft] = []
     private(set) var unreadableDrafts: [String] = []
+    /// P0-02 — drafts kept before archives were kept apart: no provable origin, so they are offered for an explicit,
+    /// confirmed recovery into the open archive and never shown inside one automatically.
+    private(set) var legacyDrafts: [CompanionDraft] = []
+    /// P0-02 — the open archive's session: changes on every open, switch, lock and disconnect. Work captures it at its
+    /// start and re-checks it after each suspension before it changes what is shown.
+    private(set) var generation = 0
+    /// Test-only boundary (never set by the app): called after a scan's or note's bytes reach the folder and before the
+    /// batch is written, so a test can switch archives at exactly that point.
+    var afterBlobWrite: (@MainActor () async -> Void)?
     /// C08 — this device's operations and their states.
     private(set) var operations = CompanionOperationLog()
     /// C05/C09 — indexing progress of the folder's files, and the pause switch.
@@ -48,30 +57,82 @@ final class SyncLibrary {
     private(set) var indexable = 0
     var indexingPaused = false
     let textIndex = CompanionTextIndex()
-    let previews = CompanionPreviewStore.standard()
-    private var draftStore: CompanionDraftStore?
+    let previews: CompanionPreviewStore
+    /// The root of every archive's drafts (each archive has its own folder under it, by store ID).
+    private let draftRoot: CompanionDraftStore?
+    private let defaults: UserDefaults
+    /// One write at a time per archive (sequence numbers are allocated and written in order).
+    private var writeTails: [String: Task<Void, Never>] = [:]
 
     static let folderKey = "kalsmritikosh.viewer.sync.folder"
-    static let operationsFile = "CompanionOperations.json"
 
     var isOpen: Bool { store != nil }
+    /// The open archive's drafts folder (nil when no archive is open).
+    private var draftStore: CompanionDraftStore? { store.flatMap { s in draftRoot?.scoped(to: s.info.storeID) } }
+    /// A folder and key are saved on this device (the archive would open by itself at launch).
+    var hasSavedArchive: Bool { defaults.data(forKey: Self.folderKey) != nil }
 
     enum OpenProblem: Equatable {
         case folderMissing, notASyncFolder, wrongPassphrase(attempts: Int), notDownloaded(Int), newerFormat, other(String)
     }
     private var wrongAttempts = 0
 
-    init() {
-        draftStore = try? CompanionDraftStore.standard()
-        loadOperations()
+    /// The app passes nothing; tests pass a temporary drafts root, defaults and preview folder.
+    init(draftRoot: CompanionDraftStore? = try? CompanionDraftStore.standard(), defaults: UserDefaults = .standard,
+         previews: CompanionPreviewStore = .standard()) {
+        self.draftRoot = draftRoot
+        self.defaults = defaults
+        self.previews = previews
         reloadDrafts()
+    }
+
+    /// P0-02 — is `session` still the open archive's session?
+    func isCurrent(_ session: ArchiveSession) -> Bool {
+        store?.info.storeID == session.storeID && generation == session.generation
+    }
+
+    var session: ArchiveSession? { store.map { ArchiveSession(storeID: $0.info.storeID, generation: generation) } }
+
+    /// P0-02 — leave the open archive: stale work is invalidated, and nothing of it stays on screen (drafts, previews,
+    /// the search index, operation details). Its drafts stay on the device under its own store ID.
+    private func closeSession() {
+        generation += 1
+        store = nil
+        replay = SyncReplay()
+        textIndex.clear()
+        previews.removeAll()
+        operations = CompanionOperationLog()
+        indexed = 0; indexable = 0
+        reloadDrafts()
+    }
+
+    /// P0-03 — the app locked: the open archive's session ends on screen (it re-opens after unlocking).
+    func lockScreen() {
+        generation += 1
+        textIndex.clear()
+        previews.removeAll()
+    }
+
+    /// P0-03 — the alternate unlock when device authentication is unavailable: the person re-enters the archive's own
+    /// sync passphrase; it must open the same archive (same store ID) as the one saved on this device.
+    func verifyOwner(passphrase: String) async -> Bool {
+        guard let data = defaults.data(forKey: Self.folderKey) else { return false }
+        var stale = false
+        guard let url = try? URL(resolvingBookmarkData: data, bookmarkDataIsStale: &stale) else { return false }
+        let saved = ViewerKeychain.load(ViewerKeychain.storeKey).map { SymmetricKey(data: $0) }
+        _ = url.startAccessingSecurityScopedResource()
+        return await Task.detached {
+            guard let opened = try? SyncStore.open(at: url, passphrase: passphrase) else { return false }
+            guard let saved else { return true }
+            return opened.key.withUnsafeBytes { Data($0) } == saved.withUnsafeBytes { Data($0) }
+        }.value
     }
 
     // MARK: - Opening
 
     /// Re-open the folder chosen earlier, with the key saved earlier.
     func restore() async {
-        guard store == nil, let data = UserDefaults.standard.data(forKey: Self.folderKey) else { return }
+        guard store == nil, let data = defaults.data(forKey: Self.folderKey) else { return }
         var stale = false
         guard let url = try? URL(resolvingBookmarkData: data, bookmarkDataIsStale: &stale) else {
             openProblem = .folderMissing
@@ -80,7 +141,7 @@ final class SyncLibrary {
         folder = url
         folderName = url.lastPathComponent
         if stale, url.startAccessingSecurityScopedResource(), let fresh = try? url.bookmarkData() {
-            UserDefaults.standard.set(fresh, forKey: Self.folderKey)
+            defaults.set(fresh, forKey: Self.folderKey)
         }
         guard let key = ViewerKeychain.load(ViewerKeychain.storeKey).map({ SymmetricKey(data: $0) }) else {
             needsPassphrase = true; return
@@ -91,12 +152,13 @@ final class SyncLibrary {
     enum Credential { case passphrase(String), key(SymmetricKey) }
 
     func choose(_ url: URL) {
+        closeSession()      // P0-02 — nothing of the previous archive stays on screen while another is chosen
         folder = url
         folderName = url.lastPathComponent
         openProblem = nil
         wrongAttempts = 0
         _ = url.startAccessingSecurityScopedResource()
-        if let bookmark = try? url.bookmarkData() { UserDefaults.standard.set(bookmark, forKey: Self.folderKey) }
+        if let bookmark = try? url.bookmarkData() { defaults.set(bookmark, forKey: Self.folderKey) }
         needsPassphrase = true
     }
 
@@ -121,7 +183,11 @@ final class SyncLibrary {
             try opened.register(SyncDeviceInfo(id: Self.deviceID, name: UIDevice.current.name,
                                                publicKey: try Self.signingKey().publicKey.rawRepresentation.base64EncodedString(),
                                                platform: UIDevice.current.userInterfaceIdiom == .pad ? "iPadOS" : "iOS"))
+            if store?.info.storeID != opened.info.storeID { closeSession() }
+            generation += 1
             store = opened
+            loadOperations()
+            reloadDrafts()
             needsPassphrase = false
             problem = nil; openProblem = nil; wrongAttempts = 0
             await refresh()
@@ -150,12 +216,14 @@ final class SyncLibrary {
     }
 
     func refresh() async {
-        guard let store else { return }
+        guard let store, let session else { return }
         busy = true
         defer { busy = false }
         let (r, acks, pending) = await Task.detached { (SyncReplay.replay(store), store.acks(), store.root) }.value
+        guard isCurrent(session) else { return }      // P0-02 — another archive opened meanwhile
         replay = r
         let notDownloaded = await Task.detached { Self.notDownloaded(in: pending) }.value
+        guard isCurrent(session) else { return }
         if !replay.problems.isEmpty {
             problem = ViewerText.format("sync.problem.unreadable", "Some changes could not be read: %1$@", replay.problems.prefix(3).joined(separator: "; "))
         } else if notDownloaded > 0 {
@@ -172,18 +240,21 @@ final class SyncLibrary {
         await indexFiles()
     }
 
-    /// C04 — disconnecting removes the key, the bookmark, every preview, and (after the person confirmed) the drafts.
-    func disconnect(discardDrafts: Bool) {
-        store = nil
-        replay = SyncReplay()
-        textIndex.clear()
-        previews.removeAll()
+    /// C04/P0-02 — disconnecting removes the key, the bookmark and every preview. Unsaved work stays on this device under
+    /// its archive's own ID (it shows again when that archive is opened) unless the person confirmed discarding it.
+    /// Returns the drafts that could not be removed (reported, never hidden).
+    @discardableResult
+    func disconnect(discardDrafts: Bool) -> [UUID] {
+        var notRemoved: [UUID] = []
+        if discardDrafts, let draftStore {
+            for d in drafts { do { try draftStore.remove(d.id) } catch { notRemoved.append(d.id) } }
+        }
+        closeSession()
         ViewerKeychain.delete(ViewerKeychain.storeKey)
-        UserDefaults.standard.removeObject(forKey: Self.folderKey)
+        defaults.removeObject(forKey: Self.folderKey)
         folder?.stopAccessingSecurityScopedResource()
         folder = nil; folderName = nil
-        if discardDrafts { for d in drafts { try? draftStore?.remove(d.id) } }
-        reloadDrafts()
+        return notRemoved
     }
 
     // MARK: - Reading
@@ -285,36 +356,62 @@ final class SyncLibrary {
 
     // MARK: - Writing (each edit = one batch from this device)
 
-    /// Write one batch carrying `operation`. Returns the batch number, or why it was not written (nothing is lost: the
-    /// caller keeps its draft; the operation records the state).
+    /// Write one batch carrying `operation` into the OPEN archive. Returns the batch number, or why it was not written
+    /// (nothing is lost: the caller keeps its draft; the operation records the state).
     private func send(_ operation: CompanionOperation, ops: [SyncOp] = [], files: [SyncFileOp] = []) async -> Result<Int, CompanionFailure> {
-        guard let store else { return .failure(.notOpen) }
-        operations.upsert(operation)
+        guard let store, let session else { return .failure(.notOpen) }
+        return await send(operation, ops: ops, files: files, to: store, session: session, maxLamport: replay.maxLamport)
+    }
+
+    /// P0-02 — write into the archive captured when the work started (`store`/`session`), whatever is open by the time
+    /// the write completes. The operation is recorded in THAT archive's log; the screen changes only if it is still open.
+    /// P0-01/P0-04 — a retry reuses the operation id; if a batch carrying it already reached the folder (a crash after the
+    /// write), that batch is used and no second one is written.
+    private func send(_ operation: CompanionOperation, ops: [SyncOp], files: [SyncFileOp], to store: SyncStore,
+                      session: ArchiveSession, maxLamport: Int64) async -> Result<Int, CompanionFailure> {
+        let sid = session.storeID
+        let isRetry = log(of: sid).operation(operation.id) != nil
+        updateLog(sid) { $0.upsert(operation) }
+        let me = Self.deviceID
+        if isRetry, let seq = await Task.detached(operation: { store.seq(ofOperation: operation.id, device: me) }).value {
+            updateLog(sid) { $0.markWritten(operation.id, seq: seq) }
+            if isCurrent(session) { await refresh() }
+            return .success(seq)
+        }
         do {
-            let storeID = store.info.storeID
-            let d = UserDefaults.standard
-            let lamport = max(Int64(d.integer(forKey: "sync.lamport.\(storeID)")), replay.maxLamport) + 1
-            let seq = max(d.integer(forKey: "sync.seq.\(storeID)"), store.batchNumbers(of: Self.deviceID).last ?? 0) + 1
-            let me = Self.deviceID
-            var batch = SyncBatch(device: me, seq: seq, createdAt: Date(),
-                                  ops: ops.map { var o = $0; o.lamport = lamport; o.device = me; return o },
-                                  files: files.map { var f = $0; f.lamport = lamport; f.device = me; return f })
-            batch.operations = [operation.id.uuidString]
-            let key = try Self.signingKey()
-            try await Task.detached { _ = try store.write(batch, signingKey: key) }.value
-            d.set(Int(lamport), forKey: "sync.lamport.\(storeID)")
-            d.set(seq, forKey: "sync.seq.\(storeID)")
-            operations.markWritten(operation.id, seq: seq)
-            saveOperations()
-            await refresh()
+            let seq = try await serialized(sid) { [defaults] in
+                let lamport = max(Int64(defaults.integer(forKey: "sync.lamport.\(sid)")), maxLamport) + 1
+                let seq = max(defaults.integer(forKey: "sync.seq.\(sid)"), store.batchNumbers(of: me).last ?? 0) + 1
+                var batch = SyncBatch(device: me, seq: seq, createdAt: Date(),
+                                      ops: ops.map { var o = $0; o.lamport = lamport; o.device = me; return o },
+                                      files: files.map { var f = $0; f.lamport = lamport; f.device = me; return f })
+                batch.operations = [operation.id.uuidString]
+                let key = try Self.signingKey()
+                try await Task.detached { _ = try store.write(batch, signingKey: key) }.value
+                defaults.set(Int(lamport), forKey: "sync.lamport.\(sid)")
+                defaults.set(seq, forKey: "sync.seq.\(sid)")
+                return seq
+            }
+            updateLog(sid) { $0.markWritten(operation.id, seq: seq) }
+            if isCurrent(session) { await refresh() }
             return .success(seq)
         } catch {
             let f = CompanionFailure.classify(error)
-            operations.markKept(operation.id, failure: f, draft: operation.draft)
-            saveOperations()
-            problem = Self.describe(f)
+            updateLog(sid) { $0.markKept(operation.id, failure: f, draft: operation.draft) }
+            if isCurrent(session) { problem = Self.describe(f) }
             return .failure(f)
         }
+    }
+
+    /// P0-02 — one write at a time per archive: each waits for the previous one (sequence numbers never collide).
+    private func serialized<T: Sendable>(_ storeID: String, _ body: @escaping @MainActor () async throws -> T) async throws -> T {
+        let previous = writeTails[storeID]
+        let task = Task { @MainActor () async throws -> T in
+            await previous?.value
+            return try await body()
+        }
+        writeTails[storeID] = Task { _ = try? await task.value }
+        return try await task.value
     }
 
     private func newOperation(_ kind: CompanionOperation.Kind, _ summary: String, draft: UUID? = nil, id: UUID = UUID()) -> CompanionOperation {
@@ -401,12 +498,21 @@ final class SyncLibrary {
 
     // MARK: - C01 · Notes and scans through protected drafts
 
-    /// Keep the text being written as a draft on this device (called as the person types).
-    func keepDraft(_ draft: CompanionDraft) {
+    /// Keep the text being written as a draft on this device (called as the person types), in its own archive's folder.
+    /// Returns false when it could not be kept (the editor then keeps the text and warns before leaving — P0-01).
+    @discardableResult
+    func keepDraft(_ draft: CompanionDraft) -> Bool {
         var d = draft
         d.updatedAt = Date()
-        do { try draftStore?.save(d) } catch { problem = Self.describe(CompanionFailure.classify(error)) }
+        if d.archiveID == nil { d.archiveID = store?.info.storeID }
+        guard let sid = d.archiveID, let target = draftRoot?.scoped(to: sid) else {
+            problem = Self.describe(.notOpen); return false
+        }
+        do { try target.save(d) } catch {
+            problem = Self.describe(CompanionFailure.classify(error)); reloadDrafts(); return false
+        }
         reloadDrafts()
+        return true
     }
 
     func discardDraft(_ id: UUID) {
@@ -415,125 +521,232 @@ final class SyncLibrary {
     }
 
     /// Save a Markdown note (new or edited) from its draft. The draft is removed only after the folder holds the note.
+    /// P0-01 — when neither the folder nor this device holds it, the result says so (`notSaved`), never "kept".
     func saveNote(_ draft: CompanionDraft) async -> CompanionSaveResult {
-        guard let store else { return .keptOnDevice(operation: draft.operation, draft: draft.id, failure: .notOpen) }
+        guard let store, let session else {
+            return keepDraft(draft) ? .keptOnDevice(operation: draft.operation, draft: draft.id, failure: .notOpen)
+                                    : .notSaved(operation: draft.operation, failure: .notOpen)
+        }
+        if let owner = draft.archiveID, owner != session.storeID {
+            return .notSaved(operation: draft.operation, failure: .other("belongs to another archive"))
+        }
         var name = draft.noteName ?? draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return .unchanged }
         name = name.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-")
         if draft.noteName == nil, !name.lowercased().hasSuffix(".md") { name += ".md" }
-        keepDraft(draft)
-        let op = operations.operation(draft.operation) ?? newOperation(.note, name, draft: draft.id, id: draft.operation)
+        var mine = draft; mine.archiveID = session.storeID
+        let kept = keepDraft(mine)
+        let target = draftRoot?.scoped(to: session.storeID)
+        let op = log(of: session.storeID).operation(draft.operation) ?? newOperation(.note, name, draft: draft.id, id: draft.operation)
+        let maxLamport = replay.maxLamport
         do {
             let text = draft.text
             let sha = try await Task.detached { try store.putBlob(Data(text.utf8)) }.value
-            if sha == draft.baseSHA256 { discardDraft(draft.id); return .unchanged }
-            let r = await send(op, files: [SyncFileOp(kind: .note, name: name, sha256: sha, origin: nil, trashed: false,
-                                                      baseSHA256: draft.baseSHA256, lamport: 0, device: "")])
+            if sha == draft.baseSHA256 { try? target?.remove(draft.id); if isCurrent(session) { reloadDrafts() }; return .unchanged }
+            await afterBlobWrite?()
+            let r = await send(op, ops: [], files: [SyncFileOp(kind: .note, name: name, sha256: sha, origin: nil, trashed: false,
+                                                               baseSHA256: draft.baseSHA256, lamport: 0, device: "")],
+                               to: store, session: session, maxLamport: maxLamport)
             switch r {
             case .success(let seq):
-                discardDraft(draft.id)
+                try? target?.remove(draft.id)
+                if isCurrent(session) { reloadDrafts() }
                 return .written(operation: op.id, seq: seq)
             case .failure(let f):
-                var kept = draft; kept.lastFailure = f; keepDraft(kept)
-                return .keptOnDevice(operation: op.id, draft: draft.id, failure: f)
+                return keptOrNot(mine, op: op.id, failure: f, kept: kept)
             }
         } catch {
             let f = CompanionFailure.classify(error)
-            var kept = draft; kept.lastFailure = f; keepDraft(kept)
-            operations.upsert(op); operations.markKept(op.id, failure: f, draft: draft.id); saveOperations()
-            problem = Self.describe(f)
-            return .keptOnDevice(operation: op.id, draft: draft.id, failure: f)
+            updateLog(session.storeID) { $0.upsert(op); $0.markKept(op.id, failure: f, draft: draft.id) }
+            if isCurrent(session) { problem = Self.describe(f) }
+            return keptOrNot(mine, op: op.id, failure: f, kept: kept)
         }
     }
 
-    /// Stage scanned pages on this device as soon as the camera hands them over (before anything else can fail).
-    func stageScan(_ images: [UIImage]) -> CompanionDraft? {
-        guard let draftStore, !images.isEmpty else { return nil }
-        var draft = CompanionDraft.scan(title: Self.scanName())
-        do {
-            try draftStore.save(draft)
-            for image in images {
-                guard let jpeg = image.jpegData(compressionQuality: 0.85) else { continue }
-                try draftStore.addPage(jpeg, to: &draft)
-            }
-        } catch {
-            problem = Self.describe(CompanionFailure.classify(error))
+    private func keptOrNot(_ draft: CompanionDraft, op: UUID, failure f: CompanionFailure, kept: Bool) -> CompanionSaveResult {
+        var d = draft; d.lastFailure = f
+        guard kept, keepDraft(d) else { return .notSaved(operation: op, failure: f) }
+        return .keptOnDevice(operation: op, draft: draft.id, failure: f)
+    }
+
+    /// P0-01 — stage the camera's pages in the open archive. The page count is recorded before any conversion; a page
+    /// that cannot be converted or written is marked, never skipped. Returns the draft (nil when nothing reached storage)
+    /// and whether it is complete; only a complete scan may be saved automatically.
+    func stageScan(_ images: [UIImage]) -> (draft: CompanionDraft?, completeness: ScanCompleteness) {
+        guard let draftStore, let sid = store?.info.storeID else {
+            problem = Self.describe(.notOpen)
+            return (nil, images.isEmpty ? .cancelled : .incomplete(saved: 0, expected: images.count, needsAttention: Array(1...images.count)))
         }
+        let r = draftStore.stageScan(title: Self.scanName(), archiveID: sid, count: images.count) { i in
+            guard let jpeg = autoreleasepool(invoking: { images[i].jpegData(compressionQuality: 0.85) }) else {
+                throw CompanionFailure.unreadable
+            }
+            return jpeg
+        }
+        if let f = r.failure { problem = Self.describe(f) }
         reloadDrafts()
-        return draft
+        return (r.draft, r.completeness)
     }
 
-    /// Make the staged pages into one PDF and add it to the archive. The pages stay on the device until that succeeds.
+    /// P0-01 — scan one page again into its camera position (a page that never reached storage, or a damaged one).
+    func replacePage(_ ordinal: Int, of draft: CompanionDraft, with image: UIImage) -> ScanCompleteness {
+        guard let draftStore else { return draft.scanCompleteness }
+        var d = draftStore.reconciled(draft)
+        let f = draftStore.stagePage(ordinal: ordinal, in: &d) {
+            guard let jpeg = image.jpegData(compressionQuality: 0.85) else { throw CompanionFailure.unreadable }
+            return jpeg
+        }
+        if let f { problem = Self.describe(f) }
+        reloadDrafts()
+        return d.scanCompleteness
+    }
+
+    /// Make the staged pages into one PDF and add it to the archive. Only a complete scan is published: every camera page
+    /// once, each digest checked, and the PDF read back with the camera's page count. The pages stay on the device until
+    /// the folder holds the PDF.
     func saveScan(_ draft: CompanionDraft) async -> CompanionSaveResult {
-        guard let store, let draftStore else { return .keptOnDevice(operation: draft.operation, draft: draft.id, failure: .notOpen) }
-        let pdf = PDFDocument()
-        for name in draft.pages {
-            if let data = try? draftStore.page(name, of: draft), let image = UIImage(data: data), let page = PDFPage(image: image) {
-                pdf.insert(page, at: pdf.pageCount)
-            }
+        guard let store, let session, let draftStore else { return .keptOnDevice(operation: draft.operation, draft: draft.id, failure: .notOpen) }
+        if let owner = draft.archiveID, owner != session.storeID {
+            return .notSaved(operation: draft.operation, failure: .other("belongs to another archive"))
         }
-        guard pdf.pageCount == draft.pages.count, pdf.pageCount > 0, let data = pdf.dataRepresentation() else {
-            return .keptOnDevice(operation: draft.operation, draft: draft.id, failure: .unreadable)
+        let current = draftStore.retryScan(draft)
+        reloadDrafts()
+        guard current.scanCompleteness.isComplete, let pages = try? draftStore.verifiedPages(of: current) else {
+            return .incompleteScan(draft: current.id, completeness: current.scanCompleteness)
         }
-        let op = operations.operation(draft.operation) ?? newOperation(.scan, draft.title, draft: draft.id, id: draft.operation)
+        let pdf = Self.makePDF(pages)
+        if ScanVerifier.verify(current, pdf: pdf, store: draftStore) != nil || pdf == nil {
+            return .incompleteScan(draft: current.id, completeness: current.scanCompleteness)
+        }
+        let op = log(of: session.storeID).operation(current.operation) ?? newOperation(.scan, current.title, draft: current.id, id: current.operation)
+        let maxLamport = replay.maxLamport
         do {
+            let data = pdf ?? Data()
             let sha = try await Task.detached { try store.putBlob(data) }.value
+            await afterBlobWrite?()
             let device = UIDevice.current.name
-            let r = await send(op, files: [SyncFileOp(kind: .intake, name: draft.title, sha256: sha,
-                                                      origin: "scanned on \(device)", trashed: false, baseSHA256: nil, lamport: 0, device: "")])
+            let r = await send(op, ops: [], files: [SyncFileOp(kind: .intake, name: current.title, sha256: sha,
+                                                               origin: "scanned on \(device)", trashed: false, baseSHA256: nil, lamport: 0, device: "")],
+                               to: store, session: session, maxLamport: maxLamport)
             switch r {
-            case .success(let seq): discardDraft(draft.id); return .written(operation: op.id, seq: seq)
+            case .success(let seq):
+                try? draftStore.remove(current.id)
+                if isCurrent(session) { reloadDrafts() }
+                return .written(operation: op.id, seq: seq)
             case .failure(let f):
-                var kept = draft; kept.lastFailure = f; keepDraft(kept)
-                return .keptOnDevice(operation: op.id, draft: draft.id, failure: f)
+                return keptOrNot(current, op: op.id, failure: f, kept: true)
             }
         } catch {
             let f = CompanionFailure.classify(error)
-            var kept = draft; kept.lastFailure = f; keepDraft(kept)
-            operations.upsert(op); operations.markKept(op.id, failure: f, draft: draft.id); saveOperations()
-            return .keptOnDevice(operation: op.id, draft: draft.id, failure: f)
+            updateLog(session.storeID) { $0.upsert(op); $0.markKept(op.id, failure: f, draft: current.id) }
+            return keptOrNot(current, op: op.id, failure: f, kept: true)
         }
     }
 
-    /// C08 — resolve competing note versions: keep one (written on top of it, so every device sees the conflict closed),
-    /// or keep both (the other is saved as a second note).
-    func resolveConflict(_ name: String, keep chosen: SyncFileOp, alsoKeep other: SyncFileOp?) async -> CompanionSaveResult {
-        guard case .success = noteText(chosen) else { return .keptOnDevice(operation: UUID(), draft: nil, failure: .unreadable) }
-        if let other, case .success(let otherText) = noteText(other) {
-            let stem = (name as NSString).deletingPathExtension
-            let second = CompanionDraft.note(title: stem + " (" + ViewerText.text("note.otherVersion", "other version") + ").md", text: otherText, editing: nil, base: nil)
-            let r = await saveNote(second)
-            guard r.isWritten else { return r }
+    /// The pages as one PDF, in order (nil when a page cannot be drawn).
+    nonisolated static func makePDF(_ pages: [Data]) -> Data? {
+        let pdf = PDFDocument()
+        for data in pages {
+            guard let image = UIImage(data: data), let page = PDFPage(image: image) else { return nil }
+            pdf.insert(page, at: pdf.pageCount)
         }
-        // The chosen version again, on top of itself: a new version whose base closes the conflict on every device.
-        let op = newOperation(.resolveConflict, name)
-        let r = await send(op, files: [SyncFileOp(kind: .note, name: name, sha256: chosen.sha256, origin: nil, trashed: false,
-                                                  baseSHA256: chosen.sha256, lamport: 0, device: "")])
-        switch r {
-        case .success(let seq): return .written(operation: op.id, seq: seq)
-        case .failure(let f): return .keptOnDevice(operation: op.id, draft: nil, failure: f)
+        return pdf.pageCount == pages.count ? pdf.dataRepresentation() : nil
+    }
+
+    // MARK: - P0-04 · Resolving competing note versions
+
+    enum ConflictOutcome: Equatable {
+        case resolved(seq: Int)
+        /// A version could not be read: the conflict stays open; Retry when it is available.
+        case versionUnavailable(sha256: String)
+        /// A newer edit arrived since the choice: reload and choose again.
+        case versionsChanged
+        case notWritten(CompanionFailure)
+    }
+
+    /// P0-04 — Keep this version, or Keep both. `versions` is the set the person saw (frozen when the choice was shown).
+    /// Every version is read and checked first; the latest set is re-checked just before writing; the resolution is one
+    /// batch (the other version as a new note with its exact bytes, and the chosen one on top of itself), carrying the
+    /// hashes it resolves. Nothing closes unless that batch is in the folder.
+    func resolveConflict(_ name: String, versions: [SyncFileOp], keep chosen: SyncFileOp, keepBoth: Bool) async -> ConflictOutcome {
+        guard let store, let session else { return .notWritten(.notOpen) }
+        let label = ViewerText.text("note.otherVersion", "other version")
+        let latest = replay.noteConflicts[name]
+        let existing = Set(replay.notes.keys)
+        let files: [SyncFileOp]
+        do {
+            files = try await Task.detached {
+                try NoteConflictResolver.plan(name: name, versions: versions, current: latest, keep: chosen, keepOthers: keepBoth,
+                                              label: label, existingNames: existing, read: { try store.blob($0) })
+            }.value
+        } catch NoteConflictFailure.versionUnavailable(let sha) {
+            return .versionUnavailable(sha256: sha)
+        } catch {
+            return .versionsChanged
+        }
+        guard isCurrent(session) else { return .notWritten(.other("the archive changed")) }
+        if replay.noteConflicts[name].map({ Set($0.map(\.sha256)) }) != latest.map({ Set($0.map(\.sha256)) }) { return .versionsChanged }
+        let id = NoteConflictResolver.resolutionID(name: name, versions: versions, keep: chosen, both: keepBoth)
+        let op = log(of: session.storeID).operation(id) ?? newOperation(.resolveConflict, name, id: id)
+        switch await send(op, ops: [], files: files, to: store, session: session, maxLamport: replay.maxLamport) {
+        case .success(let seq): return .resolved(seq: seq)
+        case .failure(let f): return .notWritten(f)
         }
     }
 
     // MARK: - Drafts and operations on disk
 
     func reloadDrafts() {
-        let all = draftStore?.all()
-        drafts = all?.drafts ?? []
-        unreadableDrafts = all?.unreadable ?? []
+        guard let sid = store?.info.storeID, let draftRoot else {
+            drafts = []; unreadableDrafts = []
+            legacyDrafts = draftRoot?.legacyDrafts().drafts ?? []
+            return
+        }
+        let all = draftRoot.all(archive: sid)
+        drafts = all.drafts
+        unreadableDrafts = all.unreadable
+        legacyDrafts = draftRoot.legacyDrafts().drafts
     }
 
-    private var operationsURL: URL? { draftStore?.root.deletingLastPathComponent().appendingPathComponent(Self.operationsFile) }
+    /// P0-02 — the person confirmed: move a draft kept before archives were kept apart into the open archive.
+    func recoverLegacyDraft(_ id: UUID) -> Bool {
+        guard let sid = store?.info.storeID, let draftRoot else { return false }
+        defer { reloadDrafts() }
+        do { _ = try draftRoot.recoverLegacy(id, into: sid); return true } catch {
+            problem = Self.describe(CompanionFailure.classify(error)); return false
+        }
+    }
+
+    /// One archive's operation log: the open archive's in memory, any other read from its own file.
+    private func log(of storeID: String) -> CompanionOperationLog {
+        if store?.info.storeID == storeID { return operations }
+        return storedLog(storeID)
+    }
+
+    private func storedLog(_ storeID: String) -> CompanionOperationLog {
+        guard let url = draftRoot?.operationsURL(archive: storeID), let data = try? Data(contentsOf: url),
+              let log = try? SyncStore.decoder.decode(CompanionOperationLog.self, from: data) else { return CompanionOperationLog() }
+        return log
+    }
+
+    /// Change one archive's operation log and save it (P0-02: a late answer for archive A changes A's log, never B's).
+    private func updateLog(_ storeID: String, _ change: (inout CompanionOperationLog) -> Void) {
+        var l = log(of: storeID)
+        change(&l)
+        if store?.info.storeID == storeID { operations = l }
+        guard let url = draftRoot?.operationsURL(archive: storeID), let data = try? SyncStore.encoder.encode(l) else { return }
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? data.write(to: url, options: [.atomic, .completeFileProtection])
+    }
 
     private func loadOperations() {
-        guard let url = operationsURL, let data = try? Data(contentsOf: url),
-              let log = try? SyncStore.decoder.decode(CompanionOperationLog.self, from: data) else { return }
-        operations = log
+        guard let sid = store?.info.storeID else { operations = CompanionOperationLog(); return }
+        operations = storedLog(sid)
     }
 
     private func saveOperations() {
-        guard let url = operationsURL, let data = try? SyncStore.encoder.encode(operations) else { return }
-        try? data.write(to: url, options: [.atomic, .completeFileProtection])
+        guard let sid = store?.info.storeID else { return }
+        updateLog(sid) { _ in }
     }
 
     // MARK: - Words
@@ -546,6 +759,11 @@ final class SyncLibrary {
         case .notOpen: return ViewerText.text("failure.notOpen", "No sync folder is open. Your work is kept on this device.")
         case .other(let m): return ViewerText.format("failure.other", "Not saved to the folder: %1$@. Your work is kept on this device; choose Retry.", m)
         }
+    }
+
+    /// P0-01 — the work is in neither place: never described as kept on this device.
+    static func describeNotSaved(_ f: CompanionFailure) -> String {
+        ViewerText.format("failure.notSaved", "Not saved: %1$@. This device could not keep a copy either. Keep this screen open and try again, or copy the text.", describe(f))
     }
 
     static func scanName() -> String {

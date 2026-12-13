@@ -176,6 +176,8 @@ struct ContentView: View {
         }
         .onChange(of: query) { _, q in search(q, offset: 0) }
         .onChange(of: privacy.epoch) { _, _ in model.previews.removeAll() }
+        .onChange(of: model.ledger != nil) { _, open in privacy.snapshotOpen = open }   // P0-03
+        .onAppear { privacy.snapshotOpen = model.ledger != nil }
     }
 
     /// C09 — off the main actor; superseded queries are dropped. C05 — a failure keeps the last good results, marked.

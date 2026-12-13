@@ -16,8 +16,12 @@ import VisionKit
 
 struct SyncLibraryView: View {
     @Environment(PrivacyGuard.self) private var privacy
-    @State private var library = SyncLibrary()
+    let library: SyncLibrary
     @State private var choosing = false
+    /// P0-01 — a camera page to scan again: the draft and its camera position.
+    @State private var replacing: ReplacePage?
+    @State private var scanNotice: String?
+    @State private var confirmDiscardAll = false
     @State private var passphrase = ""
     @State private var query = ""
     @State private var scanning = false
@@ -47,6 +51,11 @@ struct SyncLibraryView: View {
                     ToolbarItem(placement: .secondaryAction) {
                         Button(ViewerText.text("archive.disconnect", "Disconnect this device"), role: .destructive) { confirmDisconnect = true }
                     }
+                    if !library.drafts.isEmpty {
+                        ToolbarItem(placement: .secondaryAction) {
+                            Button(ViewerText.text("archive.disconnect.discard", "Disconnect and discard unsaved work"), role: .destructive) { confirmDiscardAll = true }
+                        }
+                    }
                 }
             }
             .fileImporter(isPresented: $choosing, allowedContentTypes: [.folder]) { result in
@@ -54,8 +63,24 @@ struct SyncLibraryView: View {
             }
             .sheet(isPresented: $scanning) {
                 DocumentScanner(onScan: { images in
-                    // C01 — the pages are kept on this device before the camera closes; then the PDF is made and saved.
-                    if let draft = library.stageScan(images) { Task { _ = await library.saveScan(draft) } }
+                    // C01/P0-01 — the pages are kept on this device before the camera closes. Only a complete scan is
+                    // made into its PDF and saved; otherwise the draft says which pages need attention.
+                    let staged = library.stageScan(images)
+                    if let draft = staged.draft, staged.completeness.isComplete {
+                        Task { report(await library.saveScan(draft)) }
+                    } else {
+                        scanNotice = ScanWords.notice(staged.completeness, stored: staged.draft != nil)
+                    }
+                }, onFailure: { error in
+                    scanFailure = ViewerText.format("scan.failed", "The camera stopped: %1$@. Pages already saved on this device are listed under Unsaved work.", error.localizedDescription)
+                })
+                .ignoresSafeArea()
+            }
+            .sheet(item: $replacing) { r in
+                DocumentScanner(onScan: { images in
+                    guard let image = images.first else { return }
+                    let c = library.replacePage(r.ordinal, of: r.draft, with: image)
+                    scanNotice = c.isComplete ? nil : ScanWords.notice(c, stored: true)
                 }, onFailure: { error in
                     scanFailure = ViewerText.format("scan.failed", "The camera stopped: %1$@. Pages already saved on this device are listed under Unsaved work.", error.localizedDescription)
                 })
@@ -65,20 +90,41 @@ struct SyncLibraryView: View {
                 NoteEditor(library: library, note: nil, draft: nil)
             }
             .confirmationDialog(ViewerText.text("archive.disconnect.title", "Disconnect this device?"), isPresented: $confirmDisconnect, titleVisibility: .visible) {
-                Button(ViewerText.text("archive.disconnect.confirm", "Disconnect"), role: .destructive) { library.disconnect(discardDrafts: true) }
+                Button(ViewerText.text("archive.disconnect.confirm", "Disconnect"), role: .destructive) { library.disconnect(discardDrafts: false) }
             } message: {
                 Text(library.drafts.isEmpty
                      ? ViewerText.text("archive.disconnect.message", "The sync key and the folder link are removed from this device. Your archive stays in the folder and on your Mac.")
-                     : ViewerText.format("archive.disconnect.drafts", "%1$@ unsaved item(s) on this device have not reached the folder and will be deleted.", String(library.drafts.count)))
+                     : ViewerText.format("archive.disconnect.keeps", "%1$@ unsaved item(s) stay on this device, kept for this archive. They show again when you open it.", String(library.drafts.count)))
             }
+            .confirmationDialog(ViewerText.text("archive.discard.title", "Discard unsaved work and disconnect?"), isPresented: $confirmDiscardAll, titleVisibility: .visible) {
+                Button(ViewerText.text("archive.discard.confirm", "Discard and disconnect"), role: .destructive) {
+                    let left = library.disconnect(discardDrafts: true)
+                    if !left.isEmpty { scanNotice = ViewerText.format("archive.discard.left", "%1$@ item(s) could not be removed and are still on this device.", String(left.count)) }
+                }
+            } message: {
+                Text(ViewerText.format("archive.disconnect.drafts", "%1$@ unsaved item(s) on this device have not reached the folder and will be deleted.", String(library.drafts.count)))
+            }
+            .alert(ViewerText.text("scan.attention.title", "Scan needs attention"), isPresented: Binding(get: { scanNotice != nil }, set: { if !$0 { scanNotice = nil } })) {
+                Button(ViewerText.text("common.ok", "OK")) { scanNotice = nil }
+            } message: { Text(scanNotice ?? "") }
             .alert(ViewerText.text("scan.failed.title", "Scan stopped"), isPresented: Binding(get: { scanFailure != nil }, set: { if !$0 { scanFailure = nil } })) {
                 Button(ViewerText.text("common.ok", "OK")) { scanFailure = nil }
             } message: { Text(scanFailure ?? "") }
         }
-        .task { await library.restore() }
+        .task { if !library.isOpen { await library.restore() } }
         .onChange(of: query) { _, q in runSearch(q) }
         .onChange(of: library.replay.maxLamport) { _, _ in runSearch(query) }
         .onChange(of: privacy.epoch) { _, _ in library.previews.removeAll() }
+    }
+
+    /// What a save came to, shown to the person (P0-01: an incomplete scan or unsaved work is never shown as done).
+    private func report(_ r: CompanionSaveResult) {
+        switch r {
+        case .written, .unchanged: break
+        case .keptOnDevice(_, _, let f): library.problem = SyncLibrary.describe(f)
+        case .notSaved(_, let f): scanNotice = SyncLibrary.describeNotSaved(f)
+        case .incompleteScan(_, let c): scanNotice = ScanWords.notice(c, stored: true)
+        }
     }
 
     // MARK: Setup and recovery (C10)
@@ -100,7 +146,6 @@ struct SyncLibraryView: View {
                         .disabled(passphrase.isEmpty || library.busy)
                 }
             }
-            if !library.drafts.isEmpty { draftsSection }
         }
     }
 
@@ -132,7 +177,7 @@ struct SyncLibraryView: View {
         let shownDocs = results?.docs ?? library.replay.documents
         return List {
             if let p = library.problem { Section { Label(p, systemImage: "exclamationmark.triangle").font(.callout).foregroundStyle(.orange) } }
-            if !library.drafts.isEmpty || !library.unreadableDrafts.isEmpty { draftsSection }
+            if !library.drafts.isEmpty || !library.unreadableDrafts.isEmpty || !library.legacyDrafts.isEmpty { draftsSection }
             if library.indexable > 0, library.indexed < library.indexable { indexingSection }
             if !query.isEmpty, let r = results { coverageSection(r.coverage, matches: r.docs.count + r.notes.count) }
             Section(ViewerText.text("archive.notes", "Notes")) {
@@ -232,7 +277,7 @@ struct SyncLibraryView: View {
                     Label(d.title.isEmpty ? ViewerText.text("draft.untitled", "Untitled note") : d.title,
                           systemImage: d.kind == .scan ? "doc.viewfinder" : "note.text")
                     if d.kind == .scan {
-                        Text(ViewerText.format("draft.pages", "%1$@ page(s) kept on this device", String(d.pages.count))).font(.caption)
+                        Text(ScanWords.status(d.scanCompleteness, kept: d.pages.count)).font(.caption)
                     }
                     if let f = d.lastFailure { Text(SyncLibrary.describe(f)).font(.caption).foregroundStyle(.orange) }
                     HStack {
@@ -240,14 +285,23 @@ struct SyncLibraryView: View {
                             NavigationLink(ViewerText.text("draft.open", "Open")) { NoteEditor(library: library, note: nil, draft: d) }
                         }
                         Button(ViewerText.text("draft.retry", "Retry")) {
-                            Task { _ = d.kind == .scan ? await library.saveScan(d) : await library.saveNote(d) }
+                            Task { report(d.kind == .scan ? await library.saveScan(d) : await library.saveNote(d)) }
                         }
-                        .disabled(!library.isOpen)
+                        .disabled(!library.isOpen || d.scanCompleteness == .legacyNeedsReview)
                         .buttonStyle(.bordered)
+                        if case .incomplete(_, _, let missing) = d.scanCompleteness, let first = missing.first {
+                            Button(ViewerText.format("scan.replace", "Scan page %1$@ again", String(first))) {
+                                replacing = ReplacePage(draft: d, ordinal: first)
+                            }
+                            .buttonStyle(.bordered)
+                        }
                         Spacer()
                         DiscardDraftButton(library: library, draft: d)
                     }
                 }
+            }
+            ForEach(library.legacyDrafts) { d in
+                LegacyDraftRow(library: library, draft: d)
             }
             ForEach(library.unreadableDrafts, id: \.self) { name in
                 Label(ViewerText.format("draft.unreadable", "A kept draft (%1$@) cannot be read on this device. It is left in place.", String(name.prefix(8))), systemImage: "exclamationmark.triangle")
@@ -382,7 +436,11 @@ struct DocumentDetail: View {
     }
 
     private func report(_ r: CompanionSaveResult) {
-        if case .keptOnDevice(_, _, let f) = r { problem = SyncLibrary.describe(f) } else { problem = nil }
+        switch r {
+        case .keptOnDevice(_, _, let f): problem = SyncLibrary.describe(f)
+        case .notSaved(_, let f): problem = SyncLibrary.describeNotSaved(f)
+        default: problem = nil
+        }
     }
 
     /// C06 — each highlight with its standing; "Select a passage" picks an occurrence in this revision; typed text is a note.
@@ -513,7 +571,11 @@ struct PassagePicker: View {
                         guard let o = chosen, let sha = doc.blobSHA else { return }
                         Task {
                             let r = await library.cite(doc, anchor: QuoteFinder.anchor(o, sourceSHA256: sha), note: note)
-                            if case .keptOnDevice(_, _, let f) = r { problem = SyncLibrary.describe(f) } else { dismiss() }
+                            switch r {
+                            case .keptOnDevice(_, _, let f): problem = SyncLibrary.describe(f)
+                            case .notSaved(_, let f): problem = SyncLibrary.describeNotSaved(f)
+                            default: dismiss()
+                            }
                         }
                     }
                     .disabled(chosen == nil)
@@ -551,6 +613,15 @@ struct NoteEditor: View {
     @State private var current: CompanionDraft?
     @State private var saving = false
     @State private var failure: CompanionFailure?
+    /// P0-01 — the text is neither in the folder nor kept on this device: leaving would lose it.
+    @State private var notKept = false
+    @State private var confirmLeave = false
+    /// P0-02 — the archive this editor was opened in (its draft belongs to it, whatever opens later).
+    @State private var archiveID: String?
+    /// P0-04 — the versions shown when the choice was offered (frozen), and what happened to the last choice.
+    @State private var frozen: [SyncFileOp]?
+    @State private var resolving = false
+    @State private var conflictProblem: String?
 
     private var conflict: [SyncFileOp]? { note.flatMap { library.replay.noteConflicts[$0.name] } }
 
@@ -572,7 +643,7 @@ struct NoteEditor: View {
                         .accessibilityLabel(ViewerText.text("note.text", "Note text"))
                     if let failure {
                         Section {
-                            Label(SyncLibrary.describe(failure), systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                            Label(notKept ? SyncLibrary.describeNotSaved(failure) : SyncLibrary.describe(failure), systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
                             Button(ViewerText.text("draft.retry", "Retry")) { Task { await save() } }
                         }
                     }
@@ -584,9 +655,17 @@ struct NoteEditor: View {
                     Button(ViewerText.text("note.save", "Save")) { Task { await save() } }
                         .disabled(unreadable != nil || saving || (note == nil && draft?.noteName == nil && name.trimmingCharacters(in: .whitespaces).isEmpty))
                 }
-                ToolbarItem(placement: .cancellationAction) { Button(ViewerText.text("common.close", "Close")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(ViewerText.text("common.close", "Close")) { if notKept { confirmLeave = true } else { dismiss() } }
+                }
+            }
+            .confirmationDialog(ViewerText.text("note.leave.title", "Leave without saving?"), isPresented: $confirmLeave, titleVisibility: .visible) {
+                Button(ViewerText.text("note.leave.confirm", "Leave and lose this text"), role: .destructive) { dismiss() }
+            } message: {
+                Text(ViewerText.text("note.leave.message", "This text is not in the sync folder and could not be kept on this device."))
             }
         }
+        .interactiveDismissDisabled(notKept)
         .task { if !loaded { loaded = true; load() } }
         .onChange(of: text) { _, _ in keep() }
         .onChange(of: name) { _, _ in keep() }
@@ -594,6 +673,8 @@ struct NoteEditor: View {
     }
 
     private func load() {
+        if archiveID == nil { archiveID = draft?.archiveID ?? library.store?.info.storeID }
+        frozen = conflict
         if let draft {
             current = draft; text = draft.text; name = draft.title; unreadable = nil
             return
@@ -612,38 +693,66 @@ struct NoteEditor: View {
         if current == nil, note != nil, case .success(let original) = library.noteText(note!), original == text { return }
         d.text = text
         if note == nil && d.noteName == nil { d.title = name }
+        d.archiveID = archiveID
         current = d
-        library.keepDraft(d)
+        notKept = !library.keepDraft(d)
+        if notKept { failure = .other(ViewerText.text("note.notKept", "this device could not keep a copy")) }
     }
 
     private func save() async {
         saving = true; defer { saving = false }
-        let d = current ?? CompanionDraft.note(title: note?.name ?? name, text: text, editing: note?.name, base: note?.sha256)
+        var d = current ?? CompanionDraft.note(title: note?.name ?? name, text: text, editing: note?.name, base: note?.sha256)
+        d.archiveID = archiveID
         switch await library.saveNote(d) {
-        case .written, .unchanged: failure = nil; dismiss()
-        case .keptOnDevice(_, _, let f): failure = f; current = d
+        case .written, .unchanged: failure = nil; notKept = false; dismiss()
+        case .keptOnDevice(_, _, let f): failure = f; notKept = false; current = d
+        case .notSaved(_, let f): failure = f; notKept = true; current = d
+        case .incompleteScan: break
         }
     }
 
-    @ViewBuilder private func conflictSection(_ versions: [SyncFileOp]) -> some View {
+    /// P0-04 — the versions are frozen when shown; a version that cannot be read says so (never empty text) and blocks
+    /// both choices; the result of a choice is checked, and the editor reloads only after it was written.
+    @ViewBuilder private func conflictSection(_ live: [SyncFileOp]) -> some View {
+        let versions = frozen ?? live
+        let texts = versions.map { library.noteText($0) }
+        let allReadable = texts.allSatisfy { if case .success = $0 { return true }; return false }
         Section {
             Text(ViewerText.text("note.conflict", "This note was edited on two devices at the same time. Both versions are kept. Choose which to keep, or keep both as separate notes.")).font(.callout)
-            ForEach(versions, id: \.self) { v in
+            ForEach(Array(zip(versions, texts)), id: \.0) { v, t in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(library.store?.devices().first { $0.id == v.device }?.name ?? v.device).font(.caption.bold())
-                    Text((try? library.noteText(v).get()) ?? "").font(.caption).lineLimit(6)
+                    switch t {
+                    case .success(let body): Text(body).font(.caption).lineLimit(6)
+                    case .failure(let f):
+                        Label(ViewerText.format("note.version.unavailable", "This version cannot be read on this device (%1$@). Nothing can be resolved until it can.", SyncLibrary.describe(f)), systemImage: "exclamationmark.triangle")
+                            .font(.caption).foregroundStyle(.orange)
+                    }
                     HStack {
-                        Button(ViewerText.text("note.keepThis", "Keep this version")) {
-                            Task { _ = await library.resolveConflict(v.name, keep: v, alsoKeep: nil); load() }
-                        }
-                        Button(ViewerText.text("note.keepBoth", "Keep both")) {
-                            Task { _ = await library.resolveConflict(v.name, keep: v, alsoKeep: versions.first { $0 != v }); load() }
-                        }
+                        Button(ViewerText.text("note.keepOnlyThis", "Keep only this version")) { Task { await choose(v, in: versions, both: false) } }
+                        Button(ViewerText.text("note.keepBothSeparate", "Keep both as separate notes")) { Task { await choose(v, in: versions, both: true) } }
                     }
                     .buttonStyle(.bordered)
+                    .disabled(!allReadable || resolving)
                 }
             }
+            if let conflictProblem {
+                Label(conflictProblem, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
+                Button(ViewerText.text("draft.retry", "Retry")) { self.conflictProblem = nil; frozen = conflict }
+            }
         } header: { Text(ViewerText.text("note.conflict.header", "Two versions")) }
+    }
+
+    private func choose(_ v: SyncFileOp, in versions: [SyncFileOp], both: Bool) async {
+        resolving = true; defer { resolving = false }
+        switch await library.resolveConflict(v.name, versions: versions, keep: v, keepBoth: both) {
+        case .resolved: conflictProblem = nil; frozen = nil; load()
+        case .versionUnavailable:
+            conflictProblem = ViewerText.text("note.conflict.unavailable", "One version could not be read, so nothing was changed. Both versions are still kept. Try again when the folder is reachable.")
+        case .versionsChanged:
+            conflictProblem = ViewerText.text("note.conflict.changed", "Another edit arrived. Nothing was changed; look at the versions again and choose.")
+        case .notWritten(let f): conflictProblem = SyncLibrary.describe(f)
+        }
     }
 }
 
@@ -676,6 +785,59 @@ struct DocumentScanner: UIViewControllerRepresentable {
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) {
             onFailure(error)
             controller.dismiss(animated: true)
+        }
+    }
+}
+
+/// P0-01 — one camera page to scan again.
+struct ReplacePage: Identifiable {
+    let draft: CompanionDraft
+    let ordinal: Int
+    var id: String { "\(draft.id.uuidString)-\(ordinal)" }
+}
+
+/// P0-01 — the words for a scan's state. A partial scan is never described as saved.
+enum ScanWords {
+    static func status(_ c: ScanCompleteness, kept: Int) -> String {
+        switch c {
+        case .complete: return ViewerText.format("draft.pages", "%1$@ page(s) kept on this device", String(kept))
+        case .incomplete(let saved, let expected, let missing):
+            return ViewerText.format("scan.partial", "%1$@ of %2$@ pages saved. Page %3$@ needs attention.", String(saved), String(expected),
+                                     missing.map(String.init).joined(separator: ", "))
+        case .cancelled: return ViewerText.text("scan.none", "No pages were received from the camera.")
+        case .legacyNeedsReview:
+            return ViewerText.format("scan.legacy", "%1$@ page(s) kept by an earlier version, without the camera's page count. Check them before saving.", String(kept))
+        }
+    }
+
+    static func notice(_ c: ScanCompleteness, stored: Bool) -> String {
+        guard stored else {
+            return ViewerText.text("scan.notStored", "The pages could not be stored on this device, so they cannot be recovered. Free some space and scan again.")
+        }
+        switch c {
+        case .incomplete:
+            return status(c, kept: 0) + " " + ViewerText.text("scan.partial.next", "The good pages are kept. Retry, scan the missing page again, or discard the scan. Pages the camera never handed over cannot be recovered.")
+        default: return status(c, kept: 0)
+        }
+    }
+}
+
+/// P0-02 — a draft kept before archives were kept apart: recovered into this archive only on a confirmed choice.
+struct LegacyDraftRow: View {
+    let library: SyncLibrary
+    let draft: CompanionDraft
+    @State private var confirm = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label(draft.title.isEmpty ? ViewerText.text("draft.untitled", "Untitled note") : draft.title, systemImage: "tray.and.arrow.down")
+            Text(ViewerText.text("draft.legacy", "Kept by an earlier version, before work was kept per archive. It is not known which archive it came from.")).font(.caption)
+            Button(ViewerText.text("draft.legacy.recover", "Recover into this archive…")) { confirm = true }.buttonStyle(.bordered)
+        }
+        .confirmationDialog(ViewerText.text("draft.legacy.title", "Recover into this archive?"), isPresented: $confirm, titleVisibility: .visible) {
+            Button(ViewerText.format("draft.legacy.confirm", "Recover into “%1$@”", library.folderName ?? "")) { _ = library.recoverLegacyDraft(draft.id) }
+        } message: {
+            Text(ViewerText.text("draft.legacy.message", "Only do this if this work belongs to this archive. It will then be saved into this archive's folder."))
         }
     }
 }

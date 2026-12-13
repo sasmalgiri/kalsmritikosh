@@ -217,6 +217,222 @@
         }
       }
     },
+    "archive.discard.confirm" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verwerfen und trennen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard and disconnect"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descartar y desconectar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abandonner et déconnecter"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "त्यागें और डिस्कनेक्ट करें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elimina e scollega"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "破棄して接続を解除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "폐기하고 연결 해제"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descartar e desconectar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "放弃并断开连接"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "捨棄並中斷連線"
+          }
+        }
+      }
+    },
+    "archive.discard.left" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ Element(e) konnten nicht entfernt werden und befinden sich noch auf diesem Gerät."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ item(s) could not be removed and are still on this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ elemento(s) no se pudieron quitar y siguen en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ élément(s) n'ont pas pu être supprimés et se trouvent toujours sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ वस्तु(एँ) हटाई नहीं जा सकीं और अभी भी इस डिवाइस पर हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non è stato possibile rimuovere %1$@ elemento/i, che si trovano ancora su questo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@件の項目を削除できなかったため、このデバイスに残っています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "항목 %1$@개를 제거할 수 없어 이 기기에 남아 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ item(ns) não puderam ser removidos e ainda estão neste dispositivo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "有 %1$@ 项无法移除，仍保留在此设备上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "有 %1$@ 個項目無法移除，仍保留在此裝置上。"
+          }
+        }
+      }
+    },
+    "archive.discard.title" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ungesicherte Arbeit verwerfen und trennen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard unsaved work and disconnect?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Descartar el trabajo no guardado y desconectar?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abandonner le travail non enregistré et déconnecter ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "न सहेजा गया कार्य त्यागें और डिस्कनेक्ट करें?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eliminare il lavoro non salvato e scollegare?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未保存の作業内容を破棄して接続を解除しますか?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "저장되지 않은 작업을 폐기하고 연결을 해제하시겠습니까?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descartar o trabalho não salvo e desconectar?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "放弃未保存的内容并断开连接？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "要捨棄尚未儲存的內容並中斷連線嗎？"
+          }
+        }
+      }
+    },
     "archive.disconnect" : {
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",
@@ -361,6 +577,78 @@
         }
       }
     },
+    "archive.disconnect.discard" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trennen und ungesicherte Arbeit verwerfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnect and discard unsaved work"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desconectar y descartar el trabajo no guardado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Déconnecter et abandonner le travail non enregistré"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "डिस्कनेक्ट करें और न सहेजा गया कार्य त्यागें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Scolleghi ed elimini il lavoro non salvato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "接続を解除して未保存の作業内容を破棄"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "연결 해제 및 저장되지 않은 작업 폐기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desconectar e descartar o trabalho não salvo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "断开连接并放弃未保存的内容"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "中斷連線並捨棄尚未儲存的內容"
+          }
+        }
+      }
+    },
     "archive.disconnect.drafts" : {
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",
@@ -429,6 +717,78 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "此裝置上有 %1$@ 項未儲存的內容尚未傳送至資料夾，將會被刪除。"
+          }
+        }
+      }
+    },
+    "archive.disconnect.keeps" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ ungesicherte(s) Element(e) bleiben auf diesem Gerät, aufbewahrt für dieses Archiv. Sie werden wieder angezeigt, wenn Sie es öffnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ unsaved item(s) stay on this device, kept for this archive. They show again when you open it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ elemento(s) no guardado(s) permanecen en este dispositivo, conservados para este archivo. Volverán a aparecer cuando lo abra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ élément(s) non enregistré(s) restent sur cet appareil, conservés pour cette archive. Ils réapparaîtront à son ouverture."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ न सहेजी गई वस्तु(एँ) इस डिवाइस पर इस संग्रह के लिए रखी रहती हैं। जब आप इसे खोलेंगे, तो वे फिर से दिखाई देंगी।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ elemento/i non salvato/i restano su questo dispositivo, conservati per questo archivio. Ricompaiono quando lo apre."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未保存の項目(%1$@件)は、このアーカイブ用としてこのデバイスに残ります。アーカイブを開くと再び表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "저장되지 않은 항목 %1$@개는 이 보관 자료용으로 이 기기에 남아 있으며, 보관 자료를 열면 다시 표시됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ item(ns) não salvo(s) permanecem neste dispositivo, mantidos para este arquivo. Eles aparecem novamente quando você o abrir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ 项未保存的内容将保留在此设备上，归属于此档案。再次打开此档案时会重新显示。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ 個尚未儲存的項目會保留在此裝置上，歸屬於此檔案庫。再次開啟此檔案庫時會重新顯示。"
           }
         }
       }
@@ -3673,6 +4033,366 @@
         }
       }
     },
+    "draft.legacy" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Von einer früheren Version aufbewahrt, bevor Arbeit pro Archiv aufbewahrt wurde. Es ist nicht bekannt, aus welchem Archiv sie stammt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept by an earlier version, before work was kept per archive. It is not known which archive it came from."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conservado por una versión anterior, antes de que el trabajo se conservara por archivo. No se sabe de qué archivo procede."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conservé par une version antérieure, avant que le travail ne soit conservé par archive. On ne sait pas de quelle archive il provient."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "पिछले संस्करण द्वारा रखा गया, जब कार्य को संग्रह के अनुसार नहीं रखा जाता था। यह ज्ञात नहीं है कि यह किस संग्रह से आया है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conservato da una versione precedente, prima che il lavoro venisse conservato per archivio. Non si sa da quale archivio provenga."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "作業内容がアーカイブごとに保持されるようになる前の、以前のバージョンで保持されたものです。どのアーカイブのものかは不明です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "작업이 보관 자료별로 보관되기 전, 이전 버전에서 보관한 항목입니다. 어느 보관 자료에서 온 것인지 알 수 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mantido por uma versão anterior, antes de o trabalho ser mantido por arquivo. Não se sabe de qual arquivo ele veio."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "由较早版本保留，当时内容尚未按档案分别保留。无法确定它来自哪个档案。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "由較舊版本保留，當時內容尚未依檔案庫分別保留。無法得知它來自哪一個檔案庫。"
+          }
+        }
+      }
+    },
+    "draft.legacy.confirm" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "In „%1$@“ wiederherstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recover into “%1$@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recuperar en «%1$@»"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Récupérer dans « %1$@ »"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“%1$@” में पुनर्प्राप्त करें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recupera in «%1$@»"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "「%1$@」に復元"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“%1$@”(으)로 복구"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recuperar em “%1$@”"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "恢复到“%1$@”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "復原至「%1$@」"
+          }
+        }
+      }
+    },
+    "draft.legacy.message" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tun Sie dies nur, wenn diese Arbeit zu diesem Archiv gehört. Sie wird dann im Ordner dieses Archivs gespeichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only do this if this work belongs to this archive. It will then be saved into this archive's folder."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hágalo solo si este trabajo pertenece a este archivo. Después se guardará en la carpeta de este archivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ne faites cela que si ce travail appartient à cette archive. Il sera alors enregistré dans le dossier de cette archive."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ऐसा केवल तभी करें जब यह कार्य इसी संग्रह का हो। इसके बाद इसे इस संग्रह के फ़ोल्डर में सहेजा जाएगा।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo faccia solo se questo lavoro appartiene a questo archivio. Verrà quindi salvato nella cartella di questo archivio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この作業内容がこのアーカイブのものである場合にのみ実行してください。このアーカイブのフォルダに保存されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 작업이 이 보관 자료에 속한 경우에만 실행하십시오. 이후 이 보관 자료의 폴더에 저장됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Faça isso somente se este trabalho pertencer a este arquivo. Ele será então salvo na pasta deste arquivo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仅当此内容属于此档案时才执行此操作。之后它将保存到此档案的文件夹中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "僅在此內容屬於此檔案庫時才執行此操作。之後它會儲存至此檔案庫的資料夾中。"
+          }
+        }
+      }
+    },
+    "draft.legacy.recover" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "In dieses Archiv wiederherstellen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recover into this archive…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recuperar en este archivo…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Récupérer dans cette archive…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इस संग्रह में पुनर्प्राप्त करें…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recupera in questo archivio…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このアーカイブに復元…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 보관 자료로 복구…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recuperar neste arquivo…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "恢复到此档案…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "復原至此檔案庫…"
+          }
+        }
+      }
+    },
+    "draft.legacy.title" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "In dieses Archiv wiederherstellen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recover into this archive?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Recuperar en este archivo?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Récupérer dans cette archive ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इस संग्रह में पुनर्प्राप्त करें?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recuperare in questo archivio?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このアーカイブに復元しますか?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 보관 자료로 복구하시겠습니까?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recuperar neste arquivo?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "恢复到此档案？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "要復原至此檔案庫嗎？"
+          }
+        }
+      }
+    },
     "draft.open" : {
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",
@@ -4245,6 +4965,78 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "目前沒有開啟同步資料夾。您的內容已保留在此裝置上。"
+          }
+        }
+      }
+    },
+    "failure.notSaved" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nicht gespeichert: %1$@. Auch dieses Gerät konnte keine Kopie aufbewahren. Lassen Sie diesen Bildschirm geöffnet und versuchen Sie es erneut, oder kopieren Sie den Text."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not saved: %1$@. This device could not keep a copy either. Keep this screen open and try again, or copy the text."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No guardado: %1$@. Este dispositivo tampoco pudo conservar una copia. Mantenga esta pantalla abierta e inténtelo de nuevo, o copie el texto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non enregistré : %1$@. Cet appareil n'a pas non plus pu conserver de copie. Laissez cet écran ouvert et réessayez, ou copiez le texte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "सहेजा नहीं गया: %1$@। यह डिवाइस भी इसकी प्रति नहीं रख सका। यह स्क्रीन खुली रखें और पुनः प्रयास करें, या टेक्स्ट कॉपी कर लें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non salvato: %1$@. Neanche questo dispositivo ha potuto conservarne una copia. Tenga aperta questa schermata e riprovi, oppure copi il testo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "保存されていません:%1$@。このデバイスにもコピーを保持できませんでした。この画面を開いたままもう一度試すか、テキストをコピーしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "저장되지 않음: %1$@. 이 기기에도 사본을 보관할 수 없었습니다. 이 화면을 열어 둔 채 다시 시도하거나 텍스트를 복사하십시오."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não salvo: %1$@. Este dispositivo também não conseguiu manter uma cópia. Mantenha esta tela aberta e tente novamente, ou copie o texto."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未保存：%1$@。此设备也无法保留副本。请保持此屏幕打开并重试，或复制文本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未儲存：%1$@。此裝置也無法保留副本。請保持此畫面開啟並再試一次，或拷貝文字。"
           }
         }
       }
@@ -5113,6 +5905,798 @@
         }
       }
     },
+    "lock.cancelled" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das Entsperren wurde abgebrochen. Das Archiv bleibt gesperrt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlocking was cancelled. The archive stays locked."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se canceló el desbloqueo. El archivo sigue bloqueado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le déverrouillage a été annulé. L'archive reste verrouillée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "अनलॉक करना रद्द कर दिया गया। संग्रह लॉक रहता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo sblocco è stato annullato. L'archivio resta bloccato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ロック解除がキャンセルされました。アーカイブはロックされたままです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "잠금 해제가 취소되었습니다. 보관 자료는 잠긴 상태로 유지됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O desbloqueio foi cancelado. O arquivo continua bloqueado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "解锁已取消。档案仍处于锁定状态。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已取消解鎖。檔案庫仍維持鎖定。"
+          }
+        }
+      }
+    },
+    "lock.closeSnapshot" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Momentaufnahme schließen und fortfahren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close the snapshot and continue"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cerrar la instantánea y continuar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fermer l'instantané et continuer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "स्नैपशॉट बंद करें और जारी रखें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chiudi l'istantanea e continua"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "スナップショットを閉じて続ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "스냅샷을 닫고 계속"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fechar o instantâneo e continuar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "关闭快照并继续"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "關閉快照並繼續"
+          }
+        }
+      }
+    },
+    "lock.closeSnapshot.footer" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Momentaufnahme ist geschlossen; öffnen Sie sie erneut mit ihrer Passphrase."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The snapshot is closed; open it again with its passphrase."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La instantánea está cerrada; vuelva a abrirla con su frase de contraseña."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L'instantané est fermé ; rouvrez-le avec sa phrase secrète."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "स्नैपशॉट बंद है; इसे इसके पासफ़्रेज़ से फिर से खोलें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L'istantanea è chiusa; la riapra con la sua passphrase."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "スナップショットは閉じられます。もう一度開くにはそのパスフレーズが必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "스냅샷이 닫힙니다. 다시 열려면 해당 암호를 입력하십시오."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O instantâneo é fechado; abra-o novamente com a frase secreta dele."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "快照将关闭；如需再次打开，请使用其密码短语。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "快照會關閉；若要再次開啟，請使用其通關密語。"
+          }
+        }
+      }
+    },
+    "lock.failed" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Es konnte nicht bestätigt werden, dass Sie es sind. Das Archiv bleibt gesperrt; versuchen Sie es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It could not be confirmed that it is you. The archive stays locked; try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo confirmar que es usted. El archivo sigue bloqueado; inténtelo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Il n'a pas pu être confirmé qu'il s'agit bien de vous. L'archive reste verrouillée ; réessayez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "यह पुष्टि नहीं हो सकी कि यह आप ही हैं। संग्रह लॉक रहता है; पुनः प्रयास करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non è stato possibile confermare che si tratti di Lei. L'archivio resta bloccato; riprovi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本人であることを確認できませんでした。アーカイブはロックされたままです。もう一度試してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "본인임을 확인할 수 없습니다. 보관 자료는 잠긴 상태로 유지됩니다. 다시 시도하십시오."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível confirmar que é você. O arquivo continua bloqueado; tente novamente."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法确认是您本人。档案仍处于锁定状态，请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法確認是您本人。檔案庫仍維持鎖定，請再試一次。"
+          }
+        }
+      }
+    },
+    "lock.locked" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ihr Archiv ist gesperrt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your archive is locked."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Su archivo está bloqueado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Votre archive est verrouillée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "आपका संग्रह लॉक है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Il Suo archivio è bloccato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "アーカイブはロックされています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "보관 자료가 잠겨 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seu arquivo está bloqueado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "您的档案已锁定。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "您的檔案庫已鎖定。"
+          }
+        }
+      }
+    },
+    "lock.lockout" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Face ID bzw. Touch ID ist nach zu vielen Versuchen gesperrt. Entsperren Sie das Gerät mit seinem Code und versuchen Sie es dann erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID or Touch ID is locked after too many tries. Unlock the device with its passcode, then try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Face ID o Touch ID está bloqueado tras demasiados intentos. Desbloquee el dispositivo con su código y vuelva a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Face ID ou Touch ID est verrouillé après trop de tentatives. Déverrouillez l'appareil avec son code, puis réessayez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "बहुत अधिक प्रयासों के बाद Face ID या Touch ID लॉक हो गया है। डिवाइस को उसके पासकोड से अनलॉक करें, फिर पुनः प्रयास करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Face ID o Touch ID è bloccato dopo troppi tentativi. Sblocchi il dispositivo con il suo codice, quindi riprovi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "試行回数が多すぎたため、Face IDまたはTouch IDがロックされています。パスコードでデバイスのロックを解除してから、もう一度試してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "시도 횟수가 너무 많아 Face ID 또는 Touch ID가 잠겼습니다. 기기 암호로 기기의 잠금을 해제한 다음 다시 시도하십시오."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Face ID ou o Touch ID está bloqueado após muitas tentativas. Desbloqueie o dispositivo com o código e tente novamente."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "尝试次数过多，Face ID 或 Touch ID 已被锁定。请使用密码解锁设备，然后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "嘗試次數過多，Face ID 或 Touch ID 已被鎖定。請使用密碼解鎖裝置，然後再試一次。"
+          }
+        }
+      }
+    },
+    "lock.noPasscode" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieses Gerät hat keinen Code und kann daher nicht bestätigen, dass Sie es sind. Legen Sie unter Einstellungen ▸ Face ID & Code einen Code fest, oder entsperren Sie mit Ihrer Sync-Passphrase. Es wird nichts gelöscht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device has no passcode, so it cannot confirm it is you. Set a passcode in Settings ▸ Face ID & Passcode, or unlock with your sync passphrase. Nothing is deleted."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este dispositivo no tiene código, así que no puede confirmar que es usted. Configure un código en Ajustes ▸ Face ID y código, o desbloquee con su frase de contraseña de sincronización. No se elimina nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cet appareil n'a pas de code, il ne peut donc pas confirmer qu'il s'agit bien de vous. Définissez un code dans Réglages ▸ Face ID et code, ou déverrouillez avec votre phrase secrète de synchronisation. Rien n'est supprimé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इस डिवाइस पर कोई पासकोड नहीं है, इसलिए यह पुष्टि नहीं कर सकता कि यह आप ही हैं। सेटिंग्ज़ ▸ Face ID और पासकोड में पासकोड सेट करें, या अपने सिंक पासफ़्रेज़ से अनलॉक करें। कुछ भी हटाया नहीं जाता।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Questo dispositivo non ha un codice, quindi non può confermare che si tratti di Lei. Imposti un codice in Impostazioni ▸ Face ID e codice, oppure sblocchi con la Sua passphrase di sincronizzazione. Non viene eliminato nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このデバイスにはパスコードが設定されていないため、本人確認ができません。「設定 ▸ Face IDとパスコード」でパスコードを設定するか、同期パスフレーズでロックを解除してください。何も削除されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 기기에는 암호가 설정되어 있지 않아 본인 확인을 할 수 없습니다. 설정 ▸ Face ID 및 암호에서 암호를 설정하거나 동기화 암호로 잠금을 해제하십시오. 아무것도 삭제되지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este dispositivo não tem código, por isso não pode confirmar que é você. Defina um código em Ajustes ▸ Face ID e Código ou desbloqueie com sua frase secreta de sincronização. Nada é excluído."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此设备未设置密码，因此无法确认是您本人。请在“设置 ▸ 面容 ID 与密码”中设置密码，或使用同步密码短语解锁。不会删除任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此裝置未設定密碼，因此無法確認是您本人。請在「設定 ▸ Face ID 與密碼」中設定密碼，或使用同步通關密語解鎖。不會刪除任何內容。"
+          }
+        }
+      }
+    },
+    "lock.proof.button" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Passphrase prüfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check passphrase"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comprobar frase de contraseña"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vérifier la phrase secrète"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "पासफ़्रेज़ जाँचें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verifica passphrase"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "パスフレーズを確認"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "암호 확인"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verificar frase secreta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "检查密码短语"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "檢查通關密語"
+          }
+        }
+      }
+    },
+    "lock.proof.header" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mit Ihrer Sync-Passphrase entsperren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock with your sync passphrase"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desbloquear con su frase de contraseña de sincronización"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Déverrouiller avec votre phrase secrète de synchronisation"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "अपने सिंक पासफ़्रेज़ से अनलॉक करें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sblocchi con la Sua passphrase di sincronizzazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "同期パスフレーズでロックを解除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "동기화 암호로 잠금 해제"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desbloquear com sua frase secreta de sincronização"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "使用同步密码短语解锁"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "使用同步通關密語解鎖"
+          }
+        }
+      }
+    },
+    "lock.proof.wrong" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Passphrase öffnet das auf diesem Gerät gespeicherte Archiv nicht. Es wurde nichts geändert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That passphrase does not open the archive saved on this device. Nothing was changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esa frase de contraseña no abre el archivo guardado en este dispositivo. No se ha cambiado nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette phrase secrète n'ouvre pas l'archive enregistrée sur cet appareil. Rien n'a été modifié."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "वह पासफ़्रेज़ इस डिवाइस पर सहेजे गए संग्रह को नहीं खोलता। कुछ भी नहीं बदला गया।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Questa passphrase non apre l'archivio salvato su questo dispositivo. Non è stato modificato nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このパスフレーズでは、このデバイスに保存されているアーカイブを開けません。何も変更されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 암호로는 이 기기에 저장된 보관 자료를 열 수 없습니다. 아무것도 변경되지 않았습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Essa frase secreta não abre o arquivo salvo neste dispositivo. Nada foi alterado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "该密码短语无法打开此设备上保存的档案。未做任何更改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此通關密語無法開啟儲存在此裝置上的檔案庫。未做任何變更。"
+          }
+        }
+      }
+    },
+    "lock.public" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Start, Hilfe und das fiktive Beispiel bleiben ohne Entsperren verfügbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start, help and the fictional sample stay available without unlocking."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inicio, ayuda y la muestra ficticia siguen disponibles sin desbloquear."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L'accueil, l'aide et l'exemple fictif restent accessibles sans déverrouillage."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "प्रारंभ, सहायता और काल्पनिक नमूना अनलॉक किए बिना उपलब्ध रहते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inizio, aiuto e l'esempio fittizio restano disponibili senza sbloccare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "スタート、ヘルプ、架空のサンプルはロックを解除しなくても利用できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "시작, 도움말 및 가상 샘플은 잠금을 해제하지 않아도 사용할 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Início, ajuda e a amostra fictícia continuam disponíveis sem desbloquear."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无需解锁即可使用“开始”、帮助和虚构示例。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無需解鎖即可使用「開始」、輔助說明與虛構範例。"
+          }
+        }
+      }
+    },
     "lock.reason" : {
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",
@@ -5185,6 +6769,78 @@
         }
       }
     },
+    "lock.stale" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die App wurde während des Entsperrens verlassen. Versuchen Sie es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app was left while unlocking. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se salió de la aplicación durante el desbloqueo. Inténtelo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L'application a été quittée pendant le déverrouillage. Réessayez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "अनलॉक करते समय ऐप छोड़ दिया गया था। पुनः प्रयास करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L'app è stata chiusa durante lo sblocco. Riprovi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ロック解除中にアプリから離れました。もう一度試してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "잠금 해제 중에 앱을 벗어났습니다. 다시 시도하십시오."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O aplicativo foi deixado durante o desbloqueio. Tente novamente."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "解锁过程中离开了应用。请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "解鎖過程中離開了應用程式。請再試一次。"
+          }
+        }
+      }
+    },
     "lock.toggle" : {
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",
@@ -5253,6 +6909,78 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "離開應用程式時鎖定"
+          }
+        }
+      }
+    },
+    "lock.unavailable" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Face ID, Touch ID und der Code sind auf diesem Gerät nicht verfügbar, daher bleibt das Archiv gesperrt. Legen Sie in den Einstellungen einen Gerätecode fest, oder entsperren Sie mit Ihrer Sync-Passphrase."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID, Touch ID and the passcode are not available on this device, so the archive stays locked. Set a device passcode in Settings, or unlock with your sync passphrase."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Face ID, Touch ID y el código no están disponibles en este dispositivo, así que el archivo sigue bloqueado. Configure un código del dispositivo en Ajustes, o desbloquee con su frase de contraseña de sincronización."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Face ID, Touch ID et le code ne sont pas disponibles sur cet appareil, l'archive reste donc verrouillée. Définissez un code pour l'appareil dans Réglages, ou déverrouillez avec votre phrase secrète de synchronisation."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इस डिवाइस पर Face ID, Touch ID और पासकोड उपलब्ध नहीं हैं, इसलिए संग्रह लॉक रहता है। सेटिंग्ज़ में डिवाइस पासकोड सेट करें, या अपने सिंक पासफ़्रेज़ से अनलॉक करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Face ID, Touch ID e il codice non sono disponibili su questo dispositivo, quindi l'archivio resta bloccato. Imposti un codice del dispositivo in Impostazioni, oppure sblocchi con la Sua passphrase di sincronizzazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このデバイスではFace ID、Touch ID、パスコードのいずれも利用できないため、アーカイブはロックされたままです。「設定」でデバイスのパスコードを設定するか、同期パスフレーズでロックを解除してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 기기에서는 Face ID, Touch ID 및 기기 암호를 사용할 수 없으므로 보관 자료는 잠긴 상태로 유지됩니다. 설정에서 기기 암호를 설정하거나 동기화 암호로 잠금을 해제하십시오."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Face ID, Touch ID e o código não estão disponíveis neste dispositivo, por isso o arquivo continua bloqueado. Defina um código para o dispositivo em Ajustes ou desbloqueie com sua frase secreta de sincronização."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此设备上无法使用 Face ID、Touch ID 和密码，因此档案仍处于锁定状态。请在“设置”中设置设备密码，或使用同步密码短语解锁。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此裝置無法使用 Face ID、Touch ID 與密碼，因此檔案庫仍維持鎖定。請在「設定」中設定裝置密碼，或使用同步通關密語解鎖。"
           }
         }
       }
@@ -5473,6 +7201,78 @@
         }
       }
     },
+    "note.conflict.changed" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eine weitere Bearbeitung ist eingetroffen. Es wurde nichts geändert; sehen Sie sich die Versionen erneut an und wählen Sie."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another edit arrived. Nothing was changed; look at the versions again and choose."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ha llegado otra edición. No se ha cambiado nada; revise de nuevo las versiones y elija."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Une autre modification est arrivée. Rien n'a été modifié ; examinez de nouveau les versions et choisissez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "एक और संपादन आया है। कुछ भी नहीं बदला गया; संस्करणों को फिर से देखें और चुनें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "È arrivata un'altra modifica. Non è stato modificato nulla; riesamini le versioni e scelga."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "別の編集が届きました。何も変更されていません。バージョンをもう一度確認して選択してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다른 편집 내용이 도착했습니다. 아무것도 변경되지 않았습니다. 버전을 다시 확인하고 선택하십시오."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chegou outra edição. Nada foi alterado; revise as versões novamente e escolha."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "收到了另一处编辑。未做任何更改；请重新查看各版本后再选择。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "收到另一項編輯。未做任何變更；請重新查看各版本後再選擇。"
+          }
+        }
+      }
+    },
     "note.conflict.header" : {
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",
@@ -5617,146 +7417,434 @@
         }
       }
     },
-    "note.keepBoth" : {
+    "note.conflict.unavailable" : {
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Beide behalten"
+            "value" : "Eine Version konnte nicht gelesen werden, daher wurde nichts geändert. Beide Versionen werden weiterhin aufbewahrt. Versuchen Sie es erneut, wenn der Ordner erreichbar ist."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep both"
+            "value" : "One version could not be read, so nothing was changed. Both versions are still kept. Try again when the folder is reachable."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Conservar ambas"
+            "value" : "No se pudo leer una de las versiones, así que no se ha cambiado nada. Ambas versiones se siguen conservando. Inténtelo de nuevo cuando la carpeta esté accesible."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Garder les deux"
+            "value" : "Une version n'a pas pu être lue, donc rien n'a été modifié. Les deux versions sont toujours conservées. Réessayez quand le dossier sera accessible."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "दोनों रखें"
+            "value" : "एक संस्करण पढ़ा नहीं जा सका, इसलिए कुछ भी नहीं बदला गया। दोनों संस्करण अभी भी रखे गए हैं। फ़ोल्डर उपलब्ध होने पर पुनः प्रयास करें।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mantieni entrambe"
+            "value" : "Non è stato possibile leggere una versione, quindi non è stato modificato nulla. Entrambe le versioni restano conservate. Riprovi quando la cartella sarà raggiungibile."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "両方を保持"
+            "value" : "一方のバージョンを読み込めなかったため、何も変更されていません。両方のバージョンは保持されたままです。フォルダにアクセスできるときにもう一度試してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "둘 다 보관"
+            "value" : "한 버전을 읽을 수 없어 아무것도 변경되지 않았습니다. 두 버전은 모두 보관되어 있습니다. 폴더에 접근할 수 있을 때 다시 시도하십시오."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Manter as duas"
+            "value" : "Não foi possível ler uma das versões, por isso nada foi alterado. As duas versões continuam mantidas. Tente novamente quando a pasta estiver acessível."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "两者都保留"
+            "value" : "无法读取其中一个版本，因此未做任何更改。两个版本均仍保留。请在文件夹可访问时重试。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "兩者皆保留"
+            "value" : "無法讀取其中一個版本，因此未做任何變更。兩個版本皆仍保留。請在可存取資料夾時再試一次。"
           }
         }
       }
     },
-    "note.keepThis" : {
+    "note.keepBothSeparate" : {
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Diese Version behalten"
+            "value" : "Beide als separate Notizen behalten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep this version"
+            "value" : "Keep both as separate notes"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Conservar esta versión"
+            "value" : "Conservar ambas como notas separadas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Garder cette version"
+            "value" : "Garder les deux comme notes distinctes"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "यह संस्करण रखें"
+            "value" : "दोनों को अलग-अलग नोट के रूप में रखें"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mantieni questa versione"
+            "value" : "Mantieni entrambe come note separate"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "このバージョンを保持"
+            "value" : "両方を別々のメモとして保持"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "이 버전 보관"
+            "value" : "두 버전을 별도의 메모로 보관"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Manter esta versão"
+            "value" : "Manter as duas como notas separadas"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "保留此版本"
+            "value" : "将两者作为独立笔记保留"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "保留此版本"
+            "value" : "將兩者保留為獨立的筆記"
+          }
+        }
+      }
+    },
+    "note.keepOnlyThis" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nur diese Version behalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep only this version"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conservar solo esta versión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Garder seulement cette version"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "केवल यह संस्करण रखें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mantieni solo questa versione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このバージョンのみを保持"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 버전만 보관"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Manter somente esta versão"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仅保留此版本"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "僅保留此版本"
+          }
+        }
+      }
+    },
+    "note.leave.confirm" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verlassen und diesen Text verlieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave and lose this text"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salir y perder este texto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quitter et perdre ce texte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "छोड़ें और यह टेक्स्ट खो दें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esci e perdi questo testo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "移動してこのテキストを破棄"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "나가고 이 텍스트 버리기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sair e perder este texto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "离开并丢弃此文本"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "離開並捨棄此文字"
+          }
+        }
+      }
+    },
+    "note.leave.message" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieser Text ist nicht im Sync-Ordner und konnte nicht auf diesem Gerät aufbewahrt werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This text is not in the sync folder and could not be kept on this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este texto no está en la carpeta de sincronización y no se pudo conservar en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ce texte n'est pas dans le dossier de synchronisation et n'a pas pu être conservé sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "यह टेक्स्ट सिंक फ़ोल्डर में नहीं है और इस डिवाइस पर रखा नहीं जा सका।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Questo testo non è nella cartella di sincronizzazione e non è stato possibile conservarlo su questo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このテキストは同期フォルダに保存されておらず、このデバイスにも保持できませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 텍스트는 동기화 폴더에 없으며 이 기기에도 보관할 수 없었습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este texto não está na pasta de sincronização e não pôde ser mantido neste dispositivo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此文本不在同步文件夹中，也无法保留在此设备上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此文字不在同步資料夾中，也無法保留在此裝置上。"
+          }
+        }
+      }
+    },
+    "note.leave.title" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ohne Speichern verlassen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave without saving?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Salir sin guardar?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quitter sans enregistrer ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "सहेजे बिना छोड़ें?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uscire senza salvare?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "保存せずに移動しますか?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "저장하지 않고 나가시겠습니까?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sair sem salvar?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "不保存就离开？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "要不儲存就離開嗎？"
           }
         }
       }
@@ -5829,6 +7917,78 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "新增筆記"
+          }
+        }
+      }
+    },
+    "note.notKept" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "dieses Gerät konnte keine Kopie aufbewahren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "this device could not keep a copy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "este dispositivo no pudo conservar una copia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "cet appareil n'a pas pu conserver de copie"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "यह डिवाइस इसकी प्रति नहीं रख सका"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "questo dispositivo non ha potuto conservarne una copia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このデバイスにコピーを保持できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 기기에 사본을 보관할 수 없었습니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "este dispositivo não conseguiu manter uma cópia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此设备无法保留副本"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此裝置無法保留副本"
           }
         }
       }
@@ -6189,6 +8349,78 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "此筆記無法讀取，因此不會開啟供編輯──不會覆寫任何內容。"
+          }
+        }
+      }
+    },
+    "note.version.unavailable" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Version kann auf diesem Gerät nicht gelesen werden (%1$@). Es kann nichts aufgelöst werden, bis dies möglich ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version cannot be read on this device (%1$@). Nothing can be resolved until it can."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta versión no se puede leer en este dispositivo (%1$@). No se puede resolver nada hasta que se pueda leer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette version ne peut pas être lue sur cet appareil (%1$@). Rien ne peut être résolu tant qu'elle ne peut pas l'être."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "यह संस्करण इस डिवाइस पर पढ़ा नहीं जा सकता (%1$@)। जब तक इसे पढ़ा नहीं जा सकता, तब तक कुछ भी हल नहीं किया जा सकता।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Questa versione non può essere letta su questo dispositivo (%1$@). Non è possibile risolvere nulla finché non sarà leggibile."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このバージョンはこのデバイスで読み込めません(%1$@)。読み込めるようになるまで解決できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 버전은 이 기기에서 읽을 수 없습니다(%1$@). 읽을 수 있을 때까지 해결할 수 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta versão não pode ser lida neste dispositivo (%1$@). Nada pode ser resolvido até que possa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此版本无法在此设备上读取（%1$@）。在能够读取之前，无法处理此冲突。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此版本無法在此裝置上讀取（%1$@）。在可讀取之前，無法處理此衝突。"
           }
         }
       }
@@ -9433,6 +11665,78 @@
         }
       }
     },
+    "scan.attention.title" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Scan erfordert Aufmerksamkeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan needs attention"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El escaneo requiere atención"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La numérisation nécessite votre attention"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "स्कैन पर ध्यान देने की आवश्यकता है"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La scansione richiede attenzione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "スキャンの確認が必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "스캔 확인 필요"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A digitalização precisa de atenção"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "扫描需要处理"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "掃描需要處理"
+          }
+        }
+      }
+    },
     "scan.failed" : {
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",
@@ -9573,6 +11877,438 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "掃描已停止"
+          }
+        }
+      }
+    },
+    "scan.legacy" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ Seite(n) von einer früheren Version aufbewahrt, ohne die Seitenzahl der Kamera. Prüfen Sie sie vor dem Speichern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ page(s) kept by an earlier version, without the camera's page count. Check them before saving."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ página(s) conservada(s) por una versión anterior, sin el recuento de páginas de la cámara. Revíselas antes de guardar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ page(s) conservée(s) par une version antérieure, sans le nombre de pages de la caméra. Vérifiez-les avant d'enregistrer."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "पिछले संस्करण द्वारा रखे गए %1$@ पृष्ठ(ों), कैमरे की पृष्ठ गणना के बिना। सहेजने से पहले उन्हें जाँच लें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ pagina/e conservate da una versione precedente, senza il conteggio delle pagine della fotocamera. Le controlli prima di salvare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "以前のバージョンで保持された%1$@ページで、カメラのページ数情報がありません。保存する前に確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이전 버전에서 카메라의 페이지 수 정보 없이 보관한 %1$@페이지입니다. 저장하기 전에 확인하십시오."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ página(s) mantida(s) por uma versão anterior, sem a contagem de páginas da câmera. Verifique-as antes de salvar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "由较早版本保留的 %1$@ 页，缺少相机提供的页数。请在保存前检查。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "由較舊版本保留的 %1$@ 頁，缺少相機提供的頁數。請在儲存前檢查。"
+          }
+        }
+      }
+    },
+    "scan.none" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Von der Kamera wurden keine Seiten empfangen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pages were received from the camera."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se recibieron páginas de la cámara."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucune page n'a été reçue de la caméra."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "कैमरे से कोई पृष्ठ प्राप्त नहीं हुआ।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nessuna pagina ricevuta dalla fotocamera."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "カメラからページを受け取りませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "카메라에서 받은 페이지가 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nenhuma página foi recebida da câmera."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未从相机收到任何页面。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未從相機收到任何頁面。"
+          }
+        }
+      }
+    },
+    "scan.notStored" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Seiten konnten nicht auf diesem Gerät gespeichert werden und lassen sich daher nicht wiederherstellen. Geben Sie Speicherplatz frei und scannen Sie erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The pages could not be stored on this device, so they cannot be recovered. Free some space and scan again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las páginas no se pudieron almacenar en este dispositivo, así que no se pueden recuperar. Libere espacio y vuelva a escanear."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les pages n'ont pas pu être stockées sur cet appareil et ne peuvent donc pas être récupérées. Libérez de l'espace et numérisez de nouveau."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "पृष्ठ इस डिवाइस पर संग्रहीत नहीं किए जा सके, इसलिए उन्हें पुनर्प्राप्त नहीं किया जा सकता। कुछ जगह खाली करें और फिर से स्कैन करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non è stato possibile memorizzare le pagine su questo dispositivo, quindi non possono essere recuperate. Liberi spazio e ripeta la scansione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ページをこのデバイスに保存できなかったため、復元できません。空き容量を確保して、もう一度スキャンしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "페이지를 이 기기에 저장할 수 없어 복구할 수 없습니다. 저장 공간을 확보한 후 다시 스캔하십시오."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível armazenar as páginas neste dispositivo, por isso elas não podem ser recuperadas. Libere espaço e digitalize novamente."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "页面无法存储到此设备上，因此无法恢复。请释放一些空间后重新扫描。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "頁面無法儲存在此裝置上，因此無法復原。請釋放一些空間後重新掃描。"
+          }
+        }
+      }
+    },
+    "scan.partial" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ von %2$@ Seiten gespeichert. Seite %3$@ erfordert Aufmerksamkeit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@ pages saved. Page %3$@ needs attention."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ de %2$@ páginas guardadas. La página %3$@ requiere atención."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ pages sur %2$@ enregistrées. La page %3$@ nécessite votre attention."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@ में से %1$@ पृष्ठ सहेजे गए। पृष्ठ %3$@ पर ध्यान देने की आवश्यकता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ di %2$@ pagine salvate. La pagina %3$@ richiede attenzione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@ページ中%1$@ページを保存しました。%3$@ページ目の確認が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@페이지 중 %1$@페이지가 저장되었습니다. %3$@페이지를 확인해야 합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ de %2$@ páginas salvas. A página %3$@ precisa de atenção."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已保存 %2$@ 页中的 %1$@ 页。第 %3$@ 页需要处理。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已儲存 %2$@ 頁中的 %1$@ 頁。第 %3$@ 頁需要處理。"
+          }
+        }
+      }
+    },
+    "scan.partial.next" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die fehlerfreien Seiten werden aufbewahrt. Versuchen Sie es erneut, scannen Sie die fehlende Seite noch einmal, oder verwerfen Sie den Scan. Seiten, die die Kamera nie übergeben hat, können nicht wiederhergestellt werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The good pages are kept. Retry, scan the missing page again, or discard the scan. Pages the camera never handed over cannot be recovered."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las páginas correctas se conservan. Reintente, vuelva a escanear la página que falta o descarte el escaneo. Las páginas que la cámara nunca entregó no se pueden recuperar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les pages correctes sont conservées. Réessayez, numérisez de nouveau la page manquante ou abandonnez la numérisation. Les pages que la caméra n'a jamais transmises ne peuvent pas être récupérées."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "सही पृष्ठ रखे गए हैं। पुनः प्रयास करें, छूटे हुए पृष्ठ को फिर से स्कैन करें, या स्कैन त्याग दें। जो पृष्ठ कैमरे ने कभी सौंपे ही नहीं, उन्हें पुनर्प्राप्त नहीं किया जा सकता।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le pagine valide sono conservate. Riprovi, scansioni di nuovo la pagina mancante oppure elimini la scansione. Le pagine che la fotocamera non ha mai consegnato non possono essere recuperate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正常なページは保持されています。再試行するか、不足しているページをもう一度スキャンするか、スキャンを破棄してください。カメラから渡されなかったページは復元できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "정상적인 페이지는 보관되어 있습니다. 다시 시도하거나, 누락된 페이지를 다시 스캔하거나, 스캔을 폐기하십시오. 카메라가 전달하지 않은 페이지는 복구할 수 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "As páginas boas são mantidas. Tente novamente, digitalize a página que falta outra vez ou descarte a digitalização. Páginas que a câmera nunca entregou não podem ser recuperadas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "完好的页面已保留。请重试、重新扫描缺失的页面，或放弃此次扫描。相机未交付的页面无法恢复。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "完好的頁面已保留。請重試、重新掃描缺少的頁面，或捨棄此次掃描。相機未交付的頁面無法復原。"
+          }
+        }
+      }
+    },
+    "scan.replace" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seite %1$@ erneut scannen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan page %1$@ again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Volver a escanear la página %1$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Numériser de nouveau la page %1$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "पृष्ठ %1$@ फिर से स्कैन करें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Scansiona di nuovo la pagina %1$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ページ目をもう一度スキャン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@페이지 다시 스캔"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Digitalizar a página %1$@ novamente"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重新扫描第 %1$@ 页"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重新掃描第 %1$@ 頁"
           }
         }
       }
