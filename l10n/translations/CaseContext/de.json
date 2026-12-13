@@ -1897,5 +1897,22 @@
  "issue.role.recorder": "Entscheidung erfasst von (anderswo getroffen)",
  "issue.role.reviewer": "Geprüft von",
  "issue.role.signed": "unterschrieben",
- "issue.role.signer": "Unterzeichner"
+ "issue.role.signer": "Unterzeichner",
+ "field.src.document": "Falldokument",
+ "field.src.typed": "Von Hand eingegeben — kein Falldokument verknüpft",
+ "field.unc.asReported": "Wie gemeldet, nicht überprüft",
+ "field.unc.furtherReview": "Zur weiteren Prüfung markiert",
+ "field.unc.noCurrency": "Keine Währung in der Quelle angegeben",
+ "field.unc.normalised": "Aus dem Eintrag im Wortlaut normalisiert",
+ "field.unc.notSigned": "Nur getippter Name — nicht unterschrieben",
+ "field.unc.notVerified": "In diesem Wortlaut nicht überprüft",
+ "field.unc.readings": "%lld unsichere Lesung(en) in der Transkription",
+ "field.unc.response": "Keine Stellungnahme der betroffenen Person erfasst",
+ "field.unc.unresolved": "Widerspruch nicht aufgelöst",
+ "issue.hidden.clipped": "außerhalb des sichtbaren Bereichs",
+ "issue.hidden.colour": "in der Farbe des Hintergrunds",
+ "issue.hidden.invisible": "unsichtbar gezeichnet",
+ "issue.hidden.pdf": "Seite %1$lld, %2$@: %3$@",
+ "issue.hidden.tiny": "zu klein zum Lesen",
+ "issue.hidden.unread": "Text nicht lesbar"
 }

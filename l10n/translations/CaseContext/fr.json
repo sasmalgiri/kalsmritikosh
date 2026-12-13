@@ -1897,5 +1897,22 @@
  "issue.role.recorder": "Décision enregistrée par (prise ailleurs)",
  "issue.role.reviewer": "Révisé par",
  "issue.role.signed": "signé",
- "issue.role.signer": "Signataire"
+ "issue.role.signer": "Signataire",
+ "field.src.document": "Document du dossier",
+ "field.src.typed": "Saisi à la main — aucun document du dossier lié",
+ "field.unc.asReported": "Tel que signalé, non vérifié",
+ "field.unc.furtherReview": "Signalé pour un examen complémentaire",
+ "field.unc.noCurrency": "Aucune devise indiquée dans la source",
+ "field.unc.normalised": "Normalisé à partir de l'acte tel qu'écrit",
+ "field.unc.notSigned": "Nom saisi seulement — non signé",
+ "field.unc.notVerified": "Non vérifié dans cette formulation",
+ "field.unc.readings": "%lld lecture(s) incertaine(s) dans la transcription",
+ "field.unc.response": "Aucune réponse de la personne mise en cause enregistrée",
+ "field.unc.unresolved": "Conflit non résolu",
+ "issue.hidden.clipped": "hors de la zone visible",
+ "issue.hidden.colour": "de la même couleur que le fond",
+ "issue.hidden.invisible": "tracé de façon invisible",
+ "issue.hidden.pdf": "page %1$lld, %2$@ : %3$@",
+ "issue.hidden.tiny": "trop petit pour être lu",
+ "issue.hidden.unread": "texte illisible"
 }

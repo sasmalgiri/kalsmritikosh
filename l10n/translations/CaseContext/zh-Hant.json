@@ -1897,5 +1897,22 @@
  "issue.role.recorder": "決定記錄人（決定另行作出）",
  "issue.role.reviewer": "審核人",
  "issue.role.signed": "已簽署",
- "issue.role.signer": "簽署人"
+ "issue.role.signer": "簽署人",
+ "field.src.document": "案件文件",
+ "field.src.typed": "手動輸入 — 未關聯案件文件",
+ "field.unc.asReported": "依報告所述，未核實",
+ "field.unc.furtherReview": "已標記為需進一步審查",
+ "field.unc.noCurrency": "來源未註明貨幣",
+ "field.unc.normalised": "依記錄原文規範化",
+ "field.unc.notSigned": "僅輸入姓名 — 未簽名",
+ "field.unc.notVerified": "按此措辭未核實",
+ "field.unc.readings": "轉錄中有 %lld 處不確定的讀法",
+ "field.unc.response": "未記錄被調查人的答覆",
+ "field.unc.unresolved": "衝突未解決",
+ "issue.hidden.clipped": "位於可見區域之外",
+ "issue.hidden.colour": "與背景顏色相同",
+ "issue.hidden.invisible": "以不可見方式繪製",
+ "issue.hidden.pdf": "第 %1$lld 頁，%2$@：%3$@",
+ "issue.hidden.tiny": "太小無法閱讀",
+ "issue.hidden.unread": "文字無法讀取"
 }

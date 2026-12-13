@@ -1897,5 +1897,22 @@
  "issue.role.recorder": "결정 기록자(다른 곳에서 결정됨)",
  "issue.role.reviewer": "검토자",
  "issue.role.signed": "서명됨",
- "issue.role.signer": "서명자"
+ "issue.role.signer": "서명자",
+ "field.src.document": "사건 문서",
+ "field.src.typed": "직접 입력함 — 연결된 사건 문서 없음",
+ "field.unc.asReported": "보고된 그대로, 확인되지 않음",
+ "field.unc.furtherReview": "추가 검토 대상으로 표시됨",
+ "field.unc.noCurrency": "출처에 통화가 기재되지 않음",
+ "field.unc.normalised": "기록에 적힌 그대로에서 정규화함",
+ "field.unc.notSigned": "입력한 이름만 — 서명 안 됨",
+ "field.unc.notVerified": "이 문구대로는 확인되지 않음",
+ "field.unc.readings": "전사본의 불확실한 판독 %lld건",
+ "field.unc.response": "피신고인의 답변이 기록되지 않음",
+ "field.unc.unresolved": "상충이 해결되지 않음",
+ "issue.hidden.clipped": "보이는 영역 밖",
+ "issue.hidden.colour": "배경과 같은 색",
+ "issue.hidden.invisible": "보이지 않게 그려짐",
+ "issue.hidden.pdf": "%1$lld쪽, %2$@: %3$@",
+ "issue.hidden.tiny": "너무 작아 읽을 수 없음",
+ "issue.hidden.unread": "텍스트를 읽을 수 없음"
 }

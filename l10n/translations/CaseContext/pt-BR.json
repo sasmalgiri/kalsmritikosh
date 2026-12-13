@@ -1897,5 +1897,22 @@
  "issue.role.recorder": "Decisão registrada por (tomada em outro lugar)",
  "issue.role.reviewer": "Revisado por",
  "issue.role.signed": "assinado",
- "issue.role.signer": "Signatário"
+ "issue.role.signer": "Signatário",
+ "field.src.document": "Documento do caso",
+ "field.src.typed": "Digitado à mão — nenhum documento do caso vinculado",
+ "field.unc.asReported": "Conforme informado, não verificado",
+ "field.unc.furtherReview": "Marcado para revisão adicional",
+ "field.unc.noCurrency": "Nenhuma moeda indicada na fonte",
+ "field.unc.normalised": "Normalizado a partir do registro como escrito",
+ "field.unc.notSigned": "Apenas nome digitado — não assinado",
+ "field.unc.notVerified": "Não verificado como redigido",
+ "field.unc.readings": "%lld leitura(s) incerta(s) na transcrição",
+ "field.unc.response": "Nenhuma resposta da pessoa investigada registrada",
+ "field.unc.unresolved": "Conflito não resolvido",
+ "issue.hidden.clipped": "fora da área visível",
+ "issue.hidden.colour": "da mesma cor do fundo",
+ "issue.hidden.invisible": "desenhado de forma invisível",
+ "issue.hidden.pdf": "página %1$lld, %2$@: %3$@",
+ "issue.hidden.tiny": "pequeno demais para ler",
+ "issue.hidden.unread": "texto não legível"
 }

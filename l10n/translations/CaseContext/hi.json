@@ -1897,5 +1897,22 @@
  "issue.role.recorder": "निर्णय दर्ज करने वाले (कहीं और लिया गया)",
  "issue.role.reviewer": "समीक्षक",
  "issue.role.signed": "हस्ताक्षरित",
- "issue.role.signer": "हस्ताक्षरकर्ता"
+ "issue.role.signer": "हस्ताक्षरकर्ता",
+ "field.src.document": "केस दस्तावेज़",
+ "field.src.typed": "हाथ से लिखा गया — कोई केस दस्तावेज़ जुड़ा नहीं",
+ "field.unc.asReported": "जैसा बताया गया, सत्यापित नहीं",
+ "field.unc.furtherReview": "आगे की समीक्षा के लिए चिह्नित",
+ "field.unc.noCurrency": "स्रोत में कोई मुद्रा नहीं बताई गई",
+ "field.unc.normalised": "अभिलेख में लिखे रूप से मानकीकृत",
+ "field.unc.notSigned": "केवल टाइप किया नाम — हस्ताक्षर नहीं",
+ "field.unc.notVerified": "इस शब्दों में सत्यापित नहीं",
+ "field.unc.readings": "प्रतिलेखन में %lld अनिश्चित पाठ",
+ "field.unc.response": "प्रतिवादी का कोई जवाब दर्ज नहीं",
+ "field.unc.unresolved": "विरोध हल नहीं हुआ",
+ "issue.hidden.clipped": "दिखने वाले क्षेत्र से बाहर",
+ "issue.hidden.colour": "पृष्ठभूमि के ही रंग में",
+ "issue.hidden.invisible": "अदृश्य रूप से बनाया गया",
+ "issue.hidden.pdf": "पृष्ठ %1$lld, %2$@: %3$@",
+ "issue.hidden.tiny": "पढ़ने के लिए बहुत छोटा",
+ "issue.hidden.unread": "पाठ पढ़ा नहीं जा सका"
 }

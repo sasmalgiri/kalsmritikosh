@@ -276,3 +276,100 @@ Each gap was then built on the existing slice, studio or shared issue path. The 
    - the letter, refund and binder
    - the Release/Reject preview sheet
 9. **Practitioner review.** No practitioner has reviewed any template. The PRISMA item list comes from the published statement and its wording is not reproduced.
+
+## Follow-ups (2026-12-13)
+
+Items 1, 2, 4, 5, 6 and 7 of "Not done" above are now built on `ef2b7888`. Tests: `FormStandardsCFollowUpTests`, 6 tests, all pass.
+
+| # | Item | Commit |
+|---|---|---|
+| 4, 5 | Signature blocks kept whole; hidden text in a PDF | `356e7d48` |
+| 1, 6 | Form stamp by subdivision; studio registry entries and template versions | `1dfe45e8` |
+| 2, 7 | Field declarations for every slice output; draft authors | `7ae07ae0` |
+
+**1. Form stamp by subdivision.**
+- No schema change was needed. The case context (CS2) already stores its jurisdictions. A subdivision the person chose is stored with its ISO 3166-2 code (`iso3166-2:GB-ENG`).
+- The issuance now records the subdivisions the case's context names explicitly (`CaseIssuanceContext.subdivisions`). The registry entry is chosen by country and subdivision. "England and Wales" covers GB-ENG and GB-WLS.
+- **Stamped as prescribed:** an expert report in an England or Wales case (PD 35), and an SIU submission in a California case (eFD-1).
+- **Stays general:** a case that names no subdivision, a legacy case, a subdivision typed as text (kept as written, never matched to a code), Scotland, Texas.
+- **Nothing is inferred** from the Mac's region, the language, the currency or the work.
+- **The work's own choice still counts.** An engagement for a forum other than Part 35, or a submission to the generic structure, is stamped general even in England or California. A work written to the prescribed form in a case that does not name that jurisdiction also stays general: the case's recorded context establishes the jurisdiction. The worksheet keeps its own "based on … not reviewed" label either way.
+
+**2. Field records for every slice.**
+- Each output declares its own material fields (`PersonaCaseWork.fieldRecords(for:)`), and the issue records them in its manifest. All 21 slice outputs declare fields.
+- Each field has its value, its source and locator, its author where the record holds one, and its uncertainty, for example:
+  - "Flagged for further review"
+  - "No currency stated in the source"
+  - "As reported, not verified"
+  - "Typed name only — not signed"
+  - "Not verified as worded"
+  - uncertain readings
+  - "Conflict not resolved"
+  - "Normalised from the record as written"
+- Each field also says whether it was supplied, derived or approved. An empty field says which absence it is, for example: the court of a non-Part-35 expert report is "not applicable"; a story not yet published has no publication ("not applicable").
+- The journalist's fields carry the public attribution of a source, never its identity.
+- Fields are still not printed in recipient-facing documents (item 3 above is unchanged).
+
+**4. Signature blocks.**
+- A block can be kept together with a pair of layout marks (an HTML comment). The marks are drawn as nothing, and a Markdown issue carries none.
+- **PDF:** a page break that would split a marked block moves the whole block to the next page. A block longer than a page still splits. A heading left last on a page still moves.
+- **Word:** every paragraph in the block keeps its lines and stays with the next, except the last.
+- **Marked:**
+  - the issue details of every issued document and of the case report (prepared, reviewed and signed by)
+  - the forensic sign-off block
+  - the PD 35 statement of truth with the expert's signature
+  - the letter's closing with the sender's name
+- **Tested:** a 12-line signature block placed across a page boundary at 21 filler lengths. Unmarked, it splits. Marked, it never does.
+
+**5. PDF hidden text.**
+- The preview now walks each PDF page's content stream (CGPDFScanner) and reads the words back with PDFKit. It reports text that is:
+  - drawn invisibly (render mode 3 or 7)
+  - under one point in size
+  - the colour of what lies behind it (white paper, or a filled rectangle drawn beneath)
+  - outside its clipping area or off the page
+- Each finding is listed as hidden text and checked for protected identities.
+- **Tested** with a PDF holding all four kinds next to visible text. The app's own PDFs show none.
+- **Not covered:** form XObjects, optional-content layers, and text hidden behind an image. The app's PDFs draw none of these.
+
+**6. Registry entries and versions.**
+- Each of the eleven older studios has its own entry, `studio.<key>`. The studio export is prepared under that entry, and the case log records the release with "form studio.siu v1".
+- Template versions now go through the registry (`CaseTemplateEntry.versions`). The templates whose issue details gained lines in §C are at version 2, with version 1 still listed. These are:
+  - the 21 slice outputs
+  - the three worksheets based on a prescribed external form
+  - the four pack templates (the packs' own template version was raised to agree)
+  - the case report
+- The case map, claim table, integrity report, studio exports and other kinds print no issue details, so they stay at version 1.
+- A registered template is issued at the registry's current version, and the stamp records it.
+- An output issued at version 1 still verifies byte for byte against its receipt (tested), and `CaseTemplateRegistry.knows(id, version: "1")` holds.
+- `FORM_SCORECARD.md` was regenerated: 61 entries, 122 rows, a Version column and a table of template versions.
+
+**7. Draft authors.**
+- `documentEvents` lists every saved revision (from `studio_record_revisions`) with the person who saved it and the reason. An edit saved since the last revision is listed with its editor.
+- The revision a decision writes is the review event, not a second draft.
+
+**Verification.**
+- **New tests:** `FormStandardsCFollowUpTests`, 6 tests, all pass.
+- **Touching suites:** 108 + 161 + 92 tests passed, plus one re-run. The runs covered:
+  - FormStandards A, ALeftover, B, B6B9, C and CFollowUp
+  - PersonaSlice and PersonaSliceScreen
+  - CaseIssuance, CaseOutputService, ProcedureOutput, ProcedurePilot and ProcedurePack
+  - SmartMapS9 (including `everyEntryPointIsGuarded`), S11, S16, S18QA and the acceptance journey
+  - AIConflictConsolidation, ALCOAGroup4 and CaseErasure
+  - EaseFixesB, GUIWalkFixes20261209, DiagnosticEndToEnd, JobOutcomeMatrix and LovableProgram
+  - LocalizationConcept, LocalizationCatalogue, LanguageScreensRender, ExportLanguage and ExportLanguageSections
+  - LovableReport, CS5FollowUp, JobCompletion, PersonaDeliverables2 and PersonaJobsModel
+  - PrivilegeLog, WorkplaceInvestigation, ForensicEngagement and SIUReferral
+  - CaseHistory, CaseContext and StudioRecordRepository
+- **One flaky failure.** `DiagnosticEndToEndTests.eraseFilesPreferencesAndWriters` failed once inside the large batch and passed when re-run alone. It does not touch the changed code.
+- **Guards:** `bash ci/guards/run-all.sh` is clean, and the model-name grep stays at 25.
+- **Localisation:**
+  - 17 new CaseContext strings, each machine-drafted in ten languages and marked `needs_review`.
+  - `l10n.py sources / merge / check` reports 0 problems.
+  - The Xcode stale-key churn in `Localizable.xcstrings` was not committed.
+- **No schema change.** The new fields are optional Codable fields (`subdivisions`, `form.version`), so an older issuance decodes; this is tested. No conformance source changed, so `verifier/kalverify.swift` is unchanged.
+
+**Still open.**
+- Item 3 (fields are not printed in recipient-facing documents) is unchanged by design.
+- Items 8 (no GUI walk) and 9 (no practitioner review) remain. The new controls have no new screens: the subdivision comes from the existing context sheet, and the preview's hidden-text line appears in the existing preview.
+- Each studio export now has a registry entry and its release is logged under it, but the studio document still prints no issue block (it never had one). Adding one would change those outputs and would need version 2 of each studio entry.
+- PDF hidden-text detection does not enter form XObjects or optional-content layers, and does not detect text covered by an image.

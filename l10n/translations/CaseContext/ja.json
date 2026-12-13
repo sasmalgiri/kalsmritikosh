@@ -1897,5 +1897,22 @@
  "issue.role.recorder": "決定の記録者（決定は別の場で）",
  "issue.role.reviewer": "確認者",
  "issue.role.signed": "署名済み",
- "issue.role.signer": "署名者"
+ "issue.role.signer": "署名者",
+ "field.src.document": "案件の文書",
+ "field.src.typed": "手入力 — 案件の文書へのリンクなし",
+ "field.unc.asReported": "報告どおり、未確認",
+ "field.unc.furtherReview": "追加の確認が必要として印付け",
+ "field.unc.noCurrency": "出典に通貨の記載なし",
+ "field.unc.normalised": "記録の原文表記から正規化",
+ "field.unc.notSigned": "入力された氏名のみ — 署名なし",
+ "field.unc.notVerified": "この文言では未確認",
+ "field.unc.readings": "翻刻中の不確かな読み %lld 件",
+ "field.unc.response": "対象者の回答は記録されていません",
+ "field.unc.unresolved": "矛盾は未解決",
+ "issue.hidden.clipped": "表示範囲の外",
+ "issue.hidden.colour": "背景と同じ色",
+ "issue.hidden.invisible": "不可視で描画",
+ "issue.hidden.pdf": "%1$lld ページ、%2$@：%3$@",
+ "issue.hidden.tiny": "小さすぎて読めない",
+ "issue.hidden.unread": "テキストを読み取れません"
 }

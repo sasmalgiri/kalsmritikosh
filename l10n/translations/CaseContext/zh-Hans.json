@@ -1897,5 +1897,22 @@
  "issue.role.recorder": "决定记录人（决定另行作出）",
  "issue.role.reviewer": "审核人",
  "issue.role.signed": "已签署",
- "issue.role.signer": "签署人"
+ "issue.role.signer": "签署人",
+ "field.src.document": "案件文件",
+ "field.src.typed": "手动输入 — 未关联案件文件",
+ "field.unc.asReported": "按报告所述，未核实",
+ "field.unc.furtherReview": "已标记为需进一步审查",
+ "field.unc.noCurrency": "来源未注明货币",
+ "field.unc.normalised": "根据记录原文规范化",
+ "field.unc.notSigned": "仅输入姓名 — 未签名",
+ "field.unc.notVerified": "按此措辞未核实",
+ "field.unc.readings": "转录中有 %lld 处不确定的读法",
+ "field.unc.response": "未记录被调查人的答复",
+ "field.unc.unresolved": "冲突未解决",
+ "issue.hidden.clipped": "位于可见区域之外",
+ "issue.hidden.colour": "与背景颜色相同",
+ "issue.hidden.invisible": "以不可见方式绘制",
+ "issue.hidden.pdf": "第 %1$lld 页，%2$@：%3$@",
+ "issue.hidden.tiny": "太小无法阅读",
+ "issue.hidden.unread": "文本无法读取"
 }
