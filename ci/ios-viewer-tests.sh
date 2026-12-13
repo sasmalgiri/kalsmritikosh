@@ -33,10 +33,14 @@ if [ "$MODE" = focused ]; then
 fi
 
 rm -rf "$OUT"
+# Signed to run locally (no certificate, no account), not unsigned: an unsigned simulator app has no entitlements, so
+# the Keychain refuses it (errSecMissingEntitlement) and every test that opens an archive fails on saving the sync key
+# (CI 49138927124: ViewerLibraryTests, library.isOpen false).
 set +e
 xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Debug \
   -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$DERIVED" -resultBundlePath "$OUT" \
-  -skipMacroValidation CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO "${ONLY[@]}" test > ios-tests.log 2>&1
+  -skipMacroValidation CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
+  -parallel-testing-enabled NO "${ONLY[@]}" test > ios-tests.log 2>&1
 RC=$?
 set -e
 grep -E "error:|TEST (SUCCEEDED|FAILED)|Test run with" ios-tests.log | tail -20 || true
@@ -47,12 +51,13 @@ echo "$SUMMARY" | python3 -c '
 import json, sys
 s = json.load(sys.stdin)
 total, passed, failed, skipped = s.get("totalTestCount", 0), s.get("passedTests", 0), s.get("failedTests", 0), s.get("skippedTests", 0)
-print(f"iOS tests: total={total} passed={passed} failed={failed} skipped={skipped} result={s.get(\"result\")}")
+result = s.get("result")   # no quotes inside the f-strings: the runner Python (< 3.12) rejects them (CI 49138927124)
+print(f"iOS tests: total={total} passed={passed} failed={failed} skipped={skipped} result={result}")
 bad = []
 if total == 0 or passed == 0: bad.append("zero tests executed")
 if failed: bad.append(f"{failed} failed")
 if skipped: bad.append(f"{skipped} skipped (a skipped required test is unverified)")
-if s.get("result") not in ("Passed",): bad.append(f"result {s.get(\"result\")}")
+if result not in ("Passed",): bad.append(f"result {result}")
 if bad:
     print("::error::iOS tests unverified: " + "; ".join(bad)); sys.exit(1)
 '
