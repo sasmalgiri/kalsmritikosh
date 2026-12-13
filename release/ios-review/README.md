@@ -21,24 +21,41 @@ Reset route: Start ▸ Show the sample again. To start completely fresh: delete 
 Start ▸ "Set up with your Mac" lists the four steps with the Mac's real menu paths
 (Settings ▸ Your data ▸ Sync through a folder; Settings ▸ Your data ▸ Export signed snapshot…).
 
-## 3. Fixtures still to produce (not in this repository yet)
+## 3. Signed fixtures (made at submission with the owner's passphrase)
 
-The instructions ask for a fictional **signed snapshot**, its **known test fingerprint**, a **separate reviewer
-passphrase** (kept only in the App Review notes, never in the app or this repository's code) and a **disposable sync
-folder** with expected results. They are not produced yet, for this precise reason:
+The generator is `KalsmritikoshTests/ReviewerFixtureTests.swift` (`ReviewerFixtureGenerator`); run it with
+`scripts/ios-review/make-reviewer-fixtures.sh <empty output folder>` on a Mac with Xcode, at submission time.
 
-- The Mac app signs snapshots and sync batches with the Mac's own device key (`ConformanceSigningKey`, in that Mac's
-  keychain). Producing review fixtures with it would put the owner's real signing identity into public review material,
-  and the agent may not use the owner's keychain.
-- What is needed: a fixture generator that signs with a **disposable key made for the fixture** (the viewer accepts any
-  valid signature and shows the sender as "unknown" until the fingerprint is compared, which is exactly what a reviewer
-  should see), builds the snapshot from the bundled fictional sample, and writes a sync folder with two batches.
-- The reviewer passphrase must be chosen by the owner at submission time and entered only in App Store Connect's review
-  notes.
+- **Keys.** The snapshot is signed with a P-256 key and the sync batches with an Ed25519 device key, both made during
+  generation and never stored — never this Mac's device key (`ConformanceSigningKey`) or the owner's sync keys. The test
+  checks the snapshot's fingerprint differs from this Mac's. Each generation gives new keys, so the fingerprint to give the
+  reviewer is the one in that run's `fixture-record.json` (copied here as `release/ios-review/fixture-record.json` by the
+  script; no such file exists until the owner generates the submission's fixtures).
+- **Passphrase.** The owner chooses the reviewer passphrase at submission; the script asks for it (not echoed), passes it
+  to the generator in a private temporary file and deletes the file. It is never written to the fixtures, the record or
+  this repository; it goes only into App Store Connect's review notes. The test checks no fixture file contains it.
+- **Content.** The snapshot is the bundled fictional sample (four documents of "Harbour Lane Supplies") as a version-2
+  package with its originals and their names encrypted inside. The sync folder (same passphrase) holds two fictional
+  notes, "Next steps.md" and "Missing page.md", in two signed batches from "Review Mac (fictional)".
 
-Expected results to give the reviewer once they exist: the snapshot opens after comparing the fingerprint and entering
-the passphrase, and the viewer says which kind of package it opened; the sync folder opens with the passphrase and lists the two
-fictional notes; a wrong passphrase says so and, after three tries, that a forgotten passphrase cannot be recovered.
+Expected results (each checked by `generatorEndToEnd`, which always runs, on fixtures made with a random passphrase):
+
+| Step | Expected |
+|---|---|
+| Snapshot tab ▸ open `Kalsmritikosh-Review-Sample.kalsnapshot` | Signature valid; sender "App Review sample (fictional)" shown as unknown until the fingerprint is compared with the one in the review notes; package kind: personal archive, originals encrypted |
+| Enter a wrong passphrase | Refused ("That passphrase does not open this snapshot.") |
+| Enter the reviewer passphrase | The four sample documents are listed |
+| Search `HLS-2041` | Three matching passages (both invoice copies and the treasurer's email) |
+| Open a document's original | Opens under its own name (decrypted only into a private preview) |
+| Your archive tab ▸ choose `Kalsmritikosh-Review-Sync` ▸ reviewer passphrase | Notes "Missing page.md" and "Next steps.md" from "Review Mac (fictional)" |
+| Wrong passphrase for the sync folder | Refused |
+
+Reset route for the fixtures: Snapshot tab ▸ close the snapshot; Your archive ▸ Disconnect (then, if wanted, the
+separate confirmed discard). Copy a fresh `Kalsmritikosh-Review-Sync` folder to start the sync walkthrough again.
+
+Not yet done: the script has not been executed end to end on this Mac (the second full build it needs would take the
+disk below the 6 GB floor); the sandboxed test host must be able to write to the chosen output folder — if it cannot,
+the script stops with "The generator did not write a record". The generator itself ran (`generatorEndToEnd`, macOS, pass).
 
 ## 4. Screenshots
 
