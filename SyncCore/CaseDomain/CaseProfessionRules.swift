@@ -266,6 +266,22 @@ public nonisolated enum GNSearchOutcome: String, Codable, Sendable, CaseIterable
     }
 }
 
+// MARK: - Individual / family (from ResearchRoutes.swift, PersonaSliceStanding.swift)
+
+/// The other side's process state, as they state it.
+public nonisolated enum DisputeExternalState: String, Codable, Sendable, CaseIterable {
+    case notSent, waitingForReply, replied, closedByThem
+    /// Their closing the matter does not settle it for the person until what they asked for was received.
+    public static func closureLeavesOpen(_ e: DisputeExternalState, _ p: DisputePersonalOutcome) -> Bool {
+        e == .closedByThem && p != .remedyReceived
+    }
+}
+
+/// What actually happened for the person — recorded independently of the other side's status.
+public nonisolated enum DisputePersonalOutcome: String, Codable, Sendable, CaseIterable {
+    case pending, remedyReceived, partlyReceived, notReceived
+}
+
 // MARK: - Applying the rules to a job record
 
 public nonisolated enum CaseProfessionRules {
@@ -317,6 +333,16 @@ public nonisolated enum CaseProfessionRules {
         case "gen.research-log":
             guard let o = GNSearchOutcome(rawValue: v["outcome"] ?? ""), o.coverageMissing(v["coverage"]) else { return [] }
             return [CaseJobProblem("coverage", "gen.coverageRequired")]
+        case "ind.fix-it":
+            // An acknowledgement is not a refund: "received" needs the amount received to cover what was asked for.
+            var out = sameCurrency(v, ["amountRequested", "amountReceived"], report: "amountReceived")
+            if v["myOutcome"] == DisputePersonalOutcome.remedyReceived.rawValue, let asked = CaseJobRules.money(v["amountRequested"] ?? "") {
+                let got = CaseJobRules.money(v["amountReceived"] ?? "")
+                if got == nil || (got!.currency == asked.currency && got!.value < asked.value) { out.append(CaseJobProblem("myOutcome", "ind.remedyNotReceived")) }
+            }
+            return out
+        case "ind.secure-share":
+            return v["inspected"] == "no" ? [CaseJobProblem("inspected", "ind.inspectFirst")] : []
         default: return []
         }
     }

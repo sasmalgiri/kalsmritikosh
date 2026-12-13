@@ -214,9 +214,9 @@ public nonisolated struct PaperSent: Codable, Sendable, Equatable, Identifiable 
 }
 
 /// The other side's process state, as they state it.
-public nonisolated enum DisputeExternalState: String, Codable, Sendable {
-    case notSent, waitingForReply, replied, closedByThem
-    public var label: String {
+// The cases and the closure rule are shared (SyncCore/CaseDomain/CaseProfessionRules.swift); the words stay here.
+public extension DisputeExternalState {
+    var label: String {
         switch self {
         case .notSent: return CaseContextText.text("slice.ind.notSent", "Not sent yet")
         case .waitingForReply: return CaseContextText.text("slice.ind.waiting", "Waiting for their reply")
@@ -227,9 +227,8 @@ public nonisolated enum DisputeExternalState: String, Codable, Sendable {
 }
 
 /// What actually happened for the person — recorded independently of the other side's status.
-public nonisolated enum DisputePersonalOutcome: String, Codable, Sendable {
-    case pending, remedyReceived, partlyReceived, notReceived
-    public var label: String {
+public extension DisputePersonalOutcome {
+    var label: String {
         switch self {
         case .pending: return CaseContextText.text("slice.ind.pending", "Nothing received yet")
         case .remedyReceived: return CaseContextText.text("slice.ind.received", "What I asked for was received")

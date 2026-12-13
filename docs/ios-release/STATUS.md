@@ -112,7 +112,7 @@ ledger with the §7 contract; a phone case reaches the Mac as a package (S7: rea
 
 ## Jobs (Appendix A)
 
-168 jobs, 65 pilot and 103 expansion, in `JOBS.csv`. iOS implemented (shared logic + screens, Mac-host tests pass, iOS compiled but not run): the six investigator pilot jobs `inv.case-intake`, `inv.evidence-custody`, `inv.ask`, `inv.contradiction-gap`, `inv.findings`, `inv.closure`. None is accepted: no simulator or device run, no practitioner review. The other 162 jobs: not implemented on iOS. Device verified: 0. Practitioner reviewed: 0.
+168 jobs, 65 pilot and 103 expansion, in `JOBS.csv`. iOS implemented (shared logic + screens, Mac-host tests pass): all 65 pilot jobs — inv 6 (iOS Simulator pass in CI 49142612885), law 7, hr 7, fa 7, siu 7, jrn 8, res 8, gen 8, ind 7 (compiled for iOS, not yet run on a simulator). None is accepted: no device run, no practitioner review. The 103 expansion jobs: not implemented on iOS. Device verified: 0. Practitioner reviewed: 0.
 
 ### Professional pilot journeys (§8, fifth session 2026-12-14)
 
@@ -135,6 +135,20 @@ practitioner approval is claimed.
 | jrn | 8 | 8 | ProfessionalPilotTests/journalistPilot — pass | compiled (build-for-testing), not run | 0 | 0 |
 | res | 8 | 8 | ProfessionalPilotTests/researcherPilot — pass | compiled (build-for-testing), not run | 0 | 0 |
 | gen | 8 | 8 | ProfessionalPilotTests/genealogistPilot — pass | compiled (build-for-testing), not run | 0 | 0 |
+| ind | 7 | 7 | ProfessionalPilotTests/individualPilot — pass | compiled (build-for-testing), not run | 0 | 0 |
+| **Total** | **65** | **65** | 12 tests in ProfessionalPilotTests + the earlier standalone suites | iOS: compiled for the simulator and devices; CI run pending | **0** | **0** |
+
+Also in ProfessionalPilotTests: `sharedRules` (pilot-pack scope, catalogue of 65 in the §8 order, field checks), `migrationV4`
+(v3 store with a citation and its review flag migrated, both kept), `reconcilesWithWorkCenter` (Mac only: every pilot job's
+document type and posting operation equal WCJobDefinitionsData), `jobRecordsTravel` (S7: a job record, its decision and
+citation reach another device once; competing revision 2 made on two devices is kept as a conflict).
+
+What the 59 new jobs do not have yet (recorded per row in JOBS.csv): no simulator or device run (narrow and iPad layouts
+are built — record beside its passages on iPad — but not seen); no practitioner review; general workflow except where an
+explicit IN + lawyer.litigation (India pilot) or GB-ENG/GB-WLS + investigator.policing/internal (England and Wales pilot)
+case fits — the phone only labels the pilot, it adds no pilot-specific steps; reminders are kept and listed, no
+notification is scheduled; SIU disposition words are the general scheme's (no US bodies named); the 103 expansion jobs are
+not implemented.
 
 Reconciliation with `Kalsmritikosh/WorkCenter/WCJobDefinitionsData.swift`:
 
@@ -210,3 +224,14 @@ job ios-viewer-tests: 31 discovered / 31 executed / 0 failed.
 
 JOBS.csv is unchanged by S7: continuing between devices is not one of the 168 job rows; it applies to every job's records.
 
+
+### Runs on 2026-12-14 (fifth session: §8 professional pilots)
+
+| Destination | Command | Discovered / executed | Result |
+|---|---|---|---|
+| macOS (My Mac) | Xcode RunSomeTests: ProfessionalPilotTests | 12 / 12 | pass (lawyer, HR, forensic, SIU, journalist, researcher, genealogist, individual, sharedRules, migrationV4, reconcilesWithWorkCenter, jobRecordsTravel); earlier failing runs fixed: forensic report re-checked its own row as a new one (exceedsOutstanding), two test expectations (a repeated send carries the sender's new log rows; "Llanover" also appears in the namesake comparison) |
+| macOS (My Mac) | ProfessionalPilotTests + StandaloneCaseStore, StandaloneSlice, PhoneCaseImport, SEC07ErasureReach, SmartMapS9, LocalizationCatalogue, PersonaSlice | 56 / 56 | pass |
+| macOS (My Mac) | suites touching the moved rules: CaseIssuance, FormStandardsA/B/C/CFollowUp/B6B9, GapReviewE08, PersonaSlice, PersonaSliceScreen, PrivilegeLog, ProcedureOutput, ProcedurePack, ProcedurePilot, StandaloneContinuity, JobOutcomeMatrix, ALCOAGroup4, InvestigationCaseSimulation, WorkplaceInvestigation, GUIWalkFixes20261209, SmartMapS11, SIUReferral, StudioRecordRepository, PractitionerFixes, CaseErasure, FactCheckMemo, PersonaDeliverables2 | ~330 | pass; twice a multi-suite run lost one test host at launch ("crashed with signal kill before establishing connection", tests "no result") — rerun alone, pass |
+| iOS Simulator (generic) | `xcodebuild -scheme KalsmritikoshViewer -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build-for-testing` | compiled / 0 executed | TEST BUILD SUCCEEDED |
+| iOS device (generic) | `xcodebuild -scheme KalsmritikoshViewer -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build` | — | BUILD SUCCEEDED |
+| macOS (My Mac) | `bash ci/guards/run-all.sh`; `python3 scripts/l10n/l10n.py check`; model-name grep | — | guards clean; l10n 0 problems (≈500 new viewer strings, ten machine-draft translations each); grep count 25 (unchanged) |

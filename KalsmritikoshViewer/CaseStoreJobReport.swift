@@ -154,6 +154,10 @@ extension CaseStore {
             guard !open.isEmpty else { return [] }
             return [.init(style: .body, text: ViewerText.text("report.hr.notDecided", "Not decided in this memo", language: lang) + ": "
                           + open.map(\.title).joined(separator: "; "))]
+        case "ind.fix-it":
+            guard let e = DisputeExternalState(rawValue: r.fields["theirState"] ?? ""), let p = DisputePersonalOutcome(rawValue: r.fields["myOutcome"] ?? ""),
+                  DisputeExternalState.closureLeavesOpen(e, p) else { return [] }
+            return [.init(style: .body, text: ViewerText.text("report.ind.closedOpen", "They closed it, but what was asked for has not been received — still open.", language: lang))]
         case "jrn.fact-verification":
             let parties = try repliesAffecting(db, r)
             guard !parties.isEmpty else { return [] }

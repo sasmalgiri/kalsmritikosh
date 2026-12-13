@@ -78,6 +78,13 @@ nonisolated enum ProfessionalJobWords {
         case "gen.conflicts": return ViewerText.text("job.gen.conflicts", "Resolve conflicting evidence", language: l)
         case "gen.proof-argument": return ViewerText.text("job.gen.proof-argument", "Write proof argument", language: l)
         case "gen.close-question": return ViewerText.text("job.gen.close-question", "Complete research question", language: l)
+        case "ind.personal-records": return ViewerText.text("job.ind.personal-records", "Start my file", language: l)
+        case "ind.document-vault": return ViewerText.text("job.ind.document-vault", "Original documents", language: l)
+        case "ind.reminders": return ViewerText.text("job.ind.reminders", "Dates and reminders", language: l)
+        case "ind.ask": return ViewerText.text("job.ind.ask", "Find an answer in my papers", language: l)
+        case "ind.fix-it": return ViewerText.text("job.ind.fix-it", "My next steps", language: l)
+        case "ind.secure-share": return ViewerText.text("job.ind.secure-share", "Share a redacted copy", language: l)
+        case "ind.close-matter": return ViewerText.text("job.ind.close-matter", "Finish my file", language: l)
         default: return jobID
         }
     }
@@ -308,6 +315,24 @@ nonisolated enum ProfessionalJobWords {
         case "correlation": return ViewerText.text("jobfield.correlation", "Correlation of the evidence", language: l)
         case "remainingLeads": return ViewerText.text("jobfield.remainingLeads", "Remaining leads", language: l)
         case "revisionTrigger": return ViewerText.text("jobfield.revisionTrigger", "New evidence that would justify revision", language: l)
+        case "problem": return ViewerText.text("jobfield.problem", "The problem", language: l)
+        case "counterparty": return ViewerText.text("jobfield.counterparty", "Who it is with", language: l)
+        case "remedyWanted": return ViewerText.text("jobfield.remedyWanted", "What I want", language: l)
+        case "recordsHeld": return ViewerText.text("jobfield.recordsHeld", "Papers I already have", language: l)
+        case "sentBy": return ViewerText.text("jobfield.sentBy", "Who sent it", language: l)
+        case "originalKeptAt": return ViewerText.text("jobfield.originalKeptAt", "Where the original is kept", language: l)
+        case "what": return ViewerText.text("jobfield.what", "What", language: l)
+        case "action": return ViewerText.text("jobfield.action", "Next action", language: l)
+        case "expectedProof": return ViewerText.text("jobfield.expectedProof", "Proof that it was done", language: l)
+        case "theirState": return ViewerText.text("jobfield.theirState", "Their status", language: l)
+        case "myOutcome": return ViewerText.text("jobfield.myOutcome", "What actually happened for me", language: l)
+        case "amountRequested": return ViewerText.text("jobfield.amountRequested", "Amount asked for", language: l)
+        case "amountReceived": return ViewerText.text("jobfield.amountReceived", "Amount received", language: l)
+        case "documents": return ViewerText.text("jobfield.documents", "Documents to share (only these)", language: l)
+        case "inspected": return ViewerText.text("jobfield.inspected", "I looked at the copy before sharing", language: l)
+        case "finalResponse": return ViewerText.text("jobfield.finalResponse", "Final response or outcome", language: l)
+        case "packetKept": return ViewerText.text("jobfield.packetKept", "Where the issued packet is kept", language: l)
+        case "futureReminders": return ViewerText.text("jobfield.futureReminders", "Reminders that stay active", language: l)
         default: return id
         }
     }
@@ -401,6 +426,23 @@ nonisolated enum ProfessionalJobWords {
         case "partial": return ViewerText.text("jobchoice.partial", "Partly searched", language: l)
         case "keptDistinct": return ViewerText.text("jobchoice.keptDistinct", "Kept as two people", language: l)
         case "samePerson": return ViewerText.text("jobchoice.samePerson", "The same person (reviewed match)", language: l)
+        case "receipt": return ViewerText.text("jobchoice.receipt", "Receipt", language: l)
+        case "complaint": return ViewerText.text("jobchoice.complaint", "Complaint", language: l)
+        case "acknowledgement": return ViewerText.text("jobchoice.acknowledgement", "Acknowledgement", language: l)
+        case "refundNotice": return ViewerText.text("jobchoice.refundNotice", "Refund notice", language: l)
+        case "letter": return ViewerText.text("jobchoice.letter", "Letter", language: l)
+        case "deadline": return ViewerText.text("jobchoice.deadline", "Deadline", language: l)
+        case "appointment": return ViewerText.text("jobchoice.appointment", "Appointment", language: l)
+        case "renewal": return ViewerText.text("jobchoice.renewal", "Renewal", language: l)
+        case "promisedReply": return ViewerText.text("jobchoice.promisedReply", "Promised reply", language: l)
+        case "done": return ViewerText.text("jobchoice.done", "Done", language: l)
+        case "notSent": return ViewerText.text("jobchoice.notSent", "Not sent yet", language: l)
+        case "waitingForReply": return ViewerText.text("jobchoice.waitingForReply", "Waiting for their reply", language: l)
+        case "closedByThem": return ViewerText.text("jobchoice.closedByThem", "Closed by them", language: l)
+        case "pending": return ViewerText.text("jobchoice.pending", "Nothing received yet", language: l)
+        case "remedyReceived": return ViewerText.text("jobchoice.remedyReceived", "What I asked for was received", language: l)
+        case "partlyReceived": return ViewerText.text("jobchoice.partlyReceived", "Partly received", language: l)
+        case "notReceived": return ViewerText.text("jobchoice.notReceived", "Not received", language: l)
         default: return PrivilegeBasis.allCases.first { $0.code == v }.map { $0.label } ?? v
         }
     }
@@ -447,6 +489,8 @@ nonisolated enum ProfessionalJobWords {
         case "res.quotationWithoutReference": return ViewerText.text("jobrule.res.quotationWithoutReference", "A quotation cites an item whose archival reference is not in the bibliography.", language: l)
         case "gen.coverageRequired": return ViewerText.text("jobrule.gen.coverageRequired", "A search that found nothing (or only part) needs the coverage searched.", language: l)
         case "gen.conflictUnresolved": return ViewerText.text("jobrule.gen.conflictUnresolved", "A conflict the proof relies on is not resolved.", language: l)
+        case "ind.remedyNotReceived": return ViewerText.text("jobrule.ind.remedyNotReceived", "An acknowledgement is not a refund: the amount received does not cover what was asked for.", language: l)
+        case "ind.inspectFirst": return ViewerText.text("jobrule.ind.inspectFirst", "Look at the copy before sharing it.", language: l)
         default: return r
         }
     }

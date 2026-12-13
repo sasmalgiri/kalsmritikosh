@@ -125,6 +125,14 @@ struct ProfessionalPilotTests {
         #expect(CaseJobRules.choices(priv, priv.field("classification")!, country: "FR") == ["gen.legalAdvice", "gen.confidential", "none"])
         let p = CaseJobRules.check(priv, ["document": "x", "classification": "in.litigation", "disposition": "produced", "description": "d"], country: "IN")
         #expect(Set(p) == [CaseJobProblem("basis", "privilege.basisRequired"), CaseJobProblem("disposition", "privilege.withheldButProduced")])
+        // 65 pilot jobs: inv 6, law 7, hr 7, fa 7, siu 7, jrn 8, res 8, gen 8, ind 7 (§8 table), each with the Mac's rule.
+        let counts = Dictionary(grouping: CaseJobCatalog.pilot, by: { String($0.id.split(separator: ".")[0]) }).mapValues(\.count)
+        #expect(counts == ["inv": 6, "law": 7, "hr": 7, "fa": 7, "siu": 7, "jrn": 8, "res": 8, "gen": 8, "ind": 7])
+        #expect(Set(CaseJobCatalog.pilot.map(\.id)).count == 65)
+        for p in WorkPersona.allCases where p != .contentCreator {
+            #expect(CaseJobCatalog.pilot(forPersona: p.rawValue).first?.id == CaseTemplateSuggestion.suggested(forPersona: p.rawValue), "\(p): the suggested template is the first pilot job")
+            #expect(CaseJobCatalog.pilot(forPersona: p.rawValue).map(\.pilotOrder) == Array(1...CaseJobCatalog.pilot(forPersona: p.rawValue).count))
+        }
         #expect(CaseJobRules.money("600000.00 EUR")?.value == Decimal(600000) && CaseJobRules.money("$500") == nil && CaseJobRules.money("500") == nil)
     }
 
@@ -145,6 +153,38 @@ struct ProfessionalPilotTests {
         }
     }
     #endif
+
+    @Test("S7 with job records: a professional record, its revisions, decision and citation travel to another device once; revisions made differently on two devices while apart are both kept as a conflict")
+    func jobRecordsTravel() async throws {
+        let f = try await PilotFixture.make("jobsync"); defer { f.cleanUp() }
+        let padRoot = try CaseStoreFixture.root("jobsync-pad"); defer { try? FileManager.default.removeItem(at: padRoot) }
+        let pad = CaseStore(root: padRoot, keyring: MemoryCaseKeyring())
+        #expect(await pad.open() == .ready)
+        let c = try await f.openCase("Mehta v. Orion", .lawyer, country: "IN", assignment: "lawyer.litigation", jurisdiction: "IN-MH", recipients: ["Client"])
+        _ = try await f.source("Email", ["Please call me about the shipment."], in: c.id)
+        let entry = ["document": "Email of 2 March", "classification": "none", "disposition": "produced", "description": "Shipment email"]
+        let r = try #require(await f.store.saveJobRecord("law.privilege", fields: entry, citing: [try await f.cite("shipment", in: c.id)], in: c.id, as: f.owner).value)
+        _ = await f.store.decideJobRecord(r.id, accept: true, note: "Counsel", as: f.reviewer)
+        let first = try await ContinuityFixture.deliver(f.store, c.id, to: pad, f.dir)
+        #expect(first.refusal == nil && first.applied > 0)
+        let there = try #require(await pad.jobRecord(r.id, as: f.owner).value)
+        #expect(there.fields == entry && there.status == .accepted && there.citations.count == 1)
+        let again = try await ContinuityFixture.deliver(f.store, c.id, to: pad, f.dir)
+        #expect(again.refusal == nil)
+        #expect(await pad.jobRecords("law.privilege", in: c.id, as: f.owner).value?.count == 1, "a second delivery adds no duplicate record")
+        let padDecisions = await pad.jobRecord(r.id, as: f.owner).value?.decisions.count
+        let padRevisions = await pad.jobRecordRevisionCount(r.id, as: f.owner).value
+        #expect(padDecisions == 1 && padRevisions == 1)
+        // Revision 2 written differently on each device while apart.
+        var a = entry; a["description"] = "Shipment email (phone)"
+        var b = entry; b["description"] = "Shipment email (iPad)"
+        #expect(await f.store.saveJobRecord("law.privilege", fields: a, citing: [try await f.cite("shipment", in: c.id)], revising: r.id, in: c.id, as: f.owner).value?.revision == 2)
+        let padHit = try #require(await pad.findPassages("shipment", in: c.id, as: f.owner).value?.hits.first)
+        #expect(await pad.saveJobRecord("law.privilege", fields: b, citing: [CaseCitationInput(passageID: padHit.id, stance: .supports)], revising: r.id, in: c.id, as: f.owner).value?.revision == 2)
+        let back = try await ContinuityFixture.deliver(pad, c.id, to: f.store, f.dir)
+        #expect(back.conflicts >= 1, "the competing revision is kept and shown, never applied silently")
+        #expect(await f.store.jobRecord(r.id, as: f.owner).value?.fields["description"] == "Shipment email (phone)")
+    }
 
     @Test("Schema v3 → v4: the citations table is rebuilt for job records with every citation and review flag kept, the rollback copy made, foreign keys intact")
     func migrationV4() async throws {
@@ -896,5 +936,89 @@ struct ProfessionalPilotTests {
             reason: "Question answered", recipient: "Client", reopenConditions: "A marriage record naming Ann's father", in: c.id, as: f.owner).value)
         #expect(closed.unresolved.contains { $0.hasPrefix("gen.originals: 1851 census, HO 107/2461") })
         #expect(await store.reopenCase(c.id, reason: "Marriage record found", as: f.owner).value != nil)
+    }
+
+    @Test("Individual / family (7 jobs): start my file → original documents → dates and reminders → find an answer → my next steps → share a redacted copy → finish my file; scenario: a receipt and a complaint scanned, an acknowledgement kept apart from a refund, a reminder set, only the selected documents exported")
+    func individualPilot() async throws {
+        let f = try await PilotFixture.make("ind"); defer { f.cleanUp() }
+        var store = f.store
+        let c = try await f.openCase("Refund for the broken washing machine", .individual, country: "IN", assignment: "individual.refund", jurisdiction: "IN-DL",
+                                     recipients: ["Consumer helpline"])
+        let start = ["problem": "Washing machine failed in a week; refund refused", "counterparty": "BrightHome Appliances", "remedyWanted": "Full refund of INR 32,500",
+                     "recordsHeld": "Receipt, complaint email"]
+        #expect(await store.saveJobRecord("ind.personal-records", fields: start, in: c.id, as: f.viewer).unavailable?.reason == .notPermitted)
+        let opened = try #require(await store.saveJobRecord("ind.personal-records", fields: start, in: c.id, as: f.owner).value)
+
+        // The receipt, the complaint, the company's acknowledgement and an unrelated household paper.
+        let receipt = try await f.source("Receipt BH-5531", ["BrightHome Appliances receipt BH-5531", "Washing machine WM-7 INR 32,500.00 paid 2026-10-02"], in: c.id)
+        let complaint = try await f.source("Complaint email", ["To BrightHome: the machine stopped on 2026-10-09; I ask for a full refund."], in: c.id)
+        let ack = try await f.source("BrightHome acknowledgement", ["We acknowledge your complaint ref CMP-88. We will reply within 14 days."], in: c.id)
+        let unrelated = try await f.source("Electricity bill October", ["Account 4471-99 Aadhaar 1234 5678 9012"], in: c.id)
+        var v = ["item": ack.id.uuidString, "sentBy": "BrightHome Appliances", "receivedDay": "2026-10-11", "kind": "refund"]
+        #expect(await store.saveJobRecord("ind.document-vault", fields: v, in: c.id, as: f.owner).unavailable?.intended == "kind:choice")
+        v["kind"] = "acknowledgement"
+        let vault = try #require(await store.saveJobRecord("ind.document-vault", fields: v, in: c.id, as: f.owner).value)
+        _ = await store.saveJobRecord("ind.document-vault", fields: ["item": receipt.id.uuidString, "sentBy": "BrightHome Appliances", "receivedDay": "2026-10-02",
+                                                                     "kind": "receipt", "originalKeptAt": "Blue folder, kitchen drawer"], in: c.id, as: f.owner)
+
+        // ind.reminders — the promised reply date taken from the acknowledgement.
+        let reminder = try #require(await store.saveJobRecord("ind.reminders", fields: [
+            "what": "BrightHome's promised reply", "dueDay": "2026-10-25", "kind": "promisedReply", "basis": "Acknowledgement of 11 Oct: 'reply within 14 days'",
+            "owner": "Asha", "status": "open"], citing: [try await f.cite("within 14 days", in: c.id)], in: c.id, as: f.owner).value)
+
+        // ind.ask
+        let found = try #require(await store.findPassages("paid 2026-10-02", in: c.id, as: f.owner).value)
+        #expect(await store.recordJobSearch("ind.ask", question: "Which paper proves I paid?", result: found, in: c.id, as: f.owner).value?.citations.first?.evidenceID == receipt.id)
+
+        // ind.fix-it — an acknowledgement is not a refund.
+        var step = ["action": "Ask for the refund in writing", "recipient": "BrightHome customer care", "dueDay": "2026-10-26", "owner": "Asha",
+                    "expectedProof": "Refund credited to the card", "theirState": "replied", "myOutcome": "remedyReceived",
+                    "amountRequested": "32500.00 INR"]
+        #expect(await store.saveJobRecord("ind.fix-it", fields: step, in: c.id, as: f.owner).unavailable?.intended == "myOutcome:ind.remedyNotReceived",
+                "a reply acknowledging the complaint is not the refund")
+        step["myOutcome"] = "pending"
+        let fix = try #require(await store.saveJobRecord("ind.fix-it", fields: step, citing: [try await f.cite("acknowledge your complaint", in: c.id)], in: c.id, as: f.owner).value)
+        step["theirState"] = "closedByThem"; step["myOutcome"] = "notReceived"
+        let fix2 = try #require(await store.saveJobRecord("ind.fix-it", fields: step, citing: [try await f.cite("acknowledge your complaint", in: c.id)],
+                                                          revising: fix.id, in: c.id, as: f.owner).value)
+        #expect(await store.jobRecordNotes(fix2.id, as: f.owner).value == ["They closed it, but what was asked for has not been received — still open."])
+
+        // ind.secure-share — only the selected documents, the account number withheld, inspected first.
+        var share = ["recipient": "Consumer helpline", "documents": [receipt.id, complaint.id, ack.id].map(\.uuidString).joined(separator: ","),
+                     "purpose": "Support my complaint", "terms": "BH-5531", "inspected": "no"]
+        #expect(await store.saveJobRecord("ind.secure-share", fields: share, in: c.id, as: f.owner).unavailable?.intended == "inspected:ind.inspectFirst")
+        share["inspected"] = "yes"
+        let packet = try #require(await store.saveJobRecord("ind.secure-share", fields: share, in: c.id, as: f.owner).value)
+        // One person on the device's own case: Ravi reviews it.
+        _ = await store.decideJobRecord(packet.id, accept: true, note: "Looked at it", as: f.reviewer)
+        let draft = CaseReportDraft(recipient: "Consumer helpline", language: "en", template: "ind.secure-share", findingIDs: [], jobRecordIDs: [packet.id])
+        let (issue, text, check) = try await f.issueAndRead(draft, in: c.id, on: store)
+        #expect(check.passed)
+        #expect(text.contains(PilotFixture.flat("Complaint email")) && text.contains(PilotFixture.flat("BrightHome acknowledgement")))
+        #expect(!text.contains(PilotFixture.flat("Electricity bill")) && !text.contains("4471-99"), "the unselected household paper is not in the copy")
+        #expect(!text.contains("BH-5531"), "the withheld receipt number is not in the copy")
+        #expect(text.contains(PilotFixture.flat("I looked at the copy before sharing: Yes")))
+        #expect(issue.receipt?.redactionDigests.count == 1)
+
+        // An amended acknowledgement → the next step citing it is looked at again.
+        _ = try await f.amend(ack, ["We acknowledge your complaint ref CMP-88. A refund is not offered."], reason: "Full letter received")
+        #expect(await store.jobRecord(fix.id, as: f.owner).value?.status == .needsReview)
+        #expect(await store.jobRecord(reminder.id, as: f.owner).value?.status == .needsReview)
+
+        store = await f.relaunch()
+        #expect(await store.jobRecord(opened.id, as: f.owner).value?.fields == opened.fields)
+        #expect(await store.jobRecord(vault.id, as: f.owner).value?.fields["kind"] == "acknowledgement")
+
+        // ind.close-matter — the open reminder stays listed and open after closing.
+        let closed = try #require(await store.closeWithJobRecord("ind.close-matter", fields: [
+            "finalResponse": "BrightHome closed the complaint without a refund", "outcome": "notReceived", "packetKept": "Issued copy v1 in the app",
+            "futureReminders": "Consumer forum appeal window"], reason: "Taking it to the consumer forum", recipient: "Consumer helpline",
+            reopenConditions: "BrightHome replies", in: c.id, as: f.owner).value)
+        #expect(closed.unresolved.contains { $0.hasPrefix("ind.reminders: BrightHome's promised reply") })
+        #expect(closed.unresolved.contains { $0.hasPrefix("ind.fix-it: Ask for the refund in writing") })
+        #expect(await store.jobRecord(reminder.id, as: f.owner).value?.fields["status"] == "open", "the reminder stays active")
+        #expect(await store.reopenCase(c.id, reason: "BrightHome replied", as: f.owner).value != nil)
+        #expect(await store.stageHistory(of: c.id, as: f.owner).value?.map(\.closed) == [true, false])
+        _ = unrelated
     }
 }

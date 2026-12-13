@@ -14,7 +14,7 @@ public nonisolated enum CaseJobCatalog {
 
     /// Every pilot job the phone runs as a professional job (the investigator pilot has its own screens; listed for the
     /// work-product register only).
-    public static var pilot: [CaseJobDefinition] { investigator + lawyer + hr + forensic + siu + journalist + researcher + genealogist }
+    public static var pilot: [CaseJobDefinition] { investigator + lawyer + hr + forensic + siu + journalist + researcher + genealogist + individual }
 
     public static func definition(_ id: String) -> CaseJobDefinition? { pilot.first { $0.id == id } }
 
@@ -360,5 +360,46 @@ public nonisolated enum CaseJobCatalog {
             CaseJobField("conclusion", .longText, required: true), CaseJobField("remainingLeads", .longText),
             CaseJobField("revisionTrigger", .longText, required: true),
         ], citations: .none, title: "conclusion"),
+    ]
+
+    // MARK: Individual / family
+
+    static let individual: [CaseJobDefinition] = [
+        CaseJobDefinition("ind.personal-records", .individual, order: 1, pilot: 1, doc: "IMP", op: "open", kind: .intake, fields: [
+            CaseJobField("problem", .longText, required: true), CaseJobField("counterparty", .text, required: true),
+            CaseJobField("remedyWanted", .text, required: true), CaseJobField("recordsHeld", .longText, required: true),
+        ], citations: .none, title: "problem"),
+        CaseJobDefinition("ind.document-vault", .individual, order: 22, pilot: 2, doc: "PRS", op: "seal", kind: .register, fields: [
+            CaseJobField("item", .evidence, required: true), CaseJobField("sentBy", .text, required: true),
+            CaseJobField("receivedDay", .day, required: true),
+            CaseJobField("kind", .choice, required: true, choices: ["receipt", "complaint", "acknowledgement", "refundNotice", "letter", "other"]),
+            CaseJobField("originalKeptAt", .text),
+        ], citations: .none, title: "sentBy"),
+        // Dates come from the papers (the person types them); nothing is calculated from a rule.
+        CaseJobDefinition("ind.reminders", .individual, order: 9, pilot: 3, doc: "RPT", op: "produce", kind: .register, fields: [
+            CaseJobField("what", .text, required: true), CaseJobField("dueDay", .day, required: true),
+            CaseJobField("kind", .choice, required: true, choices: ["deadline", "appointment", "renewal", "promisedReply"]),
+            CaseJobField("basis", .longText, required: true), CaseJobField("owner", .member, required: true),
+            CaseJobField("status", .choice, required: true, choices: ["open", "done"]),
+        ], citations: .optional, title: "what", open: CaseJobCondition("status", ["open"])),
+        ask("ind.ask", .individual, order: 14, pilot: 4),
+        CaseJobDefinition("ind.fix-it", .individual, order: 20, pilot: 5, doc: "RPT", op: "produce", kind: .register, fields: [
+            CaseJobField("action", .text, required: true), CaseJobField("recipient", .text, required: true),
+            CaseJobField("dueDay", .day, required: true), CaseJobField("owner", .member, required: true),
+            CaseJobField("expectedProof", .text, required: true),
+            CaseJobField("theirState", .choice, required: true, choices: DisputeExternalState.allCases.map(\.rawValue)),
+            CaseJobField("myOutcome", .choice, required: true, choices: DisputePersonalOutcome.allCases.map(\.rawValue)),
+            CaseJobField("amountRequested", .money), CaseJobField("amountReceived", .money),
+        ], citations: .optional, title: "action", open: CaseJobCondition("myOutcome", ["pending", "partlyReceived", "notReceived"])),
+        CaseJobDefinition("ind.secure-share", .individual, order: 19, pilot: 6, doc: "EXP", op: "produce", kind: .report, fields: [
+            CaseJobField("recipient", .text, required: true), CaseJobField("documents", .evidence, required: true),
+            CaseJobField("purpose", .longText, required: true), CaseJobField("terms", .longText),
+            CaseJobField("inspected", .yesNo, required: true),
+        ], citations: .none, title: "recipient"),
+        CaseJobDefinition("ind.close-matter", .individual, order: 23, pilot: 7, doc: "EXP", op: "produce", kind: .closure, fields: [
+            CaseJobField("finalResponse", .longText, required: true),
+            CaseJobField("outcome", .choice, required: true, choices: DisputePersonalOutcome.allCases.map(\.rawValue)),
+            CaseJobField("packetKept", .text, required: true), CaseJobField("futureReminders", .longText),
+        ], citations: .none, title: "finalResponse"),
     ]
 }

@@ -84,7 +84,7 @@ extension PersonalDisputeRecord: nonisolated PersonaWorkStanding {
             o.append(DisputeExternalState.waitingForReply.label + (replyPromisedBy.map { " — " + CaseContextText.text("slice.ind.promised", "Reply promised by") + " \($0)" } ?? ""))
         case .replied, .closedByThem: break
         }
-        if externalState == .closedByThem, personalOutcome != .remedyReceived {
+        if DisputeExternalState.closureLeavesOpen(externalState, personalOutcome) {
             o.append(DisputeExternalState.closedByThem.label + " — " + personalOutcome.label)
         }
         // Form standards §B9 — an unpaid refund stays open whatever their portal says; a missing enclosure is flagged.
