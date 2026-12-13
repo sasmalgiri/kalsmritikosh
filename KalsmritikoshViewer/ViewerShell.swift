@@ -182,6 +182,7 @@ struct RootView: View {
             Tab(ViewerText.text("tab.cases", "Cases"), systemImage: "folder") { guarded { CasesTab(workspace: workspace) } }
             Tab(ViewerText.text("tab.capture", "Capture"), systemImage: "camera.viewfinder") { guarded { CaptureTab(workspace: workspace) } }
             Tab(ViewerText.text("tab.review", "Review"), systemImage: "checkmark.seal") { guarded { ReviewTab(workspace: workspace) } }
+            Tab(ViewerText.text("tab.reports", "Reports"), systemImage: "doc.richtext") { guarded { ReportsTab(workspace: workspace) } }
             TabSection(ViewerText.text("tab.companion", "With your Mac")) {
                 Tab(ViewerText.text("tab.archive", "Your archive"), systemImage: "arrow.triangle.2.circlepath") { guarded { SyncLibraryView(library: library) } }
                 Tab(ViewerText.text("tab.snapshot", "Snapshot"), systemImage: "archivebox") { guarded { ContentView() } }

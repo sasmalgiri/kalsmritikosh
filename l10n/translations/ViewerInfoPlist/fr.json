@@ -5,5 +5,6 @@
  },
  "NSCameraUsageDescription": "Numérisez des documents et prenez des photos ou vidéos comme preuves, conservées sur cet appareil.",
  "NSFaceIDUsageDescription": "Déverrouillez votre archive Investigations Made Easy avec Face ID.",
- "NSMicrophoneUsageDescription": "Enregistrez un entretien accepté par la personne, conservé sur cet appareil comme preuve."
+ "NSMicrophoneUsageDescription": "Enregistrez un entretien accepté par la personne, conservé sur cet appareil comme preuve.",
+ "NSSpeechRecognitionUsageDescription": "Convertit un entretien enregistré en texte sur cet appareil, afin qu'il puisse être recherché et cité avec ses horodatages. Rien n'est envoyé."
 }

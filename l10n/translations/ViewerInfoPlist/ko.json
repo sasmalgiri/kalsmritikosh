@@ -5,5 +5,6 @@
  },
  "NSCameraUsageDescription": "문서를 스캔하고 증거로 사진이나 동영상을 촬영합니다. 이 기기에 보관됩니다.",
  "NSFaceIDUsageDescription": "Face ID로 Investigations Made Easy 보관 자료의 잠금을 해제합니다.",
- "NSMicrophoneUsageDescription": "당사자가 동의한 인터뷰를 녹음하여 증거로 이 기기에 보관합니다."
+ "NSMicrophoneUsageDescription": "당사자가 동의한 인터뷰를 녹음하여 증거로 이 기기에 보관합니다.",
+ "NSSpeechRecognitionUsageDescription": "녹음된 면담을 이 기기에서 텍스트로 변환하여 시간 정보와 함께 검색하고 인용할 수 있도록 합니다. 아무것도 전송되지 않습니다."
 }

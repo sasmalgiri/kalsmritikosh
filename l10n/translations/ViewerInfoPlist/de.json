@@ -5,5 +5,6 @@
  },
  "NSCameraUsageDescription": "Dokumente scannen und Fotos oder Videos als Beweismittel aufnehmen, gespeichert auf diesem Gerät.",
  "NSFaceIDUsageDescription": "Entsperren Sie Ihr Investigations-Made-Easy-Archiv mit Face ID.",
- "NSMicrophoneUsageDescription": "Ein Interview aufnehmen, dem die Person zugestimmt hat, gespeichert auf diesem Gerät als Beweismittel."
+ "NSMicrophoneUsageDescription": "Ein Interview aufnehmen, dem die Person zugestimmt hat, gespeichert auf diesem Gerät als Beweismittel.",
+ "NSSpeechRecognitionUsageDescription": "Wandelt eine aufgezeichnete Befragung auf diesem Gerät in Text um, damit sie mit ihren Zeitmarken durchsucht und zitiert werden kann. Es wird nichts gesendet."
 }

@@ -5,5 +5,6 @@
  },
  "NSCameraUsageDescription": "Digitalize documentos e tire fotos ou vídeos como provas, mantidos neste dispositivo.",
  "NSFaceIDUsageDescription": "Desbloqueie o seu arquivo do Investigations Made Easy com o Face ID.",
- "NSMicrophoneUsageDescription": "Grave uma entrevista com o consentimento da pessoa, mantida neste dispositivo como prova."
+ "NSMicrophoneUsageDescription": "Grave uma entrevista com o consentimento da pessoa, mantida neste dispositivo como prova.",
+ "NSSpeechRecognitionUsageDescription": "Transforma uma entrevista gravada em texto neste dispositivo, para que possa ser pesquisada e citada com seus horários. Nada é enviado a lugar nenhum."
 }

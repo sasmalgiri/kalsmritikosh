@@ -321,14 +321,14 @@ struct CaseDetailView: View {
     @State private var log: [CaseLogEntry] = []
     @State private var newTask = ""
     @State private var problem: String?
+    @State private var board: CaseBoard?
 
     var body: some View {
         List {
-            Section {
-                Text(standalone.setup.question.isEmpty ? standalone.setup.title : standalone.setup.question).font(.title3.bold())
-                Label(nextAction, systemImage: "arrow.forward.circle").font(.callout)
-            }
+            // S4 — the question, position, missing proof and one next action above the fold.
+            CaseBoardSection(workspace: workspace, caseID: standalone.id, board: board)
             if let problem { Section { Text(problem).foregroundStyle(.orange) } }
+            CaseWorkSections(workspace: workspace, standalone: standalone, board: board)
             Section(ViewerText.text("case.context", "Context")) {
                 LabeledContent(ViewerText.text("case.new.profession", "Profession"), value: ViewerCaseWords.profession(standalone.setup.personaID))
                 LabeledContent(ViewerText.text("case.new.assignment", "Assignment"), value: ViewerCaseWords.assignment(standalone.setup.assignmentID))
@@ -361,11 +361,7 @@ struct CaseDetailView: View {
         }
         .navigationTitle(standalone.setup.title)
         .task(id: standalone.id) { await reload() }
-    }
-
-    private var nextAction: String {
-        evidence.isEmpty ? ViewerText.text("case.next.capture", "Next: add the first evidence under Capture.")
-                         : ViewerText.text("case.next.review", "Next: review each item under Review.")
+        .refreshable { await reload() }
     }
 
     private func reload() async {
@@ -373,6 +369,10 @@ struct CaseDetailView: View {
         evidence = await s.evidenceList(in: id, as: a).value ?? []
         tasks = await s.tasks(in: id, as: a).value ?? []
         log = await s.log(id, as: a).value ?? []
+        switch await s.board(id, as: a) {
+        case .available(let b): board = b
+        case .unavailable(let u): problem = CaseWords.reason(u.reason)
+        }
     }
 
     private func addTask() async {
@@ -462,6 +462,9 @@ struct EvidenceDetailView: View {
                     ForEach(r.custody, id: \.seq) { c in
                         Text(verbatim: "\(c.at.formatted(date: .abbreviated, time: .shortened)) (\(c.timeZone)) · \(c.actor) · \(CaseWords.action(c.action)) — \(c.detail)").font(.caption)
                     }
+                }
+                if r.context.caseID != nil {
+                    EvidenceWorkSection(workspace: workspace, record: r) { await reload() }
                 }
                 if r.context.caseID == nil, let active = workspace.activeCase {
                     Section {
