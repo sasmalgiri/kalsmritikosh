@@ -104,6 +104,111 @@ public nonisolated enum WIAllegationOutcome: String, Codable, Sendable, CaseIter
     case substantiated, notSubstantiated, partlySubstantiated, inconclusive
 }
 
+// MARK: - Forensic accountant (from ForensicSchedule.swift — form standards §A3)
+
+/// Why a line cannot reverse the line it names.
+public nonisolated enum FAReversalProblem: String, Codable, Sendable, Equatable {
+    case selfReference, originalMissing, reversalNotReadable, originalNotEligible, chained, alsoPaired, crossCurrency, sameDirection, exceedsOutstanding
+}
+
+/// A schedule line as the reversal rule reads it: its exact signed value (nil: not readable), stated currency, the line
+/// it reverses, the line it is paired with, and a recorded treatment of a currency difference.
+public nonisolated struct FAReversalLine: Sendable, Equatable {
+    public let id: UUID
+    public let value: Decimal?
+    public let currency: String
+    public let reversalOf: UUID?
+    public let pairedWith: UUID?
+    public let treatment: String?
+    public init(id: UUID, value: Decimal?, currency: String, reversalOf: UUID?, pairedWith: UUID?, treatment: String?) {
+        self.id = id; self.value = value; self.currency = currency; self.reversalOf = reversalOf; self.pairedWith = pairedWith; self.treatment = treatment
+    }
+}
+
+public nonisolated enum FAReversalRule {
+
+    /// Why each line's `reversalOf` does not reconcile (absent: it does, or the line reverses nothing). A full or partial
+    /// reversal must name a distinct, readable original in a stated currency that is not itself a reversal; run in the
+    /// opposite direction; stay within what earlier valid reversals (in schedule order) left outstanding; never also be
+    /// paired; and be in the same currency unless a treatment of the difference is recorded.
+    public static func problems(_ lines: [FAReversalLine]) -> [UUID: FAReversalProblem] {
+        var out: [UUID: FAReversalProblem] = [:]
+        var used: [UUID: Decimal] = [:]
+        for l in lines {
+            guard let oid = l.reversalOf else { continue }
+            if let p = problem(l, original: oid, used: used[oid] ?? 0, lines) { out[l.id] = p; continue }
+            if let o = lines.first(where: { $0.id == oid }), o.currency == l.currency, let r = l.value { used[oid, default: 0] += magnitude(r) }
+        }
+        return out
+    }
+
+    static func problem(_ l: FAReversalLine, original oid: UUID, used: Decimal, _ lines: [FAReversalLine]) -> FAReversalProblem? {
+        if oid == l.id { return .selfReference }
+        guard let o = lines.first(where: { $0.id == oid }) else { return .originalMissing }
+        guard let r = l.value, !l.currency.isEmpty else { return .reversalNotReadable }
+        guard let v = o.value, !o.currency.isEmpty, v != 0 else { return .originalNotEligible }
+        if o.reversalOf != nil || lines.contains(where: { $0.reversalOf == l.id }) { return .chained }
+        if l.pairedWith != nil { return .alsoPaired }
+        if o.currency != l.currency {
+            let treatment = l.treatment?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return treatment.isEmpty ? .crossCurrency : nil
+        }
+        if r == 0 || (r < 0) == (v < 0) { return .sameDirection }
+        if used + magnitude(r) > magnitude(v) { return .exceedsOutstanding }
+        return nil
+    }
+
+    public static func magnitude(_ d: Decimal) -> Decimal { d < 0 ? -d : d }
+
+    /// The valid same-currency reversals of a line (each nets against it).
+    public static func validReversals(of id: UUID, _ lines: [FAReversalLine], problems: [UUID: FAReversalProblem]) -> [FAReversalLine] {
+        guard let o = lines.first(where: { $0.id == id }) else { return [] }
+        return lines.filter { $0.reversalOf == id && problems[$0.id] == nil && $0.currency == o.currency }
+    }
+
+    /// What remains of a movement after its valid reversals (signed, in its currency); nil when it is not readable.
+    public static func outstanding(_ id: UUID, _ lines: [FAReversalLine]) -> Decimal? {
+        guard let v = lines.first(where: { $0.id == id })?.value else { return nil }
+        return validReversals(of: id, lines, problems: problems(lines)).reduce(v) { $0 + ($1.value ?? 0) }
+    }
+}
+
+// MARK: - Insurance SIU (from SIUReferral.swift, SIUReferralRecord.swift)
+
+public nonisolated enum SIUSearchKind: String, Codable, Sendable, CaseIterable {
+    /// The insurer's own claim records, searched here.
+    case localRecords
+    /// A match report someone supplied (the app did not search; it records what was supplied).
+    case suppliedExternalReport
+    /// A search of an outside database made under a named authority.
+    case authorizedExternalSearch
+    /// An external search needs the authority it is made under.
+    public func authorityMissing(_ authority: String?) -> Bool {
+        self == .authorizedExternalSearch && (authority ?? "").trimmingCharacters(in: .whitespaces).isEmpty
+    }
+}
+
+public nonisolated enum SIUDisposition: String, Codable, Sendable, CaseIterable, Equatable {
+    case returnToClaims, referDOI, referNICB, referLawEnforcement
+    public var label: String {
+        switch self {
+        case .returnToClaims: return "Return to claims — suspicion not substantiated"
+        case .referDOI: return "Refer to the DOI fraud bureau"
+        case .referNICB: return "Refer to NICB"
+        case .referLawEnforcement: return "Refer to law enforcement"
+        }
+    }
+    /// External referrals demand the reasonable-suspicion threshold; returning
+    /// to claims does not (the file just has to show the work).
+    public var isExternalReferral: Bool { self != .returnToClaims }
+}
+
+/// The disposition wording of a scheme (the US referral bodies, or the general words that name none).
+public nonisolated enum SIUDispositionScheme: String, Codable, Sendable {
+    case us, general
+    public static func forCountry(_ c: String?) -> SIUDispositionScheme { c == "US" ? .us : .general }
+}
+
 // MARK: - Applying the rules to a job record
 
 public nonisolated enum CaseProfessionRules {
@@ -120,8 +225,34 @@ public nonisolated enum CaseProfessionRules {
         case "hr.allegations": return allegation(v)
         case "hr.statements":
             return v["difference"] == "material" && blank(v, "allegation") ? [CaseJobProblem("allegation", "hr.materialNeedsAllegation")] : []
+        case "fa.engagement":
+            if let a = v["periodFrom"], let b = v["periodTo"], CaseJobRules.isDay(a), CaseJobRules.isDay(b), b < a { return [CaseJobProblem("periodTo", "hr.periodOrder")] }
+            return []
+        case "fa.tracing-schedule": return sameCurrency(v, ["amount", "openingBalance"], report: "openingBalance")
+        case "fa.expert-report": return sameCurrency(v, ["grossFlow", "estimatedLoss", "offsets", "recoveries"], report: "estimatedLoss")
+        case "siu.claim-intake": return []
+        case "siu.loss-chronology":
+            return v["certainty"] == "exact" && blank(v, "day") ? [CaseJobProblem("day", "siu.exactNeedsDay")] : []
+        case "siu.referral-report":
+            var out: [CaseJobProblem] = []
+            if let k = SIUSearchKind(rawValue: v["searchKind"] ?? ""), k.authorityMissing(v["authority"]) { out.append(CaseJobProblem("authority", "siu.authorityRequired")) }
+            if v["identityStatus"] == "confirmed", blank(v, "identityBasis") { out.append(CaseJobProblem("identityBasis", "required")) }
+            return out
         default: return []
         }
+    }
+
+    /// Amounts that are compared or added are in one currency (no silent conversion).
+    static func sameCurrency(_ v: [String: String], _ keys: [String], report: String) -> [CaseJobProblem] {
+        let currencies = Set(keys.compactMap { v[$0] }.compactMap { CaseJobRules.money($0)?.currency })
+        return currencies.count > 1 ? [CaseJobProblem(report, "fa.currencyMismatch")] : []
+    }
+
+    /// The signed value of a schedule row: a debit leaves the account (negative), a credit arrives (positive).
+    public static func signedAmount(_ v: [String: String]) -> (value: Decimal, currency: String)? {
+        guard let m = CaseJobRules.money(v["amount"] ?? "") else { return nil }
+        let mag = FAReversalRule.magnitude(m.value)
+        return (v["direction"] == "debit" ? -mag : mag, m.currency)
     }
 
     /// The period runs forwards; an outcome only after the allegation was put to the respondent (the Mac's decide rule).

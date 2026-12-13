@@ -84,7 +84,7 @@ extension CaseStore {
             default: problems.append(.recordNotAccepted(id))
             }
             if let to = r.fields["recipient"], !to.isEmpty, to != d.recipient { problems.append(.professional("report.recipientMismatch")) }
-            for p in try crossRecordProblems(db, def, r.fields, caseID) { problems.append(.professional(p.rule)) }
+            for p in try crossRecordProblems(db, def, r.fields, caseID, revising: r.id) { problems.append(.professional(p.rule)) }
             for p in try reportProblems(db, r, d, caseID) { problems.append(.professional(p)) }
             refs.append(CaseReportFindingRef(id: r.id, revision: r.revision))
             lines.append(.init(style: .heading, text: ProfessionalJobWords.title(def.id, language: lang) + (r.title.isEmpty ? "" : ": " + r.title)))
@@ -128,8 +128,36 @@ extension CaseStore {
             guard !open.isEmpty else { return [] }
             return [.init(style: .body, text: ViewerText.text("report.hr.notDecided", "Not decided in this memo", language: lang) + ": "
                           + open.map(\.title).joined(separator: "; "))]
+        case "fa.tracing-schedule":
+            let f = try tracingFigures(db, caseID, row: r.id)
+            var out: [CaseReportLine] = []
+            if let b = f.balance {
+                out.append(.init(style: .body, text: ViewerText.format("report.fa.balance", "Balance on %1$@ after this row: %2$@", language: lang,
+                                                                     r.fields["day"] ?? "", b.1 + " " + FAMoney.format(b.0, currency: b.1))))
+            }
+            if let o = f.outstanding {
+                let mag = FAReversalRule.magnitude(o.0)
+                let line = mag == 0 ? ViewerText.text("report.fa.fullyReversed", "Fully reversed by later rows.", language: lang)
+                    : ViewerText.format("report.fa.unresolved", "Unresolved difference after the rows that reverse it: %1$@", language: lang,
+                                        o.1 + " " + FAMoney.format(mag, currency: o.1))
+                out.append(.init(style: .body, text: line))
+            }
+            return out
         default:
             return []
+        }
+    }
+
+    /// The same notes for a screen (the interface language).
+    func jobRecordNotes(_ id: UUID, as actor: CaseActor) -> CaseOutcome<[String]> {
+        outcome(id.uuidString) {
+            let db = try ledger()
+            guard let caseID = try db.query("SELECT case_id FROM job_records WHERE id = ?;", [.text(id.uuidString)]).first?.s(0).flatMap(UUID.init(uuidString:)),
+                  let r = try jobRecordRow(db, id, revision: nil, restrictedVisible: try seesRestricted(actor, caseID)) else {
+                throw CaseUnavailable(reason: .recordMissing, intended: id.uuidString)
+            }
+            _ = try require(.read, actor, caseID)
+            return try extraLines(db, r, caseID, ProfessionalJobWords.ui).map(\.text)
         }
     }
 }

@@ -130,6 +130,8 @@ practitioner approval is claimed.
 | inv | 6 | 6 | StandaloneSliceTests (earlier sessions) | CI 49142612885 pass | 0 | 0 |
 | law | 7 | 7 | ProfessionalPilotTests/lawyerPilot + sharedRules, migrationV4, reconcilesWithWorkCenter — pass | compiled (build-for-testing), not run | 0 | 0 |
 | hr | 7 | 7 | ProfessionalPilotTests/hrPilot — pass | compiled (build-for-testing), not run | 0 | 0 |
+| fa | 7 | 7 | ProfessionalPilotTests/forensicPilot — pass | compiled (build-for-testing), not run | 0 | 0 |
+| siu | 7 | 7 | ProfessionalPilotTests/siuPilot — pass | compiled (build-for-testing), not run | 0 | 0 |
 
 Reconciliation with `Kalsmritikosh/WorkCenter/WCJobDefinitionsData.swift`:
 

@@ -81,9 +81,9 @@ public nonisolated enum FAScheduleException: Equatable, Sendable {
 }
 
 /// Form standards §A3 — why a line cannot reverse the line it names.
-public nonisolated enum FAReversalProblem: String, Codable, Sendable, Equatable {
-    case selfReference, originalMissing, reversalNotReadable, originalNotEligible, chained, alsoPaired, crossCurrency, sameDirection, exceedsOutstanding
-    public var label: String {
+// The cases and the rule are shared (SyncCore/CaseDomain/CaseProfessionRules.swift, FAReversalRule); the words stay here.
+public extension FAReversalProblem {
+    var label: String {
         switch self {
         case .selfReference: return CaseContextText.text("slice.fa.rev.self", "A movement cannot reverse itself")
         case .originalMissing: return CaseContextText.text("slice.fa.rev.missing", "The movement it reverses is not in the schedule")
@@ -160,41 +160,20 @@ public nonisolated struct ForensicScheduleRecord: PersonaCaseWork, Equatable {
     /// A full or partial reversal must name a distinct, readable original in a stated currency that is not itself a
     /// reversal; run in the opposite direction; stay within what earlier valid reversals (in schedule order) left
     /// outstanding; never also be paired; and be in the same currency unless a treatment of the difference is recorded.
-    public var reversalProblems: [UUID: FAReversalProblem] {
-        var out: [UUID: FAReversalProblem] = [:]
-        var used: [UUID: Decimal] = [:]
-        for l in lines {
-            guard let oid = l.reversalOf else { continue }
-            if let p = problem(l, original: oid, used: used[oid] ?? 0) { out[l.id] = p; continue }
-            if let o = line(oid), o.currency == l.currency, let r = l.reading?.value { used[oid, default: 0] += Self.magnitude(r) }
-        }
-        return out
+    public var reversalProblems: [UUID: FAReversalProblem] { FAReversalRule.problems(reversalLines) }
+
+    /// The schedule's lines as the shared reversal rule reads them.
+    var reversalLines: [FAReversalLine] {
+        lines.map { FAReversalLine(id: $0.id, value: $0.reading?.value, currency: $0.currency, reversalOf: $0.reversalOf,
+                                   pairedWith: $0.pairedWith, treatment: $0.reversalTreatment) }
     }
 
     public func reversalProblem(_ l: FAScheduleLine) -> FAReversalProblem? { reversalProblems[l.id] }
 
-    private func problem(_ l: FAScheduleLine, original oid: UUID, used: Decimal) -> FAReversalProblem? {
-        if oid == l.id { return .selfReference }
-        guard let o = line(oid) else { return .originalMissing }
-        guard let r = l.reading?.value, !l.currency.isEmpty else { return .reversalNotReadable }
-        guard let v = o.reading?.value, !o.currency.isEmpty, v != 0 else { return .originalNotEligible }
-        if o.reversalOf != nil || lines.contains(where: { $0.reversalOf == l.id }) { return .chained }
-        if l.pairedWith != nil { return .alsoPaired }
-        if o.currency != l.currency {
-            let treatment = l.reversalTreatment?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            return treatment.isEmpty ? .crossCurrency : nil
-        }
-        if r == 0 || (r < 0) == (v < 0) { return .sameDirection }
-        if used + Self.magnitude(r) > Self.magnitude(v) { return .exceedsOutstanding }
-        return nil
-    }
-
-    private static func magnitude(_ d: Decimal) -> Decimal { d < 0 ? -d : d }
-
     /// The valid same-currency reversals of a line (each nets against it).
     private func validReversals(of id: UUID, problems: [UUID: FAReversalProblem]) -> [FAScheduleLine] {
-        guard let o = line(id) else { return [] }
-        return lines.filter { $0.reversalOf == id && problems[$0.id] == nil && $0.currency == o.currency }
+        let valid = Set(FAReversalRule.validReversals(of: id, reversalLines, problems: problems).map(\.id))
+        return lines.filter { valid.contains($0.id) }
     }
 
     /// What remains of a movement after its valid reversals (signed, in its currency); nil when it is not readable.

@@ -51,7 +51,7 @@ extension CaseStore {
     }
 
     /// The shared field rules, then what only the case can answer: members, the case's own evidence and records.
-    func jobProblems(_ db: CaseSQL, _ d: CaseJobDefinition, _ values: [String: String], _ caseID: UUID) throws -> [CaseJobProblem] {
+    func jobProblems(_ db: CaseSQL, _ d: CaseJobDefinition, _ values: [String: String], _ caseID: UUID, revising: UUID? = nil) throws -> [CaseJobProblem] {
         var out = CaseJobRules.check(d, values, country: try caseCountry(db, caseID))
         let names = Set(try members(db, caseID).map(\.name))
         for f in d.fields {
@@ -71,7 +71,7 @@ extension CaseStore {
             default: break
             }
         }
-        return out + (try crossRecordProblems(db, d, values, caseID))
+        return out + (try crossRecordProblems(db, d, values, caseID, revising: revising))
     }
 
     /// Field-level problems for a screen (nothing is saved).
@@ -94,7 +94,7 @@ extension CaseStore {
             guard let d = CaseJobCatalog.definition(jobID), !d.fields.isEmpty else { throw CaseUnavailable(reason: .recordMissing, intended: jobID) }
             let db = try ledger()
             let clean = fields.mapValues { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.value.isEmpty }
-            if let p = try jobProblems(db, d, clean, caseID).first { throw CaseUnavailable(reason: .incomplete, intended: p.field + ":" + p.rule) }
+            if let p = try jobProblems(db, d, clean, caseID, revising: revising).first { throw CaseUnavailable(reason: .incomplete, intended: p.field + ":" + p.rule) }
             if d.citations == .required, citing.isEmpty { throw CaseUnavailable(reason: .incomplete, intended: "passages:required") }
             let id = revising ?? UUID()
             var next = 1
@@ -305,8 +305,28 @@ extension CaseStore {
     // MARK: Rules across records
 
     /// Rules that need the case's other records (a production checks the privilege log; …).
-    func crossRecordProblems(_ db: CaseSQL, _ d: CaseJobDefinition, _ v: [String: String], _ caseID: UUID) throws -> [CaseJobProblem] {
+    func crossRecordProblems(_ db: CaseSQL, _ d: CaseJobDefinition, _ v: [String: String], _ caseID: UUID, revising: UUID? = nil) throws -> [CaseJobProblem] {
         switch d.id {
+        case "fa.tracing-schedule":
+            // The Mac's reversal rule over the whole schedule with this row in its place.
+            let me = revising ?? UUID()
+            let lines = try tracingLines(db, caseID, replacing: me, with: v)
+            if let p = FAReversalRule.problems(lines)[me] { return [CaseJobProblem("reversalOf", "fa.reversal." + p.rawValue)] }
+            return []
+        case "siu.referral-report":
+            // A similar name stays a tentative identity until a reviewer has decided the two people are the same.
+            guard v["identityStatus"] == "confirmed" else { return [] }
+            let decided = try db.query("SELECT COUNT(*) FROM identity_decisions WHERE case_id = ? AND decision = 'same';", [.text(caseID.uuidString)]).first?.i(0) ?? 0
+            return decided == 0 ? [CaseJobProblem("identityStatus", "siu.identityNotDecided")] : []
+        case "fa.discrepancies":
+            // A duplicate invoice is not a duplicate payment: that needs two debits in the schedule, neither reversed in full.
+            guard v["exception"] == "duplicatePayment" else { return [] }
+            let lines = try tracingLines(db, caseID, replacing: nil, with: nil)
+            let debits = CaseJobRules.ids(v["rows"]).compactMap(UUID.init(uuidString:)).filter { id in
+                guard let l = lines.first(where: { $0.id == id }), let val = l.value, val < 0 else { return false }
+                return FAReversalRule.outstanding(id, lines) != 0
+            }
+            return debits.count < 2 ? [CaseJobProblem("rows", "fa.duplicatePaymentNeedsTwoDebits")] : []
         case "law.production":
             let log = try jobRecordRows(db, caseID, jobID: "law.privilege", restrictedVisible: true)
             for item in CaseJobRules.ids(v["items"]) {
@@ -319,5 +339,50 @@ extension CaseStore {
         default:
             return []
         }
+    }
+
+    // MARK: Tracing schedule arithmetic (exact, local; the Mac's reversal rule)
+
+    /// The schedule's rows in schedule order (day, then entry), optionally with one row's values in place of its saved ones.
+    func tracingRows(_ db: CaseSQL, _ caseID: UUID, replacing id: UUID?, with v: [String: String]?) throws -> [(id: UUID, fields: [String: String])] {
+        var rows = try jobRecordRows(db, caseID, jobID: "fa.tracing-schedule", restrictedVisible: true).map { ($0.id, $0.fields) }
+        if let id, let v {
+            if let i = rows.firstIndex(where: { $0.0 == id }) { rows[i] = (id, v) } else { rows.append((id, v)) }
+        }
+        let indexed = rows.enumerated().map { ($0.offset, $0.element) }
+        return indexed.sorted { a, b in
+            let da = a.1.1["day"] ?? "", db = b.1.1["day"] ?? ""
+            return da == db ? a.0 < b.0 : da < db
+        }.map { (id: $0.1.0, fields: $0.1.1) }
+    }
+
+    func tracingLines(_ db: CaseSQL, _ caseID: UUID, replacing id: UUID?, with v: [String: String]?) throws -> [FAReversalLine] {
+        try tracingRows(db, caseID, replacing: id, with: v).map { r in
+            let signed = CaseProfessionRules.signedAmount(r.fields)
+            let rev = CaseJobRules.ids(r.fields["reversalOf"]).first.flatMap(UUID.init(uuidString:))
+            return FAReversalLine(id: r.id, value: signed?.value, currency: signed?.currency ?? "", reversalOf: rev, pairedWith: nil, treatment: r.fields["treatment"])
+        }
+    }
+
+    /// A row's as-of balance (its account's stated opening balance plus every movement up to and including it, in the
+    /// same currency) and, for a movement others reverse, what remains not reversed. nil parts when not computable.
+    func tracingFigures(_ db: CaseSQL, _ caseID: UUID, row: UUID) throws -> (balance: (Decimal, String)?, outstanding: (Decimal, String)?, reversed: Bool) {
+        let rows = try tracingRows(db, caseID, replacing: nil, with: nil)
+        let lines = try tracingLines(db, caseID, replacing: nil, with: nil)
+        guard let me = rows.first(where: { $0.id == row }), let mine = CaseProfessionRules.signedAmount(me.fields) else { return (nil, nil, false) }
+        let account = me.fields["account"] ?? ""
+        let same = rows.filter { ($0.fields["account"] ?? "") == account }
+        var balance: (Decimal, String)?
+        if let opening = same.compactMap({ CaseJobRules.money($0.fields["openingBalance"] ?? "") }).first, opening.currency == mine.currency {
+            var total = opening.value
+            for r in same {
+                if let m = CaseProfessionRules.signedAmount(r.fields), m.currency == mine.currency { total += m.value }
+                if r.id == row { break }
+            }
+            balance = (total, mine.currency)
+        }
+        let reversed = lines.contains { $0.reversalOf == row }
+        let left = reversed ? FAReversalRule.outstanding(row, lines).map { ($0, mine.currency) } : nil
+        return (balance, left, reversed)
     }
 }

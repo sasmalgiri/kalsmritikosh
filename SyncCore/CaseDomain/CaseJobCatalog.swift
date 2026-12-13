@@ -14,7 +14,7 @@ public nonisolated enum CaseJobCatalog {
 
     /// Every pilot job the phone runs as a professional job (the investigator pilot has its own screens; listed for the
     /// work-product register only).
-    public static var pilot: [CaseJobDefinition] { investigator + lawyer + hr }
+    public static var pilot: [CaseJobDefinition] { investigator + lawyer + hr + forensic + siu }
 
     public static func definition(_ id: String) -> CaseJobDefinition? { pilot.first { $0.id == id } }
 
@@ -120,5 +120,96 @@ public nonisolated enum CaseJobCatalog {
             CaseJobField("authorisedBy", .member, required: true), CaseJobField("permittedCommunications", .longText, required: true),
             CaseJobField("reopenCriteria", .longText, required: true), CaseJobField("retention", .longText, required: true),
         ], citations: .none, title: "authorisedBy"),
+    ]
+
+    // MARK: Forensic accountant
+
+    static let forensic: [CaseJobDefinition] = [
+        CaseJobDefinition("fa.engagement", .forensicAccountant, order: 1, pilot: 1, doc: "IMP", op: "open", kind: .intake, fields: [
+            CaseJobField("question", .longText, required: true), CaseJobField("entities", .longText, required: true),
+            CaseJobField("periodFrom", .day, required: true), CaseJobField("periodTo", .day, required: true),
+            CaseJobField("permittedRecords", .longText, required: true), CaseJobField("intendedUsers", .text, required: true),
+            CaseJobField("assumptions", .longText, required: true),
+        ], citations: .none, title: "question"),
+        CaseJobDefinition("fa.workpapers", .forensicAccountant, order: 2, pilot: 2, doc: "PRS", op: "seal", kind: .register, fields: [
+            CaseJobField("index", .text, required: true), CaseJobField("item", .evidence, required: true),
+            CaseJobField("kind", .choice, required: true, choices: ["statement", "ledger", "invoice", "contract", "other"]),
+            CaseJobField("periodCovered", .text), CaseJobField("preparedBy", .member, required: true),
+            CaseJobField("derivedFrom", .records, recordsOf: ["fa.workpapers"]),
+        ], citations: .none, title: "index"),
+        ask("fa.ask", .forensicAccountant, order: 6, pilot: 3),
+        // One row per bank movement: exact amount, stated currency, the account, the bank row it rests on; a credit may
+        // (partly) reverse an earlier debit under the Mac's reversal rule. The purpose stays open until established.
+        CaseJobDefinition("fa.tracing-schedule", .forensicAccountant, order: 7, pilot: 4, doc: "RPT", op: "produce", kind: .register, fields: [
+            CaseJobField("rowID", .text, required: true), CaseJobField("day", .day, required: true), CaseJobField("account", .text, required: true),
+            CaseJobField("direction", .choice, required: true, choices: ["debit", "credit"]), CaseJobField("amount", .money, required: true),
+            CaseJobField("reference", .text, required: true), CaseJobField("openingBalance", .money),
+            CaseJobField("reversalOf", .records, recordsOf: ["fa.tracing-schedule"]), CaseJobField("treatment", .longText),
+            CaseJobField("purpose", .longText),
+        ], citations: .required, title: "rowID", open: CaseJobCondition("purpose", [""])),
+        CaseJobDefinition("fa.discrepancies", .forensicAccountant, order: 9, pilot: 5, doc: "RPT", op: "produce", kind: .register, fields: [
+            CaseJobField("exception", .choice, required: true,
+                         choices: ["brokenChain", "unmatchedTotal", "duplicateInvoice", "duplicatePayment", "missingStatement"]),
+            CaseJobField("description", .longText, required: true), CaseJobField("rows", .records, recordsOf: ["fa.tracing-schedule"]),
+            CaseJobField("request", .longText), CaseJobField("requestedFrom", .text), CaseJobField("dueDay", .day),
+            CaseJobField("disposition", .longText),
+        ], citations: .optional, title: "description", open: CaseJobCondition("disposition", [""])),
+        CaseJobDefinition("fa.expert-report", .forensicAccountant, order: 13, pilot: 6, doc: "RPT", op: "produce", kind: .report, fields: [
+            CaseJobField("recipient", .text, required: true), CaseJobField("schedules", .records, required: true, recordsOf: ["fa.tracing-schedule"]),
+            CaseJobField("exceptions", .records, recordsOf: ["fa.discrepancies"]),
+            CaseJobField("grossFlow", .money), CaseJobField("estimatedLoss", .money), CaseJobField("offsets", .money),
+            CaseJobField("recoveries", .money), CaseJobField("limitations", .longText, required: true),
+        ], citations: .none, title: "recipient"),
+        CaseJobDefinition("fa.closure", .forensicAccountant, order: 16, pilot: 7, doc: "EXP", op: "produce", kind: .closure, fields: [
+            CaseJobField("signedOffBy", .member, required: true), CaseJobField("handedOver", .longText, required: true),
+            CaseJobField("outstandingBalances", .longText), CaseJobField("outstandingDocuments", .longText),
+            CaseJobField("reopenTrigger", .longText, required: true),
+        ], citations: .none, title: "signedOffBy"),
+    ]
+
+    // MARK: Insurance SIU
+
+    static let siu: [CaseJobDefinition] = [
+        CaseJobDefinition("siu.claim-intake", .siu, order: 1, pilot: 1, doc: "IMP", op: "open", kind: .intake, fields: [
+            CaseJobField("referredBy", .text, required: true), CaseJobField("policyNumber", .text, required: true),
+            CaseJobField("claimNumber", .text, required: true), CaseJobField("allegedLoss", .longText, required: true),
+            CaseJobField("lossAmount", .money), CaseJobField("referralReason", .longText, required: true),
+            CaseJobField("authorisedScope", .longText, required: true),
+        ], citations: .none, title: "claimNumber"),
+        CaseJobDefinition("siu.custody", .siu, order: 2, pilot: 2, doc: "PRS", op: "seal", kind: .register, fields: [
+            CaseJobField("item", .evidence, required: true), CaseJobField("source", .text, required: true),
+            CaseJobField("receivedDay", .day, required: true), CaseJobField("receiptDetails", .text, required: true),
+            CaseJobField("access", .longText),
+        ], citations: .none, title: "source"),
+        ask("siu.ask", .siu, order: 7, pilot: 3),
+        // The date as written is kept beside the normalised day, with its certainty and zone; only an independent record
+        // is marked independent.
+        CaseJobDefinition("siu.loss-chronology", .siu, order: 8, pilot: 4, doc: "RPT", op: "produce", kind: .register, fields: [
+            CaseJobField("event", .longText, required: true), CaseJobField("dateAsWritten", .text, required: true),
+            CaseJobField("day", .day), CaseJobField("time", .text), CaseJobField("timeZone", .text, required: true),
+            CaseJobField("certainty", .choice, required: true, choices: ["exact", "approximate", "uncertain"]),
+            CaseJobField("independent", .yesNo, required: true),
+        ], citations: .required, title: "event"),
+        CaseJobDefinition("siu.statements", .siu, order: 10, pilot: 5, doc: "RPT", op: "produce", kind: .register, fields: [
+            CaseJobField("point", .text, required: true), CaseJobField("speakerA", .text, required: true),
+            CaseJobField("speakerB", .text, required: true),
+            CaseJobField("difference", .choice, required: true, choices: ["affectsClaim", "innocentInconsistency", "unclear"]),
+            CaseJobField("nextAction", .longText, required: true), CaseJobField("disposition", .longText),
+        ], citations: .required, title: "point", open: CaseJobCondition("disposition", [""])),
+        CaseJobDefinition("siu.referral-report", .siu, order: 13, pilot: 6, doc: "RPT", op: "produce", kind: .report, fields: [
+            CaseJobField("recipient", .text, required: true),
+            CaseJobField("searchKind", .choice, required: true, choices: SIUSearchKind.allCases.map(\.rawValue)),
+            CaseJobField("searchSource", .text, required: true), CaseJobField("authority", .text),
+            CaseJobField("searchResult", .longText, required: true), CaseJobField("establishedFacts", .longText, required: true),
+            CaseJobField("unresolvedIndicators", .longText, required: true), CaseJobField("alternativeExplanations", .longText, required: true),
+            CaseJobField("identityStatus", .choice, required: true, choices: ["tentative", "confirmed"]), CaseJobField("identityBasis", .longText),
+            CaseJobField("disposition", .choice, required: true, choices: SIUDisposition.allCases.map(\.rawValue)),
+            CaseJobField("chronology", .records, recordsOf: ["siu.loss-chronology"]),
+        ], citations: .optional, title: "recipient"),
+        CaseJobDefinition("siu.closure", .siu, order: 16, pilot: 7, doc: "EXP", op: "produce", kind: .closure, fields: [
+            CaseJobField("disposition", .choice, required: true, choices: SIUDisposition.allCases.map(\.rawValue)),
+            CaseJobField("authorisedBy", .member, required: true), CaseJobField("outstandingIssues", .longText),
+            CaseJobField("retention", .longText, required: true), CaseJobField("reopenTrigger", .longText, required: true),
+        ], citations: .none, title: "disposition"),
     ]
 }

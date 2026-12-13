@@ -209,6 +209,7 @@ struct JobRecordView: View {
     @State private var revisions = 1
     @State private var shown: Int?
     @State private var flags: [CaseReviewFlag] = []
+    @State private var notes: [String] = []
     @State private var note = ""
     @State private var editing = false
     @State private var problem: String?
@@ -258,6 +259,9 @@ struct JobRecordView: View {
                     .onChange(of: shown) { _, _ in Task { await load() } }
                 }
             }
+            if !notes.isEmpty {
+                Section(ViewerText.text("jobs.notes", "Worked out on this device")) { ForEach(notes, id: \.self) { Text($0).font(.callout) } }
+            }
             ForEach(flags) { f in FlagCompare(workspace: workspace, flag: f) { await load() } }
             if shown == nil {
                 Section(ViewerText.text("finding.decision", "Review")) {
@@ -296,6 +300,7 @@ struct JobRecordView: View {
         }
         revisions = await s.jobRecordRevisionCount(recordID, as: a).value ?? 1
         flags = (await s.reviewFlags(in: standalone.id, as: a).value ?? []).filter { $0.ownerID == recordID }
+        notes = await s.jobRecordNotes(recordID, as: a).value ?? []
     }
 
     private func decide(_ accept: Bool) async {
@@ -330,7 +335,8 @@ struct JobRecordEditor: View {
             Form {
                 ForEach(definition.fields, id: \.id) { f in
                     Section {
-                        control(f)
+                        JobFieldControl(field: f, definition: definition, country: standalone.setup.country, values: $values,
+                                        members: members, evidence: evidence, records: others)
                         ForEach(problems.filter { $0.field == f.id }, id: \.self) { p in
                             Text(ProfessionalJobWords.rule(p.rule)).font(.caption).foregroundStyle(.orange)
                         }
@@ -358,47 +364,6 @@ struct JobRecordEditor: View {
                 Task { _ = await workspace.store.saveJobDraft(definition.id, record: revising?.id, fields: v, in: standalone.id, as: workspace.actor) }
             }
         }
-    }
-
-    private func binding(_ id: String) -> Binding<String> {
-        Binding(get: { values[id] ?? "" }, set: { values[id] = $0 })
-    }
-
-    @ViewBuilder private func control(_ f: CaseJobField) -> some View {
-        switch f.type {
-        case .text: TextField(ProfessionalJobWords.field(f.id), text: binding(f.id))
-        case .longText: TextField(ProfessionalJobWords.field(f.id), text: binding(f.id), axis: .vertical)
-        case .day: TextField(ViewerText.text("jobs.dayFormat", "YYYY-MM-DD"), text: binding(f.id)).keyboardType(.numbersAndPunctuation)
-        case .money: TextField(ViewerText.text("jobs.moneyFormat", "Amount and currency, e.g. 600000.00 EUR"), text: binding(f.id))
-        case .choice, .yesNo:
-            Picker(ProfessionalJobWords.field(f.id), selection: binding(f.id)) {
-                Text(verbatim: "—").tag("")
-                ForEach(choices(f), id: \.self) { Text(ProfessionalJobWords.choice($0)).tag($0) }
-            }
-        case .member:
-            Picker(ProfessionalJobWords.field(f.id), selection: binding(f.id)) {
-                Text(verbatim: "—").tag("")
-                ForEach(Array(Set(members.map(\.name))).sorted(), id: \.self) { Text($0).tag($0) }
-            }
-        case .evidence:
-            ForEach(evidence) { e in Toggle(e.title, isOn: listBinding(f.id, e.id.uuidString)) }
-        case .records:
-            ForEach(others.filter { f.recordsOf.isEmpty || f.recordsOf.contains($0.jobID) }) { r in
-                Toggle(r.title, isOn: listBinding(f.id, r.id.uuidString))
-            }
-        }
-    }
-
-    private func choices(_ f: CaseJobField) -> [String] {
-        f.type == .yesNo ? ["yes", "no"] : CaseJobRules.choices(definition, f, country: standalone.setup.country)
-    }
-
-    private func listBinding(_ field: String, _ id: String) -> Binding<Bool> {
-        Binding(get: { CaseJobRules.ids(values[field]).contains(id) }, set: { on in
-            var list = CaseJobRules.ids(values[field]).filter { $0 != id }
-            if on { list.append(id) }
-            values[field] = list.joined(separator: ",")
-        })
     }
 
     private func load() async {
@@ -505,12 +470,16 @@ struct JobCloseView: View {
     @State private var conditions = ""
     @State private var result: CaseStageRecord?
     @State private var message: String?
+    @State private var members: [CaseMember] = []
+    @State private var evidence: [EvidenceRecord] = []
+    @State private var records: [CaseJobRecord] = []
 
     var body: some View {
         Form {
             ForEach(definition.fields, id: \.id) { f in
                 Section(ProfessionalJobWords.field(f.id) + (f.required ? " *" : "")) {
-                    TextField(ProfessionalJobWords.field(f.id), text: Binding(get: { values[f.id] ?? "" }, set: { values[f.id] = $0 }), axis: .vertical)
+                    JobFieldControl(field: f, definition: definition, country: standalone.setup.country, values: $values,
+                                    members: members, evidence: evidence, records: records)
                 }
             }
             Section(ViewerText.text("closure.close", "Close")) {
@@ -525,6 +494,12 @@ struct JobCloseView: View {
             if let message { Section { Text(message).foregroundStyle(.orange) } }
         }
         .navigationTitle(ProfessionalJobWords.title(definition.id))
+        .task {
+            let s = workspace.store, a = workspace.actor
+            members = await s.members(of: standalone.id, as: a).value ?? []
+            evidence = await s.evidenceList(in: standalone.id, as: a).value ?? []
+            records = await s.jobRecords(in: standalone.id, as: a).value ?? []
+        }
     }
 
     private func close() async {
@@ -534,6 +509,55 @@ struct JobCloseView: View {
         case .available(let s): result = s; message = nil
         case .unavailable(let u): message = ProfessionalJobWords.refusal(u.intended) ?? CaseWords.reason(u.reason)
         }
+    }
+}
+/// One control per stable field type (text, long text, day, amount with currency, choice, member, evidence, records).
+struct JobFieldControl: View {
+    let field: CaseJobField
+    let definition: CaseJobDefinition
+    let country: String
+    @Binding var values: [String: String]
+    let members: [CaseMember]
+    let evidence: [EvidenceRecord]
+    let records: [CaseJobRecord]
+
+    private var text: Binding<String> { Binding(get: { values[field.id] ?? "" }, set: { values[field.id] = $0 }) }
+
+    var body: some View {
+        switch field.type {
+        case .text: TextField(ProfessionalJobWords.field(field.id), text: text)
+        case .longText: TextField(ProfessionalJobWords.field(field.id), text: text, axis: .vertical)
+        case .day: TextField(ViewerText.text("jobs.dayFormat", "YYYY-MM-DD"), text: text).keyboardType(.numbersAndPunctuation)
+        case .money: TextField(ViewerText.text("jobs.moneyFormat", "Amount and currency, e.g. 600000.00 EUR"), text: text)
+        case .choice, .yesNo:
+            Picker(ProfessionalJobWords.field(field.id), selection: text) {
+                Text(verbatim: "—").tag("")
+                ForEach(choices, id: \.self) { Text(ProfessionalJobWords.choice($0)).tag($0) }
+            }
+        case .member:
+            Picker(ProfessionalJobWords.field(field.id), selection: text) {
+                Text(verbatim: "—").tag("")
+                ForEach(Array(Set(members.map(\.name))).sorted(), id: \.self) { Text($0).tag($0) }
+            }
+        case .evidence:
+            ForEach(evidence) { e in Toggle(e.title, isOn: listBinding(e.id.uuidString)) }
+        case .records:
+            ForEach(records.filter { field.recordsOf.isEmpty || field.recordsOf.contains($0.jobID) }) { r in
+                Toggle(r.title, isOn: listBinding(r.id.uuidString))
+            }
+        }
+    }
+
+    private var choices: [String] {
+        field.type == .yesNo ? ["yes", "no"] : CaseJobRules.choices(definition, field, country: country)
+    }
+
+    private func listBinding(_ id: String) -> Binding<Bool> {
+        Binding(get: { CaseJobRules.ids(values[field.id]).contains(id) }, set: { on in
+            var list = CaseJobRules.ids(values[field.id]).filter { $0 != id }
+            if on { list.append(id) }
+            values[field.id] = list.joined(separator: ",")
+        })
     }
 }
 #endif

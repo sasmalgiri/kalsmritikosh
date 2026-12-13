@@ -88,7 +88,10 @@ nonisolated struct PilotFixture {
 
     /// Issue, export and read the PDF back; the text with all whitespace removed (as PDFKit lays lines out).
     func issueAndRead(_ draft: CaseReportDraft, in caseID: UUID, on store: CaseStore) async throws -> (issue: CaseReportIssue, text: String, check: CaseReportCheck) {
-        let issue = try #require(await store.issueReport(draft, in: caseID, as: owner).value)
+        let preview = try #require(await store.previewReport(draft, in: caseID, as: owner).value)
+        #expect(preview.problems.isEmpty, "before issue: \(preview.problems)")
+        let attempt = await store.issueReport(draft, in: caseID, as: owner)
+        let issue = try #require(attempt.value, "issue: \(String(describing: attempt.unavailable))")
         let out = dir.appendingPathComponent("issued-\(issue.version).pdf")
         let check = try #require(await store.exportIssued(issue.id, to: out, as: owner).value)
         let doc = try #require(PDFDocument(url: out))
@@ -412,6 +415,212 @@ struct ProfessionalPilotTests {
         #expect(closed.unresolved.contains { $0.hasPrefix("hr.allegations: Exclusion from overtime") })
         #expect(closed.unresolved.contains { $0.hasPrefix("hr.statements: Whether insults were used — needs review") })
         #expect(await store.reopenCase(c.id, reason: "Appeal received", as: f.owner).value != nil)
+        #expect(await store.stageHistory(of: c.id, as: f.owner).value?.map(\.closed) == [true, false])
+    }
+
+    @Test("Forensic accountant (7 jobs): open engagement → indexed workpapers → search → tracing schedule → exceptions and requests → engagement report → close; scenario: a September debit reconciled with a partial October credit — both as-of balances, the linked bank rows, the currency and the unresolved difference; currency precision; a duplicate invoice is not a duplicate payment")
+    func forensicPilot() async throws {
+        let f = try await PilotFixture.make("fa"); defer { f.cleanUp() }
+        var store = f.store
+        let c = try await f.openCase("Orion supplier payments", .forensicAccountant, country: "DE", assignment: "forensicAccountant.investigativeAccounting",
+                                     jurisdiction: nil, recipients: ["Audit committee"])
+
+        // fa.engagement — the period runs forwards; a viewer cannot open it.
+        var eng = ["question": "Was the September outflow to the supplier recovered?", "entities": "Orion GmbH; Supplier Kappa Ltd",
+                   "periodFrom": "2026-10-31", "periodTo": "2026-09-01", "permittedRecords": "Bank statements Sep–Oct 2026, ledger",
+                   "intendedUsers": "Audit committee", "assumptions": "Bank statements are complete unless a page is missing."]
+        #expect(await store.saveJobRecord("fa.engagement", fields: eng, in: c.id, as: f.owner).unavailable?.intended == "periodTo:hr.periodOrder")
+        eng["periodFrom"] = "2026-09-01"; eng["periodTo"] = "2026-10-31"
+        #expect(await store.saveJobRecord("fa.engagement", fields: eng, in: c.id, as: f.viewer).unavailable?.reason == .notPermitted)
+        let engagement = try #require(await store.saveJobRecord("fa.engagement", fields: eng, in: c.id, as: f.owner).value)
+
+        // fa.workpapers
+        let bank = try await f.source("Bank statement Operating 0042, Sep–Oct 2026", [
+            "2026-09-14 Transfer to Kappa Ltd INV-77 -600,000.00 EUR", "2026-10-02 Credit from Kappa Ltd 500,000.00 EUR",
+            "2026-10-05 Payment to Hikari KK -250,000 JPY"], in: c.id)
+        let wp = try #require(await store.saveJobRecord("fa.workpapers", fields: ["index": "WP-1", "item": bank.id.uuidString, "kind": "statement",
+                                                                                  "periodCovered": "Sep–Oct 2026", "preparedBy": "Joe"], in: c.id, as: f.worker).value)
+        #expect(await store.saveJobRecord("fa.workpapers", fields: ["index": "WP-2", "item": UUID().uuidString, "kind": "ledger", "preparedBy": "Joe"],
+                                          in: c.id, as: f.worker).unavailable?.intended == "item:notInCase")
+
+        // fa.ask — a scoped no-result for the missing remittance advice.
+        let none = try #require(await store.findPassages("remittance", in: c.id, as: f.owner).value)
+        #expect(await store.recordJobSearch("fa.ask", question: "Is there a remittance advice for the credit?", result: none,
+                                            unanswered: "Purpose of the October credit", in: c.id, as: f.owner).value?.fields["answer"] == "confirmedNone")
+
+        // fa.tracing-schedule — the debit, then the partial credit under the Mac's reversal rule.
+        let r1 = try #require(await store.saveJobRecord("fa.tracing-schedule", fields: [
+            "rowID": "R1", "day": "2026-09-14", "account": "Operating 0042", "direction": "debit", "amount": "600000.00 EUR",
+            "reference": "TRF 0914-77", "openingBalance": "1000000.00 EUR", "purpose": "Payment of INV-77"],
+            citing: [try await f.cite("Transfer to Kappa", in: c.id)], in: c.id, as: f.worker).value)
+        var credit = ["rowID": "R2", "day": "2026-10-02", "account": "Operating 0042", "direction": "credit", "amount": "500000.00 USD",
+                      "reference": "CR 1002-KAP", "reversalOf": r1.id.uuidString]
+        let bankRow2 = [try await f.cite("Credit from Kappa", in: c.id)]
+        #expect(await store.saveJobRecord("fa.tracing-schedule", fields: credit, citing: bankRow2, in: c.id, as: f.worker).unavailable?.intended == "reversalOf:fa.reversal.crossCurrency")
+        credit["amount"] = "700000.00 EUR"
+        #expect(await store.saveJobRecord("fa.tracing-schedule", fields: credit, citing: bankRow2, in: c.id, as: f.worker).unavailable?.intended == "reversalOf:fa.reversal.exceedsOutstanding")
+        credit["amount"] = "500000.00 EUR"; credit["direction"] = "debit"
+        #expect(await store.saveJobRecord("fa.tracing-schedule", fields: credit, citing: bankRow2, in: c.id, as: f.worker).unavailable?.intended == "reversalOf:fa.reversal.sameDirection")
+        credit["direction"] = "credit"
+        #expect(await store.saveJobRecord("fa.tracing-schedule", fields: credit, in: c.id, as: f.worker).unavailable?.intended == "passages:required", "a row rests on its bank row")
+        let r2 = try #require(await store.saveJobRecord("fa.tracing-schedule", fields: credit, citing: bankRow2, in: c.id, as: f.worker).value)
+        let r3 = try #require(await store.saveJobRecord("fa.tracing-schedule", fields: [
+            "rowID": "R3", "day": "2026-10-05", "account": "Hikari settlement", "direction": "debit", "amount": "250000 JPY", "reference": "JP-1005",
+            "openingBalance": "1000000 JPY", "purpose": "Supplier Hikari"], citing: [try await f.cite("Hikari", in: c.id)], in: c.id, as: f.worker).value)
+        let n1 = await store.jobRecordNotes(r1.id, as: f.owner).value ?? []
+        #expect(n1.contains("Balance on 2026-09-14 after this row: EUR 400,000.00"), "\(n1)")
+        #expect(n1.contains("Unresolved difference after the rows that reverse it: EUR 100,000.00"))
+        #expect(await store.jobRecordNotes(r2.id, as: f.owner).value?.contains("Balance on 2026-10-02 after this row: EUR 900,000.00") == true)
+        #expect(await store.jobRecordNotes(r3.id, as: f.owner).value?.contains("Balance on 2026-10-05 after this row: JPY 750,000") == true, "JPY has no minor units")
+        #expect(await store.jobRecord(r2.id, as: f.owner).value.map { CaseJobRules.isOpen($0.definition!, $0.fields) } == true, "the credit's purpose stays open")
+
+        // fa.discrepancies — a duplicate invoice is recorded as such; a duplicate payment needs two unreversed debits.
+        var ex = ["exception": "duplicatePayment", "description": "INV-77 received twice", "rows": r1.id.uuidString]
+        #expect(await store.saveJobRecord("fa.discrepancies", fields: ex, in: c.id, as: f.worker).unavailable?.intended == "rows:fa.duplicatePaymentNeedsTwoDebits")
+        ex["exception"] = "duplicateInvoice"; ex["request"] = "Remittance advice for the 2 October credit"; ex["requestedFrom"] = "Kappa Ltd"; ex["dueDay"] = "2026-11-15"
+        let exception = try #require(await store.saveJobRecord("fa.discrepancies", fields: ex, in: c.id, as: f.worker).value)
+
+        // fa.expert-report — gross flow, estimated loss and recoveries kept apart in one currency.
+        var rep = ["recipient": "Audit committee", "schedules": [r1, r2].map(\.id.uuidString).joined(separator: ","), "exceptions": exception.id.uuidString,
+                   "grossFlow": "600000.00 EUR", "estimatedLoss": "100000.00 USD",
+                   "limitations": "The purpose of the 2 October credit is not established; no remittance advice was found."]
+        #expect(await store.saveJobRecord("fa.expert-report", fields: rep, in: c.id, as: f.worker).unavailable?.intended == "estimatedLoss:fa.currencyMismatch")
+        rep["estimatedLoss"] = "100000.00 EUR"
+        let report = try #require(await store.saveJobRecord("fa.expert-report", fields: rep, in: c.id, as: f.worker).value)
+        let draft = CaseReportDraft(recipient: "Audit committee", language: "en", template: "fa.expert-report", findingIDs: [], jobRecordIDs: [report.id])
+        #expect(try #require(await store.previewReport(draft, in: c.id, as: f.owner).value).problems.contains(.recordNotAccepted(r1.id)), "the schedule rows go out reviewed")
+        for r in [r1, r2, exception, report] { _ = await store.decideJobRecord(r.id, accept: true, note: "Reviewed", as: f.reviewer) }
+        let (issue, text, check) = try await f.issueAndRead(draft, in: c.id, on: store)
+        #expect(check.passed)
+        for line in ["Gross flow: EUR 600,000.00", "Estimated loss: EUR 100,000.00", "Amount: EUR 500,000.00", "Reverses row: R1",
+                     "Balance on 2026-09-14 after this row: EUR 400,000.00", "Balance on 2026-10-02 after this row: EUR 900,000.00",
+                     "Unresolved difference after the rows that reverse it: EUR 100,000.00", "Exception: Duplicate invoice", "Date: 2026-10-02"] {
+            #expect(text.contains(PilotFixture.flat(line)), "\(line)")
+        }
+        #expect(!text.contains(PilotFixture.flat("Actual recoveries")), "no recovery is claimed")
+        #expect(text.contains(PilotFixture.flat("“2026-10-02 Credit from Kappa Ltd 500,000.00 EUR”")), "the linked bank row is quoted with its reference")
+        #expect(issue.receipt?.references.isEmpty == false)
+
+        // An amended statement: the rows citing it are marked; both versions kept.
+        _ = try await f.amend(bank, ["2026-09-14 Transfer to Kappa Ltd INV-77 -600,000.00 EUR", "2026-10-02 Credit from Kappa Ltd 500,000.00 EUR (refund of INV-77 overpayment)",
+                                     "2026-10-05 Payment to Hikari KK -250,000 JPY"], reason: "Bank's annotated statement")
+        #expect(await store.jobRecord(r2.id, as: f.owner).value?.status == .needsReview)
+        #expect(await store.jobRecord(r2.id, revision: 1, as: f.owner).value?.citations.first?.quote == "2026-10-02 Credit from Kappa Ltd 500,000.00 EUR")
+
+        store = await f.relaunch()
+        #expect(await store.jobRecord(engagement.id, as: f.owner).value?.fields == engagement.fields)
+        #expect(await store.jobRecord(wp.id, as: f.owner).value?.fields["index"] == "WP-1")
+
+        // fa.closure
+        let closing = ["signedOffBy": "Ravi", "handedOver": "Report v1 and WP-1 to the audit committee", "outstandingDocuments": "Remittance advice",
+                       "reopenTrigger": "The remittance advice arrives"]
+        #expect(await store.closeWithJobRecord("fa.closure", fields: closing, reason: "Reported", recipient: "Audit committee", reopenConditions: "New documents",
+                                               in: c.id, as: f.reviewer).unavailable?.reason == .notPermitted)
+        let closed = try #require(await store.closeWithJobRecord("fa.closure", fields: closing, reason: "Reported", recipient: "Audit committee",
+                                                                 reopenConditions: "New documents", in: c.id, as: f.owner).value)
+        #expect(closed.unresolved.contains { $0.hasPrefix("fa.discrepancies: INV-77 received twice") }, "the open request stays listed")
+        #expect(await store.reopenCase(c.id, reason: "Remittance advice arrived", as: f.owner).value != nil)
+        #expect(await store.stageHistory(of: c.id, as: f.owner).value?.count == 2)
+    }
+
+    @Test("Insurance SIU (7 jobs): record referral → evidence register → search → loss chronology → compare accounts → SIU report and disposition → close; scenario: a loss record captured, a supplied report kept apart from an authorised check, a similar-name identity kept tentative before referral")
+    func siuPilot() async throws {
+        let f = try await PilotFixture.make("siu"); defer { f.cleanUp() }
+        var store = f.store
+        let c = try await f.openCase("Claim 88-2041 warehouse fire", .siu, country: "IN", assignment: "siu.investigation", jurisdiction: "IN-KA",
+                                     recipients: ["Claims manager"])
+        #expect(!CaseProcedureScopeRule.coverage(country: "IN", assignmentID: "siu.investigation", jurisdictions: c.setup.jurisdictions).isPilot,
+                "the India pilot covers litigation only — an SIU case runs the general workflow")
+
+        // siu.claim-intake
+        var intake = ["referredBy": "Claims handler P. Rao", "policyNumber": "POL-7731", "allegedLoss": "Stock destroyed by fire",
+                      "lossAmount": "450000 $", "referralReason": "Policy started 20 days before the loss", "authorisedScope": "Claim file, loss site photos, statements"]
+        #expect(await store.saveJobRecord("siu.claim-intake", fields: intake, in: c.id, as: f.owner).unavailable?.intended == "claimNumber:required")
+        intake["claimNumber"] = "88-2041"
+        #expect(await store.saveJobRecord("siu.claim-intake", fields: intake, in: c.id, as: f.owner).unavailable?.intended == "lossAmount:money", "a bare dollar is not a currency")
+        intake["lossAmount"] = "450000.00 INR"
+        #expect(await store.saveJobRecord("siu.claim-intake", fields: intake, in: c.id, as: f.viewer).unavailable?.reason == .notPermitted)
+        let opened = try #require(await store.saveJobRecord("siu.claim-intake", fields: intake, in: c.id, as: f.owner).value)
+
+        // siu.custody — the loss record as received.
+        let lossReport = try await f.source("Loss report (claimant)", ["Fire started around midnight on the night of 3rd.", "All stock lost; value INR 4,50,000."], in: c.id)
+        let brigade = try await f.source("Fire brigade log", ["2026-11-03 23:40 call received, warehouse 12, Peenya."], in: c.id)
+        let matchReport = try await f.source("Match report supplied by the claims handler", ["Possible match: Rahul Mehra, prior claim 2023 theft."], in: c.id)
+        let custody = try #require(await store.saveJobRecord("siu.custody", fields: ["item": lossReport.id.uuidString, "source": "Claimant by email",
+                                                                                     "receivedDay": "2026-11-06", "receiptDetails": "Email 6 Nov 2026 10:12 IST"],
+                                                             in: c.id, as: f.worker).value)
+
+        // siu.ask
+        let found = try #require(await store.findPassages("midnight", in: c.id, as: f.owner).value)
+        #expect(await store.recordJobSearch("siu.ask", question: "When did the claimant first say the fire started?", result: found, in: c.id, as: f.owner).value != nil)
+
+        // siu.loss-chronology — the date as written, its certainty and zone; the independent record marked so.
+        var claimantTime = ["event": "Fire starts (claimant's account)", "dateAsWritten": "around midnight on the night of 3rd", "timeZone": "Asia/Kolkata",
+                            "certainty": "exact", "independent": "no"]
+        #expect(await store.saveJobRecord("siu.loss-chronology", fields: claimantTime, citing: [try await f.cite("around midnight", in: c.id)],
+                                          in: c.id, as: f.worker).unavailable?.intended == "day:siu.exactNeedsDay")
+        claimantTime["certainty"] = "approximate"
+        let e1 = try #require(await store.saveJobRecord("siu.loss-chronology", fields: claimantTime, citing: [try await f.cite("around midnight", in: c.id)],
+                                                        in: c.id, as: f.worker).value)
+        let e2 = try #require(await store.saveJobRecord("siu.loss-chronology", fields: ["event": "Call to the fire brigade", "dateAsWritten": "2026-11-03 23:40",
+                                                                                         "day": "2026-11-03", "time": "23:40", "timeZone": "Asia/Kolkata",
+                                                                                         "certainty": "exact", "independent": "yes"],
+                                                        citing: [try await f.cite("call received", in: c.id)], in: c.id, as: f.worker).value)
+
+        // siu.statements
+        let stmt = try #require(await store.saveJobRecord("siu.statements", fields: ["point": "Time the fire started", "speakerA": "Claimant",
+                                                                                     "speakerB": "Fire brigade log", "difference": "innocentInconsistency",
+                                                                                     "nextAction": "Ask the claimant when he left the site"],
+                                                          citing: [try await f.cite("around midnight", .accountA, in: c.id), try await f.cite("call received", .accountB, in: c.id)],
+                                                          in: c.id, as: f.worker).value)
+
+        // Similar names: two people, no decision → the identity stays tentative.
+        let claimant = try #require(await store.addPerson("Rahul Mehra", description: "Claimant", to: c.id, as: f.owner).value)
+        let prior = try #require(await store.addPerson("Rahul Mehra", description: "Named in the supplied match report (2023 theft claim)", to: c.id, as: f.owner).value)
+
+        // siu.referral-report — an authorised check needs its authority; a confirmed identity needs a reviewer's decision.
+        var ref = ["recipient": "Claims manager", "searchKind": "authorizedExternalSearch", "searchSource": "Industry claims database",
+                   "searchResult": "Possible prior claim under a similar name", "establishedFacts": "Fire call logged 23:40 on 3 Nov; stock list supplied.",
+                   "unresolvedIndicators": "Policy inception 20 days before the loss.", "alternativeExplanations": "New warehouse lease required cover at once.",
+                   "identityStatus": "confirmed", "identityBasis": "Same name", "disposition": "referDOI",
+                   "chronology": [e1, e2].map(\.id.uuidString).joined(separator: ",")]
+        #expect(await store.saveJobRecord("siu.referral-report", fields: ref, in: c.id, as: f.worker).unavailable?.intended == "authority:siu.authorityRequired")
+        ref["searchKind"] = "suppliedExternalReport"; ref["searchSource"] = "Claims handler P. Rao (match report supplied, not searched here)"
+        #expect(await store.saveJobRecord("siu.referral-report", fields: ref, in: c.id, as: f.worker).unavailable?.intended == "identityStatus:siu.identityNotDecided")
+        ref["identityStatus"] = "tentative"; ref["identityBasis"] = nil
+        let referral = try #require(await store.saveJobRecord("siu.referral-report", fields: ref, citing: [try await f.cite("Possible match", .context, in: c.id)],
+                                                              in: c.id, as: f.worker).value)
+        for r in [e1, e2, referral] { _ = await store.decideJobRecord(r.id, accept: true, note: "Checked", as: f.reviewer) }
+        let draft = CaseReportDraft(recipient: "Claims manager", language: "en", template: "siu.referral-report", findingIDs: [], jobRecordIDs: [referral.id])
+        let (_, text, check) = try await f.issueAndRead(draft, in: c.id, on: store)
+        #expect(check.passed)
+        for line in ["Kind of search: Supplied external match report (not searched here)", "Identity: Tentative — similar name, not confirmed",
+                     "Disposition: Referred to the insurance regulator", "Date as written in the source: around midnight on the night of 3rd",
+                     "Certainty: Approximate", "From an independent record: Yes", "Time zone: Asia/Kolkata", "Alternative explanations:"] {
+            #expect(text.contains(PilotFixture.flat(line)), "\(line)")
+        }
+        // A reviewer later decides the two are the same person: only then may a record say "confirmed".
+        #expect(await store.decideIdentity(claimant, prior, same: true, basis: "Same date of birth and address on both claims", in: c.id, as: f.reviewer).value != nil)
+        ref["identityStatus"] = "confirmed"; ref["identityBasis"] = "Reviewer's identity decision: same date of birth and address"
+        #expect(await store.saveJobRecord("siu.referral-report", fields: ref, revising: referral.id, in: c.id, as: f.worker).value?.revision == 2)
+        #expect(await store.jobRecord(referral.id, revision: 1, as: f.owner).value?.fields["identityStatus"] == "tentative", "the issued revision stays as it was")
+
+        // Amended source → the statement comparison is looked at again.
+        _ = try await f.amend(brigade, ["2026-11-03 23:55 call received, warehouse 12, Peenya (corrected)."], reason: "Brigade corrected its log")
+        #expect(await store.jobRecord(stmt.id, as: f.owner).value?.status == .needsReview)
+        #expect(await store.jobRecord(custody.id, as: f.owner).value?.status == .draft)
+
+        store = await f.relaunch()
+        #expect(await store.jobRecord(opened.id, as: f.owner).value?.fields["lossAmount"] == "450000.00 INR")
+
+        let closing = ["disposition": "referDOI", "authorisedBy": "Asha", "outstandingIssues": "Claimant's account of leaving the site",
+                       "retention": "SIU file kept with the claim", "reopenTrigger": "Regulator asks for more"]
+        #expect(await store.closeWithJobRecord("siu.closure", fields: ["disposition": "referNowhere"], reason: "Referred", recipient: "Claims manager",
+                                               reopenConditions: "", in: c.id, as: f.owner).unavailable?.reason == .incomplete)
+        let closed = try #require(await store.closeWithJobRecord("siu.closure", fields: closing, reason: "Referred to the regulator", recipient: "Claims manager",
+                                                                 reopenConditions: "Regulator asks for more", in: c.id, as: f.owner).value)
+        #expect(closed.unresolved.contains { $0.hasPrefix("siu.statements: Time the fire started — needs review") })
+        #expect(await store.reopenCase(c.id, reason: "Regulator request", as: f.owner).value != nil)
         #expect(await store.stageHistory(of: c.id, as: f.owner).value?.map(\.closed) == [true, false])
     }
 }

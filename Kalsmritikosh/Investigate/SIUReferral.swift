@@ -58,20 +58,7 @@ public struct SIUDiscrepancy: Codable, Identifiable, Hashable, Sendable {
     public init() {}
 }
 
-public nonisolated enum SIUDisposition: String, Codable, Sendable, CaseIterable, Equatable {
-    case returnToClaims, referDOI, referNICB, referLawEnforcement
-    public var label: String {
-        switch self {
-        case .returnToClaims: return "Return to claims — suspicion not substantiated"
-        case .referDOI: return "Refer to the DOI fraud bureau"
-        case .referNICB: return "Refer to NICB"
-        case .referLawEnforcement: return "Refer to law enforcement"
-        }
-    }
-    /// External referrals demand the reasonable-suspicion threshold; returning
-    /// to claims does not (the file just has to show the work).
-    public var isExternalReferral: Bool { self != .returnToClaims }
-}
+// SIUDisposition moved to SyncCore/CaseDomain/CaseProfessionRules.swift (shared with the iPhone/iPad app).
 
 public struct SIUReferral: Codable, Identifiable, Hashable, Sendable {
     public var id: UUID = UUID()

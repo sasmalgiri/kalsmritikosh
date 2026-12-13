@@ -22,14 +22,9 @@ public nonisolated struct SIUReferralOrigin: Codable, Sendable, Equatable {
     public var response: String?
 }
 
-public nonisolated enum SIUSearchKind: String, Codable, Sendable {
-    /// The insurer's own claim records, searched here.
-    case localRecords
-    /// A match report someone supplied (the app did not search; it records what was supplied).
-    case suppliedExternalReport
-    /// A search of an outside database made under a named authority.
-    case authorizedExternalSearch
-    public var label: String {
+// The cases and the authority rule are shared (SyncCore/CaseDomain/CaseProfessionRules.swift); the words stay here.
+public extension SIUSearchKind {
+    var label: String {
         switch self {
         case .localRecords: return CaseContextText.text("slice.siu.search.local", "Search of local claim records")
         case .suppliedExternalReport: return CaseContextText.text("slice.siu.search.supplied", "Supplied external match report (not searched here)")
@@ -58,10 +53,8 @@ public nonisolated struct SIUPriorClaim: Codable, Sendable, Equatable, Identifia
 }
 
 /// The disposition wording of a scheme (the US referral bodies, or the general words that name none).
-public nonisolated enum SIUDispositionScheme: String, Codable, Sendable {
-    case us, general
-    public static func forCountry(_ c: String?) -> SIUDispositionScheme { c == "US" ? .us : .general }
-    public func label(_ d: SIUDisposition) -> String {
+public extension SIUDispositionScheme {
+    func label(_ d: SIUDisposition) -> String {
         switch (self, d) {
         case (_, .returnToClaims): return CaseContextText.text("slice.siu.disp.return", "Returned to the claims handler")
         case (.us, .referDOI): return CaseContextText.text("slice.siu.disp.doi", "Referred to the state Department of Insurance fraud bureau")
@@ -102,7 +95,7 @@ public nonisolated struct SIUReferralRecord: PersonaCaseWork, Equatable {
     }
 
     public mutating func addSearch(_ kind: SIUSearchKind, source: String, authority: String? = nil, date: String, result: String) throws -> SIUSearch {
-        if kind == .authorizedExternalSearch, (authority ?? "").trimmingCharacters(in: .whitespaces).isEmpty {
+        if kind.authorityMissing(authority) {
             throw PersonaWorkError.invalid(CaseContextText.text("slice.siu.authority", "An external search needs the authority it is made under."))
         }
         let s = SIUSearch(kind: kind, source: source, authority: authority, date: date, result: result)
