@@ -110,9 +110,11 @@ public nonisolated enum CaseNextSteps {
         }
         for a in open {
             let links = s.grid.filter { $0.allegationID == a.id }
-            if links.isEmpty {
+            // The rule is shared with the phone's case board (SyncCore/CaseDomain/CaseNextRules.swift).
+            let balance = CaseEvidenceBalance.of(linked: links.count, contrary: links.filter { $0.stance == .contradicts }.count)
+            if balance == .nothingLinked {
                 out.append(.init(id: "grid-\(a.id)", text: "\(a.label) has no evidence linked for or against it.", place: .plan, target: .allegation(a.id)))
-            } else if !links.contains(where: { $0.stance == .contradicts }) {
+            } else if balance == .onlySupporting {
                 // Brief §8: absence of contradiction proves nothing — say that nothing against was looked at.
                 out.append(.init(id: "contrary-\(a.id)", text: "\(a.label) has only supporting evidence. Record what was checked against it, even if nothing was found.", place: .plan, target: .allegation(a.id)))
             }
@@ -156,10 +158,10 @@ public nonisolated enum CaseNextSteps {
                       orderReason: CaseContextText.text("next.order.requests", "Earliest due date first; on the same date, the request with more items missing first."))]
     }
 
+    /// The order is the shared rule (SyncCore/CaseDomain/CaseNextRules.swift), also used by the phone's case board.
     static func overdueOrder(_ a: EvidenceRequestFile, _ b: EvidenceRequestFile) -> Bool {
-        let da = a.request.dueAt ?? .distantFuture, db = b.request.dueAt ?? .distantFuture
-        if da != db { return da < db }
-        return a.progress.outstanding.count > b.progress.outstanding.count
+        CaseRequestOrder.precedes(dueA: a.request.dueAt, missingA: a.progress.outstanding.count,
+                                  dueB: b.request.dueAt, missingB: b.progress.outstanding.count)
     }
 }
 

@@ -218,7 +218,8 @@ public nonisolated struct EvidenceRequest: Identifiable, Sendable, Equatable {
         self.periodStart = periodStart; self.periodEnd = periodEnd; self.dueAt = dueAt
     }
 
-    public nonisolated func isOverdue(at now: Date) -> Bool { status.isOutstanding && (dueAt.map { $0 < now } ?? false) }
+    /// The shared rule (SyncCore/CaseDomain/CaseNextRules.swift), also used for the phone's requests.
+    public nonisolated func isOverdue(at now: Date) -> Bool { CaseRequestOrder.isOverdue(due: dueAt, outstanding: status.isOutstanding, now: now) }
 }
 
 // MARK: - INV-05 5W1H worksheet
