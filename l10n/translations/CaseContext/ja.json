@@ -1939,5 +1939,16 @@
  "companion.export.reason.restricted": "制限付き、またはラベルなし",
  "companion.export.recipient": "受信者",
  "companion.export.title": "iPhoneまたはiPad用に書き出す",
- "companion.export.what": "送信する内容"
+ "companion.export.what": "送信する内容",
+ "companion.disclosure.status.prepared": "準備済み — エクスポート未確認",
+ "companion.disclosure.status.pending": "エクスポート済み、記録保留中",
+ "companion.disclosure.status.exported": "エクスポート済み（送付は未記録）",
+ "companion.disclosure.status.failed": "エクスポートされていません: %@",
+ "companion.disclosure.status.sent": "送付済み",
+ "companion.disclosure.status.received": "受領者が受領",
+ "companion.export.purpose": "目的（提供する理由）",
+ "companion.disclosure.history": "開示履歴",
+ "companion.disclosure.recipientWithheld": "受領者は非表示",
+ "companion.disclosure.markSent": "送付済みとして記録",
+ "companion.disclosure.markReceived": "受領済みとして記録"
 }

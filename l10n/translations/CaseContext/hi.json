@@ -1939,5 +1939,16 @@
  "companion.export.reason.restricted": "प्रतिबंधित या लेबल न किया गया",
  "companion.export.recipient": "प्राप्तकर्ता",
  "companion.export.title": "iPhone या iPad के लिए निर्यात करें",
- "companion.export.what": "क्या भेजना है"
+ "companion.export.what": "क्या भेजना है",
+ "companion.disclosure.status.prepared": "तैयार — निर्यात की पुष्टि नहीं",
+ "companion.disclosure.status.pending": "निर्यात किया गया, रिकॉर्ड लंबित",
+ "companion.disclosure.status.exported": "निर्यात किया गया (भेजा गया दर्ज नहीं)",
+ "companion.disclosure.status.failed": "निर्यात नहीं हुआ: %@",
+ "companion.disclosure.status.sent": "भेजा गया",
+ "companion.disclosure.status.received": "प्राप्तकर्ता को मिला",
+ "companion.export.purpose": "उद्देश्य (क्यों दिया जा रहा है)",
+ "companion.disclosure.history": "प्रकटीकरण इतिहास",
+ "companion.disclosure.recipientWithheld": "प्राप्तकर्ता छिपा हुआ",
+ "companion.disclosure.markSent": "भेजा गया दर्ज करें",
+ "companion.disclosure.markReceived": "प्राप्त दर्ज करें"
 }

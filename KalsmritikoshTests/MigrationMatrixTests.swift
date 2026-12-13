@@ -127,6 +127,8 @@ struct MigrationMatrixTests {
         // v235 (CS4) — procedure-pack records and the three kinds of date.
         #expect(try await MigrationFixtureBuilder.tableExists(db, "case_procedure_records"), "v235 case_procedure_records table missing")
         #expect(try await MigrationFixtureBuilder.tableExists(db, "case_procedure_dates"), "v235 case_procedure_dates table missing")
+        // v236 (iOS C03) — the case's disclosure history.
+        #expect(try await MigrationFixtureBuilder.tableExists(db, "case_disclosure_events"), "v236 case_disclosure_events table missing")
         // v117 — the phase-artifact ledger is case-bound: revision + scope
         // fingerprint columns must exist after a full migrate.
         let cpaCols = try await db.query("PRAGMA table_info(case_phase_artifacts);", [])
@@ -152,7 +154,7 @@ struct MigrationMatrixTests {
     @Test("The migration list is gap-free and a fresh database reaches the latest schema")
     func freshDatabaseReachesLatest() async throws {
         #expect(SchemaMigrations.migrationListIsConsistent)     // 1...latestVersion, gap-free
-        #expect(SchemaMigrations.latestVersion == 235)          // v235 case_procedure_records + case_procedure_dates (CS4, 2026-12-10: procedure-pack records; supplied / calculated / confirmed dates kept apart)
+        #expect(SchemaMigrations.latestVersion == 236)          // v236 case_disclosure_events (iOS C03, 2026-12-13: a case package's disclosure history — prepared before it is made available, then exported or failed, sent, received; one stable issue id; append-only, sealed under caseAction) · v235 case_procedure_records + case_procedure_dates (CS4, 2026-12-10: procedure-pack records; supplied / calculated / confirmed dates kept apart)
         let db = try await MigrationFixtureBuilder.database(atVersion: 0)   // unmigrated
         #expect(try await userVersion(db) == 0)
         try await SchemaMigrations.migrate(db)                  // full migrate

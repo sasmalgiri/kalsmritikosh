@@ -346,7 +346,7 @@ struct IOSCompanionTests {
         #expect(a.excluded.map(\.title) == ["investigator-press-release.txt"] && a.excluded.first?.reason == .privileged)
         let out = f.temp.appendingPathComponent("out", isDirectory: true)
         try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
-        let review = try await f.state.companionDisclosureReview(caseID: f.caseB, recipient: "Mays & Kerr", includeOriginals: true)
+        let review = try await f.state.companionDisclosureReview(caseID: f.caseB, recipient: "Mays & Kerr", purpose: "Pre-action disclosure", includeOriginals: true)
         let summary = try await f.state.exportCompanionPackage(to: out, scope: .casePackage(caseID: f.caseB, recipient: "Mays & Kerr", approved: review), includeOriginals: true,
                                                                passphrase: "correct horse battery")
         #expect(summary.contains("Sender fingerprint"))
@@ -379,12 +379,12 @@ struct IOSCompanionTests {
             _ = try await f.state.exportCompanionPackage(to: out, scope: scope, includeOriginals: originals, passphrase: "correct horse battery")
         }
         func written() throws -> Int { try FileManager.default.contentsOfDirectory(atPath: out.path).count }
-        let review = try await f.state.companionDisclosureReview(caseID: f.caseB, recipient: "Mays & Kerr", includeOriginals: true)
+        let review = try await f.state.companionDisclosureReview(caseID: f.caseB, recipient: "Mays & Kerr", purpose: "Pre-action disclosure", includeOriginals: true)
         #expect(review.items.map(\.title) == ["lawyer-decision.txt"] && review.items.allSatisfy { $0.contentSHA256 != nil })
         // The revision changes with the recipient and the originals choice; who reviewed does not change it.
-        let other = try await f.state.companionDisclosureReview(caseID: f.caseB, recipient: "Someone else", includeOriginals: true)
+        let other = try await f.state.companionDisclosureReview(caseID: f.caseB, recipient: "Someone else", purpose: "Pre-action disclosure", includeOriginals: true)
         #expect(other.revision != review.revision)
-        #expect(try await f.state.companionDisclosureReview(caseID: f.caseB, recipient: "Mays & Kerr", includeOriginals: false).revision != review.revision)
+        #expect(try await f.state.companionDisclosureReview(caseID: f.caseB, recipient: "Mays & Kerr", purpose: "Pre-action disclosure", includeOriginals: false).revision != review.revision)
         await #expect(throws: CompanionDisclosureError.notApproved) { try await export(.casePackage(caseID: f.caseB, recipient: "Mays & Kerr", approved: nil)) }
         await #expect(throws: CompanionDisclosureError.notApproved) { try await export(.casePackage(caseID: f.caseB, recipient: "Mays & Kerr", approved: other)) }
         await #expect(throws: CompanionDisclosureError.notApproved) { try await export(.casePackage(caseID: f.caseA, recipient: "Mays & Kerr", approved: review)) }
@@ -404,6 +404,134 @@ struct IOSCompanionTests {
         try await f.db.exec("UPDATE files SET privileged = 0 WHERE url LIKE '%lawyer-decision%';", [])
         try await export(.casePackage(caseID: f.caseB, recipient: "Mays & Kerr", approved: review))
         #expect(try written() == 1, "the approved package, once")
+    }
+
+    // MARK: C03 — the disclosure history (2026-12-13)
+
+    static func disclosureRows(_ db: Database, _ caseID: UUID) async throws -> [(issue: String, state: String)] {
+        try await db.query("SELECT issue_id, state FROM case_disclosure_events WHERE upper(case_id) = upper(?) ORDER BY occurred_at, state;",
+                           [.text(caseID.uuidString)]).map { ($0.string(0) ?? "", $0.string(1) ?? "") }
+    }
+
+    @Test("C03 (2026-12-13): every case package is a recorded disclosure — prepared before it is made available, then exported; two cases kept apart; a restricted document is an omission; the approved items, the package and the final event agree; a failed encryption, an interrupted write and a failed case-log insert leave no package and no issue; a failed final record shows 'Exported, record pending' and a crash before or after publication is reconciled once; replay adds nothing; sent and received are recorded in order", .timeLimit(.minutes(5)))
+    func disclosureHistory() async throws {
+        let f = try await CaseErasureTests.boot()
+        defer { try? FileManager.default.removeItem(at: f.temp) }
+        let out = f.temp.appendingPathComponent("out-disclosure", isDirectory: true)
+        try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+        let pass = "correct horse battery"
+        func everything() throws -> [String] { try FileManager.default.contentsOfDirectory(atPath: out.path).sorted() }   // hidden names too
+        func packages() throws -> [URL] {
+            try FileManager.default.contentsOfDirectory(at: out, includingPropertiesForKeys: nil).filter { $0.pathExtension == "kalsnapshot" }
+        }
+        func export(_ c: UUID, _ r: CompanionDisclosureReview, _ faults: CompanionDisclosureFaults? = nil) async throws -> String {
+            try await CompanionDisclosureFaults.$current.withValue(faults) {
+                try await f.state.exportCompanionPackage(to: out, scope: .casePackage(caseID: c, recipient: r.recipient, approved: r),
+                                                         includeOriginals: r.includeOriginals, passphrase: pass)
+            }
+        }
+        let ledger = await f.db.url
+        // Case A: the press release is privileged — an omission with its reason, never in the package.
+        try await f.db.exec("UPDATE knowledge_objects SET privileged = 1 WHERE file_id = ?;", [.uuid(f.exclusiveFile)])
+        let reviewA = try await f.state.companionDisclosureReview(caseID: f.caseA, recipient: "Counsel for the claimant", purpose: "Disclosure under the order of 3 May", includeOriginals: true)
+        let reviewB = try await f.state.companionDisclosureReview(caseID: f.caseB, recipient: "Mays & Kerr", purpose: "Pre-action disclosure", includeOriginals: true)
+        #expect(reviewA.omissions.map(\.title) == ["investigator-press-release.txt"] && reviewA.omissions.first?.reason == "privileged")
+        #expect(reviewA.items.allSatisfy { $0.sourceVersionID != nil }, "each approved item names its exact source version")
+        // A purpose is required.
+        let noPurpose = try await f.state.companionDisclosureReview(caseID: f.caseB, recipient: "Mays & Kerr", purpose: "  ", includeOriginals: true)
+        await #expect(throws: CompanionDisclosureError.noPurpose) { _ = try await export(f.caseB, noPurpose) }
+
+        // Failure paths first (written before the code existed they did not compile; now each must leave nothing).
+        await #expect(throws: (any Error).self) { _ = try await export(f.caseB, reviewB, CompanionDisclosureFaults(.encryption)) }
+        await #expect(throws: (any Error).self) { _ = try await export(f.caseB, reviewB, CompanionDisclosureFaults(.packageWrite)) }
+        await #expect(throws: CompanionDisclosureError.caseLogUnavailable) { _ = try await export(f.caseB, reviewB, CompanionDisclosureFaults(.preparedRecord)) }
+        await #expect(throws: (any Error).self) { _ = try await export(f.caseB, reviewB, CompanionDisclosureFaults(.publish)) }
+        let leftovers = try everything()
+        #expect(leftovers == [], "no package, staged copy or partial folder after a failed encryption, write, case-log insert or publication: \(leftovers)")
+        var rowsB = try await Self.disclosureRows(f.db, f.caseB)
+        #expect(rowsB.map(\.state) == ["prepared", "failed"], "only the failed publication was prepared (and recorded as failed): \(rowsB)")
+        #expect(CompanionDisclosureJournal.all(besideLedgerAt: ledger).isEmpty)
+
+        // The ordinary path, for two cases.
+        let summaryA = try await export(f.caseA, reviewA)
+        let summaryB = try await export(f.caseB, reviewB)
+        #expect(summaryA.contains("Disclosure recorded") && summaryB.contains("Disclosure recorded"))
+        #expect(try packages().count == 2)
+        let historyA = try await f.state.companionDisclosureHistory(caseID: f.caseA)
+        let historyB = try await f.state.companionDisclosureHistory(caseID: f.caseB)
+        #expect(historyA.count == 1 && historyB.count == 2, "each case sees only its own issues")
+        let issueA = try #require(historyA.first)
+        #expect(issueA.status == .exported && issueA.record.steps.map(\.state) == [.prepared, .exported])
+        #expect(issueA.record.recipient == "Counsel for the claimant" && issueA.record.purpose == "Disclosure under the order of 3 May")
+        #expect(issueA.record.approvalRevision == reviewA.revision && issueA.record.items == reviewA.items && issueA.record.omissions == reviewA.omissions)
+        #expect(issueA.record.packageFormat == "kalsnapshot.casePackage.v2" && issueA.record.includesOriginals)
+        // The package that left is the one recorded: its manifest digest, its documents, its originals; nothing unapproved.
+        let packA = try #require(try packages().first { $0.lastPathComponent == issueA.record.packageName })
+        #expect(CompanionDisclosureLog.sha(try Data(contentsOf: packA.appendingPathComponent(BackupService.manifestName))) == issueA.record.manifestSHA256)
+        let (verdict, entries) = SnapshotVerifier.verify(packA)
+        #expect(verdict.isVerified)
+        let l = try SnapshotLedger(folder: packA, entries: entries, passphrase: pass)
+        let docs = try l.documents().items
+        #expect(Set(docs.map(\.title)) == Set(reviewA.items.map(\.title)))
+        for name in try FileManager.default.contentsOfDirectory(atPath: packA.path) { #expect(!name.contains("press") && !name.contains("decision")) }
+        for d in docs {
+            let opened = try l.previewOriginal(fileID: d.fileID, store: CompanionPreviewStore(root: f.temp.appendingPathComponent("prev-\(d.fileID)")))
+            #expect(CompanionDisclosureLog.sha(try Data(contentsOf: opened)) == reviewA.items.first { $0.fileID?.uuidString.lowercased() == d.fileID.lowercased() }?.contentSHA256)
+        }
+        // Nothing in the case log holds the passphrase.
+        let words = try await f.db.query("SELECT group_concat(items_json || omissions_json || outcome || purpose || recipient) FROM case_disclosure_events;", []).first?.string(0) ?? ""
+        #expect(!words.contains(pass))
+
+        // A failed final record: the package is there; the history says "Exported, record pending"; reconciliation finishes it once.
+        let pendingSummary = try await export(f.caseB, reviewB, CompanionDisclosureFaults(.finalRecord))
+        #expect(pendingSummary.contains("Exported, record pending"))
+        let pendingIssue = try #require(CompanionDisclosureJournal.all(besideLedgerAt: ledger).first?.issueID)
+        let pendingRecord = try #require(try await CompanionDisclosureLog(database: f.db).history(caseID: f.caseB).first { $0.issueID == pendingIssue })
+        #expect(CompanionDisclosureLog.status(of: pendingRecord, journals: CompanionDisclosureJournal.all(besideLedgerAt: ledger)) == .exportedRecordPending)
+        #expect(await CompanionDisclosureReconciler.reconcile(log: CompanionDisclosureLog(database: f.db), ledgerURL: ledger) == 1)
+        #expect(await CompanionDisclosureReconciler.reconcile(log: CompanionDisclosureLog(database: f.db), ledgerURL: ledger) == 0)
+        rowsB = try await Self.disclosureRows(f.db, f.caseB)
+        #expect(rowsB.filter { $0.issue.lowercased() == pendingIssue.uuidString.lowercased() }.map(\.state) == ["prepared", "exported"])
+
+        // A crash after publication: exported once on reconcile. A crash before publication: the staged copy goes, failed once.
+        await #expect(throws: CompanionDisclosureSimulatedCrash.self) { _ = try await export(f.caseB, reviewB, CompanionDisclosureFaults(.crashAfterPublish)) }
+        let afterPublish = try #require(CompanionDisclosureJournal.all(besideLedgerAt: ledger).first)
+        #expect(FileManager.default.fileExists(atPath: afterPublish.destination))
+        // The next export starts by finishing the earlier interrupted issue (once), then crashes before its own publication.
+        await #expect(throws: CompanionDisclosureSimulatedCrash.self) { _ = try await export(f.caseB, reviewB, CompanionDisclosureFaults(.crashBeforePublish)) }
+        let beforePublish = try #require(CompanionDisclosureJournal.all(besideLedgerAt: ledger).first)
+        #expect(beforePublish.issueID != afterPublish.issueID && CompanionDisclosureJournal.all(besideLedgerAt: ledger).count == 1)
+        #expect(try everything().contains { $0.hasSuffix(".issuing") }, "the crash left its staged copy")
+        let history = try await f.state.companionDisclosureHistory(caseID: f.caseB)   // reconciles first
+        #expect(CompanionDisclosureJournal.all(besideLedgerAt: ledger).isEmpty)
+        #expect(!(try everything().contains { $0.hasSuffix(".issuing") }), "the staged copy of the unpublished issue is removed")
+        for (j, expected) in [(afterPublish, CompanionDisclosureState.exported), (beforePublish, .failed)] {
+            let r = try #require(history.first { $0.record.issueID == j.issueID })
+            #expect(r.record.state == expected && r.record.steps.count == 2, "\(r.record.steps.map(\.state))")
+        }
+        #expect(try packages().count == 4, "A, B, the pending one and the one published before the crash")
+
+        // Replay adds nothing; sent and received follow export in order; a refused order changes nothing.
+        let log = CompanionDisclosureLog(database: f.db)
+        #expect(try await log.record(.exported, issueID: issueA.record.issueID, caseID: f.caseA, actor: "Tester", outcome: "replayed") == false)
+        let failedIssue = try #require(history.first { $0.record.state == .failed }).record.issueID
+        await #expect(throws: (any Error).self) { try await log.record(.sent, issueID: failedIssue, caseID: f.caseB, actor: "Tester", outcome: "x") }
+        await #expect(throws: (any Error).self) { try await log.record(.received, issueID: issueA.record.issueID, caseID: f.caseA, actor: "Tester", outcome: "x") }
+        try await f.state.recordCompanionDisclosure(.sent, issueID: issueA.record.issueID, caseID: f.caseA, note: "Handed over on a USB stick")
+        try await f.state.recordCompanionDisclosure(.received, issueID: issueA.record.issueID, caseID: f.caseA, note: "")
+        let finalA = try #require(try await f.state.companionDisclosureHistory(caseID: f.caseA).first)
+        #expect(finalA.status == .received && finalA.record.steps.map(\.state) == [.prepared, .exported, .sent, .received])
+        // Append-only: an edit or a delete outside an erasure is refused.
+        await #expect(throws: (any Error).self) { try await f.db.exec("UPDATE case_disclosure_events SET recipient = 'x';", []) }
+        await #expect(throws: (any Error).self) { try await f.db.exec("DELETE FROM case_disclosure_events;", []) }
+        // Sealed under caseAction: the chain seals and verifies.
+        let chain = AuditChainService(database: f.db, secret: Data("c03-seal".utf8), eventProvider: { try await CaseAuditSources.events(f.db) })
+        #expect(try await chain.seal() > 0)
+        let verification = try await chain.verify()
+        #expect(verification.isIntact, "\(verification)")
+        let sealed = try await f.db.query("SELECT COUNT(*) FROM audit_chain a JOIN case_disclosure_events d ON a.event_id IN (d.id, upper(d.id)) WHERE a.source = 'caseAction';", []).first?.int(0) ?? 0
+        let all = try await f.db.query("SELECT COUNT(*) FROM case_disclosure_events;", []).first?.int(0) ?? 0
+        #expect(sealed == all && all > 0)
     }
 
     static func tables(_ url: URL, passphrase: String) throws -> Set<String> {

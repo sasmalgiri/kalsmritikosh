@@ -694,6 +694,16 @@ public actor CaseEraser {
                 }
                 if !ids.isEmpty { counts["case_procedure_dates (words cleared)"] = ids.count }
             }
+            // v236 (iOS C03) — a disclosure's recipient or purpose that names the person is cleared; the issue, its state,
+            // items, digests and time stay (their SHA-256, which the seal uses, too).
+            if tables.contains("case_disclosure_events") {
+                let ids = try naming("case_disclosure_events", ["recipient", "purpose"], where: "words_erased_at IS NULL", strong: strongTerms)
+                for chunk in chunked(ids) {
+                    try db.exec("UPDATE case_disclosure_events SET recipient = '(erased)', purpose = '(erased)', words_erased_at = ? WHERE id IN (\(chunk.map { _ in "?" }.joined(separator: ",")));",
+                                [.date(date)] + chunk.map { .text($0) })
+                }
+                if !ids.isEmpty { counts["case_disclosure_events (recipient and purpose cleared)"] = ids.count }
+            }
             try db.exec("DELETE FROM ledger_person_erase WHERE erasure_id = ?;", [.uuid(erasureID)])
         }
         // v171 / v172 — saved map views whose name or filters (the person's search words) name the person, and saved

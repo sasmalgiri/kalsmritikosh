@@ -73,6 +73,10 @@ public nonisolated enum CaseDataInventory {
           "task (an enquiry is its parent action); otherwise the case's procedure panel"),
         e("case_procedure_dates", "Events and locations", "CaseProcedureService (through CaseFileRepository's write)", .caseID,
           "not shown: the case's procedure panel (supplied, calculated and confirmed dates)"),
+        // v236 (iOS C03, owner 2026-12-13) — the case's disclosure history: each case package issued, prepared → exported or
+        // failed → sent → received, append-only; removed with the case.
+        e("case_disclosure_events", "Governance and protection", "CompanionDisclosureLog (AppState.exportCompanionPackage)", .caseID,
+          "not shown: the export sheet's disclosure history"),
         e("investigation_scope_artifacts", "Mother case and scope", "InvestigationCaseRepository", .caseID, "not shown: scope artifacts"),
         // v178 (IN-01 / IN-05 / IN-11) — the case-intake contract record of every item and the named trusted-source policies.
         e("case_intake_items", "Evidence and source occurrences", "CaseIntakeLedger (InvestigationWorkspaceIntake, CaseFileRepository.addJournal)", .caseID, "not shown: intake list (Review new documents)"),

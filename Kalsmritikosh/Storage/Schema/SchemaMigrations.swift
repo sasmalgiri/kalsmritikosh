@@ -29,7 +29,7 @@ typealias MigrationFaultHook = @Sendable (MigrationFaultPoint) async throws -> V
 
 public enum SchemaMigrations {
 
-    public static let latestVersion = 235   // CS4 (owner 2026-12-10): case_procedure_records (a case's procedure-pack records — matter references such as a CNR, hearings, orders, enquiries, their dispositions and reopenings, the decision log, cross-border overlap decisions — append-only, each with the pack id and version it was recorded under) + case_procedure_dates (a SUPPLIED date, a CALCULATED reminder with its basis and a CONFIRMED deadline kept as three kinds; a correction of a calculated reminder is a new row with its reason; only a person confirms). v234: CS2 (owner 2026-12-10): case_context_revisions (each case's professional context — profession, assignment, country, jurisdictions, procedure pack and version, terminology — as append-only numbered revisions; the current context is the newest; written with the case in one transaction; removed only with the case or a full erase; the reason is cleared by a person erasure that names the person, its digest kept) + audit_chain rebuilt with caseContext. v233: CS1 (owner 2026-12-10): work_center_documents.def_revision/operation_id/case_id/case_context_revision/continues_run_id (runs pinned to a definition revision, steps known by operation id, optional case binding) + work_center_run_steps (the versioned sequence-to-operation mapping, append-only). v232: Case workflow (owner 2026-12-10): workflow_templates + workflow_template_states (the person's own templates, every version kept, withdrawn not deleted), case_workflow_template_uses (which template version a case used and what it added), case_task_order (the order of a case's tasks, every change kept), audit_chain rebuilt with workflowTemplate. v231: Map history (owner 2026-12-10): case_map_layout_events (every move, pin, arrangement, reset and restore of the map's cards, append-only), case_checkpoints.parent_id/trigger_json/version_digest/layout_mark (each version names the one before it and what made it), audit_chain rebuilt with mapVersion/mapLayout/mapLineDismissal/autofillRun and made append-only itself. v230: Map story P8 (2026-12-10): case_map_links rebuilt with parentOf and spouseOf (the family tree). v229: Map story P4 (2026-12-10): case_map_links rebuilt (source passage + label columns, the wider drawable link types) + case_map_link_dismissals. v228: Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
+    public static let latestVersion = 236   // iOS C03 (owner 2026-12-13): case_disclosure_events (a case package's disclosure history — one stable issue id per package; prepared before it is made available, then exported or failed, later sent or received as a person records it; UTC time, actor, recipient, purpose, the approved source versions and omissions, package format, approval revision, manifest digest and outcome; append-only, sealed under caseAction). v235: CS4 (owner 2026-12-10): case_procedure_records (a case's procedure-pack records — matter references such as a CNR, hearings, orders, enquiries, their dispositions and reopenings, the decision log, cross-border overlap decisions — append-only, each with the pack id and version it was recorded under) + case_procedure_dates (a SUPPLIED date, a CALCULATED reminder with its basis and a CONFIRMED deadline kept as three kinds; a correction of a calculated reminder is a new row with its reason; only a person confirms). v234: CS2 (owner 2026-12-10): case_context_revisions (each case's professional context — profession, assignment, country, jurisdictions, procedure pack and version, terminology — as append-only numbered revisions; the current context is the newest; written with the case in one transaction; removed only with the case or a full erase; the reason is cleared by a person erasure that names the person, its digest kept) + audit_chain rebuilt with caseContext. v233: CS1 (owner 2026-12-10): work_center_documents.def_revision/operation_id/case_id/case_context_revision/continues_run_id (runs pinned to a definition revision, steps known by operation id, optional case binding) + work_center_run_steps (the versioned sequence-to-operation mapping, append-only). v232: Case workflow (owner 2026-12-10): workflow_templates + workflow_template_states (the person's own templates, every version kept, withdrawn not deleted), case_workflow_template_uses (which template version a case used and what it added), case_task_order (the order of a case's tasks, every change kept), audit_chain rebuilt with workflowTemplate. v231: Map history (owner 2026-12-10): case_map_layout_events (every move, pin, arrangement, reset and restore of the map's cards, append-only), case_checkpoints.parent_id/trigger_json/version_digest/layout_mark (each version names the one before it and what made it), audit_chain rebuilt with mapVersion/mapLayout/mapLineDismissal/autofillRun and made append-only itself. v230: Map story P8 (2026-12-10): case_map_links rebuilt with parentOf and spouseOf (the family tree). v229: Map story P4 (2026-12-10): case_map_links rebuilt (source passage + label columns, the wider drawable link types) + case_map_link_dismissals. v228: Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
 
     /// True when the registered migration list is internally consistent: a
     /// gap-free `1...latestVersion` sequence whose head equals `latestVersion`.
@@ -976,7 +976,8 @@ public enum SchemaMigrations {
         (232, v232),  // Case workflow (2026-12-10): the way a case is worked, saved — the person's own templates (versioned), which one a case used, the order of its tasks.
         (233, v233),  // CS1 (owner 2026-12-10): Work Center runs pinned to a definition revision, steps known by operation id, optional case binding.
         (234, v234),  // CS2 (owner 2026-12-10): each case's professional context in the ledger (append-only revisions, sealed as 'caseContext').
-        (235, v235)   // CS4 (owner 2026-12-10): procedure-pack records and the three kinds of date (supplied, calculated, confirmed), append-only.
+        (235, v235),  // CS4 (owner 2026-12-10): procedure-pack records and the three kinds of date (supplied, calculated, confirmed), append-only.
+        (236, v236)   // iOS C03 (owner 2026-12-13): the case's disclosure history — what left the case, to whom, prepared → exported / failed → sent → received.
     ]
 
     // MARK: - v1 — initial 11-table schema + FTS5
@@ -13570,4 +13571,68 @@ public enum SchemaMigrations {
 
     """ + auditSealTombstoneTrigger(table: "case_procedure_records", source: "caseAction") + "\n"
       + auditSealTombstoneTrigger(table: "case_procedure_dates", source: "caseAction")
+
+    // MARK: - v236 — iOS completion C03 (owner instructions 2026-12-13 §4): prove what left the case
+    //
+    // • `case_disclosure_events`: a case package's disclosure history, append-only. One stable `issue_id` per package; its
+    //   states are separate rows: `prepared` (staged privately, manifest and signature verified — written BEFORE the package
+    //   is made available), then `exported` (the package is in the chosen folder: proves export only) or `failed` (it was not
+    //   made available, with the reason), and later `sent` / `received` when a person records them. UNIQUE(issue_id, state)
+    //   makes a reconciliation after a crash or a failed case-log write idempotent (no duplicate issue). A final state needs a
+    //   `prepared` row of the same issue and case; `sent` needs `exported`, `received` needs `sent`; nothing follows `failed`.
+    //   Each row keeps the UTC time, the actor, the recipient (shown only to someone who may export from the case), the
+    //   purpose, the approved items (object, file, source version, SHA-256), the omissions with reasons, the package format,
+    //   the approval revision, the manifest digest and the outcome — never a passphrase, a key or document text. UPDATE is
+    //   refused except that a person erasure clears a recipient or purpose naming the person (their SHA-256, which the seal
+    //   uses, stay); DELETE only in a full erase or the case's erasure. Sealed under the existing 'caseAction' source
+    //   (CaseAuditSources.disclosureEvents) — no new chain source, so audit_chain is not rebuilt.
+    private static let v236: String = """
+    CREATE TABLE IF NOT EXISTS case_disclosure_events (
+        id                 TEXT PRIMARY KEY NOT NULL,
+        issue_id           TEXT NOT NULL,
+        case_id            TEXT NOT NULL,
+        state              TEXT NOT NULL CHECK (state IN ('prepared','exported','failed','sent','received')),
+        package_format     TEXT NOT NULL CHECK (length(trim(package_format)) > 0),
+        approval_revision  TEXT NOT NULL CHECK (length(approval_revision) = 64),
+        manifest_sha256    TEXT NOT NULL CHECK (length(manifest_sha256) = 64),
+        package_name       TEXT NOT NULL,
+        includes_originals INTEGER NOT NULL CHECK (includes_originals IN (0,1)),
+        items_json         TEXT NOT NULL DEFAULT '[]',
+        omissions_json     TEXT NOT NULL DEFAULT '[]',
+        recipient          TEXT NOT NULL,
+        recipient_sha256   TEXT NOT NULL CHECK (length(recipient_sha256) = 64),
+        purpose            TEXT NOT NULL,
+        purpose_sha256     TEXT NOT NULL CHECK (length(purpose_sha256) = 64),
+        outcome            TEXT NOT NULL CHECK (length(trim(outcome)) > 0),
+        actor              TEXT NOT NULL CHECK (length(trim(actor)) > 0),
+        occurred_at        REAL NOT NULL,
+        words_erased_at    REAL,
+        UNIQUE (issue_id, state)
+    );
+    CREATE INDEX IF NOT EXISTS idx_case_disclosure_events_case ON case_disclosure_events(case_id, occurred_at);
+    CREATE TRIGGER IF NOT EXISTS case_disclosure_events_case BEFORE INSERT ON case_disclosure_events
+    WHEN NOT EXISTS (SELECT 1 FROM investigation_cases WHERE id IN (NEW.case_id, upper(NEW.case_id), lower(NEW.case_id)))
+    BEGIN SELECT RAISE(ABORT, 'case_disclosure_events: the case does not exist'); END;
+    CREATE TRIGGER IF NOT EXISTS case_disclosure_events_order BEFORE INSERT ON case_disclosure_events
+    WHEN NEW.state <> 'prepared' AND NOT EXISTS (SELECT 1 FROM case_disclosure_events p WHERE p.issue_id = NEW.issue_id
+        AND upper(p.case_id) = upper(NEW.case_id) AND p.state = CASE NEW.state WHEN 'sent' THEN 'exported' WHEN 'received' THEN 'sent' ELSE 'prepared' END)
+    BEGIN SELECT RAISE(ABORT, 'case_disclosure_events: a state follows the one before it (prepared, exported, sent, received)'); END;
+    CREATE TRIGGER IF NOT EXISTS case_disclosure_events_final BEFORE INSERT ON case_disclosure_events
+    WHEN NEW.state IN ('exported','failed') AND EXISTS (SELECT 1 FROM case_disclosure_events p WHERE p.issue_id = NEW.issue_id
+        AND p.state IN ('exported','failed'))
+    BEGIN SELECT RAISE(ABORT, 'case_disclosure_events: an issue is exported or failed, once'); END;
+    CREATE TRIGGER IF NOT EXISTS case_disclosure_events_fixed BEFORE UPDATE OF id, issue_id, case_id, state, package_format, approval_revision,
+        manifest_sha256, package_name, includes_originals, items_json, omissions_json, recipient_sha256, purpose_sha256, outcome, actor, occurred_at
+        ON case_disclosure_events
+    BEGIN SELECT RAISE(ABORT, 'case_disclosure_events: a disclosure record is never edited (record the next state)'); END;
+    CREATE TRIGGER IF NOT EXISTS case_disclosure_events_words BEFORE UPDATE OF recipient, purpose, words_erased_at ON case_disclosure_events
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_person_erase)
+    BEGIN SELECT RAISE(ABORT, 'case_disclosure_events: a recipient or purpose is cleared only by a person erasure'); END;
+    CREATE TRIGGER IF NOT EXISTS case_disclosure_events_kept BEFORE DELETE ON case_disclosure_events
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_full_erase) AND NOT EXISTS (SELECT 1 FROM ledger_case_erase)
+    BEGIN SELECT RAISE(ABORT, 'case_disclosure_events is append-only'); END;
+    INSERT OR IGNORE INTO append_only_logs (table_name, since_version, exceptions) VALUES
+        ('case_disclosure_events', 236, 'removed only by a full erase or the erasure of its case; a person erasure clears a recipient or purpose naming the person (their digests kept)');
+
+    """ + auditSealTombstoneTrigger(table: "case_disclosure_events", source: "caseAction")
 }

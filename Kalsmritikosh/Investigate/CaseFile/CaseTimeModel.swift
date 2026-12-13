@@ -496,6 +496,8 @@ public nonisolated enum CaseAuditSources {
         out += try await contextEvents(database)
         // CS4 (v235): procedure-pack records and their supplied / calculated / confirmed dates (under 'caseAction').
         out += try await procedureEvents(database)
+        // iOS C03 (v236): each disclosure state of a case package (under 'caseAction').
+        out += try await disclosureEvents(database)
         return out
     }
 }

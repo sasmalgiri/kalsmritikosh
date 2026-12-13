@@ -1939,5 +1939,16 @@
  "companion.export.reason.restricted": "Eingeschränkt oder nicht gekennzeichnet",
  "companion.export.recipient": "Empfänger",
  "companion.export.title": "Für iPhone oder iPad exportieren",
- "companion.export.what": "Was gesendet werden soll"
+ "companion.export.what": "Was gesendet werden soll",
+ "companion.disclosure.status.prepared": "Vorbereitet — Export nicht bestätigt",
+ "companion.disclosure.status.pending": "Exportiert, Eintrag ausstehend",
+ "companion.disclosure.status.exported": "Exportiert (nicht als gesendet erfasst)",
+ "companion.disclosure.status.failed": "Nicht exportiert: %@",
+ "companion.disclosure.status.sent": "Gesendet",
+ "companion.disclosure.status.received": "Vom Empfänger erhalten",
+ "companion.export.purpose": "Zweck (warum es weitergegeben wird)",
+ "companion.disclosure.history": "Offenlegungsverlauf",
+ "companion.disclosure.recipientWithheld": "Empfänger verborgen",
+ "companion.disclosure.markSent": "Als gesendet erfassen",
+ "companion.disclosure.markReceived": "Als erhalten erfassen"
 }

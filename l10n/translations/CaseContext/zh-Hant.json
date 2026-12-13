@@ -1939,5 +1939,16 @@
  "companion.export.reason.restricted": "受限制或未標示",
  "companion.export.recipient": "收件者",
  "companion.export.title": "匯出至 iPhone 或 iPad",
- "companion.export.what": "要傳送的內容"
+ "companion.export.what": "要傳送的內容",
+ "companion.disclosure.status.prepared": "已準備 — 未確認匯出",
+ "companion.disclosure.status.pending": "已匯出，紀錄待完成",
+ "companion.disclosure.status.exported": "已匯出（未記錄為已傳送）",
+ "companion.disclosure.status.failed": "未匯出：%@",
+ "companion.disclosure.status.sent": "已傳送",
+ "companion.disclosure.status.received": "收件人已收到",
+ "companion.export.purpose": "目的（為何提供）",
+ "companion.disclosure.history": "揭露紀錄",
+ "companion.disclosure.recipientWithheld": "收件人已隱藏",
+ "companion.disclosure.markSent": "記錄為已傳送",
+ "companion.disclosure.markReceived": "記錄為已收到"
 }

@@ -21,6 +21,9 @@ struct CompanionExportSheet: View {
     @State private var cases: [InvestigationCase] = []
     @State private var caseID: UUID?
     @State private var recipient = ""
+    @State private var purpose = ""
+    /// C03 §4 — the selected case's disclosure history (prepared / exported / failed / sent / received).
+    @State private var history: [(record: CompanionDisclosureRecord, status: CompanionDisclosureStatus)] = []
     @State private var permitted = false
     @State private var includeOriginals = false
     @State private var preview: CompanionPackagePreview?
@@ -36,6 +39,7 @@ struct CompanionExportSheet: View {
         case .personal: return true
         case .casePackage:
             return caseID != nil && permitted && review != nil && !recipient.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                && !purpose.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 && (preview?.included.isEmpty == false)
         }
     }
@@ -58,8 +62,10 @@ struct CompanionExportSheet: View {
                         ForEach(cases) { Text($0.title).tag(UUID?.some($0.id)) }
                     }
                     TextField(CaseContextText.text("companion.export.recipient", "Recipient"), text: $recipient)
+                    TextField(CaseContextText.text("companion.export.purpose", "Purpose (why it is given)"), text: $purpose)
                     Toggle(CaseContextText.text("companion.export.permission", "I may give this case's documents to this recipient"), isOn: $permitted)
                     casePreview
+                    disclosureHistory
                 }
                 Toggle(CaseContextText.text("companion.export.originals", "Include original files"), isOn: $includeOriginals)
                 Text(CaseContextText.text("companion.export.originalsNote", "Off by default. When included, the original files and their names are encrypted inside the package with the passphrase you set next, like the passages."))
@@ -84,6 +90,7 @@ struct CompanionExportSheet: View {
         .task { await loadCases() }
         .onChange(of: caseID) { _, _ in Task { await loadPreview() } }
         .onChange(of: recipient) { _, _ in Task { await loadPreview() } }
+        .onChange(of: purpose) { _, _ in Task { await loadPreview() } }
         .onChange(of: includeOriginals) { _, _ in Task { await loadPreview() } }
     }
 
@@ -105,6 +112,46 @@ struct CompanionExportSheet: View {
                     }
                 }
             }
+        }
+    }
+
+    /// C03 §4 — what left this case before: each issue, its state told apart (prepared, exported, sent, received), and
+    /// the person's own record of sending or receipt. The recipient is shown only to someone who may export.
+    @ViewBuilder private var disclosureHistory: some View {
+        if !history.isEmpty {
+            Section(CaseContextText.text("companion.disclosure.history", "Disclosure history")) {
+                ForEach(history, id: \.record.issueID) { entry in
+                    historyRow(entry.record, entry.status)
+                }
+            }
+        }
+    }
+
+    private func historyRow(_ r: CompanionDisclosureRecord, _ status: CompanionDisclosureStatus) -> some View {
+        let who = r.recipient ?? CaseContextText.text("companion.disclosure.recipientWithheld", "Recipient withheld")
+        let when = r.steps.first?.at.formatted(date: .abbreviated, time: .shortened) ?? ""
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: "\(who) · \(when)").font(.callout)
+            Text(status.text).font(.caption).foregroundStyle(status == .exportedRecordPending ? .orange : .secondary)
+            HStack {
+                if r.state == .exported {
+                    Button(CaseContextText.text("companion.disclosure.markSent", "Record as sent")) { Task { await mark(.sent, r) } }
+                }
+                if r.state == .sent {
+                    Button(CaseContextText.text("companion.disclosure.markReceived", "Record as received")) { Task { await mark(.received, r) } }
+                }
+            }
+            .buttonStyle(.link).font(.caption)
+        }
+    }
+
+    private func mark(_ state: CompanionDisclosureState, _ r: CompanionDisclosureRecord) async {
+        do {
+            try await appState.recordCompanionDisclosure(state, issueID: r.issueID, caseID: r.caseID, note: "")
+            history = try await appState.companionDisclosureHistory(caseID: r.caseID)
+        } catch {
+            KalsmritikoshLog.app.error("Companion export: disclosure not recorded: \(error.localizedDescription, privacy: .public)")
+            problem = error.localizedDescription
         }
     }
 
@@ -131,15 +178,17 @@ struct CompanionExportSheet: View {
     private func loadPreview() async {
         selection += 1
         let mine = selection
-        preview = nil; review = nil; problem = nil; permitted = false
+        preview = nil; review = nil; problem = nil; permitted = false; history = []
         guard let caseID else { return }
         let who = recipient.trimmingCharacters(in: .whitespacesAndNewlines)
+        let why = purpose.trimmingCharacters(in: .whitespacesAndNewlines)
         loading = true; defer { if mine == selection { loading = false } }
         do {
             let p = try await appState.companionCasePreview(caseID: caseID)
-            let r = try await appState.companionDisclosureReview(caseID: caseID, recipient: who, includeOriginals: includeOriginals)
+            let r = try await appState.companionDisclosureReview(caseID: caseID, recipient: who, purpose: why, includeOriginals: includeOriginals)
+            let h = try await appState.companionDisclosureHistory(caseID: caseID)
             guard mine == selection else { return }      // an answer for an earlier selection
-            preview = p; review = r
+            preview = p; review = r; history = h
         } catch {
             guard mine == selection else { return }
             KalsmritikoshLog.app.error("Companion export: preview failed: \(error.localizedDescription, privacy: .public)")

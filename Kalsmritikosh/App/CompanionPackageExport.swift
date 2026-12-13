@@ -27,22 +27,27 @@ nonisolated enum CompanionExportScope: Sendable, Equatable {
 /// `revision` is the SHA-256 of what goes (not who looked): any change of case, recipient, source set, digest, omission or
 /// options is a new revision, so an approval never carries over to a different package.
 nonisolated struct CompanionDisclosureReview: Sendable, Equatable, Codable {
-    struct Item: Sendable, Equatable, Codable, Hashable { let objectID: UUID; let fileID: UUID?; let title: String; let contentSHA256: String? }
+    /// One approved item: the document, its file, the exact source version and the SHA-256 of the original approved.
+    struct Item: Sendable, Equatable, Codable, Hashable {
+        let objectID: UUID; let fileID: UUID?; let sourceVersionID: UUID?; let title: String; let contentSHA256: String?
+    }
     struct Omission: Sendable, Equatable, Codable, Hashable { let title: String; let reason: String }
     let caseID: UUID
     let recipient: String
+    /// Why it is given (C03 §3: kept in the case's disclosure history).
+    let purpose: String
     let actor: String
     let includeOriginals: Bool
     let items: [Item]
     let omissions: [Omission]
     let revision: String
 
-    init(caseID: UUID, recipient: String, actor: String, includeOriginals: Bool, items: [Item], omissions: [Omission]) {
-        self.caseID = caseID; self.recipient = recipient; self.actor = actor; self.includeOriginals = includeOriginals
+    init(caseID: UUID, recipient: String, purpose: String, actor: String, includeOriginals: Bool, items: [Item], omissions: [Omission]) {
+        self.caseID = caseID; self.recipient = recipient; self.purpose = purpose; self.actor = actor; self.includeOriginals = includeOriginals
         self.items = items.sorted { $0.objectID.uuidString < $1.objectID.uuidString }
         self.omissions = omissions.sorted { ($0.title, $0.reason) < ($1.title, $1.reason) }
-        var parts = [caseID.uuidString, recipient, includeOriginals ? "originals" : "no-originals"]
-        parts += self.items.map { "+\($0.objectID.uuidString)|\($0.fileID?.uuidString ?? "")|\($0.contentSHA256 ?? "")" }
+        var parts = [caseID.uuidString, recipient, "purpose:" + purpose, includeOriginals ? "originals" : "no-originals"]
+        parts += self.items.map { "+\($0.objectID.uuidString)|\($0.fileID?.uuidString ?? "")|\($0.sourceVersionID?.uuidString ?? "")|\($0.contentSHA256 ?? "")" }
         parts += self.omissions.map { "-\($0.title)|\($0.reason)" }
         revision = SHA256.hash(data: Data(parts.joined(separator: "\n").utf8)).map { String(format: "%02x", $0) }.joined()
     }
@@ -57,10 +62,19 @@ nonisolated enum CompanionDisclosureError: Error, Equatable, LocalizedError {
     case reviewChanged
     case originalChanged(String)
     case originalMissing(String)
+    /// No purpose was given for the disclosure.
+    case noPurpose
+    /// The staged package's manifest or signature did not verify.
+    case notVerified(String)
+    /// The case log could not record the issue; nothing was made available.
+    case caseLogUnavailable
 
     var errorDescription: String? {
         switch self {
         case .notApproved: return "This case package has no approved review. Review what goes, then export."
+        case .noPurpose: return "Say why this case package is given (its purpose). Nothing was exported."
+        case .notVerified(let why): return "The package did not verify after it was written (\(why)). Nothing was made available."
+        case .caseLogUnavailable: return "The case log could not record this disclosure. Nothing was made available; try again."
         case .reviewChanged: return "The case changed since the review (access, privilege, restrictions or its documents). Nothing was exported; review it again."
         case .originalChanged(let t): return "“\(t)” is not the version that was reviewed. Nothing was exported; review it again."
         case .originalMissing(let t): return "“\(t)” cannot be read to check it against the review. Nothing was exported; review it again."
@@ -130,19 +144,23 @@ extension AppState {
 
     /// C03 — the review to approve for a case package: the preview (access checked) plus the exact digest of every
     /// original that would travel. The export re-builds it and refuses if anything differs.
-    func companionDisclosureReview(caseID: UUID, recipient: String, includeOriginals: Bool) async throws -> CompanionDisclosureReview {
+    func companionDisclosureReview(caseID: UUID, recipient: String, purpose: String, includeOriginals: Bool) async throws -> CompanionDisclosureReview {
         guard let database else { throw BackupService.BackupError.notADatabaseBackup }
         try await CaseAccessPolicy.requireRead(database, caseID: caseID)
         let preview = try await companionCasePreview(caseID: caseID)
         var items: [CompanionDisclosureReview.Item] = []
         for i in preview.included {
             let r = try await database.query("""
-                SELECT ko.file_id, f.content_hash FROM knowledge_objects ko JOIN files f ON f.id = ko.file_id WHERE ko.id = ? LIMIT 1;
+                SELECT ko.file_id, f.content_hash,
+                       (SELECT sv.id FROM source_versions sv WHERE sv.logical_source_id = ko.file_id AND sv.is_current = 1 LIMIT 1)
+                FROM knowledge_objects ko JOIN files f ON f.id = ko.file_id WHERE ko.id = ? LIMIT 1;
                 """, [.uuid(i.objectID)]).first
-            items.append(.init(objectID: i.objectID, fileID: r?.uuid(0), title: i.title, contentSHA256: r?.string(1)?.lowercased()))
+            items.append(.init(objectID: i.objectID, fileID: r?.uuid(0), sourceVersionID: r?.uuid(2), title: i.title,
+                               contentSHA256: r?.string(1)?.lowercased()))
         }
         let omissions = preview.excluded.map { CompanionDisclosureReview.Omission(title: $0.title, reason: $0.reason.rawValue) }
-        return CompanionDisclosureReview(caseID: caseID, recipient: recipient, actor: NSFullUserName(), includeOriginals: includeOriginals,
+        return CompanionDisclosureReview(caseID: caseID, recipient: recipient, purpose: purpose.trimmingCharacters(in: .whitespacesAndNewlines),
+                                         actor: NSFullUserName(), includeOriginals: includeOriginals,
                                          items: items, omissions: omissions)
     }
 
@@ -222,7 +240,15 @@ extension AppState {
         }
         guard let signer = ConformanceSigningKey.loadOrGenerateBackend() else { throw CocoaError(.featureUnsupported) }
         let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
-        let dest = parent.appendingPathComponent("Kalsmritikosh-\(stamp).kalsnapshot", isDirectory: true)
+        // C03 — a case package's stable issue id (its name carries the first part, so two issues never share a folder).
+        let issueID = UUID()
+        let isCase: Bool = { if case .casePackage = scope { return true }; return false }()
+        let suffix = isCase ? "-" + issueID.uuidString.prefix(8).lowercased() : ""
+        let dest = parent.appendingPathComponent("Kalsmritikosh-\(stamp)\(suffix).kalsnapshot", isDirectory: true)
+        if isCase {
+            // C03 §4 — an earlier interrupted issue is finished (once) before a new one starts.
+            await CompanionDisclosureReconciler.reconcile(log: CompanionDisclosureLog(database: database), ledgerURL: database.url)
+        }
         let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("kalsnap-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: scratch) }
         try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
@@ -254,7 +280,10 @@ extension AppState {
             guard let approved, approved.caseID == caseID, approved.recipient == recipient, approved.includeOriginals == includeOriginals else {
                 throw CompanionDisclosureError.notApproved
             }
-            let current = try await companionDisclosureReview(caseID: caseID, recipient: recipient, includeOriginals: includeOriginals)
+            guard !approved.purpose.isEmpty else { throw CompanionDisclosureError.noPurpose }
+            try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: nil, .export)
+            let current = try await companionDisclosureReview(caseID: caseID, recipient: recipient, purpose: approved.purpose,
+                                                              includeOriginals: includeOriginals)
             guard current.sameDisclosure(as: approved) else { throw CompanionDisclosureError.reviewChanged }
             let preview = try await companionCasePreview(caseID: caseID)
             let temp = scratch.appendingPathComponent("case.sqlite")
@@ -290,11 +319,12 @@ extension AppState {
             // C03 — a case package encrypts a private copy whose digest is the approved one (the same bytes).
             let bytes = approvedTitles != nil ? try Self.verifiedCopy(of: readableURL, expected: row.contentHash, title: title, into: scratch) : readableURL
             do {
+                if approvedTitles != nil, CompanionDisclosureFaults.hit(.encryption) { throw CocoaError(.fileWriteUnknown) }
                 try CompanionPackage.encryptFile(bytes, to: out, key: packageKey)
                 if bytes != readableURL { try? FileManager.default.removeItem(at: bytes) }
             } catch {
                 if approvedTitles != nil { throw error }
-                KalsmritikoshLog.storage.error("Companion package: an original was not encrypted: \(error.localizedDescription, privacy: .public)")
+                KalsmritikoshLog.storage.error("Companion package: an original was not encrypted: \(error.localizedDescription, privacy: .private)")
                 unreadable += 1; continue
             }
             let size = Int64((try? readableURL.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
@@ -310,16 +340,124 @@ extension AppState {
         let senderURL = scratch.appendingPathComponent(CompanionPackage.senderFile)
         try SyncStore.encoder.encode(CompanionPackage.Sender(name: Host.current().localizedName ?? "Mac", fingerprint: fingerprint)).write(to: senderURL)
 
-        let manifest = try BackupService().createBackup(
-            databaseURL: snapshot, originalURLs: encrypted + [sealedMap, infoURL, senderURL], destination: dest,
-            schemaVersion: SchemaMigrations.latestVersion, nowEpoch: Date().timeIntervalSince1970)
-        try CompanionSnapshot.sign(folder: dest)
+        let inputs = encrypted + [sealedMap, infoURL, senderURL]
+        let manifest: BackupManifest
+        var recordNote = ""
+        if case .casePackage(let caseID, _, let approved?) = scope {
+            let issued = try await issueCasePackage(issueID: issueID, caseID: caseID, review: approved, snapshot: snapshot, inputs: inputs,
+                                                    parent: parent, dest: dest)
+            manifest = issued.manifest
+            recordNote = issued.note
+        } else {
+            manifest = try BackupService().createBackup(
+                databaseURL: snapshot, originalURLs: inputs, destination: dest,
+                schemaVersion: SchemaMigrations.latestVersion, nowEpoch: Date().timeIntervalSince1970)
+            try CompanionSnapshot.sign(folder: dest)
+        }
         let unlisted = recordBackup(folder: dest, kind: .snapshot, createdAt: manifest.createdAtEpoch).map { " " + $0 } ?? ""
         let what = kind == .personalArchive ? "your whole library (personal archive)" : "one case's permitted records"
         return "Signed snapshot “\(dest.lastPathComponent)”: \(what), encrypted with your passphrase"
             + (includeOriginals ? ", with \(sources.count) original file(s) encrypted inside (names included)" : ", without original files")
             + (unreadable > 0 ? "; \(unreadable) original(s) were not readable and are not included" : "") + "."
             + caseLine + " Sender fingerprint: \(CompanionPackage.grouped(fingerprint)) — give it to the recipient separately so they can confirm it came from you." + unlisted
+            + recordNote
+    }
+
+    /// C03 §3–§4 — stage the case package privately, verify its manifest and signature, record `prepared` (with the stable
+    /// issue id) BEFORE making it available, make it available by one rename in the chosen folder, then record `exported`.
+    /// Nothing is made available without the `prepared` row; a failure after it records `failed`; a crash or a failed final
+    /// write is finished later from the journal (CompanionDisclosureReconciler), once. Returns the manifest and a note for
+    /// the person when the final record is still pending.
+    private func issueCasePackage(issueID: UUID, caseID: UUID, review: CompanionDisclosureReview, snapshot: URL, inputs: [URL],
+                                  parent: URL, dest: URL) async throws -> (manifest: BackupManifest, note: String) {
+        guard let database else { throw BackupService.BackupError.notADatabaseBackup }
+        let fm = FileManager.default
+        let ledgerURL = database.url
+        let log = CompanionDisclosureLog(database: database)
+        let staged = parent.appendingPathComponent(".\(dest.lastPathComponent).issuing", isDirectory: true)
+        let manifest: BackupManifest
+        let manifestSHA: String
+        do {
+            manifest = try BackupService().createBackup(databaseURL: snapshot, originalURLs: inputs, destination: staged,
+                                                        schemaVersion: SchemaMigrations.latestVersion, nowEpoch: Date().timeIntervalSince1970)
+            if CompanionDisclosureFaults.hit(.packageWrite) { throw CocoaError(.fileWriteOutOfSpace) }
+            try CompanionSnapshot.sign(folder: staged)
+            guard case .valid = CompanionSnapshot.verify(folder: staged) else { throw CompanionDisclosureError.notVerified("manifest or signature") }
+            manifestSHA = CompanionDisclosureLog.sha(try Data(contentsOf: staged.appendingPathComponent(BackupService.manifestName)))
+        } catch {
+            Self.removeStaged(staged)
+            KalsmritikoshLog.storage.error("Case package not written: \(error.localizedDescription, privacy: .private)")
+            throw error
+        }
+        let actor = NSFullUserName().isEmpty ? review.actor : NSFullUserName()
+        let issue = CompanionDisclosureIssue(issueID: issueID, caseID: caseID, review: review, packageName: dest.lastPathComponent,
+                                             manifestSHA256: manifestSHA, actor: actor)
+        #if os(macOS)
+        let bookmark = try? parent.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil)
+        #else
+        let bookmark: Data? = nil
+        #endif
+        let journal = CompanionDisclosureJournal(issueID: issueID, caseID: caseID, staged: staged.path, destination: dest.path,
+                                                 manifestSHA256: manifestSHA, actor: actor, parentBookmark: bookmark)
+        do {
+            try journal.write(besideLedgerAt: ledgerURL)
+            try await log.recordPrepared(issue)
+        } catch {
+            Self.removeStaged(staged)
+            CompanionDisclosureJournal.remove(issueID, besideLedgerAt: ledgerURL)
+            KalsmritikoshLog.storage.error("Case package not issued (case log): \(error.localizedDescription, privacy: .private)")
+            if error is CaseAccessError { throw error }
+            throw CompanionDisclosureError.caseLogUnavailable
+        }
+        if CompanionDisclosureFaults.hit(.crashBeforePublish) { throw CompanionDisclosureSimulatedCrash() }
+        do {
+            if CompanionDisclosureFaults.hit(.publish) { throw CocoaError(.fileWriteNoPermission) }
+            try fm.moveItem(at: staged, to: dest)
+        } catch {
+            Self.removeStaged(staged)
+            KalsmritikoshLog.storage.error("Case package not made available: \(error.localizedDescription, privacy: .private)")
+            do {
+                try await log.record(.failed, issueID: issueID, caseID: caseID, actor: actor,
+                                     outcome: "not made available: " + error.localizedDescription)
+                CompanionDisclosureJournal.remove(issueID, besideLedgerAt: ledgerURL)
+            } catch {
+                KalsmritikoshLog.storage.error("Disclosure failure not recorded yet: \(error.localizedDescription, privacy: .private)")
+            }
+            throw error
+        }
+        if CompanionDisclosureFaults.hit(.crashAfterPublish) { throw CompanionDisclosureSimulatedCrash() }
+        do {
+            try await log.record(.exported, issueID: issueID, caseID: caseID, actor: actor, outcome: "written to the chosen folder")
+            CompanionDisclosureJournal.remove(issueID, besideLedgerAt: ledgerURL)
+            return (manifest, " Disclosure recorded in the case history (issue \(issueID.uuidString.prefix(8).lowercased())).")
+        } catch {
+            KalsmritikoshLog.storage.error("Disclosure export not recorded yet: \(error.localizedDescription, privacy: .private)")
+            return (manifest, " Exported, record pending: the case history will record it when the case log is available again.")
+        }
+    }
+
+    nonisolated private static func removeStaged(_ staged: URL) {
+        guard FileManager.default.fileExists(atPath: staged.path) else { return }
+        do { try FileManager.default.removeItem(at: staged) } catch {
+            KalsmritikoshLog.storage.error("Staged package not removed: \(error.localizedDescription, privacy: .private)")
+        }
+    }
+
+    /// C03 §4 — the case's disclosure history with what each issue's state means now (interrupted issues reconciled first).
+    func companionDisclosureHistory(caseID: UUID) async throws -> [(record: CompanionDisclosureRecord, status: CompanionDisclosureStatus)] {
+        guard let database else { throw BackupService.BackupError.notADatabaseBackup }
+        let log = CompanionDisclosureLog(database: database)
+        await CompanionDisclosureReconciler.reconcile(log: log, ledgerURL: database.url)
+        let journals = CompanionDisclosureJournal.all(besideLedgerAt: database.url)
+        return try await log.history(caseID: caseID).map { ($0, CompanionDisclosureLog.status(of: $0, journals: journals)) }
+    }
+
+    /// C03 §4 — a person records that an exported package was sent, or that the recipient received it (the app cannot know).
+    func recordCompanionDisclosure(_ state: CompanionDisclosureState, issueID: UUID, caseID: UUID, note: String) async throws {
+        guard let database, state == .sent || state == .received else { throw CompanionDisclosureError.notApproved }
+        let what = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        try await CompanionDisclosureLog(database: database).record(state, issueID: issueID, caseID: caseID, actor: NSFullUserName(),
+                                                                     outcome: what.isEmpty ? "recorded by a person" : what)
     }
 
     /// The bytes to package for an original: the file itself, or the evidence vault's copy of the same bytes when the

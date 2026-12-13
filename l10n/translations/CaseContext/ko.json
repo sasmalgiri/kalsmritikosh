@@ -1939,5 +1939,16 @@
  "companion.export.reason.restricted": "제한됨 또는 표시되지 않음",
  "companion.export.recipient": "수신자",
  "companion.export.title": "iPhone 또는 iPad용 내보내기",
- "companion.export.what": "보낼 항목"
+ "companion.export.what": "보낼 항목",
+ "companion.disclosure.status.prepared": "준비됨 — 내보내기 확인 안 됨",
+ "companion.disclosure.status.pending": "내보냄, 기록 대기 중",
+ "companion.disclosure.status.exported": "내보냄(발송 기록 없음)",
+ "companion.disclosure.status.failed": "내보내지 않음: %@",
+ "companion.disclosure.status.sent": "발송함",
+ "companion.disclosure.status.received": "수신자가 받음",
+ "companion.export.purpose": "목적(제공하는 이유)",
+ "companion.disclosure.history": "공개 기록",
+ "companion.disclosure.recipientWithheld": "수신자 숨김",
+ "companion.disclosure.markSent": "발송으로 기록",
+ "companion.disclosure.markReceived": "수신으로 기록"
 }
