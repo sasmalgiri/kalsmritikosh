@@ -22,17 +22,18 @@ It is not a candidate: no signed archive, upload or device run exists yet.
 - P0-02: unsaved work, operation logs and late writes belong to the archive (store ID) they were made in.
 - P0-03: the archive and snapshots stay locked unless authentication succeeds (or the archive's own passphrase is entered); every window is covered when the app leaves.
 - P0-04: Keep both reads both versions first and writes one batch naming what it resolves; replay and the Mac close a conflict only on that.
-- C03 (part): a case package is bound to the approved review and each original's approved digest.
+- C03: a case package is bound to the approved review and each original's approved digest, and every package is a recorded disclosure in the case history (prepared → exported or failed → sent → received; reconciled once after a crash).
+- Standalone S1/S2 (first slice): an encrypted case store on the phone; Cases, Capture and Review tabs; camera and microphone purposes; reviewer fixture generator.
 - iOS unit and UI test targets; an iOS CI job; a bundle check.
 - Public privacy and support wording for the phone.
 
 ## Known limits
 
 - No iOS test has run on a simulator or device yet (no simulator runtime on the development Mac; the CI job is new).
-- C03's pending and final case-log events are not built.
-- Reviewer fixtures (signed snapshot, fingerprint, passphrase, sync folder) are not produced (`release/ios-review/README.md`).
+- Reviewer fixtures are generated at submission by the owner (`scripts/ios-review/make-reviewer-fixtures.sh`); none exist yet.
+- The privacy and support pages do not yet describe the standalone cases, camera photo/video or the microphone.
 - No physical-device run D01–D08. C09 timings not measured. Native review of the ten translations not done.
-- Standalone S1–S7 and the 168 jobs are not started on iOS.
+- Standalone: S1 and S2 at unit level (Mac host); S3–S7 not started; 2 of 168 jobs partial, none accepted.
 
 ## Tested devices
 
