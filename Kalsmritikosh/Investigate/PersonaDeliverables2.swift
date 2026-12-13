@@ -257,6 +257,9 @@ public struct GNSearch: Codable, Identifiable, Hashable, Sendable {
     public var repository: String = ""
     public var source: String = ""
     public var result: String = ""      // including NIL results — they count
+    /// Form standards §B8 — the structured result code and the collection coverage searched (GenealogyProofStandard.swift).
+    public var outcome: GNSearchOutcome? = nil
+    public var coverage: String? = nil
     public init() {}
     public var isComplete: Bool { !repository.trimmed.isEmpty && !source.trimmed.isEmpty && !result.trimmed.isEmpty }
 }

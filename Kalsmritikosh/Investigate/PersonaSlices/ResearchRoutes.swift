@@ -157,40 +157,58 @@ public nonisolated struct GenealogyProofFile: PersonaCaseWork, Equatable {
     public var outstanding: [OutstandingSearch]
     public var conflicts: [ParentageConflict]
     public var decisions: [PersonaDecision]
+    /// Form standards §B8 — the written proof elements (GenealogyProofStandard.swift).
+    public var proof: GenealogyProofElements?
 
     public init(caseID: UUID, title: String, question: String) {
         self.caseID = caseID; self.title = title; self.question = question
         self.log = []; self.events = []; self.outstanding = []; self.conflicts = []; self.decisions = []
     }
 
-    /// The proof (or progress report while conflicts or searches remain): the conflict stays visible until resolved.
+    /// The proof argument only when the work product supports it (`proofGaps` empty); otherwise a progress report that
+    /// says what is still missing. An unresolved conflict stays visible until resolved.
     public func markdown() -> String {
+        let gaps = proofGaps
         let open = conflicts.filter { !$0.isResolved }
         let pending = outstanding.filter { !$0.done }
-        let heading = open.isEmpty && pending.isEmpty ? CaseContextText.text("slice.gen.proof", "Proof argument")
-                                                      : CaseContextText.text("slice.gen.progress", "Progress report")
+        let p = proof ?? GenealogyProofElements()
+        let heading = gaps.isEmpty ? CaseContextText.text("slice.gen.proof", "Proof argument")
+                                   : CaseContextText.text("slice.gen.progress", "Progress report")
         var o = "# \(heading) — \(title)\n\n**" + CaseContextText.text("slice.gen.question", "Research question") + ":** \(question)\n\n"
+        if !gaps.isEmpty {
+            o += "## " + CaseContextText.text("gen.stillNeeded", "Not yet a proof argument — still needed") + "\n"
+            for g in gaps { o += "- \(g)\n" }
+            o += "\n"
+        }
         if !open.isEmpty {
             o += "## " + CaseContextText.text("slice.gen.conflicts", "Unresolved parentage conflict") + "\n"
             for c in open { o += "- \(c.child): " + c.candidates.joined(separator: " / ") + " — \(c.evidence)\n" }
             o += "\n"
         }
+        if !p.researchScope.isEmpty { o += "## " + CaseContextText.text("gen.scope", "Scope and adequacy of the research") + "\n\n\(p.researchScope)\n\n" }
         o += "## " + CaseContextText.text("slice.gen.events", "Events (as transcribed)") + "\n"
         for e in events {
             o += "- \(e.kind), \(e.person): “\(e.date.asWritten)”" + (e.date.normalized.map { " [\($0)]" } ?? "")
                 + ", “\(e.place.asWritten)”" + (e.place.historicalJurisdiction.map { " (\($0))" } ?? "") + (e.place.normalized.map { " [\($0)]" } ?? "")
                 + " — \(e.source)\n"
         }
-        o += "\n## " + CaseContextText.text("slice.gen.log", "Research log") + "\n"
-        for s in log {
-            let nil_ = s.result.trimmingCharacters(in: .whitespaces).isEmpty || s.result.lowercased().hasPrefix("no ")
-            o += "- \(s.date) · \(s.repository) · \(s.source) — " + (nil_ ? CaseContextText.text("slice.gen.noResult", "no result") + (s.result.isEmpty ? "" : " (\(s.result))") : s.result) + "\n"
+        if !p.assertions.isEmpty {
+            o += "\n## " + CaseContextText.text("gen.assertions", "Material assertions and their citations") + "\n"
+            for a in p.assertions { o += "- \(a.statement) — \(a.citation.isEmpty ? "—" : a.citation)\n" }
         }
+        o += "\n## " + CaseContextText.text("slice.gen.log", "Research log") + "\n"
+        for s in log { o += "- " + Self.logLine(s) + "\n" }
         if !pending.isEmpty {
             o += "\n## " + CaseContextText.text("slice.gen.outstanding", "Outstanding searches") + "\n"
             for p in pending { o += "- \(p.plan) — " + CaseContextText.text("slice.gen.linkedFrom", "raised from") + " \(p.linkKind.rawValue) \(p.linkedID)\n" }
         }
-        for c in conflicts where c.isResolved { o += "\n- \(c.child): \(c.resolution ?? "")\n" }
+        if !p.correlation.isEmpty { o += "\n## " + CaseContextText.text("gen.correlation", "Correlation of the evidence") + "\n\n\(p.correlation)\n" }
+        let resolved = conflicts.filter(\.isResolved)
+        if !resolved.isEmpty {
+            o += "\n## " + CaseContextText.text("gen.resolved", "Conflicts resolved") + "\n"
+            for c in resolved { o += "- \(c.child): \(c.resolution ?? "")\n" }
+        }
+        if !p.conclusion.isEmpty { o += "\n## " + CaseContextText.text("gen.conclusion", "Conclusion") + "\n\n\(p.conclusion)\n" }
         return o + PersonaSliceText.decisions(decisions)
     }
 }

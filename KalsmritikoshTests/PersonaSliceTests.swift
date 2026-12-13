@@ -327,8 +327,8 @@ struct PersonaSliceTests {
         let prior = GenealogyProofFile(from: ProofArgument.sample(now: Date()), caseID: s.caseID)
         #expect(prior.log.count == ProofArgument.sample(now: Date()).searches.count)
         var g = GenealogyProofFile(caseID: s.caseID, title: "Who were Mary Ann's parents?", question: "Parents of Mary Ann Doyle, b. c.1841")
-        var nilSearch = GNSearch(); nilSearch.date = "2026-02-01"; nilSearch.repository = "GRO"; nilSearch.source = "Births 1840–42"; nilSearch.result = "No entry found"
-        var hit = GNSearch(); hit.date = "2026-02-03"; hit.repository = "Parish of St Mary"; hit.source = "Baptisms 1841"; hit.result = "Mary Ann, dau. of Patk & Bridget"
+        var nilSearch = GNSearch(); nilSearch.date = "2026-02-01"; nilSearch.repository = "GRO"; nilSearch.source = "Births 1840–42"; nilSearch.result = "No entry found"; nilSearch.outcome = .negative; nilSearch.coverage = "Births 1840–42, all quarters"
+        var hit = GNSearch(); hit.date = "2026-02-03"; hit.repository = "Parish of St Mary"; hit.source = "Baptisms 1841"; hit.result = "Mary Ann, dau. of Patk & Bridget"; hit.outcome = .found
         g.log = [nilSearch, hit]
         let event = GenealogyEvent(kind: "Baptism", person: "Mary Ann", date: TranscribedFact(asWritten: "xiv Mar 1841", historicalJurisdiction: nil, normalized: "1841-03-14"),
                                    place: TranscribedFact(asWritten: "Kingstown", historicalJurisdiction: "Co. Dublin, Ireland (UK of GB & I)", normalized: "Dún Laoghaire"),

@@ -131,8 +131,8 @@ struct PersonaSliceScreenTests {
     func genealogist() async throws {
         try await Self.picture(.genealogist, { c in
             var g = GenealogyProofFile(caseID: c, title: "Who were Mary Ann's parents?", question: "Parents of Mary Ann Doyle, born about 1841 in Kingstown")
-            var none = GNSearch(); none.date = "2026-02-01"; none.repository = "GRO"; none.source = "Births 1840–42"; none.result = "No entry found — index searched 1840–1842, all quarters"
-            var hit = GNSearch(); hit.date = "2026-02-03"; hit.repository = "Parish of St Mary"; hit.source = "Baptisms 1841"; hit.result = "Mary Ann, dau. of Patk & Bridget, p.12"
+            var none = GNSearch(); none.date = "2026-02-01"; none.repository = "GRO"; none.source = "Births 1840–42"; none.result = ""; none.outcome = .negative; none.coverage = "index searched 1840–1842, all quarters"
+            var hit = GNSearch(); hit.date = "2026-02-03"; hit.repository = "Parish of St Mary"; hit.source = "Baptisms 1841"; hit.result = "Mary Ann, dau. of Patk & Bridget, p.12"; hit.outcome = .found
             g.log = [none, hit]
             let e = GenealogyEvent(kind: "Baptism", person: "Mary Ann", date: TranscribedFact(asWritten: "xiv Mar 1841", historicalJurisdiction: nil, normalized: "1841-03-14"),
                                    place: TranscribedFact(asWritten: "Kingstown", historicalJurisdiction: "Co. Dublin, Ireland (UK of GB & I)", normalized: "Dún Laoghaire"),

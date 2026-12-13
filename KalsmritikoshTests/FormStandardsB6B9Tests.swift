@@ -157,4 +157,55 @@ struct FormStandardsB6B9Tests {
         #expect(rmd.contains("| 13e | Methods: Synthesis methods — heterogeneity | Not applicable — No meta-analysis |") && rmd.contains("| 26 | Other information: Competing interests | NOT REPORTED |"))
         #expect(rmd.contains("BMJ 2021;372:n71") && rmd.contains("Not reviewed by a practitioner"))
     }
+
+    // MARK: B8 Genealogist
+
+    @Test("B8: a new empty case stays a draft; a Hindi negative search is classified by its code, not its words; an unresolved parentage conflict yields a progress report; a final proof holds its conclusion and every citation needed to reconstruct it; the editor, status summary and output read the same gaps")
+    func b8() throws {
+        let empty = GenealogyProofFile(caseID: UUID(), title: "Rao family", question: "Who were Lakshmi's parents?")
+        #expect(empty.outstanding.isEmpty && empty.conflicts.isEmpty)
+        #expect(empty.markdown().hasPrefix("# Progress report"), "nothing written yet is not a proof argument")
+        #expect(empty.openItems == empty.proofGaps && empty.openItems.contains("No written conclusion"))
+        var f = empty
+        var hindi = GNSearch(); hindi.date = "2026-11-02"; hindi.repository = "जिला अभिलेखागार, गुंटूर"; hindi.source = "जन्म रजिस्टर 1901–1910"
+        hindi.result = "कोई प्रविष्टि नहीं मिली"; hindi.outcome = .negative; hindi.coverage = "1901–1910, सभी गाँव"
+        var english = GNSearch(); english.date = "2026-11-03"; english.repository = "Church register"; english.source = "Baptisms 1905"
+        english.result = "No luck in the index, but see page 4"
+        f.log = [hindi, english]
+        let md = f.markdown()
+        #expect(md.contains("जन्म रजिस्टर 1901–1910 — no result (कोई प्रविष्टि नहीं मिली) · coverage: 1901–1910, सभी गाँव"), "the negative search in Hindi is a negative search")
+        #expect(md.contains("Baptisms 1905 — result not classified (No luck in the index, but see page 4)"), "words starting with “No” are not read as a negative")
+        #expect(f.proofGaps.contains("1 search result(s) not classified"))
+        f.log[1].outcome = .found
+        // A complete work product with an unresolved parentage conflict: a progress report.
+        var p = GenealogyProofElements()
+        p.researchScope = "All Guntur birth registers 1901–1910 and the 1911 census for the three villages; adequate because Lakshmi's birth (c.1905) falls inside both"
+        p.correlation = "The census household and the school admission register agree on the father's name and village; they are independent sources"
+        p.conclusion = "Lakshmi was the daughter of Venkata Rao and Seetha of Pedakakani"
+        p.assertions = [GenealogyAssertion(statement: "Lakshmi lived with Venkata Rao in 1911", citation: "Census of India 1911, Pedakakani, household 42"),
+                        GenealogyAssertion(statement: "Her father is named as Venkata Rao", citation: "School admission register 1912, entry 17")]
+        f.proof = p
+        f.conflicts = [ParentageConflict(child: "Lakshmi", candidates: ["Venkata Rao", "Ramaiah"], evidence: "A family letter names Ramaiah")]
+        #expect(f.markdown().hasPrefix("# Progress report") && f.proofGaps == ["1 unresolved parentage conflict(s)"])
+        // Resolved: the proof argument, with the conclusion and every citation.
+        f.conflicts[0].resolution = "The letter is a 1960 recollection; the two 1911–12 records are contemporary and independent"
+        #expect(f.isProofArgument)
+        let proof = f.markdown()
+        for words in ["# Proof argument — Rao family", "## Scope and adequacy of the research", "## Material assertions and their citations",
+                      "Lakshmi lived with Venkata Rao in 1911 — Census of India 1911, Pedakakani, household 42",
+                      "Her father is named as Venkata Rao — School admission register 1912, entry 17", "## Correlation of the evidence",
+                      "## Conflicts resolved", "## Conclusion\n\nLakshmi was the daughter of Venkata Rao and Seetha of Pedakakani"] {
+            #expect(proof.contains(words), "the proof holds “\(words)”")
+        }
+        #expect(!proof.contains("still needed"))
+        // An uncited assertion takes the heading away again.
+        f.proof?.assertions.append(GenealogyAssertion(statement: "Seetha came from Pedakakani", citation: ""))
+        #expect(!f.isProofArgument && f.openItems == ["1 material assertion(s) without a citation"])
+        // The editor reads the same gaps; nothing parses an English “no ” prefix any more.
+        let editor = try String(contentsOf: Self.repo("Kalsmritikosh/UI/PersonaSliceEditors.swift"), encoding: .utf8)
+        let routes = try String(contentsOf: Self.repo("Kalsmritikosh/Investigate/PersonaSlices/ResearchRoutes.swift"), encoding: .utf8)
+        #expect(!editor.contains("hasPrefix(\"no \")") && !routes.contains("hasPrefix(\"no \")"))
+        let forms = try String(contentsOf: Self.repo("Kalsmritikosh/UI/PersonaSliceEditorsForms.swift"), encoding: .utf8)
+        #expect(forms.contains("file.proofGaps"))
+    }
 }

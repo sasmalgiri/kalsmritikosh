@@ -249,3 +249,38 @@ struct PRISMAChecklistEditor: View {
         }
     }
 }
+
+// MARK: - B8 Genealogist
+
+/// The proof elements and what the work still lacks — the same `proofGaps` the status summary and the output read.
+struct GenealogyProofEditor: View {
+    @Binding var file: GenealogyProofFile
+    @State private var statement = ""
+    @State private var citation = ""
+
+    private func text(_ kp: WritableKeyPath<GenealogyProofElements, String>) -> Binding<String> {
+        Binding(get: { file.proof?[keyPath: kp] ?? "" },
+                set: { var p = file.proof ?? GenealogyProofElements(); p[keyPath: kp] = $0; file.proof = p })
+    }
+
+    var body: some View {
+        SliceBox(title: file.isProofArgument ? CaseContextText.text("slice.gen.proof", "Proof argument")
+                                             : CaseContextText.text("gen.stillNeeded", "Not yet a proof argument — still needed")) {
+            ForEach(file.proofGaps, id: \.self) { Text($0).font(.caption).foregroundStyle(.orange) }
+            SliceField(CaseContextText.text("gen.scope", "Scope and adequacy of the research"), text: text(\.researchScope))
+            SliceField(CaseContextText.text("gen.correlation", "Correlation of the evidence"), text: text(\.correlation))
+            SliceField(CaseContextText.text("gen.conclusion", "Conclusion"), text: text(\.conclusion))
+            ForEach(file.proof?.assertions ?? []) { a in Text(verbatim: "\(a.statement) — \(a.citation)").font(.caption) }   // l10n-exempt: recorded words
+            HStack {
+                TextField(CaseContextText.text("gen.ui.assertion", "Material assertion"), text: $statement)
+                TextField(CaseContextText.text("gen.ui.citation", "Its citation"), text: $citation)
+                Button(CaseContextText.text("slice.ui.add", "Add")) {
+                    var p = file.proof ?? GenealogyProofElements()
+                    p.assertions.append(GenealogyAssertion(statement: statement, citation: citation))
+                    file.proof = p; statement = ""; citation = ""
+                }
+                .disabled(blank(statement))
+            }
+        }
+    }
+}

@@ -56,6 +56,11 @@ nonisolated public extension GenealogyProofFile {
     init(from p: ProofArgument, caseID: UUID) {
         self.init(caseID: caseID, title: p.title, question: p.question)
         log = p.searches
+        // Form standards §B8 — the studio's written elements carry across; its single "citations complete" tick does not
+        // stand for per-assertion citations, so assertions start empty.
+        var e = GenealogyProofElements()
+        e.correlation = p.analysis; e.conclusion = p.conclusion
+        proof = e
     }
 }
 

@@ -71,14 +71,8 @@ extension ArchivalResearch: nonisolated PersonaWorkStanding {
 }
 
 extension GenealogyProofFile: nonisolated PersonaWorkStanding {
-    public var openItems: [String] {
-        var o: [String] = []
-        let conflicts = conflicts.filter { !$0.isResolved }.count
-        if conflicts > 0 { o.append(String(format: CaseContextText.text("slice.open.gen.conflicts", "%lld unresolved parentage conflict(s)"), conflicts)) }
-        let pending = outstanding.filter { !$0.done }.count
-        if pending > 0 { o.append(String(format: CaseContextText.text("slice.open.gen.outstanding", "%lld outstanding search(es)"), pending)) }
-        return o
-    }
+    /// Form standards §B8 — the same gaps the editor and the output read.
+    public var openItems: [String] { proofGaps }
 }
 
 extension PersonalDisputeRecord: nonisolated PersonaWorkStanding {

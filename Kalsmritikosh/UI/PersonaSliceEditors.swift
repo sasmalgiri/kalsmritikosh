@@ -1493,6 +1493,7 @@ struct GenealogySliceEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             SliceField(CaseContextText.text("slice.gen.question", "Research question"), text: $file.question)
+            GenealogyProofEditor(file: $file)
             log
             events
             outstanding
@@ -1500,25 +1501,20 @@ struct GenealogySliceEditor: View {
         }
     }
 
-    /// One research-log entry: when, where, what was searched, and the result (or that there was none).
-    private static func logLine(_ s: GNSearch, none: Bool) -> String {
-        let date = s.date, repository = s.repository, source = s.source, result = s.result
-        guard none else { return "\(date) · \(repository) · \(source) — \(result)" }
-        if result.isEmpty {
-            return String(localized: "\(date) · \(repository) · \(source) — no result", bundle: L10n.bundle,
-                          comment: "A research-log entry with no result. Arguments: date, repository, collection searched.")
-        }
-        return String(localized: "\(date) · \(repository) · \(source) — no result (\(result))", bundle: L10n.bundle,
-                      comment: "A research-log entry with no result. Arguments: date, repository, collection searched, what was recorded.")
-    }
-
     private var log: some View {
         SliceBox(title: CaseContextText.text("slice.gen.log", "Research log")) {
-            ForEach(file.log) { s in
-                let none = s.result.trimmingCharacters(in: .whitespaces).isEmpty || s.result.lowercased().hasPrefix("no ")
-                Label(Self.logLine(s, none: none),
-                      systemImage: none ? "circle.slash" : "doc.text.magnifyingglass")
-                    .font(.caption).fixedSize(horizontal: false, vertical: true)
+            ForEach($file.log) { $s in
+                HStack {
+                    Label(GenealogyProofFile.logLine(s), systemImage: s.outcome == .found ? "doc.text.magnifyingglass" : "circle.slash")
+                        .font(.caption).fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    // Form standards §B8 — the result is a structured code, never read from the words.
+                    Picker(CaseContextText.text("gen.ui.outcome", "Result"), selection: $s.outcome) {
+                        Text(CaseContextText.text("gen.outcome.unclassified", "result not classified")).tag(GNSearchOutcome?.none)
+                        ForEach(GNSearchOutcome.allCases, id: \.self) { Text($0.label).tag(GNSearchOutcome?.some($0)) }
+                    }
+                    .labelsHidden().frame(width: 170)
+                }
             }
             HStack {
                 TextField(CaseContextText.text("slice.ui.date", "Date"), text: $search.date).frame(width: 110)
@@ -1531,7 +1527,8 @@ struct GenealogySliceEditor: View {
                                        : CaseContextText.text("slice.ui.gen.result", "What it found, with the record locator"), text: $search.result)
                 Button(CaseContextText.text("slice.ui.gen.log", "Log the search")) {
                     var s = search
-                    if foundNothing { s.result = "No entry found" + (blank(s.result) ? "" : " — " + s.result) }   // l10n-exempt: written into the research log record (exported)
+                    s.outcome = foundNothing ? .negative : .found
+                    if foundNothing { s.coverage = clean(s.result) ?? s.source; s.result = "" }
                     file.log.append(s)
                     search = GNSearch(); foundNothing = false
                 }
