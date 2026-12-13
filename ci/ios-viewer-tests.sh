@@ -9,9 +9,14 @@ PROJECT=Kalsmritikosh.xcodeproj; SCHEME=KalsmritikoshViewer
 # A real, available iPhone simulator (created on the newest installed iOS runtime if none exists).
 RUNTIME=$(xcrun simctl list runtimes available -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS" and x["isAvailable"]]; print(sorted(r,key=lambda x:[int(p) for p in x["version"].split(".")])[-1]["identifier"] if r else "")')
 [ -n "$RUNTIME" ] || { echo "::error::no iOS simulator runtime is installed — iOS tests unverified"; exit 1; }
-UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys,os; d=json.load(sys.stdin)["devices"].get(os.environ["RT"],[]); p=[x for x in d if x["name"].startswith("iPhone")]; print(p[0]["udid"] if p else "")' RT="$RUNTIME" 2>/dev/null || true)
+# The runtime id goes to python through the environment (an `RT=...` after `-c '…'` would be an argument, not a
+# variable — CI 49094677998 found no device that way and fell through to creating one).
+UDID=$(xcrun simctl list devices available -j | RT="$RUNTIME" python3 -c 'import json,sys,os; d=json.load(sys.stdin)["devices"].get(os.environ["RT"],[]); p=[x for x in d if x["name"].startswith("iPhone")]; print(p[0]["udid"] if p else "")')
 if [ -z "$UDID" ]; then
-  TYPE=$(xcrun simctl list devicetypes -j | python3 -c 'import json,sys; t=[x for x in json.load(sys.stdin)["devicetypes"] if x["name"].startswith("iPhone")]; print(t[-1]["identifier"])')
+  # Only a device type this runtime supports: the global device-type list is not ordered by age, and its last iPhone
+  # (an iPhone 6s Plus) is refused by an iOS 26 runtime ("Incompatible device", simctl exit 147).
+  TYPE=$(xcrun simctl list runtimes available -j | RT="$RUNTIME" python3 -c 'import json,sys,os; r=[x for x in json.load(sys.stdin)["runtimes"] if x["identifier"]==os.environ["RT"]][0]; t=[x for x in r.get("supportedDeviceTypes",[]) if x.get("productFamily")=="iPhone" or x["name"].startswith("iPhone")]; print(t[-1]["identifier"] if t else "")')
+  [ -n "$TYPE" ] || { echo "::error::the iOS runtime $RUNTIME supports no iPhone device type — iOS tests unverified"; exit 1; }
   UDID=$(xcrun simctl create "ci-iphone" "$TYPE" "$RUNTIME")
 fi
 echo "Simulator: $UDID on $RUNTIME"
