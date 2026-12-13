@@ -75,6 +75,10 @@ nonisolated struct SyncFileOp: Codable, Hashable, Sendable {
     var baseSHA256: String?
     var lamport: Int64
     var device: String
+    /// P0-04 (iOS completion 2026-12-13) — on a conflict resolution, every competing version's hash it resolves. Replay
+    /// closes a conflict only on such an op; an ordinary edit on top of one version never does. Optional: older batches
+    /// have none, and older readers ignore it.
+    var resolves: [String]? = nil
 }
 
 /// One file in `log/<device>/`.

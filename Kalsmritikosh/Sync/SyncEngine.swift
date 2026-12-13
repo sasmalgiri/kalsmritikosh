@@ -574,6 +574,12 @@ actor SyncEngine {
 
     // MARK: - Files
 
+    /// P0-04 — does this resolution op name the Mac's current note text among the versions it resolved?
+    nonisolated static func resolvesLocal(_ f: SyncFileOp, _ local: String?) -> Bool {
+        guard let local, let resolves = f.resolves else { return false }
+        return resolves.contains(local)
+    }
+
     private func applyFile(_ f: SyncFileOp, into summary: inout Summary) async throws {
         let clock = SyncClock(lamport: f.lamport, device: f.device)
         switch f.kind {
@@ -609,8 +615,9 @@ actor SyncEngine {
             if local == nil {
                 if let record, record.trashed, SyncClock(lamport: record.lamport, device: record.device) > clock { return }
                 summary.notesChanged.append(try notes.adopt(name: f.name, data: data))
-            } else if local == record?.sha || local == f.baseSHA256 {
-                // Unchanged here since the version the other device edited: take its text.
+            } else if local == record?.sha || local == f.baseSHA256 || Self.resolvesLocal(f, local) {
+                // Unchanged here since the version the other device edited: take its text. P0-04: or a conflict
+                // resolution that names this Mac's text among the versions it resolved (the person chose on the phone).
                 try notes.replace(url, with: data)
                 summary.notesChanged.append(url)
             } else {

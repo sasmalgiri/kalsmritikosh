@@ -238,7 +238,8 @@ struct IOSCompanionTests {
         var bytes = try Data(contentsOf: ackURL); bytes[bytes.count / 2] ^= 0x01; try bytes.write(to: ackURL)
         #expect(store.acks().isEmpty)
 
-        // Competing note edits: both kept and listed; a later edit on top of one of them resolves the conflict.
+        // Competing note edits: both kept and listed. P0-04 (2026-12-13): only a resolution op (`resolves` naming every
+        // competing version) closes the conflict; an ordinary edit on top of one version no longer does.
         func note(_ sha: String, base: String?, _ device: String, _ clock: Int64) -> SyncFileOp {
             SyncFileOp(kind: .note, name: "Plan.md", sha256: sha, origin: nil, trashed: false, baseSHA256: base, lamport: clock, device: device)
         }
@@ -249,9 +250,13 @@ struct IOSCompanionTests {
         #expect(Set(r.noteConflicts["Plan.md"]?.map(\.sha256) ?? []) == ["mac2", "phone2"])
         #expect(r.noteVersions["Plan.md"]?.count == 3, "every version kept")
         r.apply(SyncBatch(device: "PHONE", seq: 2, createdAt: Date(), ops: [], files: [note("mac2", base: "mac2", "PHONE", 4)]))
+        #expect(r.noteConflicts["Plan.md"] != nil, "an ordinary save on top of one version leaves the conflict open")
+        var resolution = note("mac2", base: "mac2", "PHONE", 5)
+        resolution.resolves = ["mac2", "phone2"]
+        r.apply(SyncBatch(device: "PHONE", seq: 3, createdAt: Date(), ops: [], files: [resolution]))
         #expect(r.noteConflicts["Plan.md"] == nil && r.liveNotes.first?.sha256 == "mac2")
         // A sequential edit (on top of the current version) is not a conflict.
-        r.apply(SyncBatch(device: "MAC", seq: 3, createdAt: Date(), ops: [], files: [note("mac3", base: "mac2", "MAC", 5)]))
+        r.apply(SyncBatch(device: "MAC", seq: 3, createdAt: Date(), ops: [], files: [note("mac3", base: "mac2", "MAC", 6)]))
         #expect(r.noteConflicts.isEmpty)
         // An older batch carries no operation ids and still decodes; a new one carries its operation.
         var batch = SyncBatch(device: "PHONE", seq: 3, createdAt: Date(), ops: [], files: [])

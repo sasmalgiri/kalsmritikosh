@@ -57,6 +57,11 @@ nonisolated enum CompanionSaveResult: Equatable, Sendable {
     case keptOnDevice(operation: UUID, draft: UUID?, failure: CompanionFailure)
     /// The text was unchanged (or empty): nothing was written.
     case unchanged
+    /// P0-01 — not in the folder AND not kept on this device (the draft could not be written): the screen must keep
+    /// the work and warn before leaving. Never shown as "kept on device".
+    case notSaved(operation: UUID, failure: CompanionFailure)
+    /// P0-01 — a scan whose pages are not all staged: never published; the draft says which pages need attention.
+    case incompleteScan(draft: UUID, completeness: ScanCompleteness)
 
     var isWritten: Bool { if case .written = self { return true }; return false }
 }
@@ -81,6 +86,14 @@ nonisolated struct CompanionDraft: Codable, Hashable, Sendable, Identifiable {
     var createdAt: Date
     var updatedAt: Date
     var lastFailure: CompanionFailure?
+    /// P0-02 — the archive (`SyncStoreInfo.storeID`) this draft belongs to. Nil only on drafts kept before archives were
+    /// kept apart: those are never shown in an archive until the person recovers them into one on purpose.
+    var archiveID: String? = nil
+    /// P0-01 — a scan's page count as the camera delivered it, before any conversion (nil on drafts from earlier versions:
+    /// those need review before they can be published).
+    var expectedPages: Int? = nil
+    /// P0-01 — one slot per camera page, in camera order, with its own state.
+    var slots: [ScanPageSlot]? = nil
 
     static func note(title: String, text: String, editing name: String?, base: String?, now: Date = Date()) -> CompanionDraft {
         CompanionDraft(id: UUID(), kind: .note, operation: UUID(), noteName: name, title: title, text: text, baseSHA256: base,
@@ -97,9 +110,11 @@ nonisolated struct CompanionDraft: Codable, Hashable, Sendable, Identifiable {
 /// atomically with complete file protection (unreadable while the device is locked). Nothing here leaves the device.
 nonisolated struct CompanionDraftStore: Sendable {
     let root: URL
+    /// P0-01 — every file write goes through this (tests inject failures; the app writes atomically with protection).
+    let writer: any CompanionFileWriting
     static let draftFile = "draft.json"
 
-    init(root: URL) { self.root = root }
+    init(root: URL, writer: any CompanionFileWriting = ProtectedFileWriter()) { self.root = root; self.writer = writer }
 
     /// Application Support/CompanionDrafts — excluded from backups (the folder copy is the durable one).
     static func standard() throws -> CompanionDraftStore {
@@ -112,12 +127,12 @@ nonisolated struct CompanionDraftStore: Sendable {
         return CompanionDraftStore(root: root)
     }
 
-    private func folder(_ id: UUID) -> URL { root.appendingPathComponent(id.uuidString, isDirectory: true) }
+    func folder(_ id: UUID) -> URL { root.appendingPathComponent(id.uuidString, isDirectory: true) }
 
     func save(_ draft: CompanionDraft) throws {
         try FileManager.default.createDirectory(at: folder(draft.id), withIntermediateDirectories: true)
         let data = try SyncStore.encoder.encode(draft)
-        try data.write(to: folder(draft.id).appendingPathComponent(Self.draftFile), options: [.atomic, .completeFileProtection])
+        try writer.write(data, to: folder(draft.id).appendingPathComponent(Self.draftFile), role: .metadata)
     }
 
     /// Keep one scanned page (in order) as soon as the camera hands it over; returns its file name.
@@ -125,7 +140,7 @@ nonisolated struct CompanionDraftStore: Sendable {
     func addPage(_ data: Data, to draft: inout CompanionDraft) throws -> String {
         let name = String(format: "page-%03d.jpg", draft.pages.count + 1)
         try FileManager.default.createDirectory(at: folder(draft.id), withIntermediateDirectories: true)
-        try data.write(to: folder(draft.id).appendingPathComponent(name), options: [.atomic, .completeFileProtection])
+        try writer.write(data, to: folder(draft.id).appendingPathComponent(name), role: .page)
         draft.pages.append(name)
         draft.updatedAt = Date()
         try save(draft)
@@ -145,6 +160,8 @@ nonisolated struct CompanionDraftStore: Sendable {
             let file = d.appendingPathComponent(Self.draftFile)
             guard fm.fileExists(atPath: file.path) else { continue }
             if let data = try? Data(contentsOf: file), let draft = try? SyncStore.decoder.decode(CompanionDraft.self, from: data) {
+                // P0-01 — a slot-based scan is reconciled slot by slot (each page file checked), never by appending files.
+                if draft.slots != nil { drafts.append(reconciled(draft)); continue }
                 // Pages written before an interruption but not yet listed are recovered in order.
                 var recovered = draft
                 let listed = Set(draft.pages)
