@@ -231,6 +231,26 @@ public nonisolated enum SourcePermission: String, Codable, Sendable, CaseIterabl
     public var mayBeNamed: Bool { self == .onRecord }
 }
 
+// MARK: - Researcher (from ResearchRoutes.swift, ResearchReporting.swift)
+
+public nonisolated enum ResearchRoute: String, Codable, Sendable, CaseIterable {
+    case systematicReview, archival
+    /// The obligations the route creates. Only a systematic review has screening (PRISMA) and certainty (GRADE) duties.
+    public var obligations: [String] {
+        switch self {
+        case .systematicReview: return ["protocol", "screening", "prismaFlow", "gradeByOutcome"]
+        case .archival: return ["shelfMark", "folio", "transcription", "citation"]
+        }
+    }
+}
+
+public nonisolated enum EditorialInterventionKind: String, Codable, Sendable, CaseIterable {
+    case expansion, supplied, sic, omission, normalisation, conjecture
+    /// An intervention names a passage exactly as it stands in the transcription — the transcription is never altered to
+    /// fit the editor's reading (ArchivalItem.interventionProblems).
+    public static func fits(_ asInSource: String, _ transcription: String) -> Bool { transcription.contains(asInSource) }
+}
+
 // MARK: - Applying the rules to a job record
 
 public nonisolated enum CaseProfessionRules {
@@ -273,6 +293,12 @@ public nonisolated enum CaseProfessionRules {
         case "jrn.right-of-reply":
             if v["outcome"] == "replied", blank(v, "reply") { return [CaseJobProblem("reply", "required")] }
             return []
+        case "res.transcription":
+            guard !blank(v, "interventionAsInSource") else { return [] }
+            return EditorialInterventionKind.fits(v["interventionAsInSource"] ?? "", v["transcription"] ?? "") ? []
+                : [CaseJobProblem("interventionAsInSource", "res.interventionNotInTranscription")]
+        case "res.bibliography":
+            return v["checkResult"] == "discrepanciesFound" && blank(v, "discrepancies") ? [CaseJobProblem("discrepancies", "required")] : []
         default: return []
         }
     }

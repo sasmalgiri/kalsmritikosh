@@ -18,16 +18,7 @@ import Foundation
 
 // MARK: - Researcher
 
-public nonisolated enum ResearchRoute: String, Codable, Sendable {
-    case systematicReview, archival
-    /// The obligations the route creates. Only a systematic review has screening (PRISMA) and certainty (GRADE) duties.
-    public var obligations: [String] {
-        switch self {
-        case .systematicReview: return ["protocol", "screening", "prismaFlow", "gradeByOutcome"]
-        case .archival: return ["shelfMark", "folio", "transcription", "citation"]
-        }
-    }
-}
+// ResearchRoute moved to SyncCore/CaseDomain/CaseProfessionRules.swift (shared with the iPhone/iPad app).
 
 public nonisolated struct UncertainReading: Codable, Sendable, Equatable {
     /// The passage as transcribed, with the doubtful part marked.

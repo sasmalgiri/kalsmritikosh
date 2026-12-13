@@ -14,7 +14,7 @@ public nonisolated enum CaseJobCatalog {
 
     /// Every pilot job the phone runs as a professional job (the investigator pilot has its own screens; listed for the
     /// work-product register only).
-    public static var pilot: [CaseJobDefinition] { investigator + lawyer + hr + forensic + siu + journalist }
+    public static var pilot: [CaseJobDefinition] { investigator + lawyer + hr + forensic + siu + journalist + researcher }
 
     public static func definition(_ id: String) -> CaseJobDefinition? { pilot.first { $0.id == id } }
 
@@ -261,5 +261,57 @@ public nonisolated enum CaseJobCatalog {
             CaseJobField("paragraphs", .records, required: true, recordsOf: ["jrn.fact-verification"]),
             CaseJobField("replies", .records, recordsOf: ["jrn.right-of-reply"]), CaseJobField("exhibits", .evidence),
         ], citations: .none, title: "recipient"),
+    ]
+
+    // MARK: Researcher / historian
+
+    static let researcher: [CaseJobDefinition] = [
+        CaseJobDefinition("res.protocol", .researcher, order: 1, pilot: 1, doc: "IMP", op: "open", kind: .intake, fields: [
+            CaseJobField("question", .longText, required: true), CaseJobField("unitOfAnalysis", .text, required: true),
+            CaseJobField("period", .text, required: true),
+            CaseJobField("route", .choice, required: true, choices: ResearchRoute.allCases.map(\.rawValue)),
+            CaseJobField("searchStrategy", .longText, required: true), CaseJobField("inclusionRules", .longText, required: true),
+            CaseJobField("intendedOutput", .text, required: true),
+        ], citations: .none, title: "question"),
+        CaseJobDefinition("res.corpus-catalogue", .researcher, order: 2, pilot: 2, doc: "RPT", op: "produce", kind: .register, fields: [
+            CaseJobField("collection", .text, required: true), CaseJobField("repository", .text, required: true),
+            CaseJobField("kind", .choice, required: true, choices: ["archive", "edition", "dataset", "studyRecord"]),
+            CaseJobField("accessLimits", .longText, required: true), CaseJobField("knownGaps", .longText), CaseJobField("item", .evidence),
+        ], citations: .optional, title: "collection"),
+        // Archival references: what another researcher needs to find the item again (the archival route's shelf mark and folio).
+        CaseJobDefinition("res.metadata", .researcher, order: 3, pilot: 3, doc: "RPT", op: "produce", kind: .register, fields: [
+            CaseJobField("item", .evidence, required: true), CaseJobField("creator", .text, required: true),
+            CaseJobField("repository", .text, required: true), CaseJobField("shelfMark", .text, required: true),
+            CaseJobField("folio", .text, required: true), CaseJobField("dateAsWritten", .text, required: true),
+            CaseJobField("language", .text, required: true), CaseJobField("version", .text), CaseJobField("provenance", .longText, required: true),
+        ], citations: .none, title: "shelfMark"),
+        // The transcription exactly as the source reads; the editor's interventions and readings beside it, never in it;
+        // interpretation belongs to res.interpretation.
+        CaseJobDefinition("res.transcription", .researcher, order: 6, pilot: 4, doc: "RPT", op: "produce", kind: .register, fields: [
+            CaseJobField("reference", .records, required: true, recordsOf: ["res.metadata"]), CaseJobField("folio", .text, required: true),
+            CaseJobField("transcription", .longText, required: true), CaseJobField("uncertainReading", .text),
+            CaseJobField("interventionKind", .choice, choices: EditorialInterventionKind.allCases.map(\.rawValue)),
+            CaseJobField("interventionAsInSource", .text, when: CaseJobCondition("interventionKind", EditorialInterventionKind.allCases.map(\.rawValue))),
+            CaseJobField("interventionReading", .text), CaseJobField("translation", .longText), CaseJobField("annotation", .longText),
+        ], citations: .required, title: "folio"),
+        ask("res.ask", .researcher, order: 8, pilot: 5),
+        CaseJobDefinition("res.interpretation", .researcher, order: 13, pilot: 6, doc: "RPT", op: "produce", kind: .register, fields: [
+            CaseJobField("question", .text, required: true), CaseJobField("interpretationA", .longText, required: true),
+            CaseJobField("explainsPoorlyA", .longText, required: true), CaseJobField("interpretationB", .longText, required: true),
+            CaseJobField("explainsPoorlyB", .longText, required: true),
+            CaseJobField("transcriptions", .records, required: true, recordsOf: ["res.transcription"]),
+            CaseJobField("conclusion", .longText), CaseJobField("nextAction", .longText),
+        ], citations: .optional, title: "question", open: CaseJobCondition("conclusion", [""])),
+        CaseJobDefinition("res.bibliography", .researcher, order: 16, pilot: 7, doc: "PRS", op: "seal", kind: .report, fields: [
+            CaseJobField("recipient", .text, required: true), CaseJobField("entries", .records, required: true, recordsOf: ["res.metadata"]),
+            CaseJobField("quotations", .records, recordsOf: ["res.transcription"]),
+            CaseJobField("checkResult", .choice, required: true, choices: ["allMatch", "discrepanciesFound"]),
+            CaseJobField("discrepancies", .longText),
+        ], citations: .none, title: "recipient"),
+        CaseJobDefinition("res.matter-closure", .researcher, order: 20, pilot: 8, doc: "EXP", op: "produce", kind: .closure, fields: [
+            CaseJobField("corpusDescription", .longText, required: true), CaseJobField("permittedMaterials", .longText, required: true),
+            CaseJobField("searchLog", .longText, required: true), CaseJobField("issuedWork", .longText, required: true),
+            CaseJobField("reopenTrigger", .longText, required: true),
+        ], citations: .none, title: "corpusDescription"),
     ]
 }

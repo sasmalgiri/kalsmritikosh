@@ -322,6 +322,14 @@ extension CaseStore {
             guard v["identityStatus"] == "confirmed" else { return [] }
             let decided = try db.query("SELECT COUNT(*) FROM identity_decisions WHERE case_id = ? AND decision = 'same';", [.text(caseID.uuidString)]).first?.i(0) ?? 0
             return decided == 0 ? [CaseJobProblem("identityStatus", "siu.identityNotDecided")] : []
+        case "res.bibliography":
+            // Every quotation audited in the extract cites an item whose archival reference is in the bibliography.
+            let entries = Set(CaseJobRules.ids(v["entries"]))
+            for q in CaseJobRules.ids(v["quotations"]).compactMap(UUID.init(uuidString:)) {
+                guard let t = try jobRecordRow(db, q, revision: nil, restrictedVisible: true) else { continue }
+                if Set(CaseJobRules.ids(t.fields["reference"])).isDisjoint(with: entries) { return [CaseJobProblem("quotations", "res.quotationWithoutReference")] }
+            }
+            return []
         case "fa.discrepancies":
             // A duplicate invoice is not a duplicate payment: that needs two debits in the schedule, neither reversed in full.
             guard v["exception"] == "duplicatePayment" else { return [] }

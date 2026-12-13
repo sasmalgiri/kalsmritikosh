@@ -35,9 +35,9 @@ public nonisolated struct ArchivalLocator: Codable, Sendable, Equatable {
     }
 }
 
-public nonisolated enum EditorialInterventionKind: String, Codable, Sendable, CaseIterable {
-    case expansion, supplied, sic, omission, normalisation, conjecture
-    public var label: String {
+// The cases and the placement rule are shared (SyncCore/CaseDomain/CaseProfessionRules.swift); the words stay here.
+public extension EditorialInterventionKind {
+    var label: String {
         switch self {
         case .expansion: return CaseContextText.text("res.iv.expansion", "Abbreviation expanded")
         case .supplied: return CaseContextText.text("res.iv.supplied", "Text supplied")
@@ -85,7 +85,7 @@ nonisolated public extension ArchivalItem {
 
     /// Interventions whose passage is not in the transcription as read (the transcription is never altered to fit).
     var interventionProblems: [String] {
-        (interventions ?? []).filter { !transcription.contains($0.asInSource) }.map {
+        (interventions ?? []).filter { !EditorialInterventionKind.fits($0.asInSource, transcription) }.map {
             String(format: CaseContextText.text("res.iv.notFound", "Intervention on “%@” does not match the transcription"), $0.asInSource)
         }
     }

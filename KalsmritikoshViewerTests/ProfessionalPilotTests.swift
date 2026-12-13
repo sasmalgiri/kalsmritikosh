@@ -720,4 +720,85 @@ struct ProfessionalPilotTests {
         #expect(await store.closeCase(c.id, reason: "Published", recipient: "Night editor", reopenConditions: "A correction", as: f.owner).value?.unresolved
                     .contains { $0.hasPrefix("jrn.claim-board: The director signed the contract himself.") } == true, "an unverified claim stays listed")
     }
+
+    @Test("Researcher / historian (8 jobs): question and plan → source catalogue → archival references → transcriptions → search → compare interpretations → bibliography and citation check → archive the project; scenario: a folio captured with repository and shelf mark, readings compared, interpretation kept apart from the transcription in a cited extract")
+    func researcherPilot() async throws {
+        let f = try await PilotFixture.make("res"); defer { f.cleanUp() }
+        var store = f.store
+        let c = try await f.openCase("Calcutta port petitions, 1857", .researcher, country: "IN", assignment: "researcher.archival", jurisdiction: nil,
+                                     recipients: ["Journal editor"])
+        let plan = ["question": "Who drafted the 1857 port petition?", "unitOfAnalysis": "Petition drafts", "period": "c. 1855–1858", "route": "archival",
+                    "searchStrategy": "Board of Revenue proceedings; port letters", "inclusionRules": "Drafts and fair copies only", "intendedOutput": "Article"]
+        #expect(await store.saveJobRecord("res.protocol", fields: plan, in: c.id, as: f.viewer).unavailable?.reason == .notPermitted)
+        var noRoute = plan; noRoute["route"] = "meta-analysis"
+        #expect(await store.saveJobRecord("res.protocol", fields: noRoute, in: c.id, as: f.owner).unavailable?.intended == "route:choice")
+        let opened = try #require(await store.saveJobRecord("res.protocol", fields: plan, in: c.id, as: f.owner).value)
+        #expect(ResearchRoute(rawValue: opened.fields["route"] ?? "")?.obligations.contains("shelfMark") == true, "the archival route asks for shelf mark and folio")
+
+        // The folio (its typed reading stands for the image here) and its catalogue and archival reference.
+        let folio = try await f.source("Folio 12r — petition draft", ["Wee the undersign'd merchants of the port", "humbly pray that the duty be remitted"], in: c.id)
+        let cat = try #require(await store.saveJobRecord("res.corpus-catalogue", fields: ["collection": "Board of Revenue, Customs", "repository": "West Bengal State Archives",
+                                                                                         "kind": "archive", "accessLimits": "Reading room only; photography by permit",
+                                                                                         "knownGaps": "1856 volume missing", "item": folio.id.uuidString], in: c.id, as: f.worker).value)
+        var meta = ["item": folio.id.uuidString, "creator": "Unknown clerk", "repository": "West Bengal State Archives", "shelfMark": "BoR/Cus/1857/4",
+                    "dateAsWritten": "the 3d day of March 1857", "language": "en (period spelling)", "provenance": "Board of Revenue transfer, 1902"]
+        #expect(await store.saveJobRecord("res.metadata", fields: meta, in: c.id, as: f.worker).unavailable?.intended == "folio:required")
+        meta["folio"] = "12r"
+        let ref = try #require(await store.saveJobRecord("res.metadata", fields: meta, in: c.id, as: f.worker).value)
+
+        // res.transcription — exactly as read; an intervention must name a passage that is in it.
+        var tr = ["reference": ref.id.uuidString, "folio": "12r", "transcription": "Wee the undersign'd merchants of the port humbly pray that the duty be remitted",
+                  "uncertainReading": "undersign'd / undersigned", "interventionKind": "sic", "interventionAsInSource": "We the undersigned",
+                  "annotation": "Hand matches folio 9v."]
+        let lineCite = [try await f.cite("undersign", in: c.id)]
+        #expect(await store.saveJobRecord("res.transcription", fields: tr, citing: lineCite, in: c.id, as: f.worker).unavailable?.intended
+                == "interventionAsInSource:res.interventionNotInTranscription", "the transcription is never altered to fit a reading")
+        tr["interventionAsInSource"] = "Wee"; tr["interventionReading"] = "We"
+        let t1 = try #require(await store.saveJobRecord("res.transcription", fields: tr, citing: lineCite, in: c.id, as: f.worker).value)
+
+        // res.ask
+        let none = try #require(await store.findPassages("signature of the collector", in: c.id, as: f.owner).value)
+        #expect(await store.recordJobSearch("res.ask", question: "Is the collector's signature on the draft?", result: none, unanswered: "Check the fair copy",
+                                            in: c.id, as: f.owner).value?.fields["answer"] == "confirmedNone")
+
+        // res.interpretation — two readings against the same transcription; the conclusion is open.
+        let interp = try #require(await store.saveJobRecord("res.interpretation", fields: [
+            "question": "Drafted by the merchants or the clerk?", "interpretationA": "The merchants drafted it (first person plural).",
+            "explainsPoorlyA": "The clerk's hand throughout.", "interpretationB": "The clerk drafted it for them.",
+            "explainsPoorlyB": "The merchants' own corrections in 12v.", "transcriptions": t1.id.uuidString],
+            citing: [try await f.cite("humbly pray", .accountA, in: c.id)], in: c.id, as: f.worker).value)
+
+        // res.bibliography — the cited extract: references and the transcription, never the interpretation.
+        var bib = ["recipient": "Journal editor", "entries": ref.id.uuidString, "quotations": t1.id.uuidString, "checkResult": "discrepanciesFound"]
+        #expect(await store.saveJobRecord("res.bibliography", fields: bib, in: c.id, as: f.worker).unavailable?.intended == "discrepancies:required")
+        bib["checkResult"] = "allMatch"; bib["entries"] = cat.id.uuidString
+        #expect(await store.saveJobRecord("res.bibliography", fields: bib, in: c.id, as: f.worker).unavailable?.intended == "entries:notInCase", "only archival references")
+        bib["entries"] = ref.id.uuidString
+        let extract = try #require(await store.saveJobRecord("res.bibliography", fields: bib, in: c.id, as: f.worker).value)
+        for r in [ref, t1, extract] { _ = await store.decideJobRecord(r.id, accept: true, note: "Checked against the folio", as: f.reviewer) }
+        let draft = CaseReportDraft(recipient: "Journal editor", language: "en", template: "res.bibliography", findingIDs: [], jobRecordIDs: [extract.id])
+        let (_, text, check) = try await f.issueAndRead(draft, in: c.id, on: store)
+        #expect(check.passed)
+        for line in ["Shelf mark: BoR/Cus/1857/4", "Repository: West Bengal State Archives", "Folio or page: 12r", "Date as written in the source: the 3d day of March 1857",
+                     "Transcription (exactly as the source reads): Wee the undersign'd merchants", "Editorial intervention: Error kept (sic)", "Editor's reading: We",
+                     "Annotation: Hand matches folio 9v.", "Check result: Every quotation matches its source"] {
+            #expect(text.contains(PilotFixture.flat(line)), "\(line)")
+        }
+        #expect(!text.contains(PilotFixture.flat("The clerk drafted it")) && !text.contains(PilotFixture.flat("First interpretation")), "interpretation kept out of the extract")
+
+        // An amended folio reading → the transcription and interpretation citing it are looked at again.
+        _ = try await f.amend(folio, ["Wee the undersigned merchants of the port", "humbly pray that the duty be remitted"], reason: "Better image of 12r")
+        #expect(await store.jobRecord(t1.id, as: f.owner).value?.status == .needsReview)
+        #expect(await store.jobRecord(interp.id, as: f.owner).value?.status == .needsReview)
+
+        store = await f.relaunch()
+        #expect(await store.jobRecord(opened.id, as: f.owner).value?.fields == opened.fields)
+        let closing = ["corpusDescription": "Board of Revenue customs volumes 1855–1858", "permittedMaterials": "Transcriptions; no images (permit)",
+                       "searchLog": "Search log kept in res.ask records", "issuedWork": "Extract v1 to the journal", "reopenTrigger": "The 1856 volume is found"]
+        let closed = try #require(await store.closeWithJobRecord("res.matter-closure", fields: closing, reason: "Article submitted", recipient: "Journal editor",
+                                                                 reopenConditions: "The 1856 volume is found", in: c.id, as: f.owner).value)
+        #expect(closed.unresolved.contains { $0.hasPrefix("res.interpretation: Drafted by the merchants or the clerk?") })
+        #expect(await store.reopenCase(c.id, reason: "1856 volume found", as: f.owner).value != nil)
+        #expect(await store.stageHistory(of: c.id, as: f.owner).value?.map(\.closed) == [true, false])
+    }
 }
