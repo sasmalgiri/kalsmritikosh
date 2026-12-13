@@ -1,0 +1,102 @@
+//
+//  CaseStoreJobReport.swift
+//  KalsmritikoshViewer
+//
+//  iOS completion instructions 2026-12-13 §7 S6 + "Professional forms" item 5 — a professional output made from job
+//  records (a production set, a redacted copy, a memo, a referral, a copy for editing …) through the same review → issue
+//  → read-back → receipt path as the investigator's report. Each record must be accepted at its newest revision; a
+//  restricted record never goes out and restricted fields are left out; every field is written in the output language
+//  with its exact date and its amount at the currency's precision; passages become source references; each record
+//  carries who accepted it and when, and the report a sign-off line. The job's own words to withhold (a redaction's
+//  terms, …) and its evidence (a production's items) are added to the draft so the preview shows them before issue.
+//
+
+import Foundation
+#if canImport(Kalsmritikosh)
+@testable import Kalsmritikosh
+#endif
+
+extension CaseStore {
+
+    /// The draft with what its job records require: their terms withheld, their evidence as exhibits (no duplicates).
+    func expandedDraft(_ d: CaseReportDraft, _ caseID: UUID) throws -> CaseReportDraft {
+        guard !d.jobRecordIDs.isEmpty else { return d }
+        let db = try ledger()
+        var out = d
+        for id in d.jobRecordIDs {
+            guard let r = try jobRecordRow(db, id, revision: nil, restrictedVisible: true), r.caseID == caseID, let def = r.definition else { continue }
+            for f in def.fields where !f.restricted {
+                if f.type == .evidence, def.kind == .report {
+                    for e in CaseJobRules.ids(r.fields[f.id]).compactMap(UUID.init(uuidString:)) where !out.exhibitIDs.contains(e) { out.exhibitIDs.append(e) }
+                }
+                if f.id == "terms" {
+                    for t in (r.fields[f.id] ?? "").split(separator: "\n").map({ $0.trimmingCharacters(in: .whitespaces) }) where !t.isEmpty && !out.redactions.contains(t) {
+                        out.redactions.append(t)
+                    }
+                }
+            }
+            for t in try autoRedactions(db, r, caseID) where !out.redactions.contains(t) { out.redactions.append(t) }
+        }
+        return out
+    }
+
+    /// Words a record's profession withholds from every output without being asked (none yet for law).
+    func autoRedactions(_ db: CaseSQL, _ r: CaseJobRecord, _ caseID: UUID) throws -> [String] { [] }
+
+    /// A field's value as written in an output (and on the screens): choices in words, amounts at the currency's
+    /// precision with the currency, evidence and records by their titles.
+    func displayValue(_ db: CaseSQL, _ f: CaseJobField, _ raw: String, _ lang: String) throws -> String {
+        switch f.type {
+        case .choice, .yesNo: return ProfessionalJobWords.choice(raw, language: lang)
+        case .money:
+            guard let m = CaseJobRules.money(raw) else { return raw }
+            return m.currency + " " + FAMoney.format(m.value, currency: m.currency)
+        case .evidence:
+            return try CaseJobRules.ids(raw).map { id in try db.query("SELECT title FROM evidence WHERE id = ?;", [.text(id)]).first?.s(0) ?? id }.joined(separator: "; ")
+        case .records:
+            return try CaseJobRules.ids(raw).map { id in
+                guard let u = UUID(uuidString: id), let r = try jobRecordRow(db, u, revision: nil, restrictedVisible: false) else { return id }
+                return r.title
+            }.joined(separator: "; ")
+        default: return raw
+        }
+    }
+
+    func jobSections(_ d: CaseReportDraft, _ caseID: UUID, _ lang: String, _ ref: (CaseCitation) throws -> String) throws
+        -> (lines: [CaseReportLine], problems: [CaseReportProblem], refs: [CaseReportFindingRef]) {
+        let db = try ledger()
+        var lines: [CaseReportLine] = [], problems: [CaseReportProblem] = [], refs: [CaseReportFindingRef] = []
+        for id in d.jobRecordIDs {
+            guard let r = try jobRecordRow(db, id, revision: nil, restrictedVisible: true), r.caseID == caseID, let def = r.definition else {
+                problems.append(.recordNotAccepted(id)); continue
+            }
+            if r.restricted { problems.append(.restrictedRecord(id)); continue }
+            switch r.status {
+            case .needsReview: problems.append(.findingNeedsReview(id))
+            case .accepted: break
+            default: problems.append(.recordNotAccepted(id))
+            }
+            if let to = r.fields["recipient"], !to.isEmpty, to != d.recipient { problems.append(.professional("report.recipientMismatch")) }
+            for p in try crossRecordProblems(db, def, r.fields, caseID) { problems.append(.professional(p.rule)) }
+            for p in try reportProblems(db, r, d, caseID) { problems.append(.professional(p)) }
+            refs.append(CaseReportFindingRef(id: r.id, revision: r.revision))
+            lines.append(.init(style: .heading, text: ProfessionalJobWords.title(def.id, language: lang) + (r.title.isEmpty ? "" : ": " + r.title)))
+            for f in def.fields where !f.restricted {
+                guard let raw = r.fields[f.id], !raw.isEmpty else { continue }
+                lines.append(.init(style: .body, text: ProfessionalJobWords.field(f.id, language: lang) + ": " + (try displayValue(db, f, raw, lang))))
+            }
+            for x in r.citations { lines.append(.init(style: .body, text: "\(try ref(x)) “\(x.quote)”")) }
+            let written = ViewerText.format("report.record.written", "Revision %1$@ written by %2$@ on %3$@ (%4$@)", language: lang,
+                                            String(r.revision), r.author, Self.isoDay(r.at), r.timeZone)
+            lines.append(.init(style: .small, text: written))
+            if let a = r.accepted {
+                let line = ViewerText.format("report.record.accepted", "Accepted by %1$@ on %2$@", language: lang, a.actor, Self.isoDay(a.at))
+                lines.append(.init(style: .small, text: line + (a.solo ? " " + ViewerText.text("report.solo", "(solo review: no other reviewer in the case)", language: lang) : "")))
+            }
+        }
+        return (lines, problems, refs)
+    }
+
+    /// Rules a profession applies when its records leave the case (none beyond the record rules yet for law).
+    func reportProblems(_ db: CaseSQL, _ r: CaseJobRecord, _ d: CaseReportDraft, _ caseID: UUID) throws -> [String] { [] }
+}

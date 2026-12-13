@@ -519,7 +519,8 @@ extension CaseStore {
                     SELECT c.id, c.owner_kind, c.owner_id, c.part_sha, c.quote, c.version FROM citations c
                     WHERE c.evidence_id = ? AND NOT EXISTS (SELECT 1 FROM review_flags f WHERE f.citation_id = c.id
                         AND NOT EXISTS (SELECT 1 FROM review_flag_closures k WHERE k.flag_id = f.id))
-                      AND (c.owner_kind <> 'finding' OR c.owner_revision = (SELECT MAX(r.revision) FROM finding_revisions r WHERE r.finding_id = c.owner_id));
+                      AND (c.owner_kind <> 'finding' OR c.owner_revision = (SELECT MAX(r.revision) FROM finding_revisions r WHERE r.finding_id = c.owner_id))
+                      AND (c.owner_kind <> 'jobRecord' OR c.owner_revision = (SELECT MAX(j.revision) FROM job_record_revisions j WHERE j.record_id = c.owner_id));
                     """, [.text(evidenceID.uuidString)])
                 // Only a passage that was in the version just replaced and is not in the new one makes its work depend on the change.
                 let previous = Set(old.parts.map(\.sha))

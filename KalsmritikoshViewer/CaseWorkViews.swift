@@ -83,6 +83,7 @@ struct CaseWorkSections: View {
                 Label(ViewerText.text("work.people", "People"), systemImage: "person.2")
             }
         }
+        ProfessionalJobsSection(workspace: workspace, standalone: standalone)
         if let b = board, !b.map.nodes.isEmpty {
             Section(ViewerText.text("work.map", "Map")) {
                 let focus = b.next.links.first?.recordID ?? b.map.nodes[0].id
@@ -1166,12 +1167,15 @@ struct CaseWorkProductsView: View {
     @State private var note = ""
     @State private var problem: String?
 
-    /// The investigator pilot's work products (Appendix A; the Mac's completion rule: job, document type, states).
-    static let jobs = ["inv.case-intake.IMP", "inv.evidence-custody.PRS", "inv.ask.RPT", "inv.contradiction-gap.RPT", "inv.findings.RPT", "inv.closure.EXP"]
+    /// The profession's pilot work products in the §8 order (Appendix A; the Mac's completion rule: job, document type, states).
+    private var jobs: [String] {
+        let own = CaseJobCatalog.pilot(forPersona: standalone.setup.personaID).map(\.workProductID)
+        return own.isEmpty ? CaseJobCatalog.pilot(forPersona: WorkPersona.investigator.rawValue).map(\.workProductID) : own
+    }
 
     var body: some View {
         List {
-            ForEach(Self.jobs, id: \.self) { job in
+            ForEach(jobs, id: \.self) { job in
                 Section(job) {
                     let current = products.first { $0.jobID == job }
                     Text(current.map { CaseStatusWords.product($0.state) + " · " + $0.actor } ?? ViewerText.text("product.none", "Not started")).font(.callout)

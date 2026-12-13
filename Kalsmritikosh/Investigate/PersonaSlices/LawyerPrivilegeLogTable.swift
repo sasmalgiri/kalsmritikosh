@@ -42,9 +42,9 @@ public nonisolated enum PrivilegeLogColumn: String, Codable, Sendable, CaseItera
 }
 
 /// What happens to the document.
-public nonisolated enum PrivilegeDisposition: String, Codable, Sendable, CaseIterable {
-    case withheldInFull, producedRedacted, produced
-    public var label: String {
+// The cases are shared (SyncCore/CaseDomain/CaseProfessionRules.swift); the words stay here.
+public extension PrivilegeDisposition {
+    var label: String {
         switch self {
         case .withheldInFull: return CaseContextText.text("slice.law.disp.withheld", "Withheld in full")
         case .producedRedacted: return CaseContextText.text("slice.law.disp.redacted", "Produced with redactions")

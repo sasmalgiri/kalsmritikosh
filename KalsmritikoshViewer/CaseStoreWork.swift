@@ -180,7 +180,7 @@ extension CaseStore {
     }
 
     /// Close the owner's open flags because the person revised it (the revision answers them).
-    private func closeFlags(_ db: CaseSQL, owner kind: String, _ ownerID: UUID, note: String, _ actor: CaseActor, _ role: CaseAccessRole, _ date: Date) throws {
+    func closeFlags(_ db: CaseSQL, owner kind: String, _ ownerID: UUID, note: String, _ actor: CaseActor, _ role: CaseAccessRole, _ date: Date) throws {
         let open = try db.query("""
             SELECT id FROM review_flags f WHERE f.owner_kind = ? AND f.owner_id = ? AND NOT EXISTS (SELECT 1 FROM review_flag_closures k WHERE k.flag_id = f.id);
             """, [.text(kind), .text(ownerID.uuidString)]).compactMap { $0.s(0) }
@@ -751,6 +751,7 @@ extension CaseStore {
         for e in try enquiryRecords(db, caseID) where e.status == .open { out.append("enquiry: " + e.action) }
         for r in try requestRecords(db, caseID) where r.status == .outstanding && !r.outstandingItems.isEmpty { out.append("request: " + r.description) }
         for f in try findingRecords(db, caseID) where f.status != .approved { out.append("finding (\(f.status.rawValue)): " + f.question) }
+        out += try openJobItems(db, caseID)
         return out
     }
 

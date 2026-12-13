@@ -284,7 +284,7 @@ nonisolated extension Array where Element == CaseSQL.Value {
 // MARK: - Schema (versioned; each version in one transaction after a rollback copy)
 
 nonisolated enum CaseStoreSchema {
-    static let migrations: [(Int, String)] = [(1, v1), (2, v2), (3, v3)]
+    static let migrations: [(Int, String)] = [(1, v1), (2, v2), (3, v3), (4, v4)]
     static var latest: Int { migrations.last?.0 ?? 0 }
 
     static let v1 = """
@@ -452,6 +452,10 @@ actor CaseStore {
             try FileManager.default.copyItem(at: databaseURL, to: copy)
             lastRollbackCopy = copy
         }
+        // Foreign keys are checked once at the end instead of per statement (v4 rebuilds a table other rows refer to —
+        // SQLite's documented table-rebuild procedure); any dangling reference then refuses the whole migration.
+        try db.exec("PRAGMA foreign_keys = OFF;")
+        defer { try? db.exec("PRAGMA foreign_keys = ON;") }
         try db.exec("BEGIN IMMEDIATE;")
         do {
             for (version, script) in CaseStoreSchema.migrations where version > current {
@@ -461,6 +465,7 @@ actor CaseStore {
                 try db.exec("RELEASE m\(version);")
                 try db.exec("PRAGMA user_version = \(version);")
             }
+            guard try db.query("PRAGMA foreign_key_check;").isEmpty else { throw CaseUnavailable(reason: .migrationFailed, intended: "foreign keys") }
             try db.exec("COMMIT;")
         } catch {
             try? db.exec("ROLLBACK;")

@@ -20,25 +20,7 @@
 
 import Foundation
 
-public nonisolated enum PrivilegeBasis: String, Codable, Sendable, CaseIterable, Equatable {
-    case attorneyClient, workProduct, both, other
-    public var label: String {
-        switch self {
-        case .attorneyClient: return "Attorney–Client (AC)"
-        case .workProduct: return "Work Product (WP)"
-        case .both: return "AC + WP"
-        case .other: return "Other (state in description)"
-        }
-    }
-    public var code: String {
-        switch self {
-        case .attorneyClient: return "AC"
-        case .workProduct: return "WP"
-        case .both: return "AC/WP"
-        case .other: return "Other"
-        }
-    }
-}
+// PrivilegeBasis moved to SyncCore/CaseDomain/CaseProfessionRules.swift (shared with the iPhone/iPad app).
 
 public struct PLEntry: Codable, Identifiable, Hashable, Sendable {
     public var id: UUID = UUID()

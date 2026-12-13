@@ -143,6 +143,9 @@ nonisolated struct CaseSyncTable: Sendable {
              subject: { r in t(r, "enquiry_id") }),
         make("findings", "case_id = ?", .uuid("id", seq: nil), op(.work)),
         make("finding_revisions", "finding_id IN (SELECT id FROM findings WHERE case_id = ?)", .keyed(["finding_id", "revision"]), op(.work)),
+        // Professional job records (v4): the record, its revisions (a fixed revision number: competing ones are kept).
+        make("job_records", "case_id = ?", .uuid("id", seq: nil), op(.work)),
+        make("job_record_revisions", "record_id IN (SELECT id FROM job_records WHERE case_id = ?)", .keyed(["record_id", "revision"]), op(.work)),
         make("citations", "case_id = ?", .uuid("id", seq: nil), actor: nil, time: nil, { _ in nil }),
         make("review_flags", "case_id = ?", .uuid("id", seq: nil), actor: nil, time: nil, { _ in nil }),
         make("review_flag_closures", "flag_id IN (SELECT id FROM review_flags WHERE case_id = ?)", .keyed(["flag_id"]), op(.work)),
@@ -155,6 +158,8 @@ nonisolated struct CaseSyncTable: Sendable {
              subject: { r in t(r, "finding_id") + "/r" + String(n(r, "revision")) }),
         make("work_products", "case_id = ?", .sequenced("seq", scope: "case_id"), { r in t(r, "state") == "reviewed" ? .review : .work },
              subject: { r in t(r, "job_id") }),
+        make("job_record_decisions", "record_id IN (SELECT id FROM job_records WHERE case_id = ?)", .uuid("id", seq: nil), op(.review),
+             subject: { r in t(r, "record_id") + "/r" + String(n(r, "revision")) }),
         make("case_stages", "case_id = ?", .sequenced("seq", scope: "case_id"), op(.administer), subject: { r in t(r, "case_id") }),
         make("custody_holders", inEvidence, .sequenced("seq", scope: "evidence_id"), op(.work), subject: { r in t(r, "evidence_id") }),
         make("report_issues", "case_id = ?", .uuid("id", seq: nil), op(.export),

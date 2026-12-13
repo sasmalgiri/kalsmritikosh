@@ -12,41 +12,25 @@
 
 import Foundation
 
-public nonisolated enum PrivilegeReviewScheme: String, Codable, Sendable, CaseIterable {
-    /// The historical scheme of the existing privilege log (US, FRCP 26(b)(5)): AC / WP / AC-WP / Other.
-    case usFRCP
-    /// India pilot: lawyer–client professional communications and material prepared for the litigation (not validated).
-    case indiaPilot
-    /// No country's rule claimed: confidential, withheld for legal advice, not privileged.
-    case general
+// The scheme's cases, its choice for a new matter, its classification ids and the withheld rule are shared
+// (SyncCore/CaseDomain/CaseProfessionRules.swift); the words stay here.
+public extension PrivilegeReviewScheme {
+    /// The stable classification ids this scheme offers (stored, shared), each with its words.
+    var classifications: [(id: String, label: String)] { classificationIDs.map { ($0, Self.words(for: $0)) } }
 
-    /// The scheme a NEW matter uses, from its country (never from the Mac's region).
-    public static func forNewMatter(country: String?) -> PrivilegeReviewScheme {
-        switch country {
-        case "US": return .usFRCP
-        case "IN": return .indiaPilot
-        default: return .general
+    private static func words(for id: String) -> String {
+        switch id {
+        case "in.professional": return CaseContextText.text("slice.law.in.professional", "Lawyer–client professional communication")
+        case "in.litigation": return CaseContextText.text("slice.law.in.litigation", "Prepared for the litigation")
+        case "in.settlement": return CaseContextText.text("slice.law.in.settlement", "Settlement communication (without prejudice)")
+        case "gen.legalAdvice": return CaseContextText.text("slice.law.gen.advice", "Withheld: legal advice")
+        case "gen.confidential": return CaseContextText.text("slice.law.gen.confidential", "Confidential — not claimed as privileged")
+        case "none": return CaseContextText.text("slice.law.none", "Not withheld")
+        default: return PrivilegeBasis.allCases.first { $0.code == id }?.label ?? id
         }
     }
 
-    /// The stable classification ids this scheme offers (stored), each with its words.
-    public var classifications: [(id: String, label: String)] {
-        switch self {
-        case .usFRCP:
-            return PrivilegeBasis.allCases.map { ($0.code, $0.label) }
-        case .indiaPilot:
-            return [("in.professional", CaseContextText.text("slice.law.in.professional", "Lawyer–client professional communication")),
-                    ("in.litigation", CaseContextText.text("slice.law.in.litigation", "Prepared for the litigation")),
-                    ("in.settlement", CaseContextText.text("slice.law.in.settlement", "Settlement communication (without prejudice)")),
-                    ("none", CaseContextText.text("slice.law.none", "Not withheld"))]
-        case .general:
-            return [("gen.legalAdvice", CaseContextText.text("slice.law.gen.advice", "Withheld: legal advice")),
-                    ("gen.confidential", CaseContextText.text("slice.law.gen.confidential", "Confidential — not claimed as privileged")),
-                    ("none", CaseContextText.text("slice.law.none", "Not withheld"))]
-        }
-    }
-
-    public var label: String {
+    var label: String {
         switch self {
         case .usFRCP: return CaseContextText.text("slice.law.scheme.us", "United States — FRCP 26(b)(5) privilege log")
         case .indiaPilot: return CaseContextText.text("slice.law.scheme.in", "India — pilot review scheme (not yet reviewed by a practitioner)")
@@ -54,7 +38,6 @@ public nonisolated enum PrivilegeReviewScheme: String, Codable, Sendable, CaseIt
         }
     }
 
-    public func isWithheld(_ classification: String) -> Bool { classification != "none" }
 }
 
 public nonisolated struct PrivilegeAttachment: Codable, Sendable, Equatable, Identifiable {
@@ -183,8 +166,8 @@ public nonisolated struct PrivilegeReview: PersonaCaseWork, Equatable {
             throw PersonaWorkError.invalid(CaseContextText.text("slice.law.badCode", "That classification is not part of this matter's review scheme."))
         }
         let r = reason.trimmingCharacters(in: .whitespacesAndNewlines)
-        if scheme.isWithheld(classification), r.isEmpty { throw PersonaWorkError.reasonRequired }
-        for a in items[cursor].attachments where scheme.isWithheld(a.classification) && a.reason.trimmingCharacters(in: .whitespaces).isEmpty {
+        if scheme.reasonMissing(classification: classification, reason: r) { throw PersonaWorkError.reasonRequired }
+        for a in items[cursor].attachments where scheme.reasonMissing(classification: a.classification, reason: a.reason) {
             throw PersonaWorkError.invalid(String(format: CaseContextText.text("slice.law.attachmentReason", "Give the reason the attachment “%@” is withheld."), a.name))
         }
         items[cursor].classification = classification

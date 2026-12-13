@@ -1,0 +1,83 @@
+//
+//  CaseJobCatalog.swift
+//  SyncCore (shared by the Mac app and the iPhone/iPad app)
+//
+//  iOS completion instructions 2026-12-13 §8 and Appendix A — the pilot jobs of each profession in the §8 order, with the
+//  Mac's completion rule (WCJobDefinitionsData: work product `<job>.<docType>` posted by `<job>.<operation>`) and the
+//  mobile fields. Field IDs are stable (stored with each record); the words are each app's. A general workflow: no
+//  field here claims a statutory deadline, an official form number or a practitioner's approval.
+//
+
+import Foundation
+
+public nonisolated enum CaseJobCatalog {
+
+    /// Every pilot job the phone runs as a professional job (the investigator pilot has its own screens; listed for the
+    /// work-product register only).
+    public static var pilot: [CaseJobDefinition] { investigator + lawyer }
+
+    public static func definition(_ id: String) -> CaseJobDefinition? { pilot.first { $0.id == id } }
+
+    /// A profession's pilot jobs in the §8 order.
+    public static func pilot(forPersona personaID: String) -> [CaseJobDefinition] {
+        pilot.filter { $0.personaID == personaID }.sorted { $0.pilotOrder < $1.pilotOrder }
+    }
+
+    // MARK: Investigator (own screens: S1–S6)
+
+    static let investigator: [CaseJobDefinition] = [
+        CaseJobDefinition("inv.case-intake", .investigator, order: 1, pilot: 1, doc: "IMP", op: "open", kind: .intake),
+        CaseJobDefinition("inv.evidence-custody", .investigator, order: 2, pilot: 2, doc: "PRS", op: "seal", kind: .register),
+        CaseJobDefinition("inv.ask", .investigator, order: 4, pilot: 3, doc: "RPT", op: "record", kind: .lookup),
+        CaseJobDefinition("inv.contradiction-gap", .investigator, order: 11, pilot: 4, doc: "RPT", op: "produce", kind: .register),
+        CaseJobDefinition("inv.findings", .investigator, order: 13, pilot: 5, doc: "RPT", op: "produce", kind: .report),
+        CaseJobDefinition("inv.closure", .investigator, order: 16, pilot: 6, doc: "EXP", op: "produce", kind: .closure),
+    ]
+
+    /// The search jobs keep the scoped answer or the no-result record as their record (fields filled by the store).
+    static func ask(_ id: String, _ p: WorkPersona, order: Int, pilot: Int) -> CaseJobDefinition {
+        CaseJobDefinition(id, p, order: order, pilot: pilot, doc: "RPT", op: "record", kind: .lookup,
+                          fields: [CaseJobField("question", .longText, required: true), CaseJobField("words", .text, required: true),
+                                   CaseJobField("answer", .choice, required: true, choices: ["found", "noneWithinLimits", "confirmedNone"]),
+                                   CaseJobField("notSearched", .longText), CaseJobField("coverageRevision", .text),
+                                   CaseJobField("unanswered", .longText)],
+                          citations: .optional, title: "question")
+    }
+
+    // MARK: Lawyer / litigation support
+
+    static let lawyer: [CaseJobDefinition] = [
+        CaseJobDefinition("law.matter-intake", .lawyer, order: 1, pilot: 1, doc: "IMP", op: "open", kind: .intake, fields: [
+            CaseJobField("clientInstructions", .longText, required: true), CaseJobField("forum", .text, required: true),
+            CaseJobField("workRequested", .longText, required: true), CaseJobField("custodians", .longText, required: true),
+            CaseJobField("handlingRestrictions", .longText), CaseJobField("preservation", .longText, required: true),
+        ], citations: .none, title: "forum"),
+        // Dates are typed from the order or agreement; the app calculates nothing and claims no statutory period.
+        CaseJobDefinition("law.deadlines", .lawyer, order: 10, pilot: 2, doc: "RPT", op: "produce", kind: .register, fields: [
+            CaseJobField("trigger", .text, required: true), CaseJobField("dueDay", .day, required: true),
+            CaseJobField("owner", .member, required: true),
+            CaseJobField("status", .choice, required: true, choices: ["open", "acknowledged", "resolved"]),
+            CaseJobField("basis", .longText, required: true), CaseJobField("calculation", .longText),
+        ], citations: .optional, title: "trigger", open: CaseJobCondition("status", ["open", "acknowledged"])),
+        CaseJobDefinition("law.privilege", .lawyer, order: 7, pilot: 3, doc: "RPT", op: "produce", kind: .register, fields: [
+            CaseJobField("document", .text, required: true), CaseJobField("item", .evidence),
+            CaseJobField("partOf", .records, recordsOf: ["law.privilege"]),
+            CaseJobField("classification", .choice, required: true), CaseJobField("basis", .longText),
+            CaseJobField("disposition", .choice, required: true, choices: PrivilegeDisposition.allCases.map(\.rawValue)),
+            CaseJobField("description", .longText, required: true),
+        ], citations: .required, title: "document"),
+        ask("law.ask", .lawyer, order: 15, pilot: 4),
+        CaseJobDefinition("law.redaction", .lawyer, order: 14, pilot: 5, doc: "RPT", op: "produce", kind: .report, fields: [
+            CaseJobField("copyOf", .evidence, required: true), CaseJobField("recipient", .text, required: true),
+            CaseJobField("terms", .longText, required: true), CaseJobField("reason", .longText, required: true),
+        ], citations: .optional, title: "recipient"),
+        CaseJobDefinition("law.production", .lawyer, order: 13, pilot: 6, doc: "PRD", op: "produce", kind: .report, fields: [
+            CaseJobField("setName", .text, required: true), CaseJobField("recipient", .text, required: true),
+            CaseJobField("items", .evidence, required: true), CaseJobField("privilegeChecked", .yesNo, required: true),
+        ], citations: .none, title: "setName"),
+        CaseJobDefinition("law.matter-closure", .lawyer, order: 22, pilot: 7, doc: "EXP", op: "produce", kind: .closure, fields: [
+            CaseJobField("finalFile", .longText, required: true), CaseJobField("remainingDates", .longText),
+            CaseJobField("handlingInstructions", .longText, required: true), CaseJobField("reopenTrigger", .longText, required: true),
+        ], citations: .none, title: "finalFile"),
+    ]
+}

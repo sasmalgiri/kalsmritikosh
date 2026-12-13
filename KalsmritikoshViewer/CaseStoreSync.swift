@@ -861,7 +861,7 @@ extension CaseStore {
         case .keyed:
             guard held else { return }
             // A competing revision becomes the next revision; the passages it cited come with it.
-            let parent = spec.name == "finding_revisions" ? "finding_id" : "case_id"
+            let parent = spec.name == "finding_revisions" ? "finding_id" : spec.name == "job_record_revisions" ? "record_id" : "case_id"
             let next = (try db.query("SELECT COALESCE(MAX(revision), 0) FROM \(spec.name) WHERE \(parent) = ?;", [Self.sqlValue(row[parent] ?? .null)]).first?.i(0) ?? 0) + 1
             var r = row; r["revision"] = .int(Int64(next)); r["at"] = .real(date.timeIntervalSince1970)
             try insertRow(db, spec.name, r)

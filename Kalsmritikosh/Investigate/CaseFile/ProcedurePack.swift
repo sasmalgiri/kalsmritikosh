@@ -87,6 +87,13 @@ public nonisolated struct ProcedureScope: Sendable, Equatable, Hashable {
     public var personas: [String] { Array(Set(assignments.compactMap { CaseAssignmentCatalog.type($0)?.personaID })).sorted() }
 }
 
+extension ProcedureScope {
+    /// A bundled pilot pack's scope, as shared with the iPhone/iPad app.
+    init(_ s: CaseProcedurePilotScope) {
+        self.init(countries: s.countries, subdivisions: s.subdivisions, requires: s.requires, offered: s.offered, assignments: s.assignments)
+    }
+}
+
 /// One procedural rule.
 public nonisolated struct ProcedureRule: Sendable, Equatable, Hashable, Identifiable {
     public let id: String
@@ -335,15 +342,9 @@ public nonisolated enum ProcedureResolution: Sendable, Equatable, Hashable {
 public nonisolated enum ProcedureLoader {
 
     /// The country a jurisdiction id points at ("iso3166-2:IN-DL" → IN; "text:FR" → FR), when it does.
-    static func country(of j: CaseJurisdictionRef) -> String? {
-        let raw = j.id.hasPrefix("iso3166-2:") ? String(j.id.dropFirst("iso3166-2:".count)) : j.id.hasPrefix("text:") ? String(j.id.dropFirst(5)) : j.id
-        let head = raw.split(separator: "-").first.map(String.init)?.uppercased() ?? ""
-        return CaseCountry.isISOCode(head) ? head : nil
-    }
+    static func country(of j: CaseJurisdictionRef) -> String? { CaseProcedureScopeRule.country(of: j) }
 
-    static func subdivision(of j: CaseJurisdictionRef) -> String? {
-        j.id.hasPrefix("iso3166-2:") ? String(j.id.dropFirst("iso3166-2:".count)).uppercased() : nil
-    }
+    static func subdivision(of j: CaseJurisdictionRef) -> String? { CaseProcedureScopeRule.subdivision(of: j) }
 
     /// The pack (id and version) a new or changed context should pin: the newest current pack whose scope matches the
     /// country, assignment and required jurisdiction — nil for the general workflow. Overlaps do not stop the pin (they stop

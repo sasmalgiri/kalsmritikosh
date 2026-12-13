@@ -36,6 +36,9 @@ nonisolated struct CaseReportDraft: Sendable, Equatable {
     var exhibitIDs: [UUID] = []
     /// Words or phrases withheld from this recipient (names, account numbers …): removed from the issued copy.
     var redactions: [String] = []
+    /// Professional job records (§8: a memo, a production set, a referral, a copy for editing …), each accepted at its
+    /// newest revision; the template is the job's ID.
+    var jobRecordIDs: [UUID] = []
 }
 
 nonisolated struct CaseReportReference: Sendable, Equatable, Codable {
@@ -59,6 +62,12 @@ nonisolated enum CaseReportProblem: Sendable, Equatable {
     case exhibitNotInCase(UUID)
     /// S7: decisions made on two devices while apart wait for a person's choice before anything is issued.
     case competingDecisions(Int)
+    /// A job record not accepted by a reviewer at its newest revision (or not in this case).
+    case recordNotAccepted(UUID)
+    /// A restricted record never leaves the case.
+    case restrictedRecord(UUID)
+    /// A profession's rule (CaseProfessionRules / the store's rules across records), by its stable rule ID.
+    case professional(String)
 }
 
 nonisolated struct CaseWithheldMatch: Sendable, Equatable { let term: String; let excerpt: String }
@@ -148,7 +157,7 @@ extension CaseStore {
     func previewReport(_ draft: CaseReportDraft, in caseID: UUID, as actor: CaseActor, at date: Date = Date()) -> CaseOutcome<CaseIssuePreview> {
         outcome(caseID.uuidString) {
             _ = try require(.read, actor, caseID)
-            return try buildPreview(draft, caseID, actor, version: try nextReportVersion(try ledger(), caseID), date)
+            return try buildPreview(try expandedDraft(draft, caseID), caseID, actor, version: try nextReportVersion(try ledger(), caseID), date)
         }
     }
 
@@ -163,7 +172,7 @@ extension CaseStore {
         func t(_ k: String, _ e: String) -> String { ViewerText.text(k, e, language: lang) }
         var problems: [CaseReportProblem] = []
         if !c.setup.recipients.contains(d.recipient) { problems.append(.recipientNotInCase(d.recipient)) }
-        if d.findingIDs.isEmpty { problems.append(.noFindings) }
+        if d.findingIDs.isEmpty && d.jobRecordIDs.isEmpty { problems.append(.noFindings) }
         var findings: [CaseFindingRecord] = []
         for id in d.findingIDs {
             guard let f = try findingRecord(db, id, revision: nil), try findingCase(id) == caseID else { problems.append(.findingNotApproved(id)); continue }
@@ -171,7 +180,8 @@ extension CaseStore {
             findings.append(f)
         }
         var lines: [CaseReportLine] = [
-            .init(style: .title, text: t("report.title", "Investigation report") + " — " + c.setup.title),
+            .init(style: .title, text: (CaseJobCatalog.definition(d.template) != nil && d.template != "inv.findings"
+                                        ? ProfessionalJobWords.title(d.template, language: lang) : t("report.title", "Investigation report")) + " — " + c.setup.title),
             .init(style: .small, text: ViewerText.format("report.meta", "Version %1$@ · for %2$@ · prepared by %3$@ on %4$@", language: lang,
                                                        String(version), d.recipient, actor.name, Self.isoDay(date))),
             .init(style: .small, text: t("report.noAI", "Prepared on this device from the case's own records; no AI was used.")),
@@ -208,6 +218,9 @@ extension CaseStore {
             if f.balance == .onlySupporting { lines.append(.init(style: .small, text: t("report.noContrary", "No contrary evidence is linked to this finding."))) }
             if !f.limits.isEmpty { lines.append(.init(style: .body, text: t("report.limits", "Limits") + ": " + f.limits)) }
         }
+        let jobPart = try jobSections(d, caseID, lang, ref)
+        lines += jobPart.lines; problems += jobPart.problems
+        let jobRefs = jobPart.refs
         lines.append(.init(style: .heading, text: t("report.limitations", "What the case could not read")))
         let limits = try computeCoverage(db, caseID).filter { $0.status != .read }
         if limits.isEmpty { lines.append(.init(style: .body, text: t("report.allRead", "Every source in the case was read."))) }
@@ -241,8 +254,10 @@ extension CaseStore {
         }
         let competing = try openSyncConflictCount(db, caseID)
         if competing > 0 { problems.append(.competingDecisions(competing)) }
+        lines.append(.init(style: .heading, text: t("report.signoff", "Sign-off")))
+        lines.append(.init(style: .body, text: ViewerText.format("report.signoff.issuer", "Issued by %1$@ on %2$@", language: lang, actor.name, Self.isoDay(date))))
         return CaseIssuePreview(lines: lines, references: refs, withheld: withheld, problems: problems,
-                                 findings: findings.map { CaseReportFindingRef(id: $0.id, revision: $0.revision) })
+                                 findings: findings.map { CaseReportFindingRef(id: $0.id, revision: $0.revision) } + jobRefs)
     }
 
     private func findingCase(_ id: UUID) throws -> UUID? {
@@ -283,12 +298,13 @@ extension CaseStore {
 extension CaseStore {
 
     /// Issue the reviewed report: refuses while the preview has a problem; renders, reads back, records, seals.
-    func issueReport(_ draft: CaseReportDraft, in caseID: UUID, as actor: CaseActor, at date: Date = Date()) -> CaseOutcome<CaseReportIssue> {
+    func issueReport(_ given: CaseReportDraft, in caseID: UUID, as actor: CaseActor, at date: Date = Date()) -> CaseOutcome<CaseReportIssue> {
+        let draft = (try? expandedDraft(given, caseID)) ?? given
         let staged: CaseOutcome<(CaseIssuePreview, Int, CaseAccessRole, UUID?, String)> = outcome(caseID.uuidString) {
             let role = try require(.export, actor, caseID)
             let db = try ledger()
             let version = try nextReportVersion(db, caseID)
-            let preview = try buildPreview(draft, caseID, actor, version: version, date)
+            let preview = try buildPreview(try expandedDraft(draft, caseID), caseID, actor, version: version, date)
             guard preview.problems.isEmpty else { throw CaseUnavailable(reason: .incomplete, intended: "report review") }
             let previous = try db.query("SELECT id FROM report_issues WHERE case_id = ? AND status = 'issued' ORDER BY version DESC LIMIT 1;",
                                         [.text(caseID.uuidString)]).first?.s(0).flatMap(UUID.init(uuidString:))

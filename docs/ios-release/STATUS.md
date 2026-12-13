@@ -114,6 +114,22 @@ ledger with the §7 contract; a phone case reaches the Mac as a package (S7: rea
 
 168 jobs, 65 pilot and 103 expansion, in `JOBS.csv`. iOS implemented (shared logic + screens, Mac-host tests pass, iOS compiled but not run): the six investigator pilot jobs `inv.case-intake`, `inv.evidence-custody`, `inv.ask`, `inv.contradiction-gap`, `inv.findings`, `inv.closure`. None is accepted: no simulator or device run, no practitioner review. The other 162 jobs: not implemented on iOS. Device verified: 0. Practitioner reviewed: 0.
 
+### Professional pilot journeys (§8, fifth session 2026-12-14)
+
+One engine for every profession: `SyncCore/CaseDomain/CaseJobRules.swift` + `CaseJobCatalog.swift` (stable job and field IDs,
+the Mac's completion rule, required/conditional fields, restricted fields, linked sources, field-level checks, the pilot-pack
+scope rule shared with the Mac's ProcedurePacksBundled) and `CaseProfessionRules.swift` (the professions' rule types moved
+from the Mac slices). Phone store schema v4 (`job_records`, revisions, reviewer decisions; citations rebuilt to admit job
+records), `CaseStoreJobs.swift`, `CaseStoreJobReport.swift` (outputs through the S6 issue path), screens in
+`ProfessionalJobViews.swift`. A general workflow unless the case's explicit country, assignment and jurisdiction fit a
+bundled pilot pack (India court-linked litigation; England and Wales investigation); no statutory deadline, form number or
+practitioner approval is claimed.
+
+| Persona | Pilot jobs | Implemented | Automated test (Mac host) | iOS | Device verified | Practitioner reviewed |
+|---|---:|---:|---|---|---:|---:|
+| inv | 6 | 6 | StandaloneSliceTests (earlier sessions) | CI 49142612885 pass | 0 | 0 |
+| law | 7 | 7 | ProfessionalPilotTests/lawyerPilot + sharedRules, migrationV4, reconcilesWithWorkCenter — pass | compiled (build-for-testing), not run | 0 | 0 |
+
 Reconciliation with `Kalsmritikosh/WorkCenter/WCJobDefinitionsData.swift`:
 
 - All 168 Appendix IDs exist in the Mac definitions. The Mac also has 16 `cc.*` jobs (content creator) that are not in Appendix A; they are outside this mobile register.

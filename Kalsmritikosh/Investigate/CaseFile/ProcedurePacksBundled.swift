@@ -21,18 +21,19 @@ public nonisolated enum ProcedurePacksBundled {
 
     // MARK: Pilot A — India, court-linked matter
 
-    public static let indiaCourtLinkedID = "in.court-linked-matter"
-    public static let englandWalesID = "gb-ew.investigation"
+    // Pack ids, versions and scopes are shared with the iPhone/iPad app (SyncCore/CaseDomain/CaseJobRules.swift).
+    public static let indiaCourtLinkedID = CaseProcedurePilotScope.indiaCourtLinked.packID
+    public static let englandWalesID = CaseProcedurePilotScope.englandWalesInvestigation.packID
 
     static let cnrValidation = ProcedureValidation(
         pattern: "^[A-Z]{4}[0-9]{12}$", formatHintOnly: true,
         message: PackText("procedure.in.cnr.hint", "A CNR is usually 16 characters: four letters, then twelve digits. Checked for its shape only — the app never looks it up; keep the number exactly as the court gives it."))
 
     public static let indiaCourtLinkedMatter = ProcedurePack(
-        packID: indiaCourtLinkedID, version: "2026.12-pilot.1",
+        packID: indiaCourtLinkedID, version: CaseProcedurePilotScope.indiaCourtLinked.version,
         name: PackText("procedure.in.name", "India — court-linked matter"),
         status: .pilot,
-        scope: ProcedureScope(countries: ["IN"], subdivisions: [], requires: nil, offered: [], assignments: ["lawyer.litigation"]),
+        scope: ProcedureScope(CaseProcedurePilotScope.indiaCourtLinked),
         effectiveFrom: ProcedurePack.day(2026, 12, 10), effectiveUntil: nil, reviewDue: ProcedurePack.day(2027, 6, 30),
         maintainer: "Investigations Made Easy — product owner (practitioner review to be arranged)",
         sources: [
@@ -132,11 +133,10 @@ public nonisolated enum ProcedurePacksBundled {
     // MARK: Pilot B — England and Wales, enquiries and actions
 
     public static let englandWalesInvestigation = ProcedurePack(
-        packID: englandWalesID, version: "2026.12-pilot.1",
+        packID: englandWalesID, version: CaseProcedurePilotScope.englandWalesInvestigation.version,
         name: PackText("procedure.ew.name", "England and Wales — investigation with enquiries and actions"),
         status: .pilot,
-        scope: ProcedureScope(countries: ["GB"], subdivisions: ["GB-ENG", "GB-WLS"], requires: "subdivision",
-                              offered: ["GB-ENG", "GB-WLS", "GB-SCT", "GB-NIR"], assignments: ["investigator.policing", "investigator.internal"]),
+        scope: ProcedureScope(CaseProcedurePilotScope.englandWalesInvestigation),
         effectiveFrom: ProcedurePack.day(2026, 12, 10), effectiveUntil: nil, reviewDue: ProcedurePack.day(2027, 6, 30),
         maintainer: "Investigations Made Easy — product owner (practitioner review to be arranged)",
         sources: [
