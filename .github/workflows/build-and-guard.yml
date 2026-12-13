@@ -140,6 +140,29 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build 2>&1 | tee viewer-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)"
 
+      - name: Build the iPhone/iPad app (Release, generic iOS device)
+        # iOS gap analysis 2026-12-13, C12 / §06 A: the configuration that ships, for a real device (unsigned here; the
+        # signed archive and TestFlight install are separate recorded checks). Same derived data as the simulator build.
+        timeout-minutes: 30
+        env:
+          NSUnbufferedIO: YES
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Kalsmritikosh.xcodeproj \
+            -scheme KalsmritikoshViewer \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/derived-viewer \
+            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee viewer-release-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)"
+          APP=build/derived-viewer/Build/Products/Release-iphoneos/KalsmritikoshViewer.app
+          # The release bundle carries its icon, its 11 languages and the sample, and no unexpected encryption answer.
+          test -f "$APP/Assets.car" && test -f "$APP/SampleArchive.json" && test -f "$APP/de.lproj/Viewer.strings"
+          plutil -extract CFBundleIcons xml1 -o - "$APP/Info.plist" | grep -q "<string>AppIcon</string>"
+          /usr/libexec/PlistBuddy -c "Print :NSFaceIDUsageDescription" "$APP/Info.plist"
+
       - name: Test (full KalsmritikoshTests target)
         # 2026-11-13: ten batches of ~6,300 tests took 75 min 13 s and the 75-minute limit cut the merge off
         # after every batch had passed; 100 leaves room for growth.
