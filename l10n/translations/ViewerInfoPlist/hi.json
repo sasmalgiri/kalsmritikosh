@@ -3,6 +3,7 @@
   "state": "needs_review",
   "source": "machine draft (Claude), CS3 part A, 2026-12-10 — needs native professional review"
  },
- "NSCameraUsageDescription": "काग़ज़ी दस्तावेज़ों को स्कैन करके अपने Investigations Made Easy संग्रह में जोड़ें।",
- "NSFaceIDUsageDescription": "Face ID से अपना Investigations Made Easy संग्रह अनलॉक करें।"
+ "NSCameraUsageDescription": "दस्तावेज़ स्कैन करें और साक्ष्य के रूप में फ़ोटो या वीडियो लें, इसी डिवाइस पर रखे जाते हैं।",
+ "NSFaceIDUsageDescription": "Face ID से अपना Investigations Made Easy संग्रह अनलॉक करें।",
+ "NSMicrophoneUsageDescription": "उस व्यक्ति की सहमति से साक्षात्कार रिकॉर्ड करें, साक्ष्य के रूप में इसी डिवाइस पर रखा जाता है।"
 }

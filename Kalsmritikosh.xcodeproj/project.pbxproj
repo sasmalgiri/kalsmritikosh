@@ -1081,7 +1081,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Investigations Made Easy";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "Scan paper documents into your Investigations Made Easy archive.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Scan documents and take photos or videos as evidence, kept on this device.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record an interview the person has agreed to, kept on this device as evidence.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Unlock your Investigations Made Easy archive with Face ID.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -1126,7 +1127,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Investigations Made Easy";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "Scan paper documents into your Investigations Made Easy archive.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Scan documents and take photos or videos as evidence, kept on this device.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record an interview the person has agreed to, kept on this device as evidence.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Unlock your Investigations Made Easy archive with Face ID.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;

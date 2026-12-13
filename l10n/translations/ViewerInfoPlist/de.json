@@ -3,6 +3,7 @@
   "state": "needs_review",
   "source": "machine draft (Claude), CS3 part A, 2026-12-10 — needs native professional review"
  },
- "NSCameraUsageDescription": "Papierdokumente in Ihr Investigations Made Easy-Archiv scannen.",
- "NSFaceIDUsageDescription": "Entsperren Sie Ihr Investigations-Made-Easy-Archiv mit Face ID."
+ "NSCameraUsageDescription": "Dokumente scannen und Fotos oder Videos als Beweismittel aufnehmen, gespeichert auf diesem Gerät.",
+ "NSFaceIDUsageDescription": "Entsperren Sie Ihr Investigations-Made-Easy-Archiv mit Face ID.",
+ "NSMicrophoneUsageDescription": "Ein Interview aufnehmen, dem die Person zugestimmt hat, gespeichert auf diesem Gerät als Beweismittel."
 }

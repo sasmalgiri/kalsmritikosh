@@ -3,6 +3,7 @@
   "state": "needs_review",
   "source": "machine draft (Claude), CS3 part A, 2026-12-10 — needs native professional review"
  },
- "NSCameraUsageDescription": "將紙本文件掃描至您的 Investigations Made Easy 資料庫。",
- "NSFaceIDUsageDescription": "使用 Face ID 解鎖您的 Investigations Made Easy 檔案庫。"
+ "NSCameraUsageDescription": "掃描文件並拍攝照片或影片作為證據，保存在此裝置上。",
+ "NSFaceIDUsageDescription": "使用 Face ID 解鎖您的 Investigations Made Easy 檔案庫。",
+ "NSMicrophoneUsageDescription": "錄製當事人同意的訪談，作為證據保存在此裝置上。"
 }

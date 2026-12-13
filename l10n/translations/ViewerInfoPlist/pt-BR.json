@@ -3,6 +3,7 @@
   "state": "needs_review",
   "source": "machine draft (Claude), CS3 part A, 2026-12-10 — needs native professional review"
  },
- "NSCameraUsageDescription": "Digitalize documentos em papel para o seu arquivo do Investigations Made Easy.",
- "NSFaceIDUsageDescription": "Desbloqueie o seu arquivo do Investigations Made Easy com o Face ID."
+ "NSCameraUsageDescription": "Digitalize documentos e tire fotos ou vídeos como provas, mantidos neste dispositivo.",
+ "NSFaceIDUsageDescription": "Desbloqueie o seu arquivo do Investigations Made Easy com o Face ID.",
+ "NSMicrophoneUsageDescription": "Grave uma entrevista com o consentimento da pessoa, mantida neste dispositivo como prova."
 }

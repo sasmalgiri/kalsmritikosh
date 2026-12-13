@@ -351,6 +351,8 @@ actor CaseStore {
     var objectsURL: URL { root.appendingPathComponent("objects", isDirectory: true) }
     var stagingURL: URL { root.appendingPathComponent("staging", isDirectory: true) }
     var scansURL: URL { root.appendingPathComponent("scans", isDirectory: true) }
+    /// The scans folder, readable from the screens without a hop (the root never changes).
+    nonisolated var scansFolder: URL { root.appendingPathComponent("scans", isDirectory: true) }
 
     init(root: URL, keyring: any CaseStoreKeyring) {
         self.root = root

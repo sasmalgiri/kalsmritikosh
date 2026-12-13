@@ -15,8 +15,13 @@
           bookmark and the viewer's own sync bookkeeping in
           UserDefaults.standard (this app's own defaults only).
           Reason CA92.1 — read/write information only accessible to the app itself.
+        * Disk space — CaseStoreEvidence.swift reads
+          volumeAvailableCapacityForImportantUsage before admitting captured
+          evidence, so nothing is half-written on a full device (iOS
+          completion 2026-12-13 S2). Reason E174.1 — check there is enough
+          space to write files; the value never leaves the device.
       Not used by this target (nothing to declare): file timestamp APIs,
-      system boot time, disk space, active keyboards.
+      system boot time, active keyboards.
       Re-run that grep whenever viewer code changes.
     -->
 
@@ -37,6 +42,14 @@
             <key>NSPrivacyAccessedAPITypeReasons</key>
             <array>
                 <string>CA92.1</string>
+            </array>
+        </dict>
+        <dict>
+            <key>NSPrivacyAccessedAPIType</key>
+            <string>NSPrivacyAccessedAPICategoryDiskSpace</string>
+            <key>NSPrivacyAccessedAPITypeReasons</key>
+            <array>
+                <string>E174.1</string>
             </array>
         </dict>
     </array>

@@ -11,7 +11,7 @@ for l in de es fr hi it ja ko pt-BR zh-Hans zh-Hant; do need "$l.lproj/Viewer.st
 need PrivacyInfo.xcprivacy; need SampleArchive.json; need Assets.car; need Frameworks/SQLCipher.framework
 plutil -lint "$APP/PrivacyInfo.xcprivacy" >/dev/null || { echo "::error::privacy manifest does not parse"; fail=1; }
 [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PL")" = "ecosanskritiinnovation.KalsmritikoshViewer" ] || { echo "::error::bundle identifier changed"; fail=1; }
-for k in CFBundleShortVersionString CFBundleVersion NSFaceIDUsageDescription NSCameraUsageDescription; do
+for k in CFBundleShortVersionString CFBundleVersion NSFaceIDUsageDescription NSCameraUsageDescription NSMicrophoneUsageDescription; do
   /usr/libexec/PlistBuddy -c "Print :$k" "$PL" >/dev/null 2>&1 || { echo "::error::Info.plist has no $k"; fail=1; }
 done
 plutil -extract CFBundleIcons xml1 -o - "$PL" | grep -q "<string>AppIcon</string>" || { echo "::error::no AppIcon"; fail=1; }

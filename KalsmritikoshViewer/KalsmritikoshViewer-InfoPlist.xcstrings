@@ -34,67 +34,67 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Papierdokumente in Ihr Investigations Made Easy-Archiv scannen."
+            "value" : "Dokumente scannen und Fotos oder Videos als Beweismittel aufnehmen, gespeichert auf diesem Gerät."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Scan paper documents into your Investigations Made Easy archive."
+            "value" : "Scan documents and take photos or videos as evidence, kept on this device."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Escanea documentos en papel y añádelos a tu archivo de Investigations Made Easy."
+            "value" : "Escanea documentos y toma fotos o vídeos como pruebas, guardados en este dispositivo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Numérisez des documents papier dans vos archives Investigations Made Easy."
+            "value" : "Numérisez des documents et prenez des photos ou vidéos comme preuves, conservées sur cet appareil."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "काग़ज़ी दस्तावेज़ों को स्कैन करके अपने Investigations Made Easy संग्रह में जोड़ें।"
+            "value" : "दस्तावेज़ स्कैन करें और साक्ष्य के रूप में फ़ोटो या वीडियो लें, इसी डिवाइस पर रखे जाते हैं।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Scansiona documenti cartacei nel tuo archivio di Investigations Made Easy."
+            "value" : "Scansiona documenti e scatta foto o video come prove, conservati su questo dispositivo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "紙の書類をスキャンしてInvestigations Made Easyのアーカイブに取り込みます。"
+            "value" : "書類をスキャンし、証拠として写真や動画を撮影します。このデバイスに保存されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "종이 문서를 스캔하여 Investigations Made Easy 아카이브에 추가합니다."
+            "value" : "문서를 스캔하고 증거로 사진이나 동영상을 촬영합니다. 이 기기에 보관됩니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Digitalize documentos em papel para o seu arquivo do Investigations Made Easy."
+            "value" : "Digitalize documentos e tire fotos ou vídeos como provas, mantidos neste dispositivo."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "将纸质文稿扫描到你的 Investigations Made Easy 档案中。"
+            "value" : "扫描文件并拍摄照片或视频作为证据，保存在此设备上。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "將紙本文件掃描至您的 Investigations Made Easy 資料庫。"
+            "value" : "掃描文件並拍攝照片或影片作為證據，保存在此裝置上。"
           }
         }
       }
@@ -167,6 +167,78 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "使用 Face ID 解鎖您的 Investigations Made Easy 檔案庫。"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "comment" : "Privacy - Microphone Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ein Interview aufnehmen, dem die Person zugestimmt hat, gespeichert auf diesem Gerät als Beweismittel."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Record an interview the person has agreed to, kept on this device as evidence."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Graba una entrevista que la persona ha aceptado, guardada en este dispositivo como prueba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enregistrez un entretien accepté par la personne, conservé sur cet appareil comme preuve."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "उस व्यक्ति की सहमति से साक्षात्कार रिकॉर्ड करें, साक्ष्य के रूप में इसी डिवाइस पर रखा जाता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registra un'intervista a cui la persona ha acconsentito, conservata su questo dispositivo come prova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本人が同意したインタビューを録音し、証拠としてこのデバイスに保存します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "당사자가 동의한 인터뷰를 녹음하여 증거로 이 기기에 보관합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Grave uma entrevista com o consentimento da pessoa, mantida neste dispositivo como prova."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "录制当事人同意的访谈，作为证据保存在此设备上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "錄製當事人同意的訪談，作為證據保存在此裝置上。"
           }
         }
       }

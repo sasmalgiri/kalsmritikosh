@@ -124,6 +124,9 @@ struct LockedArchiveView: View {
                         .disabled(passphrase.isEmpty)
                         if let proofProblem { Text(proofProblem).font(.caption).foregroundStyle(.orange) }
                     }
+                } else if CaseWorkspace.hasSavedCases() {
+                    // §7 — standalone cases on this device: only this device's own authentication opens them.
+                    Section { Text(ViewerText.text("lock.cases", "Your cases stay locked until this device can confirm it is you. Set a device passcode in Settings, then unlock. Nothing is deleted.")).font(.callout) }
                 } else {
                     Section {
                         Button(ViewerText.text("lock.closeSnapshot", "Close the snapshot and continue")) {
@@ -158,31 +161,38 @@ struct RootView: View {
     @Environment(\.scenePhase) private var phase
     @State private var library: SyncLibrary
     @State private var guardian: PrivacyGuard
+    /// §7 — the standalone cases (Cases, Capture, Review), apart from the companion's archive and snapshots.
+    @State private var workspace = CaseWorkspace.standard()
 
     init() {
         let library = SyncLibrary()
         _library = State(initialValue: library)
-        _guardian = State(initialValue: PrivacyGuard(gate: ViewerAccessGate(protectedAtStart: library.hasSavedArchive)))
+        let protected = library.hasSavedArchive || CaseWorkspace.hasSavedCases()
+        _guardian = State(initialValue: PrivacyGuard(gate: ViewerAccessGate(protectedAtStart: protected)))
+    }
+
+    /// The protected screens are built only while the gate allows; otherwise the lock screen stands in their place.
+    @ViewBuilder private func guarded<V: View>(_ content: () -> V) -> some View {
+        if guardian.gate.mayShowProtected { content() } else { LockedArchiveView(guardian: guardian, library: library) }
     }
 
     var body: some View {
         TabView {
-            StartView()
-                .tabItem { Label(ViewerText.text("tab.start", "Start"), systemImage: "house") }
-            Group {
-                if guardian.gate.mayShowProtected { SyncLibraryView(library: library) } else { LockedArchiveView(guardian: guardian, library: library) }
+            Tab(ViewerText.text("tab.start", "Start"), systemImage: "house") { StartView() }
+            Tab(ViewerText.text("tab.cases", "Cases"), systemImage: "folder") { guarded { CasesTab(workspace: workspace) } }
+            Tab(ViewerText.text("tab.capture", "Capture"), systemImage: "camera.viewfinder") { guarded { CaptureTab(workspace: workspace) } }
+            Tab(ViewerText.text("tab.review", "Review"), systemImage: "checkmark.seal") { guarded { ReviewTab(workspace: workspace) } }
+            TabSection(ViewerText.text("tab.companion", "With your Mac")) {
+                Tab(ViewerText.text("tab.archive", "Your archive"), systemImage: "arrow.triangle.2.circlepath") { guarded { SyncLibraryView(library: library) } }
+                Tab(ViewerText.text("tab.snapshot", "Snapshot"), systemImage: "archivebox") { guarded { ContentView() } }
             }
-            .tabItem { Label(ViewerText.text("tab.archive", "Your archive"), systemImage: "arrow.triangle.2.circlepath") }
-            Group {
-                if guardian.gate.mayShowProtected { ContentView() } else { LockedArchiveView(guardian: guardian, library: library) }
-            }
-            .tabItem { Label(ViewerText.text("tab.snapshot", "Snapshot"), systemImage: "archivebox") }
         }
+        .tabViewStyle(.sidebarAdaptable)
         .environment(guardian)
-        .onAppear { guardian.hasSavedArchive = { [library] in library.hasSavedArchive } }
+        .onAppear { guardian.hasSavedArchive = { [library] in library.hasSavedArchive || CaseWorkspace.hasSavedCases() } }
         .onChange(of: phase) { _, p in
             guardian.phaseChanged(p)
-            if p == .background { library.lockScreen() }
+            if p == .background { library.lockScreen(); workspace.lockScreen() }
         }
         .task { CompanionPreviewStore.standard().removeAll() }   // previews left by a previous run are removed at launch
     }
@@ -204,6 +214,8 @@ struct StartView: View {
             List {
                 Section {
                     Text(ViewerText.text("start.intro", "This app is the companion to Investigations Made Easy on a Mac. It shows your archive, lets you scan, note, tag and quote, and opens signed snapshots — on this device, offline."))
+                        .font(.callout)
+                    Text(ViewerText.text("start.cases", "Without a Mac: start a case under Cases and add evidence under Capture. Your cases stay on this device, encrypted."))
                         .font(.callout)
                 }
                 Section(ViewerText.text("start.try", "Try it first")) {

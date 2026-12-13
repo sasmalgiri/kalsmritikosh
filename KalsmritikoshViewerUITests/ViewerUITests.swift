@@ -8,6 +8,7 @@
 //  Lock and passcode behaviour on hardware is device plan D01/D02.
 //
 
+import UIKit
 import XCTest
 
 final class ViewerUITests: XCTestCase {
@@ -17,7 +18,10 @@ final class ViewerUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         XCTAssertTrue(app.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 20), "the Start tab is shown")
-        XCTAssertEqual(app.tabBars.buttons.count, 3, "Start, Your archive, Snapshot")
+        // iPhone: Start, Cases, Capture, Review and More (Your archive, Snapshot); iPad shows them in a sidebar.
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            XCTAssertEqual(app.tabBars.buttons.count, 5, "Start, Cases, Capture, Review, More")
+        }
         let sample = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'sample'")).firstMatch
         XCTAssertTrue(sample.waitForExistence(timeout: 10), "the fictional sample is offered on a fresh install")
         sample.tap()
@@ -34,8 +38,23 @@ final class ViewerUITests: XCTestCase {
         XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10))
         app.activate()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
-        // No saved archive: nothing protected, so the archive tab shows setup (not content, not a stuck cover).
-        app.tabBars.buttons.element(boundBy: 1).tap()
+        // No saved archive and no case: nothing protected, so the archive tab shows setup (not content, not a stuck cover).
+        guard UIDevice.current.userInterfaceIdiom == .phone else { return }
+        app.tabBars.buttons.element(boundBy: 4).tap()          // More
+        let archive = app.staticTexts["Your archive"]
+        XCTAssertTrue(archive.waitForExistence(timeout: 10))
+        archive.tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'folder'")).firstMatch.waitForExistence(timeout: 10))
+    }
+
+    /// §7 S1 — a fresh install offers Cases without a Mac: the person's name first, then New case.
+    func testCasesTabOffersANewCaseWithoutAMac() {
+        let app = XCUIApplication()
+        app.launch()
+        guard UIDevice.current.userInterfaceIdiom == .phone else { return }
+        XCTAssertTrue(app.tabBars.buttons.element(boundBy: 1).waitForExistence(timeout: 20))
+        app.tabBars.buttons.element(boundBy: 1).tap()           // Cases
+        XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 10), "the name field is shown before the first case")
+        XCTAssertTrue(app.buttons["case.new"].exists)
     }
 }

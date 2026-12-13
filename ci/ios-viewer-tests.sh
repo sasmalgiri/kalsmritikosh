@@ -18,10 +18,11 @@ echo "Simulator: $UDID on $RUNTIME"
 
 ONLY=()
 if [ "$MODE" = focused ]; then
-  # The four critical fixes, the bundle check and the UI smoke tests (pull requests). `full` runs both targets whole.
+  # The four critical fixes, the standalone case store (S1/S2), the bundle check and the UI smoke tests (pull requests). `full` runs both targets whole.
   for s in KalsmritikoshViewerTests/ScanCompletenessTests KalsmritikoshViewerTests/ArchiveIsolationTests \
            KalsmritikoshViewerTests/AccessGateTests KalsmritikoshViewerTests/KeepBothTests \
            KalsmritikoshViewerTests/ViewerLibraryTests KalsmritikoshViewerTests/ViewerBundleTests \
+           KalsmritikoshViewerTests/StandaloneCaseStoreTests \
            KalsmritikoshViewerUITests; do ONLY+=("-only-testing:$s"); done
 fi
 
