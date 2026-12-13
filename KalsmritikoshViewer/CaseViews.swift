@@ -145,6 +145,10 @@ enum CaseWords {
         case "searchRecorded": return ViewerText.text("case.action.searchRecorded", "Search recorded")
         case "reportIssued": return ViewerText.text("case.action.reportIssued", "Report issued")
         case "reportFailed": return ViewerText.text("case.action.reportFailed", "Report not issued (failed)")
+        case "sentToDevice": return ViewerText.text("case.action.sentToDevice", "Sent to another of the person's devices")
+        case "sharedWithColleague": return ViewerText.text("case.action.sharedWithColleague", "Shared with a colleague")
+        case "syncConflictResolved": return ViewerText.text("case.action.syncConflictResolved", "Decision chosen between two devices")
+        case "deviceRevoked": return ViewerText.text("case.action.deviceRevoked", "Device taken off the list")
         default: return a
         }
     }

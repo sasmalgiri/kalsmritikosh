@@ -7393,5 +7393,15 @@
  "The text-only reading could not finish (%@).": "La lectura de solo texto no se pudo completar (%@).",
  "The text-only reading found an answer the first did not.": "La lectura de solo texto encontró una respuesta que la primera no encontró.",
  "The text-only reading found no statement of the answer.": "La lectura de solo texto no encontró ninguna declaración de la respuesta.",
- "the third reading": "la tercera lectura"
+ "the third reading": "la tercera lectura",
+ "A case from an iPhone or iPad": "Un caso desde un iPhone o iPad",
+ "Check and show": "Comprobar y mostrar",
+ "Import into this case…": "Importar a este caso…",
+ "Items: %lld · Findings: %lld · People: %lld · Dated events: %lld": "Elementos: %1$lld · Conclusiones: %2$lld · Personas: %3$lld · Eventos fechados: %4$lld",
+ "Open a phone case…": "Abrir un caso del teléfono…",
+ "Open the package the phone made. It is checked and shown as it is; nothing is stored until you import it.": "Abre el paquete que creó el teléfono. Se comprueba y se muestra tal cual; no se guarda nada hasta que lo importes.",
+ "Originals kept: %lld (already there: %lld).": "Originales conservados: %1$lld (ya presentes: %2$lld).",
+ "Passphrase": "Frase de contraseña",
+ "The package could not be opened: the passphrase is wrong, or it was changed or damaged. Nothing was stored.": "No se pudo abrir el paquete: la frase de contraseña es incorrecta, o se modificó o dañó. No se guardó nada.",
+ "You choose a folder for the originals. Each is written byte for byte, named by its SHA-256, and never overwritten.": "Eliges una carpeta para los originales. Cada uno se escribe byte a byte, se nombra con su SHA-256 y nunca se sobrescribe."
 }

@@ -10,37 +10,37 @@ Valid source-language fallbacks are not counted as missing: keys marked do-not-t
 
 | Language | Translated | Needed | Coverage |
 |---|---:|---:|---:|
-| Deutsch (de) | 4872 | 4872 | 100.0 % |
-| Español (es) | 4872 | 4872 | 100.0 % |
-| Français (fr) | 4872 | 4872 | 100.0 % |
-| हिन्दी (hi) | 4872 | 4872 | 100.0 % |
-| Italiano (it) | 4872 | 4872 | 100.0 % |
-| 日本語 (ja) | 4872 | 4872 | 100.0 % |
-| 한국어 (ko) | 4872 | 4872 | 100.0 % |
-| Português (Brasil) (pt-BR) | 4872 | 4872 | 100.0 % |
-| 简体中文 (zh-Hans) | 4872 | 4872 | 100.0 % |
-| 繁體中文 (zh-Hant) | 4872 | 4872 | 100.0 % |
+| Deutsch (de) | 4960 | 4960 | 100.0 % |
+| Español (es) | 4960 | 4960 | 100.0 % |
+| Français (fr) | 4960 | 4960 | 100.0 % |
+| हिन्दी (hi) | 4960 | 4960 | 100.0 % |
+| Italiano (it) | 4960 | 4960 | 100.0 % |
+| 日本語 (ja) | 4960 | 4960 | 100.0 % |
+| 한국어 (ko) | 4960 | 4960 | 100.0 % |
+| Português (Brasil) (pt-BR) | 4960 | 4960 | 100.0 % |
+| 简体中文 (zh-Hans) | 4960 | 4960 | 100.0 % |
+| 繁體中文 (zh-Hant) | 4960 | 4960 | 100.0 % |
 
 ## Every key in every catalogue (reported, not failed)
 
 | Language | Translated | Translatable | Coverage |
 |---|---:|---:|---:|
-| Deutsch (de) | 16404 | 16404 | 100.0 % |
-| Español (es) | 16404 | 16404 | 100.0 % |
-| Français (fr) | 16404 | 16404 | 100.0 % |
-| हिन्दी (hi) | 16404 | 16404 | 100.0 % |
-| Italiano (it) | 16404 | 16404 | 100.0 % |
-| 日本語 (ja) | 16404 | 16404 | 100.0 % |
-| 한국어 (ko) | 16404 | 16404 | 100.0 % |
-| Português (Brasil) (pt-BR) | 16404 | 16404 | 100.0 % |
-| 简体中文 (zh-Hans) | 16404 | 16404 | 100.0 % |
-| 繁體中文 (zh-Hant) | 16404 | 16404 | 100.0 % |
+| Deutsch (de) | 16502 | 16502 | 100.0 % |
+| Español (es) | 16502 | 16502 | 100.0 % |
+| Français (fr) | 16502 | 16502 | 100.0 % |
+| हिन्दी (hi) | 16502 | 16502 | 100.0 % |
+| Italiano (it) | 16502 | 16502 | 100.0 % |
+| 日本語 (ja) | 16502 | 16502 | 100.0 % |
+| 한국어 (ko) | 16502 | 16502 | 100.0 % |
+| Português (Brasil) (pt-BR) | 16502 | 16502 | 100.0 % |
+| 简体中文 (zh-Hans) | 16502 | 16502 | 100.0 % |
+| 繁體中文 (zh-Hant) | 16502 | 16502 | 100.0 % |
 
 ## Per catalogue
 
 | Catalogue | Keys | Valid fallbacks | de | es | fr | hi | it | ja | ko | pt-BR | zh-Hans | zh-Hant |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Localizable (`Kalsmritikosh/Localizable.xcstrings`) | 6221 | 85 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
+| Localizable (`Kalsmritikosh/Localizable.xcstrings`) | 6231 | 85 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | Shell (`Kalsmritikosh/Localization/Shell.xcstrings`) | 1267 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | CaseContext (`Kalsmritikosh/Localization/CaseContext.xcstrings`) | 1948 | 2 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | WorkCenterJobs (`Kalsmritikosh/Localization/WorkCenterJobs.xcstrings`) | 4441 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
@@ -50,7 +50,7 @@ Valid source-language fallbacks are not counted as missing: keys marked do-not-t
 | ShareInfoPlist (`KalsmritikoshShare/InfoPlist.xcstrings`) | 3 | 2 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | NetworkHelperInfoPlist (`KalsmritikoshNetworkHelper/InfoPlist.xcstrings`) | 3 | 3 | — | — | — | — | — | — | — | — | — | — |
 | ViewerInfoPlist (`KalsmritikoshViewer/KalsmritikoshViewer-InfoPlist.xcstrings`) | 6 | 2 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
-| Viewer (`KalsmritikoshViewer/Viewer.xcstrings`) | 700 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
+| Viewer (`KalsmritikoshViewer/Viewer.xcstrings`) | 788 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 
 ## Generated template coverage
 
@@ -59,7 +59,7 @@ Keys the generators emit that are present in their catalogue (the English source
 - CaseContext: 1948 / 1948
 - WorkCenterJobs: 4441 / 4441
 - Help: 1901 / 1901
-- Viewer: 700 / 700
+- Viewer: 788 / 788
 
 ## Checks
 

@@ -6979,5 +6979,15 @@
  "The text-only reading could not finish (%@).": "テキストのみの読み取りが完了できませんでした（%@）。",
  "The text-only reading found an answer the first did not.": "テキストのみの読み取りは、最初の読み取りにはなかった回答を見つけました。",
  "The text-only reading found no statement of the answer.": "テキストのみの読み取りは、回答についての記載を見つけられませんでした。",
- "the third reading": "3回目の読み取り"
+ "the third reading": "3回目の読み取り",
+ "A case from an iPhone or iPad": "iPhoneまたはiPadからの案件",
+ "Check and show": "確認して表示",
+ "Import into this case…": "この案件に読み込む…",
+ "Items: %lld · Findings: %lld · People: %lld · Dated events: %lld": "項目：%1$lld · 調査結果：%2$lld · 人物：%3$lld · 日付のある出来事：%4$lld",
+ "Open a phone case…": "携帯電話の案件を開く…",
+ "Open the package the phone made. It is checked and shown as it is; nothing is stored until you import it.": "携帯電話が作成したパッケージを開きます。内容は確認され、そのままの状態で表示されます。読み込むまで何も保存されません。",
+ "Originals kept: %lld (already there: %lld).": "保持した原本：%1$lld件（既存：%2$lld件）。",
+ "Passphrase": "パスフレーズ",
+ "The package could not be opened: the passphrase is wrong, or it was changed or damaged. Nothing was stored.": "パッケージを開けませんでした：パスフレーズが間違っているか、変更または破損しています。何も保存されませんでした。",
+ "You choose a folder for the originals. Each is written byte for byte, named by its SHA-256, and never overwritten.": "原本を保存するフォルダを選びます。各ファイルはバイト単位でそのまま書き込まれ、SHA-256で命名され、上書きされることはありません。"
 }

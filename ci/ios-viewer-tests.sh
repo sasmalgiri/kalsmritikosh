@@ -28,7 +28,7 @@ if [ "$MODE" = focused ]; then
            KalsmritikoshViewerTests/AccessGateTests KalsmritikoshViewerTests/KeepBothTests \
            KalsmritikoshViewerTests/ViewerLibraryTests KalsmritikoshViewerTests/ViewerBundleTests \
            KalsmritikoshViewerTests/StandaloneCaseStoreTests \
-           KalsmritikoshViewerTests/StandaloneSliceTests \
+           KalsmritikoshViewerTests/StandaloneSliceTests KalsmritikoshViewerTests/StandaloneContinuityTests \
            KalsmritikoshViewerUITests; do ONLY+=("-only-testing:$s"); done
 fi
 

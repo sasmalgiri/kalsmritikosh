@@ -6979,5 +6979,15 @@
  "The text-only reading could not finish (%@).": "텍스트 전용 판독이 완료되지 못했습니다 (%@).",
  "The text-only reading found an answer the first did not.": "텍스트 전용 판독은 첫 번째 판독에 없던 답변을 찾았습니다.",
  "The text-only reading found no statement of the answer.": "텍스트 전용 판독은 답변에 대한 기재를 찾지 못했습니다.",
- "the third reading": "세 번째 판독"
+ "the third reading": "세 번째 판독",
+ "A case from an iPhone or iPad": "iPhone 또는 iPad의 사건",
+ "Check and show": "확인 후 표시",
+ "Import into this case…": "이 사건으로 가져오기…",
+ "Items: %lld · Findings: %lld · People: %lld · Dated events: %lld": "항목: %1$lld · 조사 결과: %2$lld · 인물: %3$lld · 날짜가 있는 사건: %4$lld",
+ "Open a phone case…": "휴대폰 사건 열기…",
+ "Open the package the phone made. It is checked and shown as it is; nothing is stored until you import it.": "휴대폰이 만든 패키지를 엽니다. 확인 후 있는 그대로 표시되며, 가져오기 전까지는 아무것도 저장되지 않습니다.",
+ "Originals kept: %lld (already there: %lld).": "보관된 원본: %1$lld개(이미 있던 것: %2$lld개).",
+ "Passphrase": "암호",
+ "The package could not be opened: the passphrase is wrong, or it was changed or damaged. Nothing was stored.": "패키지를 열 수 없습니다: 암호가 틀렸거나, 변경되었거나 손상되었습니다. 아무것도 저장되지 않았습니다.",
+ "You choose a folder for the originals. Each is written byte for byte, named by its SHA-256, and never overwritten.": "원본을 저장할 폴더를 선택합니다. 각 파일은 바이트 단위로 그대로 기록되며, SHA-256으로 이름이 지정되고, 절대 덮어쓰지 않습니다."
 }

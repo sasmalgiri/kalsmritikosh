@@ -7393,5 +7393,15 @@
  "The text-only reading could not finish (%@).": "Die reine Textauswertung konnte nicht abgeschlossen werden (%@).",
  "The text-only reading found an answer the first did not.": "Die reine Textauswertung fand eine Antwort, die die erste nicht fand.",
  "The text-only reading found no statement of the answer.": "Die reine Textauswertung fand keine Aussage zur Antwort.",
- "the third reading": "die dritte Auswertung"
+ "the third reading": "die dritte Auswertung",
+ "A case from an iPhone or iPad": "Ein Fall von einem iPhone oder iPad",
+ "Check and show": "Prüfen und anzeigen",
+ "Import into this case…": "In diesen Fall importieren…",
+ "Items: %lld · Findings: %lld · People: %lld · Dated events: %lld": "Elemente: %1$lld · Feststellungen: %2$lld · Personen: %3$lld · Datierte Ereignisse: %4$lld",
+ "Open a phone case…": "Einen Fall vom Telefon öffnen…",
+ "Open the package the phone made. It is checked and shown as it is; nothing is stored until you import it.": "Öffnen Sie das vom Telefon erstellte Paket. Es wird geprüft und so angezeigt, wie es ist; nichts wird gespeichert, bis Sie es importieren.",
+ "Originals kept: %lld (already there: %lld).": "Originale übernommen: %1$lld (bereits vorhanden: %2$lld).",
+ "Passphrase": "Passphrase",
+ "The package could not be opened: the passphrase is wrong, or it was changed or damaged. Nothing was stored.": "Das Paket konnte nicht geöffnet werden: Die Passphrase ist falsch, oder es wurde verändert oder beschädigt. Es wurde nichts gespeichert.",
+ "You choose a folder for the originals. Each is written byte for byte, named by its SHA-256, and never overwritten.": "Sie wählen einen Ordner für die Originale. Jedes wird byte-genau geschrieben, nach seinem SHA-256 benannt und nie überschrieben."
 }

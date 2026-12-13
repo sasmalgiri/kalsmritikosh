@@ -1224,6 +1224,7 @@ struct CaseExchangeTool: View {
             }
             CaseToolStateView(state: state)
             if let notice { Text(notice).font(.callout).fixedSize(horizontal: false, vertical: true) }
+            PhoneCaseBlock(caseID: caseID, actor: actor)
             Text("Import receipts").font(.headline)
             if receipts.isEmpty, state == .ready {
                 CaseToolStateView(state: .empty(what: String(localized: "Nothing imported yet.", bundle: L10n.bundle), next: String(localized: "Import a file exported from this app or written to the documented format.", bundle: L10n.bundle)))

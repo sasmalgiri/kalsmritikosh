@@ -100,6 +100,9 @@ struct CaseWorkSections: View {
             NavigationLink { CaseClosureView(workspace: workspace, caseID: standalone.id) } label: {
                 Label(ViewerText.text("work.closure", "Close or reopen"), systemImage: "lock.doc")
             }
+            NavigationLink { CaseContinuityView(workspace: workspace, caseID: standalone.id) } label: {
+                Label(ViewerText.text("work.devices", "Devices and copies"), systemImage: "ipad.and.iphone")
+            }
         }
     }
 

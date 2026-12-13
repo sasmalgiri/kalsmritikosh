@@ -6979,5 +6979,15 @@
  "The text-only reading could not finish (%@).": "纯文本阅读未能完成（%@）。",
  "The text-only reading found an answer the first did not.": "纯文本阅读找到了第一次阅读没有找到的答案。",
  "The text-only reading found no statement of the answer.": "纯文本阅读没有找到关于答案的陈述。",
- "the third reading": "第三次阅读"
+ "the third reading": "第三次阅读",
+ "A case from an iPhone or iPad": "来自 iPhone 或 iPad 的案件",
+ "Check and show": "检查并显示",
+ "Import into this case…": "导入此案件…",
+ "Items: %lld · Findings: %lld · People: %lld · Dated events: %lld": "项目：%1$lld · 调查结果：%2$lld · 人物：%3$lld · 有日期的事件：%4$lld",
+ "Open a phone case…": "打开手机案件…",
+ "Open the package the phone made. It is checked and shown as it is; nothing is stored until you import it.": "打开手机制作的文件包。它会被检查并按原样显示；在你导入之前，不会存储任何内容。",
+ "Originals kept: %lld (already there: %lld).": "已保留原件：%1$lld 份（已存在：%2$lld 份）。",
+ "Passphrase": "密码短语",
+ "The package could not be opened: the passphrase is wrong, or it was changed or damaged. Nothing was stored.": "无法打开文件包：密码短语错误，或文件已被更改或损坏。未存储任何内容。",
+ "You choose a folder for the originals. Each is written byte for byte, named by its SHA-256, and never overwritten.": "你为原件选择一个文件夹。每份文件都按字节原样写入，以其 SHA-256 命名，且绝不会被覆盖。"
 }

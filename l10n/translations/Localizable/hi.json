@@ -7393,5 +7393,15 @@
  "The text-only reading could not finish (%@).": "केवल-पाठ पठन पूरा नहीं हो सका (%@)।",
  "The text-only reading found an answer the first did not.": "केवल-पाठ पठन में वह उत्तर मिला जो पहले में नहीं मिला था।",
  "The text-only reading found no statement of the answer.": "केवल-पाठ पठन में उत्तर का कोई कथन नहीं मिला।",
- "the third reading": "तीसरा पठन"
+ "the third reading": "तीसरा पठन",
+ "A case from an iPhone or iPad": "iPhone या iPad से एक केस",
+ "Check and show": "जाँचें और दिखाएँ",
+ "Import into this case…": "इस केस में आयात करें…",
+ "Items: %lld · Findings: %lld · People: %lld · Dated events: %lld": "वस्तुएँ: %1$lld · निष्कर्ष: %2$lld · लोग: %3$lld · दिनांकित घटनाएँ: %4$lld",
+ "Open a phone case…": "फ़ोन केस खोलें…",
+ "Open the package the phone made. It is checked and shown as it is; nothing is stored until you import it.": "फ़ोन द्वारा बनाया गया पैकेज खोलें। इसे जाँचा और जैसा है वैसा ही दिखाया जाता है; जब तक आप इसे आयात न करें, कुछ भी संग्रहीत नहीं किया जाता।",
+ "Originals kept: %lld (already there: %lld).": "रखी गई मूल फ़ाइलें: %1$lld (पहले से मौजूद: %2$lld)।",
+ "Passphrase": "पासफ़्रेज़",
+ "The package could not be opened: the passphrase is wrong, or it was changed or damaged. Nothing was stored.": "पैकेज खोला नहीं जा सका: पासफ़्रेज़ गलत है, या इसे बदल दिया गया है या यह क्षतिग्रस्त है। कुछ भी संग्रहीत नहीं किया गया।",
+ "You choose a folder for the originals. Each is written byte for byte, named by its SHA-256, and never overwritten.": "आप मूल फ़ाइलों के लिए एक फ़ोल्डर चुनते हैं। हर फ़ाइल को बाइट-दर-बाइट लिखा जाता है, उसके SHA-256 से नाम दिया जाता है, और कभी ओवरराइट नहीं किया जाता।"
 }
