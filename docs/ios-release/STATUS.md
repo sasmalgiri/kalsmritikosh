@@ -27,7 +27,7 @@ Legend: `—` not started · `n/a` not applicable.
 |---|---|---|---|---|---|---|
 | C01 | Keep work after a failed save — needs P0-01/P0-02 regressions, real storage pressure and interruptions | `28c864d0` + P0-01/P0-02 | IOSCompanionTests + P0 suites (Mac host) pass | — | — | D02, D04 |
 | C02 | Originals encrypted; tamper, wrong passphrase, legacy warning | `28c864d0` | IOSCompanionTests, CompanionViewerRoundTripTests (Mac host) | — | — | D07 |
-| C03 | Prove what left the case (disclosure history) | part: `f81aeb7e` (versioned review, re-check at export, digest-checked originals, sheet clears permission, late previews discarded) | Mac: disclosureBoundToReview, casePackage — pass | — (D07) | — | NOT DONE: pending→final case-log event with stable issue ID, prepared/exported/sent/received states, crash reconciliation, failed-encryption/interrupted-write/failed-audit-insert tests — needs a new schema migration (investigation_case_events CHECK does not allow a disclosure action) |
+| C03 | Prove what left the case (disclosure history) | `f81aeb7e` (versioned review, re-check at export, digest-checked originals) + `e0b369e8` (schema v236 `case_disclosure_events`: stable issue id; `prepared` recorded after the staged package's manifest and signature verify and before it is made available; `exported`/`failed`; `sent`/`received` recorded by a person, in order; UTC time, actor, recipient (shown only with export permission), purpose (required), approved items with object/file/source version/SHA-256, omissions, package format, approval revision, manifest digest, outcome; journal-based reconciliation once; "Exported, record pending"; append-only, sealed under caseAction; export sheet history + Record as sent/received) | Mac: disclosureHistory (two cases, restricted omission, approved vs package vs final event, failed encryption, interrupted write, failed audit insert, failed publication, failed final record, crash before/after publication, replay, order, append-only, seal), disclosureBoundToReview, casePackage — pass | — (D07) | — | D07 on a device; viewer does not show the disclosure state (it is the Mac's case history). Observed once: the first run of disclosureHistory failed at `chain.verify().isIntact`; two later runs (alone and with eight suites) passed; not reproduced, cause not found — the test now prints the verification |
 | C04 | Private, correct previews; needs P0-03 | `28c864d0` | IOSCompanionTests (Mac host) | — | — | D02, D03 |
 | C05 | Search to document 5,001 / passage 201 | `28c864d0` | IOSCompanionTests (Mac host) | — | — | D06 |
 | C06 | Typed text stays a note; occurrence selection | `28c864d0` | IOSCompanionTests (Mac host) | — | — | — |
@@ -42,8 +42,8 @@ Legend: `—` not started · `n/a` not applicable.
 
 | ID | What | Implemented | Automated test | Device verified | Approval | Blocker |
 |---|---|---|---|---|---|---|
-| S1 | Create a case on the phone | — | — | — | — | writable iOS case store not built |
-| S2 | Capture evidence offline | — | — | — | — | S1 |
+| S1 | Create a case on the phone | `c254ec59` (shared domain), `9ef307ae` (store), `3f796af4` (Cases screens) | Mac host: twoCasesOfflineNoLeakage — pass. iOS: same compiled for the simulator, not run; UI testCasesTabOffersANewCaseWithoutAMac compiled, not run | — (D02 airplane mode) | — | no simulator runtime here (CI ios-viewer-tests focus now includes StandaloneCaseStoreTests); granting another person a role on the phone is not built; the case's work-product states (Ready to prepare … Reviewed) are not on iOS |
+| S2 | Capture evidence offline | `9ef307ae` (admission, custody, recovery), `3f796af4` (Capture, Review screens; camera/microphone purposes) | Mac host: captureOffline, restartDuringWrite, missingKeyRecoveryAndCleanProfileRestore, interruptedMigration — pass. iOS: compiled, not run | — (D02) | — | camera, microphone, Files, lock and call interruptions need a device; OCR and transcripts are not produced (the derivative slots exist; nothing makes them yet); location is never recorded (no location permission in the build) |
 | S3 | Find and verify evidence | — | — | — | — | S1, S2 |
 | S4 | Decide what to check next | — | — | — | — | S3 |
 | S5 | Complete professional work | — | — | — | practitioner review | S4; JOBS.csv |
@@ -72,8 +72,8 @@ Every row needs a person with the device; the agent has none. Record model, OS, 
 | iOS unit and UI test targets, shared Test action | engineering | done `9f4c5b7c`: 16 unit tests + 2 UI tests compile for the simulator (build-for-testing succeeded) | not executed locally: no iOS simulator runtime installed (`simctl list runtimes` empty) |
 | iOS CI job (focused tests, zero/skip = fail) | engineering | done `9f4c5b7c` (`ci/ios-viewer-tests.sh`) | first run happens on the next push (not pushed by the agent) |
 | Bundle check: 11 languages, privacy manifest, icon, sample | engineering | done `9f4c5b7c` (`ci/ios-bundle-check.sh`); passed on the local simulator build | — |
-| Privacy and support copy (HTML + release sources) | engineering | done `293cc6ff` | publishing the pages needs the owner; phone privacy label answer to confirm |
-| Reviewer fixtures under `release/ios-review/` | engineering | walkthrough, reset route and expected results written | signed snapshot, fingerprint and sync fixture need a disposable-key generator (not built); reviewer passphrase is the owner's choice at submission |
+| Privacy and support copy (HTML + release sources) | engineering | done `293cc6ff` for the companion | the standalone cases (encrypted store on the phone, camera photo/video, microphone for interviews, recovery kit) are not described yet — must be added before a build with the Cases/Capture/Review tabs is submitted; publishing needs the owner; phone privacy label answer to confirm |
+| Reviewer fixtures under `release/ios-review/` | engineering | generator built `885e8124` (throwaway keys; passphrase an input only); `generatorEndToEnd` pass on the Mac; `scripts/ios-review/make-reviewer-fixtures.sh` written | the script was not executed end to end (its second full build would take the disk below 6 GB); whether the sandboxed test host may write to the chosen folder is unverified; the owner chooses the passphrase and runs it at submission |
 | Release summary template | engineering | done (`docs/ios-release/RELEASE_SUMMARY.md`) | — |
 | Encryption decision (L-5, including case packages) | counsel + owner | open | counsel |
 | Signed archive, Organizer validation | owner | open | signing identity |
@@ -81,9 +81,26 @@ Every row needs a person with the device; the agent has none. Record model, OS, 
 | External pilot, beta review | owner | open | P0 + device evidence |
 | Public submission | owner | open | all of the above |
 
+## Shared domain (§7 reuse strategy)
+
+Extracted into `SyncCore/CaseDomain/` (compiled by the Mac app and the viewer; one version of each rule), commit `c254ec59`,
+moved without change of behaviour (Mac suites CaseContext, SmartMapS9, ProcedurePilot, ProcedurePack, PersonaSlice,
+LocaleIndependentResolution, LocalizationCatalogue pass after the move):
+
+| Type | From | What stays per app |
+|---|---|---|
+| `CaseAccessOperation`, `CaseAccessRole` (role → operations) | `Kalsmritikosh/Core/Security/CaseAccessPolicy.swift` | Mac: grants, principals, generations, tickets. Phone: `CaseStore.require` checks the case member's role with the same table |
+| `WorkPersona` (the professions' stable ids) | `Kalsmritikosh/App/WorkProfile.swift` | titles and descriptions (Mac Shell table; phone `ViewerCaseWords`) |
+| `CaseCountry` stored form, `CaseJurisdictionRef` (unknown fields kept) | `Kalsmritikosh/Investigate/CaseFile/CaseProfessionalContext.swift` | labels (Mac CaseContextText; phone CaseWords) |
+| `CaseAssignmentCatalog`, `CaseAssignmentType` | same | labels; `scripts/l10n/l10n.py` reads the list from its new file |
+
+Not extracted (the Mac versions depend on the ledger actor and many repositories): CaseContextService, CaseFileService,
+the custody/evidence repositories. The phone's store (`KalsmritikoshViewer/CaseStore*.swift`) is its own SQLCipher
+ledger with the §7 contract; bringing a phone case to the Mac is S7.
+
 ## Jobs (Appendix A)
 
-168 jobs, 65 pilot and 103 expansion, in `JOBS.csv`. iOS implemented: 0. Device verified: 0. Practitioner reviewed: 0.
+168 jobs, 65 pilot and 103 expansion, in `JOBS.csv`. iOS implemented: 0 complete, 2 partial (`inv.case-intake`, `inv.evidence-custody`: store, screens and shared-logic tests; work-product states and device runs missing). Device verified: 0. Practitioner reviewed: 0.
 
 Reconciliation with `Kalsmritikosh/WorkCenter/WCJobDefinitionsData.swift`:
 
@@ -100,6 +117,23 @@ Reconciliation with `Kalsmritikosh/WorkCenter/WCJobDefinitionsData.swift`:
 | macOS (My Mac) | Xcode RunSomeTests: ScanCompleteness, ArchiveIsolation, AccessGate, KeepBoth, IOSCompanion, CompanionViewerRoundTrip, SyncCore, SyncEngine, SyncReplay, DeepDiveBatch2, SmartMapS9, SmartMapS18 | 74 / 74 | first run 72 pass, 2 fail (a legacy-draft fixture date format; 40 new strings untranslated) — both fixed; rerun of the affected suites + LocalizationCatalogue 38 / 38 pass; IOSCompanion + SmartMapS9 + round trip after C03 27 / 27 pass |
 | iOS Simulator (generic) | `xcodebuild … -scheme KalsmritikoshViewer -destination 'generic/platform=iOS Simulator' build-for-testing` | 18 compiled (16 unit, 2 UI) / 0 executed | TEST BUILD SUCCEEDED, no warnings in viewer, SyncCore or test files; not executed: no simulator runtime installed on this Mac |
 | iOS device | none | — | no device attached |
+
+### Runs on 2026-12-13 (second session: C03, fixtures, standalone S1/S2)
+
+| Destination | Command | Discovered / executed | Result |
+|---|---|---|---|
+| macOS (My Mac) | Xcode RunSomeTests: IOSCompanion, MigrationMatrix, SchemaRepair, SmartMapS16, SmartMapContracts, CaseErasure, ProcedurePilot, SmartMapS9 | 133 / 133 | 131 pass, 2 fail on the first run: SmartMapS16 noPublicFileNamesInLogs (new log lines printed errors publicly — made private) and disclosureHistory (`chain.verify().isIntact`, not reproduced since); both pass on rerun |
+| macOS (My Mac) | disclosureHistory + CaseMapAuditTrail, CaseWorkflow, CaseContext, ALCOAGroup3, SmartMapS5Reason, LocalizationCatalogue, LocalizationConcept | 75 / 75 | pass |
+| macOS (My Mac) | ReviewerFixtureTests | 2 / 1 (generateForSubmission skipped: gated on KALS_REVIEW_OUT) | pass |
+| macOS (My Mac) | StandaloneCaseStoreTests (5) | 5 / 5 | pass |
+| macOS (My Mac) | after the shared-domain move: CaseContext, SmartMapS9, LocalizationCatalogue, LocaleIndependentResolution, ProcedurePilot, ProcedurePack, PersonaSlice, ScanCompleteness, ArchiveIsolation, KeepBoth, AccessGate, ReviewerFixture | 84 / 83 (1 gated skip) | pass |
+| macOS (My Mac) | after the screens: StandaloneCaseStore, IOSCompanion, LocalizationCatalogue, LocalizationConcept, ScanCompleteness | 32 / 32 | pass |
+| iOS Simulator (generic) | `xcodebuild -scheme KalsmritikoshViewer -destination 'generic/platform=iOS Simulator' build-for-testing` | compiled / 0 executed | TEST BUILD SUCCEEDED; not executed (no simulator runtime) |
+| iOS device (generic) | `xcodebuild -scheme KalsmritikoshViewer -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build` + `ci/ios-bundle-check.sh` | — | BUILD SUCCEEDED; bundle check OK (11 languages, camera + microphone purposes, privacy manifest with disk space E174.1) |
+
+The C03 and standalone tests were written with the APIs they call, so they did not compile before the code existed; no
+behavioural failing run of the old code was recorded (the old export made no disclosure record at all, and there was
+no phone case store).
 
 Baseline failures were not recorded before the fixes: the acceptance tests were written together with the new APIs they
 call (on the baseline they do not compile). The one behavioural proof of the old defect is C08's earlier assertion that an
