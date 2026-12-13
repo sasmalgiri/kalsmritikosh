@@ -60,6 +60,27 @@ public nonisolated enum CaseReportDocumentRenderer {
         case rule
         /// A Markdown table (love programme L3): the first row is the header; the separator row is dropped.
         case table([[String]])
+        /// Follow-up 3 (form standards §C) — the start (true) or end (false) of a block kept whole on one page (a signature
+        /// block, the issue details). Drawn as nothing.
+        case keep(Bool)
+    }
+
+    /// The layout marks of a block kept together, one line each (an HTML comment: Markdown readers show nothing).
+    public static let keepStart = "<!-- keep-together -->"
+    public static let keepEnd = "<!-- /keep-together -->"
+
+    /// `text` marked to be kept whole on one page in the PDF and in Word.
+    public static func keptTogether(_ text: String) -> String {
+        "\n" + keepStart + "\n" + text + (text.hasSuffix("\n") ? "" : "\n") + keepEnd + "\n"
+    }
+
+    /// The text without its layout marks (what a Markdown file carries).
+    public static func stripLayoutMarks(_ text: String) -> String {
+        guard text.contains(keepStart) || text.contains(keepEnd) else { return text }
+        return text.components(separatedBy: "\n").filter { l in
+            let t = l.trimmingCharacters(in: .whitespaces)
+            return t != keepStart && t != keepEnd
+        }.joined(separator: "\n")
     }
 
     /// The cells of a Markdown table row ("| a | b |" → ["a", "b"]). An escaped bar ("\|", written by
@@ -106,6 +127,8 @@ public nonisolated enum CaseReportDocumentRenderer {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             if trimmed.isEmpty { continue }
             if trimmed == "---" { out.append(.rule); continue }
+            if trimmed == keepStart { out.append(.keep(true)); continue }
+            if trimmed == keepEnd { out.append(.keep(false)); continue }
             if trimmed.hasPrefix("#") {
                 let level = trimmed.prefix { $0 == "#" }.count
                 out.append(.heading(min(level, 3), trimmed.dropFirst(level).trimmingCharacters(in: .whitespaces)))
@@ -147,6 +170,7 @@ public nonisolated enum CaseReportDocumentRenderer {
         case .bullet(_, let t): return "• " + runs(t).map(\.text).joined()
         case .rule: return "—"
         case .table(let rows): return rows.map { $0.joined(separator: "  ") }.joined(separator: "\n")
+        case .keep: return ""
         }
     }
 
@@ -195,8 +219,16 @@ public nonisolated enum CaseReportDocumentRenderer {
             }
             out.append(NSAttributedString(string: "\n", attributes: [fontKey: font(size, bold: false, italic: false), styleKey: style]))
         }
+        var group = 0, groupStart: Int?
         for b in blocks(text) {
             switch b {
+            case .keep(let starts):
+                // Follow-up 3 — everything between the marks carries one group number; the paginator keeps it on one page.
+                if starts { group += 1; groupStart = out.length; continue }
+                if let from = groupStart, out.length > from {
+                    out.addAttribute(keepKey, value: group, range: NSRange(location: from, length: out.length - from))
+                }
+                groupStart = nil
             case .heading(let level, let t):
                 let from = out.length
                 add(t, size: level == 1 ? 18 : (level == 2 ? 14 : 12), bold: true, after: 6)
@@ -216,6 +248,8 @@ public nonisolated enum CaseReportDocumentRenderer {
     /// header row (drawn again at the top of a continuation page).
     static let headingKey = NSAttributedString.Key("kalsmritikosh.heading")
     static let tableHeaderKey = NSAttributedString.Key("kalsmritikosh.tableHeader")
+    /// Follow-up 3 — a block kept whole on one page (its group number).
+    static let keepKey = NSAttributedString.Key("kalsmritikosh.keepTogether")
 
     /// The width a PDF table may use: the text column (page width less the two 54-point margins), A4 being the narrower.
     static let tableWidth: CGFloat = CaseReportPaper.a4.size.width - 108
@@ -328,18 +362,32 @@ public nonisolated enum CaseReportDocumentRenderer {
             let frame = CTFramesetterCreateFrame(fs, CFRange(location: start, length: 0), path, nil)
             var length = CTFrameGetVisibleStringRange(frame).length
             if length <= 0 { break }
-            let end = start + length
-            if end < body.length {
-                // The last paragraph on the page: a heading moves to the next page.
-                let last = text.paragraphRange(for: NSRange(location: end - 1, length: 0))
-                if last.location > start, body.attribute(headingKey, at: last.location, effectiveRange: nil) != nil {
-                    length = last.location - start
-                }
-            }
+            length = keptLength(body, text: text, start: start, length: length)
             pages.append(PDFPage(range: CFRange(location: start, length: length), path: path, repeatedHeader: header))
             start += length
         }
         return pages
+    }
+
+    /// The length of a page that would show `length` characters from `start`: a block kept together that the page break
+    /// would split moves whole to the next page (unless it starts the page: a block longer than a page must split), then
+    /// a heading left as the last paragraph moves too.
+    static func keptLength(_ body: NSAttributedString, text: NSString, start: Int, length shown: Int) -> Int {
+        var length = shown
+        guard start + length < body.length else { return length }
+        let end = start + length
+        var group = NSRange(location: 0, length: 0)
+        let all = NSRange(location: 0, length: body.length)
+        if let g = body.attribute(keepKey, at: end - 1, longestEffectiveRange: &group, in: all) as? Int,
+           (body.attribute(keepKey, at: end, effectiveRange: nil) as? Int) == g, group.location > start {
+            length = group.location - start
+        }
+        // The last paragraph on the page: a heading moves to the next page.
+        let last = text.paragraphRange(for: NSRange(location: start + length - 1, length: 0))
+        if last.location > start, body.attribute(headingKey, at: last.location, effectiveRange: nil) != nil {
+            length = last.location - start
+        }
+        return length
     }
 
     // MARK: Word (Office Open XML)
@@ -363,8 +411,8 @@ public nonisolated enum CaseReportDocumentRenderer {
     }
 
     static func paragraphXML(_ s: String, size: Int, bold: Bool = false, italic: Bool = false, indentTwips: Int = 0, afterTwips: Int = 80,
-                             color: String? = nil, keepNext: Bool = false) -> String {
-        var p = "<w:p><w:pPr>" + (keepNext ? "<w:keepNext/>" : "") + "<w:spacing w:after=\"\(afterTwips)\"/>"
+                             color: String? = nil, keepNext: Bool = false, keepLines: Bool = false) -> String {
+        var p = "<w:p><w:pPr>" + (keepNext ? "<w:keepNext/>" : "") + (keepLines ? "<w:keepLines/>" : "") + "<w:spacing w:after=\"\(afterTwips)\"/>"
         if indentTwips > 0 { p += "<w:ind w:left=\"\(indentTwips)\" w:hanging=\"220\"/>" }
         p += "</w:pPr>"
         for r in runs(s) {
@@ -399,13 +447,20 @@ public nonisolated enum CaseReportDocumentRenderer {
     /// The report as a Word document (.docx, Office Open XML, no macros).
     public static func docx(_ text: String, paper: CaseReportPaper, language: String? = nil) -> Data {
         var body = ""
-        for b in blocks(text) {
+        let list = blocks(text)
+        var inside = false
+        for (i, b) in list.enumerated() {
+            // Follow-up 3 — inside a block kept together every paragraph keeps its lines and stays with the next one, the
+            // last excepted, so Word moves the whole block (a signature block) to the next page rather than split it.
+            let next = inside && i + 1 < list.count && list[i + 1] != .keep(false)
             switch b {
-            case .heading(let level, let t): body += paragraphXML(t, size: level == 1 ? 36 : (level == 2 ? 28 : 24), bold: true, afterTwips: 120, keepNext: true)
-            case .bullet(let level, let t): body += paragraphXML("• " + t, size: 21, indentTwips: 360 + level * 280)
-            case .quote(let t): body += paragraphXML(t, size: 21, bold: true, afterTwips: 120, color: "4D4D4D")
-            case .paragraph(let t): body += paragraphXML(t, size: 21)
-            case .rule: body += paragraphXML("—", size: 21, color: "4D4D4D")
+            case .keep(let starts): inside = starts
+            case .heading(let level, let t):
+                body += paragraphXML(t, size: level == 1 ? 36 : (level == 2 ? 28 : 24), bold: true, afterTwips: 120, keepNext: true, keepLines: inside)
+            case .bullet(let level, let t): body += paragraphXML("• " + t, size: 21, indentTwips: 360 + level * 280, keepNext: next, keepLines: inside)
+            case .quote(let t): body += paragraphXML(t, size: 21, bold: true, afterTwips: 120, color: "4D4D4D", keepNext: next, keepLines: inside)
+            case .paragraph(let t): body += paragraphXML(t, size: 21, keepNext: next, keepLines: inside)
+            case .rule: body += paragraphXML("—", size: 21, color: "4D4D4D", keepNext: next, keepLines: inside)
             case .table(let rows): body += tableXML(rows)
             }
         }

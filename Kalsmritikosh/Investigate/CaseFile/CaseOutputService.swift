@@ -1164,7 +1164,7 @@ extension CaseOutputService {
                             emptyBody.withLock { $0 = true }
                             return ""
                         }
-                        return CaseCitationText.insertBeforeAppendix(CaseIssuedText.block(issuance), into: body)
+                        return CaseCitationText.insertBeforeAppendix(CaseReportDocumentRenderer.keptTogether(CaseIssuedText.block(issuance)), into: body)
                     })
                 }
             }
@@ -1267,7 +1267,10 @@ extension CaseOutputService {
             await recordRefusal(caseID: caseID, kind: kind, route: .file, actor: actor, CaseOutputError.emptyBusinessContent)
             throw CaseOutputError.emptyBusinessContent
         }
-        let raw = L10n.withLanguage(lang) { body + "\n" + CaseIssuedText.block(issuance) }
+        // Follow-up 3 — the issue details (who prepared, reviewed and signed) are kept whole on one page; a Markdown file
+        // carries no layout marks.
+        let composed = L10n.withLanguage(lang) { body + "\n" + CaseReportDocumentRenderer.keptTogether(CaseIssuedText.block(issuance)) }
+        let raw = format == .markdown ? CaseReportDocumentRenderer.stripLayoutMarks(composed) : composed
         let fence = try await outputFence(caseID: caseID)
         let base = try await prepareText(caseID: caseID, kind: kind, route: .file, actor: actor, citations: citations, text: raw)
         let data: Data?

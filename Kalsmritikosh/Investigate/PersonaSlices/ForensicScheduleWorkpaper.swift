@@ -238,7 +238,8 @@ nonisolated enum FAWorkpaperText {
             o += "- " + String(format: CaseContextText.text("slice.fa.reviewInvalidated", "Review by %1$@ of %2$@ invalidated: the pairing or a reversal changed afterwards."),
                                old.typedName, ProcedureOutputService.day(old.at)) + "\n"
         }
-        return o
+        // Follow-up 3 — the sign-off block is kept whole on one page in the PDF and in Word.
+        return "\n" + CaseReportDocumentRenderer.keptTogether(o)
     }
 
     static func list(_ items: [String]) -> String {
@@ -277,14 +278,16 @@ nonisolated enum FAWorkpaperText {
         o += list((r.opinions ?? []).map { $0.text + " — " + CaseContextText.text("slice.fa.exhibits", "exhibits") + ": " + $0.exhibits.joined(separator: ", ") })
         o += "\n## " + CaseContextText.text("slice.fa.expert.summary", "Summary of conclusions") + "\n" + para(e.conclusionsSummary)
         o += "\n## " + CaseContextText.text("slice.fa.expert.qualification", "Qualification of the opinion") + "\n" + para(e.qualificationOfOpinion)
+        // Follow-up 3 — the statement of truth and the expert's signature are one block kept whole on one page.
+        var block = ""
         if ew {
             o += "\n## " + CaseContextText.text("slice.fa.expert.duty", "Statement of the expert's duty") + "\n"
             o += FAExpertEngagement.pd35Duty + " " + confirmed(e.dutyConfirmed) + "\n"
-            o += "\n## " + CaseContextText.text("slice.fa.expert.truth", "Statement of truth") + "\n"
-            o += FAExpertEngagement.pd35StatementOfTruth + " " + confirmed(e.truthConfirmed) + "\n"
+            block += "## " + CaseContextText.text("slice.fa.expert.truth", "Statement of truth") + "\n"
+            block += FAExpertEngagement.pd35StatementOfTruth + " " + confirmed(e.truthConfirmed) + "\n\n"
         }
-        o += "\n- " + CaseContextText.text("slice.fa.expert.signature", "Expert") + ": " + signature(e.signature) + "\n"
-        return o
+        block += "- " + CaseContextText.text("slice.fa.expert.signature", "Expert") + ": " + signature(e.signature) + "\n"
+        return o + "\n" + CaseReportDocumentRenderer.keptTogether(block)
     }
 
     static func confirmed(_ yes: Bool) -> String {

@@ -127,7 +127,9 @@ nonisolated public extension PersonalDisputeRecord {
         if !facts.isEmpty { o += "\n" }
         o += "**" + CaseContextText.text("ind.l.issue", "What went wrong") + "**\n\n\(l.issue)\n\n"
         o += "**" + CaseContextText.text("ind.l.remedy", "What you ask for") + "**\n\n\(l.remedy.isEmpty ? remedyRequested : l.remedy)\n\n"
-        o += String(format: CaseContextText.text("ind.l.replyLine", "Please reply by %@."), l.replyBy) + "\n\n\(l.senderName)\n"
+        // Follow-up 3 — the closing and the sender's name stay together on one page.
+        let closing = String(format: CaseContextText.text("ind.l.replyLine", "Please reply by %@."), l.replyBy) + "\n\n\(l.senderName)\n"
+        o += CaseReportDocumentRenderer.keptTogether(closing)
         let enclosed = verifiedEnclosures
         if !enclosed.isEmpty {
             o += "\n## " + String(format: CaseContextText.text("ind.l.enclosures", "Enclosures (%lld)"), enclosed.count) + "\n"

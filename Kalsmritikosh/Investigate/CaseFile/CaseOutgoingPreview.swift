@@ -62,6 +62,8 @@ public nonisolated enum CaseOutgoingInspector {
             }
             let raw = String(decoding: data, as: UTF8.self)
             if raw.contains("/EmbeddedFile") { attachments.append("/EmbeddedFile") }
+            // Follow-up 4 — text drawn invisibly, too small, in the background's colour or outside the visible area.
+            hidden += CaseOutgoingPDFHiddenText.findings(data).map(CaseOutgoingPDFHiddenText.line)
         case .docx:
             let zip = ZIPReader(data: data)
             let names = (try? zip.entries().map(\.name)) ?? []
@@ -164,5 +166,275 @@ extension PersonalDisputeRecord {
                                      origin: .derived, source: "requested − paid"))
         }
         return o
+    }
+}
+
+// MARK: - Follow-up 4: hidden text in a PDF
+
+/// Text a PDF holds that a reader of the page does not see: drawn invisibly (text render mode 3 or 7), too small to read
+/// (under one point), in the colour of what lies behind it (white paper, or a filled rectangle drawn under it), or outside
+/// the area it is clipped to or off the page. The page's content stream is read with CGPDFScanner (each text show with the
+/// graphics and text state in force) and the words at that place are read back with PDFKit. Form XObjects are not entered
+/// (the app's own PDFs draw none).
+public nonisolated enum CaseOutgoingPDFHiddenText {
+    public enum Reason: String, Sendable, Equatable {
+        case invisible, tiny, sameColour, clipped
+    }
+
+    public struct Finding: Sendable, Equatable {
+        public let page: Int
+        public let reason: Reason
+        public let text: String
+    }
+
+    public static func findings(_ data: Data) -> [Finding] {
+        guard let doc = PDFDocument(data: data), let provider = CGDataProvider(data: data as CFData),
+              let cg = CGPDFDocument(provider), cg.numberOfPages > 0 else { return [] }
+        var out: [Finding] = []
+        for n in 1...cg.numberOfPages {
+            guard let page = cg.page(at: n), let kit = doc.page(at: n - 1) else { continue }
+            let scan = PDFHiddenTextScan(pageBox: page.getBoxRect(.cropBox))
+            scan.run(page)
+            for hit in scan.hits {
+                let words = kit.selection(for: hit.rect)?.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                let f = Finding(page: n, reason: hit.reason, text: words)
+                if !out.contains(f) { out.append(f) }
+            }
+        }
+        return out
+    }
+
+    /// One line per finding for the preview ("page 2, same colour as the background: …").
+    public static func line(_ f: Finding) -> String {
+        let why: String
+        switch f.reason {
+        case .invisible: why = CaseContextText.text("issue.hidden.invisible", "drawn invisibly")
+        case .tiny: why = CaseContextText.text("issue.hidden.tiny", "too small to read")
+        case .sameColour: why = CaseContextText.text("issue.hidden.colour", "the same colour as the background")
+        case .clipped: why = CaseContextText.text("issue.hidden.clipped", "outside the visible area")
+        }
+        let words = f.text.isEmpty ? CaseContextText.text("issue.hidden.unread", "text not readable") : f.text
+        return String(format: CaseContextText.text("issue.hidden.pdf", "page %1$lld, %2$@: %3$@"), f.page, why, words)
+    }
+}
+
+/// The state the scanner keeps while it walks one page's content stream.
+nonisolated final class PDFHiddenTextScan {
+    struct Hit { let rect: CGRect; let reason: CaseOutgoingPDFHiddenText.Reason }
+    struct Graphics {
+        var ctm = CGAffineTransform.identity
+        var fill: [CGFloat] = [0, 0, 0]
+        var clip: CGRect?
+    }
+
+    let pageBox: CGRect
+    var g = Graphics()
+    var stack: [Graphics] = []
+    var tm = CGAffineTransform.identity
+    var tlm = CGAffineTransform.identity
+    var fontSize: CGFloat = 0
+    var leading: CGFloat = 0
+    var renderMode = 0
+    var pendingRect: CGRect?
+    var clipPending = false
+    /// Filled rectangles drawn so far (page space) with their colour: what lies behind later text.
+    var backgrounds: [(rect: CGRect, colour: [CGFloat])] = []
+    var hits: [Hit] = []
+
+    init(pageBox: CGRect) { self.pageBox = pageBox }
+
+    static func state(_ info: UnsafeMutableRawPointer?) -> PDFHiddenTextScan? {
+        info.map { Unmanaged<PDFHiddenTextScan>.fromOpaque($0).takeUnretainedValue() }
+    }
+
+    static func numbers(_ s: CGPDFScannerRef, _ count: Int) -> [CGFloat]? {
+        var out: [CGFloat] = []
+        for _ in 0..<count {
+            var v: CGPDFReal = 0
+            guard CGPDFScannerPopNumber(s, &v) else { return nil }
+            out.insert(CGFloat(v), at: 0)
+        }
+        return out
+    }
+
+    /// The operands of sc / scn: every number on the stack (a pattern name, if any, is ignored).
+    static func allNumbers(_ s: CGPDFScannerRef) -> [CGFloat] {
+        var out: [CGFloat] = []
+        var v: CGPDFReal = 0
+        while out.count < 4, CGPDFScannerPopNumber(s, &v) { out.insert(CGFloat(v), at: 0) }
+        return out
+    }
+
+    static func rgb(_ c: [CGFloat]) -> [CGFloat] {
+        switch c.count {
+        case 1: return [c[0], c[0], c[0]]
+        case 3: return c
+        case 4: return [(1 - c[0]) * (1 - c[3]), (1 - c[1]) * (1 - c[3]), (1 - c[2]) * (1 - c[3])]
+        default: return [0, 0, 0]
+        }
+    }
+
+    static func matrix(_ n: [CGFloat]) -> CGAffineTransform { CGAffineTransform(a: n[0], b: n[1], c: n[2], d: n[3], tx: n[4], ty: n[5]) }
+
+    func moveText(_ tx: CGFloat, _ ty: CGFloat) {
+        tlm = CGAffineTransform(translationX: tx, y: ty).concatenating(tlm)
+        tm = tlm
+    }
+
+    /// A text show of `bytes` bytes under the current state: hidden for one of four reasons, or not.
+    func show(bytes: Int) {
+        let m = tm.concatenating(g.ctm)
+        let scale = sqrt(abs(m.a * m.d - m.b * m.c))
+        let size = fontSize * scale
+        let origin = CGPoint(x: m.tx, y: m.ty)
+        let width = max(CGFloat(max(bytes, 1)) * max(size, 1) * 0.5, 2)
+        let rect = CGRect(x: origin.x, y: origin.y - max(size, 2) * 0.25, width: width, height: max(size, 2) * 1.2)
+        let reason: CaseOutgoingPDFHiddenText.Reason?
+        if renderMode == 3 || renderMode == 7 {
+            reason = .invisible
+        } else if size < 1 {
+            reason = .tiny
+        } else if !pageBox.contains(origin) || (g.clip.map { !$0.contains(origin) } ?? false) {
+            reason = .clipped
+        } else {
+            let behind = backgrounds.last { $0.rect.contains(origin) }?.colour ?? [1, 1, 1]
+            let fill = Self.rgb(g.fill)
+            reason = zip(fill, behind).allSatisfy { abs($0 - $1) < 0.06 } ? .sameColour : nil
+        }
+        if let reason { hits.append(Hit(rect: rect, reason: reason)) }
+    }
+
+    /// A path painted or ended: a pending clip takes effect; a filled rectangle becomes background.
+    func endPath(filled: Bool) {
+        if let r = pendingRect {
+            let page = r.applying(g.ctm)
+            if clipPending { g.clip = g.clip.map { $0.intersection(page) } ?? page }
+            if filled { backgrounds.append((page, Self.rgb(g.fill))) }
+        }
+        pendingRect = nil
+        clipPending = false
+    }
+
+    func run(_ page: CGPDFPage) {
+        guard let table = CGPDFOperatorTableCreate() else { return }
+        CGPDFOperatorTableSetCallback(table, "q") { _, i in
+            guard let s = PDFHiddenTextScan.state(i) else { return }
+            s.stack.append(s.g)
+        }
+        CGPDFOperatorTableSetCallback(table, "Q") { _, i in
+            guard let s = PDFHiddenTextScan.state(i), let top = s.stack.popLast() else { return }
+            s.g = top
+        }
+        CGPDFOperatorTableSetCallback(table, "cm") { sc, i in
+            guard let s = PDFHiddenTextScan.state(i), let n = PDFHiddenTextScan.numbers(sc, 6) else { return }
+            s.g.ctm = PDFHiddenTextScan.matrix(n).concatenating(s.g.ctm)
+        }
+        CGPDFOperatorTableSetCallback(table, "g") { sc, i in
+            guard let s = PDFHiddenTextScan.state(i), let n = PDFHiddenTextScan.numbers(sc, 1) else { return }
+            s.g.fill = n
+        }
+        CGPDFOperatorTableSetCallback(table, "rg") { sc, i in
+            guard let s = PDFHiddenTextScan.state(i), let n = PDFHiddenTextScan.numbers(sc, 3) else { return }
+            s.g.fill = n
+        }
+        CGPDFOperatorTableSetCallback(table, "k") { sc, i in
+            guard let s = PDFHiddenTextScan.state(i), let n = PDFHiddenTextScan.numbers(sc, 4) else { return }
+            s.g.fill = n
+        }
+        CGPDFOperatorTableSetCallback(table, "sc") { sc, i in
+            guard let s = PDFHiddenTextScan.state(i) else { return }
+            let n = PDFHiddenTextScan.allNumbers(sc)
+            if !n.isEmpty { s.g.fill = n }
+        }
+        CGPDFOperatorTableSetCallback(table, "scn") { sc, i in
+            guard let s = PDFHiddenTextScan.state(i) else { return }
+            let n = PDFHiddenTextScan.allNumbers(sc)
+            if !n.isEmpty { s.g.fill = n }
+        }
+        CGPDFOperatorTableSetCallback(table, "re") { sc, i in
+            guard let s = PDFHiddenTextScan.state(i), let n = PDFHiddenTextScan.numbers(sc, 4) else { return }
+            s.pendingRect = CGRect(x: n[0], y: n[1], width: n[2], height: n[3]).standardized
+        }
+        CGPDFOperatorTableSetCallback(table, "W") { _, i in PDFHiddenTextScan.state(i)?.clipPending = true }
+        CGPDFOperatorTableSetCallback(table, "W*") { _, i in PDFHiddenTextScan.state(i)?.clipPending = true }
+        CGPDFOperatorTableSetCallback(table, "n") { _, i in PDFHiddenTextScan.state(i)?.endPath(filled: false) }
+        CGPDFOperatorTableSetCallback(table, "f") { _, i in PDFHiddenTextScan.state(i)?.endPath(filled: true) }
+        CGPDFOperatorTableSetCallback(table, "F") { _, i in PDFHiddenTextScan.state(i)?.endPath(filled: true) }
+        CGPDFOperatorTableSetCallback(table, "f*") { _, i in PDFHiddenTextScan.state(i)?.endPath(filled: true) }
+        CGPDFOperatorTableSetCallback(table, "B") { _, i in PDFHiddenTextScan.state(i)?.endPath(filled: true) }
+        CGPDFOperatorTableSetCallback(table, "S") { _, i in PDFHiddenTextScan.state(i)?.endPath(filled: false) }
+        CGPDFOperatorTableSetCallback(table, "BT") { _, i in
+            guard let s = PDFHiddenTextScan.state(i) else { return }
+            s.tm = .identity; s.tlm = .identity
+        }
+        CGPDFOperatorTableSetCallback(table, "Tf") { sc, i in
+            guard let s = PDFHiddenTextScan.state(i) else { return }
+            var v: CGPDFReal = 0
+            if CGPDFScannerPopNumber(sc, &v) { s.fontSize = CGFloat(v) }
+        }
+        CGPDFOperatorTableSetCallback(table, "Tr") { sc, i in
+            guard let s = PDFHiddenTextScan.state(i) else { return }
+            var v: CGPDFInteger = 0
+            if CGPDFScannerPopInteger(sc, &v) { s.renderMode = v }
+        }
+        CGPDFOperatorTableSetCallback(table, "TL") { sc, i in
+            guard let s = PDFHiddenTextScan.state(i), let n = PDFHiddenTextScan.numbers(sc, 1) else { return }
+            s.leading = n[0]
+        }
+        CGPDFOperatorTableSetCallback(table, "Tm") { sc, i in
+            guard let s = PDFHiddenTextScan.state(i), let n = PDFHiddenTextScan.numbers(sc, 6) else { return }
+            s.tlm = PDFHiddenTextScan.matrix(n); s.tm = s.tlm
+        }
+        CGPDFOperatorTableSetCallback(table, "Td") { sc, i in
+            guard let s = PDFHiddenTextScan.state(i), let n = PDFHiddenTextScan.numbers(sc, 2) else { return }
+            s.moveText(n[0], n[1])
+        }
+        CGPDFOperatorTableSetCallback(table, "TD") { sc, i in
+            guard let s = PDFHiddenTextScan.state(i), let n = PDFHiddenTextScan.numbers(sc, 2) else { return }
+            s.leading = -n[1]; s.moveText(n[0], n[1])
+        }
+        CGPDFOperatorTableSetCallback(table, "T*") { _, i in
+            guard let s = PDFHiddenTextScan.state(i) else { return }
+            s.moveText(0, -s.leading)
+        }
+        CGPDFOperatorTableSetCallback(table, "Tj") { sc, i in
+            guard let s = PDFHiddenTextScan.state(i) else { return }
+            var str: CGPDFStringRef?
+            let n = CGPDFScannerPopString(sc, &str) ? (str.map { CGPDFStringGetLength($0) } ?? 0) : 0
+            s.show(bytes: n)
+        }
+        CGPDFOperatorTableSetCallback(table, "'") { sc, i in
+            guard let s = PDFHiddenTextScan.state(i) else { return }
+            var str: CGPDFStringRef?
+            let n = CGPDFScannerPopString(sc, &str) ? (str.map { CGPDFStringGetLength($0) } ?? 0) : 0
+            s.moveText(0, -s.leading)
+            s.show(bytes: n)
+        }
+        CGPDFOperatorTableSetCallback(table, "\"") { sc, i in
+            guard let s = PDFHiddenTextScan.state(i) else { return }
+            var str: CGPDFStringRef?
+            let n = CGPDFScannerPopString(sc, &str) ? (str.map { CGPDFStringGetLength($0) } ?? 0) : 0
+            s.moveText(0, -s.leading)
+            s.show(bytes: n)
+        }
+        CGPDFOperatorTableSetCallback(table, "TJ") { sc, i in
+            guard let s = PDFHiddenTextScan.state(i) else { return }
+            var array: CGPDFArrayRef?
+            var bytes = 0
+            if CGPDFScannerPopArray(sc, &array), let array {
+                for k in 0..<CGPDFArrayGetCount(array) {
+                    var str: CGPDFStringRef?
+                    if CGPDFArrayGetString(array, k, &str), let str { bytes += CGPDFStringGetLength(str) }
+                }
+            }
+            s.show(bytes: bytes)
+        }
+        let stream = CGPDFContentStreamCreateWithPage(page)
+        let info = Unmanaged.passUnretained(self).toOpaque()
+        let scanner = CGPDFScannerCreate(stream, table, info)
+        _ = CGPDFScannerScan(scanner)
+        CGPDFScannerRelease(scanner)
+        CGPDFContentStreamRelease(stream)
+        CGPDFOperatorTableRelease(table)
     }
 }
