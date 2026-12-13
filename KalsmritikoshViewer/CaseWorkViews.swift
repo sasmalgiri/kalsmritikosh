@@ -1167,10 +1167,10 @@ struct CaseWorkProductsView: View {
     @State private var note = ""
     @State private var problem: String?
 
-    /// The profession's pilot work products in the §8 order (Appendix A; the Mac's completion rule: job, document type, states).
+    /// The profession's work products: pilot jobs in the §8 order, then the expansion jobs (Appendix A; the Mac's completion rule: job, document type, states).
     private var jobs: [String] {
-        let own = CaseJobCatalog.pilot(forPersona: standalone.setup.personaID).map(\.workProductID)
-        return own.isEmpty ? CaseJobCatalog.pilot(forPersona: WorkPersona.investigator.rawValue).map(\.workProductID) : own
+        let own = CaseJobCatalog.jobs(forPersona: standalone.setup.personaID).map(\.workProductID)
+        return own.isEmpty ? CaseJobCatalog.jobs(forPersona: WorkPersona.investigator.rawValue).map(\.workProductID) : own
     }
 
     var body: some View {

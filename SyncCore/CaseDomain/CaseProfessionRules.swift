@@ -343,7 +343,10 @@ public nonisolated enum CaseProfessionRules {
             return out
         case "ind.secure-share":
             return v["inspected"] == "no" ? [CaseJobProblem("inspected", "ind.inspectFirst")] : []
-        default: return []
+        default:
+            // The expansion jobs (CaseJobExpansion.swift): rules by field meaning, then the job's own.
+            guard let d = CaseJobCatalog.expansion.first(where: { $0.id == jobID }) else { return [] }
+            return CaseExpansionRules.check(d, v)
         }
     }
 

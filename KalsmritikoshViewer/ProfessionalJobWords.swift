@@ -85,7 +85,7 @@ nonisolated enum ProfessionalJobWords {
         case "ind.fix-it": return ViewerText.text("job.ind.fix-it", "My next steps", language: l)
         case "ind.secure-share": return ViewerText.text("job.ind.secure-share", "Share a redacted copy", language: l)
         case "ind.close-matter": return ViewerText.text("job.ind.close-matter", "Finish my file", language: l)
-        default: return jobID
+        default: return ExpansionJobWords.title(jobID, l) ?? jobID
         }
     }
 
@@ -333,7 +333,7 @@ nonisolated enum ProfessionalJobWords {
         case "finalResponse": return ViewerText.text("jobfield.finalResponse", "Final response or outcome", language: l)
         case "packetKept": return ViewerText.text("jobfield.packetKept", "Where the issued packet is kept", language: l)
         case "futureReminders": return ViewerText.text("jobfield.futureReminders", "Reminders that stay active", language: l)
-        default: return id
+        default: return ExpansionJobWords.field(id, l) ?? id
         }
     }
 
@@ -443,7 +443,7 @@ nonisolated enum ProfessionalJobWords {
         case "remedyReceived": return ViewerText.text("jobchoice.remedyReceived", "What I asked for was received", language: l)
         case "partlyReceived": return ViewerText.text("jobchoice.partlyReceived", "Partly received", language: l)
         case "notReceived": return ViewerText.text("jobchoice.notReceived", "Not received", language: l)
-        default: return PrivilegeBasis.allCases.first { $0.code == v }.map { $0.label } ?? v
+        default: return ExpansionJobWords.choice(v, l) ?? PrivilegeBasis.allCases.first { $0.code == v }.map { $0.label } ?? v
         }
     }
 
@@ -491,7 +491,7 @@ nonisolated enum ProfessionalJobWords {
         case "gen.conflictUnresolved": return ViewerText.text("jobrule.gen.conflictUnresolved", "A conflict the proof relies on is not resolved.", language: l)
         case "ind.remedyNotReceived": return ViewerText.text("jobrule.ind.remedyNotReceived", "An acknowledgement is not a refund: the amount received does not cover what was asked for.", language: l)
         case "ind.inspectFirst": return ViewerText.text("jobrule.ind.inspectFirst", "Look at the copy before sharing it.", language: l)
-        default: return r
+        default: return ExpansionJobWords.rule(r, l) ?? r
         }
     }
 

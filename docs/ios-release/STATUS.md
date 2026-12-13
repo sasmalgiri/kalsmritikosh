@@ -112,7 +112,7 @@ ledger with the §7 contract; a phone case reaches the Mac as a package (S7: rea
 
 ## Jobs (Appendix A)
 
-168 jobs, 65 pilot and 103 expansion, in `JOBS.csv`. iOS implemented (shared logic + screens, Mac-host tests pass): all 65 pilot jobs — inv 6 (iOS Simulator pass in CI 49142612885), law 7, hr 7, fa 7, siu 7, jrn 8, res 8, gen 8, ind 7 (compiled for iOS, not yet run on a simulator). None is accepted: no device run, no practitioner review. The 103 expansion jobs: not implemented on iOS. Device verified: 0. Practitioner reviewed: 0.
+168 jobs, 65 pilot and 103 expansion, in `JOBS.csv`. iOS implemented (shared logic + screens, Mac-host tests pass): all 65 pilot jobs — inv 6 (iOS Simulator pass in CI 49142612885), law 7, hr 7, fa 7, siu 7, jrn 8, res 8, gen 8, ind 7 (compiled for iOS, not yet run on a simulator). None is accepted: no device run, no practitioner review. The 103 expansion jobs: implemented on iOS (shared logic + screens, Mac-host tests pass) — inv 10; the others not implemented. Device verified: 0. Practitioner reviewed: 0.
 
 ### Professional pilot journeys (§8, fifth session 2026-12-14)
 
@@ -147,8 +147,30 @@ What the 59 new jobs do not have yet (recorded per row in JOBS.csv): no simulato
 are built — record beside its passages on iPad — but not seen); no practitioner review; general workflow except where an
 explicit IN + lawyer.litigation (India pilot) or GB-ENG/GB-WLS + investigator.policing/internal (England and Wales pilot)
 case fits — the phone only labels the pilot, it adds no pilot-specific steps; reminders are kept and listed, no
-notification is scheduled; SIU disposition words are the general scheme's (no US bodies named); the 103 expansion jobs are
-not implemented.
+notification is scheduled; SIU disposition words are the general scheme's (no US bodies named); the expansion jobs not listed
+in the expansion table below are not implemented.
+
+### Expansion jobs (Appendix A phase "expansion", sixth session 2026-12-14)
+
+The same engine. Catalogue per profession in `SyncCore/CaseDomain/CaseJobExpansion<Profession>.swift` (Appendix A's
+professional order, the Mac's completion rule; checked by `ProfessionalExpansionTests/expansionReconcilesWithWorkCenter`);
+field-meaning rules in `CaseJobExpansion.swift`; cross-record rules, worked-out notes and output checks in
+`KalsmritikoshViewer/CaseStoreJobsExpansion.swift`; words in `ProfessionalJobWordsExpansion.swift`. On a case they are listed
+under "Further professional work" after the pilot jobs. Rule types moved from the Mac (one version, used by both):
+`SourceReliabilityGrade`/`InformationCredibilityGrade` (AdmiraltyCode.swift; the stored-rating down-map stays on the Mac),
+`WorkflowEffectivenessAssessment` (EffectivenessReviewStepExecutor.swift), `IdentityDecisionKind` (InvestigationSubject.swift).
+
+| Persona | Expansion jobs | Implemented | Automated test (Mac host) | iOS | Device verified | Practitioner reviewed |
+|---|---:|---:|---|---|---:|---:|
+| inv | 10 | 10 | ProfessionalExpansionTests/investigatorExpansion — pass | compiled (build-for-testing), not run | 0 | 0 |
+<!-- expansion-rows -->
+
+Each job's test covers §8 "Job completion evidence" on the store: a viewer refused, the job's broken rules refused with
+their field and rule, the exact values saved and reopened after a relaunch, a reviewer's decision, the interrupted entry
+kept as a draft over a relaunch, an amended source marking the records that cite it (first version's passage kept, not
+accepted until looked at again), open records listed on closing, and the job's local result (a worked-out note or an
+issued output) compared to the character. Not covered: no simulator or device run (the narrow iPhone and wide iPad
+layouts are built — record beside its passages on iPad — but not seen); no practitioner review; general workflow.
 
 Reconciliation with `Kalsmritikosh/WorkCenter/WCJobDefinitionsData.swift`:
 

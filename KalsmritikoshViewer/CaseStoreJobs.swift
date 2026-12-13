@@ -96,6 +96,10 @@ extension CaseStore {
             let clean = fields.mapValues { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.value.isEmpty }
             if let p = try jobProblems(db, d, clean, caseID, revising: revising).first { throw CaseUnavailable(reason: .incomplete, intended: p.field + ":" + p.rule) }
             if d.citations == .required, citing.isEmpty { throw CaseUnavailable(reason: .incomplete, intended: "passages:required") }
+            // Two records that may be one person or entity are shown side by side: a passage for each.
+            if CaseExpansionRules.needsBothRecords(jobID), !(citing.contains { $0.stance == .accountA } && citing.contains { $0.stance == .accountB }) {
+                throw CaseUnavailable(reason: .incomplete, intended: "passages:bothRecords")
+            }
             let id = revising ?? UUID()
             var next = 1
             if let r = revising {
@@ -299,7 +303,10 @@ extension CaseStore {
             guard let d = r.definition else { return nil }
             if r.status == .needsReview { return "\(d.id): \(r.title) — needs review" }
             if !(try repliesAffecting(db, r)).isEmpty { return "\(d.id): \(r.title) — affected by a reply" }
-            if CaseJobRules.isOpen(d, r.fields), let f = d.openWhen?.field { return "\(d.id): \(r.title) — \(r.fields[f] ?? "")" }
+            if CaseJobRules.isOpen(d, r.fields) {
+                let state = d.openWhen.flatMap { $0.holds(r.fields) ? (r.fields[$0.field] ?? "") : nil } ?? "open"
+                return "\(d.id): \(r.title) — \(state)"
+            }
             // Registers and outputs wait for a reviewer; a lookup, an intake and a closure record do not.
             guard [.register, .report].contains(d.kind), r.status != .accepted else { return nil }
             return "\(d.id): \(r.title) — waiting for review"
@@ -349,7 +356,7 @@ extension CaseStore {
             }
             return []
         default:
-            return []
+            return try expansionCrossRecordProblems(db, d, v, caseID, revising: revising)
         }
     }
 

@@ -22,21 +22,37 @@ struct ProfessionalJobsSection: View {
         CaseJobCatalog.pilot(forPersona: standalone.setup.personaID).filter { !$0.fields.isEmpty }
     }
 
+    /// The profession's further jobs (Appendix A expansion), in professional order.
+    private var further: [CaseJobDefinition] {
+        CaseJobCatalog.jobs(forPersona: standalone.setup.personaID).filter { $0.pilotOrder == 0 }
+    }
+
     var body: some View {
         if !jobs.isEmpty {
             Section {
-                ForEach(jobs) { d in
-                    NavigationLink { ProfessionalJobView(workspace: workspace, standalone: standalone, definition: d) } label: {
-                        Label(ProfessionalJobWords.title(d.id), systemImage: icon(d.kind))
-                    }
-                    .accessibilityIdentifier("job." + d.id)
-                }
+                ForEach(jobs) { d in row(d) }
             } header: {
                 Text(ViewerText.text("jobs.header", "Professional work"))
             } footer: {
                 Text(ProfessionalJobWords.coverage(coverage))
             }
         }
+        if !further.isEmpty {
+            Section {
+                ForEach(further) { d in row(d) }
+            } header: {
+                Text(ViewerText.text("jobs.expansion.header", "Further professional work"))
+            } footer: {
+                if jobs.isEmpty { Text(ProfessionalJobWords.coverage(coverage)) }
+            }
+        }
+    }
+
+    private func row(_ d: CaseJobDefinition) -> some View {
+        NavigationLink { ProfessionalJobView(workspace: workspace, standalone: standalone, definition: d) } label: {
+            Label(ProfessionalJobWords.title(d.id), systemImage: icon(d.kind))
+        }
+        .accessibilityIdentifier("job." + d.id)
     }
 
     private var coverage: CaseProcedureCoverage {

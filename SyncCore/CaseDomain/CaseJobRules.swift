@@ -152,7 +152,9 @@ public nonisolated enum CaseJobRules {
     }
 
     /// Whether a saved record is still open (a deadline not resolved, a claim not verified, a reminder not done).
-    public static func isOpen(_ d: CaseJobDefinition, _ values: [String: String]) -> Bool { d.openWhen?.holds(values) ?? false }
+    public static func isOpen(_ d: CaseJobDefinition, _ values: [String: String]) -> Bool {
+        (d.openWhen?.holds(values) ?? false) || CaseExpansionRules.stillOpen(d.id, values)
+    }
 
     /// A list field's IDs ("a, b, c").
     public static func ids(_ s: String?) -> [String] {

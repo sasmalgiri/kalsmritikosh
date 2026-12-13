@@ -141,7 +141,7 @@ extension CaseStore {
             }
             return []
         default:
-            return []
+            return try expansionReportProblems(db, r, caseID)
         }
     }
 
@@ -179,7 +179,7 @@ extension CaseStore {
             }
             return out
         default:
-            return []
+            return try expansionExtraLines(db, r, caseID, lang)
         }
     }
 

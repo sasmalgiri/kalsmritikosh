@@ -16,7 +16,10 @@ public nonisolated enum CaseJobCatalog {
     /// work-product register only).
     public static var pilot: [CaseJobDefinition] { investigator + lawyer + hr + forensic + siu + journalist + researcher + genealogist + individual }
 
-    public static func definition(_ id: String) -> CaseJobDefinition? { pilot.first { $0.id == id } }
+    /// The pilot jobs and the expansion jobs (CaseJobExpansion.swift).
+    public static var all: [CaseJobDefinition] { pilot + expansion }
+
+    public static func definition(_ id: String) -> CaseJobDefinition? { pilot.first { $0.id == id } ?? expansion.first { $0.id == id } }
 
     /// A profession's pilot jobs in the §8 order.
     public static func pilot(forPersona personaID: String) -> [CaseJobDefinition] {
