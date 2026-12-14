@@ -920,8 +920,12 @@ struct CaseMapPerfHarnessTests {
         for (i, n) in busy.nodes.enumerated() { positions[n.id] = CaseMapPlacement(point: CaseMapPoint(x: Double(i % 20) * 240, y: Double(i / 20) * 100)) }
         var moneyIDs: [String] = []
         var frames: [Double] = []
-        for f in 0..<30 {
-            frames.append(CaseMapPerf.ms {
+        // The 4 ms budget is unchanged. The first frames pay one-time costs (allocation, caches) and are not the steady
+        // frame the budget is about, so 5 warm-up frames are not counted, and the median is taken over 60 frames: on CI run
+        // 49284699132 a median of 30 on a shared runner read 4.05 ms where earlier runs of the same code read under 4.
+        let warmUp = 5
+        for f in 0..<(60 + warmUp) {
+            let ms = CaseMapPerf.ms {
                 let plan = CaseMapMotionPlan.plan(busy, links: busy.links.map(\.id), nodes: busy.nodes.map(\.id), positions: positions, centre: CaseMapPoint(x: 0, y: 0),
                                                   fresh: [], reduceMotion: false)
                 moneyIDs = plan.particles
@@ -934,7 +938,8 @@ struct CaseMapPerfHarnessTests {
                 }
                 sum += CaseMapMotionPlan.pulse(time: t) * Double(plan.pulses.count)
                 _ = sum
-            })
+            }
+            if f >= warmUp { frames.append(ms) }
         }
         let frameMs = frames.sorted()[frames.count / 2]
         let words = String(format: "MAP-STORY-P8-BUDGETS first paint (2,000 items, Story) %.1f ms [%d cards, %d bubbles, %d lines]; hover hit-test %.3f ms a query at 1,500 lines (grid built in %.1f ms, %d hits of 500); motion frame %.2f ms at %d money lines",
