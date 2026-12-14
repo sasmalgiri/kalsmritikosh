@@ -956,6 +956,9 @@ public struct CaseFileView: View {
                             onDraftChange: { askDraft = $0 })
                 }
                 .frame(minWidth: 880, idealWidth: 980, minHeight: 640, idealHeight: 760)
+                // GUI walk 2026-12-15: the case's permission sheet (and the other permission sheets) over this panel — the
+                // window root cannot show a sheet while this one is up, so the question would wait for an answer forever.
+                .modifier(ConsentSheets(nested: true))
             }
         }
         // CS5 §7: recipient, language, template and paper are chosen before the report is drawn.

@@ -317,6 +317,28 @@ struct LovableProgramTests {
         #expect(view.contains("appState.pendingSearchHandoff = SearchHandoff(caseID: s.caseHeader.id, query: askDraft, mode: .ask)"))
     }
 
+    /// GUI walk 2026-12-15 (candidate 6985bbe0): with AI on, a question in the case's Ask panel waited forever at
+    /// "Reconstructing from your archive…" — the case's permission sheet was asked of the window root, which cannot show a
+    /// sheet while the Ask panel (a sheet, since L2) is up. The panel hosts the permission sheets; the root stands down.
+    @Test("L2 regression: the case's permission sheet is shown over the Ask panel, not asked of the window root behind it")
+    @MainActor
+    func askPanelHostsThePermissionSheets() throws {
+        let view = try Self.source("Kalsmritikosh/UI/CaseFileView.swift")
+        let ask = try #require(view.range(of: "AskView(caseScope: AskCaseScope(caseID: s.caseHeader.id"))
+        let host = try #require(view.range(of: ".modifier(ConsentSheets(nested: true))"))
+        let nextSheet = try #require(view.range(of: ".sheet(item: Binding(get: { model.issueRequest }"))
+        #expect(ask.upperBound < host.lowerBound && host.upperBound < nextSheet.lowerBound, "inside the Ask panel's content")
+        let app = try Self.source("Kalsmritikosh/KalsmritikoshApp.swift")
+        #expect(app.contains(".modifier(ConsentSheets())"))
+        // Who presents: the nested host always; the root only while no nested host is open.
+        #expect(ConsentSheetHosts.presents(nested: false, nestedOpen: 0))
+        #expect(!ConsentSheetHosts.presents(nested: false, nestedOpen: 1))
+        #expect(ConsentSheetHosts.presents(nested: true, nestedOpen: 1))
+        let hosts = ConsentSheetHosts()
+        hosts.opened(); #expect(hosts.nestedOpen == 1)
+        hosts.closed(); hosts.closed(); #expect(hosts.nestedOpen == 0)
+    }
+
     @Test("L5: 'This answer is wrong' is kept beside the answer (fixed, removed with it), needs what is wrong, and exports as a safe CSV")
     func answerWrongReports() async throws {
         let db = try await MigrationFixtureBuilder.database(atVersion: SchemaMigrations.latestVersion)
