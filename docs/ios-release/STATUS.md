@@ -112,7 +112,7 @@ ledger with the §7 contract; a phone case reaches the Mac as a package (S7: rea
 
 ## Jobs (Appendix A)
 
-168 jobs, 65 pilot and 103 expansion, in `JOBS.csv`. iOS implemented (shared logic + screens, Mac-host tests pass): all 65 pilot jobs — inv 6 (iOS Simulator pass in CI 49142612885), law 7, hr 7, fa 7, siu 7, jrn 8, res 8, gen 8, ind 7 (compiled for iOS, not yet run on a simulator). None is accepted: no device run, no practitioner review. The 103 expansion jobs: implemented on iOS (shared logic + screens, Mac-host tests pass) — inv 10, law 15, hr 10, fa 9, siu 9; the others not implemented. Device verified: 0. Practitioner reviewed: 0.
+168 jobs, 65 pilot and 103 expansion, in `JOBS.csv`. iOS implemented (shared logic + screens, Mac-host tests pass): all 65 pilot jobs — inv 6 (iOS Simulator pass in CI 49142612885), law 7, hr 7, fa 7, siu 7, jrn 8, res 8, gen 8, ind 7 (compiled for iOS, not yet run on a simulator). None is accepted: no device run, no practitioner review. The 103 expansion jobs: implemented on iOS (shared logic + screens, Mac-host tests pass) — inv 10, law 15, hr 10, fa 9, siu 9, jrn 14; the others not implemented. Device verified: 0. Practitioner reviewed: 0.
 
 ### Professional pilot journeys (§8, fifth session 2026-12-14)
 
@@ -167,6 +167,7 @@ under "Further professional work" after the pilot jobs. Rule types moved from th
 | hr | 10 | 10 | ProfessionalExpansionTests/complianceExpansion — pass | compiled (build-for-testing), not run | 0 | 0 |
 | fa | 9 | 9 | ProfessionalExpansionTests/forensicExpansion — pass | compiled (build-for-testing), not run | 0 | 0 |
 | siu | 9 | 9 | ProfessionalExpansionTests/siuExpansion — pass | compiled (build-for-testing), not run | 0 | 0 |
+| jrn | 14 | 14 | ProfessionalExpansionTests/journalistExpansion — pass | compiled (build-for-testing), not run | 0 | 0 |
 <!-- expansion-rows -->
 
 Each job's test covers §8 "Job completion evidence" on the store: a viewer refused, the job's broken rules refused with

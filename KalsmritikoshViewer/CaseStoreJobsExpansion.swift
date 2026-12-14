@@ -50,9 +50,40 @@ extension CaseStore {
             if try linked(db, v, "breach").contains(where: { !supported.contains($0.fields["outcome"] ?? "") }) {
                 out.append(CaseJobProblem("breach", "hr.breachNotSupported"))
             }
-        default: break
+        default: out += try journalistCrossRecordProblems(db, d, v)
         }
         return out
+    }
+
+    /// The journalist's rules across records.
+    func journalistCrossRecordProblems(_ db: CaseSQL, _ d: CaseJobDefinition, _ v: [String: String]) throws -> [CaseJobProblem] {
+        switch d.id {
+        case "jrn.source-map":
+            // A protected source is not named on the map (the vault's SourcePermission rule).
+            let name = (v["name"] ?? "").lowercased()
+            let names = try linked(db, v, "source").contains { s in
+                let id = (s.fields["identity"] ?? "").lowercased()
+                return !(SourcePermission(rawValue: s.fields["permission"] ?? "")?.mayBeNamed ?? false) && !id.isEmpty && name.contains(id)
+            }
+            return names ? [CaseJobProblem("name", "jrn.mapNamesProtectedSource")] : []
+        case "jrn.publication":
+            // Nothing is published while a paragraph of the package must be looked at again (amended source or a reply since).
+            guard v["publicationDecision"] == "publish" else { return [] }
+            for p in try linked(db, v, "package") {
+                let paragraphs = try linked(db, p.fields, "paragraphs")
+                if try paragraphs.contains(where: { try $0.status == .needsReview || !repliesAffecting(db, $0).isEmpty }) {
+                    return [CaseJobProblem("package", "jrn.publishWithParagraphToRecheck")]
+                }
+            }
+            return []
+        case "jrn.correction-history":
+            let unpublished = try linked(db, v, "publication").contains { $0.fields["publicationDecision"] != "publish" }
+            return unpublished ? [CaseJobProblem("publication", "jrn.notPublished")] : []
+        case "jrn.correction-actions":
+            let unverified = try linked(db, v, "error").contains { $0.fields["errorStatus"] != "verifiedError" }
+            return unverified ? [CaseJobProblem("error", "jrn.correctionWithoutVerifiedError")] : []
+        default: return []
+        }
     }
 
     /// One tracing hop: money out of a debit row into a credit row in one currency, never more than what remains of the
@@ -141,6 +172,22 @@ extension CaseStore {
                 let short = want.currency + " " + FAMoney.format(want.value - got.value, currency: want.currency)
                 out.append(.init(style: .body, text: ViewerText.format("report.fa.recoveryShortfall", "Expected less received: %1$@", language: lang, short)))
             }
+        case "jrn.data-desk":
+            // The figure worked out again from the numerator and denominator as typed.
+            if let share = CaseExpansionRules.share(r.fields) {
+                let pct = Self.twoPlaces(CaseExpansionRules.rounded(share, 2))
+                out.append(.init(style: .body, text: ViewerText.format("report.jrn.share", "Worked out: %1$@ ÷ %2$@ = %3$@", language: lang,
+                                                                     r.fields["numerator"] ?? "", r.fields["denominator"] ?? "", pct + " %")))
+                if CaseExpansionRules.statedShareDiffers(r.fields) {
+                    out.append(.init(style: .body, text: ViewerText.format("report.jrn.shareDiffers", "The stated figure (%1$@) does not match.", language: lang,
+                                                                         (r.fields["statedPercent"] ?? "") + " %")))
+                }
+            }
+        case "jrn.correction-history":
+            for p in try linked(db, r.fields, "publication") {
+                out.append(.init(style: .body, text: ViewerText.format("report.jrn.againstVersion", "Against the published version: %1$@", language: lang,
+                                                                     p.fields["publishedVersion"] ?? "")))
+            }
         case "law.exhibit-binder":
             // The index: identifier, exhibit and the version it refers to.
             let numbers = CaseExpansionRules.lines(r.fields["exhibitNumbers"])
@@ -152,5 +199,13 @@ extension CaseStore {
         default: break
         }
         return out
+    }
+
+    /// A decimal with exactly two places, independent of the device's locale ("12.50").
+    static func twoPlaces(_ x: Decimal) -> String {
+        let f = NumberFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX"); f.numberStyle = .decimal; f.usesGroupingSeparator = false
+        f.minimumFractionDigits = 2; f.maximumFractionDigits = 2
+        return f.string(from: x as NSDecimalNumber) ?? "\(x)"
     }
 }

@@ -83,7 +83,8 @@ public nonisolated enum IdentityDecisionKind: String, Codable, Sendable, Equatab
 extension CaseJobCatalog {
 
     /// Every expansion job the phone runs.
-    public static var expansion: [CaseJobDefinition] { investigatorExpansion + lawyerExpansion + complianceExpansion + forensicExpansion + siuExpansion }
+    public static var expansion: [CaseJobDefinition] { investigatorExpansion + lawyerExpansion + complianceExpansion + forensicExpansion + siuExpansion
+        + journalistExpansion }
 
     static let certainty = ["exact", "approximate", "uncertain"]
     static let actionStatus = ["open", "acknowledged", "resolved"]
@@ -195,6 +196,9 @@ public nonisolated enum CaseExpansionRules {
                 out.append(CaseJobProblem("independentIdentifier", "identity.nameIsNotIdentifier"))
             }
         }
+        if let e = day(v, "day"), let knew = day(v, "couldHaveKnownOn"), knew < e { out.append(CaseJobProblem("couldHaveKnownOn", "jrn.knewBeforeEvent")) }
+        // A correction changes something (the wording before it is kept beside it, never overwritten).
+        if d.field("before") != nil, !blank(v, "after"), same(v["before"], v["after"]) { out.append(CaseJobProblem("after", "correction.unchanged")) }
         if v["determination"] == "established", !blank(v, "unresolvedLinks") { out.append(CaseJobProblem("determination", "causal.unresolvedLinks")) }
         if !blank(v, "reproducedBy"), v["reproducedBy"] == v["preparedBy"] { out.append(CaseJobProblem("reproducedBy", "methods.reproducedBySamePerson")) }
         if !blank(v, "corroboratedBy"), CaseJobRules.ids(v["corroboratedBy"]).contains(where: { CaseJobRules.ids(v["item"]).contains($0) }) {
@@ -234,7 +238,7 @@ public nonisolated enum CaseExpansionRules {
             // An assertion is "supported" only by an independent record.
             return v["credibilityAssessment"] == "supported" && blank(v, "independentRecords") ? [CaseJobProblem("independentRecords", "hr.supportNeedsRecord")] : []
         case "law.exhibit-binder": return binder(v)
-        default: return []
+        default: return jobID.hasPrefix("jrn.") ? journalistRules(jobID, v) : []
         }
     }
 
@@ -243,6 +247,8 @@ public nonisolated enum CaseExpansionRules {
         switch jobID {
         case "law.damages": return v["disputed"] == "yes"
         case "fa.doc-reliability": return (statementDifference(v).map { $0.value != 0 } ?? false) || controlDiffers(v)
+        case "jrn.interview-plan": return !blank(v, "unansweredPoints") && blank(v, "disposition")
+        case "jrn.data-desk": return statedShareDiffers(v)
         default: return false
         }
     }

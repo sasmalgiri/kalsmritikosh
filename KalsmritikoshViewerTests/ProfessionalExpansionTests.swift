@@ -59,9 +59,10 @@ struct ProfessionalExpansionTests {
         #expect(counts["hr"] == 10)
         #expect(counts["fa"] == 9)
         #expect(counts["siu"] == 9)
-        #expect(CaseJobCatalog.expansion.count == 53)
+        #expect(counts["jrn"] == 14)
+        #expect(CaseJobCatalog.expansion.count == 67)
         #expect(Set(CaseJobCatalog.all.map(\.id)).count == CaseJobCatalog.all.count, "job IDs are unique")
-        for p in ["investigator", "lawyer", "compliance", "forensicAccountant", "siu"] {
+        for p in ["investigator", "lawyer", "compliance", "forensicAccountant", "siu", "journalist"] {
             let jobs = CaseJobCatalog.jobs(forPersona: p)
             let further = jobs.filter { $0.pilotOrder == 0 }
             #expect(further.map(\.order) == further.map(\.order).sorted(), "\(p): professional order")
@@ -706,5 +707,182 @@ struct ProfessionalExpansionTests {
         #expect(closed.unresolved.contains("siu.source-vetting: Invoice supplied by the claimant — confirmationPending"))
         #expect(closed.unresolved.contains("siu.euo-prep: Mara Lind — planned"))
         #expect(closed.unresolved.contains { $0.hasPrefix("siu.causation: Sudden burst pipe — needs review") })
+    }
+
+    @Test("Journalist (14 expansion jobs): sources and contacts → identity and affiliation → source knowledge → interview plan → transcript against recording → reporting data → story chronology → test the premise → causal claim → reporting still to do → editorial decision → corrections log → issue a correction → check corrected versions; a protected source is never named and nothing is published while a paragraph must be checked again")
+    func journalistExpansion() async throws {
+        let f = try await PilotFixture.make("jrnx"); defer { f.cleanUp() }
+        var store = f.store
+        let c = try await f.openCase("Harbour authority contracts", .journalist, country: "GB", assignment: "journalist.investigativeReporting",
+                                     jurisdiction: nil, recipients: ["Night editor"])
+        let t0 = Date(timeIntervalSince1970: 1_790_000_000)
+        let interview = try await f.source("Interview recording transcript — source A", ["00:01 I saw the director sign the contract himself.",
+                                                                                         "00:45 It was signed in 2024.", "01:10 Prices went up after that."], in: c.id)
+        let register = try await f.source("Harbour contract register 2024–2026", ["296 contracts awarded; 37 without advertisement; 41 to Rao Marine."], in: c.id)
+        _ = try await f.source("Companies register — Rao Marine", ["Director: Kiran Rao, director number 0981.", "Kiran Rao sits on the harbour authority board."], in: c.id)
+        _ = try await f.source("Board minutes", ["Director K. Rao (director number 0981) declared no interest.", "Contract signed on the morning of 3 March 2025."], in: c.id)
+
+        // The pilot's records the expansion links to: the protected source, a claim, a paragraph and the filed package.
+        let vault = try #require(await store.saveJobRecord("jrn.source-vault", fields: ["item": interview.id.uuidString, "identity": "Meera Iyer",
+            "permission": "confidential", "publicAttribution": "a former finance officer", "attributionAgreement": "Not to be named."],
+            in: c.id, as: f.worker, at: t0).value)
+        let claim = try #require(await store.saveJobRecord("jrn.claim-board", fields: ["claim": "The director signed the contract himself.",
+            "verification": "partiallyVerified", "owner": "Joe", "framedAsAlleged": "yes"], citing: [try await f.cite("sign the contract", in: c.id)],
+            in: c.id, as: f.worker, at: t0).value)
+        let paragraph = ["paragraph": "¶3", "sentence": "The director is alleged to have signed the contract himself.", "verification": "partiallyVerified",
+                         "framedAsAlleged": "yes", "claims": claim.id.uuidString]
+        let para = try #require(await store.saveJobRecord("jrn.fact-verification", fields: paragraph, in: c.id, as: f.worker, at: t0).value)
+        let pkg = try #require(await store.saveJobRecord("jrn.publication-package", fields: ["recipient": "Night editor", "draft": "Harbour contracts draft",
+            "attributionNotes": "Source A: a former finance officer.", "paragraphs": para.id.uuidString], in: c.id, as: f.worker, at: t0).value)
+
+        // jrn.source-map — the protected source appears only under the agreed description; a suggested link stays open.
+        let map = try await f.exercise("jrn.source-map", ["name": "a former finance officer", "sourceRole": "firsthandSource", "relationship": "Saw the contract signed",
+                                                          "connectedTo": "Finance department", "relationshipStatus": "suggested", "source": vault.id.uuidString],
+                                       citing: [try await f.cite("sign the contract", in: c.id)],
+                                       broken: [(["name": "Meera Iyer, finance"], "name:jrn.mapNamesProtectedSource")], in: c.id)
+        #expect(CaseJobRules.isOpen(map.definition!, map.fields), "a suggested relationship waits for review")
+
+        // jrn.whos-who — both records shown; a name is not an identifier; the reviewed match is reversed by a new revision.
+        let both = [try await f.cite("Director: Kiran Rao", .accountA, in: c.id), try await f.cite("Director K. Rao", .accountB, in: c.id)]
+        var who = ["candidateA": "Kiran Rao", "candidateB": "Director K. Rao", "identifiersCompared": "Director number in the register and the minutes",
+                   "independentIdentifier": "Director number 0981", "decision": "mergeConfirmed", "reasons": "Same director number",
+                   "affiliation": "Harbour authority board; director of Rao Marine", "affiliationSource": "Companies register"]
+        let whos = try await f.exercise("jrn.whos-who", who, citing: both,
+                                        broken: [(["independentIdentifier": "Kiran Rao"], "independentIdentifier:identity.nameIsNotIdentifier"),
+                                                 (["affiliationSource": ""], "affiliationSource:required")], in: c.id)
+        #expect(await store.decideJobRecord(whos.id, accept: true, note: "Number checked", as: f.reviewer).value?.status == .accepted)
+        who["decision"] = "mergeReversed"; who["reasons"] = "The minutes' number was a typing error"
+        let reversed = try #require(await store.saveJobRecord("jrn.whos-who", fields: who, citing: both, revising: whos.id, in: c.id, as: f.worker).value)
+        #expect(reversed.revision == 2)
+        #expect(await store.jobRecord(whos.id, revision: 1, as: f.owner).value?.fields["decision"] == "mergeConfirmed", "the reversed match is kept")
+
+        // jrn.source-reliability — how the source knows; a possibly shared origin stays open.
+        let reliability = try await f.exercise("jrn.source-reliability", ["source": vault.id.uuidString, "fact": "The director signed the contract",
+                                                                          "knowledgeBasis": "sawOrHeard", "incentives": "Left after a dispute with the director",
+                                                                          "sharedOrigin": "originUnknown", "reasons": "Present at the signing"],
+                                               citing: [try await f.cite("sign the contract", in: c.id)],
+                                               broken: [(["sharedOrigin": "sharedOrigin"], "originNote:required"), (["knowledgeBasis": "toldBySomeone"], "toldBy:required")],
+                                               in: c.id)
+        #expect(CaseJobRules.isOpen(reliability.definition!, reliability.fields), "a possibly shared origin stays open")
+
+        // jrn.interview-plan — agreed terms; an unanswered point needs a next action and stays open.
+        let plan = try await f.exercise("jrn.interview-plan", ["interviewee": "Former finance officer", "topics": "The signing", "questions": "Who was in the room?",
+                                                               "exhibits": interview.id.uuidString, "interviewStatus": "conducted", "conductedOn": "2026-09-10",
+                                                               "responses": "The director and the chief executive", "agreedTerms": "confidential",
+                                                               "unansweredPoints": "Who approved the payment", "nextAction": "Ask the chief executive's office"],
+                                        broken: [(["nextAction": ""], "nextAction:jrn.unansweredNeedsNextAction"), (["responses": ""], "responses:required")], in: c.id)
+
+        // jrn.transcript — the wording as it was kept beside the correction, at its timecode.
+        let transcript = try await f.exercise("jrn.transcript", ["recording": interview.id.uuidString, "timecode": "00:45", "speakerAttribution": "Source A",
+                                                                 "before": "It was signed in 2023.", "after": "It was signed in 2024.", "correctionKind": "numberCorrection",
+                                                                 "checkedAgainstRecording": "yes", "reasons": "Year misheard in the first transcript"],
+                                              citing: [try await f.cite("signed in 2024", in: c.id)],
+                                              broken: [(["after": "It was signed in 2023."], "after:correction.unchanged")], in: c.id)
+
+        // jrn.data-desk — the share worked out again; a stated figure that does not match keeps the row open.
+        var row = ["figure": "Contracts not advertised", "dataset": "Harbour contract register 2024–2026", "item": register.id.uuidString,
+                   "definition": "Awarded without public advertisement", "numerator": "37", "denominator": "296", "exclusions": "Emergency repairs",
+                   "statedPercent": "12.5", "workings": "37 of 296 awarded contracts"]
+        let share = try await f.exercise("jrn.data-desk", row, broken: [(["denominator": "0"], "denominator:jrn.denominatorZero"),
+                                                                        (["numerator": "about 37"], "numerator:jrn.notANumber")], in: c.id)
+        #expect(await store.jobRecordNotes(share.id, as: f.owner).value == ["Worked out: 37 ÷ 296 = 12.50 %"])
+        row["figure"] = "Share to Rao Marine"; row["numerator"] = "41"; row["statedPercent"] = "14.2"
+        let rao = try await f.exercise("jrn.data-desk", row, in: c.id)
+        #expect(await store.jobRecordNotes(rao.id, as: f.owner).value == ["Worked out: 41 ÷ 296 = 13.85 %", "The stated figure (14.2 %) does not match."])
+
+        // jrn.chronology — nobody knew before the event; a disputed time is open.
+        let tick = try await f.exercise("jrn.chronology", ["event": "Contract signed", "dateAsWritten": "the morning of 3 March 2025", "day": "2025-03-03",
+                                                           "certainty": "approximate", "timeZone": "Europe/London", "actor": "Chief executive",
+                                                           "couldHaveKnownOn": "2025-03-03", "timeDisputed": "yes", "disputedBy": "Press office says afternoon"],
+                                        citing: [try await f.cite("morning of 3 March", in: c.id)],
+                                        broken: [(["couldHaveKnownOn": "2025-03-01"], "couldHaveKnownOn:jrn.knewBeforeEvent"), (["disputedBy": ""], "disputedBy:required")],
+                                        in: c.id)
+
+        // jrn.methods — a conclusion from outside the original source chain.
+        let premise = try await f.exercise("jrn.methods", ["question": "Who signed the contract?", "method": "alternateAccounts",
+                                                           "whyThisMethod": "Two accounts of the signing", "accounts": "Source A: the director; press office: the chief executive",
+                                                           "outsideEvidence": register.id.uuidString, "conclusion": "The director signed as a witness"],
+                                           broken: [(["outsideEvidence": ""], "outsideEvidence:jrn.outsideChainOrLimits")], in: c.id)
+
+        // jrn.causal — only timing established: never "established", and the wording is narrowed.
+        let causal = try await f.exercise("jrn.causal", ["draftWording": "The contract caused the price rise", "onlyTiming": "yes",
+                                                         "narrowedWording": "Prices rose after the contract was signed", "proposedCause": "The contract terms",
+                                                         "mechanism": "Fees passed on to users", "sequence": "Signed March 2025; prices up April 2025",
+                                                         "alternatives": "Fuel costs", "determination": "notEstablished"],
+                                          citing: [try await f.cite("Prices went up", in: c.id)],
+                                          broken: [(["determination": "established"], "determination:jrn.timingNotCause"),
+                                                   (["narrowedWording": "The contract caused the price rise"], "narrowedWording:jrn.wordingNotNarrowed")], in: c.id)
+
+        // jrn.reporting-gap — an owner in the case; a qualified claim keeps its qualified wording.
+        let gap = try await f.exercise("jrn.reporting-gap", ["question": "Who approved the payment?", "claims": claim.id.uuidString, "owner": "Joe",
+                                                             "dueDay": "2026-10-01", "opposingOrMissing": "No approval record", "nextAction": "Request the approval log",
+                                                             "gapOutcome": "qualified", "qualifiedWording": "It is not known who approved the payment"],
+                                       broken: [(["qualifiedWording": ""], "qualifiedWording:required"), (["owner": "News desk"], "owner:member")], in: c.id)
+
+        // jrn.publication — held first; a reply received since the paragraph stops "publish" until the paragraph is revised.
+        var decision = ["story": "Harbour contracts", "package": pkg.id.uuidString, "editor": "Ravi", "verificationWeighed": "Two sources and the register",
+                        "publicInterest": "Public money", "sourceSafety": "Source A described only", "publicationDecision": "hold",
+                        "reasons": "Waiting for the director's reply", "reopenTrigger": "The reply arrives"]
+        let held = try await f.exercise("jrn.publication", decision, broken: [(["reopenTrigger": ""], "reopenTrigger:required")], in: c.id)
+        _ = try #require(await store.saveJobRecord("jrn.right-of-reply", fields: ["party": "The director", "allegationsPut": "That he signed himself.",
+            "claims": claim.id.uuidString, "sentDay": "2026-09-20", "replyBy": "2026-09-23", "contactAttempts": "Email 20 Sep", "outcome": "replied",
+            "reply": "I signed only as a witness.", "replyDay": "2026-09-22"], in: c.id, as: f.worker, at: t0.addingTimeInterval(3600)).value)
+        decision["publicationDecision"] = "publish"; decision["reasons"] = "Reply included"; decision["publishedVersion"] = "Web v1, 2026-10-02 06:00"
+        decision["reopenTrigger"] = nil
+        #expect(await store.saveJobRecord("jrn.publication", fields: decision, in: c.id, as: f.worker).unavailable?.intended == "package:jrn.publishWithParagraphToRecheck")
+        var revised = paragraph; revised["sentence"] = paragraph["sentence"]! + " He says he signed only as a witness."; revised["verification"] = "disputed"
+        _ = try #require(await store.saveJobRecord("jrn.fact-verification", fields: revised, revising: para.id, in: c.id, as: f.worker, at: t0.addingTimeInterval(7200)).value)
+        let published = try await f.exercise("jrn.publication", decision, broken: [(["publishedVersion": ""], "publishedVersion:required")], in: c.id)
+
+        // jrn.correction-history — against the published version only.
+        var challenge = ["publication": published.id.uuidString, "challenge": "The contract was signed in the afternoon", "raisedBy": "Press office",
+                         "raisedOn": "2026-10-03", "errorStatus": "verifiedError", "material": "no", "reasons": "Minutes confirm the afternoon"]
+        let error = try await f.exercise("jrn.correction-history", challenge, broken: [(["publication": held.id.uuidString], "publication:jrn.notPublished"),
+                                                                                       (["material": ""], "material:required")], in: c.id)
+        #expect(await store.jobRecordNotes(error.id, as: f.owner).value == ["Against the published version: Web v1, 2026-10-02 06:00"])
+        challenge["challenge"] = "Rao Marine is not a harbour contractor"; challenge["errorStatus"] = "notAnError"; challenge["material"] = nil
+        challenge["reasons"] = "The register lists 41 contracts"
+        let rejected = try await f.exercise("jrn.correction-history", challenge, in: c.id)
+
+        // jrn.correction-actions and jrn.correction-review — only a verified error is corrected; the review closes only an effective one.
+        let fix = try await f.exercise("jrn.correction-actions", ["task": "Correct the signing time", "owner": "Joe", "dueDay": "2026-10-05", "status": "resolved",
+                                                                  "basis": "Board minutes", "expectedEvidence": "Corrected web version", "completionEvidence": register.id.uuidString,
+                                                                  "error": error.id.uuidString, "correctionText": "The contract was signed in the afternoon",
+                                                                  "affectedVersions": "Web v1; newsletter", "readersTold": "Correction note under the story"],
+                                       broken: [(["error": rejected.id.uuidString], "error:jrn.correctionWithoutVerifiedError"), (["readersTold": ""], "readersTold:required")],
+                                       in: c.id)
+        let check = try await f.exercise("jrn.correction-review", ["actionReviewed": fix.id.uuidString, "reviewDay": "2026-10-09", "reviewedBy": "Ravi",
+                                                                   "evidenceInspected": "Web v2 and the newsletter archive", "assessment": "effective",
+                                                                   "recurrence": "noRecurrence", "channelsChecked": "Web, newsletter, syndication feed",
+                                                                   "issueOutcome": "closeIssue"],
+                                         broken: [(["assessment": "partiallyEffective", "furtherAction": "Fix the feed", "missedChannels": "Syndication feed"],
+                                                   "issueOutcome:jrn.closeNeedsEffective"), (["reviewedBy": "Joe"], "reviewedBy:review.notIndependent")],
+                                         in: c.id, as: f.owner)
+        #expect(await store.jobRecordNotes(check.id, as: f.owner).value == ["Reviews: Correct the signing time — owner Joe, due 2026-10-05"])
+
+        _ = await store.saveJobDraft("jrn.reporting-gap", record: nil, fields: ["question": "Was the tender advertised abroad?"], in: c.id, as: f.worker)
+
+        // The corrected recording transcript: the transcript row citing it is marked; its first passage kept.
+        _ = try await f.amend(interview, ["00:01 I saw the director sign the contract himself.", "00:45 It was signed in 2024.", "01:10 Prices went up after that.",
+                                          "01:30 Speaker B: that was the chief executive."], reason: "Second speaker identified")
+        #expect(await store.jobRecord(transcript.id, as: f.owner).value?.status == .needsReview)
+        #expect(await store.jobRecord(transcript.id, revision: 1, as: f.owner).value?.citations.first?.quote == "00:45 It was signed in 2024.")
+        #expect(await store.jobRecord(share.id, as: f.owner).value?.status == .draft, "records that do not cite it are untouched")
+
+        store = await f.relaunch()
+        await f.reopened([map, reversed, reliability, plan, transcript, share, rao, tick, premise, causal, gap, held, published, error, rejected, fix, check], on: store)
+        #expect(await store.jobDraft("jrn.reporting-gap", record: nil, in: c.id, as: f.worker).value == ["question": "Was the tender advertised abroad?"])
+        #expect(await store.jobRecord(vault.id, as: f.viewer).value?.fields["identity"] == nil, "a viewer never sees the protected identity")
+
+        let open = try #require(await store.closeCase(c.id, reason: "Published and corrected", recipient: "Night editor", reopenConditions: "A new challenge",
+                                                      as: f.owner).value?.unresolved)
+        // The map and the reliability assessment cite the amended recording: looked at again first.
+        #expect(open.contains("jrn.source-map: a former finance officer — needs review"))
+        #expect(open.contains("jrn.source-reliability: The director signed the contract — needs review"))
+        #expect(open.contains("jrn.interview-plan: Former finance officer — open"))
+        #expect(open.contains("jrn.data-desk: Share to Rao Marine — open"))
+        #expect(open.contains("jrn.chronology: Contract signed — yes"))
+        #expect(open.contains("jrn.publication: Harbour contracts — hold"))
+        #expect(open.contains { $0.hasPrefix("jrn.transcript: 00:45 — needs review") })
     }
 }
