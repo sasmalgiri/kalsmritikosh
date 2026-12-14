@@ -1,6 +1,47 @@
 # Evidence — the acceptance case walked through the UI (gate `acceptance-case-ui`) — AGENT walk
 
-Candidate: 7529e670028b5cf8ecb43ea6eaa93fb161d55090
+Candidate: 6985bbe0650bacc6a9ee9cdc02075256d06d85fd
+Walked by: AGENT (Claude), not a person — the automatic GUI walk `scripts/gui-walk-l1.sh` (owner rule 2026-11-01: agents
+replace human review and are labelled as the agent). Date: 2026-12-14, 23:51–00:00 IST (run 2; run 1 at 23:36). Build:
+Debug, development-signed, made by Xcode from the working tree at 44110af3 (6985bbe0 + release records + the CI
+workflow; no app, extension or project file differs from 6985bbe0). Launched by the script with `--ui-test
+--acceptance-case --ui-walk-simulated-plan=aiIncluded` (the throwaway ledger of the supplier-payment acceptance case;
+nothing sent or bought; Online off). Evidence: `docs/evidence/gui-walk-2026-12-15/` (README, both runs' output, the
+routes table, SHA-256 of every export, two screenshots).
+
+Run 1 had 5 failures, all from the walk script being older than the app: since CS5 (46b2362c, 2026-12-11) a case report
+opens "Issue this report" (recipient, language, template, paper) before its preview; the map header says "10 document(s)
+added to the case · 1 not read" instead of the coverage line; the scan's "could not be read" line appears seconds after
+"Ready". The script now presses Preview… on that dialog (defaults kept), accepts the map header's count and waits up to
+90 s for the scan's line. Run 2 with the updated script: **47 passed, 0 failed, 2 stated limits.**
+
+| Step | Result (run 2) |
+|---|---|
+| A1 First launch: the profession chooser; Investigator chosen | PASS |
+| A2 Evidence ▸ Read all folders: "Ready", 9 ready to cite; the unreadable scan under Needs attention | PASS |
+| A3 New case from the question; the case opens under it, on its map | PASS |
+| A4 Add documents… (every file): "10 document(s) added to the case · 1 not read" | PASS (l1-02-case-with-documents.png) |
+| A5 Ask about this case, "Was invoice INV-2041 paid twice?": answered from the case's documents, Online off, 8 case documents cited, one next step "Set up AI … in Settings ▸ Online" | PASS (l1-03-answer.png) |
+| A6 Case file report as PDF… → Issue this report → Preview… → Save…: the PDF written (52,428 bytes, begins %PDF); L1 path in 121 s | PASS |
+| A7 The case report names the unreadable scan as not read | PASS |
+| A8 Auto-fill this case: 3 chronology entries, 1 money record, 10 exhibits, each "not reviewed" | PASS |
+| A9 "How much was paid to Dalmia Traders and was any of it refunded?" cites bank-statement-7718-march.md | PASS |
+| A10 "Who approved the payment to Dalmia Traders?" cites both witness statements | PASS |
+| A11 The later document added: "Read: 10 · Partly read: 0 · Not read: 1" | PASS |
+| A12 "Was the second copy of invoice INV-2041 a second bill?" cites note-innocent-explanation.md | PASS |
+| A13 Money report after Auto-fill | LIMIT (no AI): "not yet classified: 1", no paid/refunded figure; said plainly |
+| A14 Find contradictions | LIMIT (no AI): "No contradictions found by the checks run. That does not prove the documents agree." |
+
+The walk also exported routes 1–4, 19 (CSV, Word, PDF, entities, each with its receipt line), 42–47, 49, 50, 53 and 54:
+all PASS (see gate `output-routes`).
+
+Limits: Debug development build, not the Distribution build; Online off (the AI paths are gate `ui-consent-and-plans`);
+citations checked by document name; an agent's walk, labelled as such. The exported report names the Mac account's full
+name as the case owner (the throwaway ledger takes it from macOS), so the exports are recorded by digest only.
+
+## Earlier record (candidate 7529e670, kept)
+
+Earlier candidate: 7529e670028b5cf8ecb43ea6eaa93fb161d55090
 Walked by: AGENT (Claude), not a person — the automatic GUI walk `scripts/gui-walk-l1.sh` (owner rule 2026-11-01: agents
 replace human review and are labelled as the agent). Date: 2026-12-09, 01:21–01:29 IST (run 7; runs 5 and 6 the same night
 gave the same results). Build: Debug, development-signed, built from the tree committed as 7529e670 (044d6a20 + accessibility

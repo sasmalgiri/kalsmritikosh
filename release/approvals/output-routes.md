@@ -1,6 +1,49 @@
 # Evidence — output routes retested in the GUI (gate `output-routes`) — AGENT walk, partial
 
-Candidate: ccbb008b1563eabf79df9ecea7a44ac80b40d286
+Candidate: 6985bbe0650bacc6a9ee9cdc02075256d06d85fd
+Walked by: AGENT (Claude), not a person — `scripts/gui-walk-l1.sh` (2026-12-14 23:51–00:00 IST, run 2) and
+`scripts/gui-walk-routes.sh` (2026-12-15 00:00–00:35 IST). Build: Debug, development-signed, made by Xcode from the working
+tree at 44110af3 (no app, extension or project file differs from 6985bbe0); `--ui-test --acceptance-case
+--ui-walk-simulated-plan=aiIncluded` (throwaway ledger, nothing sent or bought, Online off). Evidence:
+`docs/evidence/gui-walk-2026-12-15/` (both walks' output, routes.tsv, SHA-256 of every exported file).
+
+**This gate stays open:** on 6985bbe0, 43 of the inventory's 54 routes passed; routes 13, 21 and 40 failed in the walk,
+routes 12, 16, 23 and 29 were not reached by it, and routes 18, 24, 25 and 41 (and the parts listed as not walked on ccbb008b below) are still
+not walked. The failures are not yet classified as product or walk-script faults — the walk scripts predate CS3–CS6
+(2026-12-10/11), which renamed and moved screens, and one L1 step needed exactly that kind of update this session.
+
+| # | Result on 6985bbe0 | Walk |
+|---|---|---|
+| 1, 2, 3, 4 | PASS (Markdown 7,975 B; case log CSV; exhibit list CSV; custody 18,610 B) | L1 |
+| 5, 6, 7, 8 | PASS | routes |
+| 9, 10, 11 | PASS (ACH Markdown, copy, print → PDF) | routes |
+| 12 | not reached: the walk's presses in Professional Jobs ▸ Jobs did not reach "Export…" (no ROUTE line) | routes |
+| 13 | **FAIL** ×3: the walk stayed on Everything else; it never opened the HR Investigation studio (`nav.moreTools.hrStudio` click), so Copy, Export Markdown and Print had nothing to act on | routes |
+| 14, 15 | PASS (findings PDF 52,014 B; certificate 8,516 characters) | routes |
+| 16 | not reached: "menu Build from evidence: not found" in Result tables | routes |
+| 17 | PASS (copy 376 characters; print → WF-2026-0001.pdf) | routes |
+| 19 | PASS — timeline CSV, Word, PDF and entities CSV, each with its receipt line | L1 |
+| 20 | PASS (3,291 characters) | routes |
+| 21 | **FAIL**: no "Save as…" (and no Copy) after Convert — the button shows only when the conversion has output | routes |
+| 22 | PASS (query CSV; redacted PDF 97,606 B with no "Asha Rao" in its bytes) | routes |
+| 23 | not reached: no "Copy link" route line | routes |
+| 26, 27, 28 | PASS (receipt 10,376 B; statement of facts, deposition outline; story .md and .json) | routes |
+| 29 | not reached: no "Export slice…" route line | routes |
+| 30, 31, 32, 33, 34, 35, 36, 37, 38, 39 | PASS | routes |
+| 40 | **FAIL** in the walk's own check: the app said "DEVONthink is not installed; the note was saved and shown in Finder (…/Data/tmp/kalsmritikosh-devonthink/…md)", but the walk's shell cannot read the app's container (the same as on ccbb008b, recorded there as a pass on the app's statement) | routes |
+| 42, 43, 44, 45, 46, 47, 49, 50 | PASS (map PDF 54,725 B; PNG + CSV; CSV; copy 21,581 characters; print → PDF; package 53,386 B; money; review record) | L1 |
+| 48 | PASS (selected branch, 15,760 B) | routes |
+| 51, 52 | PASS | routes |
+| 53, 54 | PASS (report PDF 52,428 B and Word 28,816 B, through "Issue this report" → Preview… → Save…) | L1 |
+
+The routes walk's feature checks (not routes) also failed: MAP-STORY hover card, Space Quick look and drag-to-link; "Who
+approved it…" on the payment, People listing who approved, MONEY-13 Open source, the branch package and the report
+naming who approved (it could not find the field "The words that say so, exactly as the document writes them"). Same
+caveat: not yet classified.
+
+## Earlier record (candidate ccbb008b, kept)
+
+Earlier candidate: ccbb008b1563eabf79df9ecea7a44ac80b40d286
 Walked by: AGENT (Claude), not a person — the automatic GUI walks `scripts/gui-walk-l1.sh` and `scripts/gui-walk-routes.sh`
 (owner rule 2026-11-01: agents replace human review and are labelled as the agent). Date: 2026-12-09, 17:40–18:50 IST. Build:
 Debug, development-signed, from the tree committed as ccbb008b (749d641d + accessibility identifiers, the Debug-only

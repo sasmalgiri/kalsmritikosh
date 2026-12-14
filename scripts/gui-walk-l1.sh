@@ -42,6 +42,9 @@ file_route() {
   else route "$1" FAIL "$2" "no non-empty *$3 written — $(notice)"; fi
 }
 close_sheets() { local i; for i in 1 2 3; do [ "$(sheets)" = "0" ] && return; keycode 53 1; done; }
+# CS5 §7 (2026-12-11): a case report first opens "Issue this report" (recipient, language, template, paper); the walk keeps
+# the defaults and presses Preview…, which opens the preview as before.
+issue_preview() { local i; for i in $(seq 1 10); do texts | grep -q "|issue.preview" && { click_id issue.preview; sleep 2; return 0; }; sleep 1; done; return 1; }
 
 START=$(date +%s)
 launch_app
@@ -58,7 +61,8 @@ if wait_text "\|Ready\|" 180 && wait_text "Ready to cite" 5; then
   cite=$(texts | grep -B1 "|Ready to cite|" | head -1 | cut -d'|' -f4)
   pass "documents read: \"Ready\" shown (${cite} ready to cite)"
 else fail "documents read: \"Ready\" within 3 min"; fi
-texts | grep -q "could not be read" && pass "the unreadable scan is named under Needs attention" || fail "the unreadable scan is named under Needs attention"
+# The scan is the last file read (OCR is tried first): wait for its line rather than read the screen once.
+wait_text "could not be read" 90 && pass "the unreadable scan is named under Needs attention" || fail "the unreadable scan is named under Needs attention"
 shot l1-01-read-all
 
 key 1 2
@@ -78,7 +82,11 @@ typed "$CASEDOCS/"; keycode 36 2; key a 1; keycode 36 2
 if wait_text "document\(s\) added to the case" 60; then
   pass "documents added to the case: $(texts | grep -o '[0-9]* document(s) added to the case' | head -1)"
 else fail "documents added to the case"; fi
-wait_text "Read: [1-9]" 30 && pass "the case counts them: $(texts | grep -o 'Read: [0-9]* · Partly read: [0-9]* · Not read: [0-9]*' | head -1)" || fail "the case counts its read documents"
+# The map header (2026-12-11 on) says "N document(s) added to the case · M not read"; the sections view says
+# "Read: … · Partly read: … · Not read: …" (checked again with exact numbers after the later document, below).
+wait_text "Read: [1-9]|added to the case · [0-9]+ not read" 30 \
+  && pass "the case counts them: $(texts | grep -oE 'Read: [0-9]+ · Partly read: [0-9]+ · Not read: [0-9]+|[0-9]+ document\(s\) added to the case · [0-9]+ not read' | head -1)" \
+  || fail "the case counts its read documents"
 shot l1-02-case-with-documents
 
 click_id case.ask.open && pass "Ask about this case opens (case.ask.open)" || fail "Ask about this case opens"
@@ -104,6 +112,7 @@ click_id case.ask.done || keycode 53 1; sleep 2; close_sheets
 marker
 if menu_id case.map.export "Case file report as PDF…"; then via="the case map's Export menu"
 else segment_id case.section "Log" ; sleep 2; menu_id caseFile.export.reportDocument "Case file report as PDF…"; via="Log & exports"; fi
+issue_preview && pass "the report opens \"Issue this report\" (defaults kept) → Preview…"
 if wait_text "Preview: .*\.pdf" 60; then
   pass "Case file report as PDF… opens its preview ($via)"; shot l1-04-report-preview
   click_id caseFile.reportPreview.save
@@ -117,6 +126,7 @@ L1_SECS=$(( $(date +%s) - START ))
 # 54 — the report as Word (same door, from the same menu)
 marker
 menu_id case.map.export "Case file report as Word…" || { segment_id case.section "Log"; sleep 2; menu_id caseFile.export.reportDocument "Case file report as Word…"; }
+issue_preview || true
 if wait_text "Preview: .*\.docx" 60; then click_id caseFile.reportPreview.save; file_route 54 "Case file report as Word" ".docx" r54-report-word
 else route 54 FAIL "Case file report as Word" "no preview"; close_sheets; fi
 

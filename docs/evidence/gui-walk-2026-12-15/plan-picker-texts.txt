@@ -1,0 +1,24 @@
+|Sparkle||purchase.strip
+||Try the sample case, read Help and look around for free. Adding your own documents and asking need a plan; Workbench starts with a 14-day free trial.|purchase.strip
+|See plans||purchase.strip
+|||purchase.screen
+||A subscription is needed to work on your own documents.|purchase.reason
+|Workbench monthly plan, $4.99 per month, 14-day free trial||purchase.plan.monthly
+|Workbench yearly plan, $39.99 per year, 14-day free trial||purchase.plan.annual
+||2. Pay as you go — No subscription: buy AI credits when you need them — 500 credits for $9.99 or 2,000 credits for $34.99, one-time purchases. Pack credits never expire. 1 credit = US$0.01 of AI cost; a credit pays for questions answered by Claude through the publisher's service. Reading a case the first time costs about 1–2 credits per 1,000 words of its text; a question within an hour of the last one in that case usually costs 5–30 credits, because the AI re-uses the case it already read (after an idle hour the first question pays the first-read cost again). The app shows the estimate before a case is read. Pay as you go covers Online AI only: adding documents, editing and jobs need Workbench (14-day free trial).|purchase.payAsYouGo
+|Buy 500 credits ($9.99)||purchase.pack.500
+|Buy 2,000 credits ($34.99)||purchase.pack.2000
+|AI Included monthly plan, $39.00 per month||purchase.plan.aiMonthly
+|AI Included yearly plan, $389.99 per year||purchase.plan.aiAnnual
+|AI Pro monthly plan, $99.00 per month||purchase.plan.proMonthly
+|AI Pro yearly plan, $989.99 per year||purchase.plan.proAnnual
+|Highest Precision monthly plan, $249.00 per month||purchase.plan.precisionMonthly
+|Highest Precision yearly plan, $2,489.99 per year||purchase.plan.precisionAnnual
+|Start 14-day free trial||purchase.subscribe
+||14 days free, then $39.99 per year. Renews automatically at $39.99 per year unless cancelled at least a day before the period ends. Manage or cancel through your Apple Account.|purchase.disclosure
+|Restore purchases||
+|Manage subscription||
+|Terms||
+|Privacy||
+|Help||purchase.help
+|Backup & recovery||purchase.backup

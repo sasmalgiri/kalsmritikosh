@@ -1,0 +1,35 @@
+4c36c53d999752ac8f2b7f102179591917d25d64747d858d76b13c8493f3d36b  ./.DS_Store
+665b474b9df4e36ae13d9a0bf6051903bcc58bc1b92c20ef1d5da190470d269d  ./2026-12-15-was-invoice-inv2041-paid-twice-gui.md
+76480d214ddc3c99109208704221c8cd6001b33756088441ef7dc0ee5332bd69  ./Answer — Was invoice INV-2041 paid twice?.txt
+b7ab9b149c9dbde7bb5607cc67351edee8611469d668a84bf4e4ce8c44e8e91d  ./Asha Rao.md
+6626e55713daf8cc059c7f722b8c4455396e4f6eb899373149695ab3dd8a6416  ./Briefing — For the director.md
+353a1d3aebd1893932e2785aeb4d442a7d891d0640b7ba343602850ca1dee589  ./Case package — Was the supplier paid twice, and who approved it.html
+1754028874c77269fea48f3ed7515c1d579f62e96c26add80a00d2337af01d82  ./Exchange — Was the supplier paid twice, and who approved it.json
+5564a83c7d73fb0b2a489743233d1acb3a8816c40514ee2bc2b01668851dc301  ./Personal data - Asha Rao.md
+8d3a2abed8310b328391bb3770f0e34ae6ed168307ec0cb618c50cdc9879ffe7  ./Preservation notice - Dalvoria Traders accounts.txt
+e14da14ac632a5dab5e2c39440fa2153c4c859d05d356b6094c047ea9f628e2e  ./Redactions - Was the supplier paid twice, and who approved it.csv
+4ec12f40c3e889542187e0e4c4b5e8fbab3ac360f134da61aba4afa0cc814b07  ./Statement - Asha Rao.md
+4c8f8afc9358e5815d8012aa48316e5c7b2c1f763a7fb61fe5fe195cc659b1bc  ./Verifiable receipt — Was invoice INV-2041 paid twice?.json
+49b5459c74eb1d71e6e755c5471f3f4ff7c0cbbafd4487a1c5e9ab6ef719749a  ./Was the supplier paid twice, and who approved it.pdf
+dab728a3feb1b6a7649c6da2daed4f7eded4ad01519185bdfb2d0bcd8154be1a  ./Was-the-supplier-paid-twice--and-who-app-generalSummary.md
+f42e8fea0ab66af7cd6ed774a74a03ef86c306c1d93f5a4b6896f67f1ca8e523  ./ach-why-is-the-injury-date-inconsistent?.md
+bf3249e0aa2809895ce44865ed6f36a494cc9a1d774d1cd38d93f0d22bdad9f2  ./bundle/Proof — Was invoice INV-2041 paid twice?/bundle.json
+0a16ffe83b9a61cc3ec2cbbef90a6466ca9781f18ee0716a5baa885a04b36c76  ./bundle/Proof — Was invoice INV-2041 paid twice?/verify.html
+a441cc7350df77a5fad22ce75214446205d7ad6c70e28de90efa96bfece38896  ./case-story-Dalvoria Traders.json
+1dc087d93c7efc22db7d81273abc3c5a9a4933929b45d5e651d93275ea45c535  ./case-story-Dalvoria Traders.md
+af33b58e740dc4ed9992913d3a56e37cd8936481baa0a2950942e11266e44d39  ./clipboard-10-1797274043.txt
+f962b0f57e441db74f4c76dedcc595228e0614e78d9416bddec107665c98cb7f  ./clipboard-15-1797274285.txt
+ae8def6bcd95da1fc34c2dd3d83cba28b5db82ef76d175b3935ed34cf416cc7e  ./clipboard-17-1797273792.txt
+6b13cad433dea6fb93304e5c2fe071db852b2cecbc8b9924a892899b4c68e254  ./clipboard-20-1797273659.txt
+39047e611b7b56a44d879f4c7e7db1ff1574c31df772a917469e90b8e100e014  ./clipboard-37-1797273636.txt
+b8b05033749056ff62294d18874c4b6c09bc5dafc38037d31214fa8db0c7d185  ./comparison-brief.md
+aa40e21e92e816c3d801d41e7de5a5deeb8724da779078835ae484c4683d9607  ./deposition-outline.md
+21614949b7069738c35d2e13c41894d86a83b872690e33a94705b8d1c9c1982f  ./documents-query.csv
+8f75782d7beebc36334bc91c3e865a2d857d29849e2a375005fe2835525358bc  ./matrix-invoice payment.md
+a41995530f09b1399582899d4b3bf5d5f4e98af38335261d4c0b78964da99036  ./print-11-1797274045/ACH — Why is the injury date inconsistent?.pdf
+5d18a0032abdc5fe3df3c81778789aea0fd3dc637488f74d46d059a4ce8cad2e  ./print-17-1797273794/WF-2026-0001.pdf
+5483a211c5c860d570205002bb601f196e59d00ad97970b92d794440a12cccad  ./receipt-Was-the-supplier-paid-twice--and-who-app-generalSummary.json
+6d47065e84963bfd6447f9981d7a27329ae0fcc1c720c9aaff0edde67f7e97c5  ./receipt-invoice payment.json
+d3e705fafd79970e2ad672f8d18900de303d8ca7cdd48c3f4759a399936a2ad6  ./report/Case file - Was the supplier paid twice, and who approved it.md
+5c473c261b727ede1da5931905b6457603f579a673d1fa4ef176876484a4da8a  ./statement-asha-rao-redacted.pdf
+154ad76b43c620b574c4feaa932f1c098b7abd2774be28cdc891a8cbd1eee914  ./statement-of-facts.md
