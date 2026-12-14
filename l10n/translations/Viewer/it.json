@@ -2057,7 +2057,7 @@
  "jobfield.exchange": "Cosa è successo",
  "jobfield.gapNote": "Cosa manca o è incompleto",
  "jobfield.healthDocuments": "Documenti sanitari selezionati",
- "jobfield.healthRecordsIncluded": "Includere intenzionalmente i documenti sanitari selezionati",
+ "jobfield.healthRecordsIncluded": "Includere intenzionalmente i documenti sanitari o i documenti familiari sensibili selezionati",
  "jobfield.intendedRecipients": "Chi deve ricevere cosa",
  "jobfield.issueKind": "Tipo di problema",
  "jobfield.issuedBy": "Rilasciato da",
@@ -2168,5 +2168,13 @@
  "report.ind.exchanges": "Finora: %1$@ richiesti, %2$@ inviati, %3$@ risposte ricevute",
  "report.ind.checklist": "Lista di controllo: %1$@ requisiti — %2$@ soddisfatti, %3$@ soddisfatti parzialmente, %4$@ non inviati",
  "report.ind.binderItem": "%1$@ (versione %2$@)",
- "jobs.restrict.forced": "I documenti sanitari e i documenti di famiglia sensibili restano sempre riservati."
+ "jobs.restrict.forced": "I documenti sanitari e i documenti di famiglia sensibili restano sempre riservati.",
+ "problem.restrictedEvidence": "Un elemento riservato, o il testo letto da esso, esce dal caso solo se incluso intenzionalmente per un destinatario autorizzato a vederlo.",
+ "jobrule.ind.sensitiveNotChosen": "È selezionato un documento familiare sensibile; esce solo se scegli di includere questi documenti.",
+ "jobrule.ind.sensitiveRecipientNotAllowed": "Questo destinatario non è tra le persone autorizzate a ricevere il documento familiare sensibile.",
+ "report.restrictedLimits": "%1$@ elemento/i riservato/i non è/sono descritto/i in questo rapporto.",
+ "transfer.restricted.note": "I documenti riservati (sanitari, familiari sensibili, gli elementi di un record riservato, il materiale di una fonte protetta) sono esclusi dalla copia per un collega ed elencati come esclusi. Includine uno solo intenzionalmente, per un collega autorizzato a vederlo.",
+ "transfer.restricted.include": "Includi «%1$@» intenzionalmente",
+ "transfer.restricted.allowed": "Solo per: %1$@",
+ "transfer.omitted": "Escluso dalla copia del collega: %1$@ elemento/i riservato/i, %2$@ record riservato/i."
 }

@@ -198,6 +198,7 @@ struct PreviewSections: View {
         case .exhibitNotInCase: return ViewerText.text("problem.exhibit", "An exhibit is not in this case.")
         case .recordNotAccepted: return ViewerText.text("problem.recordNotAccepted", "A record is not accepted by a reviewer at its newest revision.")
         case .restrictedRecord: return ViewerText.text("problem.restrictedRecord", "A restricted record never leaves the case.")
+        case .restrictedEvidence: return ViewerText.text("problem.restrictedEvidence", "A restricted item, or text read from it, leaves the case only when it is included on purpose for a recipient allowed to see it.")
         case .professional(let rule): return ProfessionalJobWords.rule(rule)
         case .competingDecisions(let n): return ViewerText.format("problem.competing", "%1$@ decision(s) were made differently on another device. Choose which stands under Devices and copies first.", String(n))
         }

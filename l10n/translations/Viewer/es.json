@@ -2109,7 +2109,7 @@
  "jobfield.exchange": "Qué pasó",
  "jobfield.gapNote": "Qué falta o está incompleto",
  "jobfield.healthDocuments": "Documentos de salud seleccionados",
- "jobfield.healthRecordsIncluded": "Incluir intencionadamente los documentos de salud seleccionados",
+ "jobfield.healthRecordsIncluded": "Incluir intencionadamente los documentos de salud o los documentos familiares sensibles seleccionados",
  "jobfield.intendedRecipients": "Quién debe recibir qué",
  "jobfield.issueKind": "Tipo de problema",
  "jobfield.issuedBy": "Emitido por",
@@ -2168,5 +2168,13 @@
  "report.ind.noneInForce": "Ninguna versión registrada estaba vigente el %1$@",
  "report.ind.organisation": "%1$@: %2$@ registros, de %3$@ a %4$@",
  "report.ind.property": "%1$@: %2$@ registros",
- "report.ind.propertyReceipts": "%1$@: %2$@ registros; recibos por un total de %3$@"
+ "report.ind.propertyReceipts": "%1$@: %2$@ registros; recibos por un total de %3$@",
+ "problem.restrictedEvidence": "Un elemento restringido, o el texto leído de él, sale del caso solo si se incluye intencionadamente para un destinatario autorizado a verlo.",
+ "jobrule.ind.sensitiveNotChosen": "Hay un documento familiar sensible seleccionado; solo sale si decide incluir estos documentos.",
+ "jobrule.ind.sensitiveRecipientNotAllowed": "Este destinatario no es una de las personas autorizadas a recibir el documento familiar sensible.",
+ "report.restrictedLimits": "%1$@ elemento(s) restringido(s) no se describen en este informe.",
+ "transfer.restricted.note": "Los documentos restringidos (de salud, familiares sensibles, los elementos de un registro restringido, el material de una fuente protegida) se omiten en la copia para un colega y se indican como omitidos. Incluya uno solo intencionadamente, para un colega autorizado a verlo.",
+ "transfer.restricted.include": "Incluir «%1$@» intencionadamente",
+ "transfer.restricted.allowed": "Solo para: %1$@",
+ "transfer.omitted": "Omitido en la copia del colega: %1$@ elemento(s) restringido(s), %2$@ registro(s) restringido(s)."
 }

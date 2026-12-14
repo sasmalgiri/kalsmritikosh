@@ -68,6 +68,18 @@ nonisolated struct CaseTransferCase: Codable, Sendable, Hashable {
     var title: String
     var rows: [CaseTransferRow]
     var objects: [CaseTransferObject]
+    /// What a colleague's copy leaves out on purpose (a restricted item and everything made from it, a restricted record
+    /// the colleague may not see), listed so the gap is never silent. nil in packages made before 2026-12-14.
+    var omissions: [CaseTransferOmission]? = nil
+}
+
+/// One thing left out of a colleague's copy: its id and why (never its title or content).
+nonisolated struct CaseTransferOmission: Codable, Sendable, Hashable {
+    enum Kind: String, Codable, Sendable { case evidence, jobRecord }
+    var kind: Kind
+    var id: String
+    /// "restricted" (an item or record restricted in the case).
+    var reason: String
 }
 
 /// A device the sender has stopped trusting (lost or replaced), carried so every copy refuses its later packages.

@@ -2057,7 +2057,7 @@
  "jobfield.exchange": "Was passiert ist",
  "jobfield.gapNote": "Was fehlt oder unvollständig ist",
  "jobfield.healthDocuments": "Ausgewählte Gesundheitsunterlagen",
- "jobfield.healthRecordsIncluded": "Ausgewählte Gesundheitsunterlagen bewusst einschließen",
+ "jobfield.healthRecordsIncluded": "Ausgewählte Gesundheitsunterlagen oder sensible Familienunterlagen bewusst einschließen",
  "jobfield.intendedRecipients": "Wer was erhalten soll",
  "jobfield.issueKind": "Art des Problems",
  "jobfield.issuedBy": "Ausgestellt von",
@@ -2168,5 +2168,13 @@
  "report.ind.exchanges": "Bisher: %1$@ angefragt, %2$@ gesendet, %3$@ Antworten erhalten",
  "report.ind.checklist": "Checkliste: %1$@ Anforderungen — %2$@ erfüllt, %3$@ teilweise erfüllt, %4$@ nicht gesendet",
  "report.ind.binderItem": "%1$@ (Version %2$@)",
- "jobs.restrict.forced": "Gesundheitsunterlagen und sensible Familienunterlagen bleiben immer eingeschränkt."
+ "jobs.restrict.forced": "Gesundheitsunterlagen und sensible Familienunterlagen bleiben immer eingeschränkt.",
+ "problem.restrictedEvidence": "Ein eingeschränktes Dokument oder daraus gelesener Text verlässt den Fall nur, wenn es bewusst für einen Empfänger eingeschlossen wird, der es sehen darf.",
+ "jobrule.ind.sensitiveNotChosen": "Eine sensible Familienunterlage ist ausgewählt; sie geht nur hinaus, wenn Sie solche Unterlagen bewusst einschließen.",
+ "jobrule.ind.sensitiveRecipientNotAllowed": "Dieser Empfänger gehört nicht zu den Personen, die die sensible Familienunterlage erhalten dürfen.",
+ "report.restrictedLimits": "%1$@ eingeschränkte(s) Dokument(e) werden in diesem Bericht nicht beschrieben.",
+ "transfer.restricted.note": "Eingeschränkte Unterlagen (Gesundheitsunterlagen, sensible Familienunterlagen, Dokumente eines eingeschränkten Eintrags, Material einer geschützten Quelle) werden in der Kopie für Kollegen weggelassen und als weggelassen aufgeführt. Schließen Sie eine nur bewusst ein, für einen Kollegen, der sie sehen darf.",
+ "transfer.restricted.include": "„%1$@“ bewusst einschließen",
+ "transfer.restricted.allowed": "Nur für: %1$@",
+ "transfer.omitted": "In der Kopie für den Kollegen weggelassen: %1$@ eingeschränkte(s) Dokument(e), %2$@ eingeschränkte(r) Eintrag/Einträge."
 }

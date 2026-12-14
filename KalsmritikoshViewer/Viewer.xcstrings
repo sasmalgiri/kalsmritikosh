@@ -81800,67 +81800,67 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ausgewählte Gesundheitsunterlagen bewusst einschließen"
+            "value" : "Ausgewählte Gesundheitsunterlagen oder sensible Familienunterlagen bewusst einschließen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Include selected health papers on purpose"
+            "value" : "Include selected health or sensitive family papers on purpose"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Incluir intencionadamente los documentos de salud seleccionados"
+            "value" : "Incluir intencionadamente los documentos de salud o los documentos familiares sensibles seleccionados"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Inclure volontairement les papiers de santé sélectionnés"
+            "value" : "Inclure volontairement les papiers de santé ou les papiers familiaux sensibles sélectionnés"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "चुने गए स्वास्थ्य कागज़ात को जानबूझकर शामिल करें"
+            "value" : "चुने गए स्वास्थ्य कागज़ात या संवेदनशील पारिवारिक कागज़ात को जानबूझकर शामिल करें"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Includere intenzionalmente i documenti sanitari selezionati"
+            "value" : "Includere intenzionalmente i documenti sanitari o i documenti familiari sensibili selezionati"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "選択した健康に関する書類を意図的に含める"
+            "value" : "選択した健康に関する書類または機微な家族の書類を意図的に含める"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "선택한 건강 서류를 의도적으로 포함하기"
+            "value" : "선택한 건강 서류 또는 민감한 가족 서류를 의도적으로 포함하기"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Incluir de propósito os documentos de saúde selecionados"
+            "value" : "Incluir de propósito os documentos de saúde ou os documentos familiares sensíveis selecionados"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "特意包含已选的健康文件"
+            "value" : "特意包含已选的健康文件或敏感家庭文件"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "特意包含已選的健康文件"
+            "value" : "特意包含已選的健康文件或敏感家庭文件"
           }
         }
       }
@@ -114553,6 +114553,150 @@
         }
       }
     },
+    "jobrule.ind.sensitiveNotChosen" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eine sensible Familienunterlage ist ausgewählt; sie geht nur hinaus, wenn Sie solche Unterlagen bewusst einschließen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sensitive family paper is selected; it goes out only if you choose to include these papers."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hay un documento familiar sensible seleccionado; solo sale si decide incluir estos documentos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un papier familial sensible est sélectionné ; il ne sort que si vous choisissez d'inclure ces papiers."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "एक संवेदनशील पारिवारिक कागज़ चुना गया है; यह तभी बाहर जाता है जब आप ऐसे कागज़ात शामिल करना चुनें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "È selezionato un documento familiare sensibile; esce solo se scegli di includere questi documenti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "機微な家族の書類が選択されています。これらの書類を含めることを選んだ場合にのみ外に出ます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "민감한 가족 서류가 선택되어 있습니다. 이러한 서류를 포함하기로 선택한 경우에만 나갑니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um documento familiar sensível está selecionado; ele só sai se você escolher incluir esses documentos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已选择一份敏感家庭文件；只有在您选择包含此类文件时才会发出。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已選擇一份敏感家庭文件；只有在您選擇包含此類文件時才會發出。"
+          }
+        }
+      }
+    },
+    "jobrule.ind.sensitiveRecipientNotAllowed" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieser Empfänger gehört nicht zu den Personen, die die sensible Familienunterlage erhalten dürfen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This recipient is not one of the people allowed to receive the sensitive family paper."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este destinatario no es una de las personas autorizadas a recibir el documento familiar sensible."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ce destinataire ne fait pas partie des personnes autorisées à recevoir le papier familial sensible."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "यह प्राप्तकर्ता उन लोगों में से नहीं है जिन्हें संवेदनशील पारिवारिक कागज़ प्राप्त करने की अनुमति है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Questo destinatario non è tra le persone autorizzate a ricevere il documento familiare sensibile."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この受取人は、機微な家族の書類を受け取ることを許可された人ではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 수신자는 민감한 가족 서류를 받도록 허용된 사람이 아닙니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este destinatário não é uma das pessoas autorizadas a receber o documento familiar sensível."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此接收人不是获准接收该敏感家庭文件的人。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此收件人不是獲准接收該敏感家庭文件的人。"
+          }
+        }
+      }
+    },
     "jobrule.ind.twoCurrentVersions" : {
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",
@@ -129601,6 +129745,78 @@
         }
       }
     },
+    "problem.restrictedEvidence" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ein eingeschränktes Dokument oder daraus gelesener Text verlässt den Fall nur, wenn es bewusst für einen Empfänger eingeschlossen wird, der es sehen darf."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A restricted item, or text read from it, leaves the case only when it is included on purpose for a recipient allowed to see it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un elemento restringido, o el texto leído de él, sale del caso solo si se incluye intencionadamente para un destinatario autorizado a verlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un élément restreint, ou le texte lu à partir de celui-ci, ne quitte le dossier que s'il est inclus volontairement pour un destinataire autorisé à le voir."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "कोई प्रतिबंधित वस्तु, या उससे पढ़ा गया पाठ, मामले से बाहर तभी जाता है जब उसे देखने की अनुमति वाले प्राप्तकर्ता के लिए जानबूझकर शामिल किया जाए।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un elemento riservato, o il testo letto da esso, esce dal caso solo se incluso intenzionalmente per un destinatario autorizzato a vederlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "制限付きの資料、またはそこから読み取ったテキストは、閲覧を許可された受取人のために意図的に含めた場合にのみ案件の外に出ます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "제한된 자료나 그 자료에서 읽은 텍스트는 볼 수 있도록 허용된 수신자를 위해 의도적으로 포함한 경우에만 사건 밖으로 나갑니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um item restrito, ou o texto lido dele, só sai do caso quando é incluído de propósito para um destinatário autorizado a vê-lo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "受限的材料或从中读取的文字，只有在特意为获准查看的接收人包含时才会离开案件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "受限的資料或從中讀取的文字，只有在特意為獲准查看的收件人包含時才會離開案件。"
+          }
+        }
+      }
+    },
     "problem.restrictedRecord" : {
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",
@@ -136365,6 +136581,78 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "截至目前已篩選：納入 %1$@，排除 %2$@，無法查閱 %3$@，待定 %4$@"
+          }
+        }
+      }
+    },
+    "report.restrictedLimits" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ eingeschränkte(s) Dokument(e) werden in diesem Bericht nicht beschrieben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ restricted item(s) are not described in this report."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ elemento(s) restringido(s) no se describen en este informe."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ élément(s) restreint(s) ne sont pas décrits dans ce rapport."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ प्रतिबंधित वस्तु(एँ) इस रिपोर्ट में वर्णित नहीं हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ elemento/i riservato/i non è/sono descritto/i in questo rapporto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "制限付きの資料%1$@件はこの報告書に記載されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "제한된 자료 %1$@건은 이 보고서에 설명되어 있지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ item(ns) restrito(s) não são descritos neste relatório."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本报告未描述 %1$@ 项受限材料。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本報告未描述 %1$@ 項受限資料。"
           }
         }
       }
@@ -150697,6 +150985,78 @@
         }
       }
     },
+    "transfer.omitted" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "In der Kopie für den Kollegen weggelassen: %1$@ eingeschränkte(s) Dokument(e), %2$@ eingeschränkte(r) Eintrag/Einträge."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left out of the colleague's copy: %1$@ restricted item(s), %2$@ restricted record(s)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Omitido en la copia del colega: %1$@ elemento(s) restringido(s), %2$@ registro(s) restringido(s)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Omis de la copie du collègue : %1$@ élément(s) restreint(s), %2$@ enregistrement(s) restreint(s)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "सहकर्मी की प्रति से छोड़ा गया: %1$@ प्रतिबंधित वस्तु(एँ), %2$@ प्रतिबंधित रिकॉर्ड।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escluso dalla copia del collega: %1$@ elemento/i riservato/i, %2$@ record riservato/i."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "同僚のコピーから除外：制限付きの資料%1$@件、制限付きの記録%2$@件。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "동료 사본에서 제외됨: 제한된 자료 %1$@건, 제한된 기록 %2$@건."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deixado de fora da cópia do colega: %1$@ item(ns) restrito(s), %2$@ registro(s) restrito(s)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "同事副本中已省略：%1$@ 项受限材料，%2$@ 条受限记录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "同事副本中已省略：%1$@ 項受限資料，%2$@ 筆受限記錄。"
+          }
+        }
+      }
+    },
     "transfer.onlyHere" : {
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",
@@ -152493,6 +152853,222 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "由 %1$@ 選擇：%2$@"
+          }
+        }
+      }
+    },
+    "transfer.restricted.allowed" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nur für: %1$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only for: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo para: %1$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uniquement pour : %1$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "केवल इनके लिए: %1$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo per: %1$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "対象者のみ：%1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "대상: %1$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Somente para: %1$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仅限：%1$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "僅限：%1$@"
+          }
+        }
+      }
+    },
+    "transfer.restricted.include" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "„%1$@“ bewusst einschließen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include “%1$@” on purpose"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Incluir «%1$@» intencionadamente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inclure « %1$@ » volontairement"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“%1$@” को जानबूझकर शामिल करें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Includi «%1$@» intenzionalmente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "「%1$@」を意図的に含める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“%1$@” 의도적으로 포함"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Incluir “%1$@” de propósito"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "特意包含“%1$@”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "特意包含「%1$@」"
+          }
+        }
+      }
+    },
+    "transfer.restricted.note" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eingeschränkte Unterlagen (Gesundheitsunterlagen, sensible Familienunterlagen, Dokumente eines eingeschränkten Eintrags, Material einer geschützten Quelle) werden in der Kopie für Kollegen weggelassen und als weggelassen aufgeführt. Schließen Sie eine nur bewusst ein, für einen Kollegen, der sie sehen darf."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restricted papers (health papers, sensitive family papers, a restricted record's items, a protected source's material) are left out of a colleague's copy and listed as left out. Include one only on purpose, for a colleague allowed to see it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los documentos restringidos (de salud, familiares sensibles, los elementos de un registro restringido, el material de una fuente protegida) se omiten en la copia para un colega y se indican como omitidos. Incluya uno solo intencionadamente, para un colega autorizado a verlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les papiers restreints (papiers de santé, papiers familiaux sensibles, éléments d'un enregistrement restreint, documents d'une source protégée) sont omis de la copie d'un collègue et listés comme omis. N'en incluez un que volontairement, pour un collègue autorisé à le voir."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "प्रतिबंधित कागज़ात (स्वास्थ्य कागज़ात, संवेदनशील पारिवारिक कागज़ात, किसी प्रतिबंधित रिकॉर्ड की वस्तुएँ, किसी संरक्षित स्रोत की सामग्री) सहकर्मी की प्रति से बाहर रखे जाते हैं और छोड़े गए के रूप में सूचीबद्ध होते हैं। किसी को केवल जानबूझकर शामिल करें, ऐसे सहकर्मी के लिए जिसे उसे देखने की अनुमति है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "I documenti riservati (sanitari, familiari sensibili, gli elementi di un record riservato, il materiale di una fonte protetta) sono esclusi dalla copia per un collega ed elencati come esclusi. Includine uno solo intenzionalmente, per un collega autorizzato a vederlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "制限付きの書類（健康に関する書類、機微な家族の書類、制限付き記録の資料、保護された情報源の資料）は同僚向けのコピーから除外され、除外したものとして一覧に示されます。含めるのは、閲覧を許可された同僚のために意図的に行う場合だけにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "제한된 서류(건강 서류, 민감한 가족 서류, 제한된 기록의 자료, 보호된 출처의 자료)는 동료용 사본에서 제외되며 제외된 것으로 표시됩니다. 볼 수 있도록 허용된 동료를 위해 의도적으로만 포함하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Documentos restritos (de saúde, familiares sensíveis, itens de um registro restrito, material de uma fonte protegida) ficam fora da cópia para um colega e são listados como deixados de fora. Inclua um só de propósito, para um colega autorizado a vê-lo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "受限文件（健康文件、敏感家庭文件、受限记录的材料、受保护来源的材料）不会放入给同事的副本，并会列为已省略。只有在为获准查看的同事特意包含时才包含。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "受限文件（健康文件、敏感家庭文件、受限記錄的資料、受保護來源的資料）不會放入給同事的副本，並會列為已省略。只有在為獲准查看的同事特意包含時才包含。"
           }
         }
       }

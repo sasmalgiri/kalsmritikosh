@@ -141,11 +141,49 @@ extension CaseJobCatalog {
     static let askFor = ["duplicateReceipt", "writtenExplanation", "correctedCertificate", "otherRequest"]
 }
 
+/// Why an evidence item is restricted (CaseExpansionRules.evidenceRestriction).
+public nonisolated enum CaseEvidenceRestrictionKind: String, Sendable, Codable, Equatable {
+    /// Health papers and sensitive family papers: only the people the record names, and the case owner. Out of the case
+    /// (an output, a colleague's copy) only when included on purpose for one of those people.
+    case allowList
+    /// The evidence of a record the person kept restricted (a privileged document, an HR witness note …): people with
+    /// work or review rights in the case, and the owner. Never in an output.
+    case restrictedRecord
+    /// A protected journalist source's material: people with work or review rights, and the owner. Quoted in a story only
+    /// with the source's identity withheld (the journalist's existing rule).
+    case protectedSource
+}
+
 extension CaseExpansionRules {
 
     /// Records kept restricted whatever the person chose: health papers always, family papers marked sensitive.
     public static func alwaysRestricted(_ jobID: String, _ v: [String: String]) -> Bool {
         jobID == "ind.health-scope" || (jobID == "ind.family-records" && v["sensitive"] == "yes")
+    }
+
+    /// What keeps the evidence a record names (in its evidence fields) restricted with it — the item itself and everything
+    /// made from it (page text, passages, previews, search hits, copies for colleagues). An output (a production set, a
+    /// binder) never restricts what it lists. nil: the item follows the case's ordinary access.
+    public static func evidenceRestriction(_ jobID: String, _ v: [String: String], restricted: Bool) -> CaseEvidenceRestrictionKind? {
+        guard let d = CaseJobCatalog.definition(jobID), d.kind != .report, d.fields.contains(where: { $0.type == .evidence }) else { return nil }
+        if alwaysRestricted(jobID, v) { return .allowList }
+        if restricted { return .restrictedRecord }
+        if jobID == "jrn.source-vault", SourcePermission(rawValue: v["permission"] ?? "")?.mayBeNamed != true { return .protectedSource }
+        return nil
+    }
+
+    /// The people an allow-list record names (one per line): who may see its papers besides the case owner.
+    public static func evidenceAllowList(_ jobID: String, _ v: [String: String]) -> [String] {
+        switch jobID {
+        case "ind.health-scope": return lines(v["whoMaySee"])
+        case "ind.family-records": return lines(v["authorisedRecipients"])
+        default: return []
+        }
+    }
+
+    /// The same person on a list and as an actor or recipient (spacing and letter case ignored).
+    public static func sameName(_ a: String, _ b: String) -> Bool {
+        a.trimmingCharacters(in: .whitespaces).lowercased() == b.trimmingCharacters(in: .whitespaces).lowercased()
     }
 
     /// The individual's outputs and the evidence fields that carry papers out of the case.

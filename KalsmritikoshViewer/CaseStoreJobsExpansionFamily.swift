@@ -63,17 +63,22 @@ extension CaseStore {
         }
     }
 
-    /// A health paper (selected in ind.health-scope) in an output: refused unless the person chose to include health papers
-    /// and the recipient is one of the people allowed to see them.
+    /// A health paper or a sensitive family paper (an allow-list item, CaseStoreRestricted.swift) in an output: refused
+    /// unless the person chose to include such papers and the recipient is one of the people every record keeping the
+    /// paper restricted names.
     func healthProblem(_ db: CaseSQL, _ v: [String: String], _ papers: [String], _ caseID: UUID) throws -> CaseJobProblem? {
-        let items = Set(papers.flatMap { CaseJobRules.ids(v[$0]) })
+        let items = papers.flatMap { CaseJobRules.ids(v[$0]) }.map { $0.uppercased() }
         guard !items.isEmpty, let first = papers.first else { return nil }
-        for h in try jobRecordRows(db, caseID, jobID: "ind.health-scope", restrictedVisible: true)
-            where !items.isDisjoint(with: CaseJobRules.ids(h.fields["healthDocuments"])) {
-            guard v["healthRecordsIncluded"] == "yes" else { return CaseJobProblem(first, "ind.healthNotChosen") }
-            let allowed = CaseExpansionRules.lines(h.fields["whoMaySee"]).map { $0.lowercased() }
-            let to = (v["recipient"] ?? "").trimmingCharacters(in: .whitespaces).lowercased()
-            if !allowed.contains(to) { return CaseJobProblem("recipient", "ind.healthRecipientNotAllowed") }
+        let restrictions = try evidenceRestrictions(db, caseID)
+        let to = v["recipient"] ?? ""
+        for e in items {
+            for r in restrictions[e] ?? [] where r.kind == .allowList {
+                let health = r.jobID == "ind.health-scope"
+                guard v["healthRecordsIncluded"] == "yes" else { return CaseJobProblem(first, health ? "ind.healthNotChosen" : "ind.sensitiveNotChosen") }
+                if !r.allowed.contains(where: { CaseExpansionRules.sameName($0, to) }) {
+                    return CaseJobProblem("recipient", health ? "ind.healthRecipientNotAllowed" : "ind.sensitiveRecipientNotAllowed")
+                }
+            }
         }
         return nil
     }
@@ -175,7 +180,7 @@ extension CaseStore {
         case "ind.emergency-pack", "ind.legacy-archive":
             // Each paper in the binder with the version it was checked at.
             var out: [CaseReportLine] = []
-            for e in CaseJobRules.ids(v[CaseExpansionRules.outputPapers[r.jobID]?.first ?? ""]) {
+            for e in CaseJobRules.ids(v[CaseExpansionRules.outputPapers[r.jobID]?.first ?? ""]) where !hidingEvidence.contains(e.uppercased()) {
                 let title = try db.query("SELECT title FROM evidence WHERE id = ?;", [.text(e)]).first?.s(0) ?? e
                 let line = ViewerText.format("report.ind.binderItem", "%1$@ (version %2$@)", language: lang, title, String(try evidenceVersion(db, e, at: r.at)))
                 out.append(.init(style: .body, text: line))

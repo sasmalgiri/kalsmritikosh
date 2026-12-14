@@ -55,6 +55,9 @@ struct CaseContinuityView: View {
     @State private var deviceName = ""
     @State private var passphrase = ""
     @State private var colleague = ""
+    /// Restricted items this person may open, and those chosen to go into a colleague's copy on purpose.
+    @State private var restricted: [CaseRestrictedItem] = []
+    @State private var including: Set<UUID> = []
     @State private var notes: [String: String] = [:]
     @State private var revoking: CasePeerState?
     @State private var revokeReason = ""
@@ -130,6 +133,20 @@ struct CaseContinuityView: View {
                 Text(ViewerText.text("transfer.colleague.none", "Choose")).tag("")
                 ForEach(members.filter { $0.name != workspace.actor.name && $0.role.operations.contains(.read) }, id: \.self) { m in
                     Text(verbatim: "\(m.name) · \(CaseWords.role(m.role))").tag(m.name)
+                }
+            }
+            if !restricted.isEmpty {
+                Text(ViewerText.text("transfer.restricted.note", "Restricted papers (health papers, sensitive family papers, a restricted record's items, a protected source's material) are left out of a colleague's copy and listed as left out. Include one only on purpose, for a colleague allowed to see it."))
+                    .font(.caption)
+                ForEach(restricted) { item in
+                    Toggle(isOn: Binding(get: { including.contains(item.id) }, set: { on in if on { including.insert(item.id) } else { including.remove(item.id) } })) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(ViewerText.format("transfer.restricted.include", "Include “%1$@” on purpose", item.title))
+                            if !item.allowed.isEmpty {
+                                Text(ViewerText.format("transfer.restricted.allowed", "Only for: %1$@", item.allowed.joined(separator: ", "))).font(.caption)
+                            }
+                        }
+                    }
                 }
             }
             Button { Task { await send(.colleague) } } label: {
@@ -276,6 +293,7 @@ struct CaseContinuityView: View {
         case .unavailable(let u): message = CaseWords.reason(u.reason)
         }
         members = await s.members(of: caseID, as: a).value ?? []
+        restricted = await s.restrictedItems(in: caseID, as: a).value ?? []
         kitOutdated = await s.recoveryKitOutdated()
     }
 
@@ -287,8 +305,16 @@ struct CaseContinuityView: View {
         let folder = outbox("case-\(caseID.uuidString.prefix(8)).\(CaseTransferFormat.packageExtension)")
         try? FileManager.default.createDirectory(at: folder.deletingLastPathComponent(), withIntermediateDirectories: true)
         let who: String? = purpose == .colleague ? colleague : nil
-        switch await workspace.store.sendCase(caseID, purpose: purpose, colleague: who, passphrase: passphrase, to: folder, as: workspace.actor) {
-        case .available(let sent): made = sent.folder; message = ViewerText.format("transfer.made", "Package ready: %1$@ change(s), %2$@ original(s).", String(sent.events), String(sent.objects))
+        let chosen = purpose == .colleague ? including : []
+        switch await workspace.store.sendCase(caseID, purpose: purpose, colleague: who, including: chosen, passphrase: passphrase, to: folder, as: workspace.actor) {
+        case .available(let sent):
+            made = sent.folder
+            message = ViewerText.format("transfer.made", "Package ready: %1$@ change(s), %2$@ original(s).", String(sent.events), String(sent.objects))
+            if !sent.omitted.isEmpty {
+                let items = sent.omitted.filter { $0.kind == .evidence }.count
+                message = (message ?? "") + " " + ViewerText.format("transfer.omitted", "Left out of the colleague's copy: %1$@ restricted item(s), %2$@ restricted record(s).",
+                                                                    String(items), String(sent.omitted.count - items))
+            }
         case .unavailable(let u): message = CaseWords.reason(u.reason)
         }
         await load()

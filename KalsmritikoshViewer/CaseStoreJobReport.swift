@@ -77,7 +77,9 @@ extension CaseStore {
             guard let m = CaseJobRules.money(raw) else { return raw }
             return m.currency + " " + FAMoney.format(m.value, currency: m.currency)
         case .evidence:
-            return try CaseJobRules.ids(raw).map { id in try db.query("SELECT title FROM evidence WHERE id = ?;", [.text(id)]).first?.s(0) ?? id }.joined(separator: "; ")
+            // A restricted item this output may not carry is not named in it (CaseStoreRestricted.swift).
+            let shown = CaseJobRules.ids(raw).filter { !hidingEvidence.contains($0.uppercased()) }
+            return try shown.map { id in try db.query("SELECT title FROM evidence WHERE id = ?;", [.text(id)]).first?.s(0) ?? id }.joined(separator: "; ")
         case .records:
             return try CaseJobRules.ids(raw).map { id in
                 guard let u = UUID(uuidString: id), let r = try jobRecordRow(db, u, revision: nil, restrictedVisible: false) else { return id }
@@ -108,9 +110,19 @@ extension CaseStore {
             lines.append(.init(style: .heading, text: ProfessionalJobWords.title(def.id, language: lang) + (r.title.isEmpty ? "" : ": " + r.title)))
             for f in def.fields where !f.restricted {
                 guard let raw = r.fields[f.id], !raw.isEmpty else { continue }
-                lines.append(.init(style: .body, text: ProfessionalJobWords.field(f.id, language: lang) + ": " + (try displayValue(db, f, raw, lang))))
+                if f.type == .evidence {
+                    for e in CaseJobRules.ids(raw) where hidingEvidence.contains(e.uppercased()) {
+                        if let u = UUID(uuidString: e) { problems.append(.restrictedEvidence(u)) }
+                    }
+                }
+                let shown = try displayValue(db, f, raw, lang)
+                if shown.isEmpty { continue }
+                lines.append(.init(style: .body, text: ProfessionalJobWords.field(f.id, language: lang) + ": " + shown))
             }
-            for x in r.citations { lines.append(.init(style: .body, text: "\(try ref(x)) “\(x.quote)”")) }
+            for x in r.citations {
+                if hidingEvidence.contains(x.evidenceID.uuidString.uppercased()) { problems.append(.restrictedEvidence(x.evidenceID)); continue }
+                lines.append(.init(style: .body, text: "\(try ref(x)) “\(x.quote)”"))
+            }
             lines += try extraLines(db, r, caseID, lang)
             let written = ViewerText.format("report.record.written", "Revision %1$@ written by %2$@ on %3$@ (%4$@)", language: lang,
                                             String(r.revision), r.author, Self.isoDay(r.at), r.timeZone)
@@ -192,6 +204,9 @@ extension CaseStore {
                 throw CaseUnavailable(reason: .recordMissing, intended: id.uuidString)
             }
             _ = try require(.read, actor, caseID)
+            // The notes never name a restricted item this person may not open.
+            hidingEvidence = try hiddenEvidence(db, caseID, from: actor)
+            defer { hidingEvidence = [] }
             return try extraLines(db, r, caseID, ProfessionalJobWords.ui).map(\.text)
         }
     }

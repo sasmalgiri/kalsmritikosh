@@ -509,7 +509,7 @@ nonisolated enum ExpansionJobWords {
         case "exchange": return ViewerText.text("jobfield.exchange", "What happened", language: l)
         case "gapNote": return ViewerText.text("jobfield.gapNote", "What is missing or short", language: l)
         case "healthDocuments": return ViewerText.text("jobfield.healthDocuments", "Health papers selected", language: l)
-        case "healthRecordsIncluded": return ViewerText.text("jobfield.healthRecordsIncluded", "Include selected health papers on purpose", language: l)
+        case "healthRecordsIncluded": return ViewerText.text("jobfield.healthRecordsIncluded", "Include selected health or sensitive family papers on purpose", language: l)
         case "intendedRecipients": return ViewerText.text("jobfield.intendedRecipients", "Who should receive what", language: l)
         case "issueKind": return ViewerText.text("jobfield.issueKind", "Kind of problem", language: l)
         case "issuedBy": return ViewerText.text("jobfield.issuedBy", "Issued by", language: l)
@@ -910,6 +910,8 @@ nonisolated enum ExpansionJobWords {
         case "ind.paymentWithoutClaim": return ViewerText.text("jobrule.ind.paymentWithoutClaim", "Record the claim (with its amount) before a payment against it.", language: l)
         case "ind.healthNotChosen": return ViewerText.text("jobrule.ind.healthNotChosen", "A health paper is selected; it goes out only if you choose to include health papers.", language: l)
         case "ind.healthRecipientNotAllowed": return ViewerText.text("jobrule.ind.healthRecipientNotAllowed", "This recipient is not one of the people allowed to see the health papers.", language: l)
+        case "ind.sensitiveNotChosen": return ViewerText.text("jobrule.ind.sensitiveNotChosen", "A sensitive family paper is selected; it goes out only if you choose to include these papers.", language: l)
+        case "ind.sensitiveRecipientNotAllowed": return ViewerText.text("jobrule.ind.sensitiveRecipientNotAllowed", "This recipient is not one of the people allowed to receive the sensitive family paper.", language: l)
         case "ind.binderOutOfDate": return ViewerText.text("jobrule.ind.binderOutOfDate", "A paper in the binder has changed since it was checked; check it and save the binder again.", language: l)
         default: return nil
         }

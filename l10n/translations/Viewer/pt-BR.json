@@ -2109,7 +2109,7 @@
  "jobfield.exchange": "O que aconteceu",
  "jobfield.gapNote": "O que está faltando ou incompleto",
  "jobfield.healthDocuments": "Documentos de saúde selecionados",
- "jobfield.healthRecordsIncluded": "Incluir de propósito os documentos de saúde selecionados",
+ "jobfield.healthRecordsIncluded": "Incluir de propósito os documentos de saúde ou os documentos familiares sensíveis selecionados",
  "jobfield.intendedRecipients": "Quem deve receber o quê",
  "jobfield.issueKind": "Tipo de problema",
  "jobfield.issuedBy": "Emitido por",
@@ -2168,5 +2168,13 @@
  "report.ind.noneInForce": "Nenhuma versão registrada estava em vigor em %1$@",
  "report.ind.organisation": "%1$@: %2$@ registros, de %3$@ a %4$@",
  "report.ind.property": "%1$@: %2$@ registros",
- "report.ind.propertyReceipts": "%1$@: %2$@ registros; recibos somam %3$@"
+ "report.ind.propertyReceipts": "%1$@: %2$@ registros; recibos somam %3$@",
+ "problem.restrictedEvidence": "Um item restrito, ou o texto lido dele, só sai do caso quando é incluído de propósito para um destinatário autorizado a vê-lo.",
+ "jobrule.ind.sensitiveNotChosen": "Um documento familiar sensível está selecionado; ele só sai se você escolher incluir esses documentos.",
+ "jobrule.ind.sensitiveRecipientNotAllowed": "Este destinatário não é uma das pessoas autorizadas a receber o documento familiar sensível.",
+ "report.restrictedLimits": "%1$@ item(ns) restrito(s) não são descritos neste relatório.",
+ "transfer.restricted.note": "Documentos restritos (de saúde, familiares sensíveis, itens de um registro restrito, material de uma fonte protegida) ficam fora da cópia para um colega e são listados como deixados de fora. Inclua um só de propósito, para um colega autorizado a vê-lo.",
+ "transfer.restricted.include": "Incluir “%1$@” de propósito",
+ "transfer.restricted.allowed": "Somente para: %1$@",
+ "transfer.omitted": "Deixado de fora da cópia do colega: %1$@ item(ns) restrito(s), %2$@ registro(s) restrito(s)."
 }

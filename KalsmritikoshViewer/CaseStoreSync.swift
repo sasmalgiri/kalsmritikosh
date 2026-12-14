@@ -40,6 +40,8 @@ nonisolated struct CaseTransferSent: Sendable, Equatable {
     let cases: [UUID]
     let events: Int
     let objects: Int
+    /// What a colleague's copy left out on purpose (restricted items and records), listed in the package too.
+    var omitted: [CaseTransferOmission] = []
 }
 
 nonisolated struct CaseTransferReceived: Sendable, Equatable {
@@ -271,9 +273,11 @@ extension CaseStore {
 
     /// Send one case to the same person's other device (read access is enough: it is their own copy) or to a colleague who
     /// already holds a role that lets them open the case (managing the case is needed to share it). The package goes to
-    /// `folder` (a new `.kcase` folder); the passphrase is the person's, never kept.
-    func sendCase(_ caseID: UUID, purpose: CaseTransferPurpose, colleague: String? = nil, passphrase: String, to folder: URL,
-                  as actor: CaseActor, rounds: Int = SyncCrypto.defaultRounds, at date: Date = Date()) -> CaseOutcome<CaseTransferSent> {
+    /// `folder` (a new `.kcase` folder); the passphrase is the person's, never kept. A colleague's copy leaves restricted
+    /// items out (listed as left out) unless `including` names them and the colleague may open them
+    /// (CaseStoreRestricted.colleagueCopy); the person's own devices and backups keep everything.
+    func sendCase(_ caseID: UUID, purpose: CaseTransferPurpose, colleague: String? = nil, including: Set<UUID> = [], passphrase: String,
+                  to folder: URL, as actor: CaseActor, rounds: Int = SyncCrypto.defaultRounds, at date: Date = Date()) -> CaseOutcome<CaseTransferSent> {
         outcome(caseID.uuidString) {
             let db = try ledger()
             var audience = actor.name
@@ -297,11 +301,19 @@ extension CaseStore {
                 audience = name; audienceRole = theirs.rawValue
             }
             guard !passphrase.isEmpty else { throw CaseUnavailable(reason: .incomplete, intended: "passphrase") }
+            var detail = audience
+            if purpose == .colleague {
+                // Checked before anything is written: an item included on purpose for someone who may not open it refuses the send.
+                let left = try colleagueCopy(db, caseID, try caseEvents(db, caseID), audience: CaseActor(name: audience), sender: actor, including: including).omissions
+                let items = left.filter { $0.kind == .evidence }.count
+                if !left.isEmpty { detail += "; left out \(items) restricted item(s), \(left.count - items) restricted record(s)" }
+                if !including.isEmpty { detail += "; included on purpose \(including.count) restricted item(s)" }
+            }
             try transaction(db) {
-                try log(db, caseID, purpose == .colleague ? "sharedWithColleague" : "sentToDevice", actor, role, audience, date)
+                try log(db, caseID, purpose == .colleague ? "sharedWithColleague" : "sentToDevice", actor, role, detail, date)
             }
             return try writePackage([caseID], purpose: purpose, audience: audience, audienceRole: audienceRole, passphrase: passphrase,
-                                    folder: folder, actor: actor, rounds: rounds, date: date)
+                                    folder: folder, actor: actor, including: including, rounds: rounds, date: date)
         }
     }
 
@@ -319,16 +331,21 @@ extension CaseStore {
     }
 
     private func writePackage(_ ids: [UUID], purpose: CaseTransferPurpose, audience: String, audienceRole: String?, passphrase: String,
-                              folder: URL, actor: CaseActor, rounds: Int, date: Date) throws -> CaseTransferSent {
+                              folder: URL, actor: CaseActor, including: Set<UUID> = [], rounds: Int, date: Date) throws -> CaseTransferSent {
         let db = try ledger()
         guard let fileKey = filesKey else { throw CaseUnavailable(reason: .keyMissing, intended: nil) }
         guard !FileManager.default.fileExists(atPath: folder.path) else { throw CaseUnavailable(reason: .incomplete, intended: folder.lastPathComponent) }
         let me = try deviceIdentity()
         var cases: [CaseTransferCase] = []
         for id in ids {
-            let rows = try caseEvents(db, id)
+            var rows = try caseEvents(db, id)
+            var omissions: [CaseTransferOmission]?
+            if purpose == .colleague {
+                let copy = try colleagueCopy(db, id, rows, audience: CaseActor(name: audience), sender: actor, including: including)
+                rows = copy.rows; omissions = copy.omissions
+            }
             let title = try db.query("SELECT title FROM case_revisions WHERE case_id = ? ORDER BY revision DESC LIMIT 1;", [.text(id.uuidString)]).first?.s(0) ?? ""
-            cases.append(CaseTransferCase(caseID: id, title: title, rows: rows, objects: Self.objects(of: rows)))
+            cases.append(CaseTransferCase(caseID: id, title: title, rows: rows, objects: Self.objects(of: rows), omissions: omissions))
         }
         let revoked = try db.query("SELECT device_id, name, revoked_at, revoked_reason FROM sync_peers WHERE revoked_at IS NOT NULL AND kind = 'own';").map {
             CaseTransferRevokedDevice(deviceID: $0.s(0) ?? "", name: $0.s(1) ?? "", revokedAt: $0.date(2) ?? date, reason: $0.s(3) ?? "")
@@ -354,7 +371,8 @@ extension CaseStore {
                       .text(audienceRole ?? ""), .int(Int64(events)), .real(date.timeIntervalSince1970)])
             for c in cases { try recordOps(db, manifest.packageID, c) }
         }
-        return CaseTransferSent(packageID: manifest.packageID, folder: folder, cases: ids, events: events, objects: cases.reduce(0) { $0 + $1.objects.count })
+        return CaseTransferSent(packageID: manifest.packageID, folder: folder, cases: ids, events: events, objects: cases.reduce(0) { $0 + $1.objects.count },
+                                omitted: cases.flatMap { $0.omissions ?? [] })
     }
 
     private func recordOps(_ db: CaseSQL, _ packageID: UUID, _ c: CaseTransferCase) throws {

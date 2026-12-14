@@ -289,6 +289,7 @@ extension CaseStore {
         outcome(caseID.uuidString) {
             _ = try require(.read, actor, caseID)
             let db = try ledger()
+            let hidden = try hiddenEvidence(db, caseID, from: actor)
             let rows = try db.query("SELECT id, day, what, kind, amount, currency, reference FROM chronology WHERE case_id = ? ORDER BY day, at, rowid;",
                                     [.text(caseID.uuidString)])
             return try rows.compactMap { r -> CaseChronologyEntry? in
@@ -296,7 +297,7 @@ extension CaseStore {
                 let amount = r.s(4).flatMap { Decimal(string: $0, locale: Locale(identifier: "en_US_POSIX")) }
                 return CaseChronologyEntry(id: id, day: r.s(1) ?? "", what: r.s(2) ?? "", kind: FAKind(rawValue: r.s(3) ?? "") ?? .unclassified,
                                            amount: amount, currency: r.s(5) ?? "", reference: r.s(6) ?? "",
-                                           citations: try citations(db, owner: "chronology", id))
+                                           citations: try citations(db, owner: "chronology", id)).hiding(hidden)
             }
         }
     }
@@ -520,6 +521,7 @@ extension CaseStore {
         outcome(caseID.uuidString) {
             _ = try require(.read, actor, caseID)
             let db = try ledger()
+            let hidden = try hiddenEvidence(db, caseID, from: actor)
             let enquiries = try enquiryRecords(db, caseID)
             return try db.query("SELECT id, point FROM conflicts WHERE case_id = ? ORDER BY at, rowid;", [.text(caseID.uuidString)]).compactMap { (r: [CaseSQL.Value]) -> CaseConflictRecord? in
                 guard let id = r.s(0).flatMap(UUID.init(uuidString:)) else { return nil }
@@ -531,7 +533,7 @@ extension CaseStore {
                 else if mine.contains(where: { $0.status == .open }) { status = .enquiryOpen }
                 else { status = .awaitingEnquiry }
                 return CaseConflictRecord(id: id, point: r.s(1) ?? "", status: status, accounts: try citations(db, owner: "conflict", id),
-                                          enquiries: mine, history: events.map { ($0.s(0) ?? "") + ": " + ($0.s(1) ?? "") })
+                                          enquiries: mine, history: events.map { ($0.s(0) ?? "") + ": " + ($0.s(1) ?? "") }).hiding(hidden)
             }
         }
     }
@@ -656,15 +658,21 @@ extension CaseStore {
     }
 
     func findings(in caseID: UUID, as actor: CaseActor) -> CaseOutcome<[CaseFindingRecord]> {
-        outcome(caseID.uuidString) { _ = try require(.read, actor, caseID); return try findingRecords(try ledger(), caseID) }
+        outcome(caseID.uuidString) {
+            _ = try require(.read, actor, caseID)
+            let db = try ledger()
+            let hidden = try hiddenEvidence(db, caseID, from: actor)
+            return try findingRecords(db, caseID).map { $0.hiding(hidden) }
+        }
     }
 
     func finding(_ id: UUID, revision: Int? = nil, as actor: CaseActor) -> CaseOutcome<CaseFindingRecord> {
         outcome(id.uuidString) {
             let db = try ledger()
-            _ = try require(.read, actor, try findingCase(db, id))
+            let caseID = try findingCase(db, id)
+            _ = try require(.read, actor, caseID)
             guard let f = try findingRecord(db, id, revision: revision) else { throw CaseUnavailable(reason: .recordMissing, intended: id.uuidString) }
-            return f
+            return f.hiding(try hiddenEvidence(db, caseID, from: actor))
         }
     }
 }

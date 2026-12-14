@@ -1398,16 +1398,20 @@ struct ProfessionalExpansionTests {
         #expect(!shared.contains(PilotFixture.flat("Older vaccination records")), "the restricted health record itself never goes out")
 
         // ind.emergency-pack — issued with each paper's version; stopped when a paper changed since it was checked.
-        let pack = ["recipient": "Priya Rao", "contacts": "Priya Rao (sister); Dr Iyer (clinic)", "essentials": [policy.id, birth.id].map(\.uuidString).joined(separator: ","),
+        let pack = ["recipient": "Priya Rao", "contacts": "Priya Rao (sister); Dr Iyer (clinic)", "essentials": [policy.id, appt.id].map(\.uuidString).joined(separator: ","),
                     "whereKept": "Blue folder, top shelf; Priya has a key", "checkedOn": "2026-05-20"]
         let withHealth = [policy.id, clinic.id].map(\.uuidString).joined(separator: ",")
+        // The sensitive birth certificate is for the school office only: not in Priya's binder, even when chosen.
+        let withSensitive = [policy.id, birth.id].map(\.uuidString).joined(separator: ",")
         let ep = try await f.exercise("ind.emergency-pack", pack, broken: [(["essentials": withHealth], "essentials:ind.healthNotChosen"),
-                                                                           (["essentials": withHealth, "healthRecordsIncluded": "yes"], "recipient:ind.healthRecipientNotAllowed")],
+                                                                           (["essentials": withHealth, "healthRecordsIncluded": "yes"], "recipient:ind.healthRecipientNotAllowed"),
+                                                                           (["essentials": withSensitive], "essentials:ind.sensitiveNotChosen"),
+                                                                           (["essentials": withSensitive, "healthRecordsIncluded": "yes"], "recipient:ind.sensitiveRecipientNotAllowed")],
                                       in: c.id, as: f.owner)
         _ = await store.decideJobRecord(ep.id, accept: true, note: "Looked at it", as: f.reviewer)
         let binder = CaseReportDraft(recipient: "Priya Rao", language: "en", template: "ind.emergency-pack", findingIDs: [], jobRecordIDs: [ep.id])
         let (b1, t1, k1) = try await f.issueAndRead(binder, in: c.id, on: store)
-        #expect(k1.passed && t1.contains(PilotFixture.flat("Home insurance policy schedule (version 1)")) && t1.contains(PilotFixture.flat("Birth certificate — Meera (version 1)")))
+        #expect(k1.passed && t1.contains(PilotFixture.flat("Home insurance policy schedule (version 1)")) && t1.contains(PilotFixture.flat("Appointment letter — Pinewood School (version 1)")))
         _ = try await f.amend(policy, ["Policy HP-7781 schedule version 4 effective 2026-04-01"], reason: "Renewed schedule")
         #expect(try #require(await store.previewReport(binder, in: c.id, as: f.owner).value).problems.contains(.professional("ind.binderOutOfDate")))
         var pack2 = pack; pack2["checkedOn"] = "2026-06-01"

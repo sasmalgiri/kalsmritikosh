@@ -14,8 +14,8 @@ import Foundation
 
 extension CaseStore {
 
-    func pageGaps(_ db: CaseSQL, _ caseID: UUID) throws -> [CasePageGap] {
-        let passages = try currentPassages(db, caseID, matching: nil)
+    func pageGaps(_ db: CaseSQL, _ caseID: UUID, hiding: Set<String> = []) throws -> [CasePageGap] {
+        let passages = try currentPassages(db, caseID, matching: nil, hiding: hiding)
         var byEvidence: [UUID: [String: String]] = [:]
         var titles: [UUID: String] = [:]
         for p in passages {
@@ -38,12 +38,14 @@ extension CaseStore {
             let flags = try reviewFlags(in: caseID, as: actor).get()
             let issued = try db.query("SELECT COUNT(*) FROM report_issues WHERE case_id = ? AND status = 'issued';", [.text(caseID.uuidString)]).first?.i(0) ?? 0
             let rev = try db.query("SELECT COALESCE(MAX(index_revision), 0) FROM coverage_index WHERE case_id = ?;", [.text(caseID.uuidString)]).first?.i(0) ?? 0
+            let hidden = try hiddenEvidence(db, caseID, from: actor)
             let input = CaseBoardInput(
                 caseID: caseID, caseRevision: c.revision, question: c.setup.question.isEmpty ? c.setup.title : c.setup.question, closed: try isClosed(caseID),
                 chronology: try chronology(in: caseID, as: actor).get(), people: try people(in: caseID, as: actor).get(),
-                identity: try identityDecisions(in: caseID, as: actor).get(), findings: try findingRecords(db, caseID),
+                identity: try identityDecisions(in: caseID, as: actor).get(), findings: try findingRecords(db, caseID).map { $0.hiding(hidden) },
                 conflicts: try conflicts(in: caseID, as: actor).get(), requests: try requestRecords(db, caseID), enquiries: try enquiryRecords(db, caseID),
-                flags: flags, coverage: CaseCoverage(indexRevision: rev, entries: try computeCoverage(db, caseID)), pageGaps: try pageGaps(db, caseID),
+                flags: flags, coverage: CaseCoverage(indexRevision: rev, entries: try computeCoverage(db, caseID, hiding: hidden)),
+                pageGaps: try pageGaps(db, caseID, hiding: hidden),
                 issuedReports: issued)
             return CaseBoardProjection.make(input, now: now)
         }
@@ -65,7 +67,7 @@ extension CaseStore {
                 target = .request(r, item: item)
             case .finding:
                 guard let f = try findingRecords(db, link.caseID).first(where: { $0.id == link.recordID }) else { throw missing }
-                target = .finding(f)
+                target = .finding(f.hiding(try hiddenEvidence(db, link.caseID, from: actor)))
             case .conflict:
                 guard let x = try conflicts(in: link.caseID, as: actor).get().first(where: { $0.id == link.recordID }) else { throw missing }
                 target = .conflict(x)

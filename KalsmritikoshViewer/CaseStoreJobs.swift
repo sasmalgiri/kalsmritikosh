@@ -217,7 +217,9 @@ extension CaseStore {
     func jobRecords(_ jobID: String? = nil, in caseID: UUID, as actor: CaseActor) -> CaseOutcome<[CaseJobRecord]> {
         outcome(caseID.uuidString) {
             _ = try require(.read, actor, caseID)
-            return try jobRecordRows(try ledger(), caseID, jobID: jobID, restrictedVisible: try seesRestricted(actor, caseID))
+            let db = try ledger()
+            let hidden = try hiddenEvidence(db, caseID, from: actor)
+            return try jobRecordRows(db, caseID, jobID: jobID, restrictedVisible: try seesRestricted(actor, caseID)).map { $0.hiding(hidden) }
         }
     }
 
@@ -232,7 +234,7 @@ extension CaseStore {
             guard let r = try jobRecordRow(db, id, revision: revision, restrictedVisible: try seesRestricted(actor, caseID)) else {
                 throw CaseUnavailable(reason: .notPermitted, intended: id.uuidString)
             }
-            return r
+            return r.hiding(try hiddenEvidence(db, caseID, from: actor))
         }
     }
 

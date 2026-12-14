@@ -2057,7 +2057,7 @@
  "jobfield.exchange": "Ce qui s'est passé",
  "jobfield.gapNote": "Ce qui manque ou est incomplet",
  "jobfield.healthDocuments": "Papiers de santé sélectionnés",
- "jobfield.healthRecordsIncluded": "Inclure volontairement les papiers de santé sélectionnés",
+ "jobfield.healthRecordsIncluded": "Inclure volontairement les papiers de santé ou les papiers familiaux sensibles sélectionnés",
  "jobfield.intendedRecipients": "Qui doit recevoir quoi",
  "jobfield.issueKind": "Type de problème",
  "jobfield.issuedBy": "Délivré par",
@@ -2168,5 +2168,13 @@
  "report.ind.exchanges": "Jusqu'à présent : %1$@ demandé(s), %2$@ envoyé(s), %3$@ réponse(s) reçue(s)",
  "report.ind.checklist": "Liste de contrôle : %1$@ exigences — %2$@ respectées, %3$@ partiellement respectées, %4$@ non envoyées",
  "report.ind.binderItem": "%1$@ (version %2$@)",
- "jobs.restrict.forced": "Les papiers de santé et les papiers de famille sensibles restent toujours restreints."
+ "jobs.restrict.forced": "Les papiers de santé et les papiers de famille sensibles restent toujours restreints.",
+ "problem.restrictedEvidence": "Un élément restreint, ou le texte lu à partir de celui-ci, ne quitte le dossier que s'il est inclus volontairement pour un destinataire autorisé à le voir.",
+ "jobrule.ind.sensitiveNotChosen": "Un papier familial sensible est sélectionné ; il ne sort que si vous choisissez d'inclure ces papiers.",
+ "jobrule.ind.sensitiveRecipientNotAllowed": "Ce destinataire ne fait pas partie des personnes autorisées à recevoir le papier familial sensible.",
+ "report.restrictedLimits": "%1$@ élément(s) restreint(s) ne sont pas décrits dans ce rapport.",
+ "transfer.restricted.note": "Les papiers restreints (papiers de santé, papiers familiaux sensibles, éléments d'un enregistrement restreint, documents d'une source protégée) sont omis de la copie d'un collègue et listés comme omis. N'en incluez un que volontairement, pour un collègue autorisé à le voir.",
+ "transfer.restricted.include": "Inclure « %1$@ » volontairement",
+ "transfer.restricted.allowed": "Uniquement pour : %1$@",
+ "transfer.omitted": "Omis de la copie du collègue : %1$@ élément(s) restreint(s), %2$@ enregistrement(s) restreint(s)."
 }

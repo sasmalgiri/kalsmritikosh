@@ -2057,7 +2057,7 @@
  "jobfield.exchange": "何があったか",
  "jobfield.gapNote": "不足している、または足りない点",
  "jobfield.healthDocuments": "選択した健康に関する書類",
- "jobfield.healthRecordsIncluded": "選択した健康に関する書類を意図的に含める",
+ "jobfield.healthRecordsIncluded": "選択した健康に関する書類または機微な家族の書類を意図的に含める",
  "jobfield.intendedRecipients": "誰に何を渡すべきか",
  "jobfield.issueKind": "問題の種類",
  "jobfield.issuedBy": "発行元",
@@ -2168,5 +2168,13 @@
  "report.ind.exchanges": "現在まで:%1$@件依頼、%2$@件送付、%3$@件の回答を受領",
  "report.ind.checklist": "チェックリスト:要件%1$@件 — %2$@件満たした、%3$@件一部満たした、%4$@件未送付",
  "report.ind.binderItem": "%1$@(バージョン%2$@)",
- "jobs.restrict.forced": "健康に関する書類や機微な家族の書類は常に非公開として扱われます。"
+ "jobs.restrict.forced": "健康に関する書類や機微な家族の書類は常に非公開として扱われます。",
+ "problem.restrictedEvidence": "制限付きの資料、またはそこから読み取ったテキストは、閲覧を許可された受取人のために意図的に含めた場合にのみ案件の外に出ます。",
+ "jobrule.ind.sensitiveNotChosen": "機微な家族の書類が選択されています。これらの書類を含めることを選んだ場合にのみ外に出ます。",
+ "jobrule.ind.sensitiveRecipientNotAllowed": "この受取人は、機微な家族の書類を受け取ることを許可された人ではありません。",
+ "report.restrictedLimits": "制限付きの資料%1$@件はこの報告書に記載されていません。",
+ "transfer.restricted.note": "制限付きの書類（健康に関する書類、機微な家族の書類、制限付き記録の資料、保護された情報源の資料）は同僚向けのコピーから除外され、除外したものとして一覧に示されます。含めるのは、閲覧を許可された同僚のために意図的に行う場合だけにしてください。",
+ "transfer.restricted.include": "「%1$@」を意図的に含める",
+ "transfer.restricted.allowed": "対象者のみ：%1$@",
+ "transfer.omitted": "同僚のコピーから除外：制限付きの資料%1$@件、制限付きの記録%2$@件。"
 }

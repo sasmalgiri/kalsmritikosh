@@ -66,6 +66,10 @@ nonisolated enum CaseReportProblem: Sendable, Equatable {
     case recordNotAccepted(UUID)
     /// A restricted record never leaves the case.
     case restrictedRecord(UUID)
+    /// A restricted item (a health paper, a sensitive family paper, a restricted record's evidence) or text read from it:
+    /// out of the case only when included on purpose for a recipient allowed to see it — and never by someone who may
+    /// not open it.
+    case restrictedEvidence(UUID)
     /// A profession's rule (CaseProfessionRules / the store's rules across records), by its stable rule ID.
     case professional(String)
 }
@@ -171,6 +175,11 @@ extension CaseStore {
         let lang = d.language
         func t(_ k: String, _ e: String) -> String { ViewerText.text(k, e, language: lang) }
         var problems: [CaseReportProblem] = []
+        // Restricted items this output may not carry (and items this person may not open): never written into it.
+        let blocked = try blockedInOutput(db, d, caseID, actor)
+        hidingEvidence = blocked
+        defer { hidingEvidence = [] }
+        func isBlocked(_ id: UUID) -> Bool { blocked.contains(id.uuidString.uppercased()) }
         if !c.setup.recipients.contains(d.recipient) { problems.append(.recipientNotInCase(d.recipient)) }
         if d.findingIDs.isEmpty && d.jobRecordIDs.isEmpty { problems.append(.noFindings) }
         var findings: [CaseFindingRecord] = []
@@ -213,7 +222,10 @@ extension CaseStore {
             ]
             for (label, cites) in groups where !cites.isEmpty {
                 lines.append(.init(style: .body, text: label + ":"))
-                for x in cites { lines.append(.init(style: .body, text: "\(try ref(x)) “\(x.quote)”")) }
+                for x in cites {
+                    if isBlocked(x.evidenceID) { problems.append(.restrictedEvidence(x.evidenceID)); continue }
+                    lines.append(.init(style: .body, text: "\(try ref(x)) “\(x.quote)”"))
+                }
             }
             if f.balance == .onlySupporting { lines.append(.init(style: .small, text: t("report.noContrary", "No contrary evidence is linked to this finding."))) }
             if !f.limits.isEmpty { lines.append(.init(style: .body, text: t("report.limits", "Limits") + ": " + f.limits)) }
@@ -222,13 +234,18 @@ extension CaseStore {
         lines += jobPart.lines; problems += jobPart.problems
         let jobRefs = jobPart.refs
         lines.append(.init(style: .heading, text: t("report.limitations", "What the case could not read")))
-        let limits = try computeCoverage(db, caseID).filter { $0.status != .read }
-        if limits.isEmpty { lines.append(.init(style: .body, text: t("report.allRead", "Every source in the case was read."))) }
+        let allLimits = try computeCoverage(db, caseID).filter { $0.status != .read }
+        let limits = allLimits.filter { !isBlocked($0.evidenceID) }
+        if allLimits.isEmpty { lines.append(.init(style: .body, text: t("report.allRead", "Every source in the case was read."))) }
+        if limits.count < allLimits.count {
+            lines.append(.init(style: .body, text: ViewerText.format("report.restrictedLimits", "%1$@ restricted item(s) are not described in this report.",
+                                                                   language: lang, String(allLimits.count - limits.count))))
+        }
         for e in limits {
             let parts = e.unreadParts.map(String.init).joined(separator: ", ")
             lines.append(.init(style: .body, text: "\(e.title) — \(Self.coverageWord(e.status, lang))" + (parts.isEmpty ? "" : " (\(parts))")))
         }
-        for g in try pageGaps(db, caseID) {
+        for g in try pageGaps(db, caseID, hiding: blocked) {
             lines.append(.init(style: .body, text: ViewerText.format("report.gap", "%1$@: page %2$@ of %3$@ is not in the case", language: lang, g.title, String(g.page), String(g.of))))
         }
         if !c.setup.exclusions.isEmpty { lines.append(.init(style: .body, text: t("report.exclusions", "Excluded from the case") + ": " + c.setup.exclusions)) }
@@ -236,6 +253,7 @@ extension CaseStore {
             lines.append(.init(style: .heading, text: t("report.exhibits", "Exhibits")))
             for (i, id) in d.exhibitIDs.enumerated() {
                 guard try caseOf(evidence: id) == caseID else { problems.append(.exhibitNotInCase(id)); continue }
+                if isBlocked(id) { problems.append(.restrictedEvidence(id)); continue }
                 let newest = try newestParts(db, id)
                 let title = try db.query("SELECT title FROM evidence WHERE id = ?;", [.text(id.uuidString)]).first?.s(0) ?? ""
                 let digests = newest.parts.map { String($0.sha.prefix(16)) }.joined(separator: ", ")
@@ -256,7 +274,9 @@ extension CaseStore {
         if competing > 0 { problems.append(.competingDecisions(competing)) }
         lines.append(.init(style: .heading, text: t("report.signoff", "Sign-off")))
         lines.append(.init(style: .body, text: ViewerText.format("report.signoff.issuer", "Issued by %1$@ on %2$@", language: lang, actor.name, Self.isoDay(date))))
-        return CaseIssuePreview(lines: lines, references: refs, withheld: withheld, problems: problems,
+        var seen: [CaseReportProblem] = []
+        for p in problems where !seen.contains(p) { seen.append(p) }
+        return CaseIssuePreview(lines: lines, references: refs, withheld: withheld, problems: seen,
                                  findings: findings.map { CaseReportFindingRef(id: $0.id, revision: $0.revision) } + jobRefs)
     }
 

@@ -441,11 +441,14 @@ struct EvidenceDetailView: View {
     @State private var record: EvidenceRecord?
     @State private var check: String?
     @State private var problem: String?
+    /// A scan's first page or a photo, made by the store only for someone who may open the item.
+    @State private var thumb: UIImage?
 
     var body: some View {
         List {
             if let r = record {
                 Section {
+                    if let thumb { Image(uiImage: thumb).resizable().scaledToFit().frame(maxHeight: 180).accessibilityHidden(true) }
                     LabeledContent(ViewerText.text("evidence.acquired", "Acquired"), value: "\(r.acquiredAt.formatted(date: .abbreviated, time: .standard)) (\(r.acquiredTimeZone))")
                     LabeledContent(ViewerText.text("evidence.collector", "Collected by"), value: r.collector)
                     LabeledContent(ViewerText.text("evidence.origin", "Origin"), value: r.origin)
@@ -489,7 +492,11 @@ struct EvidenceDetailView: View {
 
     private func reload() async {
         switch await workspace.store.evidence(evidenceID, as: workspace.actor) {
-        case .available(let r): record = r
+        case .available(let r):
+            record = r
+            if r.kind == .scan || r.kind == .photo {
+                thumb = await workspace.store.thumbnail(evidenceID, as: workspace.actor).value.flatMap { UIImage(data: $0) }
+            }
         case .unavailable(let u): problem = CaseWords.reason(u.reason)
         }
     }

@@ -351,6 +351,9 @@ actor CaseStore {
     private(set) var lastRollbackCopy: URL?
     /// What the last open's recovery did: admissions finished after an interruption, staged parts removed.
     var lastRecovery: (finished: Int, discarded: Int) = (0, 0)
+    /// Restricted items left out of what is being written for one person (a report preview, a record's notes): set and
+    /// cleared inside one synchronous call (CaseStoreRestricted.swift), so no other call ever sees it.
+    var hidingEvidence: Set<String> = []
 
     static let databaseName = "cases.sqlite"
     var databaseURL: URL { root.appendingPathComponent(Self.databaseName) }
@@ -710,8 +713,10 @@ actor CaseStore {
             _ = try require(.read, actor, caseID, intended: words)
             let db = try ready()
             let like = "%" + words.replacingOccurrences(of: "%", with: "\\%").replacingOccurrences(of: "_", with: "\\_") + "%"
-            let ev = try db.query("SELECT title FROM evidence WHERE case_id = ? AND title LIKE ? ESCAPE '\\' ORDER BY created_at;",
-                                  [.text(caseID.uuidString), .text(like)]).compactMap { $0.s(0) }
+            // A restricted item the person may not open is not found by its title either.
+            let hidden = try hiddenEvidence(db, caseID, from: actor)
+            let ev = try db.query("SELECT id, title FROM evidence WHERE case_id = ? AND title LIKE ? ESCAPE '\\' ORDER BY created_at;",
+                                  [.text(caseID.uuidString), .text(like)]).filter { !hidden.contains($0.s(0) ?? "") }.compactMap { $0.s(1) }
             let tk = try db.query("SELECT text FROM case_tasks WHERE case_id = ? AND text LIKE ? ESCAPE '\\' ORDER BY at;",
                                   [.text(caseID.uuidString), .text(like)]).compactMap { $0.s(0) }
             return .available(ev + tk)

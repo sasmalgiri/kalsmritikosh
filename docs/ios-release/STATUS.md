@@ -183,9 +183,19 @@ layouts are built — record beside its passages on iPad — but not seen); no p
 Health papers (`ind.health-scope`) and family papers marked sensitive (`ind.family-records`) are restricted whatever the
 form says (`CaseExpansionRules.alwaysRestricted`, shared): only people with work or review rights in the case see the record,
 it never goes into an output, and a paper selected in a health scope goes into a shared copy, emergency binder or handover
-binder only when the person ticks "Include selected health papers on purpose" and the recipient is one of the people the
-health scope allows. The evidence items themselves follow the case's ordinary evidence access (a viewer of the case can
-open the scanned paper); only the health record and outputs are restricted.
+binder only when the person ticks "Include selected health or sensitive family papers on purpose" and the recipient is one
+of the people the record allows. Since the 2026-12-14 privacy fix (CaseStoreRestricted.swift, RestrictedEvidenceTests) the
+restriction also covers the evidence item and everything made from it: a health paper or sensitive family paper is
+visible only to the people its record names and the case owner — the item, its parts, page text, scan PDF, thumbnail,
+passages and search hits, its place in coverage and page gaps, passages other records cite from it, review flags and its
+title in notes — and stays so after a relaunch. A colleague's copy leaves it out (with everything made from it) and lists
+the omission in the package and on screen, unless the sender includes it on purpose for a colleague the record names
+(refused otherwise); restricted records the colleague may not see are left out too. The person's own devices and backups
+keep everything (encrypted). The same gap existed for other restricted categories and is closed the same way: the
+evidence of any record kept restricted (an HR witness note, a privileged document in a restricted privilege-log entry)
+and a protected journalist source's material (permission not on the record) are visible only to people with work or
+review rights and the owner; a restricted record's item never goes into an output; a protected source's material is
+still quoted under the journalist's rule with the identity withheld.
 
 ### Final reconciliation (2026-12-14): 65 pilot + 103 expansion = 168
 

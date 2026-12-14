@@ -285,6 +285,8 @@ extension CaseStore {
             let revision: Int
             if let caseID {
                 role = try require(.read, actor, caseID, intended: id.uuidString)
+                // A restricted item (a health paper, a protected source's material …) only for the people its records allow.
+                try requireOpenable(db, id, in: caseID, actor)
                 revision = try currentRevision(db, caseID)
             } else {
                 guard r.s(4) == actor.name else { return .unavailable(CaseUnavailable(reason: .notPermitted, intended: id.uuidString)) }
@@ -328,7 +330,10 @@ extension CaseStore {
             let rows: [[CaseSQL.Value]]
             if let caseID {
                 _ = try require(.read, actor, caseID, intended: caseID.uuidString)
+                // Restricted items this person may not open are not listed (not even their titles).
+                let hidden = try hiddenEvidence(db, caseID, from: actor)
                 rows = try db.query("SELECT id FROM evidence WHERE case_id = ? ORDER BY created_at DESC, id;", [.text(caseID.uuidString)])
+                    .filter { !hidden.contains(($0.s(0) ?? "").uppercased()) }
             } else {
                 rows = try db.query("SELECT id FROM evidence WHERE case_id IS NULL AND collector = ? ORDER BY created_at DESC, id;", [.text(actor.name)])
             }
@@ -369,7 +374,10 @@ extension CaseStore {
             }
             let caseID = r.s(0).flatMap(UUID.init(uuidString:))
             let role: CaseAccessRole
-            if let caseID { role = try require(.work, actor, caseID) } else {
+            if let caseID {
+                role = try require(.work, actor, caseID)
+                try requireOpenable(db, evidenceID, in: caseID, actor)
+            } else {
                 guard r.s(1) == actor.name else { return .unavailable(CaseUnavailable(reason: .notPermitted, intended: nil)) }
                 role = .owner
             }

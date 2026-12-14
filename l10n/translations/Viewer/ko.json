@@ -2057,7 +2057,7 @@
  "jobfield.exchange": "무슨 일이 있었는지",
  "jobfield.gapNote": "빠지거나 부족한 부분",
  "jobfield.healthDocuments": "선택한 건강 서류",
- "jobfield.healthRecordsIncluded": "선택한 건강 서류를 의도적으로 포함하기",
+ "jobfield.healthRecordsIncluded": "선택한 건강 서류 또는 민감한 가족 서류를 의도적으로 포함하기",
  "jobfield.intendedRecipients": "누구에게 무엇을 전달할지",
  "jobfield.issueKind": "문제의 종류",
  "jobfield.issuedBy": "발급 기관",
@@ -2168,5 +2168,13 @@
  "report.ind.exchanges": "지금까지: %1$@건 요청, %2$@건 발송, %3$@건 응답 수신",
  "report.ind.checklist": "체크리스트: 요건 %1$@건 — %2$@건 충족, %3$@건 일부 충족, %4$@건 미발송",
  "report.ind.binderItem": "%1$@(버전 %2$@)",
- "jobs.restrict.forced": "건강 서류와 민감한 가족 서류는 항상 비공개로 유지됩니다."
+ "jobs.restrict.forced": "건강 서류와 민감한 가족 서류는 항상 비공개로 유지됩니다.",
+ "problem.restrictedEvidence": "제한된 자료나 그 자료에서 읽은 텍스트는 볼 수 있도록 허용된 수신자를 위해 의도적으로 포함한 경우에만 사건 밖으로 나갑니다.",
+ "jobrule.ind.sensitiveNotChosen": "민감한 가족 서류가 선택되어 있습니다. 이러한 서류를 포함하기로 선택한 경우에만 나갑니다.",
+ "jobrule.ind.sensitiveRecipientNotAllowed": "이 수신자는 민감한 가족 서류를 받도록 허용된 사람이 아닙니다.",
+ "report.restrictedLimits": "제한된 자료 %1$@건은 이 보고서에 설명되어 있지 않습니다.",
+ "transfer.restricted.note": "제한된 서류(건강 서류, 민감한 가족 서류, 제한된 기록의 자료, 보호된 출처의 자료)는 동료용 사본에서 제외되며 제외된 것으로 표시됩니다. 볼 수 있도록 허용된 동료를 위해 의도적으로만 포함하세요.",
+ "transfer.restricted.include": "“%1$@” 의도적으로 포함",
+ "transfer.restricted.allowed": "대상: %1$@",
+ "transfer.omitted": "동료 사본에서 제외됨: 제한된 자료 %1$@건, 제한된 기록 %2$@건."
 }

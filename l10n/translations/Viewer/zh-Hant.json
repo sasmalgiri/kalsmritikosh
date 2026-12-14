@@ -2057,7 +2057,7 @@
  "jobfield.exchange": "發生的情況",
  "jobfield.gapNote": "缺少或不足之處",
  "jobfield.healthDocuments": "已選擇的健康文件",
- "jobfield.healthRecordsIncluded": "特意包含已選的健康文件",
+ "jobfield.healthRecordsIncluded": "特意包含已選的健康文件或敏感家庭文件",
  "jobfield.intendedRecipients": "誰應該收到什麼",
  "jobfield.issueKind": "問題類型",
  "jobfield.issuedBy": "簽發機構",
@@ -2168,5 +2168,13 @@
  "report.ind.exchanges": "目前爲止：已要求%1$@項，已寄出%2$@項，已收到回覆%3$@項",
  "report.ind.checklist": "覈對清單：共%1$@項要求 — 已滿足%2$@項，部分滿足%3$@項，未寄出%4$@項",
  "report.ind.binderItem": "%1$@（版本%2$@）",
- "jobs.restrict.forced": "健康文件及敏感家庭文件始終受限查看。"
+ "jobs.restrict.forced": "健康文件及敏感家庭文件始終受限查看。",
+ "problem.restrictedEvidence": "受限的資料或從中讀取的文字，只有在特意為獲准查看的收件人包含時才會離開案件。",
+ "jobrule.ind.sensitiveNotChosen": "已選擇一份敏感家庭文件；只有在您選擇包含此類文件時才會發出。",
+ "jobrule.ind.sensitiveRecipientNotAllowed": "此收件人不是獲准接收該敏感家庭文件的人。",
+ "report.restrictedLimits": "本報告未描述 %1$@ 項受限資料。",
+ "transfer.restricted.note": "受限文件（健康文件、敏感家庭文件、受限記錄的資料、受保護來源的資料）不會放入給同事的副本，並會列為已省略。只有在為獲准查看的同事特意包含時才包含。",
+ "transfer.restricted.include": "特意包含「%1$@」",
+ "transfer.restricted.allowed": "僅限：%1$@",
+ "transfer.omitted": "同事副本中已省略：%1$@ 項受限資料，%2$@ 筆受限記錄。"
 }

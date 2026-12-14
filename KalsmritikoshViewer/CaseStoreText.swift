@@ -156,7 +156,9 @@ extension CaseStore {
     /// The item's case, with the actor's permission for `op` checked (the inbox has no shared work).
     func requireEvidence(_ id: UUID, _ op: CaseAccessOperation, _ actor: CaseActor) throws -> (caseID: UUID, role: CaseAccessRole) {
         guard let caseID = try caseOf(evidence: id) else { throw CaseUnavailable(reason: .notPermitted, intended: id.uuidString) }
-        return (caseID, try require(op, actor, caseID, intended: id.uuidString))
+        let role = try require(op, actor, caseID, intended: id.uuidString)
+        try requireOpenable(try ledger(), id, in: caseID, actor)
+        return (caseID, role)
     }
 
     func log(_ db: CaseSQL, _ caseID: UUID, _ action: String, _ actor: CaseActor, _ role: CaseAccessRole, _ detail: String, _ date: Date) throws {
@@ -342,11 +344,12 @@ extension CaseStore {
     }
 
     /// Coverage now, computed from the case's sources (newest versions), their text and their scope.
-    func computeCoverage(_ db: CaseSQL, _ caseID: UUID) throws -> [CaseCoverageEntry] {
+    /// `hiding`: restricted items left out for the person asking (uppercased ids); the recorded coverage keeps every item.
+    func computeCoverage(_ db: CaseSQL, _ caseID: UUID, hiding: Set<String> = []) throws -> [CaseCoverageEntry] {
         let items = try db.query("SELECT id, title FROM evidence WHERE case_id = ? ORDER BY created_at, id;", [.text(caseID.uuidString)])
         var out: [CaseCoverageEntry] = []
         for r in items {
-            guard let id = r.s(0).flatMap(UUID.init(uuidString:)) else { continue }
+            guard let id = r.s(0).flatMap(UUID.init(uuidString:)), !hiding.contains(id.uuidString.uppercased()) else { continue }
             let newest = try newestParts(db, id)
             let language = try evidenceLanguage(db, id)
             if let scope = try setting(db, id, "scope"), scope.value == "out" {
@@ -392,7 +395,7 @@ extension CaseStore {
             _ = try require(.read, actor, caseID, intended: caseID.uuidString)
             let db = try ledger()
             let rev = try db.query("SELECT COALESCE(MAX(index_revision), 0) FROM coverage_index WHERE case_id = ?;", [.text(caseID.uuidString)]).first?.i(0) ?? 0
-            return CaseCoverage(indexRevision: rev, entries: try computeCoverage(db, caseID))
+            return CaseCoverage(indexRevision: rev, entries: try computeCoverage(db, caseID, hiding: try hiddenEvidence(db, caseID, from: actor)))
         }
     }
 
@@ -400,17 +403,21 @@ extension CaseStore {
     func recordedCoverage(of caseID: UUID, revision: Int, as actor: CaseActor) -> CaseOutcome<[CaseCoverageStatus]> {
         outcome(caseID.uuidString) {
             _ = try require(.read, actor, caseID)
-            return try ledger().query("SELECT status FROM coverage_records WHERE case_id = ? AND index_revision = ? ORDER BY evidence_id;",
-                                      [.text(caseID.uuidString), .int(Int64(revision))]).compactMap { $0.s(0).flatMap(CaseCoverageStatus.init(rawValue:)) }
+            let db = try ledger()
+            let hidden = try hiddenEvidence(db, caseID, from: actor)
+            return try db.query("SELECT evidence_id, status FROM coverage_records WHERE case_id = ? AND index_revision = ? ORDER BY evidence_id;",
+                                [.text(caseID.uuidString), .int(Int64(revision))])
+                .filter { !hidden.contains(($0.s(0) ?? "").uppercased()) }.compactMap { $0.s(1).flatMap(CaseCoverageStatus.init(rawValue:)) }
         }
     }
 
     /// The current passages of in-scope sources of ONE case (newest versions only).
-    func currentPassages(_ db: CaseSQL, _ caseID: UUID, matching words: String?) throws -> [CasePassageHit] {
+    /// `hiding`: restricted items the person asking may not open (uppercased ids) — never searched for them.
+    func currentPassages(_ db: CaseSQL, _ caseID: UUID, matching words: String?, hiding: Set<String> = []) throws -> [CasePassageHit] {
         let items = try db.query("SELECT id, title, kind FROM evidence WHERE case_id = ? ORDER BY created_at, id;", [.text(caseID.uuidString)])
         var out: [CasePassageHit] = []
         for r in items {
-            guard let id = r.s(0).flatMap(UUID.init(uuidString:)) else { continue }
+            guard let id = r.s(0).flatMap(UUID.init(uuidString:)), !hiding.contains(id.uuidString.uppercased()) else { continue }
             if try setting(db, id, "scope")?.value == "out" { continue }
             let newest = try newestParts(db, id)
             for p in newest.parts {
@@ -438,8 +445,10 @@ extension CaseStore {
             let trimmed = words.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { throw CaseUnavailable(reason: .incomplete, intended: words) }
             let rev = try db.query("SELECT COALESCE(MAX(index_revision), 0) FROM coverage_index WHERE case_id = ?;", [.text(caseID.uuidString)]).first?.i(0) ?? 0
-            let coverage = CaseCoverage(indexRevision: rev, entries: try computeCoverage(db, caseID))
-            return CaseSearchResult(words: trimmed, hits: try currentPassages(db, caseID, matching: trimmed), coverage: coverage)
+            // A restricted item the person may not open is neither searched nor listed among the limits.
+            let hidden = try hiddenEvidence(db, caseID, from: actor)
+            let coverage = CaseCoverage(indexRevision: rev, entries: try computeCoverage(db, caseID, hiding: hidden))
+            return CaseSearchResult(words: trimmed, hits: try currentPassages(db, caseID, matching: trimmed, hiding: hidden), coverage: coverage)
         }
     }
 
@@ -471,6 +480,7 @@ extension CaseStore {
                 throw CaseUnavailable(reason: .recordMissing, intended: id.uuidString)
             }
             _ = try require(.read, actor, caseID, intended: id.uuidString)
+            try requireOpenable(db, ev, in: caseID, actor)
             return (r.s(6) ?? "", ev, r.s(2) ?? "", CaseLocatorKind(rawValue: r.s(3) ?? "") ?? .page, r.d(4) ?? 0, r.d(5) ?? 0)
         }
     }
@@ -552,6 +562,7 @@ extension CaseStore {
         outcome(caseID.uuidString) {
             _ = try require(.read, actor, caseID)
             let db = try ledger()
+            let hidden = try hiddenEvidence(db, caseID, from: actor)
             let rows = try db.query("""
                 SELECT f.id, f.owner_kind, f.owner_id, f.citation_id, f.evidence_id, f.old_version, f.new_version, f.old_text,
                        (SELECT COUNT(*) FROM review_flag_closures k WHERE k.flag_id = f.id), c.part
@@ -562,7 +573,8 @@ extension CaseStore {
                 let closed = (r.i(8) ?? 0) > 0
                 if closed && !includeClosed { continue }
                 guard let id = r.s(0).flatMap(UUID.init(uuidString:)), let owner = r.s(2).flatMap(UUID.init(uuidString:)),
-                      let cite = r.s(3).flatMap(UUID.init(uuidString:)), let ev = r.s(4).flatMap(UUID.init(uuidString:)) else { continue }
+                      let cite = r.s(3).flatMap(UUID.init(uuidString:)), let ev = r.s(4).flatMap(UUID.init(uuidString:)),
+                      !hidden.contains(ev.uuidString.uppercased()) else { continue }
                 out.append(CaseReviewFlag(id: id, ownerKind: r.s(1) ?? "", ownerID: owner, citationID: cite, evidenceID: ev,
                                           oldVersion: r.i(5) ?? 0, newVersion: r.i(6) ?? 0, oldText: r.s(7) ?? "",
                                           newText: try newText(db, ev, part: r.i(9) ?? 0), closed: closed))
