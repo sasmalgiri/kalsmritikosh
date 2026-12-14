@@ -58,6 +58,8 @@ struct ProfessionalExpansionTests {
         #expect(counts["law"] == 15)
         #expect(counts["hr"] == 10)
         #expect(counts["fa"] == 9)
+        #expect(counts["siu"] == 9)
+        #expect(CaseJobCatalog.expansion.count == 53)
         #expect(Set(CaseJobCatalog.all.map(\.id)).count == CaseJobCatalog.all.count, "job IDs are unique")
         for p in ["investigator", "lawyer", "compliance", "forensicAccountant", "siu"] {
             let jobs = CaseJobCatalog.jobs(forPersona: p)
@@ -574,7 +576,7 @@ struct ProfessionalExpansionTests {
 
         // fa.root-cause — only established movements; sensitivity written down.
         let rootCause = try await f.exercise("fa.root-cause", ["controlWeakness": "Single approval for transfers above EUR 100,000", "movements": r1.id.uuidString,
-                                                               "sensitivity": "If R1 was approved by two people the link fails", "proposedCause": "No dual approval",
+                                                               "assumptionSensitivity": "If R1 was approved by two people the link fails", "proposedCause": "No dual approval",
                                                                "mechanism": "Payment released by one user", "sequence": "Rule disabled in August; R1 in September",
                                                                "alternatives": "Approval outside the system", "determination": "established"],
                                              broken: [(["movements": ""], "movements:required")], in: c.id)
@@ -606,5 +608,103 @@ struct ProfessionalExpansionTests {
                                                                  reason: "Reported", recipient: "Audit committee", reopenConditions: "New records", in: c.id, as: f.owner).value)
         #expect(closed.unresolved.contains("fa.doc-reliability: Kappa Ltd 7781 — open"))
         #expect(closed.unresolved.contains("fa.analysis: Compare the October opening balance — "))
+    }
+
+    @Test("Insurance SIU (9 expansion jobs): indicators and alternative explanations → claimant details → confirm party identity → prior claims → verify supporting records → plan interview or examination → cause of loss → referrals and recoveries → review referral outcomes; a reviewed identity match lets the SIU report call the identity confirmed")
+    func siuExpansion() async throws {
+        let f = try await PilotFixture.make("siux"); defer { f.cleanUp() }
+        var store = f.store
+        let c = try await f.openCase("Claim 26-0042 water damage", .siu, country: "GB", assignment: "siu.investigation", jurisdiction: nil, recipients: ["Claims manager"])
+        _ = try await f.source("Claim form", ["Claimant: Mara Lind, 12 Elm Road.", "Water damage from a burst pipe on 3 January 2026, kitchen ruined."], in: c.id)
+        let invoice = try await f.source("Plumber invoice", ["Repair of burst pipe at 12 Elm Road, 4 January 2026, invoice 5521 from AquaFix."], in: c.id)
+        _ = try await f.source("Policy register", ["Policyholder M. Lind, date of birth 1984-05-02, 12 Elm Road."], in: c.id)
+        _ = try await f.source("Prior claims (local records)", ["Claim C-2024-118: water damage, 12 Elm Road, 2024-11-02."], in: c.id)
+        let engineer = try await f.source("Engineer report", ["The pipe failed from corrosion.", "Damage consistent with a slow leak over weeks."], in: c.id)
+
+        // siu.red-flags — an indicator beside its ordinary explanations, cited, open until tested.
+        let flag = try await f.exercise("siu.red-flags", ["indicator": "Second water claim at the address in 14 months",
+                                                          "ordinaryExplanations": "Old pipework; a genuine recurrence",
+                                                          "distinguishingEvidence": "Repair records of the 2024 claim", "weight": "notYetTested"],
+                                        citing: [try await f.cite("C-2024-118", in: c.id)], broken: [(["weight": "explained"], "reasons:required")], in: c.id)
+        #expect(await store.saveJobRecord("siu.red-flags", fields: flag.fields, in: c.id, as: f.worker).unavailable?.intended == "passages:required")
+
+        // siu.claimant-workup — each person's connection to the loss from a permitted record.
+        let claimant = try await f.exercise("siu.claimant-workup", ["name": "Mara Lind", "partyRole": "claimant", "connectionToLoss": "Occupier of 12 Elm Road",
+                                                                    "insuredProperty": "12 Elm Road", "recordBasis": "Claim form and policy register"],
+                                            citing: [try await f.cite("Claimant: Mara Lind", in: c.id)], broken: [(["recordBasis": ""], "recordBasis:required")], in: c.id)
+
+        // siu.identity — the claimant and the policyholder linked on the date of birth, by a reviewer; until then the report keeps it tentative.
+        let both = [try await f.cite("Claimant: Mara Lind", .accountA, in: c.id), try await f.cite("Policyholder M. Lind", .accountB, in: c.id)]
+        let identity = try await f.exercise("siu.identity", ["candidateA": "Mara Lind", "candidateB": "M. Lind", "identifiersCompared": "Address and date of birth",
+                                                             "independentIdentifier": "Date of birth 1984-05-02 with the same address", "decision": "mergeConfirmed",
+                                                             "reasons": "Same address and date of birth on the policy", "linksTo": "Prior claim C-2024-118"],
+                                             citing: both, broken: [(["independentIdentifier": "M. Lind"], "independentIdentifier:identity.nameIsNotIdentifier")], in: c.id)
+        let report = ["recipient": "Claims manager", "searchKind": "localRecords", "searchSource": "Insurer's claim system", "searchResult": "One prior claim at the address",
+                      "establishedFacts": "Second water claim in 14 months", "unresolvedIndicators": "Slow leak against a burst", "alternativeExplanations": "Old pipework",
+                      "identityStatus": "confirmed", "identityBasis": "Reviewed identity match (siu.identity)", "disposition": "returnToClaims"]
+        #expect(await store.saveJobRecord("siu.referral-report", fields: report, in: c.id, as: f.worker).unavailable?.intended == "identityStatus:siu.identityNotDecided")
+        #expect(await store.decideJobRecord(identity.id, accept: true, note: "Date of birth checked", as: f.reviewer).value?.status == .accepted)
+        #expect(await store.saveJobRecord("siu.referral-report", fields: report, in: c.id, as: f.worker).value != nil, "a reviewed match is a decision")
+
+        // siu.prior-claims — an outside search names its authority (the shared SIUSearchKind rule).
+        let prior = try await f.exercise("siu.prior-claims", ["priorClaim": "C-2024-118", "lossDay": "2024-11-02", "property": "12 Elm Road", "overlap": "sameProperty",
+                                                              "relevance": "Same kitchen pipework, 14 months earlier", "searchKind": "localRecords"],
+                                          broken: [(["searchKind": "authorizedExternalSearch"], "authority:siu.authorityRequired")], in: c.id)
+
+        // siu.source-vetting — a record that is not independent is confirmed with its maker; pending stays open.
+        let vetting = try await f.exercise("siu.source-vetting", ["item": invoice.id.uuidString, "originality": "copy", "contemporary": "yes", "independent": "no",
+                                                                  "confirmationSought": "AquaFix office", "confirmationStatus": "confirmationPending",
+                                                                  "reasons": "Invoice supplied by the claimant"],
+                                           broken: [(["confirmationStatus": "notSought"], "confirmationStatus:siu.confirmationNeeded")], in: c.id)
+
+        // siu.euo-prep — an examination under oath only through an authorised professional; planned stays open.
+        let euo = try await f.exercise("siu.euo-prep", ["interviewee": "Mara Lind", "topics": "Discovery of the leak", "questions": "When did you first notice water?",
+                                                        "exhibits": engineer.id.uuidString, "interviewStatus": "planned", "underOath": "yes",
+                                                        "authorisedProfessional": "Panel solicitor"],
+                                       broken: [(["authorisedProfessional": ""], "authorisedProfessional:required")], in: c.id)
+
+        // siu.causation — the proposed cause against the specialist evidence; not established while a link is open.
+        let cause = try await f.exercise("siu.causation", ["extentOfLoss": "Kitchen floor and units", "specialistEvidence": "Engineer: corrosion, slow leak",
+                                                           "proposedCause": "Sudden burst pipe", "mechanism": "Pipe split under pressure", "sequence": "Burst 3 January, repair 4 January",
+                                                           "alternatives": "Slow leak over weeks", "determination": "notEstablished"],
+                                         citing: [try await f.cite("slow leak over weeks", .contradicts, in: c.id)],
+                                         broken: [(["determination": "established", "unresolvedLinks": "Age of the water staining"], "determination:causal.unresolvedLinks")], in: c.id)
+
+        // siu.recovery-actions and siu.action-review — approved, acknowledged on a date; the actual recovery reconciled.
+        let recovery = try await f.exercise("siu.recovery-actions", ["task": "Recovery request to AquaFix's insurer", "owner": "Joe", "dueDay": "2026-04-30",
+                                                                     "status": "acknowledged", "basis": "Faulty earlier repair", "expectedEvidence": "Payment received",
+                                                                     "actionKind": "recoveryRequest", "sentTo": "AquaFix's liability insurer", "approvedBy": "Asha",
+                                                                     "acknowledgedOn": "2026-03-02", "expectedAmount": "4000.00 EUR"],
+                                            broken: [(["acknowledgedOn": ""], "acknowledgedOn:required"), (["approvedBy": "Claims desk"], "approvedBy:member")], in: c.id)
+        let outcome = try await f.exercise("siu.action-review", ["actionReviewed": recovery.id.uuidString, "reviewDay": "2026-05-10", "reviewedBy": "Ravi",
+                                                                 "evidenceInspected": "Remittance of 5 May", "assessment": "partiallyEffective", "recurrence": "noRecurrence",
+                                                                 "furtherAction": "Chase the balance", "referralResponse": "Liability accepted in part",
+                                                                 "amountReceived": "2500.00 EUR", "assessmentChanged": "yes",
+                                                                 "fileUpdate": "Engineer's slow-leak finding added to the red-flag worksheet"],
+                                         broken: [(["amountReceived": "2500.00 USD"], "amountReceived:fa.currencyMismatch"), (["fileUpdate": ""], "fileUpdate:required")],
+                                         in: c.id, as: f.owner)
+        #expect(await store.jobRecordNotes(outcome.id, as: f.owner).value == ["Reviews: Recovery request to AquaFix's insurer — owner Joe, due 2026-04-30",
+                                                                              "Expected less received: EUR 1,500.00"])
+
+        _ = await store.saveJobDraft("siu.red-flags", record: nil, fields: ["indicator": "Late notification"], in: c.id, as: f.worker)
+
+        // The engineer's report amended: the cause assessment citing it is marked; its first passage kept.
+        _ = try await f.amend(engineer, ["The pipe failed from corrosion.", "Damage consistent with a slow leak over weeks.", "Addendum: staining at least six weeks old."],
+                              reason: "Engineer's addendum")
+        #expect(await store.jobRecord(cause.id, as: f.owner).value?.status == .needsReview)
+        #expect(await store.jobRecord(cause.id, revision: 1, as: f.owner).value?.citations.first?.quote == "Damage consistent with a slow leak over weeks.")
+        #expect(await store.jobRecord(identity.id, as: f.owner).value?.status == .accepted, "records that do not cite it are untouched")
+
+        store = await f.relaunch()
+        await f.reopened([flag, claimant, identity, prior, vetting, euo, cause, recovery, outcome], on: store)
+        #expect(await store.jobDraft("siu.red-flags", record: nil, in: c.id, as: f.worker).value == ["indicator": "Late notification"])
+
+        let closed = try #require(await store.closeWithJobRecord("siu.closure", fields: ["disposition": "returnToClaims", "authorisedBy": "Asha",
+                                                                                          "retention": "SIU file", "reopenTrigger": "AquaFix confirms the invoice"],
+                                                                 reason: "Returned to claims", recipient: "Claims manager", reopenConditions: "New evidence", in: c.id, as: f.owner).value)
+        #expect(closed.unresolved.contains("siu.red-flags: Second water claim at the address in 14 months — notYetTested"))
+        #expect(closed.unresolved.contains("siu.source-vetting: Invoice supplied by the claimant — confirmationPending"))
+        #expect(closed.unresolved.contains("siu.euo-prep: Mara Lind — planned"))
+        #expect(closed.unresolved.contains { $0.hasPrefix("siu.causation: Sudden burst pipe — needs review") })
     }
 }

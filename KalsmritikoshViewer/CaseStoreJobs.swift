@@ -328,7 +328,11 @@ extension CaseStore {
             // A similar name stays a tentative identity until a reviewer has decided the two people are the same.
             guard v["identityStatus"] == "confirmed" else { return [] }
             let decided = try db.query("SELECT COUNT(*) FROM identity_decisions WHERE case_id = ? AND decision = 'same';", [.text(caseID.uuidString)]).first?.i(0) ?? 0
-            return decided == 0 ? [CaseJobProblem("identityStatus", "siu.identityNotDecided")] : []
+            // …or a reviewer accepted an identity match (siu.identity) at its newest revision, not since reversed.
+            let matched = try jobRecordRows(db, caseID, jobID: "siu.identity", restrictedVisible: true).contains {
+                $0.status == .accepted && $0.fields["decision"] == IdentityDecisionKind.mergeConfirmed.rawValue
+            }
+            return decided == 0 && !matched ? [CaseJobProblem("identityStatus", "siu.identityNotDecided")] : []
         case "res.bibliography":
             // Every quotation audited in the extract cites an item whose archival reference is in the bibliography.
             let entries = Set(CaseJobRules.ids(v["entries"]))

@@ -38,7 +38,7 @@ extension CaseStore {
             let split = try linked(db, v, "familyOf").contains { $0.fields["responsiveness"] != v["responsiveness"] }
             if split && CaseProfessionRules.blank(v, "reasons") { out.append(CaseJobProblem("familyOf", "law.familySplitNeedsReason")) }
         case "fa.funds-tracing": out += try tracingHop(db, v, caseID, revising: revising)
-        case "fa.recovery-review":
+        case "fa.recovery-review", "siu.action-review":
             // Received and expected in one currency.
             if let got = CaseJobRules.money(v["amountReceived"] ?? ""), let a = try linked(db, v, "actionReviewed").first,
                let want = CaseJobRules.money(a.fields["expectedAmount"] ?? ""), want.currency != got.currency {
@@ -135,7 +135,7 @@ extension CaseStore {
                                                                      r.fields["toAccount"] ?? "", cur + " " + FAMoney.format(traced, currency: cur),
                                                                      cur + " " + FAMoney.format(FAReversalRule.magnitude(left) - traced, currency: cur))))
             }
-        case "fa.recovery-review":
+        case "fa.recovery-review", "siu.action-review":
             if let got = CaseJobRules.money(r.fields["amountReceived"] ?? ""), let a = try linked(db, r.fields, "actionReviewed").first,
                let want = CaseJobRules.money(a.fields["expectedAmount"] ?? ""), want.currency == got.currency {
                 let short = want.currency + " " + FAMoney.format(want.value - got.value, currency: want.currency)

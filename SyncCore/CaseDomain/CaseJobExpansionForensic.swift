@@ -60,7 +60,7 @@ extension CaseJobCatalog {
         causal("fa.root-cause", .forensicAccountant, order: 12, [
             CaseJobField("controlWeakness", .text, required: true),
             CaseJobField("movements", .records, required: true, recordsOf: ["fa.tracing-schedule"]),
-            CaseJobField("sensitivity", .longText, required: true),
+            CaseJobField("assumptionSensitivity", .longText, required: true),
         ]),
         actions("fa.recovery", .forensicAccountant, order: 14, [
             CaseJobField("responsibleParty", .text, required: true), CaseJobField("expectedAmount", .money, required: true),

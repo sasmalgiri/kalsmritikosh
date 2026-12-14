@@ -63,6 +63,16 @@ nonisolated enum ExpansionJobWords {
         case "fa.root-cause": return ViewerText.text("job.fa.root-cause", "Assess control failures", language: l)
         case "fa.recovery": return ViewerText.text("job.fa.recovery", "Recovery schedule", language: l)
         case "fa.recovery-review": return ViewerText.text("job.fa.recovery-review", "Reconcile recoveries", language: l)
+        // Insurance SIU
+        case "siu.red-flags": return ViewerText.text("job.siu.red-flags", "Indicators and alternative explanations", language: l)
+        case "siu.claimant-workup": return ViewerText.text("job.siu.claimant-workup", "Claimant details", language: l)
+        case "siu.identity": return ViewerText.text("job.siu.identity", "Confirm party identity", language: l)
+        case "siu.prior-claims": return ViewerText.text("job.siu.prior-claims", "Prior claims review", language: l)
+        case "siu.source-vetting": return ViewerText.text("job.siu.source-vetting", "Verify supporting records", language: l)
+        case "siu.euo-prep": return ViewerText.text("job.siu.euo-prep", "Plan interview or examination", language: l)
+        case "siu.causation": return ViewerText.text("job.siu.causation", "Assess cause of loss", language: l)
+        case "siu.recovery-actions": return ViewerText.text("job.siu.recovery-actions", "Track referrals and recoveries", language: l)
+        case "siu.action-review": return ViewerText.text("job.siu.action-review", "Review referral outcomes", language: l)
         default: return nil
         }
     }
@@ -246,10 +256,37 @@ nonisolated enum ExpansionJobWords {
         case "reproducedBy": return ViewerText.text("jobfield.reproducedBy", "Reproduced by", language: l)
         case "controlWeakness": return ViewerText.text("jobfield.controlWeakness", "Control weakness", language: l)
         case "movements": return ViewerText.text("jobfield.movements", "Established movements", language: l)
-        case "sensitivity": return ViewerText.text("jobfield.sensitivity", "Sensitivity to assumptions", language: l)
+        case "assumptionSensitivity": return ViewerText.text("jobfield.assumptionSensitivity", "Sensitivity to assumptions", language: l)
         case "responsibleParty": return ViewerText.text("jobfield.responsibleParty", "Responsible party", language: l)
         case "expectedAmount": return ViewerText.text("jobfield.expectedAmount", "Expected amount", language: l)
-        case "amountReceived": return ViewerText.text("jobfield.amountReceived", "Amount actually received", language: l)
+        // Insurance SIU
+        case "indicator": return ViewerText.text("jobfield.indicator", "Indicator", language: l)
+        case "ordinaryExplanations": return ViewerText.text("jobfield.ordinaryExplanations", "Ordinary explanations", language: l)
+        case "distinguishingEvidence": return ViewerText.text("jobfield.distinguishingEvidence", "Evidence that would tell them apart", language: l)
+        case "weight": return ViewerText.text("jobfield.weight", "Weighed", language: l)
+        case "connectionToLoss": return ViewerText.text("jobfield.connectionToLoss", "Connection to the loss", language: l)
+        case "insuredProperty": return ViewerText.text("jobfield.insuredProperty", "Insured property", language: l)
+        case "recordBasis": return ViewerText.text("jobfield.recordBasis", "Permitted record used", language: l)
+        case "linksTo": return ViewerText.text("jobfield.linksTo", "People, addresses or prior claims linked", language: l)
+        case "priorClaim": return ViewerText.text("jobfield.priorClaim", "Prior claim", language: l)
+        case "lossDay": return ViewerText.text("jobfield.lossDay", "Date of loss", language: l)
+        case "property": return ViewerText.text("jobfield.property", "Property", language: l)
+        case "overlap": return ViewerText.text("jobfield.overlap", "Overlap", language: l)
+        case "relevance": return ViewerText.text("jobfield.relevance", "Why the match is relevant", language: l)
+        case "originality": return ViewerText.text("jobfield.originality", "Original or copy", language: l)
+        case "contemporary": return ViewerText.text("jobfield.contemporary", "Made at the time", language: l)
+        case "confirmationSought": return ViewerText.text("jobfield.confirmationSought", "Confirmation sought from", language: l)
+        case "confirmationStatus": return ViewerText.text("jobfield.confirmationStatus", "Confirmation", language: l)
+        case "underOath": return ViewerText.text("jobfield.underOath", "Examination under oath", language: l)
+        case "authorisedProfessional": return ViewerText.text("jobfield.authorisedProfessional", "Authorised professional conducting it", language: l)
+        case "extentOfLoss": return ViewerText.text("jobfield.extentOfLoss", "Extent of loss", language: l)
+        case "specialistEvidence": return ViewerText.text("jobfield.specialistEvidence", "Specialist evidence", language: l)
+        case "actionKind": return ViewerText.text("jobfield.actionKind", "Kind of action", language: l)
+        case "sentTo": return ViewerText.text("jobfield.sentTo", "Sent to", language: l)
+        case "acknowledgedOn": return ViewerText.text("jobfield.acknowledgedOn", "Acknowledged on", language: l)
+        case "referralResponse": return ViewerText.text("jobfield.referralResponse", "Response received", language: l)
+        case "assessmentChanged": return ViewerText.text("jobfield.assessmentChanged", "New evidence changes the assessment", language: l)
+        case "fileUpdate": return ViewerText.text("jobfield.fileUpdate", "How the file was updated", language: l)
         default: return nil
         }
     }
@@ -367,6 +404,25 @@ nonisolated enum ExpansionJobWords {
         case "periodComparison": return ViewerText.text("jobchoice.periodComparison", "Comparison of periods", language: l)
         case "matched": return ViewerText.text("jobchoice.matched", "Matched", language: l)
         case "differed": return ViewerText.text("jobchoice.differed", "Differed", language: l)
+        // Insurance SIU
+        case "notYetTested": return ViewerText.text("jobchoice.notYetTested", "Not yet tested", language: l)
+        case "explained": return ViewerText.text("jobchoice.explained", "Explained", language: l)
+        case "stillUnexplained": return ViewerText.text("jobchoice.stillUnexplained", "Still unexplained", language: l)
+        case "claimant": return ViewerText.text("jobchoice.claimant", "Claimant", language: l)
+        case "insured": return ViewerText.text("jobchoice.insured", "Insured", language: l)
+        case "provider": return ViewerText.text("jobchoice.provider", "Provider", language: l)
+        case "sameProperty": return ViewerText.text("jobchoice.sameProperty", "Same property", language: l)
+        case "overlappingDates": return ViewerText.text("jobchoice.overlappingDates", "Overlapping dates", language: l)
+        case "both": return ViewerText.text("jobchoice.both", "Same property and overlapping dates", language: l)
+        case "noOverlap": return ViewerText.text("jobchoice.noOverlap", "No overlap", language: l)
+        case "original": return ViewerText.text("jobchoice.original", "Original", language: l)
+        case "copy": return ViewerText.text("jobchoice.copy", "Copy", language: l)
+        case "confirmedBySource": return ViewerText.text("jobchoice.confirmedBySource", "Confirmed by whoever made it", language: l)
+        case "notConfirmed": return ViewerText.text("jobchoice.notConfirmed", "Not confirmed", language: l)
+        case "confirmationPending": return ViewerText.text("jobchoice.confirmationPending", "Confirmation pending", language: l)
+        case "notSought": return ViewerText.text("jobchoice.notSought", "Not sought", language: l)
+        case "referral": return ViewerText.text("jobchoice.referral", "Referral", language: l)
+        case "recoveryRequest": return ViewerText.text("jobchoice.recoveryRequest", "Recovery request", language: l)
         default: return nil
         }
     }
@@ -406,6 +462,8 @@ nonisolated enum ExpansionJobWords {
         case "fa.tracedRowReversed": return ViewerText.text("jobrule.fa.tracedRowReversed", "This debit was reversed in full; there is nothing to trace.", language: l)
         case "fa.rowAlreadyTraced": return ViewerText.text("jobrule.fa.rowAlreadyTraced", "This debit is already traced by another hop; it would be counted twice.", language: l)
         case "fa.inExceedsOut": return ViewerText.text("jobrule.fa.inExceedsOut", "The incoming amount is larger than what remains of the debit.", language: l)
+        // Insurance SIU
+        case "siu.confirmationNeeded": return ViewerText.text("jobrule.siu.confirmationNeeded", "A record that is not independent needs confirmation sought from whoever made it.", language: l)
         default: return nil
         }
     }
