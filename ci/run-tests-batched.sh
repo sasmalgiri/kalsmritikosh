@@ -8,33 +8,46 @@
 # (832 at once on 2026-10-17). A batch keeps contention bounded, and a host restart costs
 # only that batch. Every test still runs; nothing is skipped.
 #
-# usage: ci/run-tests-batched.sh <derivedDataPath> <output.xcresult> [batches]
+# usage (one machine, every batch in turn — local runs):
+#   ci/run-tests-batched.sh <derivedDataPath> <output.xcresult> [batches]
+# usage (split across machines — the hosted CI matrix, 2026-12-14, see docs/ci/CI_MODES.md):
+#   ci/run-tests-batched.sh --prepare   <derivedDataPath> <workDir> [batches]
+#       build-for-testing, enumerate, write <workDir>/batch-1.txt … batch-N.txt (deterministic: the
+#       sorted suite list dealt round-robin) and <workDir>/batches.json (N, suite and test counts).
+#   ci/run-tests-batched.sh --run-batch <derivedDataPath> <workDir> <n>
+#       run batch n from the prepared lists with test-without-building against the .xctestrun in
+#       <derivedDataPath>/Build/Products (the products may come from another machine).
+#   ci/run-tests-batched.sh --merge     <workDir> <output.xcresult>
+#       check every batch bundle named by batches.json is present and executed tests, then merge.
 set -uo pipefail
 
-DERIVED="$1"
-OUT="$2"
-BATCHES="${3:-10}"
-WORK="$(dirname "$OUT")/batches"
-COMMON=(-project Kalsmritikosh.xcodeproj -scheme Kalsmritikosh -configuration Debug
-        -destination 'platform=macOS' -derivedDataPath "$DERIVED" -skipMacroValidation)
-# CI builds unsigned. KALS_SIGNED=1 keeps the project's signing for a local run (an unsigned host
-# cannot read a repository kept under ~/Downloads, which privacy protection guards).
-[ "${KALS_SIGNED:-0}" = 1 ] || COMMON+=(CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CODE_SIGNING_ALLOWED=NO)
+MODE=all
+case "${1:-}" in
+  --prepare|--run-batch|--merge) MODE="${1#--}"; shift ;;
+esac
 
-rm -rf "$WORK" "$OUT"
-mkdir -p "$WORK"
+COMMON_FOR() {
+  COMMON=(-project Kalsmritikosh.xcodeproj -scheme Kalsmritikosh -configuration Debug
+          -destination 'platform=macOS' -derivedDataPath "$1" -skipMacroValidation)
+  # CI builds unsigned. KALS_SIGNED=1 keeps the project's signing for a local run (an unsigned host
+  # cannot read a repository kept under ~/Downloads, which privacy protection guards).
+  [ "${KALS_SIGNED:-0}" = 1 ] || COMMON+=(CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CODE_SIGNING_ALLOWED=NO)
+}
 
-echo "== build-for-testing"
-xcodebuild "${COMMON[@]}" build-for-testing > "$WORK/build-for-testing.log" 2>&1 \
-  || { tail -50 "$WORK/build-for-testing.log"; echo "::error::build-for-testing failed"; exit 1; }
-
-echo "== enumerate"
-xcodebuild "${COMMON[@]}" test-without-building -enumerate-tests \
-  -test-enumeration-style flat -test-enumeration-format json \
-  -test-enumeration-output-path "$WORK/tests.json" > "$WORK/enumerate.log" 2>&1 \
-  || { tail -50 "$WORK/enumerate.log"; echo "::error::test enumeration failed"; exit 1; }
-
-python3 - "$WORK/tests.json" "$WORK" "$BATCHES" <<'PY'
+prepare() {  # <derived> <work> <batches>
+  local derived="$1" work="$2" batches="$3"
+  COMMON_FOR "$derived"
+  rm -rf "$work"
+  mkdir -p "$work"
+  echo "== build-for-testing"
+  xcodebuild "${COMMON[@]}" build-for-testing > "$work/build-for-testing.log" 2>&1 \
+    || { tail -50 "$work/build-for-testing.log"; echo "::error::build-for-testing failed"; return 1; }
+  echo "== enumerate"
+  xcodebuild "${COMMON[@]}" test-without-building -enumerate-tests \
+    -test-enumeration-style flat -test-enumeration-format json \
+    -test-enumeration-output-path "$work/tests.json" > "$work/enumerate.log" 2>&1 \
+    || { tail -50 "$work/enumerate.log"; echo "::error::test enumeration failed"; return 1; }
+  python3 - "$work/tests.json" "$work" "$batches" <<'PY'
 import json, sys
 path, work, n = sys.argv[1], sys.argv[2], int(sys.argv[3])
 d = json.load(open(path))
@@ -43,40 +56,107 @@ suites = sorted({"/".join(i.split("/")[:2]) for i in ids if i.count("/") >= 2})
 if not suites:
     sys.exit("no suites enumerated")
 # Round-robin over the sorted list keeps related (alphabetically adjacent) heavy suites apart.
+counts = []
 for b in range(n):
+    part = suites[b::n]
+    counts.append(len(part))
     with open(f"{work}/batch-{b + 1}.txt", "w") as f:
-        f.write("\n".join(suites[b::n]) + "\n")
+        f.write("\n".join(part) + "\n")
+json.dump({"batches": n, "suites": len(suites), "tests": len(ids), "suitesPerBatch": counts},
+          open(f"{work}/batches.json", "w"), indent=1)
 print(f"{len(ids)} tests in {len(suites)} suites -> {n} batches")
 PY
-[ $? -eq 0 ] || { echo "::error::could not split the suites into batches"; exit 1; }
+  [ $? -eq 0 ] || { echo "::error::could not split the suites into batches"; return 1; }
+}
 
-failed=0
-for n in $(seq 1 "$BATCHES"); do
-  b="batch-$n"
-  list="$WORK/$b.txt"
-  args=()
+# run_batch <work> <n> <xcodebuild destination/target args...>
+run_batch() {
+  local work="$1" n="$2"; shift 2
+  local b="batch-$n" list="$work/batch-$n.txt"
+  [ -s "$list" ] || { echo "::error::$b: no suite list at $list"; return 1; }
+  local args=()
   while IFS= read -r s; do [ -n "$s" ] && args+=("-only-testing:$s"); done < "$list"
+  [ "${#args[@]}" -gt 0 ] || { echo "::error::$b: the suite list is empty"; return 1; }
+  rm -rf "$work/$b.xcresult"
   echo "== $b (${#args[@]} suites) $(date +%H:%M:%S)"
   # -parallel-testing-enabled NO: the scheme marks the target parallelizable, and on the hosted runner
   # Xcode then starts two test-host clones that EACH ran the whole batch of Swift Testing suites — every
   # test executed twice (2026-11-07: 1,226 runs of 594 tests in batch 8), doubling the time until the
   # step's 75-minute limit cut batch 10 off, and two copies racing on one machine made tests flaky.
   # Swift Testing still runs the batch's tests concurrently inside the one host.
-  if xcodebuild "${COMMON[@]}" test-without-building -parallel-testing-enabled NO "${args[@]}" \
-       -resultBundlePath "$WORK/$b.xcresult" > "$WORK/$b.log" 2>&1; then
+  local rc=0
+  if xcodebuild "$@" -parallel-testing-enabled NO "${args[@]}" \
+       -resultBundlePath "$work/$b.xcresult" > "$work/$b.log" 2>&1; then
     echo "   passed"
   else
-    failed=1
+    rc=1
     echo "::error::$b failed"
-    grep -E "Test case .*' failed|hung before|Restarting after" "$WORK/$b.log" | sort -u | head -40
+    grep -E "Test case .*' failed|hung before|Restarting after" "$work/$b.log" | sort -u | head -40
   fi
   # The console log of every batch is uploaded as one test.log.
-  cat "$WORK/$b.log" >> test.log
-done
+  cat "$work/$b.log" >> test.log
+  return $rc
+}
 
-echo "== merge"
-bundles=("$WORK"/batch-*.xcresult)
-xcrun xcresulttool merge "${bundles[@]}" --output-path "$OUT" \
-  || { echo "::error::could not merge the batch result bundles"; exit 1; }
+merge() {  # <work> <out>
+  local work="$1" out="$2"
+  [ -s "$work/batches.json" ] || { echo "::error::no batches.json in $work — the batches were never prepared"; return 1; }
+  local n missing=0
+  n="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['batches'])" "$work/batches.json")" \
+    || { echo "::error::unreadable batches.json"; return 1; }
+  local bundles=()
+  for i in $(seq 1 "$n"); do
+    local bundle="$work/batch-$i.xcresult"
+    if [ ! -d "$bundle" ]; then
+      echo "::error::batch-$i: no result bundle (the batch did not run, was cancelled or timed out)"; missing=1; continue
+    fi
+    # A bundle with no executed test (a host that never started, a cancelled run) is not a batch.
+    local line
+    line="$(xcrun xcresulttool get test-results summary --path "$bundle" --format json 2>/dev/null | python3 -c '
+import json, sys
+try:
+    d = json.load(sys.stdin)
+except Exception:
+    print("UNREADABLE"); sys.exit(0)
+ex = int(d.get("passedTests", 0)) + int(d.get("failedTests", 0)) + int(d.get("expectedFailures", 0))
+print("%d %s total=%s failed=%s skipped=%s" % (ex, d.get("result", "Unknown"), d.get("totalTestCount", 0),
+                                               d.get("failedTests", 0), d.get("skippedTests", 0)))
+')"
+    echo "batch-$i: ${line:-UNREADABLE}"
+    case "$line" in
+      ""|UNREADABLE|"0 "*) echo "::error::batch-$i: the result bundle records no executed test"; missing=1; continue ;;
+    esac
+    bundles+=("$bundle")
+  done
+  [ "$missing" = 0 ] || { echo "::error::one or more batches are missing, empty or cancelled — the full suite did not run"; return 1; }
+  echo "== merge (${#bundles[@]} bundles)"
+  rm -rf "$out"
+  xcrun xcresulttool merge "${bundles[@]}" --output-path "$out" \
+    || { echo "::error::could not merge the batch result bundles"; return 1; }
+}
 
-exit $failed
+case "$MODE" in
+  prepare)
+    prepare "$1" "$2" "${3:-10}"; exit $? ;;
+  run-batch)
+    DERIVED="$1"; WORK="$2"; N="$3"
+    XCTESTRUN="$(ls "$DERIVED"/Build/Products/*.xctestrun 2>/dev/null | head -1)"
+    [ -n "$XCTESTRUN" ] || { echo "::error::no .xctestrun under $DERIVED/Build/Products — the built products are missing"; exit 1; }
+    echo "xctestrun: $XCTESTRUN"
+    run_batch "$WORK" "$N" test-without-building -xctestrun "$XCTESTRUN" -destination 'platform=macOS'
+    exit $? ;;
+  merge)
+    merge "$1" "$2"; exit $? ;;
+  all)
+    DERIVED="$1"; OUT="$2"; BATCHES="${3:-10}"
+    WORK="$(dirname "$OUT")/batches"
+    rm -rf "$OUT"
+    prepare "$DERIVED" "$WORK" "$BATCHES" || exit 1
+    COMMON_FOR "$DERIVED"
+    failed=0
+    for n in $(seq 1 "$BATCHES"); do
+      run_batch "$WORK" "$n" "${COMMON[@]}" test-without-building || failed=1
+    done
+    merge "$WORK" "$OUT" || exit 1
+    exit $failed ;;
+esac
