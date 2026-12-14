@@ -56,6 +56,7 @@ struct ProfessionalExpansionTests {
         let counts = Dictionary(grouping: CaseJobCatalog.expansion, by: { String($0.id.split(separator: ".")[0]) }).mapValues(\.count)
         #expect(counts["inv"] == 10)
         #expect(counts["law"] == 15)
+        #expect(counts["hr"] == 10)
         #expect(Set(CaseJobCatalog.all.map(\.id)).count == CaseJobCatalog.all.count, "job IDs are unique")
         for p in ["investigator", "lawyer", "compliance", "forensicAccountant", "siu"] {
             let jobs = CaseJobCatalog.jobs(forPersona: p)
@@ -389,5 +390,109 @@ struct ProfessionalExpansionTests {
         #expect(closed.unresolved.contains("law.damages: Overtime — open"), "a disputed amount stays open")
         #expect(closed.unresolved.contains("law.source-desk: Ms Rao, shift lead — context"))
         #expect(closed.unresolved.contains { $0.hasPrefix("law.obligations: 7.2 — needs review") })
+    }
+
+    @Test("HR / compliance (10 expansion jobs): people involved → confirm identity → document register → incident chronology → interviews → assess an account → endorsement disclosure review → contributing factors → action plan → review action outcomes")
+    func complianceExpansion() async throws {
+        let f = try await PilotFixture.make("hrx"); defer { f.cleanUp() }
+        var store = f.store
+        let c = try await f.openCase("Warehouse conduct and endorsement", .compliance, country: "GB", assignment: "compliance.complaintInvestigation",
+                                     jurisdiction: nil, recipients: ["Head of People"])
+        let roster = try await f.source("Shift roster March", ["4 March early shift: P. Shah, D. Kerr (employee ID 2231), W1.", "Supervisor on duty: D. Kerr."], in: c.id)
+        let chat = try await f.source("Team chat export", ["jkerr: you are useless, all of you", "Account jkerr belongs to employee ID 2231."], in: c.id)
+        let post = try await f.source("Social post by D. Kerr", ["Loving my new Vantor boots! #workwear", "Posted 2 May 2026."], in: c.id)
+        let contract = try await f.source("Vantor ambassador agreement", ["Vantor supplies free boots to D. Kerr for posts about the brand."], in: c.id)
+
+        // hr.parties — what each could personally know; what was only told is attributed.
+        let party = try await f.exercise("hr.parties", ["name": "W1", "partyRole": "witness", "reportsTo": "D. Kerr", "couldKnow": "Was on the 4 March shift",
+                                                        "knowledgeBasis": "sawOrHeard"], broken: [(["knowledgeBasis": "toldBySomeone"], "toldBy:required")], in: c.id)
+
+        // hr.name-resolution — a username tied to a person only on an independent identifier, both records shown.
+        let both = [try await f.cite("employee ID 2231), W1", .accountA, in: c.id), try await f.cite("Account jkerr belongs", .accountB, in: c.id)]
+        let name = try await f.exercise("hr.name-resolution", ["candidateA": "D. Kerr", "candidateB": "jkerr", "identifiersCompared": "Employee ID in roster and chat admin record",
+                                                               "independentIdentifier": "Employee ID 2231", "decision": "mergeConfirmed", "reasons": "Same employee ID",
+                                                               "organisationalChange": "Username unchanged since 2024"], citing: both,
+                                        broken: [(["independentIdentifier": "jkerr"], "independentIdentifier:identity.nameIsNotIdentifier")], in: c.id)
+
+        // hr.evidence-register — held documents linked; requests tracked and open.
+        let held = try await f.exercise("hr.evidence-register", ["document": "Shift roster March", "docKind": "roster", "requestStatus": "held",
+                                                                 "item": roster.id.uuidString, "periodCovered": "March 2026"],
+                                        broken: [(["item": ""], "item:required")], in: c.id)
+        let asked = try await f.exercise("hr.evidence-register", ["document": "CCTV", "docKind": "businessDocument", "requestStatus": "requested",
+                                                                  "requestedFrom": "Site security", "missingPeriods": "4 March 13:00–15:00"],
+                                         broken: [(["requestedFrom": ""], "requestedFrom:required")], in: c.id)
+
+        // hr.incident-timeline — a reconstructed date is never exact and says how it was reconstructed.
+        let event = try await f.exercise("hr.incident-timeline", ["event": "Insult posted in team chat", "dateAsWritten": "the day of the early shift",
+                                                                  "day": "2026-03-04", "certainty": "approximate", "timeZone": "Europe/London", "eventKind": "incident",
+                                                                  "reconstructed": "yes", "reconstructionBasis": "Roster shows the early shift on 4 March"],
+                                         citing: [try await f.cite("you are useless", in: c.id)],
+                                         broken: [(["certainty": "exact"], "certainty:chron.reconstructedNotExact"), (["reconstructionBasis": ""], "reconstructionBasis:required")], in: c.id)
+
+        // hr.interview-prep — interviewed separately (or why not); once conducted, the responses.
+        let interview = try await f.exercise("hr.interview-prep", ["interviewee": "D. Kerr", "topics": "Chat message of 4 March", "questions": "What did you write on 4 March?",
+                                                                   "exhibits": chat.id.uuidString, "interviewStatus": "conducted", "conductedOn": "2026-03-20",
+                                                                   "responses": "Accepts writing it; says it was a joke", "corrections": "Time corrected to 14:10",
+                                                                   "interviewedSeparately": "yes"],
+                                             broken: [(["interviewedSeparately": "no"], "reasons:required"), (["responses": ""], "responses:required")], in: c.id)
+
+        // hr.credibility — "supported" needs an independent record; the assessment rests on the assertion's passage.
+        let account = [try await f.cite("you are useless", in: c.id)]
+        let cred = try await f.exercise("hr.credibility", ["assertion": "He called the team useless", "speaker": "P. Shah", "opportunityToObserve": "On the same shift",
+                                                           "consistency": "Matches the chat export", "independentRecords": chat.id.uuidString,
+                                                           "credibilityAssessment": "supported", "reasons": "The chat export records the words"],
+                                        citing: account, broken: [(["independentRecords": ""], "independentRecords:hr.supportNeedsRecord")], in: c.id)
+        #expect(await store.saveJobRecord("hr.credibility", fields: cred.fields, in: c.id, as: f.worker).unavailable?.intended == "passages:required")
+
+        // hr.disclosure-review — what was shown and when; the question referred to a responsible reviewer, open until they answer.
+        let disclosure = try await f.exercise("hr.disclosure-review", ["item": post.id.uuidString, "shownOn": "2026-05-02", "whereShown": "Public social profile",
+                                                                       "sponsorshipTerms": contract.id.uuidString, "connection": "Free boots under the ambassador agreement",
+                                                                       "disclosureFound": "notDisclosed", "questionReferred": "Does the post meet the advertising disclosure policy?",
+                                                                       "referredTo": "Ravi"],
+                                              citing: [try await f.cite("Vantor boots", in: c.id)],
+                                              broken: [(["disclosureFound": "disclosed"], "disclosureWhereWhen:required"), (["referredTo": "Legal team"], "referredTo:member")], in: c.id)
+
+        // hr.root-cause — only for a supported breach.
+        let decided = try #require(await store.saveJobRecord("hr.allegations", fields: ["allegation": "Insulting language", "conduct": "Called the team useless",
+            "policyVersion": "Dignity at Work v3", "periodFrom": "2026-03-04", "periodTo": "2026-03-04", "question": "Did he insult the team?", "response": "responded",
+            "outcome": "substantiated", "standard": "balanceOfProbabilities", "reasoning": "Admitted; chat export"], in: c.id, as: f.worker).value)
+        let pending = try #require(await store.saveJobRecord("hr.allegations", fields: ["allegation": "Undisclosed endorsement", "conduct": "Sponsored post",
+            "policyVersion": "Outside activities policy 2025", "periodFrom": "2026-05-01", "periodTo": "2026-05-31", "question": "Was the connection disclosed?",
+            "response": "notYetPut"], in: c.id, as: f.worker).value)
+        let factors = try await f.exercise("hr.root-cause", ["breach": decided.id.uuidString, "factor": "supervision", "proposedCause": "No second supervisor on early shifts",
+                                                             "mechanism": "Conduct unchecked on the shift", "sequence": "Early shifts since January",
+                                                             "alternatives": "Individual conduct only", "determination": "established"],
+                                           broken: [(["breach": pending.id.uuidString], "breach:hr.breachNotSupported")], in: c.id)
+
+        // hr.corrective-actions and hr.action-review.
+        let action = try await f.exercise("hr.corrective-actions", ["task": "Second supervisor on early shifts", "owner": "Joe", "dueDay": "2026-06-30",
+                                                                    "status": "resolved", "basis": "Root-cause finding", "expectedEvidence": "June rosters",
+                                                                    "completionEvidence": roster.id.uuidString, "approvedBy": "Asha"],
+                                          broken: [(["approvedBy": ""], "approvedBy:required")], in: c.id)
+        let review = try await f.exercise("hr.action-review", ["actionReviewed": action.id.uuidString, "reviewDay": "2026-07-15", "reviewedBy": "Ravi",
+                                                               "evidenceInspected": "June and July rosters", "assessment": "effective", "recurrence": "noRecurrence",
+                                                               "followUpConcerns": "None raised"],
+                                          broken: [(["reviewDay": "2026-06-15"], "reviewDay:review.beforeDueDate")], in: c.id, as: f.owner)
+        #expect(await store.jobRecordNotes(review.id, as: f.owner).value == ["Reviews: Second supervisor on early shifts — owner Joe, due 2026-06-30"])
+        for r in [party, name, cred, factors, review] { #expect(await store.decideJobRecord(r.id, accept: true, note: "Reviewed", as: f.reviewer).value?.status == .accepted) }
+
+        _ = await store.saveJobDraft("hr.credibility", record: nil, fields: ["assertion": "Second account"], in: c.id, as: f.worker)
+
+        // The chat export corrected: the identity and the assessment citing it are marked; the first passage kept.
+        _ = try await f.amend(chat, ["jkerr: you are useless, all of you (edited 4 March 14:12)", "Account jkerr belongs to employee ID 2231."], reason: "Export with edit history")
+        #expect(await store.jobRecord(name.id, as: f.owner).value?.status == .needsReview)
+        #expect(await store.jobRecord(cred.id, revision: 1, as: f.owner).value?.citations.first?.quote == "jkerr: you are useless, all of you")
+        #expect(await store.jobRecord(held.id, as: f.owner).value?.status == .draft)
+
+        store = await f.relaunch()
+        await f.reopened([party, name, held, asked, event, interview, cred, disclosure, factors, action, review], on: store)
+        #expect(await store.jobDraft("hr.credibility", record: nil, in: c.id, as: f.worker).value == ["assertion": "Second account"])
+
+        let closed = try #require(await store.closeWithJobRecord("hr.closure", fields: ["authorisedBy": "Asha", "permittedCommunications": "Outcome letters",
+                                                                                         "reopenCriteria": "CCTV received", "retention": "Restricted HR file"],
+                                                                 reason: "Decided", recipient: "Head of People", reopenConditions: "CCTV", in: c.id, as: f.owner).value)
+        #expect(closed.unresolved.contains("hr.evidence-register: CCTV — requested"))
+        #expect(closed.unresolved.contains { $0.hasPrefix("hr.disclosure-review: Public social profile") })
+        #expect(closed.unresolved.contains { $0.hasPrefix("hr.name-resolution: D. Kerr — needs review") })
     }
 }

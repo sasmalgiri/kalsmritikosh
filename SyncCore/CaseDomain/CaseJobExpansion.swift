@@ -83,7 +83,7 @@ public nonisolated enum IdentityDecisionKind: String, Codable, Sendable, Equatab
 extension CaseJobCatalog {
 
     /// Every expansion job the phone runs.
-    public static var expansion: [CaseJobDefinition] { investigatorExpansion + lawyerExpansion }
+    public static var expansion: [CaseJobDefinition] { investigatorExpansion + lawyerExpansion + complianceExpansion }
 
     static let certainty = ["exact", "approximate", "uncertain"]
     static let actionStatus = ["open", "acknowledged", "resolved"]
@@ -226,6 +226,9 @@ public nonisolated enum CaseExpansionRules {
             // A proposition is either supported by an exhibit or its gap is written down.
             return blank(v, "supportingExhibits") && blank(v, "gaps") ? [CaseJobProblem("gaps", "law.propositionNeedsSupportOrGap")] : []
         case "law.damages": return damages(v)
+        case "hr.credibility":
+            // An assertion is "supported" only by an independent record.
+            return v["credibilityAssessment"] == "supported" && blank(v, "independentRecords") ? [CaseJobProblem("independentRecords", "hr.supportNeedsRecord")] : []
         case "law.exhibit-binder": return binder(v)
         default: return []
         }

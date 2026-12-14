@@ -42,6 +42,17 @@ nonisolated enum ExpansionJobWords {
         case "law.exhibit-binder": return ViewerText.text("job.law.exhibit-binder", "Exhibit index and bundle", language: l)
         case "law.remediation": return ViewerText.text("job.law.remediation", "Outstanding obligations", language: l)
         case "law.remediation-review": return ViewerText.text("job.law.remediation-review", "Verify compliance", language: l)
+        // HR / compliance
+        case "hr.parties": return ViewerText.text("job.hr.parties", "People involved", language: l)
+        case "hr.name-resolution": return ViewerText.text("job.hr.name-resolution", "Confirm identity", language: l)
+        case "hr.evidence-register": return ViewerText.text("job.hr.evidence-register", "Document register", language: l)
+        case "hr.incident-timeline": return ViewerText.text("job.hr.incident-timeline", "Incident chronology", language: l)
+        case "hr.interview-prep": return ViewerText.text("job.hr.interview-prep", "Plan and record interviews", language: l)
+        case "hr.credibility": return ViewerText.text("job.hr.credibility", "Assess an account", language: l)
+        case "hr.disclosure-review": return ViewerText.text("job.hr.disclosure-review", "Endorsement disclosure review", language: l)
+        case "hr.root-cause": return ViewerText.text("job.hr.root-cause", "Contributing factors", language: l)
+        case "hr.corrective-actions": return ViewerText.text("job.hr.corrective-actions", "Action plan", language: l)
+        case "hr.action-review": return ViewerText.text("job.hr.action-review", "Review action outcomes", language: l)
         default: return nil
         }
     }
@@ -167,6 +178,36 @@ nonisolated enum ExpansionJobWords {
         case "objections": return ViewerText.text("jobfield.objections", "Objections", language: l)
         case "shortfall": return ViewerText.text("jobfield.shortfall", "Shortfall", language: l)
         case "reportedTo": return ViewerText.text("jobfield.reportedTo", "Shortfall reported to", language: l)
+        // HR / compliance
+        case "partyRole": return ViewerText.text("jobfield.partyRole", "Role in the matter", language: l)
+        case "reportsTo": return ViewerText.text("jobfield.reportsTo", "Reports to", language: l)
+        case "couldKnow": return ViewerText.text("jobfield.couldKnow", "What they could personally know", language: l)
+        case "organisationalChange": return ViewerText.text("jobfield.organisationalChange", "Organisational changes (names, usernames, roles)", language: l)
+        case "docKind": return ViewerText.text("jobfield.docKind", "Kind of document", language: l)
+        case "requestStatus": return ViewerText.text("jobfield.requestStatus", "Held or requested", language: l)
+        case "missingPeriods": return ViewerText.text("jobfield.missingPeriods", "Missing periods", language: l)
+        case "eventKind": return ViewerText.text("jobfield.eventKind", "Kind of event", language: l)
+        case "reconstructed": return ViewerText.text("jobfield.reconstructed", "Date reconstructed", language: l)
+        case "reconstructionBasis": return ViewerText.text("jobfield.reconstructionBasis", "How the date was reconstructed", language: l)
+        case "interviewedSeparately": return ViewerText.text("jobfield.interviewedSeparately", "Interviewed separately", language: l)
+        case "assertion": return ViewerText.text("jobfield.assertion", "Assertion", language: l)
+        case "speaker": return ViewerText.text("jobfield.speaker", "Made by", language: l)
+        case "opportunityToObserve": return ViewerText.text("jobfield.opportunityToObserve", "Opportunity to observe", language: l)
+        case "independentRecords": return ViewerText.text("jobfield.independentRecords", "Independent records", language: l)
+        case "credibilityAssessment": return ViewerText.text("jobfield.credibilityAssessment", "Reviewer's assessment", language: l)
+        case "shownOn": return ViewerText.text("jobfield.shownOn", "Shown on", language: l)
+        case "whereShown": return ViewerText.text("jobfield.whereShown", "Where it was shown", language: l)
+        case "sponsorshipTerms": return ViewerText.text("jobfield.sponsorshipTerms", "Sponsorship terms", language: l)
+        case "connection": return ViewerText.text("jobfield.connection", "Connection to the brand", language: l)
+        case "disclosureFound": return ViewerText.text("jobfield.disclosureFound", "Connection disclosed", language: l)
+        case "disclosureWhereWhen": return ViewerText.text("jobfield.disclosureWhereWhen", "Where and when it was disclosed", language: l)
+        case "questionReferred": return ViewerText.text("jobfield.questionReferred", "Question referred", language: l)
+        case "referredTo": return ViewerText.text("jobfield.referredTo", "Referred to (responsible reviewer)", language: l)
+        case "reviewerResponse": return ViewerText.text("jobfield.reviewerResponse", "Reviewer's response", language: l)
+        case "breach": return ViewerText.text("jobfield.breach", "Supported allegation", language: l)
+        case "factor": return ViewerText.text("jobfield.factor", "Contributing factor", language: l)
+        case "approvedBy": return ViewerText.text("jobfield.approvedBy", "Approved by", language: l)
+        case "followUpConcerns": return ViewerText.text("jobfield.followUpConcerns", "Follow-up concerns raised", language: l)
         default: return nil
         }
     }
@@ -239,6 +280,33 @@ nonisolated enum ExpansionJobWords {
         case "sawOrHeard": return ViewerText.text("jobchoice.sawOrHeard", "Saw or heard it", language: l)
         case "toldBySomeone": return ViewerText.text("jobchoice.toldBySomeone", "Was told by someone", language: l)
         case "documentsOnly": return ViewerText.text("jobchoice.documentsOnly", "From documents only", language: l)
+        // HR / compliance
+        case "complainant": return ViewerText.text("jobchoice.complainant", "Complainant", language: l)
+        case "respondent": return ViewerText.text("jobchoice.respondent", "Respondent", language: l)
+        case "witness": return ViewerText.text("jobchoice.witness", "Witness", language: l)
+        case "manager": return ViewerText.text("jobchoice.manager", "Manager", language: l)
+        case "policy": return ViewerText.text("jobchoice.policy", "Policy", language: l)
+        case "roster": return ViewerText.text("jobchoice.roster", "Roster", language: l)
+        case "message": return ViewerText.text("jobchoice.message", "Message", language: l)
+        case "reportingRecord": return ViewerText.text("jobchoice.reportingRecord", "Reporting record", language: l)
+        case "businessDocument": return ViewerText.text("jobchoice.businessDocument", "Business document", language: l)
+        case "held": return ViewerText.text("jobchoice.held", "Held", language: l)
+        case "requested": return ViewerText.text("jobchoice.requested", "Requested", language: l)
+        case "refused": return ViewerText.text("jobchoice.refused", "Refused", language: l)
+        case "notAvailable": return ViewerText.text("jobchoice.notAvailable", "Not available", language: l)
+        case "incident": return ViewerText.text("jobchoice.incident", "Incident", language: l)
+        case "managementResponse": return ViewerText.text("jobchoice.managementResponse", "Management response", language: l)
+        case "laterEvent": return ViewerText.text("jobchoice.laterEvent", "Later event", language: l)
+        case "supported": return ViewerText.text("jobchoice.supported", "Supported", language: l)
+        case "partlySupported": return ViewerText.text("jobchoice.partlySupported", "Partly supported", language: l)
+        case "notSupported": return ViewerText.text("jobchoice.notSupported", "Not supported", language: l)
+        case "unableToAssess": return ViewerText.text("jobchoice.unableToAssess", "Cannot be assessed", language: l)
+        case "disclosed": return ViewerText.text("jobchoice.disclosed", "Disclosed", language: l)
+        case "notDisclosed": return ViewerText.text("jobchoice.notDisclosed", "Not disclosed", language: l)
+        case "supervision": return ViewerText.text("jobchoice.supervision", "Supervision", language: l)
+        case "incentives": return ViewerText.text("jobchoice.incentives", "Incentives", language: l)
+        case "reportingChannels": return ViewerText.text("jobchoice.reportingChannels", "Reporting channels", language: l)
+        case "processDesign": return ViewerText.text("jobchoice.processDesign", "Process design", language: l)
         default: return nil
         }
     }
@@ -268,6 +336,9 @@ nonisolated enum ExpansionJobWords {
         case "law.versionsNotChecked": return ViewerText.text("jobrule.law.versionsNotChecked", "Check each reference against its intended version first.", language: l)
         case "law.familySplitNeedsReason": return ViewerText.text("jobrule.law.familySplitNeedsReason", "This document is coded differently from its family; say why.", language: l)
         case "law.exhibitChangedSinceIndexed": return ViewerText.text("jobrule.law.exhibitChangedSinceIndexed", "An exhibit has changed since the index was made; check it and revise the index.", language: l)
+        // HR / compliance
+        case "hr.supportNeedsRecord": return ViewerText.text("jobrule.hr.supportNeedsRecord", "An assertion is supported only by an independent record; link it.", language: l)
+        case "hr.breachNotSupported": return ViewerText.text("jobrule.hr.breachNotSupported", "Contributing factors are examined only for a substantiated or partly substantiated allegation.", language: l)
         default: return nil
         }
     }

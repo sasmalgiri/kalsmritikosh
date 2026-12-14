@@ -37,6 +37,12 @@ extension CaseStore {
             // A family is coded together: a member coded differently from its parent says why.
             let split = try linked(db, v, "familyOf").contains { $0.fields["responsiveness"] != v["responsiveness"] }
             if split && CaseProfessionRules.blank(v, "reasons") { out.append(CaseJobProblem("familyOf", "law.familySplitNeedsReason")) }
+        case "hr.root-cause":
+            // Contributing factors are examined only where a breach is supported.
+            let supported = ["substantiated", "partlySubstantiated"]
+            if try linked(db, v, "breach").contains(where: { !supported.contains($0.fields["outcome"] ?? "") }) {
+                out.append(CaseJobProblem("breach", "hr.breachNotSupported"))
+            }
         default: break
         }
         return out
