@@ -60,9 +60,10 @@ struct ProfessionalExpansionTests {
         #expect(counts["fa"] == 9)
         #expect(counts["siu"] == 9)
         #expect(counts["jrn"] == 14)
-        #expect(CaseJobCatalog.expansion.count == 67)
+        #expect(counts["res"] == 12)
+        #expect(CaseJobCatalog.expansion.count == 79)
         #expect(Set(CaseJobCatalog.all.map(\.id)).count == CaseJobCatalog.all.count, "job IDs are unique")
-        for p in ["investigator", "lawyer", "compliance", "forensicAccountant", "siu", "journalist"] {
+        for p in ["investigator", "lawyer", "compliance", "forensicAccountant", "siu", "journalist", "researcher"] {
             let jobs = CaseJobCatalog.jobs(forPersona: p)
             let further = jobs.filter { $0.pilotOrder == 0 }
             #expect(further.map(\.order) == further.map(\.order).sorted(), "\(p): professional order")
@@ -884,5 +885,157 @@ struct ProfessionalExpansionTests {
         #expect(open.contains("jrn.chronology: Contract signed — yes"))
         #expect(open.contains("jrn.publication: Harbour contracts — hold"))
         #expect(open.contains { $0.hasPrefix("jrn.transcript: 00:45 — needs review") })
+    }
+
+    @Test("Researcher / historian (12 expansion jobs): selection and exclusion log → source criticism → name and place authorities → extract and code → methods → chronology and periodisation → collective biography → alternative reconstructions → causation → annotated edition → errata → effects of corrections; the edition is issued with each folio's shelf mark and stopped while a transcription in it must be checked again")
+    func researcherExpansion() async throws {
+        let f = try await PilotFixture.make("resx"); defer { f.cleanUp() }
+        var store = f.store
+        let c = try await f.openCase("Calcutta port petitions, 1857", .researcher, country: "IN", assignment: "researcher.archival", jurisdiction: nil,
+                                     recipients: ["Journal editor"])
+        let folio = try await f.source("Folio 12r — petition draft", ["Wee the undersign'd merchants of the port", "humbly pray that the duty be remitted"], in: c.id)
+        let copy = try await f.source("Fair copy, folio 14r", ["We the undersigned merchants of the port humbly pray that the duty be remitted"], in: c.id)
+        let letters = try await f.source("Port letters 1857", ["Collector R. Hughes to the Board, 9 March 1857: the petition was received.",
+                                                               "Duty receipts fell from 4,200 to 3,100 rupees in 1857.", "R. Hewes, Collector, Calcutta."], in: c.id)
+
+        // The pilot's archival reference and transcription the expansion links to.
+        let ref = try #require(await store.saveJobRecord("res.metadata", fields: ["item": folio.id.uuidString, "creator": "Unknown clerk",
+            "repository": "West Bengal State Archives", "shelfMark": "BoR/Cus/1857/4", "folio": "12r", "dateAsWritten": "the 3d day of March 1857",
+            "language": "en", "provenance": "Board of Revenue transfer, 1902"], in: c.id, as: f.worker).value)
+        let tr = ["reference": ref.id.uuidString, "folio": "12r", "transcription": "Wee the undersign'd merchants of the port humbly pray that the duty be remitted"]
+        let t1 = try #require(await store.saveJobRecord("res.transcription", fields: tr, citing: [try await f.cite("undersign", in: c.id)], in: c.id, as: f.worker).value)
+        let cat = try #require(await store.saveJobRecord("res.corpus-catalogue", fields: ["collection": "Board of Revenue, Customs", "repository": "West Bengal State Archives",
+            "kind": "archive", "accessLimits": "Reading room only"], in: c.id, as: f.worker).value)
+
+        // res.screening — the tally is worked out from the log; an exclusion says why; an item not yet screened is open.
+        let s1 = try await f.exercise("res.screening", ["screenedItem": "Petition draft, folio 12r", "catalogue": cat.id.uuidString, "item": folio.id.uuidString,
+                                                        "inclusionRule": "Drafts and fair copies", "screeningDecision": "included"], in: c.id)
+        let s2 = try await f.exercise("res.screening", ["screenedItem": "Customs ledger 1857", "inclusionRule": "Drafts and fair copies", "screeningDecision": "excluded",
+                                                        "reasons": "An account book, not a draft"], broken: [(["reasons": ""], "reasons:required")], in: c.id)
+        let s3 = try await f.exercise("res.screening", ["screenedItem": "1856 volume", "inclusionRule": "Drafts and fair copies", "screeningDecision": "inaccessible",
+                                                        "reasons": "Missing from the volume series", "accessAttempt": "Asked the archivist on 2 June"],
+                                      broken: [(["accessAttempt": ""], "accessAttempt:required")], in: c.id)
+        let s4 = try await f.exercise("res.screening", ["screenedItem": "Port letters 1857", "inclusionRule": "Drafts and fair copies", "screeningDecision": "pendingScreening"],
+                                      in: c.id)
+        #expect(await store.jobRecordNotes(s1.id, as: f.owner).value == ["Screened so far: 1 included, 1 excluded, 1 inaccessible, 1 waiting"])
+
+        // res.source-criticism — the fair copy copied from the draft (not from itself), revised later.
+        let crit = try await f.exercise("res.source-criticism", ["item": copy.id.uuidString, "producedBy": "Board clerk", "producedFor": "The Board of Revenue",
+                                                                 "producedWhen": "March 1857", "sourcePurpose": "Submission copy of the petition",
+                                                                 "copiedFrom": folio.id.uuidString, "laterRevision": "yes", "revisionNote": "Spelling normalised",
+                                                                 "reasons": "Same wording; corrected spelling"],
+                                        broken: [(["copiedFrom": copy.id.uuidString], "copiedFrom:res.copiedFromItself"), (["revisionNote": ""], "revisionNote:required")],
+                                        in: c.id)
+
+        // res.authority-control — two spellings of the collector, both records shown; a name is not an identifier; a proposal stays separate.
+        let both = [try await f.cite("Collector R. Hughes", .accountA, in: c.id), try await f.cite("R. Hewes, Collector", .accountB, in: c.id)]
+        let authority = try await f.exercise("res.authority-control", ["candidateA": "R. Hughes", "candidateB": "R. Hewes",
+                                                                       "identifiersCompared": "Office and year in both letters", "decision": "mergeProposed",
+                                                                       "reasons": "Same office in 1857; spelling varies", "authorityKind": "personName",
+                                                                       "preferredForm": "Hughes, R. (Collector of Calcutta, fl. 1857)", "variantForms": "Hewes"],
+                                             citing: both, broken: [(["decision": "mergeConfirmed"], "independentIdentifier:identity.independentIdentifierRequired"),
+                                                                    (["preferredForm": ""], "preferredForm:required")], in: c.id)
+
+        // res.extraction — a reported result linked to its data, or the gap open.
+        let coded = try await f.exercise("res.extraction", ["codingTable": "Petition grievances", "code": "DUTY-RELIEF", "observation": "Asks for the duty to be remitted",
+                                                            "sourceTranscription": t1.id.uuidString, "reportedResult": "Receipts fell after the petition",
+                                                            "linkStatus": "linkedToData", "supportingData": letters.id.uuidString],
+                                          citing: [try await f.cite("duty be remitted", in: c.id)],
+                                          broken: [(["linkStatus": "noReportedResult", "supportingData": ""], "linkStatus:res.resultNeedsLink"),
+                                                   (["supportingData": ""], "supportingData:required")], in: c.id)
+
+        // res.methods — a rerun only where permissions were checked; a differing rerun records its discrepancies.
+        let method = try await f.exercise("res.methods", ["question": "Did receipts fall after the petition?", "method": "reproduction",
+                                                          "whyThisMethod": "An earlier article reports the fall", "inputs": coded.id.uuidString, "permissionsChecked": "yes",
+                                                          "rerunResult": "differed", "discrepancies": "The article gives 3,000 rupees; the letters give 3,100"],
+                                          broken: [(["permissionsChecked": "no"], "permissionsChecked:res.rerunWithoutPermission"),
+                                                   (["rerunResult": ""], "rerunResult:required"), (["discrepancies": ""], "discrepancies:required")], in: c.id)
+
+        // res.chronology — the event apart from its later description; a period boundary justified.
+        let event = try await f.exercise("res.chronology", ["event": "Petition received by the Board", "dateAsWritten": "9 March 1857", "day": "1857-03-09",
+                                                            "certainty": "exact", "timeZone": "Asia/Kolkata", "describedOn": "1857-03-09", "describedBy": "Collector R. Hughes",
+                                                            "periodBoundary": "yes", "boundaryJustification": "Duty policy changes after the petition"],
+                                         citing: [try await f.cite("petition was received", in: c.id)],
+                                         broken: [(["describedOn": "1857-03-01"], "describedOn:chron.describedBeforeEvent"),
+                                                  (["boundaryJustification": ""], "boundaryJustification:required")], in: c.id)
+
+        // res.prosopography — comparable biographies counted per group; a suggested relationship open.
+        let p1 = try await f.exercise("res.prosopography", ["name": "R. Hughes", "group": "Customs officers 1857", "role": "Collector",
+                                                            "comparableAttributes": "Office, years in post, correspondence", "relationshipStatus": "established",
+                                                            "selectionBias": "Only officers whose letters survive"],
+                                      citing: [try await f.cite("Collector R. Hughes", in: c.id)], broken: [(["selectionBias": ""], "selectionBias:required")], in: c.id)
+        let p2 = try await f.exercise("res.prosopography", ["name": "Unknown clerk", "group": "Customs officers 1857", "role": "Clerk",
+                                                            "comparableAttributes": "Hand, office", "relationships": "Wrote for the Collector?",
+                                                            "relationshipStatus": "suggested", "selectionBias": "Only officers whose letters survive"],
+                                      citing: [try await f.cite("undersign", in: c.id)], in: c.id)
+        #expect(await store.jobRecordNotes(p2.id, as: f.owner).value == ["Group Customs officers 1857: 2 people recorded"])
+
+        // res.alternative — open until tested; a tested reconstruction gives its reasons.
+        let alt = try await f.exercise("res.alternative", ["question": "Who drafted the petition?", "reconstruction": "The Collector's clerk drafted it",
+                                                           "distinguishingEvidence": "The clerk's hand in other petitions", "testResult": "notYetTested"],
+                                       citing: [try await f.cite("undersign", in: c.id)], broken: [(["testResult": "weakened"], "reasons:required")], in: c.id)
+
+        // res.causal — causes with contextual conditions, confounders and the limits of inference.
+        let cause = try await f.exercise("res.causal", ["proposedCause": "The petition led to lower duty", "mechanism": "Board remitted part of the duty",
+                                                        "sequence": "Petition March 1857; receipts fell in 1857", "alternatives": "Trade fell in 1857",
+                                                        "contextualConditions": "The 1857 uprising", "confounders": "Lower trade volumes",
+                                                        "limitsOfInference": "No Board minute on the remission survives", "determination": "inconclusive",
+                                                        "whereEvidenceRunsOut": "The Board's decision is not in the series"],
+                                        citing: [try await f.cite("Duty receipts fell", in: c.id)],
+                                        broken: [(["whereEvidenceRunsOut": ""], "whereEvidenceRunsOut:required")], in: c.id)
+
+        // res.edition — issued with each folio's shelf mark.
+        let ed = ["recipient": "Journal editor", "editionKind": "annotatedEdition", "methods": "Diplomatic transcription; interventions noted",
+                  "editedTranscriptions": t1.id.uuidString, "sourceNotes": "Folio 12r, draft hand", "counterevidence": "The fair copy is in another hand",
+                  "openQuestions": "Who drafted it"]
+        let edition = try await f.exercise("res.edition", ed, broken: [(["editedTranscriptions": cat.id.uuidString], "editedTranscriptions:notInCase")], in: c.id)
+        for r in [t1, edition] { _ = await store.decideJobRecord(r.id, accept: true, note: "Checked against the folio", as: f.reviewer) }
+        let draft = CaseReportDraft(recipient: "Journal editor", language: "en", template: "res.edition", findingIDs: [], jobRecordIDs: [edition.id])
+        let (issue1, text1, check1) = try await f.issueAndRead(draft, in: c.id, on: store)
+        #expect(check1.passed && text1.contains(PilotFixture.flat("Folio 12r — shelf mark BoR/Cus/1857/4")))
+        #expect(issue1.receipt?.findings.contains(CaseReportFindingRef(id: edition.id, revision: 1)) == true)
+
+        // res.errata and res.errata-review — the issued reading kept beside the correction; effective only once linked passages are updated.
+        let erratum = try await f.exercise("res.errata", ["task": "Correct the reading of line 1", "owner": "Joe", "dueDay": "2026-07-01", "status": "resolved",
+                                                          "basis": "Better image of 12r", "expectedEvidence": "Revised transcription", "completionEvidence": folio.id.uuidString,
+                                                          "edition": edition.id.uuidString, "issuedVersion": "Version 1", "correctionKind": "correctedReading",
+                                                          "before": "undersign'd", "after": "undersigned"],
+                                           broken: [(["after": "undersign'd"], "after:correction.unchanged"), (["completionEvidence": ""], "completionEvidence:required")],
+                                           in: c.id)
+        let effect = try await f.exercise("res.errata-review", ["actionReviewed": erratum.id.uuidString, "reviewDay": "2026-07-05", "reviewedBy": "Ravi",
+                                                                "evidenceInspected": "Transcription revision 2 and the edition annotations", "assessment": "effective",
+                                                                "recurrence": "noRecurrence", "affects": "annotations", "linkedPassagesUpdated": "yes",
+                                                                "updateNote": "Annotation 3 revised"],
+                                          broken: [(["linkedPassagesUpdated": "no", "updateNote": ""], "linkedPassagesUpdated:res.passagesNotUpdated"),
+                                                   (["reviewedBy": "Joe"], "reviewedBy:review.notIndependent")], in: c.id, as: f.owner)
+        #expect(await store.jobRecordNotes(effect.id, as: f.owner).value == ["Reviews: Correct the reading of line 1 — owner Joe, due 2026-07-01"])
+
+        _ = await store.saveJobDraft("res.alternative", record: nil, fields: ["question": "Was there a second draft?"], in: c.id, as: f.worker)
+
+        // The amended folio: the transcription is marked, so the edition cannot be reissued until it is looked at again.
+        _ = try await f.amend(folio, ["Wee the undersigned merchants of the port", "humbly pray that the duty be remitted"], reason: "Better image of 12r")
+        #expect(await store.jobRecord(t1.id, as: f.owner).value?.status == .needsReview)
+        #expect(await store.jobRecord(alt.id, revision: 1, as: f.owner).value?.citations.first?.quote == "Wee the undersign'd merchants of the port")
+        #expect(try #require(await store.previewReport(draft, in: c.id, as: f.owner).value).problems.contains(.professional("res.transcriptionNeedsReview")))
+        var tr2 = tr; tr2["transcription"] = "Wee the undersigned merchants of the port humbly pray that the duty be remitted"
+        let t2 = try #require(await store.saveJobRecord("res.transcription", fields: tr2, citing: [try await f.cite("undersigned merchants", in: c.id)],
+                                                        revising: t1.id, in: c.id, as: f.worker).value)
+        _ = await store.decideJobRecord(t2.id, accept: true, note: "Re-read", as: f.reviewer)
+        let (issue2, text2, _) = try await f.issueAndRead(draft, in: c.id, on: store)
+        #expect(issue2.version == issue1.version + 1 && text2.contains(PilotFixture.flat("Folio 12r — shelf mark BoR/Cus/1857/4")))
+
+        store = await f.relaunch()
+        await f.reopened([s1, s2, s3, s4, crit, authority, coded, method, event, p1, p2, alt, cause, edition, erratum, effect], on: store)
+        #expect(await store.jobDraft("res.alternative", record: nil, in: c.id, as: f.worker).value == ["question": "Was there a second draft?"])
+
+        let closing = ["corpusDescription": "Board of Revenue customs volumes 1855–1858", "permittedMaterials": "Transcriptions only", "searchLog": "res.ask records",
+                       "issuedWork": "Edition v2 to the journal", "reopenTrigger": "The 1856 volume is found"]
+        let closed = try #require(await store.closeWithJobRecord("res.matter-closure", fields: closing, reason: "Edition issued", recipient: "Journal editor",
+                                                                 reopenConditions: "The 1856 volume is found", in: c.id, as: f.owner).value)
+        #expect(closed.unresolved.contains("res.screening: Port letters 1857 — pendingScreening"))
+        #expect(closed.unresolved.contains("res.authority-control: R. Hughes — mergeProposed"))
+        #expect(closed.unresolved.contains { $0.hasPrefix("res.alternative: The Collector's clerk drafted it — needs review") }, "it cites the amended folio")
+        #expect(closed.unresolved.contains { $0.hasPrefix("res.prosopography: Unknown clerk — needs review") })
+        #expect(closed.unresolved.contains("res.methods: Did receipts fall after the petition? — "))
     }
 }

@@ -84,7 +84,7 @@ extension CaseJobCatalog {
 
     /// Every expansion job the phone runs.
     public static var expansion: [CaseJobDefinition] { investigatorExpansion + lawyerExpansion + complianceExpansion + forensicExpansion + siuExpansion
-        + journalistExpansion }
+        + journalistExpansion + researcherExpansion }
 
     static let certainty = ["exact", "approximate", "uncertain"]
     static let actionStatus = ["open", "acknowledged", "resolved"]
@@ -238,7 +238,7 @@ public nonisolated enum CaseExpansionRules {
             // An assertion is "supported" only by an independent record.
             return v["credibilityAssessment"] == "supported" && blank(v, "independentRecords") ? [CaseJobProblem("independentRecords", "hr.supportNeedsRecord")] : []
         case "law.exhibit-binder": return binder(v)
-        default: return jobID.hasPrefix("jrn.") ? journalistRules(jobID, v) : []
+        default: return jobID.hasPrefix("jrn.") ? journalistRules(jobID, v) : researcherRules(jobID, v)
         }
     }
 

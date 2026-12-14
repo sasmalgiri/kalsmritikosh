@@ -122,6 +122,9 @@ extension CaseStore {
                 if now != then { return ["law.exhibitChangedSinceIndexed"] }
             }
             return []
+        case "res.edition":
+            // An edition is not issued while a transcription in it must be looked at again (its source was amended).
+            return try linked(db, r.fields, "editedTranscriptions").contains { $0.status == .needsReview } ? ["res.transcriptionNeedsReview"] : []
         default: return []
         }
     }
@@ -187,6 +190,22 @@ extension CaseStore {
             for p in try linked(db, r.fields, "publication") {
                 out.append(.init(style: .body, text: ViewerText.format("report.jrn.againstVersion", "Against the published version: %1$@", language: lang,
                                                                      p.fields["publishedVersion"] ?? "")))
+            }
+        case "res.screening":
+            // The running tally of the screening log (newest revision of each item).
+            let rows = try jobRecordRows(db, caseID, jobID: "res.screening", restrictedVisible: true)
+            let n = { (k: String) in String(rows.filter { $0.fields["screeningDecision"] == k }.count) }
+            out.append(.init(style: .body, text: ViewerText.format("report.res.screened", "Screened so far: %1$@ included, %2$@ excluded, %3$@ inaccessible, %4$@ waiting",
+                                                                 language: lang, n("included"), n("excluded"), n("inaccessible"), n("pendingScreening"))))
+        case "res.prosopography":
+            let group = r.fields["group"] ?? ""
+            let count = try jobRecordRows(db, caseID, jobID: "res.prosopography", restrictedVisible: true).filter { $0.fields["group"] == group }.count
+            out.append(.init(style: .body, text: ViewerText.format("report.res.group", "Group %1$@: %2$@ people recorded", language: lang, group, String(count))))
+        case "res.edition":
+            // Each transcription in the edition with the archival reference another researcher needs to find it.
+            for t in try linked(db, r.fields, "editedTranscriptions") {
+                let shelf = try linked(db, t.fields, "reference").first?.fields["shelfMark"] ?? ""
+                out.append(.init(style: .body, text: ViewerText.format("report.res.folio", "Folio %1$@ — shelf mark %2$@", language: lang, t.fields["folio"] ?? "", shelf)))
             }
         case "law.exhibit-binder":
             // The index: identifier, exhibit and the version it refers to.
