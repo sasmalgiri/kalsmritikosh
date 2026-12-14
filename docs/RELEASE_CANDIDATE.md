@@ -5,9 +5,102 @@ Unsigned digests identify compiled code and are supporting evidence only; the su
 build, whose identifiers the *owner* records in `release/approvals/distribution-archive.md`. Release status is the output of
 `bash scripts/release-check.sh` — currently **BLOCKED**.
 
-## Current candidate (2026-12-05, relay live + cost cuts + pre-freeze check-up + legal/privacy review fixes, schema v224) — agent-frozen, simulation and unit tested only
+## Current candidate (2026-12-14, combined macOS + iOS, schema v236) — agent-frozen, unit, simulator and CI tested only
 
-Candidate: 992afe17cab83edc0bc9a60126615e3afc6e5c19
+Candidate: 6985bbe0650bacc6a9ee9cdc02075256d06d85fd
+
+One candidate for both apps: the owner decided on 2026-12-14 to release the Mac app and the iPhone/iPad app together
+(decision relayed to the agent). Both are built from this one commit; the Mac app and the iOS app are uploaded as two
+App Store Connect apps (or one app record per platform as the owner sets it up), each with its own signed build.
+
+| Field | Value |
+|---|---|
+| Commit | `6985bbe0650bacc6a9ee9cdc02075256d06d85fd` on `investigations-next` (PR #169), pushed 2026-12-14 |
+| Schema | **v236** (`SchemaMigrations.latestVersion`; v236 = C03 `case_disclosure_events`) |
+| Mac app | `ecosanskritiinnovation.Kalsmritikosh` (with `…Kalsmritikosh.KalsmritikoshShare`, `…Kalsmritikosh.KalsmritikoshClipper`, `…Kalsmritikosh.KalsmritikoshNetworkHelper`), `MARKETING_VERSION` 1.0, `CURRENT_PROJECT_VERSION` 1; macOS 15.6 or later |
+| iPhone and iPad app | `ecosanskritiinnovation.KalsmritikoshViewer`, `MARKETING_VERSION` 1.0, `CURRENT_PROJECT_VERSION` 1; iOS/iPadOS 18.0 or later (`TARGETED_DEVICE_FAMILY` 1,2) |
+| Toolchain | Xcode 27, Swift 6 language mode |
+| Models | unchanged: AI plans and the own Anthropic key on Claude Opus 5.5 (`claude-opus-5-5`) through the relay or the person's key; the iOS app offers no AI answers (deterministic search only) |
+| Relay | deployed 2026-12-13, Cloudflare version `83f45627-24e5-4076-897e-938f7ebe83ae` (rollback `35fda726`), from the relay source of CI-green `970528c2`, unchanged at this commit; `npm test` 58/58 before deploy; `/v1/sellable` true, transcription false; unauthenticated `/v1/messages` 402 (`release/RELAY_DEPLOY_PLAN.md`) |
+| Local changes not in the candidate | none at freeze (`git status` clean) |
+
+### What 6985bbe0 adds since the previous candidate 992afe17 (306 commits)
+
+- **Lovable programme** (owner 2026-12-06, `docs/LOVABLE_PROGRAM.md`): first run with value before the plan sheet, the
+  report as a signable document, auto-fill of a case with undo (schema v225), "This answer is wrong" reports (v226), case
+  reference numbers (v227), who approved a payment or decision (v228); recordings transcribed on the Mac only (LS33, terms
+  1.15); a privilege mark carried across a document's versions (LN29, 7a7f24b3).
+- **Map story and map history** (2026-12-10): wider drawable links and the family tree (v229, v230), every card move and
+  map version kept (v231).
+- **Language and country** (owner 2026-12-10, CS1–CS6, `docs/owner-instructions-2026-12-10/CS*_RESULT.md`): stable job
+  definitions and operation ids for the 168+16 jobs (v233), case workflow templates (v232), per-case professional context
+  as append-only revisions (v234), **11 interface languages** (machine-translated drafts, `needs_review`, English
+  governing), two pilot procedure packs (India court-linked matter; England and Wales investigation; not
+  practitioner-reviewed) with procedure records and dates (v235), the nine persona routes with ran/produced/reviewed
+  completion, and the visible workspace fixes at real window sizes.
+- **Form standards** (owner 2026-12-12, `docs/owner-instructions-2026-12-12/A_RESULT.md`, `B1_B5_RESULT.md`,
+  `B6_B9_C_RESULT.md`): six correctness defects A1–A6 (issue retry, schedule totals, reversals, currency precision,
+  empty renders, source references),
+  the nine personas' professional outputs B1–B9, and the template registry and page design (C).
+- **Gap review** (owner 2026-12-12, `E01_E04_RESULT.md`, `E05_E09_RESULT.md`): case searches stay inside the case (E01),
+  current people, dates and drafts with visible read states (E02/E03), the calculation behind a money answer (E04), the
+  next action opens the exact record (E05), import repair where it is shown (E06), the assignment drives setup (E07),
+  evidence-language status (E08), uncertain identities (E09), and the daily view (§3).
+- **iPhone and iPad app** (`docs/owner-instructions-2026-12-12/IOS_COMPANION_RESULT.md`, `docs/ios-release/STATUS.md`):
+  the companion checks C01–C12 (package format 2 with encrypted originals and sender recognition, sync states and
+  conflicts, private previews, search to document 5,001, signer recognition), the case package disclosure history (C03,
+  v236), the critical fixes P0-01–P0-04 (partial scans, unsaved work per archive, stays locked without authentication,
+  "Keep both" keeps both); the standalone phone cases S1–S7 (encrypted case store, offline capture with custody, find
+  and verify, case board, professional work, reports with receipts, continuing between devices with signed packages);
+  **all 168 Appendix A jobs** (65 pilot + 103 expansion) on one shared engine; the restriction of health papers,
+  sensitive family papers, restricted records' evidence and protected sources (2fc51349, P0 privacy); privacy and support
+  copy for the phone (not published).
+- **Test-only** (6985bbe0): the map story motion budget is measured over 60 frames after 5 warm-up frames (median); the
+  4 ms budget is unchanged.
+
+### Verification on this commit
+
+| What | Result |
+|---|---|
+| Hosted CI, full run on `2fc51349` (run 49284699132, 2026-12-14 12:19–16:28 UTC) | ios-viewer-tests, architecture-guards, parser-fixtures, sensitive-export, migration-matrix, release-build, report-receipt-integrity **success**. build-and-test **failure**: 7,552 tests in 1,164 suites ran in 10 batches; batches 1–7, 9, 10 passed, batch 8 failed on one test — `CaseMapPerfHarnessTests/mapStoryBudgets()` "motion frame at 60 money lines: 4.045875 ms" against a 4 ms budget on a shared runner |
+| 6985bbe0 vs 2fc51349 | `git diff --stat 2fc51349 6985bbe0`: 1 file, `KalsmritikoshTests/CaseMapPerfHarnessTests.swift` (test-only, 8+/3−). App, extension, viewer and relay code identical. Locally the changed test passes (motion frame 1.36 ms) |
+| Hosted CI on the candidate itself (run 49344624509, head `6985bbe0`) | pending — to be appended when it completes (`release/approvals/ci.md`) |
+| Earlier fully green runs | `38d84999` run 49173494935 (all eight jobs, Mac + iOS); `970528c2` run 49071777098 (all seven Mac jobs) |
+| Accuracy | offline replay 104/106 with 0 confidently wrong after E04 (the agent's own rescoring, not blind); the owner accepted the offline accuracy against the 98 % bar (2026-12-12); no live blind run on this candidate (waived by the owner) |
+| Release check (2026-12-14, after these records) | `bash scripts/release-check.sh`: **BLOCKED**, 8 PASS, 0 FAIL, 10 OPEN, exit 1. PASS: guards, claims, schema-pin, fair-eval, no-debug-boot-args-in-release, candidate-packet, relay-host-configured, legal-privacy (owner acceptance, see its provenance note). OPEN: ci (the confirmation run is pending), acceptance-case-ui, simulation-journeys, ui-consent-and-plans, output-routes (records name earlier candidates), persona-journeys-distribution, distribution-archive, testflight, storekit (need signed builds), publisher-decision (owner) |
+
+### Owner decisions this candidate relies on
+
+- 2026-12-14: release macOS and iOS together, from one candidate.
+- 2026-12-12 (`SHIP_DECISIONS.md`): ship without counsel (LN21 accepted); owner-side checking waived — pilot,
+  native/practitioner review, VoiceOver person check, 8 GB Mac, live blind run; the disclosures stay (translations are
+  unreviewed machine drafts; procedure packs are not practitioner-checked); the accuracy bar stays 98 %.
+- 2026-12-12: offline accuracy accepted (104/106, 0 confidently wrong, agent rescoring).
+
+### Not done on this commit — owner-only steps before release
+
+1. **Device runs D01–D08** for the iPhone/iPad app (`docs/ios-release/STATUS.md` §5): small iPhone at iOS 18, current
+   iPhone, iPad, phone + Mac over iCloud Drive and over another Files provider, oldest device timings, recipient package,
+   upgrade and recovery. No iOS test has run on a device; the viewer tests ran on the CI simulator only.
+2. **Signing, archive, validation, upload and TestFlight for both apps** (Mac App Store archive and iOS archive from this
+   commit; the gates `distribution-archive`, `testflight`, `storekit` and `persona-journeys-distribution` need these).
+3. **Apple encryption questionnaire** (export compliance) for the iOS app — `ITSAppUsesNonExemptEncryption = NO` is set,
+   pending the decision L-5, which now names the case packages — and for the Mac app.
+4. **Publish the privacy and support pages** (`docs/privacy.html`, `docs/support.html`, terms 1.15 and the ten
+   translated terms pages), including the phone's standalone cases, camera and microphone.
+5. **Confirm the iOS App Privacy answer "Data Not Collected"** in App Store Connect (`release/APP_PRIVACY_LABEL.md`).
+6. **App Store Connect**: the subscription and pack products (including Highest Precision), the App Store Server
+   Notifications URL, and the 16-day billing grace period.
+7. **Relay sandbox check, step 4** of `release/RELAY_DEPLOY_PLAN.md` (a Sandbox/TestFlight AI plan on a test Mac: one
+   English question, one long Hindi passage, a pay-as-you-go pack after the day's allowance), then step 5 (the next-day
+   cron check).
+8. The owner's binding decision to submit this candidate (`release/approvals/publisher-decision.md`), and the GUI-walk
+   and simulation evidence gates, which name earlier candidates (`acceptance-case-ui` 7529e670, `output-routes` ccbb008b,
+   `ui-consent-and-plans` e61f9002, `simulation-journeys` 992afe17) and are not re-pointed without a re-run on this commit.
+
+## Previous candidate (2026-12-05, relay live + cost cuts + pre-freeze check-up + legal/privacy review fixes, schema v224) — agent-frozen, simulation and unit tested only (history)
+
+Candidate line at the time: 992afe17cab83edc0bc9a60126615e3afc6e5c19
 
 992afe17 = ea0cc7fa + the work of 2026-12-02 → 12-05 (owner requests), product code and its tests:
 - **Legal position** (52984693): terms 1.14 (2 December 2026: your responsibilities, severability, Highest Precision), privacy policy, the report disclaimer, "a separate AI reading" wording.

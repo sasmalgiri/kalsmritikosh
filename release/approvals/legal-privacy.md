@@ -1,10 +1,34 @@
-# Gate `legal-privacy` — AGENT review record (not counsel)
+# Gate `legal-privacy` — owner acceptance (no counsel) on top of the AGENT review record
 
-Decision: APPROVED WITH ITEMS
-By: AGENT (Claude) — agent review per owner decision 2026-11-01
-Role: AGENT legal/privacy reviewer
-Date: 2026-12-05
-Commit: 992afe17cab83edc0bc9a60126615e3afc6e5c19
+Decision: ACCEPTED
+By: Owner (publisher) — decision of 2026-12-12, given in writing to the agent and recorded in `SHIP_DECISIONS.md`; this file was written by the agent (Claude) from that decision, not signed by the owner in it
+Role: owner
+Date: 2026-12-12
+Commit: 6985bbe0650bacc6a9ee9cdc02075256d06d85fd
+
+Candidate 6985bbe0 (combined macOS + iOS, frozen 2026-12-14, `docs/RELEASE_CANDIDATE.md`). The owner accepted shipping
+without counsel: LN21 (Message Batches retention wording) accepted as published, no lawyer's review of the terms,
+privacy policy, label or listing. LN29 closed by 7a7f24b3 (2026-12-06). LS33 closed agent-side 2026-12-07. No open item
+of the agent review below remains on the agent side.
+
+Provenance and limits, stated plainly:
+- `release/approvals/README.md` says human-gate records are written by the responsible person. This one was written by
+  the agent from the owner's relayed 2026-12-12 decision, on instruction to record it for candidate 6985bbe0. The owner
+  may replace it with his own record at any time; the release check parses the fields and does not authenticate a person.
+- The agent's legal/privacy review below covers 0fb6a57b..992afe17. **No agent confirmation review covers
+  992afe17..6985bbe0** (306 commits: the iPhone/iPad standalone cases with camera, microphone and on-device recognition,
+  case packages and disclosure history, 11 interface languages with machine-translated terms, the phone's privacy and
+  support copy, the 2fc51349 restriction of health and sensitive papers). The owner's acceptance is the decision of
+  record; the earlier review's sentence "re-point this record after a confirmation review" was not carried out.
+- Still the owner's, before upload: publish the privacy and support pages; confirm the iOS App Privacy answer "Data Not
+  Collected"; the encryption questionnaire (L-5, including case packages) for the iOS and Mac apps.
+
+## Agent review record for 992afe17 (history, kept)
+
+Agent decision at the time: APPROVED WITH ITEMS
+Reviewer: AGENT (Claude) — agent review per owner decision 2026-11-01, as AGENT legal/privacy reviewer
+Reviewed on: 2026-12-05
+Reviewed commit: 992afe17cab83edc0bc9a60126615e3afc6e5c19
 
 This is an agent review, not a lawyer's opinion. It is a read-only review of the code and documents (git and file reads); the reviewer did not build, run tests, use the GUI or contact the live relay.
 
@@ -36,8 +60,9 @@ If the uploaded commit is not 992afe17, re-point this record after a confirmatio
 Status 2026-12-12 (owner decisions, recorded by the agent): no item of this record is open on the agent side — LS33 closed
 2026-12-07, LN29 closed by 7a7f24b3, LN21 accepted by the owner without counsel. Also 2026-12-12: publisher Shrabani Sasmal
 everywhere in display text; the terms and in-app notices in ten languages as machine translations, the English text governing
-(the accepted text remains terms 1.15, 7 December 2026). The fields at the top stay the agent's record for 992afe17: the
-release gate (`scripts/release_check.py`) needs `Decision: APPROVED` (or ACCEPTED) and the frozen candidate's full commit — the
-owner writes those for the candidate he uploads; the agent does not sign on the owner's behalf.
+(the accepted text remains terms 1.15, 7 December 2026). At the time the fields at the top were the agent's record for
+992afe17; the release gate (`scripts/release_check.py`) needs `Decision: APPROVED` (or ACCEPTED) and the frozen candidate's
+full commit. On 2026-12-14 the fields at the top were set to the owner's 2026-12-12 acceptance for candidate 6985bbe0, written
+by the agent from that decision (see the provenance note at the top).
 
 Review: [docs/agent-reviews/candidate-review-992afe17-legal-privacy.md](../../docs/agent-reviews/candidate-review-992afe17-legal-privacy.md). Earlier record: [docs/agent-reviews/candidate-review-0fb6a57b-legal-privacy.md](../../docs/agent-reviews/candidate-review-0fb6a57b-legal-privacy.md).

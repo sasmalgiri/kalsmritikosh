@@ -1,6 +1,57 @@
 # Evidence — hosted CI on the candidate (gate `ci`)
 
-Candidate: ea0cc7fa9480727422738525d1835360aee4ce4d
+Candidate: 6985bbe0650bacc6a9ee9cdc02075256d06d85fd
+Recorded by: agent (Claude), 2026-12-14, from `gh run view` (job conclusions and the build-and-test job log read from
+GitHub, not from console text).
+
+**Status: INCOMPLETE** — no run on this exact commit has completed yet. The gate stays open until the confirmation run
+below finishes green and is appended here (and this status line is replaced by its result).
+
+Combined macOS + iOS candidate (owner 2026-12-14: release both together). The workflow "Build + Guards" now has eight
+jobs (the seven Mac jobs plus `ios-viewer-tests`).
+
+### Full run on 2fc51349 — run 49284699132
+
+Run: https://github.com/sasmalgiri/kalsmritikosh/actions/runs/49284699132 — head SHA
+2fc51349664e0ca2a8c0ffa6ff55cac467804b25, 2026-12-14 12:19 → 16:28 UTC, concluded **failure** (one test).
+
+| Job | Conclusion |
+|---|---|
+| architecture-guards | success |
+| ios-viewer-tests | success |
+| parser-fixtures | success |
+| sensitive-export | success |
+| migration-matrix | success |
+| release-build | success |
+| report-receipt-integrity | success |
+| build-and-test | **failure** |
+
+build-and-test: the job log reads "7552 tests in 1164 suites -> 10 batches"; batches 1–7, 9 and 10 "passed", batch 8
+failed. The one failing test was `CaseMapPerfHarnessTests/mapStoryBudgets()`: "motion frame at 60 money lines:
+4.045875 ms" against a 4 ms budget, on a shared hosted runner (the test-result detail as read by the agent session that
+made 6985bbe0; this session confirmed the batch summary and job conclusions, not the 194 MB result bundle).
+
+### Difference between 2fc51349 and the candidate 6985bbe0
+
+`git diff --stat 2fc51349 6985bbe0`: one file, `KalsmritikoshTests/CaseMapPerfHarnessTests.swift` (8 insertions, 3
+deletions) — test-only. The motion frame is now the median over 60 frames after 5 warm-up frames that are not counted
+(was 30 frames, warm-up included); the 4 ms budget is unchanged. The app, extensions, viewer and relay code of 6985bbe0
+are identical to 2fc51349, so run 49284699132 tested the candidate's product code; locally the changed test passes
+(motion frame 1.36 ms, agent's Mac).
+
+### Confirmation run on 6985bbe0 — run 49344624509
+
+Run: https://github.com/sasmalgiri/kalsmritikosh/actions/runs/49344624509 — head SHA
+6985bbe0650bacc6a9ee9cdc02075256d06d85fd, created 2026-12-14T17:12:07Z. Pending — to be appended when it completes.
+
+### Earlier fully green runs (supporting, not on this candidate)
+
+- `38d84999bb7e90e54e435c3af886bfdfabf5d8e2` — run 49173494935: all eight jobs success (Mac + iOS).
+- `970528c28100bf8054e6eee87bd6a3ef833fc970` — run 49071777098: all seven Mac jobs success.
+
+## Earlier record (candidate ea0cc7fa, kept)
+
+Earlier candidate line: ea0cc7fa9480727422738525d1835360aee4ce4d
 Recorded by: agent (Claude), 2026-12-02, from `gh run view 46700194203` (read from GitHub, not from console text).
 
 Run: https://github.com/sasmalgiri/kalsmritikosh/actions/runs/46700194203 — workflow "Build + Guards", head SHA
