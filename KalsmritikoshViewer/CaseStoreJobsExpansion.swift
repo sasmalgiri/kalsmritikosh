@@ -37,6 +37,13 @@ extension CaseStore {
             // A family is coded together: a member coded differently from its parent says why.
             let split = try linked(db, v, "familyOf").contains { $0.fields["responsiveness"] != v["responsiveness"] }
             if split && CaseProfessionRules.blank(v, "reasons") { out.append(CaseJobProblem("familyOf", "law.familySplitNeedsReason")) }
+        case "fa.funds-tracing": out += try tracingHop(db, v, caseID, revising: revising)
+        case "fa.recovery-review":
+            // Received and expected in one currency.
+            if let got = CaseJobRules.money(v["amountReceived"] ?? ""), let a = try linked(db, v, "actionReviewed").first,
+               let want = CaseJobRules.money(a.fields["expectedAmount"] ?? ""), want.currency != got.currency {
+                out.append(CaseJobProblem("amountReceived", "fa.currencyMismatch"))
+            }
         case "hr.root-cause":
             // Contributing factors are examined only where a breach is supported.
             let supported = ["substantiated", "partlySubstantiated"]
@@ -46,6 +53,24 @@ extension CaseStore {
         default: break
         }
         return out
+    }
+
+    /// One tracing hop: money out of a debit row into a credit row in one currency, never more than what remains of the
+    /// debit after its reversals, and never a debit already traced by another hop (no double counting).
+    func tracingHop(_ db: CaseSQL, _ v: [String: String], _ caseID: UUID, revising: UUID?) throws -> [CaseJobProblem] {
+        let lines = try tracingLines(db, caseID, replacing: nil, with: nil)
+        guard let outID = CaseJobRules.ids(v["outRow"]).first.flatMap(UUID.init(uuidString:)),
+              let out = lines.first(where: { $0.id == outID }), let ov = out.value else { return [] }
+        if ov >= 0 { return [CaseJobProblem("outRow", "fa.outRowNotDebit")] }
+        let left = FAReversalRule.outstanding(outID, lines) ?? ov
+        if left == 0 { return [CaseJobProblem("outRow", "fa.tracedRowReversed")] }
+        let others = try jobRecordRows(db, caseID, jobID: "fa.funds-tracing", restrictedVisible: true).filter { $0.id != revising }
+        if others.contains(where: { CaseJobRules.ids($0.fields["outRow"]).contains(outID.uuidString) }) { return [CaseJobProblem("outRow", "fa.rowAlreadyTraced")] }
+        guard let inID = CaseJobRules.ids(v["inRow"]).first.flatMap(UUID.init(uuidString:)),
+              let inLine = lines.first(where: { $0.id == inID }), let iv = inLine.value else { return [] }
+        if iv <= 0 { return [CaseJobProblem("inRow", "fa.inRowNotCredit")] }
+        if inLine.currency != out.currency { return [CaseJobProblem("inRow", "fa.currencyMismatch")] }
+        return iv > FAReversalRule.magnitude(left) ? [CaseJobProblem("inRow", "fa.inExceedsOut")] : []
     }
 
     /// The version of an evidence item current at a moment (the newest source version made by then).
@@ -92,6 +117,29 @@ extension CaseStore {
                 let o = CaseJobRules.money(r.fields["offsets"] ?? "").flatMap { $0.currency == a.currency ? $0.value : nil } ?? 0
                 let net = a.currency + " " + FAMoney.format(a.value - o, currency: a.currency)
                 out.append(.init(style: .body, text: ViewerText.format("report.law.net", "After offsets: %1$@", language: lang, net)))
+            }
+        case "fa.doc-reliability":
+            if let d = CaseExpansionRules.statementDifference(r.fields) {
+                let text = d.currency + " " + FAMoney.format(d.value, currency: d.currency)
+                out.append(.init(style: .body, text: ViewerText.format("report.fa.statementDifference", "Opening − debits + credits − closing: %1$@", language: lang, text)))
+            }
+        case "fa.funds-tracing":
+            // The amount carried into the next account, and what of the debit is not yet traced.
+            let lines = try tracingLines(db, caseID, replacing: nil, with: nil)
+            let outID = CaseJobRules.ids(r.fields["outRow"]).first.flatMap(UUID.init(uuidString:))
+            let inID = CaseJobRules.ids(r.fields["inRow"]).first.flatMap(UUID.init(uuidString:))
+            if let o = lines.first(where: { $0.id == outID }), let left = outID.flatMap({ FAReversalRule.outstanding($0, lines) }) {
+                let traced = lines.first(where: { $0.id == inID })?.value ?? 0
+                let cur = o.currency
+                out.append(.init(style: .body, text: ViewerText.format("report.fa.traced", "Traced into %1$@: %2$@; not yet traced: %3$@", language: lang,
+                                                                     r.fields["toAccount"] ?? "", cur + " " + FAMoney.format(traced, currency: cur),
+                                                                     cur + " " + FAMoney.format(FAReversalRule.magnitude(left) - traced, currency: cur))))
+            }
+        case "fa.recovery-review":
+            if let got = CaseJobRules.money(r.fields["amountReceived"] ?? ""), let a = try linked(db, r.fields, "actionReviewed").first,
+               let want = CaseJobRules.money(a.fields["expectedAmount"] ?? ""), want.currency == got.currency {
+                let short = want.currency + " " + FAMoney.format(want.value - got.value, currency: want.currency)
+                out.append(.init(style: .body, text: ViewerText.format("report.fa.recoveryShortfall", "Expected less received: %1$@", language: lang, short)))
             }
         case "law.exhibit-binder":
             // The index: identifier, exhibit and the version it refers to.

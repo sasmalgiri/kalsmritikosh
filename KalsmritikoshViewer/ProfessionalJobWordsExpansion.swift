@@ -53,6 +53,16 @@ nonisolated enum ExpansionJobWords {
         case "hr.root-cause": return ViewerText.text("job.hr.root-cause", "Contributing factors", language: l)
         case "hr.corrective-actions": return ViewerText.text("job.hr.corrective-actions", "Action plan", language: l)
         case "hr.action-review": return ViewerText.text("job.hr.action-review", "Review action outcomes", language: l)
+        // Forensic accountant
+        case "fa.doc-reliability": return ViewerText.text("job.fa.doc-reliability", "Reconcile source records", language: l)
+        case "fa.payee-workup": return ViewerText.text("job.fa.payee-workup", "Counterparty profile", language: l)
+        case "fa.entity-resolution": return ViewerText.text("job.fa.entity-resolution", "Match accounts and entities", language: l)
+        case "fa.funds-tracing": return ViewerText.text("job.fa.funds-tracing", "Trace funds", language: l)
+        case "fa.analysis": return ViewerText.text("job.fa.analysis", "Test an explanation", language: l)
+        case "fa.methods": return ViewerText.text("job.fa.methods", "Select an analysis method", language: l)
+        case "fa.root-cause": return ViewerText.text("job.fa.root-cause", "Assess control failures", language: l)
+        case "fa.recovery": return ViewerText.text("job.fa.recovery", "Recovery schedule", language: l)
+        case "fa.recovery-review": return ViewerText.text("job.fa.recovery-review", "Reconcile recoveries", language: l)
         default: return nil
         }
     }
@@ -208,6 +218,38 @@ nonisolated enum ExpansionJobWords {
         case "factor": return ViewerText.text("jobfield.factor", "Contributing factor", language: l)
         case "approvedBy": return ViewerText.text("jobfield.approvedBy", "Approved by", language: l)
         case "followUpConcerns": return ViewerText.text("jobfield.followUpConcerns", "Follow-up concerns raised", language: l)
+        // Forensic accountant
+        case "totalDebits": return ViewerText.text("jobfield.totalDebits", "Total debits", language: l)
+        case "totalCredits": return ViewerText.text("jobfield.totalCredits", "Total credits", language: l)
+        case "closingBalance": return ViewerText.text("jobfield.closingBalance", "Closing balance", language: l)
+        case "controlTotal": return ViewerText.text("jobfield.controlTotal", "Control total", language: l)
+        case "continuity": return ViewerText.text("jobfield.continuity", "Statement continuity and completeness", language: l)
+        case "differenceExplanation": return ViewerText.text("jobfield.differenceExplanation", "Explanation of the difference", language: l)
+        case "partyKind": return ViewerText.text("jobfield.partyKind", "Kind of party", language: l)
+        case "accountIdentifier": return ViewerText.text("jobfield.accountIdentifier", "Account identifier", language: l)
+        case "registration": return ViewerText.text("jobfield.registration", "Registration", language: l)
+        case "relationships": return ViewerText.text("jobfield.relationships", "Relationships", language: l)
+        case "supportingRecords": return ViewerText.text("jobfield.supportingRecords", "Supporting records", language: l)
+        case "ownershipChange": return ViewerText.text("jobfield.ownershipChange", "Ownership changes", language: l)
+        case "fromAccount": return ViewerText.text("jobfield.fromAccount", "From account", language: l)
+        case "toAccount": return ViewerText.text("jobfield.toAccount", "To account", language: l)
+        case "outRow": return ViewerText.text("jobfield.outRow", "Outgoing schedule row", language: l)
+        case "inRow": return ViewerText.text("jobfield.inRow", "Incoming schedule row", language: l)
+        case "tracingMethod": return ViewerText.text("jobfield.tracingMethod", "Tracing method", language: l)
+        case "lastEvidenced": return ViewerText.text("jobfield.lastEvidenced", "Last evidenced destination", language: l)
+        case "exceptionRecord": return ViewerText.text("jobfield.exceptionRecord", "Exception", language: l)
+        case "explanationKind": return ViewerText.text("jobfield.explanationKind", "Explanation tested", language: l)
+        case "test": return ViewerText.text("jobfield.test", "Test performed", language: l)
+        case "inputs": return ViewerText.text("jobfield.inputs", "Inputs", language: l)
+        case "sample": return ViewerText.text("jobfield.sample", "Sample", language: l)
+        case "reproduction": return ViewerText.text("jobfield.reproduction", "Sample reproduced", language: l)
+        case "reproducedBy": return ViewerText.text("jobfield.reproducedBy", "Reproduced by", language: l)
+        case "controlWeakness": return ViewerText.text("jobfield.controlWeakness", "Control weakness", language: l)
+        case "movements": return ViewerText.text("jobfield.movements", "Established movements", language: l)
+        case "sensitivity": return ViewerText.text("jobfield.sensitivity", "Sensitivity to assumptions", language: l)
+        case "responsibleParty": return ViewerText.text("jobfield.responsibleParty", "Responsible party", language: l)
+        case "expectedAmount": return ViewerText.text("jobfield.expectedAmount", "Expected amount", language: l)
+        case "amountReceived": return ViewerText.text("jobfield.amountReceived", "Amount actually received", language: l)
         default: return nil
         }
     }
@@ -307,6 +349,24 @@ nonisolated enum ExpansionJobWords {
         case "incentives": return ViewerText.text("jobchoice.incentives", "Incentives", language: l)
         case "reportingChannels": return ViewerText.text("jobchoice.reportingChannels", "Reporting channels", language: l)
         case "processDesign": return ViewerText.text("jobchoice.processDesign", "Process design", language: l)
+        // Forensic accountant
+        case "accountHolder": return ViewerText.text("jobchoice.accountHolder", "Account holder", language: l)
+        case "counterparty": return ViewerText.text("jobchoice.counterparty", "Counterparty", language: l)
+        case "signatory": return ViewerText.text("jobchoice.signatory", "Signatory", language: l)
+        case "beneficiary": return ViewerText.text("jobchoice.beneficiary", "Beneficiary", language: l)
+        case "specificIdentification": return ViewerText.text("jobchoice.specificIdentification", "Specific identification", language: l)
+        case "fifo": return ViewerText.text("jobchoice.fifo", "First in, first out", language: l)
+        case "proRata": return ViewerText.text("jobchoice.proRata", "Pro rata", language: l)
+        case "lowestIntermediateBalance": return ViewerText.text("jobchoice.lowestIntermediateBalance", "Lowest intermediate balance", language: l)
+        case "timingDifference": return ViewerText.text("jobchoice.timingDifference", "Timing difference", language: l)
+        case "genuineRefund": return ViewerText.text("jobchoice.genuineRefund", "Genuine refund", language: l)
+        case "postingError": return ViewerText.text("jobchoice.postingError", "Posting error", language: l)
+        case "diversion": return ViewerText.text("jobchoice.diversion", "Diversion", language: l)
+        case "fullTrace": return ViewerText.text("jobchoice.fullTrace", "Full trace", language: l)
+        case "sampleTest": return ViewerText.text("jobchoice.sampleTest", "Sample test", language: l)
+        case "periodComparison": return ViewerText.text("jobchoice.periodComparison", "Comparison of periods", language: l)
+        case "matched": return ViewerText.text("jobchoice.matched", "Matched", language: l)
+        case "differed": return ViewerText.text("jobchoice.differed", "Differed", language: l)
         default: return nil
         }
     }
@@ -339,6 +399,13 @@ nonisolated enum ExpansionJobWords {
         // HR / compliance
         case "hr.supportNeedsRecord": return ViewerText.text("jobrule.hr.supportNeedsRecord", "An assertion is supported only by an independent record; link it.", language: l)
         case "hr.breachNotSupported": return ViewerText.text("jobrule.hr.breachNotSupported", "Contributing factors are examined only for a substantiated or partly substantiated allegation.", language: l)
+        // Forensic accountant
+        case "fa.differenceNeedsExplanation": return ViewerText.text("jobrule.fa.differenceNeedsExplanation", "The balances do not reconcile; explain the difference.", language: l)
+        case "fa.outRowNotDebit": return ViewerText.text("jobrule.fa.outRowNotDebit", "The outgoing row must be a debit.", language: l)
+        case "fa.inRowNotCredit": return ViewerText.text("jobrule.fa.inRowNotCredit", "The incoming row must be a credit.", language: l)
+        case "fa.tracedRowReversed": return ViewerText.text("jobrule.fa.tracedRowReversed", "This debit was reversed in full; there is nothing to trace.", language: l)
+        case "fa.rowAlreadyTraced": return ViewerText.text("jobrule.fa.rowAlreadyTraced", "This debit is already traced by another hop; it would be counted twice.", language: l)
+        case "fa.inExceedsOut": return ViewerText.text("jobrule.fa.inExceedsOut", "The incoming amount is larger than what remains of the debit.", language: l)
         default: return nil
         }
     }

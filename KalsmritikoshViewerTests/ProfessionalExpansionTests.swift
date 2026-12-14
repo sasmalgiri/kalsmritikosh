@@ -57,6 +57,7 @@ struct ProfessionalExpansionTests {
         #expect(counts["inv"] == 10)
         #expect(counts["law"] == 15)
         #expect(counts["hr"] == 10)
+        #expect(counts["fa"] == 9)
         #expect(Set(CaseJobCatalog.all.map(\.id)).count == CaseJobCatalog.all.count, "job IDs are unique")
         for p in ["investigator", "lawyer", "compliance", "forensicAccountant", "siu"] {
             let jobs = CaseJobCatalog.jobs(forPersona: p)
@@ -494,5 +495,116 @@ struct ProfessionalExpansionTests {
         #expect(closed.unresolved.contains("hr.evidence-register: CCTV — requested"))
         #expect(closed.unresolved.contains { $0.hasPrefix("hr.disclosure-review: Public social profile") })
         #expect(closed.unresolved.contains { $0.hasPrefix("hr.name-resolution: D. Kerr — needs review") })
+    }
+
+    @Test("Forensic accountant (9 expansion jobs): reconcile source records → counterparty profile → match accounts and entities → trace funds → test an explanation → select a method → control failures → recovery schedule → reconcile recoveries")
+    func forensicExpansion() async throws {
+        let f = try await PilotFixture.make("fax"); defer { f.cleanUp() }
+        var store = f.store
+        let c = try await f.openCase("Orion outflows to Lumen", .forensicAccountant, country: "DE", assignment: "forensicAccountant.investigativeAccounting",
+                                     jurisdiction: nil, recipients: ["Audit committee"])
+        let bank = try await f.source("Statement Operating 0042, September 2026", ["Opening balance 1,000,000.00 EUR", "2026-09-14 Transfer to Kappa Ltd -600,000.00 EUR",
+                                                                                   "2026-09-20 Transfer to Lumen AG -100,000.00 EUR", "Closing balance 300,000.00 EUR"], in: c.id)
+        let kappa = try await f.source("Statement Kappa Ltd 7781", ["Account holder Kappa Ltd, VAT DE123456789", "2026-09-14 Credit from Orion 600,000.00 EUR",
+                                                                    "2026-09-15 Onward transfer to Lumen AG -550,000.00 EUR"], in: c.id)
+        let register = try await f.source("Register extract Lumen AG", ["Lumen AG, registered 2025, director M. Varga."], in: c.id)
+        _ = try await f.source("Invoice INV-77", ["Kappa Components Ltd, VAT DE123456789, invoice INV-77"], in: c.id)
+
+        // fa.doc-reliability — the balances reconcile to the cent; a difference to the control total needs its explanation and stays open.
+        let stmt = ["item": bank.id.uuidString, "account": "Operating 0042", "periodFrom": "2026-09-01", "periodTo": "2026-09-30",
+                    "openingBalance": "1000000.00 EUR", "totalDebits": "700000.00 EUR", "totalCredits": "0.00 EUR", "closingBalance": "300000.00 EUR",
+                    "controlTotal": "300000.00 EUR", "continuity": "Pages 1–3 of 3, numbered", "provenance": "Downloaded from the bank portal by the client"]
+        let statement = try await f.exercise("fa.doc-reliability", stmt, broken: [
+            (["closingBalance": "350000.00 EUR", "controlTotal": ""], "differenceExplanation:fa.differenceNeedsExplanation"),
+            (["totalCredits": "0.00 USD"], "controlTotal:fa.currencyMismatch"), (["periodTo": "2026-08-31"], "periodTo:hr.periodOrder"),
+        ], in: c.id)
+        #expect(await store.jobRecordNotes(statement.id, as: f.owner).value == ["Opening − debits + credits − closing: EUR 0.00"])
+        var second = stmt; second["account"] = "Kappa Ltd 7781"; second["item"] = kappa.id.uuidString; second["openingBalance"] = "0.00 EUR"
+        second["totalDebits"] = "550000.00 EUR"; second["totalCredits"] = "600000.00 EUR"; second["closingBalance"] = "50000.00 EUR"; second["controlTotal"] = "40000.00 EUR"
+        second["differenceExplanation"] = "Control total from the client's ledger; EUR 10,000.00 not explained yet"
+        let unreconciled = try await f.exercise("fa.doc-reliability", second, in: c.id)
+        #expect(CaseJobRules.isOpen(unreconciled.definition!, unreconciled.fields) && !CaseJobRules.isOpen(statement.definition!, statement.fields))
+
+        // fa.payee-workup
+        let payee = try await f.exercise("fa.payee-workup", ["name": "Lumen AG", "partyKind": "beneficiary", "registration": "Registered 2025",
+                                                             "relationships": "Director M. Varga", "supportingRecords": register.id.uuidString],
+                                         citing: [try await f.cite("director M. Varga", in: c.id)], broken: [(["supportingRecords": ""], "supportingRecords:required")], in: c.id)
+
+        // fa.entity-resolution — the vendor alias matched on its VAT number, both records shown.
+        let both = [try await f.cite("Account holder Kappa Ltd", .accountA, in: c.id), try await f.cite("Kappa Components Ltd, VAT", .accountB, in: c.id)]
+        let entity = try await f.exercise("fa.entity-resolution", ["candidateA": "Kappa Ltd", "candidateB": "Kappa Components Ltd", "identifiersCompared": "VAT numbers",
+                                                                   "independentIdentifier": "VAT DE123456789", "decision": "mergeConfirmed", "reasons": "Same VAT number",
+                                                                   "ownershipChange": "None recorded"], citing: both,
+                                          broken: [(["independentIdentifier": ""], "independentIdentifier:identity.independentIdentifierRequired")], in: c.id)
+
+        // The tracing schedule rows (pilot job) the hops rest on.
+        func row(_ id: String, _ day: String, _ acct: String, _ dir: String, _ amt: String, _ words: String) async throws -> CaseJobRecord {
+            try #require(await store.saveJobRecord("fa.tracing-schedule", fields: ["rowID": id, "day": day, "account": acct, "direction": dir, "amount": amt,
+                                                                                   "reference": id + "-ref", "purpose": "Under review"],
+                                                   citing: [try await f.cite(words, in: c.id)], in: c.id, as: f.worker).value)
+        }
+        let r1 = try await row("R1", "2026-09-14", "Operating 0042", "debit", "600000.00 EUR", "Transfer to Kappa Ltd")
+        let r2 = try await row("R2", "2026-09-14", "Kappa Ltd 7781", "credit", "600000.00 EUR", "Credit from Orion")
+        let r3 = try await row("R3", "2026-09-15", "Kappa Ltd 7781", "debit", "550000.00 EUR", "Onward transfer")
+        _ = try await row("R4", "2026-09-20", "Operating 0042", "debit", "100000.00 EUR", "Transfer to Lumen AG -100")
+
+        // fa.funds-tracing — debit into credit, never the same debit twice.
+        let hop1 = try await f.exercise("fa.funds-tracing", ["fromAccount": "Operating 0042", "toAccount": "Kappa Ltd 7781", "outRow": r1.id.uuidString,
+                                                             "inRow": r2.id.uuidString, "tracingMethod": "specificIdentification", "lastEvidenced": "no"],
+                                        broken: [(["outRow": r2.id.uuidString], "outRow:fa.outRowNotDebit"), (["inRow": r3.id.uuidString], "inRow:fa.inRowNotCredit")], in: c.id)
+        #expect(await store.jobRecordNotes(hop1.id, as: f.owner).value == ["Traced into Kappa Ltd 7781: EUR 600,000.00; not yet traced: EUR 0.00"])
+        #expect(await store.saveJobRecord("fa.funds-tracing", fields: hop1.fields, in: c.id, as: f.worker).unavailable?.intended == "outRow:fa.rowAlreadyTraced")
+        let hop2 = try await f.exercise("fa.funds-tracing", ["fromAccount": "Kappa Ltd 7781", "toAccount": "Lumen AG", "outRow": r3.id.uuidString,
+                                                             "tracingMethod": "specificIdentification", "lastEvidenced": "yes",
+                                                             "gaps": "Lumen AG's own statement not obtained"], in: c.id)
+        #expect(await store.jobRecordNotes(hop2.id, as: f.owner).value == ["Traced into Lumen AG: EUR 0.00; not yet traced: EUR 550,000.00"])
+
+        // fa.analysis — an exception's alternative explanation; no result yet is open.
+        let exception = try #require(await store.saveJobRecord("fa.discrepancies", fields: ["exception": "unmatchedTotal",
+            "description": "Kappa ledger control total differs by EUR 10,000.00"], in: c.id, as: f.worker).value)
+        let analysis = try await f.exercise("fa.analysis", ["exceptionRecord": exception.id.uuidString, "explanationKind": "timingDifference",
+                                                            "test": "Compare the October opening balance"],
+                                            broken: [(["result": "supported"], "reasons:required")], in: c.id)
+
+        // fa.methods — a sample reproduced by someone other than who prepared it.
+        let method = try await f.exercise("fa.methods", ["question": "Where did the September outflows go?", "method": "fullTrace", "whyThisMethod": "Few, large movements",
+                                                         "inputs": [r1, r2, r3].map(\.id.uuidString).joined(separator: ","), "sample": "R1–R3",
+                                                         "preparedBy": "Joe", "reproduction": "matched", "reproducedBy": "Ravi"],
+                                          broken: [(["reproducedBy": "Joe"], "reproducedBy:methods.reproducedBySamePerson"), (["reproducedBy": ""], "reproducedBy:required")], in: c.id)
+
+        // fa.root-cause — only established movements; sensitivity written down.
+        let rootCause = try await f.exercise("fa.root-cause", ["controlWeakness": "Single approval for transfers above EUR 100,000", "movements": r1.id.uuidString,
+                                                               "sensitivity": "If R1 was approved by two people the link fails", "proposedCause": "No dual approval",
+                                                               "mechanism": "Payment released by one user", "sequence": "Rule disabled in August; R1 in September",
+                                                               "alternatives": "Approval outside the system", "determination": "established"],
+                                             broken: [(["movements": ""], "movements:required")], in: c.id)
+
+        // fa.recovery and fa.recovery-review — receipts reconciled to the schedule in one currency.
+        let recovery = try await f.exercise("fa.recovery", ["task": "Claim against Lumen AG", "owner": "Joe", "dueDay": "2026-12-31", "status": "acknowledged",
+                                                            "basis": "Hop R3", "expectedEvidence": "Bank credit", "responsibleParty": "Lumen AG",
+                                                            "expectedAmount": "550000.00 EUR"], in: c.id)
+        let received = try await f.exercise("fa.recovery-review", ["actionReviewed": recovery.id.uuidString, "reviewDay": "2027-01-05", "reviewedBy": "Ravi",
+                                                                   "evidenceInspected": "January statement", "assessment": "partiallyEffective", "recurrence": "noRecurrence",
+                                                                   "furtherAction": "Pursue the balance", "amountReceived": "200000.00 EUR"],
+                                            broken: [(["amountReceived": "200000.00 USD"], "amountReceived:fa.currencyMismatch")], in: c.id, as: f.owner)
+        #expect(await store.jobRecordNotes(received.id, as: f.owner).value?.contains("Expected less received: EUR 350,000.00") == true)
+        for r in [statement, entity, hop1, method] { #expect(await store.decideJobRecord(r.id, accept: true, note: "Reviewed", as: f.reviewer).value?.status == .accepted) }
+
+        _ = await store.saveJobDraft("fa.funds-tracing", record: nil, fields: ["fromAccount": "Lumen AG"], in: c.id, as: f.worker)
+
+        // The register extract amended: the profile citing it is marked, its first passage kept.
+        _ = try await f.amend(register, ["Lumen AG, registered 2025, director M. Varga.", "Beneficial owner: J. Park."], reason: "Full extract")
+        #expect(await store.jobRecord(payee.id, as: f.owner).value?.status == .needsReview)
+        #expect(await store.jobRecord(payee.id, revision: 1, as: f.owner).value?.citations.first?.quote == "Lumen AG, registered 2025, director M. Varga.")
+
+        store = await f.relaunch()
+        await f.reopened([statement, unreconciled, payee, entity, hop1, hop2, analysis, method, rootCause, recovery, received], on: store)
+        #expect(await store.jobDraft("fa.funds-tracing", record: nil, in: c.id, as: f.worker).value == ["fromAccount": "Lumen AG"])
+        #expect(await store.jobRecordNotes(hop2.id, as: f.owner).value == ["Traced into Lumen AG: EUR 0.00; not yet traced: EUR 550,000.00"])
+
+        let closed = try #require(await store.closeWithJobRecord("fa.closure", fields: ["signedOffBy": "Ravi", "handedOver": "Schedules", "reopenTrigger": "Lumen statement"],
+                                                                 reason: "Reported", recipient: "Audit committee", reopenConditions: "New records", in: c.id, as: f.owner).value)
+        #expect(closed.unresolved.contains("fa.doc-reliability: Kappa Ltd 7781 — open"))
+        #expect(closed.unresolved.contains("fa.analysis: Compare the October opening balance — "))
     }
 }
