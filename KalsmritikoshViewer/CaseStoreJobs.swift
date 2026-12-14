@@ -97,9 +97,11 @@ extension CaseStore {
             if let p = try jobProblems(db, d, clean, caseID, revising: revising).first { throw CaseUnavailable(reason: .incomplete, intended: p.field + ":" + p.rule) }
             if d.citations == .required, citing.isEmpty { throw CaseUnavailable(reason: .incomplete, intended: "passages:required") }
             // Two records that may be one person or entity are shown side by side: a passage for each.
-            if CaseExpansionRules.needsBothRecords(jobID), !(citing.contains { $0.stance == .accountA } && citing.contains { $0.stance == .accountB }) {
+            if CaseExpansionRules.needsBothRecords(jobID, clean), !(citing.contains { $0.stance == .accountA } && citing.contains { $0.stance == .accountB }) {
                 throw CaseUnavailable(reason: .incomplete, intended: "passages:bothRecords")
             }
+            // Health papers and sensitive family papers stay restricted whatever was chosen on the form.
+            let restricted = restricted || CaseExpansionRules.alwaysRestricted(jobID, clean)
             let id = revising ?? UUID()
             var next = 1
             if let r = revising {

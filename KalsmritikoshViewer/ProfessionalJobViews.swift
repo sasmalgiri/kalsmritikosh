@@ -346,6 +346,9 @@ struct JobRecordEditor: View {
     @State private var message: String?
     @State private var loaded = false
 
+    /// Kept restricted whatever is chosen (SyncCore CaseExpansionRules.alwaysRestricted).
+    private var forced: Bool { CaseExpansionRules.alwaysRestricted(definition.id, values) }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -365,7 +368,13 @@ struct JobRecordEditor: View {
                                       stances: [.supports, .contradicts, .context, .accountA, .accountB])
                 }
                 Section {
-                    Toggle(ViewerText.text("jobs.restrict", "Restricted (never in an output; only people who work on or review the case see it)"), isOn: $restricted)
+                    Toggle(ViewerText.text("jobs.restrict", "Restricted (never in an output; only people who work on or review the case see it)"),
+                           isOn: Binding(get: { restricted || forced }, set: { restricted = $0 }))
+                        .disabled(forced)
+                } footer: {
+                    if forced {
+                        Text(ViewerText.text("jobs.restrict.forced", "Health papers and sensitive family papers are always kept restricted."))
+                    }
                 }
                 if let message { Section { Text(message).foregroundStyle(.orange) } }
             }

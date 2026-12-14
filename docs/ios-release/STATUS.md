@@ -46,7 +46,7 @@ Legend: `—` not started · `n/a` not applicable.
 | S2 | Capture evidence offline | `9ef307ae` (admission, custody, recovery), `3f796af4` (Capture, Review screens; camera/microphone purposes), `d1ef2093` (OCR text and transcripts now made on the device and kept as derivatives; custody handover) | Mac host: captureOffline, restartDuringWrite, missingKeyRecoveryAndCleanProfileRestore, interruptedMigration, closureCustodyIntake (handover) — pass. iOS: compiled, not run | — (D02) | — | camera, microphone, Files, lock and call interruptions need a device; location is never recorded (no location permission in the build) |
 | S3 | Find and verify evidence | `d1ef2093` (store: text versions and passages at page/time/row from plain text, PDF text, Vision OCR, on-device Speech — injectable readers; evidence language and scope per source; coverage record per index revision; scoped deterministic search, limits before a negative result; manual typed text; page replace/add as a new source version flagging only dependent work), `b316a84a` (Search, Coverage, Passage and source screens), `bc0bbd71` (search recorded as an answer or no-result record) | Mac host: findAndVerify (mixed-language scan opened at its page, interview at its time, inaccessible/out-of-scope named before 'not found', recorded no-result, manual route, a missing case never widens, replacing page 2 flags only the finding and contradiction that cite it, both versions kept), workedStandaloneTest — pass (readers scripted: Vision/Speech need a device). iOS: compiled, not run | — (D02/D03: real OCR and speech per language) | — | iOS Simulator: CI run 49142612885 on `cfea88a7` ran StandaloneSliceTests and StandaloneCaseStoreTests in the focused set — 31/31 pass; AI answers are not offered on the phone (deterministic search only) |
 | S4 | Decide what to check next | `1a4cbb33` (the Mac's request order and evidence balance moved into SyncCore and used by both), `d1ef2093` (case board: question, position, missing proof, one next action as a deep link by case/record/item/revision with its return location; chronology, people with identity decided by a person, findings for/against, contradictions, requests with owners and deadlines, page-sequence gaps, settlement check, focused map), `b316a84a` (above-the-fold section; small local map on iPhone, larger on iPad, same as a list; link destination focuses the record) | Mac host: decideNext (25 similar requests → the overdue one's missing item in one action, return location kept; several overdue in the shared order; changed case said on arrival; another case's record and a missing case open nothing; identity suggestion until a reviewer decides), findAndVerify (changed source with both versions), workedStandaloneTest (map focus) — pass. iOS: compiled, not run | — (D02/D03 narrow and wide layouts) | — | iOS Simulator: CI run 49142612885 on `cfea88a7` ran StandaloneSliceTests and StandaloneCaseStoreTests in the focused set — 31/31 pass; CaseMapProjection itself is not portable (depends on the Mac ledger) — the phone has its own small projection |
-| S5 | Complete professional work | `d1ef2093` + `b316a84a` for the investigator pilot only: inv.contradiction-gap (two accounts, line of enquiry with member owner and due date, disposition, revisit on correction, both versions kept), inv.findings (passages for/against, limits, revisions, reviewer decision), roles on the phone, work-product states, inv.closure | Mac host: contradictionAndFindings, closureCustodyIntake, workedStandaloneTest — pass. iOS: compiled, not run | — | practitioner review | the other eight professions' journeys are not built; general workflow only (no validated local procedure); D02/D03 |
+| S5 | Complete professional work | `d1ef2093` + `b316a84a` for the investigator pilot only: inv.contradiction-gap (two accounts, line of enquiry with member owner and due date, disposition, revisit on correction, both versions kept), inv.findings (passages for/against, limits, revisions, reviewer decision), roles on the phone, work-product states, inv.closure | Mac host: contradictionAndFindings, closureCustodyIntake, workedStandaloneTest — pass. iOS: compiled, not run | — | practitioner review | since 2026-12-14 all 168 Appendix A jobs of the nine professions are built on the same engine (see Jobs); general workflow only (no validated local procedure); D02/D03 |
 | S6 | Produce and verify a report | `d1ef2093` (review separate from issue; Core Text PDF with page x of y and source references; read back before it is kept; immutable issue record; receipt with its own digest; failed export → failed record, no receipt; reissue keeps the earlier copy), `b316a84a` (Reports tab) | Mac host: produceReport (recipient outside the case, unapproved finding and withheld words shown first; withheld words absent from text and bytes; tampered copy fails; v1 unchanged after v2), workedStandaloneTest — pass. iOS: compiled, not run | — (D02: open the shared PDF in another app) | — | Word / structured schedules / media packages not built; iOS Simulator: CI run 49142612885 on `cfea88a7` ran StandaloneSliceTests and StandaloneCaseStoreTests in the focused set — 31/31 pass |
 | S7 | Continue safely between devices | `10cee624` (store: SyncCore/CaseTransfer.swift — the archive sync format extended with versioned case events, unique operation IDs, signed encrypted `.kcase` packages and signed receipts; case store schema v3; all-or-nothing receive; role check per row at the time it was made; competing decisions kept both ways and opened as conflicts under a key both devices compute alike; the choice travels as a case row; own devices apart from colleagues'; continuity status; backup; lost-device revocation that spreads to own devices; crash-safe key rotation), `a79334be` (Mac: read a phone package, or the explicit authorised import into a Mac case — originals byte for byte, question/people/dated events through `ime-case-exchange`), `0e7097f7` (screens: Devices and copies on the phone; A case from an iPhone or iPad on the Mac) | Mac host: StandaloneContinuityTests 5/5 — continueBetweenDevices (the §7 pass test: a case completed on the phone with no sync service; to a Mac and an iPad store with every original verified and receipts confirming delivery; a repeated delivery adds nothing; the finding revised differently and the work product set differently offline on two devices → both kept, two conflicts shown, the report blocked; a person chooses with a note; the choice reaches the iPad, which shows the conflict already settled; a package with a missing or changed original or a wrong passphrase applies nothing and the refusal reaches the sender; restore from a backup on a replacement device with every original verified and the issued report back; the lost phone taken off the list is refused there and, once told, on the iPad; the iPad's copy then adds no duplicate), colleagueCopiesAndRoleChecks, interruptedTransfer (incl. a newer version's unknown table refused whole), keyRotation (crash after each of three steps), macReadsPhoneCase; PhoneCaseImportTests 1/1 (Mac import) — pass 2026-12-14. iOS: compiled for the simulator (with the tests) and for devices; StandaloneContinuityTests added to the CI focused set, not yet run on a simulator | — (D04/D05 with real devices and routes: AirDrop/Files sharing of a `.kcase` folder, receipts back) | — | not run on a simulator yet (next CI); sharing a package folder through the share sheet and the Files picker needs a device run; the recovery kit is made on the phone but restoring one has no screen yet (the store API `installRecoveryKit` exists); a colleague's own package is checked by role, not by a separate per-colleague key (the passphrase and the sending device's signature protect it); the Mac imports the question, people, dated events and originals — phone findings and decisions are listed, not recreated as Mac decisions; the privacy pages must describe packages, receipts, backups, device fingerprints and key change |
 
@@ -112,7 +112,7 @@ ledger with the §7 contract; a phone case reaches the Mac as a package (S7: rea
 
 ## Jobs (Appendix A)
 
-168 jobs, 65 pilot and 103 expansion, in `JOBS.csv`. iOS implemented (shared logic + screens, Mac-host tests pass): all 65 pilot jobs — inv 6 (iOS Simulator pass in CI 49142612885), law 7, hr 7, fa 7, siu 7, jrn 8, res 8, gen 8, ind 7 (compiled for iOS, not yet run on a simulator). None is accepted: no device run, no practitioner review. The 103 expansion jobs: implemented on iOS (shared logic + screens, Mac-host tests pass) — inv 10, law 15, hr 10, fa 9, siu 9, jrn 14, res 12, gen 8; ind 16 not implemented. Device verified: 0. Practitioner reviewed: 0.
+168 jobs, 65 pilot and 103 expansion, in `JOBS.csv`. iOS implemented (shared logic + screens, Mac-host tests pass): all 65 pilot jobs — inv 6 (iOS Simulator pass in CI 49142612885), law 7, hr 7, fa 7, siu 7, jrn 8, res 8, gen 8, ind 7 (compiled for iOS, not yet run on a simulator). None is accepted: no device run, no practitioner review. The 103 expansion jobs: implemented on iOS (shared logic + screens, Mac-host tests pass) — inv 10, law 15, hr 10, fa 9, siu 9, jrn 14, res 12, gen 8, ind 16 — all 103. Implemented: 168 of 168 (see the final reconciliation below). Device verified: 0. Practitioner reviewed: 0.
 
 ### Professional pilot journeys (§8, fifth session 2026-12-14)
 
@@ -147,8 +147,8 @@ What the 59 new jobs do not have yet (recorded per row in JOBS.csv): no simulato
 are built — record beside its passages on iPad — but not seen); no practitioner review; general workflow except where an
 explicit IN + lawyer.litigation (India pilot) or GB-ENG/GB-WLS + investigator.policing/internal (England and Wales pilot)
 case fits — the phone only labels the pilot, it adds no pilot-specific steps; reminders are kept and listed, no
-notification is scheduled; SIU disposition words are the general scheme's (no US bodies named); the expansion jobs not listed
-in the expansion table below are not implemented.
+notification is scheduled; SIU disposition words are the general scheme's (no US bodies named). Every expansion job is now
+implemented (table below).
 
 ### Expansion jobs (Appendix A phase "expansion", sixth session 2026-12-14)
 
@@ -170,6 +170,7 @@ under "Further professional work" after the pilot jobs. Rule types moved from th
 | jrn | 14 | 14 | ProfessionalExpansionTests/journalistExpansion — pass | compiled (build-for-testing), not run | 0 | 0 |
 | res | 12 | 12 | ProfessionalExpansionTests/researcherExpansion — pass | compiled (build-for-testing), not run | 0 | 0 |
 | gen | 8 | 8 | ProfessionalExpansionTests/genealogistExpansion — pass | compiled (build-for-testing), not run | 0 | 0 |
+| ind | 16 | 16 | ProfessionalExpansionTests/individualExpansion — pass | compiled (build-for-testing and generic device build), not run | 0 | 0 |
 <!-- expansion-rows -->
 
 Each job's test covers §8 "Job completion evidence" on the store: a viewer refused, the job's broken rules refused with
@@ -178,6 +179,45 @@ kept as a draft over a relaunch, an amended source marking the records that cite
 accepted until looked at again), open records listed on closing, and the job's local result (a worked-out note or an
 issued output) compared to the character. Not covered: no simulator or device run (the narrow iPhone and wide iPad
 layouts are built — record beside its passages on iPad — but not seen); no practitioner review; general workflow.
+
+Health papers (`ind.health-scope`) and family papers marked sensitive (`ind.family-records`) are restricted whatever the
+form says (`CaseExpansionRules.alwaysRestricted`, shared): only people with work or review rights in the case see the record,
+it never goes into an output, and a paper selected in a health scope goes into a shared copy, emergency binder or handover
+binder only when the person ticks "Include selected health papers on purpose" and the recipient is one of the people the
+health scope allows. The evidence items themselves follow the case's ordinary evidence access (a viewer of the case can
+open the scanned paper); only the health record and outputs are restricted.
+
+### Final reconciliation (2026-12-14): 65 pilot + 103 expansion = 168
+
+| Persona | Pilot | Expansion | Total | Implemented on iOS | Mac-host test | iOS Simulator | Device verified | Practitioner reviewed |
+|---|---:|---:|---:|---:|---|---|---:|---:|
+| Investigator (inv) | 6 | 10 | 16 | 16 | StandaloneSlice + investigatorExpansion — pass | pilot run in CI 49142612885; expansion compiled, not run | 0 | 0 |
+| Lawyer / litigation (law) | 7 | 15 | 22 | 22 | lawyerPilot + lawyerExpansion — pass | compiled, not run | 0 | 0 |
+| HR / compliance (hr) | 7 | 10 | 17 | 17 | hrPilot + complianceExpansion — pass | compiled, not run | 0 | 0 |
+| Forensic accountant (fa) | 7 | 9 | 16 | 16 | forensicPilot + forensicExpansion — pass | compiled, not run | 0 | 0 |
+| Insurance SIU (siu) | 7 | 9 | 16 | 16 | siuPilot + siuExpansion — pass | compiled, not run | 0 | 0 |
+| Journalist (jrn) | 8 | 14 | 22 | 22 | journalistPilot + journalistExpansion — pass | compiled, not run | 0 | 0 |
+| Researcher / historian (res) | 8 | 12 | 20 | 20 | researcherPilot + researcherExpansion — pass | compiled, not run | 0 | 0 |
+| Genealogist (gen) | 8 | 8 | 16 | 16 | genealogistPilot + genealogistExpansion — pass | compiled, not run | 0 | 0 |
+| Individual / family (ind) | 7 | 16 | 23 | 23 | individualPilot + individualExpansion — pass | compiled, not run | 0 | 0 |
+| **Total** | **65** | **103** | **168** | **168** | ProfessionalPilotTests + ProfessionalExpansionTests 23/23 (Mac host, 2026-12-14) | | **0** | **0** |
+
+`JOBS.csv`: 168 rows, `implemented` = yes on all 168; `accepted` and `release_approved` = no on all 168 (no device run, no
+practitioner review). `CaseJobCatalog.all.count == 168` is asserted by `ProfessionalExpansionTests/catalogue`.
+
+What remains for release (none of it can be done by the agent):
+
+- Physical-device runs D01–D08 (§5): small iPhone at the iOS 18 floor, current iPhone, iPad, phone + Mac over iCloud Drive and
+  over another Files provider, oldest device timings, recipient package, upgrade and recovery. Until then no job is
+  "device verified" and the narrow iPhone and wide iPad layouts of the job screens are built but not seen.
+- An iOS Simulator run of the professional suites (they are in the CI iOS focused set; the local Mac has no simulator runtime).
+- Signing, archive and Organizer validation, upload to internal TestFlight (owner, release authority).
+- Native review of the ten machine-draft translations (needs_review) and practitioner review of each profession's jobs
+  (none claims a statutory deadline, an official form or a practitioner's approval; general workflow except the two
+  labelled pilot packs).
+- The encryption decision (L-5, including case packages) — counsel + owner.
+- Privacy and support pages: the phone's standalone features are described in the repository copy (see Distribution);
+  publishing the pages and confirming the App Privacy answers are the owner's.
 
 Reconciliation with `Kalsmritikosh/WorkCenter/WCJobDefinitionsData.swift`:
 

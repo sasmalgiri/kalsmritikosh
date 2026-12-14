@@ -398,6 +398,8 @@ public nonisolated enum CaseJobCatalog {
             CaseJobField("recipient", .text, required: true), CaseJobField("documents", .evidence, required: true),
             CaseJobField("purpose", .longText, required: true), CaseJobField("terms", .longText),
             CaseJobField("inspected", .yesNo, required: true),
+            // A paper selected as a health paper (ind.health-scope) goes out only when the person says so.
+            CaseJobField("healthRecordsIncluded", .yesNo),
         ], citations: .none, title: "recipient"),
         CaseJobDefinition("ind.close-matter", .individual, order: 23, pilot: 7, doc: "EXP", op: "produce", kind: .closure, fields: [
             CaseJobField("finalResponse", .longText, required: true),

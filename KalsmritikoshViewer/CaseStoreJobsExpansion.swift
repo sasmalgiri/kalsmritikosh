@@ -38,10 +38,10 @@ extension CaseStore {
             let split = try linked(db, v, "familyOf").contains { $0.fields["responsiveness"] != v["responsiveness"] }
             if split && CaseProfessionRules.blank(v, "reasons") { out.append(CaseJobProblem("familyOf", "law.familySplitNeedsReason")) }
         case "fa.funds-tracing": out += try tracingHop(db, v, caseID, revising: revising)
-        case "fa.recovery-review", "siu.action-review":
-            // Received and expected in one currency.
+        case "fa.recovery-review", "siu.action-review", "ind.fix-review":
+            // Received and expected (or asked for) in one currency.
             if let got = CaseJobRules.money(v["amountReceived"] ?? ""), let a = try linked(db, v, "actionReviewed").first,
-               let want = CaseJobRules.money(a.fields["expectedAmount"] ?? ""), want.currency != got.currency {
+               let want = CaseJobRules.money(Self.expected(a.fields)), want.currency != got.currency {
                 out.append(CaseJobProblem("amountReceived", "fa.currencyMismatch"))
             }
         case "hr.root-cause":
@@ -169,9 +169,9 @@ extension CaseStore {
                                                                      r.fields["toAccount"] ?? "", cur + " " + FAMoney.format(traced, currency: cur),
                                                                      cur + " " + FAMoney.format(FAReversalRule.magnitude(left) - traced, currency: cur))))
             }
-        case "fa.recovery-review", "siu.action-review":
+        case "fa.recovery-review", "siu.action-review", "ind.fix-review":
             if let got = CaseJobRules.money(r.fields["amountReceived"] ?? ""), let a = try linked(db, r.fields, "actionReviewed").first,
-               let want = CaseJobRules.money(a.fields["expectedAmount"] ?? ""), want.currency == got.currency {
+               let want = CaseJobRules.money(Self.expected(a.fields)), want.currency == got.currency {
                 let short = want.currency + " " + FAMoney.format(want.value - got.value, currency: want.currency)
                 out.append(.init(style: .body, text: ViewerText.format("report.fa.recoveryShortfall", "Expected less received: %1$@", language: lang, short)))
             }
@@ -219,6 +219,9 @@ extension CaseStore {
         }
         return out
     }
+
+    /// What a reviewed action expected to recover (a recovery's expected amount, a fix's amount asked for).
+    static func expected(_ f: [String: String]) -> String { f["expectedAmount"] ?? f["amountRequested"] ?? "" }
 
     /// A decimal with exactly two places, independent of the device's locale ("12.50").
     static func twoPlaces(_ x: Decimal) -> String {

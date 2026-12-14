@@ -62,9 +62,11 @@ struct ProfessionalExpansionTests {
         #expect(counts["jrn"] == 14)
         #expect(counts["res"] == 12)
         #expect(counts["gen"] == 8)
-        #expect(CaseJobCatalog.expansion.count == 87)
+        #expect(counts["ind"] == 16)
+        #expect(CaseJobCatalog.expansion.count == 103)
+        #expect(CaseJobCatalog.all.count == 168, "65 pilot + 103 expansion")
         #expect(Set(CaseJobCatalog.all.map(\.id)).count == CaseJobCatalog.all.count, "job IDs are unique")
-        for p in ["investigator", "lawyer", "compliance", "forensicAccountant", "siu", "journalist", "researcher", "genealogist"] {
+        for p in ["investigator", "lawyer", "compliance", "forensicAccountant", "siu", "journalist", "researcher", "genealogist", "individual"] {
             let jobs = CaseJobCatalog.jobs(forPersona: p)
             let further = jobs.filter { $0.pilotOrder == 0 }
             #expect(further.map(\.order) == further.map(\.order).sorted(), "\(p): professional order")
@@ -1208,5 +1210,245 @@ struct ProfessionalExpansionTests {
         #expect(closed.unresolved.contains("gen.methods: Where was John between 1851 and 1891? — "))
         #expect(closed.unresolved.contains("gen.to-do: Search the 1861 census for Merthyr — open"))
         #expect(closed.unresolved.contains("gen.to-do-review: The archive's closure notice — notYetKnown"))
+    }
+    @Test("Individual / family (16 expansion jobs): document versions → work and education → family papers → property → insurance → health papers and access → applications → names on documents → check a document → what happened when → what is missing → compare requirements → why declined → check the outcome → emergency binder → family handover binder; health papers and sensitive family papers stay restricted and leave only when chosen, to an allowed recipient; a binder stops when a paper in it changed")
+    func individualExpansion() async throws {
+        let f = try await PilotFixture.make("indx"); defer { f.cleanUp() }
+        var store = f.store
+        let c = try await f.openCase("Deposit kept after the damp flat", .individual, country: "IN", assignment: "individual.refund", jurisdiction: "IN-KA",
+                                     recipients: ["Rent authority", "Priya Rao"])
+        let lease1 = try await f.source("Lease agreement 2024", ["Lease for Flat 4B Lake View, version 1, from 2024-04-01", "Security deposit forty-five thousand rupees"], in: c.id)
+        let lease2 = try await f.source("Lease agreement 2025 (renewed)", ["Lease for Flat 4B Lake View, version 2, from 2025-04-01", "Deposit carried over"], in: c.id)
+        let receipt = try await f.source("Deposit receipt", ["Received INR 45,000 deposit for Flat 4B Lake View on 2024-03-28"], in: c.id)
+        let photo = try await f.source("Photo of the kitchen wall", ["Photo dated 2026-03-30: damp patch on the kitchen wall"], in: c.id)
+        let appt = try await f.source("Appointment letter — Pinewood School", ["Pinewood School appoints Asha Rao as teacher from 2024-06-01"], in: c.id)
+        let payslip = try await f.source("Payslip March 2026 — Pinewood School", ["Pinewood School payslip March 2026 net INR 52,000.00"], in: c.id)
+        let birth = try await f.source("Birth certificate — Meera", ["Meera Rao born 2015-08-12, daughter of Asha Rao"], in: c.id)
+        let policy = try await f.source("Home insurance policy schedule", ["Policy HP-7781 schedule version 3 effective 2025-04-01"], in: c.id)
+        let claimCopy = try await f.source("Claim form copy", ["Claim CLM-221 for water damage INR 25,000.00 sent 2026-04-02"], in: c.id)
+        let advice = try await f.source("Insurer payment advice", ["Payment on claim CLM-221: INR 18,000.00 on 2026-05-10"], in: c.id)
+        let clinic = try await f.source("Clinic letter — asthma", ["Dr Iyer, 2026-04-05: Meera's asthma worsened by damp at home"], in: c.id)
+        let landlord = try await f.source("Landlord's email (forwarded)", ["Forwarded: deposit withheld for wall damage, R. Mehta 2026-04-20",
+                                                                           "Your deposit was only forty thousand rupees"], in: c.id)
+        let ack = try await f.source("Rent authority acknowledgement", ["Complaint RA-552 received 2026-04-25",
+                                                                        "Please send the lease, the deposit receipt and photographs"], in: c.id)
+        let passbook = try await f.source("Bank passbook", ["Account holder: A. Rao, customer ID 99-1203"], in: c.id)
+        let pan = try await f.source("Tax card", ["Asha Rao Kulkarni, customer ID 99-1203 linked"], in: c.id)
+
+        // ind.document-versions — the version in force on the disputed day; one current version at a time.
+        let dv1 = try await f.exercise("ind.document-versions", ["document": "Lease, Flat 4B", "item": lease1.id.uuidString, "versionLabel": "Version 1",
+                                                                 "issuedBy": "R. Mehta", "periodFrom": "2024-04-01", "periodTo": "2025-03-31",
+                                                                 "versionState": "supersededVersion", "disputedEventDay": "2024-09-15"],
+                                       broken: [(["periodTo": ""], "periodTo:required"), (["periodTo": "2024-01-01"], "periodTo:hr.periodOrder")], in: c.id)
+        let current = ["document": "Lease, Flat 4B", "item": lease2.id.uuidString, "versionLabel": "Version 2", "issuedBy": "R. Mehta",
+                       "periodFrom": "2025-04-01", "versionState": "currentVersion", "disputedEventDay": "2026-03-30"]
+        let dv2 = try await f.exercise("ind.document-versions", current, broken: [(["versionState": "correctedVersion"], "correctionNote:required")], in: c.id)
+        var third = current; third["versionLabel"] = "Version 3 (draft)"
+        #expect(await store.saveJobRecord("ind.document-versions", fields: third, in: c.id, as: f.worker).unavailable?.intended == "versionState:ind.twoCurrentVersions")
+        #expect(await store.jobRecordNotes(dv1.id, as: f.owner).value == ["In force on 2024-09-15: Version 1 (from 2024-04-01)"])
+        #expect(await store.jobRecordNotes(dv2.id, as: f.owner).value == ["In force on 2026-03-30: Version 2 (from 2025-04-01)"])
+
+        // ind.career-education — grouped by employer, each dated with its passage.
+        let ce1 = try await f.exercise("ind.career-education", ["organisation": "Pinewood School", "recordKind": "appointmentLetter", "item": appt.id.uuidString,
+                                                                "day": "2024-06-01", "whatItShows": "Appointed as a teacher"],
+                                       citing: [try await f.cite("appoints Asha Rao", in: c.id)], in: c.id)
+        let ce2 = try await f.exercise("ind.career-education", ["organisation": "Pinewood School", "recordKind": "payslip", "item": payslip.id.uuidString,
+                                                                "day": "2026-03-31", "whatItShows": "March salary", "amount": "52000.00 INR"],
+                                       citing: [try await f.cite("payslip March", in: c.id)], broken: [(["day": "31/03/2026"], "day:day")], in: c.id)
+        #expect(await store.saveJobRecord("ind.career-education", fields: ce1.fields, in: c.id, as: f.worker).unavailable?.intended == "passages:required")
+        #expect(await store.jobRecordNotes(ce2.id, as: f.owner).value == ["Pinewood School: 2 records, 2024-06-01 to 2026-03-31"])
+
+        // ind.family-records — a sensitive paper says who may receive it and is kept restricted.
+        let fr = try await f.exercise("ind.family-records", ["person": "Meera Rao", "relationship": "Daughter", "item": birth.id.uuidString,
+                                                             "recordKind": "birthRecord", "sensitive": "yes", "authorisedRecipients": "School office",
+                                                             "authorityBasis": "Needed for admission"],
+                                      broken: [(["authorisedRecipients": ""], "authorisedRecipients:required")], in: c.id)
+        #expect(fr.restricted, "a sensitive family paper is restricted although the form did not ask")
+        #expect(await store.jobRecord(fr.id, as: f.viewer).unavailable?.reason == .notPermitted)
+        #expect(await store.jobRecordNotes(fr.id, as: f.owner).value == ["Papers for Meera Rao (Daughter): 1"])
+
+        // ind.property — tied to the property; a photograph says where its date comes from; receipts added up.
+        let pr1 = try await f.exercise("ind.property", ["property": "Flat 4B Lake View", "recordKind": "receipt", "item": receipt.id.uuidString, "day": "2024-03-28",
+                                                        "whatItShows": "Deposit paid", "amount": "45000.00 INR"],
+                                       broken: [(["amount": ""], "amount:required")], in: c.id)
+        let pr2 = try await f.exercise("ind.property", ["property": "Flat 4B Lake View", "recordKind": "photograph", "item": photo.id.uuidString, "day": "2026-03-30",
+                                                        "dateSource": "takenOnCamera", "whatItShows": "Damp patch on the kitchen wall"],
+                                       broken: [(["dateSource": ""], "dateSource:required")], in: c.id)
+        #expect(await store.jobRecordNotes(pr2.id, as: f.owner).value == ["Flat 4B Lake View: 2 records; receipts total INR 45,000.00"])
+
+        // ind.insurance — the policy version, the claim and a payment against it, in its currency.
+        let in1 = try await f.exercise("ind.insurance", ["policyNumber": "HP-7781", "policyVersion": "Schedule version 3", "entryKind": "policyDocument",
+                                                         "item": policy.id.uuidString, "day": "2025-04-01", "whatItShows": "Covers water damage"], in: c.id)
+        let in2 = try await f.exercise("ind.insurance", ["policyNumber": "HP-7781", "policyVersion": "Schedule version 3", "claimNumber": "CLM-221",
+                                                         "entryKind": "claimSubmitted", "item": claimCopy.id.uuidString, "day": "2026-04-02",
+                                                         "whatItShows": "Claim for the damp damage", "amount": "25000.00 INR"],
+                                       broken: [(["claimNumber": ""], "claimNumber:required"), (["amount": ""], "amount:required")], in: c.id)
+        let in3 = try await f.exercise("ind.insurance", ["policyNumber": "HP-7781", "policyVersion": "Schedule version 3", "claimNumber": "CLM-221",
+                                                         "entryKind": "payment", "item": advice.id.uuidString, "day": "2026-05-10",
+                                                         "whatItShows": "Part payment", "amount": "18000.00 INR"],
+                                       broken: [(["claimNumber": "CLM-999"], "claimNumber:ind.paymentWithoutClaim"), (["amount": "18000.00 EUR"], "amount:fa.currencyMismatch")],
+                                       in: c.id)
+        #expect(await store.jobRecordNotes(in3.id, as: f.owner).value == ["Claim CLM-221: paid INR 18,000.00 of INR 25,000.00 claimed"])
+
+        // ind.health-scope — always restricted: hidden from a viewer, never in an output.
+        let hs = try await f.exercise("ind.health-scope", ["person": "Meera Rao", "whyNeeded": "Shows the damp harmed her health", "periodFrom": "2026-03-01",
+                                                           "periodTo": "2026-04-30", "healthDocuments": clinic.id.uuidString, "leftOut": "Older vaccination records",
+                                                           "whoMaySee": "Rent authority", "accessAuthority": "I am her parent; she agreed"],
+                                      broken: [(["periodTo": "2026-02-01"], "periodTo:hr.periodOrder"), (["whoMaySee": ""], "whoMaySee:required")], in: c.id)
+        #expect(hs.restricted)
+        #expect(await store.jobRecords("ind.health-scope", in: c.id, as: f.viewer).value?.isEmpty == true, "a viewer does not see health papers")
+        #expect(await store.jobRecord(hs.id, as: f.viewer).unavailable?.reason == .notPermitted)
+        #expect(await store.jobRecord(hs.id, as: f.reviewer).value?.fields["whoMaySee"] == "Rent authority")
+
+        // ind.applications — acknowledged after it was sent.
+        let ap = try await f.exercise("ind.applications", ["application": "Deposit refund complaint", "applicationKind": "complaint", "referenceNumber": "RA-552",
+                                                           "recipient": "Rent authority", "submittedDay": "2026-04-22", "submittedHow": "Online form",
+                                                           "submissionProof": ack.id.uuidString, "applicationStatus": "acknowledged", "acknowledgedDay": "2026-04-25"],
+                                      broken: [(["acknowledgedDay": "2026-04-20"], "acknowledgedDay:ind.acknowledgedBeforeSent"), (["acknowledgedDay": ""], "acknowledgedDay:required")],
+                                      in: c.id)
+        #expect(await store.jobRecordNotes(ap.id, as: f.owner).value == ["Acknowledged 3 days after it was sent"])
+
+        // ind.name-resolution — both papers shown; a name is not an identifier; a match reversed keeps the match it undoes.
+        let both = [try await f.cite("Account holder", .accountA, in: c.id), try await f.cite("Asha Rao Kulkarni", .accountB, in: c.id)]
+        var names = ["candidateA": "A. Rao (bank passbook)", "candidateB": "Asha Rao Kulkarni (tax card)", "identifiersCompared": "Customer ID on both papers",
+                     "independentIdentifier": "Customer ID 99-1203", "decision": "mergeConfirmed", "reasons": "The same customer ID", "nameKind": "formerName"]
+        let nr = try await f.exercise("ind.name-resolution", names, citing: both,
+                                      broken: [(["independentIdentifier": "A. Rao (bank passbook)"], "independentIdentifier:identity.nameIsNotIdentifier"),
+                                               (["independentIdentifier": ""], "independentIdentifier:identity.independentIdentifierRequired")], in: c.id)
+        #expect(await store.saveJobRecord("ind.name-resolution", fields: names, citing: [both[0]], in: c.id, as: f.worker).unavailable?.intended == "passages:bothRecords")
+        names["decision"] = "mergeReversed"; names["reasons"] = "The customer ID is her mother's joint account"
+        let nr2 = try #require(await store.saveJobRecord("ind.name-resolution", fields: names, citing: both, revising: nr.id, in: c.id, as: f.worker).value)
+        #expect(nr2.revision == 2)
+        #expect(await store.jobRecord(nr.id, revision: 1, as: f.owner).value?.fields["decision"] == "mergeConfirmed")
+
+        // ind.doc-reliability — a forwarded copy is not relied on before its sender and version are checked.
+        let dr = try await f.exercise("ind.doc-reliability", ["item": landlord.id.uuidString, "copyKind": "forwardedMessage", "sender": "R. Mehta (landlord)",
+                                                              "dateOnDocument": "2026-04-20", "versionChecked": "yes", "reliance": "needsOriginal",
+                                                              "reasons": "Only a forward; asked for the original email"],
+                                      citing: [try await f.cite("deposit withheld", in: c.id)],
+                                      broken: [(["reliance": "relyOnIt"], "senderVerifiedHow:ind.verifySenderFirst"),
+                                               (["reliance": "relyOnIt", "senderVerifiedHow": "Phoned him", "versionChecked": "no"], "versionChecked:ind.checkVersionFirst")],
+                                      in: c.id)
+
+        // ind.personal-chronology — what was asked, sent and answered, each with its paper.
+        let pc1 = try await f.exercise("ind.personal-chronology", ["event": "Asked for the deposit back", "dateAsWritten": "15 April 2026", "day": "2026-04-15",
+                                                                   "certainty": "exact", "timeZone": "Asia/Kolkata", "exchange": "requested", "who": "Asha"],
+                                       citing: [try await f.cite("Received INR", in: c.id)], broken: [(["day": ""], "day:siu.exactNeedsDay")], in: c.id)
+        let pc2 = try await f.exercise("ind.personal-chronology", ["event": "Landlord kept the deposit", "dateAsWritten": "2026-04-20", "day": "2026-04-20",
+                                                                   "certainty": "exact", "timeZone": "Asia/Kolkata", "exchange": "responseReceived", "who": "R. Mehta"],
+                                       citing: [try await f.cite("deposit withheld", in: c.id)], in: c.id)
+        let pc3 = try await f.exercise("ind.personal-chronology", ["event": "Complaint to the rent authority", "dateAsWritten": "22 April 2026", "day": "2026-04-22",
+                                                                   "certainty": "exact", "timeZone": "Asia/Kolkata", "exchange": "sent", "who": "Asha"],
+                                       citing: [try await f.cite("Complaint RA-552", in: c.id)], in: c.id)
+        #expect(await store.jobRecordNotes(pc3.id, as: f.owner).value == ["So far: 1 requested, 1 sent, 1 responses received"])
+
+        // ind.conflicts-gaps — a discrepancy shows both papers; a missing paper says what to ask for.
+        let disagree = [try await f.cite("Received INR", .accountA, in: c.id), try await f.cite("only forty thousand", .accountB, in: c.id)]
+        let gap1 = ["concern": "Deposit amount", "issueKind": "discrepancy", "statementA": "Receipt: INR 45,000", "statementB": "Landlord: INR 40,000",
+                    "askFor": "writtenExplanation", "requestedFrom": "R. Mehta", "nextAction": "Email asking for the basis of the lower figure"]
+        let cg1 = try await f.exercise("ind.conflicts-gaps", gap1, citing: disagree, broken: [(["requestedFrom": ""], "requestedFrom:required")], in: c.id)
+        #expect(await store.saveJobRecord("ind.conflicts-gaps", fields: gap1, citing: [disagree[0]], in: c.id, as: f.worker).unavailable?.intended == "passages:bothRecords")
+        let cg2 = try await f.exercise("ind.conflicts-gaps", ["concern": "Move-in inspection report", "issueKind": "somethingMissing",
+                                                              "whatIsMissing": "No inspection report was given at move-in", "askFor": "otherRequest",
+                                                              "requestedFrom": "R. Mehta", "nextAction": "Ask for the move-in report"],
+                                       broken: [(["whatIsMissing": ""], "whatIsMissing:required")], in: c.id)
+
+        // ind.methods — the checklist worked out on the device.
+        let m1 = try await f.exercise("ind.methods", ["requirement": "Copy of the lease", "requirementSource": ack.id.uuidString, "whatWasSent": "Lease version 2",
+                                                      "sentItem": lease2.id.uuidString, "requirementMet": "metInFull"],
+                                      broken: [(["sentItem": ""], "sentItem:ind.metNeedsWhatWasSent")], in: c.id)
+        let m2 = try await f.exercise("ind.methods", ["requirement": "Deposit receipt", "requirementSource": ack.id.uuidString, "whatWasSent": "Receipt",
+                                                      "sentItem": receipt.id.uuidString, "requirementMet": "metInFull"], in: c.id)
+        let m3 = try await f.exercise("ind.methods", ["requirement": "Photographs", "requirementSource": ack.id.uuidString, "requirementMet": "notSent",
+                                                      "gapNote": "Only one photo so far"], broken: [(["gapNote": ""], "gapNote:required")], in: c.id)
+        #expect(await store.jobRecordNotes(m3.id, as: f.owner).value == ["Checklist: 3 requirements — 2 met, 0 partly met, 1 not sent"])
+
+        // ind.why — the reason given against other reasons; nothing established while something needs confirming.
+        let why = try await f.exercise("ind.why", ["proposedCause": "Landlord says we damaged the wall", "mechanism": "Deduction for repairs",
+                                                   "sequence": "Damp reported in March; deposit withheld in April", "alternatives": "A leak from the flat above",
+                                                   "documentedReason": "Deposit withheld for wall damage", "reasonSource": landlord.id.uuidString,
+                                                   "stillToConfirm": "Whether the leak was reported before we moved in", "determination": "inconclusive",
+                                                   "whereEvidenceRunsOut": "No move-in inspection report"],
+                                       broken: [(["determination": "established", "whereEvidenceRunsOut": ""], "determination:ind.confirmFirst")], in: c.id)
+
+        // ind.fix-review — the actual result checked by someone other than the step's owner, after its due date.
+        let fix = try #require(await store.saveJobRecord("ind.fix-it", fields: ["action": "Ask for the deposit back in writing", "recipient": "R. Mehta",
+            "dueDay": "2026-05-01", "owner": "Asha", "expectedProof": "Deposit credited", "theirState": "replied", "myOutcome": "pending",
+            "amountRequested": "45000.00 INR"], in: c.id, as: f.owner).value)
+        let outcome = try await f.exercise("ind.fix-review", ["actionReviewed": fix.id.uuidString, "reviewDay": "2026-05-15", "reviewedBy": "Ravi",
+                                                              "evidenceInspected": "Bank statement May 2026", "assessment": "partiallyEffective",
+                                                              "recurrence": "notYetKnown", "furtherAction": "Ask the rent authority to decide the rest",
+                                                              "resultSeen": "partlyReceived", "amountReceived": "30000.00 INR", "followUp": "Complaint RA-552"],
+                                           broken: [(["assessment": "effective", "furtherAction": ""], "assessment:ind.acknowledgementIsNotFix"),
+                                                    (["amountReceived": "30000.00 EUR"], "amountReceived:fa.currencyMismatch"),
+                                                    (["reviewedBy": "Asha"], "reviewedBy:review.notIndependent"), (["followUp": ""], "followUp:required")], in: c.id)
+        #expect(await store.jobRecordNotes(outcome.id, as: f.owner).value == ["Reviews: Ask for the deposit back in writing — owner Asha, due 2026-05-01",
+                                                                              "Expected less received: INR 15,000.00"])
+
+        // A health paper leaves the case only when chosen, and only to someone allowed to see it.
+        var share = ["recipient": "Rent authority", "documents": [receipt.id, clinic.id].map(\.uuidString).joined(separator: ","),
+                     "purpose": "Show the deposit and the health effect", "inspected": "yes"]
+        #expect(await store.saveJobRecord("ind.secure-share", fields: share, in: c.id, as: f.owner).unavailable?.intended == "documents:ind.healthNotChosen")
+        share["healthRecordsIncluded"] = "yes"
+        let packet = try #require(await store.saveJobRecord("ind.secure-share", fields: share, in: c.id, as: f.owner).value)
+        _ = await store.decideJobRecord(packet.id, accept: true, note: "Checked", as: f.reviewer)
+        let (_, shared, sharedCheck) = try await f.issueAndRead(CaseReportDraft(recipient: "Rent authority", language: "en", template: "ind.secure-share",
+                                                                                findingIDs: [], jobRecordIDs: [packet.id]), in: c.id, on: store)
+        #expect(sharedCheck.passed && shared.contains(PilotFixture.flat("Clinic letter — asthma")))
+        #expect(!shared.contains(PilotFixture.flat("Older vaccination records")), "the restricted health record itself never goes out")
+
+        // ind.emergency-pack — issued with each paper's version; stopped when a paper changed since it was checked.
+        let pack = ["recipient": "Priya Rao", "contacts": "Priya Rao (sister); Dr Iyer (clinic)", "essentials": [policy.id, birth.id].map(\.uuidString).joined(separator: ","),
+                    "whereKept": "Blue folder, top shelf; Priya has a key", "checkedOn": "2026-05-20"]
+        let withHealth = [policy.id, clinic.id].map(\.uuidString).joined(separator: ",")
+        let ep = try await f.exercise("ind.emergency-pack", pack, broken: [(["essentials": withHealth], "essentials:ind.healthNotChosen"),
+                                                                           (["essentials": withHealth, "healthRecordsIncluded": "yes"], "recipient:ind.healthRecipientNotAllowed")],
+                                      in: c.id, as: f.owner)
+        _ = await store.decideJobRecord(ep.id, accept: true, note: "Looked at it", as: f.reviewer)
+        let binder = CaseReportDraft(recipient: "Priya Rao", language: "en", template: "ind.emergency-pack", findingIDs: [], jobRecordIDs: [ep.id])
+        let (b1, t1, k1) = try await f.issueAndRead(binder, in: c.id, on: store)
+        #expect(k1.passed && t1.contains(PilotFixture.flat("Home insurance policy schedule (version 1)")) && t1.contains(PilotFixture.flat("Birth certificate — Meera (version 1)")))
+        _ = try await f.amend(policy, ["Policy HP-7781 schedule version 4 effective 2026-04-01"], reason: "Renewed schedule")
+        #expect(try #require(await store.previewReport(binder, in: c.id, as: f.owner).value).problems.contains(.professional("ind.binderOutOfDate")))
+        var pack2 = pack; pack2["checkedOn"] = "2026-06-01"
+        let ep2 = try #require(await store.saveJobRecord("ind.emergency-pack", fields: pack2, revising: ep.id, in: c.id, as: f.owner).value)
+        _ = await store.decideJobRecord(ep2.id, accept: true, note: "Checked again", as: f.reviewer)
+        let (b2, t2, _) = try await f.issueAndRead(binder, in: c.id, on: store)
+        #expect(b2.version == b1.version + 1 && t2.contains(PilotFixture.flat("Home insurance policy schedule (version 2)")))
+
+        // ind.legacy-archive — the handover index, no health paper unless chosen for an allowed person.
+        let la = try await f.exercise("ind.legacy-archive", ["recipient": "Priya Rao", "keyRecords": [lease2.id, receipt.id].map(\.uuidString).joined(separator: ","),
+                                                             "locations": "Lease and receipt in the blue folder", "intendedRecipients": "Priya: everything",
+                                                             "updatedOn": "2026-05-20"],
+                                      broken: [(["keyRecords": [lease2.id, clinic.id].map(\.uuidString).joined(separator: ",")], "keyRecords:ind.healthNotChosen"),
+                                               (["updatedOn": "2026-13-01"], "updatedOn:day")], in: c.id, as: f.owner)
+        _ = await store.decideJobRecord(la.id, accept: true, note: "Fine", as: f.reviewer)
+        let (_, t3, k3) = try await f.issueAndRead(CaseReportDraft(recipient: "Priya Rao", language: "en", template: "ind.legacy-archive", findingIDs: [],
+                                                                   jobRecordIDs: [la.id]), in: c.id, on: store)
+        #expect(k3.passed && t3.contains(PilotFixture.flat("Deposit receipt (version 1)")) && !t3.contains(PilotFixture.flat("Clinic letter")))
+
+        _ = await store.saveJobDraft("ind.why", record: nil, fields: ["proposedCause": "The leak upstairs"], in: c.id, as: f.owner)
+
+        // The landlord's full email arrives: what cites it is marked, the forwarded passage kept.
+        _ = try await f.amend(landlord, ["From R. Mehta 2026-04-20: deposit withheld for wall damage", "Your deposit was only forty thousand rupees"],
+                              reason: "Original email received")
+        #expect(await store.jobRecord(dr.id, as: f.owner).value?.status == .needsReview)
+        #expect(await store.jobRecord(cg1.id, as: f.owner).value?.status == .needsReview)
+        #expect(await store.jobRecord(pc2.id, revision: 1, as: f.owner).value?.citations.first?.quote == "Forwarded: deposit withheld for wall damage, R. Mehta 2026-04-20")
+
+        store = await f.relaunch()
+        await f.reopened([dv1, dv2, ce1, ce2, fr, pr1, pr2, in1, in2, in3, hs, ap, nr2, dr, pc1, pc2, pc3, cg1, cg2, m1, m2, m3, why, outcome, ep2, la], on: store)
+        #expect(await store.jobDraft("ind.why", record: nil, in: c.id, as: f.owner).value == ["proposedCause": "The leak upstairs"])
+        #expect(await store.jobRecord(hs.id, as: f.viewer).unavailable?.reason == .notPermitted, "still restricted after the relaunch")
+
+        let closed = try #require(await store.closeWithJobRecord("ind.close-matter", fields: ["finalResponse": "Part of the deposit returned",
+            "outcome": "partlyReceived", "packetKept": "Issued copies in the app", "futureReminders": "Rent authority hearing"],
+            reason: "Waiting for the rent authority", recipient: "Priya Rao", reopenConditions: "The rent authority decides", in: c.id, as: f.owner).value)
+        #expect(closed.unresolved.contains("ind.applications: Deposit refund complaint — acknowledged"))
+        #expect(closed.unresolved.contains { $0.hasPrefix("ind.doc-reliability: R. Mehta (landlord) — needs review") })
+        #expect(closed.unresolved.contains("ind.conflicts-gaps: Move-in inspection report — "))
+        #expect(closed.unresolved.contains("ind.methods: Photographs — notSent"))
+        #expect(closed.unresolved.contains("ind.fix-review: Bank statement May 2026 — notYetKnown"))
+        _ = (photo, pan, passbook)
     }
 }

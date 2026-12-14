@@ -84,7 +84,7 @@ extension CaseJobCatalog {
 
     /// Every expansion job the phone runs.
     public static var expansion: [CaseJobDefinition] { investigatorExpansion + lawyerExpansion + complianceExpansion + forensicExpansion + siuExpansion
-        + journalistExpansion + researcherExpansion + genealogistExpansion }
+        + journalistExpansion + researcherExpansion + genealogistExpansion + individualExpansion }
 
     static let certainty = ["exact", "approximate", "uncertain"]
     static let actionStatus = ["open", "acknowledged", "resolved"]
@@ -241,6 +241,7 @@ public nonisolated enum CaseExpansionRules {
         default:
             if jobID.hasPrefix("jrn.") { return journalistRules(jobID, v) }
             if jobID.hasPrefix("gen.") { return genealogistRules(jobID, v) }
+            if jobID.hasPrefix("ind.") { return individualRules(jobID, v) }
             return researcherRules(jobID, v)
         }
     }
@@ -278,8 +279,10 @@ public nonisolated enum CaseExpansionRules {
         return out
     }
 
-    /// Jobs whose records show two source records side by side (one passage for each).
-    public static func needsBothRecords(_ jobID: String) -> Bool {
-        CaseJobCatalog.definition(jobID).map { $0.field("independentIdentifier") != nil } ?? false
+    /// Records that show two source records side by side (one passage for each): identity matches, and an individual's
+    /// discrepancy between two papers.
+    public static func needsBothRecords(_ jobID: String, _ v: [String: String] = [:]) -> Bool {
+        if jobID == "ind.conflicts-gaps" { return v["issueKind"] == "discrepancy" }
+        return CaseJobCatalog.definition(jobID).map { $0.field("independentIdentifier") != nil } ?? false
     }
 }
