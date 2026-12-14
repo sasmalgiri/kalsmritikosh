@@ -25,6 +25,7 @@ GUARDS=(
   ax-label-recursion.sh
   evaluation-protocol-frozen.sh
   localization-catalogues.sh
+  ios-jobs-csv.sh
 )
 rc=0
 for g in "${GUARDS[@]}"; do
