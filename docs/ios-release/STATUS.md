@@ -72,7 +72,7 @@ Every row needs a person with the device; the agent has none. Record model, OS, 
 | iOS unit and UI test targets, shared Test action | engineering | done `9f4c5b7c`: 16 unit tests + 2 UI tests compile for the simulator (build-for-testing succeeded) | not executed locally: no iOS simulator runtime installed (`simctl list runtimes` empty) |
 | iOS CI job (focused tests, zero/skip = fail) | engineering | done `9f4c5b7c` (`ci/ios-viewer-tests.sh`) | first run happens on the next push (not pushed by the agent) |
 | Bundle check: 11 languages, privacy manifest, icon, sample | engineering | done `9f4c5b7c` (`ci/ios-bundle-check.sh`); passed on the local simulator build | — |
-| Privacy and support copy (HTML + release sources) | engineering | done `293cc6ff` for the companion | the standalone cases (encrypted store on the phone, camera photo/video, microphone for interviews, on-device speech recognition and text recognition, reports made and shared from the phone, roles for other people on the same device, recovery kit, and since S7: case packages sent to other devices or colleagues, receipts, backups, device names and key fingerprints, key change, devices taken off the list) are not described yet — must be added before a build with the Cases/Capture/Review tabs is submitted; publishing needs the owner; phone privacy label answer to confirm |
+| Privacy and support copy (HTML + release sources) | engineering | done `293cc6ff` for the companion; the standalone cases added 2026-12-14 (docs/privacy.html "Cases on the iPhone and iPad" + Permissions, docs/support.html "Cases on the phone", release/PRIVACY_POLICY.md, release/SUPPORT.md, release/APP_PRIVACY_LABEL.md re-check): own encrypted cases, camera photo/video and scans, microphone interviews, on-device text and speech recognition, reports shared from the phone, roles (names, not sign-ins), restricted and health papers, case packages and receipts, backups and the recovery kit, device names and fingerprints, key change, devices taken off the list | not published: publishing the pages and confirming the phone's App Privacy answer ("Data Not Collected") are the owner's; re-check the menu paths on a device run (D02) |
 | Reviewer fixtures under `release/ios-review/` | engineering | generator built `885e8124` (throwaway keys; passphrase an input only); `generatorEndToEnd` pass on the Mac; `scripts/ios-review/make-reviewer-fixtures.sh` written | the script was not executed end to end (its second full build would take the disk below 6 GB); whether the sandboxed test host may write to the chosen folder is unverified; the owner chooses the passphrase and runs it at submission |
 | Release summary template | engineering | done (`docs/ios-release/RELEASE_SUMMARY.md`) | — |
 | Encryption decision (L-5, including case packages) | counsel + owner | open | counsel |
@@ -216,8 +216,8 @@ What remains for release (none of it can be done by the agent):
   (none claims a statutory deadline, an official form or a practitioner's approval; general workflow except the two
   labelled pilot packs).
 - The encryption decision (L-5, including case packages) — counsel + owner.
-- Privacy and support pages: the phone's standalone features are described in the repository copy (see Distribution);
-  publishing the pages and confirming the App Privacy answers are the owner's.
+- Privacy and support pages: the phone's standalone features are described in the repository copy (see Distribution,
+  2026-12-14); publishing the pages and confirming the App Privacy answers are the owner's.
 
 Reconciliation with `Kalsmritikosh/WorkCenter/WCJobDefinitionsData.swift`:
 

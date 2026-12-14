@@ -107,3 +107,18 @@ Why, against Apple's definitions (collected = transmitted off the device so that
 - If a later version adds third-party AI or any network service on the phone, this answer must be redone, with explicit
   permission before personal data leaves the device. A Mac permission does not authorise a phone transfer.
 
+Re-checked 2026-12-14 for the standalone cases (Cases, Capture, Review, Reports tabs; S1–S7 and the 168 professional jobs):
+the answer stays **"No, we do not collect data from this app"**, for the owner to confirm.
+
+- Camera (scans, photos, videos), microphone (consented interviews), speech recognition and Face ID are used on the device
+  only. Page text (Vision) and transcripts (speech recognition with `requiresOnDeviceRecognition`) are made on the device;
+  nothing is sent to the developer, to Apple for recognition, or to any AI service. No location, contacts or photo-library
+  access is requested.
+- Reports, case packages, receipts, backups and recovery kits leave the device only when the person shares or carries them
+  (share sheet, Files, AirDrop). That is the person's own act, not collection by the developer or its partners.
+- Device names (chosen by the person) and key fingerprints travel only inside those packages and receipts.
+- Health papers are handled on the device like any other user content (restricted in the app, never sent anywhere by the
+  app); nothing is declared under Health & Fitness because nothing is collected.
+- The App Store page's privacy-policy link must point at the updated `docs/privacy.html` (section "Cases on the iPhone and
+  iPad"); publishing it is the owner's.
+

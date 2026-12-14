@@ -47,10 +47,10 @@ and cited reports).
 large corpora may take longer to fully process; search becomes available before deep enrichment
 finishes (the Sources screen shows both dimensions).
 
-## The iPhone and iPad app (companion)
+## The iPhone and iPad app
 
-Requires iOS or iPadOS 18. Asking questions, case work, reports and reading new files happen on the Mac; the phone reads
-your archive, scans, notes, tags, files, quotes and opens signed snapshots, offline.
+Requires iOS or iPadOS 18. With the Mac, the phone reads your archive, scans, notes, tags, files, quotes and opens signed
+snapshots, offline. On its own it holds cases (below). Asking AI questions happens on the Mac only.
 
 - **Try it first:** Start ▸ Open the sample archive (fictional). No Mac or folder needed.
 - **Set up sync:** Mac: Settings ▸ Your data ▸ Sync through a folder (Settings ▸ Modules if it is not shown) ▸ choose a
@@ -65,6 +65,23 @@ your archive, scans, notes, tags, files, quotes and opens signed snapshots, offl
   cannot be read.
 - **Locked, no Face ID or passcode:** set a device passcode, or unlock with your sync passphrase. Nothing is deleted.
 - **Forgotten passphrase:** cannot be recovered; set up the folder again on the Mac with a new one.
+
+### Cases on the phone (standalone, no Mac needed)
+
+- **Start:** Cases ▸ add your name ▸ New case (profession, country, who receives reports). Give others a role in the case
+  under People and roles — roles are names on this device, not sign-ins.
+- **Evidence:** Capture ▸ Scan a document / Take a photo or video / Record an interview (with the person's agreement) /
+  Add from Files. Kept on the device, encrypted, as received; page text and transcripts are made on the device.
+- **Camera or microphone does not start:** Settings ▸ Privacy & Security ▸ Camera / Microphone / Speech Recognition.
+- **Professional work:** in a case, Professional work and Further professional work. "Source changed — look at it again"
+  means a source was amended; an unfinished entry is kept and offered again.
+- **Health papers:** always restricted; into a shared copy or binder only with "Include selected health papers on purpose"
+  and an allowed recipient.
+- **Reports:** Reports ▸ recipient ▸ Review ▸ Issue this version; the PDF is read back, then shared from there.
+- **Another device or a colleague:** Devices and copies ▸ send a package (your passphrase) ▸ carry it ▸ Open a package… ▸
+  bring the receipt back (Open a receipt…). Compare the fingerprints.
+- **Backup, recovery kit, key change, lost device:** Devices and copies ▸ Backup, recovery and keys; Lost or replaced….
+  After Change the key… make a new recovery kit. Passphrases cannot be recovered.
 
 ## Reporting a bug (privacy-safe)
 

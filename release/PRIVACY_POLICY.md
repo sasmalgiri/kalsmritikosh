@@ -74,6 +74,32 @@ On the phone:
 - **Lost passphrase.** A sync or snapshot passphrase cannot be recovered by anyone, including us.
 - **Older snapshots.** Snapshots made before package format 2 open with a warning: their original files and names were not encrypted.
 
+### Cases on the iPhone and iPad (standalone)
+
+The phone and iPad can also hold cases of their own (Cases, Capture, Review and Reports tabs) — no Mac, account or sync
+service, and still no network code.
+
+| What | Where it is kept | Leaves the device? |
+|---|---|---|
+| Cases, records, decisions, roles and their history | An encrypted database inside the app's storage, protected while the device is locked; the key is in this device's keychain, this device only | Only in a package, backup or report **you** make and carry |
+| Scans, photos, videos (camera), interview recordings (microphone, with the person's agreement), files added from Files | Encrypted originals beside the database, kept exactly as received; no location recorded | Same |
+| Page text and interview transcripts | Made on the device (Apple Vision; Apple speech recognition set to on-device only) and kept beside the original | Same; nothing is sent for recognition |
+| Reports (PDF) | Made, read back and kept on the device with a receipt (digest) | When you share them (share sheet, Files, AirDrop, mail) — a disclosure that cannot be withdrawn |
+| Case packages and signed receipts | Encrypted, signed folders sent to your own devices or to a colleague who holds a role in the case, with a passphrase you choose (never stored) | Carried by you; all-or-nothing on arrival; a copy cannot be recalled |
+| Device name and key fingerprint | Each device's signing key stays inside its encrypted cases; the name is the one you choose | Shown to the devices you send packages to |
+| Backup of every case, recovery kit | Encrypted with passphrases you choose, written where you choose | Carried by you; neither passphrase can be recovered by anyone |
+
+- **Roles** decide what each named person may do in a case; they are not separate accounts or sign-ins. Restricted
+  records are seen only by people with work or review rights and never go into a report. Health papers and family papers
+  marked sensitive are always restricted; a health paper goes into a shared copy only if the person chooses to include it
+  and the recipient is one they allowed.
+- **Key change** ("Change the key…") encrypts every case again; an earlier recovery kit stops working and must be made again.
+- **A lost or replaced device** can be taken off the list: its later packages are refused here (and on the person's other
+  devices once they receive a package from this one). What is already on that device cannot be erased from here.
+- **Deleting the app** removes the cases stored in it; packages, backups, kits and shared reports stay where they were put.
+- **Permissions:** camera, microphone, speech recognition and Face ID, each asked on first use. No location, contacts or
+  photo-library access.
+
 ## Children
 
 The app is not directed at children and collects no personal data from anyone.
