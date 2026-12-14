@@ -61,9 +61,10 @@ struct ProfessionalExpansionTests {
         #expect(counts["siu"] == 9)
         #expect(counts["jrn"] == 14)
         #expect(counts["res"] == 12)
-        #expect(CaseJobCatalog.expansion.count == 79)
+        #expect(counts["gen"] == 8)
+        #expect(CaseJobCatalog.expansion.count == 87)
         #expect(Set(CaseJobCatalog.all.map(\.id)).count == CaseJobCatalog.all.count, "job IDs are unique")
-        for p in ["investigator", "lawyer", "compliance", "forensicAccountant", "siu", "journalist", "researcher"] {
+        for p in ["investigator", "lawyer", "compliance", "forensicAccountant", "siu", "journalist", "researcher", "genealogist"] {
             let jobs = CaseJobCatalog.jobs(forPersona: p)
             let further = jobs.filter { $0.pilotOrder == 0 }
             #expect(further.map(\.order) == further.map(\.order).sorted(), "\(p): professional order")
@@ -1037,5 +1038,175 @@ struct ProfessionalExpansionTests {
         #expect(closed.unresolved.contains { $0.hasPrefix("res.alternative: The Collector's clerk drafted it — needs review") }, "it cites the amended folio")
         #expect(closed.unresolved.contains { $0.hasPrefix("res.prosopography: Unknown clerk — needs review") })
         #expect(closed.unresolved.contains("res.methods: Did receipts fall after the petition? — "))
+    }
+    @Test("Genealogist (8 expansion jobs): person profile → evaluate a source → family relationships and timeline → correlate evidence → search strategy → migration → next searches → review the proof conclusion; tradition stays attributed, a mistaken match is separated again, an event after a recorded death is refused, a question with a conflict or search gap stays unresolved")
+    func genealogistExpansion() async throws {
+        let f = try await PilotFixture.make("genx"); defer { f.cleanUp() }
+        var store = f.store
+        let c = try await f.openCase("Parentage of John Hale (b. c. 1842)", .genealogist, country: "GB", assignment: "genealogist.relationship",
+                                     jurisdiction: "GB-WLS", recipients: ["Client"])
+        let census = try await f.source("1851 census, Newport, folio 14", ["John Hale, son, 9, scholar, born Mon. Newport", "Thomas Hale, head, 41, collier"], in: c.id)
+        let bap = try await f.source("Llanover baptism register 1842", ["1842 March 6 John son of Thomas and Ann Hale, collier"], in: c.id)
+        let death = try await f.source("Death certificate 1891", ["1891 May 2 John Hale, 49, collier, Glamorgan; informant Mary Hale, widow"], in: c.id)
+        let letter = try await f.source("Letter of Thomas Hale 1860", ["We go to Merthyr for the iron works pay better"], in: c.id)
+        let wages = try await f.source("Dowlais works wage book 1860", ["Dowlais works, 1860: colliers paid four shillings a day"], in: c.id)
+
+        // The pilot's question, a logged search, the citations and a conflict the expansion links to.
+        let plan = try #require(await store.saveJobRecord("gen.research-plan", fields: ["question": "Who were the parents of John Hale?", "person": "John Hale",
+            "place": "Monmouthshire", "period": "1835–1895", "jurisdictionsToSearch": "Monmouthshire; Glamorgan", "recordTypes": "Baptisms, census, deaths"],
+            in: c.id, as: f.owner).value)
+        let search = try #require(await store.saveJobRecord("gen.research-log", fields: ["repository": "Glamorgan Archives", "collection": "Merthyr 1861 census",
+            "searchVariants": "Hale, Hail", "outcome": "negative", "coverage": "Merthyr enumeration districts 1–12"], in: c.id, as: f.worker).value)
+        let o1 = try #require(await store.saveJobRecord("gen.originals", fields: ["item": census.id.uuidString, "fullCitation": "1851 census, HO 107/2460, f. 14",
+            "collectionContext": "HO 107", "page": "21"], citing: [try await f.cite("son, 9", in: c.id)], in: c.id, as: f.worker).value)
+        let o3 = try #require(await store.saveJobRecord("gen.originals", fields: ["item": bap.id.uuidString, "fullCitation": "Llanover baptisms 1842, entry 112",
+            "collectionContext": "Parish register", "page": "14"], citing: [try await f.cite("son of Thomas and Ann", in: c.id)], in: c.id, as: f.worker).value)
+        let samePairs = ["candidateA": "John Hale, son of Thomas, Newport 1851", "candidateB": "John, baptised Llanover 1842",
+                         "comparison": "Same father and age; Llanover lies next to Newport", "decision": "samePerson", "reasons": "Father and age agree"]
+        let same = try #require(await store.saveJobRecord("gen.same-person", fields: samePairs, in: c.id, as: f.worker).value)
+        let apart = try #require(await store.saveJobRecord("gen.same-person", fields: ["candidateA": "John Hale, son of Thomas", "candidateB": "John Hale, lodger, Abergavenny",
+            "comparison": "Different households", "decision": "keptDistinct", "reasons": "No shared associates"], in: c.id, as: f.worker).value)
+        let conflict = try #require(await store.saveJobRecord("gen.conflicts", fields: ["point": "Birthplace of John", "evidenceA": "1851: born Newport",
+            "evidenceB": "1842: baptised Llanover", "informantKnowledge": "The census informant is unknown"], in: c.id, as: f.worker).value)
+
+        // gen.ancestor-profile — tradition attributed; the match it rests on must be reviewed and never a kept-apart pair.
+        var profile = ["name": "John Hale (b. c. 1842)", "datedFacts": "1842-03-06 baptised, Llanover\n1851 son in Thomas Hale's household, Newport",
+                       "residences": "Newport (1851)", "occupation": "Collier", "relatives": "Thomas Hale (father); Ann Hale (mother)",
+                       "sources": [o1, o3].map(\.id.uuidString).joined(separator: ","), "matches": same.id.uuidString,
+                       "familyTradition": "Descended from a Breton sailor", "traditionToldBy": "Aunt Mary (family letter, 1950)",
+                       "uncertainty": "Birthplace: Newport in the census, Llanover in the baptism", "profileStatus": "reviewedProfile"]
+        let son = [try await f.cite("son, 9", in: c.id)]
+        #expect(await store.saveJobRecord("gen.ancestor-profile", fields: profile, citing: son, in: c.id, as: f.worker).unavailable?.intended == "matches:gen.matchNotReviewed")
+        #expect(await store.decideJobRecord(same.id, accept: true, note: "Agree", as: f.viewer).unavailable?.reason == .notPermitted, "a viewer cannot review")
+        _ = await store.decideJobRecord(same.id, accept: true, note: "Agree: one person", as: f.reviewer)
+        let person = try await f.exercise("gen.ancestor-profile", profile, citing: son, broken: [
+            (["traditionToldBy": ""], "traditionToldBy:gen.traditionNeedsAttribution"), (["matches": apart.id.uuidString], "matches:gen.matchKeptDistinct"),
+            (["sources": ""], "sources:required")], in: c.id)
+        #expect(await store.saveJobRecord("gen.ancestor-profile", fields: profile, in: c.id, as: f.worker).unavailable?.intended == "passages:required")
+        #expect(await store.jobRecordNotes(person.id, as: f.owner).value == [
+            "Family tradition, attributed to Aunt Mary (family letter, 1950) — not proven by a record",
+            "Rests on the match John Hale, son of Thomas, Newport 1851 / John, baptised Llanover 1842 — The same person (reviewed match)"])
+        // The match was a mistake: the comparison is revised, the profile can no longer rest on it and is separated (revision 2).
+        var apartAgain = samePairs; apartAgain["decision"] = "keptDistinct"; apartAgain["reasons"] = "The Llanover John died in 1843"
+        _ = try #require(await store.saveJobRecord("gen.same-person", fields: apartAgain, revising: same.id, in: c.id, as: f.worker).value)
+        #expect(await store.jobRecordNotes(person.id, as: f.owner).value?.last == "Rests on the match John Hale, son of Thomas, Newport 1851 / John, baptised Llanover 1842 — Kept as two people")
+        #expect(await store.saveJobRecord("gen.ancestor-profile", fields: profile, citing: son, revising: person.id, in: c.id, as: f.worker).unavailable?.intended == "matches:gen.matchKeptDistinct")
+        profile["matches"] = nil; profile["profileStatus"] = "candidateProfile"; profile["sources"] = o1.id.uuidString
+        let person2 = try #require(await store.saveJobRecord("gen.ancestor-profile", fields: profile, citing: son, revising: person.id, in: c.id, as: f.worker).value)
+        #expect(person2.revision == 2)
+        #expect(await store.jobRecord(person.id, revision: 1, as: f.owner).value?.fields["matches"] == same.id.uuidString, "the joined revision is kept")
+
+        // gen.source-analysis — the informant and timing of one assertion; a derivative names another record.
+        let sa = try await f.exercise("gen.source-analysis", ["item": death.id.uuidString, "assertion": "John Hale was born about 1842 (aged 49 in 1891)",
+                                                              "sourceClass": "original", "informant": "Mary Hale, widow", "informationClass": "secondary",
+                                                              "day": "1842-03-06", "describedOn": "1891-05-02", "reasons": "The widow knew his age only from him"],
+                                      citing: [try await f.cite("informant Mary Hale", in: c.id)],
+                                      broken: [(["describedOn": "1841-01-01"], "describedOn:chron.describedBeforeEvent"), (["sourceClass": "derivative"], "repeats:required"),
+                                               (["sourceClass": "derivative", "repeats": death.id.uuidString], "repeats:gen.repeatsItself")], in: c.id)
+        #expect(await store.jobRecordNotes(sa.id, as: f.owner).value == ["Recorded 49 years after the event"])
+        let sa2 = try await f.exercise("gen.source-analysis", ["item": census.id.uuidString, "assertion": "Born Newport", "sourceClass": "original",
+                                                               "informant": "Not marked by the enumerator", "informationClass": "undetermined",
+                                                               "reasons": "The household head is the likely informant"],
+                                       citing: [try await f.cite("born Mon. Newport", in: c.id)], in: c.id)
+
+        // gen.family-lines — a lifeline; nothing after the recorded death (a burial may be) or before the birth.
+        let fl1 = try await f.exercise("gen.family-lines", ["event": "John baptised", "dateAsWritten": "1842 March 6", "day": "1842-03-06", "certainty": "exact",
+                                                            "timeZone": "Europe/London", "person": "John Hale", "eventKind": "baptism", "place": "Llanover",
+                                                            "jurisdictionThen": "Monmouthshire", "relationship": "Son of Thomas and Ann", "relationshipStatus": "established"],
+                                       citing: [try await f.cite("son of Thomas and Ann", in: c.id)], broken: [(["day": ""], "day:siu.exactNeedsDay")], in: c.id)
+        let fl2 = try await f.exercise("gen.family-lines", ["event": "In Thomas Hale's household", "dateAsWritten": "30 March 1851", "day": "1851-03-30",
+                                                            "certainty": "exact", "timeZone": "Europe/London", "person": "John Hale", "eventKind": "residence",
+                                                            "place": "Newport", "relationshipStatus": "established"],
+                                       citing: [try await f.cite("son, 9", in: c.id)], in: c.id)
+        let fl3 = try await f.exercise("gen.family-lines", ["event": "John Hale died", "dateAsWritten": "1891 May 2", "day": "1891-05-02", "certainty": "exact",
+                                                            "timeZone": "Europe/London", "person": "John Hale", "eventKind": "death", "place": "Glamorgan",
+                                                            "relationshipStatus": "established"],
+                                       citing: [try await f.cite("1891 May 2", in: c.id)], in: c.id)
+        let fl4 = try await f.exercise("gen.family-lines", ["event": "Marriage to Mary", "dateAsWritten": "about 1865", "certainty": "approximate",
+                                                            "timeZone": "Europe/London", "person": "John Hale", "eventKind": "marriage", "place": "Merthyr Tydfil",
+                                                            "relationship": "Husband of Mary", "relationshipStatus": "suggested"],
+                                       citing: [try await f.cite("Mary Hale, widow", in: c.id)],
+                                       broken: [(["day": "1895-04-01"], "day:gen.eventAfterDeath"), (["day": "1840-01-01"], "day:gen.eventBeforeBirth")], in: c.id)
+        #expect(await store.jobRecordNotes(fl3.id, as: f.owner).value == ["John Hale: 3 dated events, 1842-03-06 to 1891-05-02; longest gap 1851-03-30 to 1891-05-02 (40 years)"])
+
+        // gen.evidence-notes — the correlation table for the exact question, worked out on the device.
+        let q = "Who were John Hale's parents?"
+        let en1 = try await f.exercise("gen.evidence-notes", ["question": q, "item": bap.id.uuidString, "pageOrTimecode": "entry 112", "saidBy": "Parish clerk",
+                                                              "excerpt": "John son of Thomas and Ann Hale", "bearsOn": "Names both parents", "bearing": "supportsAnswer",
+                                                              "independence": "independentRecord"], in: c.id)
+        let en2 = try await f.exercise("gen.evidence-notes", ["question": q, "item": census.id.uuidString, "pageOrTimecode": "folio 14, schedule 88",
+                                                              "saidBy": "Thomas Hale (head)", "excerpt": "John Hale, son, 9", "bearsOn": "Names Thomas as father",
+                                                              "bearing": "supportsAnswer", "independence": "independentRecord"], in: c.id)
+        let en3 = try await f.exercise("gen.evidence-notes", ["question": q, "item": death.id.uuidString, "pageOrTimecode": "entry 77", "saidBy": "Mary Hale, widow",
+                                                              "excerpt": "John Hale, 49, collier", "bearsOn": "Age agrees; parents not named",
+                                                              "bearing": "neutralToAnswer", "independence": "unknownIndependence"],
+                                       broken: [(["independence": "sharesInformant"], "sharesWith:required"), (["pageOrTimecode": ""], "pageOrTimecode:required")], in: c.id)
+        #expect(await store.jobRecordNotes(en1.id, as: f.owner).value == ["For this question: 2 independent records (2 support, 0 contradict), 0 sharing an informant, 1 not yet known"])
+
+        // gen.methods — an incomplete result is kept open; a conclusion needs its searches.
+        let method = try await f.exercise("gen.methods", ["question": "Where was John between 1851 and 1891?", "method": "clusterResearch",
+                                                          "whyThisMethod": "No direct record after 1851", "peopleInvestigated": "Neighbours at 4 Mill Street; Thomas's workmates",
+                                                          "searches": search.id.uuidString, "reasoningLog": "Thomas's workmates moved to Merthyr in 1860"],
+                                          broken: [(["conclusion": "Lived in Merthyr", "searches": ""], "searches:gen.conclusionNeedsSearches"),
+                                                   (["searches": plan.id.uuidString], "searches:notInCase")], in: c.id)
+
+        // gen.migration — an intention only from the person's own words; the move kept as written.
+        let move = try await f.exercise("gen.migration", ["proposedCause": "Better pay at the Merthyr iron works", "mechanism": "The family followed the work",
+                                                          "sequence": "Newport 1851; Merthyr by 1865", "alternatives": "Eviction; relatives in Merthyr",
+                                                          "determination": "established", "fromPlace": "Newport", "toPlace": "Merthyr Tydfil",
+                                                          "dateAsWritten": "about 1860", "certainty": "approximate", "timeZone": "Europe/London",
+                                                          "localEvidence": wages.id.uuidString, "motiveKind": "personalIntention", "ownWords": letter.id.uuidString,
+                                                          "intentionsUncertainty": "The letter speaks for Thomas, not for John"],
+                                        broken: [(["ownWords": ""], "ownWords:gen.intentionNeedsOwnWords"), (["certainty": "exact"], "day:siu.exactNeedsDay"),
+                                                 (["unresolvedLinks": "Whether John went with them"], "determination:causal.unresolvedLinks")], in: c.id)
+        #expect(await store.jobRecordNotes(move.id, as: f.owner).value == ["Moved from Newport to Merthyr Tydfil (about 1860, Approximate)"])
+
+        // gen.to-do and gen.to-do-review — a stop says why; the question stays unresolved while a conflict or a gap remains.
+        let todo = try await f.exercise("gen.to-do", ["task": "Search the 1861 census for Merthyr", "owner": "Joe", "dueDay": "2026-08-01", "status": "open",
+                                                      "basis": "The letter points to Merthyr", "expectedEvidence": "A household with Thomas and John",
+                                                      "researchQuestion": plan.id.uuidString, "target": "archiveToVisit", "priority": "firstPriority"],
+                                        broken: [(["owner": "Nobody"], "owner:member")], in: c.id)
+        let todo2 = try await f.exercise("gen.to-do", ["task": "Find John's marriage", "owner": "Joe", "dueDay": "2026-08-15", "status": "resolved",
+                                                       "basis": "A marriage entry would name his father", "expectedEvidence": "Marriage entry",
+                                                       "completionEvidence": letter.id.uuidString, "researchQuestion": plan.id.uuidString, "target": "missingRecord",
+                                                       "priority": "nextPriority", "stopReason": "accessLimit",
+                                                       "accessLimitNote": "The Merthyr registers are closed for conservation"],
+                                         broken: [(["stopReason": ""], "stopReason:required"), (["accessLimitNote": ""], "accessLimitNote:required")], in: c.id)
+        #expect(await store.jobRecordNotes(todo.id, as: f.owner).value == ["To-dos for this question: 1 open, 0 acknowledged, 1 resolved"])
+        let verdict = try await f.exercise("gen.to-do-review", ["actionReviewed": todo2.id.uuidString, "reviewDay": "2026-08-20", "reviewedBy": "Ravi",
+                                                                "evidenceInspected": "The archive's closure notice", "assessment": "inconclusive",
+                                                                "recurrence": "notYetKnown", "furtherAction": "Ask the archive for a reopening date",
+                                                                "researchQuestion": plan.id.uuidString, "answerStatus": "unresolved",
+                                                                "openConflicts": conflict.id.uuidString, "searchGaps": "Merthyr marriages 1860–1870",
+                                                                "whatWouldChangeIt": "A marriage entry naming John's father"],
+                                           broken: [(["answerStatus": "answered"], "answerStatus:gen.searchGapRemains"),
+                                                    (["answerStatus": "answered", "searchGaps": ""], "openConflicts:gen.answerWithOpenConflict"),
+                                                    (["reviewedBy": "Joe"], "reviewedBy:review.notIndependent"),
+                                                    (["reviewDay": "2026-08-01"], "reviewDay:review.beforeDueDate")], in: c.id, as: f.owner)
+        #expect(await store.jobRecordNotes(verdict.id, as: f.owner).value == ["Reviews: Find John's marriage — owner Joe, due 2026-08-15"])
+        #expect(await store.decideJobRecord(verdict.id, accept: true, note: "Unresolved, as recorded", as: f.reviewer).value?.fields["answerStatus"] == "unresolved")
+
+        _ = await store.saveJobDraft("gen.methods", record: nil, fields: ["question": "Did Ann remarry?"], in: c.id, as: f.worker)
+
+        // The amended census: what cites it is marked, the earlier passage kept.
+        _ = try await f.amend(census, ["John Hale, son, 9, scholar, born Mon. Llanover", "Thomas Hale, head, 41, collier"], reason: "Birthplace re-read")
+        #expect(await store.jobRecord(person.id, as: f.owner).value?.status == .needsReview)
+        #expect(await store.jobRecord(fl2.id, as: f.owner).value?.status == .needsReview)
+        #expect(await store.jobRecord(sa2.id, revision: 1, as: f.owner).value?.citations.first?.quote == "John Hale, son, 9, scholar, born Mon. Newport")
+
+        store = await f.relaunch()
+        await f.reopened([person2, sa, sa2, fl1, fl2, fl3, fl4, en1, en2, en3, method, move, todo, todo2, verdict], on: store)
+        #expect(await store.jobDraft("gen.methods", record: nil, in: c.id, as: f.worker).value == ["question": "Did Ann remarry?"])
+        #expect(await store.jobRecord(person.id, as: f.viewer).value?.fields["traditionToldBy"] == "Aunt Mary (family letter, 1950)", "a viewer reads it")
+
+        let closed = try #require(await store.closeWithJobRecord("gen.close-question", fields: ["conclusion": "Unresolved: Thomas Hale is the likely father",
+            "remainingLeads": "Merthyr marriages", "revisionTrigger": "A marriage entry naming John's father"], reason: "Access limit reached", recipient: "Client",
+            reopenConditions: "The Merthyr registers reopen", in: c.id, as: f.owner).value)
+        #expect(closed.unresolved.contains { $0.hasPrefix("gen.ancestor-profile: John Hale (b. c. 1842) — needs review") })
+        #expect(closed.unresolved.contains("gen.family-lines: Marriage to Mary — suggested"))
+        #expect(closed.unresolved.contains("gen.evidence-notes: John Hale, 49, collier — unknownIndependence"))
+        #expect(closed.unresolved.contains("gen.methods: Where was John between 1851 and 1891? — "))
+        #expect(closed.unresolved.contains("gen.to-do: Search the 1861 census for Merthyr — open"))
+        #expect(closed.unresolved.contains("gen.to-do-review: The archive's closure notice — notYetKnown"))
     }
 }

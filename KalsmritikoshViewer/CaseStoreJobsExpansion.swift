@@ -50,7 +50,7 @@ extension CaseStore {
             if try linked(db, v, "breach").contains(where: { !supported.contains($0.fields["outcome"] ?? "") }) {
                 out.append(CaseJobProblem("breach", "hr.breachNotSupported"))
             }
-        default: out += try journalistCrossRecordProblems(db, d, v)
+        default: out += try journalistCrossRecordProblems(db, d, v) + familyCrossRecordProblems(db, d, v, caseID, revising: revising)
         }
         return out
     }
@@ -125,7 +125,7 @@ extension CaseStore {
         case "res.edition":
             // An edition is not issued while a transcription in it must be looked at again (its source was amended).
             return try linked(db, r.fields, "editedTranscriptions").contains { $0.status == .needsReview } ? ["res.transcriptionNeedsReview"] : []
-        default: return []
+        default: return try familyReportProblems(db, r, caseID)
         }
     }
 
@@ -215,7 +215,7 @@ extension CaseStore {
                 let line = ViewerText.format("report.law.exhibit", "%1$@ — %2$@ (version %3$@)", language: lang, n, title, String(try evidenceVersion(db, e, at: r.at)))
                 out.append(.init(style: .body, text: line))
             }
-        default: break
+        default: out += try familyExtraLines(db, r, caseID, lang)
         }
         return out
     }

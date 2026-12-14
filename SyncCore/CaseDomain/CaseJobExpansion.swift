@@ -84,7 +84,7 @@ extension CaseJobCatalog {
 
     /// Every expansion job the phone runs.
     public static var expansion: [CaseJobDefinition] { investigatorExpansion + lawyerExpansion + complianceExpansion + forensicExpansion + siuExpansion
-        + journalistExpansion + researcherExpansion }
+        + journalistExpansion + researcherExpansion + genealogistExpansion }
 
     static let certainty = ["exact", "approximate", "uncertain"]
     static let actionStatus = ["open", "acknowledged", "resolved"]
@@ -238,7 +238,10 @@ public nonisolated enum CaseExpansionRules {
             // An assertion is "supported" only by an independent record.
             return v["credibilityAssessment"] == "supported" && blank(v, "independentRecords") ? [CaseJobProblem("independentRecords", "hr.supportNeedsRecord")] : []
         case "law.exhibit-binder": return binder(v)
-        default: return jobID.hasPrefix("jrn.") ? journalistRules(jobID, v) : researcherRules(jobID, v)
+        default:
+            if jobID.hasPrefix("jrn.") { return journalistRules(jobID, v) }
+            if jobID.hasPrefix("gen.") { return genealogistRules(jobID, v) }
+            return researcherRules(jobID, v)
         }
     }
 
@@ -249,6 +252,7 @@ public nonisolated enum CaseExpansionRules {
         case "fa.doc-reliability": return (statementDifference(v).map { $0.value != 0 } ?? false) || controlDiffers(v)
         case "jrn.interview-plan": return !blank(v, "unansweredPoints") && blank(v, "disposition")
         case "jrn.data-desk": return statedShareDiffers(v)
+        case "gen.to-do-review": return v["answerStatus"] == "unresolved"
         default: return false
         }
     }
