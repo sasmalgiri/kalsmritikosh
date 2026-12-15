@@ -61,6 +61,18 @@ No route failure is an app regression on the route itself; one product behaviour
 
 Routes 18, 24, 25 and 41 are still not walked. This gate stays OPEN.
 
+## Walk window size (agent, 2026-12-15 08:13 IST)
+
+`scripts/gui-walk/lib.sh` gained `size_window` (the main screen's usable frame, at most 1440 × 900, top-left under the
+menu bar; on this Mac 1470 × 847 usable, so 1440 × 847) and `screen_usable`; `scripts/gui-walk-routes.sh` sizes the window
+after launch, before the map-story hover and drag-to-link sections, and before the Professional Jobs (12) and Result
+tables (16) sections, and prints the size it got. No app layout was changed.
+
+Re-walk of those sections: **not run yet** — the Mac's screen was locked (`IOConsoleLocked = Yes`, `CGSSessionScreenIsLocked
+= Yes`), so System Events cannot drive the app. Routes 12 and 16 and the MAP-STORY hover / Space Quick look / drag-to-link
+checks stay open until the walk runs on an unlocked screen:
+`ONLY=mapstory-hover,mapstory-link,jobs,datalab OUT=<dir> bash scripts/gui-walk-routes.sh`.
+
 ## Earlier record (candidate ccbb008b, kept)
 
 Earlier candidate: ccbb008b1563eabf79df9ecea7a44ac80b40d286

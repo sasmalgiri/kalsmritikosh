@@ -129,3 +129,20 @@ save_into() {
 # newest_file <folder> <glob> → the newest matching file, if any, non-empty
 newest_file() { ls -t "$1"/$2 2>/dev/null | head -1; }
 nonempty() { [ -n "$1" ] && [ -s "$1" ]; }
+# The app's window at the screen's usable size (1440 × 900 at most), top-left under the menu bar. Since CS6/E05 the case
+# screen keeps the map in its lower part, and at the app's own default (556 pt tall in the 2026-12-15 walk) cards, job rows
+# and menus sat below the fold, outside the AX tree. size_window [w h] → prints the size it got.
+screen_usable() {   # → x,top,w,h of the main screen's visible frame (top measured from the screen's top edge)
+  osascript -l JavaScript -e 'ObjC.import("AppKit"); var s=$.NSScreen.mainScreen, f=s.frame, v=s.visibleFrame;
+    [v.origin.x, f.size.height - v.origin.y - v.size.height, v.size.width, v.size.height].map(Math.round).join(",")' 2>/dev/null
+}
+size_window() {
+  local u x top w h tw="${1:-1440}" th="${2:-900}"
+  u=$(screen_usable); IFS=, read -r x top w h <<<"$u"
+  [ -n "${w:-}" ] || { echo "  (size_window: no screen size)"; return 1; }
+  [ "$tw" -gt "$w" ] && tw=$w; [ "$th" -gt "$h" ] && th=$h
+  front
+  ax "set position of window 1 to {$x, $top}" >/dev/null
+  ax "set size of window 1 to {$tw, $th}" >/dev/null; sleep 1.5
+  ax "get size of window 1" | tr -d ' '
+}

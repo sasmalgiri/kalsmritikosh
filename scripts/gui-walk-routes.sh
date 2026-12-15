@@ -56,6 +56,7 @@ answer_menu() { mouse ask.answer.copy right || mouse "Copy" right; sleep 1.2; lo
 
 # ---------- setup: the investigator, the documents read, the case from its question, its documents ----------
 LAUNCH_EXTRA="--ui-walk-seed-notebook" launch_app
+echo "window: $(size_window) (usable screen $(screen_usable))"
 click_id workProfile.persona.investigator; sleep 1; click_id workProfile.save || click_id workProfile.later; sleep 2; close_sheets
 key 2 3; click_id sources.readAll; sleep 3
 wait_text "Ready to cite" 180 && pass "documents read" || fail "documents read"
@@ -92,6 +93,7 @@ ms_card() {
 ms_frame() { "$AXQ" frame "$1" 2>/dev/null; }                # → x,y,w,h
 if want mapstory-hover; then
 close_sheets
+echo "window: $(size_window)"   # the map's cards must lie inside the map, above the footer
 sleep 8   # the map reads the case again after its documents were added and draws the new lines in; let it settle
 A=$(ms_card "Evidence: ")
 f=""; [ -n "$A" ] && f=$(ms_frame "$A")
@@ -108,6 +110,7 @@ else fail "MAP-STORY hover: no document card on the map"; fi
 fi
 if want mapstory-link; then
 close_sheets
+size_window >/dev/null   # rows and menus below the fold are outside the AX tree
 sleep 5   # let a reload after the previous step settle before reading where the cards are
 A=$(ms_card "Evidence: "); B=$(ms_card "Question: ")
 fa=""; fb=""; [ -n "$A" ] && fa=$(ms_frame "$A"); [ -n "$B" ] && fb=$(ms_frame "$B")
@@ -280,6 +283,7 @@ fi
 
 # ---------- Professional Jobs (12, 17) and the merged screens ----------
 if want jobs; then
+size_window >/dev/null   # rows and menus below the fold are outside the AX tree
 press "Professional Jobs"; sleep 3; press "Open"; sleep 4
 field jobs.find; typed "Source reliability"; sleep 2   # 2026-12-15: pin the job by name (the list order changed with CS1/CS5)
 for n in 1 2 3; do press "Run" $n; sleep 8; press "Open result" && break; done; sleep 4; shot r12-job-screen
@@ -389,6 +393,7 @@ fi
 
 # ---------- Result tables / Data Lab (16) ----------
 if want datalab; then
+size_window >/dev/null   # rows and menus below the fold are outside the AX tree
 palette "Result tables"; sleep 2; shot r16-datalab-screen   # 2026-12-15: by name (the Everything else row sits below the fold, out of the AX tree)
 menut "Build from evidence" "Timeline — from dated events"; sleep 6
 for spec in "CSV — spreadsheet interchange:.csv:csv" "Excel workbook (.xlsx):.xlsx:xlsx" "Word report (.docx):.docx:docx" "PDF report:.pdf:pdf"; do
