@@ -76,6 +76,10 @@ final class CaseMapWorkspaceModel {
     }
     private(set) var retry: Retry?
 
+    /// 3D kit §3 step 5 — the 3D map's camera and view settings for this window and case, in memory only (never written to
+    /// the case, the workspace preference, the ledger, a sync event or the custody log).
+    var spatialView = SpatialViewState()
+
     init(caseID: UUID, workspace: CaseWorkspaceHolder) { self.caseID = caseID; self.workspace = workspace }
 
     /// What the map, the list and the inspector show: a recorded state while one is open, else the live case.
@@ -184,6 +188,7 @@ final class CaseMapWorkspaceModel {
         subset = nil
         multiSelection = []
         pendingRevealObject = nil
+        spatialView.reset()
     }
 
     /// After an unlock: the case may be read again (the next load fills it).

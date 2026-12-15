@@ -1,0 +1,274 @@
+//
+//  MacSpatialAdapterTests.swift
+//  KalsmritikoshTests
+//
+//  3D kit (owner instructions 2026-12-15) §2/§3 and §7 stage 4 gate — the live Mac 3D map is built from the case map's
+//  DISPLAYED state and compared with 2D: the same permitted IDs, folds, collapsed groups, links, source versions and
+//  selection, for several views, with hidden, folded and excluded records, and for a recorded (history) state; relationship
+//  paths, neighbours and highlights constrained to the view's records AND links (an excluded intermediary cannot make a
+//  path or leak through a count); switching 2D ↔ 3D ↔ List keeps the case, source version, filters and selection;
+//  the layout is deterministic and the scope token tracks case, revision and filters. No write path is exercised: the
+//  adapter only reads the model and selects through it.
+//
+
+import Foundation
+import simd
+import Testing
+@testable import Kalsmritikosh
+
+private func spatialDefaults() -> UserDefaults {
+    let name = "spatial.adapter.\(UUID().uuidString)"
+    let d = UserDefaults(suiteName: name) ?? .standard
+    d.removePersistentDomain(forName: name)
+    return d
+}
+
+@MainActor
+private func spatialModel(_ p: CaseMapProjection, fingerprint: String? = "scope-1") -> CaseMapWorkspaceModel {
+    let m = CaseMapWorkspaceModel(caseID: p.caseID, workspace: CaseWorkspaceHolder(caseID: p.caseID, defaults: spatialDefaults()))
+    m.startOnOverview()
+    let g = m.beginLoad()
+    _ = m.apply(CaseMapLoad(caseID: p.caseID, generation: g, scopeFingerprint: fingerprint, fence: nil, projection: p,
+                            placements: CaseMapLayout.placeNew(p, existing: [:]), views: [], state: .complete))
+    return m
+}
+
+@MainActor
+private func spatialMapping(_ m: CaseMapWorkspaceModel) throws -> MacSpatialMapping {
+    let p = try #require(m.projection), r = try #require(m.result)
+    return try #require(MacSpatialAdapter.mapping(MacSpatialAdapter.Input(map: m, projection: p, result: r)))
+}
+
+/// The Overview collapses evidence and statements into groups by default; open both (memory only, this view).
+@MainActor
+private func openGroups(_ m: CaseMapWorkspaceModel) async {
+    for g in m.result?.collapsedGroups.map(\.id) ?? [] { await m.toggleCollapse(g, repository: nil, actor: "Ada") }
+}
+
+/// A small synthetic case: question ← person A —mentions→ person B —supports→ statement S; evidence E (two source
+/// versions) supports S; two distinct assertions between A and B; a task T.
+private struct SpatialCase {
+    let c = UUID()
+    let p: CaseMapProjection
+    let q, a, b, s, e, t: CaseMapNode
+    let v1 = UUID(), v2 = UUID(), obj = UUID(), block = UUID()
+
+    init() {
+        let c = self.c
+        q = S3Synth.node(c, .caseFile, c.uuidString, .question, "Was the invoice paid twice?")
+        a = S3Synth.node(c, .person, "pa", .person, "Asha")
+        b = S3Synth.node(c, .person, "pb", .person, "Bala")
+        s = S3Synth.node(c, .interview, "st", .statement, "Bala's statement")
+        var ev = S3Synth.node(c, .document, "ev", .evidence, "Bank statement B-01")
+        ev = CaseMapNode(id: ev.id, revision: "r1", kind: .evidence, title: ev.title, wording: nil, status: .recorded("Verified"),
+                         review: .notApplicable,
+                         sources: [CaseMapSourceRef(sourceVersionID: v1, objectID: obj, blockID: block, documentName: "b01.pdf", quote: nil),
+                                   CaseMapSourceRef(sourceVersionID: v2, objectID: obj, documentName: "b01.pdf", quote: nil)],
+                         author: nil, recordedAt: nil, eventDate: nil, history: [], changedSourceWarning: nil, isDocumentary: true)
+        e = ev
+        t = S3Synth.node(c, .task, "tk", .action, "Request page 3", workOpen: true)
+        let links = [S3Synth.link(c, .mentions, a.id, b.id), S3Synth.link(c, .supports, b.id, s.id), S3Synth.link(c, .supports, e.id, s.id),
+                     S3Synth.link(c, .attributedTo, a.id, q.id),
+                     // A second, distinct assertion between A and B (its own origin) stays its own link.
+                     CaseMapLink(id: CaseMapLink.makeID(type: .mentions, from: a.id, to: b.id, origins: [CaseMapOrigin(.journal, "second")]),
+                                 caseID: c, from: a.id, to: b.id, type: .mentions, origins: [CaseMapOrigin(.journal, "second")], sources: [],
+                                 assertedBy: .rule("test"), review: .unreviewed, status: .recorded("x"), basis: "A second email")]
+        p = S3Synth.projection(c, [q, a, b, s, e, t], links)
+    }
+}
+
+@MainActor
+@Suite("3D map stage 4 — the live Mac adapter against 2D", .serialized)
+struct MacSpatialAdapterTests {
+
+    /// The 3D snapshot's records, groups and links, translated back to the 2D identities.
+    static func compare(_ m: CaseMapWorkspaceModel, _ map: MacSpatialMapping, _ label: String) throws {
+        let r = try #require(m.result)
+        let nodes = Set(map.snapshot.nodes.compactMap { map.nodeOf[$0.id] })
+        let groups = Set(map.snapshot.nodes.compactMap { map.groupOf[$0.id] })
+        let links = Set(map.snapshot.links.compactMap { map.linkOf[$0.id] })
+        #expect(nodes == Set(r.shown), "\(label): records")
+        #expect(groups == Set(r.collapsedGroups.map(\.id)), "\(label): collapsed groups")
+        #expect(links == Set(r.links), "\(label): links")
+        #expect(map.snapshot.nodes.count == r.shown.count + r.collapsedGroups.count, "\(label): nothing else drawn")
+        // Folded anchors say what they hold, in the 2D summary's words.
+        for (anchor, f) in r.folds {
+            let n = try #require(map.snapshot.node(MacSpatialAdapter.id(anchor)))
+            #expect(n.reason.contains(f.label), "\(label): fold of \(anchor)")
+        }
+    }
+
+    @Test("Several views: the same shown records, collapsed groups, folds and links as 2D; hidden and folded records stay out")
+    func sameAsTwoD() async throws {
+        let k = SpatialCase()
+        let m = spatialModel(k.p)
+        for view in [CaseMapViewKind.overview, .questions, .people, .evidence] {
+            m.go(to: .builtIn(view))
+            try Self.compare(m, try spatialMapping(m), "\(view)")
+        }
+        m.go(to: .builtIn(.overview))
+        try Self.compare(m, try spatialMapping(m), "groups collapsed")
+        await openGroups(m)
+        // Hide B (this view only): B and every link touching it leave the 3D map as they leave 2D.
+        await m.hide(k.b.id, repository: nil, actor: "Ada")
+        let hidden = try spatialMapping(m)
+        try Self.compare(m, hidden, "hidden")
+        #expect(hidden.snapshot.node(MacSpatialAdapter.id(k.b.id)) == nil)
+        #expect(!hidden.snapshot.links.contains { $0.from == MacSpatialAdapter.id(k.b.id) || $0.to == MacSpatialAdapter.id(k.b.id) })
+        await m.showHidden(repository: nil, actor: "Ada")
+        // Fold the question's branch: what it holds is counted on the anchor, never drawn.
+        await m.toggleFold(k.q.id, repository: nil, actor: "Ada")
+        let folded = try spatialMapping(m)
+        try Self.compare(m, folded, "folded")
+        #expect(!(m.result?.folds.isEmpty ?? true), "the fold took effect")
+    }
+
+    @Test("Two assertions between the same records stay two links; source versions and locators carried exactly")
+    func identityAndSources() async throws {
+        let k = SpatialCase()
+        let m = spatialModel(k.p)
+        m.go(to: .builtIn(.overview))
+        await openGroups(m)
+        let map = try spatialMapping(m)
+        let ab = map.snapshot.links.filter { $0.from == MacSpatialAdapter.id(k.a.id) && $0.to == MacSpatialAdapter.id(k.b.id) }
+        #expect(ab.count == 2 && Set(ab.map(\.id)).count == 2)
+        #expect(ab.contains { $0.basisText == "A second email" })
+        let e = try #require(map.snapshot.node(MacSpatialAdapter.id(k.e.id)))
+        #expect(Set(e.origins.compactMap(\.version)) == Set([k.v1.uuidString, k.v2.uuidString]))
+        #expect(e.origins.contains { $0.locator == k.block.uuidString && $0.recordID == k.obj.uuidString })
+        // Open source resolves the exact version and block the key names, through the 2D source references.
+        let key = try #require(e.origins.first { $0.version == k.v2.uuidString })
+        let ref = MacSpatialAdapter.source(for: key, selection: .node(k.e.id), in: k.p)
+        #expect(ref?.sourceVersionID == k.v2 && ref?.blockID == nil)
+    }
+
+    @Test("Selection round-trips through the model; 2D ↔ 3D ↔ List keeps the case, revision, filters and selection")
+    func selectionAndSwitching() async throws {
+        let k = SpatialCase()
+        let m = spatialModel(k.p)
+        m.go(to: .builtIn(.overview))
+        await openGroups(m)
+        let first = try spatialMapping(m)
+        // A 3D pick of a link goes back through map.select(.link(…)); the inspector and list read the same selection.
+        let link = try #require(first.snapshot.links.first)
+        m.select(try #require(first.selection(for: link.id)))
+        let linkID = try #require(first.linkOf[link.id])
+        #expect(m.selection == .link(linkID))
+        let node = try #require(first.snapshot.node(MacSpatialAdapter.id(k.b.id)))
+        m.select(try #require(first.selection(for: node.id)))
+        m.search = "Bala"
+        let picked = try spatialMapping(m)
+        #expect(picked.snapshot.selected == node.id)
+        let scope = picked.snapshot.scope
+        // List and back to the map (and the 2D / 3D switch is the drawing region only): nothing about the case changes.
+        m.presentation = .list
+        m.presentation = .map
+        let again = try spatialMapping(m)
+        #expect(again.snapshot == picked.snapshot && again.snapshot.scope == scope)
+        let nodeID = try #require(picked.nodeOf[node.id])
+        #expect(m.search == "Bala" && m.selection == .node(nodeID))
+        // Camera motion never changes a finding: the snapshot does not depend on the camera.
+        m.spatialView.apply(.orbit(dx: 400, dy: 60), viewport: SpatialViewport(width: 1036, height: 615))
+        m.spatialView.focus(on: SIMD3(10, 0, 0), now: 0)
+        let moved = try spatialMapping(m)
+        #expect(moved.snapshot == again.snapshot)
+        // A collapsed group selects nothing in the model.
+        #expect(first.selection(for: MacSpatialAdapter.id(group: "group:x", caseID: k.c)) == nil)
+    }
+
+    @Test("Deterministic layout from the displayed 2D positions; the scope token tracks case, revision and filters")
+    func layoutAndScope() throws {
+        let k = SpatialCase()
+        let m = spatialModel(k.p)
+        m.go(to: .builtIn(.overview))
+        let one = try spatialMapping(m), two = try spatialMapping(m)
+        #expect(one.snapshot == two.snapshot)
+        #expect(one.snapshot.nodes.allSatisfy { abs($0.placement.depth) <= 0.24 })
+        // The arrangement follows 2D: a record further right in 2D is further right in 3D.
+        let p = try #require(m.projection), r = try #require(m.result)
+        let shown = r.shown.filter { m.displayPlacements[$0] != nil }
+        if shown.count >= 2 {
+            let sorted2D = shown.sorted { x, y in (m.displayPlacements[x]?.point.x ?? 0) < (m.displayPlacements[y]?.point.x ?? 0) }
+            let first = try #require(sorted2D.first), last = try #require(sorted2D.last)
+            let lo = try #require(one.snapshot.node(MacSpatialAdapter.id(first)))
+            let hi = try #require(one.snapshot.node(MacSpatialAdapter.id(last)))
+            #expect(lo.placement.u <= hi.placement.u)
+        }
+        #expect(one.snapshot.scope.caseID == p.caseID.uuidString && one.snapshot.scope.revision == "live:scope-1")
+        m.search = "Asha"
+        let searched = try spatialMapping(m)
+        #expect(searched.snapshot.scope.filterGeneration != one.snapshot.scope.filterGeneration)
+        let other = spatialModel(k.p, fingerprint: "scope-2")
+        other.go(to: .builtIn(.overview))
+        let otherMap = try spatialMapping(other)
+        #expect(otherMap.snapshot.scope.permissionEpoch != one.snapshot.scope.permissionEpoch)
+    }
+
+    @Test("Paths, neighbours and highlights use only the view's records AND links: an excluded intermediary makes no path and no count")
+    func pathScope() async throws {
+        let k = SpatialCase()
+        let m = spatialModel(k.p)
+        m.go(to: .builtIn(.overview))
+        await openGroups(m)
+        let whole = try #require(m.result)
+        let full = CaseMapPathScope(whole)
+        guard case .success(let before) = CaseMapPathSearch.run(CaseMapPathQuery(from: k.a.id, to: k.s.id), in: k.p, scope: full) else {
+            Issue.record("not run"); return
+        }
+        #expect(before.paths.contains { $0.nodes == [k.a.id, k.b.id, k.s.id] })
+        // Hide the intermediary B: no path, and nothing about B is reached, examined or counted.
+        await m.hide(k.b.id, repository: nil, actor: "Ada")
+        let scope = CaseMapPathScope(try #require(m.result))
+        guard case .success(let after) = CaseMapPathSearch.run(CaseMapPathQuery(from: k.a.id, to: k.s.id), in: k.p, scope: scope) else {
+            Issue.record("not run"); return
+        }
+        #expect(after.paths.isEmpty)
+        let viaB = Set(k.p.links(of: k.b.id).map(\.id))
+        // Reached: A and the question only (through the in-view A → question link); examined: that one link.
+        #expect(after.recordsReached == 2, "B is never reached")
+        #expect(after.linksExamined == 1, "no link to or from B is examined or counted")
+        guard case .success(let unscoped) = CaseMapPathSearch.run(CaseMapPathQuery(from: k.a.id, to: k.s.id), in: k.p) else {
+            Issue.record("not run"); return
+        }
+        #expect(after.linksExamined < unscoped.linksExamined && !viaB.isEmpty)
+        // A hidden end is not in the view: nothing is searched.
+        if case .failure(.notInMap) = CaseMapPathSearch.run(CaseMapPathQuery(from: k.a.id, to: k.b.id), in: k.p, scope: scope) {} else {
+            Issue.record("a hidden end record must not be searched")
+        }
+        #expect(!scope.neighbours(of: k.a.id, in: k.p).contains(k.b.id))
+        #expect(scope.highlighted(for: k.a.id, in: k.p).isDisjoint(with: viaB))
+        #expect(scope.neighbours(of: k.b.id, in: k.p).isEmpty && scope.highlighted(for: k.b.id, in: k.p).isEmpty)
+        // The 3D snapshot's own neighbourhood agrees with the scope's.
+        let snap = try spatialMapping(m).snapshot
+        let n3 = SpatialNavigation.neighbourhood(of: MacSpatialAdapter.id(k.a.id), in: snap)
+        let n2 = Set(scope.neighbours(of: k.a.id, in: k.p).map(MacSpatialAdapter.id)).union([MacSpatialAdapter.id(k.a.id)])
+        #expect(n3 == n2)
+    }
+
+    @Test("A recorded state is drawn from its own revision, never from the live case; Return to current shows the live case")
+    func historyRevision() async throws {
+        let rig = try await CaseMapRig.make()
+        let f = rig.f
+        let service = CaseMapService(sources: caseMapSources(f))
+        let history = CaseHistoryService(database: f.db, map: service)
+        let cp = try await history.record(caseID: f.caseID, kind: .manual, actor: "Ada")
+        // After the recorded state: a new person in the live case.
+        let later = try await f.file.addPerson(caseID: f.caseID, name: "Later Person", role: .witness, entityID: nil, contact: nil, notes: nil, actor: "Ada")
+        let model = CaseMapWorkspaceModel(caseID: f.caseID, workspace: CaseWorkspaceHolder(caseID: f.caseID, defaults: spatialDefaults()))
+        model.startOnOverview()
+        await model.refresh(service)
+        let live = try spatialMapping(model)
+        let laterID = MacSpatialAdapter.id(rig.node(.person, later))
+        #expect(live.snapshot.node(laterID) != nil && live.snapshot.scope.revision.hasPrefix("live:"))
+        model.openHistory(try await history.open(id: cp.id, caseID: f.caseID))
+        let past = try spatialMapping(model)
+        try Self.compare(model, past, "history")
+        #expect(past.snapshot.node(laterID) == nil, "the recorded state does not hold the later record")
+        #expect(past.snapshot.scope.revision == "history:\(cp.id)")
+        let pastResult = try #require(model.result)
+        #expect(Set(past.nodeOf.values) == Set(pastResult.shown))
+        model.returnToCurrent()
+        let current = try spatialMapping(model)
+        #expect(current.snapshot.node(laterID) != nil)
+    }
+}

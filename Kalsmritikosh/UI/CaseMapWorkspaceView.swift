@@ -727,7 +727,7 @@ struct CaseMapWorkspaceView: View {
                 CaseMapTimeline(map: map, projection: p, result: result)
             case .map:
                 if SpatialMapFeature.isEnabled() {
-                    MacSpatialMapRegion {
+                    MacSpatialMapRegion(map: map, projection: p, result: result, openSource: { open($0) }) {
                         CaseMapCanvas(map: map, projection: p, result: result, repository: repository, actor: model.actor,
                                       addFoundName: { id in addFoundName(id, in: p) }, reload: { await reload() })
                     }
