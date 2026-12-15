@@ -15,8 +15,8 @@ pull requests from `investigations-next`. A targeted run is never release eviden
 |---|---|---|
 | `architecture-guards` | grep guards, claims gate and its self-test (Linux) | 5 min |
 | `ci-mode` | decides full or targeted (Linux, seconds) | 5 min |
-| `build-for-testing` | Debug build, then `ci/run-tests-batched.sh --prepare`: build-for-testing, enumerate, split the sorted suite list round-robin into `batch-1.txt` … `batch-10.txt` + `batches.json`; uploads the built products as one tar (`test-products`, kept 1 day) and the lists (`test-batch-lists`) | 90 min (step 60) |
-| `test-batch (1)` … `test-batch (10)` | matrix, `fail-fast: false`: downloads the products and lists, checks the runner has the exact Xcode the products were built with, runs `ci/run-tests-batched.sh --run-batch` (`test-without-building -xctestrun … -only-testing:<its suites> -parallel-testing-enabled NO`), uploads its `.xcresult` (tar), log, host samples and — from the batch that ran `ConformanceBundleTests` — the `kalverify-fixture` | 70 min (step 50) |
+| `build-for-testing` | Debug build, then `ci/run-tests-batched.sh --prepare`: build-for-testing, enumerate, deal the sorted suite list by estimated minutes into `batch-1.txt` … `batch-10.txt` + `batches.json` (see "How the suites are dealt"); uploads the built products as one tar (`test-products`, kept 1 day) and the lists (`test-batch-lists`) | 90 min (step 60) |
+| `test-batch (1)` … `test-batch (10)` | matrix, `fail-fast: false`: downloads the products and lists, checks the runner has the exact Xcode the products were built with, runs `ci/run-tests-batched.sh --run-batch` (`test-without-building -xctestrun … -only-testing:<its suites> -parallel-testing-enabled NO`), uploads its `.xcresult` (tar), log, host samples and — from the batch that ran `ConformanceBundleTests` — the `kalverify-fixture` | 75 min (step 60) |
 | `build-and-test` | the named check kept: downloads the ten results, `ci/run-tests-batched.sh --merge` (fails when any batch named in `batches.json` has no bundle or a bundle with zero executed tests — a cancelled, timed-out or never-started batch), merges them, then the unchanged **Verify tests actually executed** (`ci/verify-xcresult-tests.sh` with the `ci/test-baseline.json` floor, failures, skips, staleness) and **Standalone verifier vs production-shaped bundle + attack matrix** steps; a last step fails unless `build-for-testing` and every batch job succeeded. Runs with `always()` so a failed batch still produces the merged evidence | 45 min |
 | `ios-app-build` | the two iPhone/iPad builds (simulator; Release for a generic device + `ci/ios-bundle-check.sh`), moved out of the old single job unchanged | 60 min |
 | `ios-viewer-tests`, `release-build`, `migration-matrix`, `parser-fixtures`, `report-receipt-integrity`, `sensitive-export` | unchanged | unchanged |
@@ -45,6 +45,17 @@ repository is public, so hosted minutes and artifact storage cost nothing; the p
   started only when `parser-fixtures` finished). A full run has 19 macOS jobs and roughly 9 runner-hours of work; with
   5 slots the whole workflow is about **2 h – 2 h 15 min**, bounded by the work, not by any one job
   (`release-build` alone is 1.5–2 h). Still about half of today's run.
+
+### How the suites are dealt
+
+`ci/test-suite-weights.json` lists the measured heavy suites in hosted-runner minutes; every other suite counts
+`defaultMinutes` (0.15, about the mean of the rest). The heavy suites go first, each to the least-loaded batch; the rest
+follow in sorted order, each to the least-loaded batch (lowest number on a tie), which is a round-robin among the
+batches the heavy ones leave room in. `batches.json` records the estimate per batch. Why: the earlier plain round-robin
+gave batch 9 the persona walk (`PersonaWalkCaseTests`, one parameterised test, 29.5 min in run 49388527998 and 36 min
+in run 49449199973) plus a tenth of everything else — 45.6 min, then over the 50-minute step limit. Now that suite runs
+nearly alone (about 36 min estimated) and the others about 20 min each; the step limit is 60 min. When a batch nears
+its limit, add its heavy suite to the weights file (the batch logs print each suite's time).
 
 ## Targeted mode (daily work only)
 

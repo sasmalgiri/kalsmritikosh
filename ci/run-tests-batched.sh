@@ -13,7 +13,9 @@
 # usage (split across machines — the hosted CI matrix, 2026-12-14, see docs/ci/CI_MODES.md):
 #   ci/run-tests-batched.sh --prepare   <derivedDataPath> <workDir> [batches]
 #       build-for-testing, enumerate, write <workDir>/batch-1.txt … batch-N.txt (deterministic: the
-#       sorted suite list dealt round-robin) and <workDir>/batches.json (N, suite and test counts).
+#       sorted suite list dealt by estimated minutes — ci/test-suite-weights.json names the measured heavy
+#       suites, every other suite counts the same small default, so they are dealt round-robin among the
+#       batches the heavy ones leave room in) and <workDir>/batches.json (N, suite and test counts, estimates).
 #   ci/run-tests-batched.sh --run-batch <derivedDataPath> <workDir> <n>
 #       run batch n from the prepared lists with test-without-building against the .xctestrun in
 #       <derivedDataPath>/Build/Products (the products may come from another machine).
@@ -47,24 +49,39 @@ prepare() {  # <derived> <work> <batches>
     -test-enumeration-style flat -test-enumeration-format json \
     -test-enumeration-output-path "$work/tests.json" > "$work/enumerate.log" 2>&1 \
     || { tail -50 "$work/enumerate.log"; echo "::error::test enumeration failed"; return 1; }
-  python3 - "$work/tests.json" "$work" "$batches" <<'PY'
-import json, sys
-path, work, n = sys.argv[1], sys.argv[2], int(sys.argv[3])
+  python3 - "$work/tests.json" "$work" "$batches" "$(dirname "$0")/test-suite-weights.json" <<'PY'
+import json, os, sys
+path, work, n, weights_path = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
 d = json.load(open(path))
 ids = [t["identifier"] for v in d["values"] for t in v["enabledTests"] + v.get("disabledTests", [])]
 suites = sorted({"/".join(i.split("/")[:2]) for i in ids if i.count("/") >= 2})
 if not suites:
     sys.exit("no suites enumerated")
-# Round-robin over the sorted list keeps related (alphabetically adjacent) heavy suites apart.
+# Dealt by estimated minutes (2026-12-15): a round-robin deal gave batch 9 the persona walk (one test, 29-36 min on a
+# hosted runner) plus a tenth of everything else, 45-50 min against the 50-minute step limit (runs 49388527998,
+# 49449199973). The heavy suites go first, each to the least-loaded batch; every other suite counts the same default,
+# so they are dealt in sorted order to the least-loaded batch (lowest number on a tie) — round-robin among the batches
+# the heavy ones leave room in, which keeps related (alphabetically adjacent) suites apart. Deterministic.
+w = json.load(open(weights_path)) if os.path.exists(weights_path) else {}
+heavy = {k: float(v) for k, v in w.get("minutes", {}).items() if k in suites}
+default = float(w.get("defaultMinutes", 0.15))
+load = [0.0] * n
+parts = [[] for _ in range(n)]
+order = sorted(heavy, key=lambda s: (-heavy[s], s)) + [s for s in suites if s not in heavy]
+for s in order:
+    b = min(range(n), key=lambda i: (load[i], i))
+    parts[b].append(s)
+    load[b] += heavy.get(s, default)
 counts = []
 for b in range(n):
-    part = suites[b::n]
+    part = sorted(parts[b])
     counts.append(len(part))
     with open(f"{work}/batch-{b + 1}.txt", "w") as f:
         f.write("\n".join(part) + "\n")
-json.dump({"batches": n, "suites": len(suites), "tests": len(ids), "suitesPerBatch": counts},
+json.dump({"batches": n, "suites": len(suites), "tests": len(ids), "suitesPerBatch": counts,
+           "estimatedMinutes": [round(x, 1) for x in load], "heavySuites": heavy},
           open(f"{work}/batches.json", "w"), indent=1)
-print(f"{len(ids)} tests in {len(suites)} suites -> {n} batches")
+print(f"{len(ids)} tests in {len(suites)} suites -> {n} batches (estimated minutes {[round(x) for x in load]})")
 PY
   [ $? -eq 0 ] || { echo "::error::could not split the suites into batches"; return 1; }
 }

@@ -299,9 +299,9 @@ jobs:
     needs: [ci-mode, build-for-testing]
     if: needs.ci-mode.outputs.mode == 'full'
     runs-on: macos-26
-    # One batch took 8–21 minutes in the single job; the test step allows 50 and the job 70, so the upload below still
-    # runs when the step hits its limit (a job-level timeout cancels every remaining step and leaves no evidence).
-    timeout-minutes: 70
+    # The test step allows 60 and the job 75, so the upload below still runs when the step hits its limit (a job-level
+    # timeout cancels every remaining step and leaves no evidence).
+    timeout-minutes: 75
     strategy:
       # Every batch runs to the end even when another fails: the merge job needs every bundle to say what failed.
       fail-fast: false
@@ -344,8 +344,10 @@ jobs:
           ls build/derived/Build/Products
 
       - name: Test batch ${{ matrix.batch }}
-        # The test step allows 50 minutes (the slowest batch took 21 in the single job).
-        timeout-minutes: 50
+        # The test step allows 60 minutes. Batches are dealt by estimated minutes (ci/test-suite-weights.json): the
+        # persona walk (29-36 min on a hosted runner) runs nearly alone; round-robin had put it with a tenth of
+        # everything else, and batch 9 hit the old 50-minute limit (run 49449199973).
+        timeout-minutes: 60
         env:
           NSUnbufferedIO: YES
           # The hosted runner does not service StoreKit test sessions: PurchaseStoreKitTests hung batch 9
