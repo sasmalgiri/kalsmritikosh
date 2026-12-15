@@ -7404,5 +7404,10 @@
  "Passphrase": "Passphrase",
  "The package could not be opened: the passphrase is wrong, or it was changed or damaged. Nothing was stored.": "Das Paket konnte nicht geöffnet werden: Die Passphrase ist falsch, oder es wurde verändert oder beschädigt. Es wurde nichts gespeichert.",
  "You choose a folder for the originals. Each is written byte for byte, named by its SHA-256, and never overwritten.": "Sie wählen einen Ordner für die Originale. Jedes wird byte-genau geschrieben, nach seinem SHA-256 benannt und nie überschrieben.",
- "With a case open, the search box at the top searches that case. The examples below search every document; a word search answers at once, without waiting for AI.": "Wenn ein Fall geöffnet ist, durchsucht das Suchfeld oben diesen Fall. Die Beispiele unten durchsuchen jedes Dokument; eine Wortsuche antwortet sofort, ohne auf die AI zu warten."
+ "With a case open, the search box at the top searches that case. The examples below search every document; a word search answers at once, without waiting for AI.": "Wenn ein Fall geöffnet ist, durchsucht das Suchfeld oben diesen Fall. Die Beispiele unten durchsuchen jedes Dokument; eine Wortsuche antwortet sofort, ohne auf die AI zu warten.",
+ "%lld refunds or reversals are linked to an invoice or claim. They do not settle it, and the payment they return is not identified, so they are not subtracted — check them.": {
+  "one": "%lld Erstattung oder Stornierung ist mit einer Rechnung oder Forderung verknüpft. Sie begleicht sie nicht, und die Zahlung, die sie zurückführt, ist nicht bestimmt; sie wird daher nicht abgezogen – prüfen Sie sie.",
+  "other": "%lld Erstattungen oder Stornierungen sind mit einer Rechnung oder Forderung verknüpft. Sie begleichen sie nicht, und die Zahlung, die sie zurückführen, ist nicht bestimmt; sie werden daher nicht abgezogen – prüfen Sie sie."
+ },
+ "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ ist mit mehr als seinem Betrag beglichen. Prüfen Sie auf eine doppelte Zahlung oder eine falsche Verknüpfung; es wird nichts gefolgert."
 }

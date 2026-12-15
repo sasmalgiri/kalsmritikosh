@@ -10,7 +10,7 @@
 //  The ordering rules are the Mac's (SyncCore/CaseDomain/CaseNextRules.swift: which overdue request first; what a
 //  question's evidence still lacks). Also here, pure and local (no AI): the page-sequence check that finds a missing page
 //  from "Page n of m" lines, and the settlement check that never equates a duplicate invoice with a duplicate payment and
-//  checks for a reversal before counting a second debit as a second settlement.
+//  checks for a reversal before counting a second debit as a second settlement (the shared §6.2 resolver decides).
 //
 
 import Foundation
@@ -134,7 +134,8 @@ nonisolated struct CaseBoardInput: Sendable {
 nonisolated enum CaseBoardProjection {
 
     static func make(_ i: CaseBoardInput, now: Date) -> CaseBoard {
-        let settlement = CaseSettlementCheck.check(i.chronology, statementComplete: i.pageGaps.isEmpty && i.coverage.isComplete)
+        let flagged = Set(i.flags.filter { $0.ownerKind == "chronology" && !$0.closed }.map(\.citationID))
+        let settlement = CaseSettlementCheck.check(i.chronology, statementComplete: i.pageGaps.isEmpty && i.coverage.isComplete, flagged: flagged)
         return CaseBoard(caseID: i.caseID, question: i.question, position: position(i), missingProof: missingProof(i),
                          next: nextAction(i, now: now), chronology: i.chronology, people: i.people,
                          possibleSamePeople: possibleSame(i.people, decided: i.identity), findings: i.findings, conflicts: i.conflicts,
@@ -308,53 +309,53 @@ nonisolated enum CasePageSequence {
 
 // MARK: - Settlement check (local arithmetic, no AI)
 
-/// For one invoice reference: how many copies of the invoice, how many debits, how many reversals — and what that means.
+/// For one invoice reference: how many copies of the invoice, how many debits, how many are reversed — and what that
+/// means. Owner instructions 2026-12-15 (3D kit §6.2): the conclusion comes from the shared resolver
+/// (SyncCore/CaseDomain/CaseSettlementRule.swift), the same rule the Mac and the map use. A reversal counts only when an
+/// authorised, versioned, current citation names the original transaction; this device's chronology records no
+/// original-transaction reference yet, so a reversal or refund recorded here stays unresolved (said so in the words).
 nonisolated struct CaseSettlement: Sendable, Equatable {
-    enum Conclusion: String, Sendable, Equatable {
-        /// One debit settles the invoice; a second copy of the invoice is not a second payment.
-        case settledOnce
-        /// More invoice copies than settled debits, and the statements are incomplete: a second payment is unconfirmed.
-        case secondPaymentUnconfirmed
-        /// A second debit was made and reversed: settled once.
-        case secondDebitReversed
-        /// A second debit stands (no reversal found).
-        case secondPaymentMade
-        /// A credit after the second debit is not classified: its purpose is unresolved.
-        case creditUnresolved
-        /// No debit found.
-        case unpaid
-    }
+    typealias Conclusion = CaseDuplicatePaymentConclusion
     let reference: String
     let currency: String
     let amount: Decimal
     let invoiceCopies: Int
     let debits: Int
+    /// Debits fully reversed by an explicitly linked credit.
     let reversals: Int
+    /// Credits of the reference with no supported original (unclassified, unresolved or in review).
     let unclassifiedCredits: Int
     let conclusion: Conclusion
+    let ruleVersion: Int
 }
 
 nonisolated enum CaseSettlementCheck {
-    static func check(_ entries: [CaseChronologyEntry], statementComplete: Bool) -> [CaseSettlement] {
-        let invoices = entries.filter { $0.kind == .invoice && !$0.reference.isEmpty && $0.amount != nil }
-        let refs = Array(Set(invoices.map(\.reference))).sorted()
-        return refs.compactMap { ref -> CaseSettlement? in
-            guard let inv = invoices.first(where: { $0.reference == ref }), let amount = inv.amount else { return nil }
-            let same = entries.filter { $0.reference == ref && $0.currency == inv.currency && $0.amount == amount }
-            let copies = same.filter { $0.kind == .invoice }.count
-            let debits = same.filter { $0.kind == .payment }.count
-            let reversals = same.filter { $0.kind == .reversal || $0.kind == .refund }.count
-            let credits = same.filter { $0.kind == .receipt || $0.kind == .unclassified }.count
-            let settled = debits - reversals
-            let c: CaseSettlement.Conclusion
-            if debits == 0 { c = .unpaid }
-            else if debits > 1 && credits > 0 && settled > 1 { c = .creditUnresolved }
-            else if debits > 1 && settled <= 1 { c = .secondDebitReversed }
-            else if debits > 1 { c = .secondPaymentMade }
-            else if copies > 1 && !statementComplete { c = .secondPaymentUnconfirmed }
-            else { c = .settledOnce }
-            return CaseSettlement(reference: ref, currency: inv.currency, amount: amount, invoiceCopies: copies, debits: debits,
-                                  reversals: reversals, unclassifiedCredits: credits, conclusion: c)
+    static func check(_ entries: [CaseChronologyEntry], statementComplete: Bool, flagged: Set<UUID> = []) -> [CaseSettlement] {
+        let observations = Self.observations(entries, flagged: flagged)
+        let result = CaseSettlementRule.resolve(observations, statementComplete: statementComplete)
+        let invoices = entries.compactMap { e -> (reference: String, amount: Decimal, currency: String)? in
+            guard e.kind == .invoice, !e.reference.isEmpty, let a = e.amount else { return nil }
+            return (e.reference, a, e.currency)
+        }
+        let checks = CaseSettlementRule.duplicatePayments(invoices: invoices, observations: observations, result: result,
+                                                          statementComplete: statementComplete)
+        return checks.map { c in
+            CaseSettlement(reference: c.reference, currency: c.currency, amount: c.amount, invoiceCopies: c.invoiceCopies,
+                           debits: c.debitIDs.count, reversals: c.reversedDebitIDs.count, unclassifiedCredits: c.unresolvedCreditIDs.count,
+                           conclusion: c.conclusion, ruleVersion: c.ruleVersion)
+        }
+    }
+
+    /// The chronology's money lines as ledger observations. Lineage: the first cited passage (two entries citing the same
+    /// passage for the same day and amount are one line recorded twice). A line whose cited passage was replaced by a newer
+    /// source version (an open review flag) is not current: reliance on it is withdrawn until a person reviews it.
+    static func observations(_ entries: [CaseChronologyEntry], flagged: Set<UUID>) -> [CaseLedgerObservation] {
+        entries.compactMap { e -> CaseLedgerObservation? in
+            guard CaseMoneyDirection.of(e.kind) != nil else { return nil }
+            let lineage = e.citations.first.map { "\($0.evidenceID.uuidString)|\($0.partSHA)|\($0.passageID?.uuidString ?? "")" } ?? ""
+            let stale = e.citations.contains { flagged.contains($0.id) }
+            return CaseLedgerObservation(id: e.id.uuidString, lineage: lineage, day: e.day, kind: e.kind, amount: e.amount,
+                                         currency: e.currency, reference: e.reference, check: stale ? .stale : .current)
         }
     }
 

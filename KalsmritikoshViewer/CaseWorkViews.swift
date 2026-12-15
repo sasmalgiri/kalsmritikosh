@@ -1037,7 +1037,8 @@ enum CaseSettlementWords {
         case .secondPaymentUnconfirmed: return ViewerText.format("settle.unconfirmed", "%1$@ (%2$@): one debit found; a second payment is unconfirmed because the statements are incomplete.", s.reference, amount)
         case .secondDebitReversed: return ViewerText.format("settle.reversed", "%1$@ (%2$@): a second debit was reversed; settled once.", s.reference, amount)
         case .secondPaymentMade: return ViewerText.format("settle.twice", "%1$@ (%2$@): two debits and no reversal found.", s.reference, amount)
-        case .creditUnresolved: return ViewerText.format("settle.credit", "%1$@ (%2$@): a credit after the second debit is not classified; its purpose is unresolved.", s.reference, amount)
+        case .creditUnresolved: return ViewerText.format("settle.credit.noOriginal", "%1$@ (%2$@): a credit after the second debit is not linked to the debit it returns (it is not classified, or its source does not name the original transaction); its purpose is unresolved.", s.reference, amount)
+        case .incomplete: return ViewerText.format("settle.incomplete", "%1$@ (%2$@): %3$@ debit(s) found in the pages present; the statements are incomplete, so whether it was paid, and how often, is unresolved.", s.reference, amount, String(s.debits))
         case .unpaid: return ViewerText.format("settle.unpaid", "%1$@ (%2$@): no debit found.", s.reference, amount)
         }
     }

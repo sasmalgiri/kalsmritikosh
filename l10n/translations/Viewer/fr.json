@@ -2176,5 +2176,7 @@
  "transfer.restricted.note": "Les papiers restreints (papiers de santé, papiers familiaux sensibles, éléments d'un enregistrement restreint, documents d'une source protégée) sont omis de la copie d'un collègue et listés comme omis. N'en incluez un que volontairement, pour un collègue autorisé à le voir.",
  "transfer.restricted.include": "Inclure « %1$@ » volontairement",
  "transfer.restricted.allowed": "Uniquement pour : %1$@",
- "transfer.omitted": "Omis de la copie du collègue : %1$@ élément(s) restreint(s), %2$@ enregistrement(s) restreint(s)."
+ "transfer.omitted": "Omis de la copie du collègue : %1$@ élément(s) restreint(s), %2$@ enregistrement(s) restreint(s).",
+ "settle.credit.noOriginal": "%1$@ (%2$@) : un crédit postérieur au second débit n’est pas relié au débit qu’il restitue (il n’est pas classé, ou sa source ne nomme pas l’opération d’origine) ; son objet n’est pas établi.",
+ "settle.incomplete": "%1$@ (%2$@) : %3$@ débit(s) trouvé(s) dans les pages présentes ; les relevés sont incomplets, il n’est donc pas établi si le paiement a eu lieu, ni combien de fois."
 }

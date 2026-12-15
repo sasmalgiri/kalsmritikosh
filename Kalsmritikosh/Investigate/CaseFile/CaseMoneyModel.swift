@@ -654,11 +654,26 @@ public nonisolated struct CaseMoneyLedger: Sendable, Equatable {
             out[t.currency] = o
         }
         // Outstanding: an invoice or claim less the movements recorded as settling it (same currency).
+        // 3D kit §6.2 (CaseSettlementRule): `settlesRecordID` means "this movement pays that invoice or claim". Only a settling
+        // movement (payment, receipt, transfer) reduces what is outstanding; a refund or reversal linked to an invoice names no
+        // original transaction it returns, so it is not subtracted and is sent to review. More than the amount settled is a
+        // lead to check (a duplicate payment, or a mislink), never a conclusion.
         var settling: [UUID: [CaseMoneyTransaction]] = [:]
-        for t in txs { if let target = t.records.compactMap(\.settlesRecordID).first { settling[target, default: []].append(t) } }
+        var returnsLinked = 0
+        for t in txs {
+            guard let target = t.records.compactMap(\.settlesRecordID).first else { continue }
+            if let k = t.kind.faKind, CaseSettlementRule.settlesReceivable(k) { settling[target, default: []].append(t) } else { returnsLinked += 1 }
+        }
+        if returnsLinked > 0 {
+            warnings.append(String(localized: "\(returnsLinked) refunds or reversals are linked to an invoice or claim. They do not settle it, and the payment they return is not identified, so they are not subtracted — check them.", bundle: L10n.bundle, comment: "Money warning; the argument is a number of records"))
+        }
         for r in current where r.kind.isReceivable {
             guard let v = r.amount?.magnitude else { continue }
             let paid = (settling[r.id] ?? []).filter { $0.currency == r.currency }.reduce(Decimal(0)) { $0 + $1.amount }
+            if paid > v {
+                let display = r.display
+                warnings.append(String(localized: "\(display) is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.", bundle: L10n.bundle, comment: "Money warning; the argument is the invoice or claim"))
+            }
             if (settling[r.id] ?? []).contains(where: { $0.currency != r.currency }) {
                 let display = r.display
                 warnings.append(String(localized: "\(display) is settled in part in another currency; that part is not subtracted (no conversion is applied).", bundle: L10n.bundle, comment: "Money warning; the argument is the invoice or claim"))

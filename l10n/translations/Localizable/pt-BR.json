@@ -7404,5 +7404,10 @@
  "Passphrase": "Frase secreta",
  "The package could not be opened: the passphrase is wrong, or it was changed or damaged. Nothing was stored.": "Não foi possível abrir o pacote: a frase secreta está incorreta, ou ele foi alterado ou danificado. Nada foi armazenado.",
  "You choose a folder for the originals. Each is written byte for byte, named by its SHA-256, and never overwritten.": "Você escolhe uma pasta para os originais. Cada um é gravado byte a byte, nomeado pelo seu SHA-256, e nunca é substituído.",
- "With a case open, the search box at the top searches that case. The examples below search every document; a word search answers at once, without waiting for AI.": "Com um caso aberto, a caixa de busca no topo busca nesse caso. Os exemplos abaixo buscam em todos os documentos; uma busca por palavras responde na hora, sem esperar pela AI."
+ "With a case open, the search box at the top searches that case. The examples below search every document; a word search answers at once, without waiting for AI.": "Com um caso aberto, a caixa de busca no topo busca nesse caso. Os exemplos abaixo buscam em todos os documentos; uma busca por palavras responde na hora, sem esperar pela AI.",
+ "%lld refunds or reversals are linked to an invoice or claim. They do not settle it, and the payment they return is not identified, so they are not subtracted — check them.": {
+  "one": "%lld reembolso ou estorno está vinculado a uma fatura ou reivindicação. Ele não a quita, e o pagamento que devolve não está identificado; por isso não é subtraído — verifique-o.",
+  "other": "%lld reembolsos ou estornos estão vinculados a uma fatura ou reivindicação. Eles não a quitam, e o pagamento que devolvem não está identificado; por isso não são subtraídos — verifique-os."
+ },
+ "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ está quitado por mais do que o seu valor. Verifique se há pagamento em duplicidade ou vínculo errado; nada é concluído."
 }

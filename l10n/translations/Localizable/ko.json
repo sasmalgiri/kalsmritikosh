@@ -6990,5 +6990,9 @@
  "Passphrase": "암호",
  "The package could not be opened: the passphrase is wrong, or it was changed or damaged. Nothing was stored.": "패키지를 열 수 없습니다: 암호가 틀렸거나, 변경되었거나 손상되었습니다. 아무것도 저장되지 않았습니다.",
  "You choose a folder for the originals. Each is written byte for byte, named by its SHA-256, and never overwritten.": "원본을 저장할 폴더를 선택합니다. 각 파일은 바이트 단위로 그대로 기록되며, SHA-256으로 이름이 지정되고, 절대 덮어쓰지 않습니다.",
- "With a case open, the search box at the top searches that case. The examples below search every document; a word search answers at once, without waiting for AI.": "사건이 열려 있으면 위쪽 검색 상자는 그 사건에서 찾습니다. 아래 예시는 모든 문서에서 찾습니다. 단어 검색은 AI를 기다리지 않고 즉시 답합니다."
+ "With a case open, the search box at the top searches that case. The examples below search every document; a word search answers at once, without waiting for AI.": "사건이 열려 있으면 위쪽 검색 상자는 그 사건에서 찾습니다. 아래 예시는 모든 문서에서 찾습니다. 단어 검색은 AI를 기다리지 않고 즉시 답합니다.",
+ "%lld refunds or reversals are linked to an invoice or claim. They do not settle it, and the payment they return is not identified, so they are not subtracted — check them.": {
+  "other": "환불 또는 취소 %lld건이 송장 또는 청구에 연결되어 있습니다. 이는 그것을 정산하지 않으며 되돌리는 지급이 식별되지 않았으므로 차감되지 않습니다. 확인하십시오."
+ },
+ "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ 이(가) 금액보다 많이 정산되었습니다. 중복 지급 또는 잘못된 연결을 확인하십시오. 아무것도 결론 내리지 않습니다."
 }

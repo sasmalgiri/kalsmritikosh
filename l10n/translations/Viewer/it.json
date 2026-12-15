@@ -2176,5 +2176,7 @@
  "transfer.restricted.note": "I documenti riservati (sanitari, familiari sensibili, gli elementi di un record riservato, il materiale di una fonte protetta) sono esclusi dalla copia per un collega ed elencati come esclusi. Includine uno solo intenzionalmente, per un collega autorizzato a vederlo.",
  "transfer.restricted.include": "Includi «%1$@» intenzionalmente",
  "transfer.restricted.allowed": "Solo per: %1$@",
- "transfer.omitted": "Escluso dalla copia del collega: %1$@ elemento/i riservato/i, %2$@ record riservato/i."
+ "transfer.omitted": "Escluso dalla copia del collega: %1$@ elemento/i riservato/i, %2$@ record riservato/i.",
+ "settle.credit.noOriginal": "%1$@ (%2$@): un accredito successivo al secondo addebito non è collegato all’addebito che restituisce (non è classificato, oppure la sua fonte non indica la transazione originale); il suo scopo non è chiarito.",
+ "settle.incomplete": "%1$@ (%2$@): %3$@ addebito/i trovato/i nelle pagine presenti; gli estratti sono incompleti, quindi non è chiarito se sia stato pagato, né quante volte."
 }

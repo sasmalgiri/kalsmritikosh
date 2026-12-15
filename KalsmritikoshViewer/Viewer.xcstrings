@@ -156528,6 +156528,150 @@
           }
         }
       }
+    },
+    "settle.credit.noOriginal" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@): Eine Gutschrift nach der zweiten Belastung ist nicht mit der Belastung verknüpft, die sie zurückführt (sie ist nicht klassifiziert, oder ihre Quelle nennt die ursprüngliche Transaktion nicht); ihr Zweck ist ungeklärt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@): a credit after the second debit is not linked to the debit it returns (it is not classified, or its source does not name the original transaction); its purpose is unresolved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@): un abono posterior al segundo cargo no está vinculado al cargo que devuelve (no está clasificado o su fuente no nombra la transacción original); su finalidad no está resuelta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@) : un crédit postérieur au second débit n’est pas relié au débit qu’il restitue (il n’est pas classé, ou sa source ne nomme pas l’opération d’origine) ; son objet n’est pas établi."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@): दूसरे डेबिट के बाद का एक क्रेडिट उस डेबिट से जुड़ा नहीं है जिसे वह लौटाता है (वह वर्गीकृत नहीं है, या उसका स्रोत मूल लेन-देन का नाम नहीं देता); उसका उद्देश्य अनसुलझा है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@): un accredito successivo al secondo addebito non è collegato all’addebito che restituisce (non è classificato, oppure la sua fonte non indica la transazione originale); il suo scopo non è chiarito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@(%2$@):2回目の引き落とし後の入金は、それが戻す引き落としと結び付いていません(分類されていないか、出典が元の取引を示していません)。その目的は未解決です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@): 두 번째 출금 이후의 입금이 되돌리는 출금과 연결되어 있지 않습니다(분류되지 않았거나 출처가 원래 거래를 명시하지 않음). 그 목적은 미해결입니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@): um crédito após o segundo débito não está vinculado ao débito que devolve (não está classificado, ou sua fonte não nomeia a transação original); sua finalidade não está resolvida."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@(%2$@):第二笔借记之后的一笔贷记未与其退回的借记关联(未分类,或其来源未指明原始交易);其用途尚未查明。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@(%2$@):第二筆借記之後的一筆貸記未與其退回的借記關聯(未分類,或其來源未指明原始交易);其用途尚未查明。"
+          }
+        }
+      }
+    },
+    "settle.incomplete" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@): %3$@ Belastung(en) auf den vorhandenen Seiten gefunden; die Auszüge sind unvollständig, daher ist offen, ob und wie oft gezahlt wurde."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@): %3$@ debit(s) found in the pages present; the statements are incomplete, so whether it was paid, and how often, is unresolved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@): %3$@ cargo(s) encontrado(s) en las páginas presentes; los extractos están incompletos, así que no está resuelto si se pagó ni cuántas veces."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@) : %3$@ débit(s) trouvé(s) dans les pages présentes ; les relevés sont incomplets, il n’est donc pas établi si le paiement a eu lieu, ni combien de fois."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@): मौजूद पृष्ठों में %3$@ डेबिट मिले; विवरण अधूरे हैं, इसलिए भुगतान हुआ या नहीं, और कितनी बार, यह अनसुलझा है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@): %3$@ addebito/i trovato/i nelle pagine presenti; gli estratti sono incompleti, quindi non è chiarito se sia stato pagato, né quante volte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@(%2$@):存在するページで引き落としが%3$@件見つかりました。明細書が不完全なため、支払われたかどうか、また何回支払われたかは未解決です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@): 있는 페이지에서 출금 %3$@건이 발견되었습니다. 명세서가 불완전하므로 지급 여부와 횟수는 미해결입니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@): %3$@ débito(s) encontrado(s) nas páginas presentes; os extratos estão incompletos, então não está resolvido se foi pago, nem quantas vezes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@(%2$@):在现有页面中发现 %3$@ 笔借记;对账单不完整,因此是否已付款以及付款次数尚未查明。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@(%2$@):在現有頁面中發現 %3$@ 筆借記;對帳單不完整,因此是否已付款以及付款次數尚未查明。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

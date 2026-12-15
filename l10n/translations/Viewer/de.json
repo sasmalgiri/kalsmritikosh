@@ -2176,5 +2176,7 @@
  "transfer.restricted.note": "Eingeschränkte Unterlagen (Gesundheitsunterlagen, sensible Familienunterlagen, Dokumente eines eingeschränkten Eintrags, Material einer geschützten Quelle) werden in der Kopie für Kollegen weggelassen und als weggelassen aufgeführt. Schließen Sie eine nur bewusst ein, für einen Kollegen, der sie sehen darf.",
  "transfer.restricted.include": "„%1$@“ bewusst einschließen",
  "transfer.restricted.allowed": "Nur für: %1$@",
- "transfer.omitted": "In der Kopie für den Kollegen weggelassen: %1$@ eingeschränkte(s) Dokument(e), %2$@ eingeschränkte(r) Eintrag/Einträge."
+ "transfer.omitted": "In der Kopie für den Kollegen weggelassen: %1$@ eingeschränkte(s) Dokument(e), %2$@ eingeschränkte(r) Eintrag/Einträge.",
+ "settle.credit.noOriginal": "%1$@ (%2$@): Eine Gutschrift nach der zweiten Belastung ist nicht mit der Belastung verknüpft, die sie zurückführt (sie ist nicht klassifiziert, oder ihre Quelle nennt die ursprüngliche Transaktion nicht); ihr Zweck ist ungeklärt.",
+ "settle.incomplete": "%1$@ (%2$@): %3$@ Belastung(en) auf den vorhandenen Seiten gefunden; die Auszüge sind unvollständig, daher ist offen, ob und wie oft gezahlt wurde."
 }

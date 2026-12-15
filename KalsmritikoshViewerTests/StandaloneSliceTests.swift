@@ -457,7 +457,9 @@ struct StandaloneSliceTests {
                                       reference: "INV-77", citing: [.init(passageID: p2credit.id, stance: .supports)], to: c.id, as: asha)
         let after = try #require(await store.board(c.id, as: asha).value)
         let s2 = try #require(after.settlement.first)
-        #expect(after.pageGaps.isEmpty && s2.debits == 2 && s2.reversals == 1 && s2.conclusion == .secondDebitReversed)
+        // 3D kit §6.2 (shared resolver): the bank's line says "Credit reversal … INV-77" but names no original transaction, so it
+        // reverses neither debit as far as the evidence goes — the credit stays unresolved and no "settled once" is drawn.
+        #expect(after.pageGaps.isEmpty && s2.debits == 2 && s2.reversals == 0 && s2.unclassifiedCredits == 1 && s2.conclusion == .creditUnresolved)
         #expect(credit != UUID())
         // Exact arithmetic, independent of AI: opening 1,000,000.00 − 600,000.00 − 600,000.00 + 600,000.00 = stated closing 400,000.00.
         func d(_ s: String) throws -> Decimal { try #require(FAMoney.value(of: s, currency: "EUR")) }

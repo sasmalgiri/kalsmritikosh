@@ -6990,5 +6990,9 @@
  "Passphrase": "通關密語",
  "The package could not be opened: the passphrase is wrong, or it was changed or damaged. Nothing was stored.": "無法開啟套件：通關密語錯誤，或檔案已被變更或損壞。未儲存任何內容。",
  "You choose a folder for the originals. Each is written byte for byte, named by its SHA-256, and never overwritten.": "您為原件選擇一個資料夾。每份檔案都按位元組原樣寫入，以其 SHA-256 命名，且絕不會被覆寫。",
- "With a case open, the search box at the top searches that case. The examples below search every document; a word search answers at once, without waiting for AI.": "開啟案件時，頂端的搜尋框只搜尋該案件。下方的範例會搜尋所有文件；文字搜尋會立即回應，無需等待 AI。"
+ "With a case open, the search box at the top searches that case. The examples below search every document; a word search answers at once, without waiting for AI.": "開啟案件時，頂端的搜尋框只搜尋該案件。下方的範例會搜尋所有文件；文字搜尋會立即回應，無需等待 AI。",
+ "%lld refunds or reversals are linked to an invoice or claim. They do not settle it, and the payment they return is not identified, so they are not subtracted — check them.": {
+  "other": "%lld 筆退款或沖正與發票或索賠關聯。它們並不結清該發票或索賠,且其退回的付款未被識別,因此不予扣減——請核查。"
+ },
+ "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ 的結清金額超過其金額。請核查是否存在重複付款或錯誤關聯;不作任何結論。"
 }

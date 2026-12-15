@@ -450091,6 +450091,232 @@
           }
         }
       }
+    },
+    "%lld refunds or reversals are linked to an invoice or claim. They do not settle it, and the payment they return is not identified, so they are not subtracted — check them." : {
+      "comment" : "Money warning; the argument is a number of records",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Erstattung oder Stornierung ist mit einer Rechnung oder Forderung verknüpft. Sie begleicht sie nicht, und die Zahlung, die sie zurückführt, ist nicht bestimmt; sie wird daher nicht abgezogen – prüfen Sie sie."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Erstattungen oder Stornierungen sind mit einer Rechnung oder Forderung verknüpft. Sie begleichen sie nicht, und die Zahlung, die sie zurückführen, ist nicht bestimmt; sie werden daher nicht abgezogen – prüfen Sie sie."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld reembolso o reversión está vinculado a una factura o reclamación. No la liquida y el pago que devuelve no está identificado, así que no se resta: revíselo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld reembolsos o reversiones están vinculados a una factura o reclamación. No la liquidan y el pago que devuelven no está identificado, así que no se restan: revíselos."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld remboursement ou contre-passation est relié à une facture ou une réclamation. Il ne la règle pas et le paiement qu’il restitue n’est pas identifié ; il n’est donc pas déduit — vérifiez-le."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld remboursements ou contre-passations sont reliés à une facture ou une réclamation. Ils ne la règlent pas et le paiement qu’ils restituent n’est pas identifié ; ils ne sont donc pas déduits — vérifiez-les."
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld रिफ़ंड या रिवर्सल किसी इनवॉइस या दावे से जुड़ा है। वह उसका निपटान नहीं करता, और वह जिस भुगतान को लौटाता है उसकी पहचान नहीं हुई है, इसलिए उसे घटाया नहीं गया — इसकी जाँच करें।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld रिफ़ंड या रिवर्सल किसी इनवॉइस या दावे से जुड़े हैं। वे उसका निपटान नहीं करते, और वे जिस भुगतान को लौटाते हैं उसकी पहचान नहीं हुई है, इसलिए उन्हें घटाया नहीं गया — इनकी जाँच करें।"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld rimborso o storno è collegato a una fattura o richiesta. Non la salda e il pagamento che restituisce non è identificato, quindi non viene sottratto: verificalo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld rimborsi o storni sono collegati a una fattura o richiesta. Non la saldano e il pagamento che restituiscono non è identificato, quindi non vengono sottratti: verificali."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld件の返金または取消が請求書または請求に結び付けられています。これらはそれを決済するものではなく、戻す支払いも特定されていないため、差し引かれません。確認してください。"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "환불 또는 취소 %lld건이 송장 또는 청구에 연결되어 있습니다. 이는 그것을 정산하지 않으며 되돌리는 지급이 식별되지 않았으므로 차감되지 않습니다. 확인하십시오."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld reembolso ou estorno está vinculado a uma fatura ou reivindicação. Ele não a quita, e o pagamento que devolve não está identificado; por isso não é subtraído — verifique-o."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld reembolsos ou estornos estão vinculados a uma fatura ou reivindicação. Eles não a quitam, e o pagamento que devolvem não está identificado; por isso não são subtraídos — verifique-os."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld 笔退款或冲正与发票或索赔关联。它们并不结清该发票或索赔,且其退回的付款未被识别,因此不予扣减——请核查。"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld 筆退款或沖正與發票或索賠關聯。它們並不結清該發票或索賠,且其退回的付款未被識別,因此不予扣減——請核查。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded." : {
+      "comment" : "Money warning; the argument is the invoice or claim",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ist mit mehr als seinem Betrag beglichen. Prüfen Sie auf eine doppelte Zahlung oder eine falsche Verknüpfung; es wird nichts gefolgert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ está liquidado por más de su importe. Compruebe si hay un pago duplicado o un vínculo erróneo; no se concluye nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ est réglé pour plus que son montant. Vérifiez s’il y a un paiement en double ou un lien erroné ; rien n’est conclu."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ का निपटान उसकी राशि से अधिक से हुआ है। दोहरे भुगतान या ग़लत लिंक की जाँच करें; कोई निष्कर्ष नहीं निकाला गया है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ risulta saldato per più del suo importo. Verifica un pagamento doppio o un collegamento errato; non si conclude nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ はその金額を超えて決済されています。二重支払いまたは誤った結び付けを確認してください。何も結論付けません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 이(가) 금액보다 많이 정산되었습니다. 중복 지급 또는 잘못된 연결을 확인하십시오. 아무것도 결론 내리지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ está quitado por mais do que o seu valor. Verifique se há pagamento em duplicidade ou vínculo errado; nada é concluído."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 的结清金额超过其金额。请核查是否存在重复付款或错误关联;不作任何结论。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 的結清金額超過其金額。請核查是否存在重複付款或錯誤關聯;不作任何結論。"
+          }
+        }
+      }
     }
   },
   "version" : "1.3"

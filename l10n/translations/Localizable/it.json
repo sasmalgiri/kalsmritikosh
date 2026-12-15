@@ -7404,5 +7404,10 @@
  "Passphrase": "Passphrase",
  "The package could not be opened: the passphrase is wrong, or it was changed or damaged. Nothing was stored.": "Non è stato possibile aprire il pacchetto: la passphrase è sbagliata, oppure è stato modificato o danneggiato. Non è stato memorizzato nulla.",
  "You choose a folder for the originals. Each is written byte for byte, named by its SHA-256, and never overwritten.": "Scegli una cartella per gli originali. Ciascuno viene scritto byte per byte, nominato con il suo SHA-256 e non viene mai sovrascritto.",
- "With a case open, the search box at the top searches that case. The examples below search every document; a word search answers at once, without waiting for AI.": "Con un caso aperto, la casella di ricerca in alto cerca in quel caso. Gli esempi qui sotto cercano in tutti i documenti; una ricerca per parole risponde subito, senza attendere l'AI."
+ "With a case open, the search box at the top searches that case. The examples below search every document; a word search answers at once, without waiting for AI.": "Con un caso aperto, la casella di ricerca in alto cerca in quel caso. Gli esempi qui sotto cercano in tutti i documenti; una ricerca per parole risponde subito, senza attendere l'AI.",
+ "%lld refunds or reversals are linked to an invoice or claim. They do not settle it, and the payment they return is not identified, so they are not subtracted — check them.": {
+  "one": "%lld rimborso o storno è collegato a una fattura o richiesta. Non la salda e il pagamento che restituisce non è identificato, quindi non viene sottratto: verificalo.",
+  "other": "%lld rimborsi o storni sono collegati a una fattura o richiesta. Non la saldano e il pagamento che restituiscono non è identificato, quindi non vengono sottratti: verificali."
+ },
+ "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ risulta saldato per più del suo importo. Verifica un pagamento doppio o un collegamento errato; non si conclude nulla."
 }

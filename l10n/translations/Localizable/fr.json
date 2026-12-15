@@ -7404,5 +7404,10 @@
  "Passphrase": "Phrase secrète",
  "The package could not be opened: the passphrase is wrong, or it was changed or damaged. Nothing was stored.": "Le pack n'a pas pu être ouvert : la phrase secrète est incorrecte, ou il a été modifié ou endommagé. Rien n'a été stocké.",
  "You choose a folder for the originals. Each is written byte for byte, named by its SHA-256, and never overwritten.": "Vous choisissez un dossier pour les originaux. Chacun est écrit octet par octet, nommé d'après son SHA-256, et jamais écrasé.",
- "With a case open, the search box at the top searches that case. The examples below search every document; a word search answers at once, without waiting for AI.": "Quand une affaire est ouverte, le champ de recherche en haut cherche dans cette affaire. Les exemples ci-dessous cherchent dans chaque document ; une recherche par mot répond immédiatement, sans attendre l’AI."
+ "With a case open, the search box at the top searches that case. The examples below search every document; a word search answers at once, without waiting for AI.": "Quand une affaire est ouverte, le champ de recherche en haut cherche dans cette affaire. Les exemples ci-dessous cherchent dans chaque document ; une recherche par mot répond immédiatement, sans attendre l’AI.",
+ "%lld refunds or reversals are linked to an invoice or claim. They do not settle it, and the payment they return is not identified, so they are not subtracted — check them.": {
+  "one": "%lld remboursement ou contre-passation est relié à une facture ou une réclamation. Il ne la règle pas et le paiement qu’il restitue n’est pas identifié ; il n’est donc pas déduit — vérifiez-le.",
+  "other": "%lld remboursements ou contre-passations sont reliés à une facture ou une réclamation. Ils ne la règlent pas et le paiement qu’ils restituent n’est pas identifié ; ils ne sont donc pas déduits — vérifiez-les."
+ },
+ "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ est réglé pour plus que son montant. Vérifiez s’il y a un paiement en double ou un lien erroné ; rien n’est conclu."
 }

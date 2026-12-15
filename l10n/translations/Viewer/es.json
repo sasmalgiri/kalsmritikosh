@@ -2176,5 +2176,7 @@
  "transfer.restricted.note": "Los documentos restringidos (de salud, familiares sensibles, los elementos de un registro restringido, el material de una fuente protegida) se omiten en la copia para un colega y se indican como omitidos. Incluya uno solo intencionadamente, para un colega autorizado a verlo.",
  "transfer.restricted.include": "Incluir «%1$@» intencionadamente",
  "transfer.restricted.allowed": "Solo para: %1$@",
- "transfer.omitted": "Omitido en la copia del colega: %1$@ elemento(s) restringido(s), %2$@ registro(s) restringido(s)."
+ "transfer.omitted": "Omitido en la copia del colega: %1$@ elemento(s) restringido(s), %2$@ registro(s) restringido(s).",
+ "settle.credit.noOriginal": "%1$@ (%2$@): un abono posterior al segundo cargo no está vinculado al cargo que devuelve (no está clasificado o su fuente no nombra la transacción original); su finalidad no está resuelta.",
+ "settle.incomplete": "%1$@ (%2$@): %3$@ cargo(s) encontrado(s) en las páginas presentes; los extractos están incompletos, así que no está resuelto si se pagó ni cuántas veces."
 }
