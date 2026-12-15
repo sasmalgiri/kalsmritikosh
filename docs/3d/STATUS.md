@@ -46,6 +46,37 @@ migration, sync event or custody entry for the flag, the mode or the camera.
 | 6 · Evidence rules | shared financial interpretation in all consumers, source checks, invalidation, export gates | **partial** (§6.2 resolver) |
 | 7 · Qualification | devices, accessibility, localisation, offline, scale, rollback, review packet | **open** |
 
+## Shared core (§3, §4.3, §4.4) — `SyncCore/CaseDomain/SpatialMap/`
+
+| File | What | Status |
+|---|---|---|
+| `SpatialSnapshot.swift` | SpatialID (escaped compound key case/origin type/record/sub), OriginKey, ScopeToken, kinds, states, nodes, links, SpatialIntent; duplicate IDs, dangling endpoints and unknown selections refused; stable ID order; `restricted(to:)` keeps only links with both endpoints | **done** |
+| `OrbitCamera.swift` | §4.3 projection in viewport points, Metal clip matrix (same math), near 3 / far 6000, §5 orbit/keys/pan/pinch/wheel/buttons with clamps, 675 ms smoothstep travel on the shortest yaw arc, Home keeping whole turns | **done** |
+| `SpatialCurve.swift` | control point, 0.005-step trim to margins (0.35/0.65 stops), exact reparameterised sub-curve, lift 58/18, tube 32×7 r 1.85/2.8, arrow at 61 %, 18 dashes at 52 %, self-link loops, near-zero cross fallback axis, parallel-transport frames | **done** |
+| `SpatialLayout.swift` | world placement P=(u,0,0)+vertical·v+basis·1000·z·spread, reference tuple conversion (tests only), planar normalisation (Mac), radial hops + components (mobile), depth lanes ±0.24 per source family, collision pass, signed parallel lanes, scene radius | **done** (unit level; live hosts connect in stages 4–5) |
+
+Tests: `KalsmritikoshViewerTests/SpatialMapCoreTests.swift` (compiled into both test targets; fixture helper
+`SpatialFixture.swift` reads the JSON from the repository path — never bundled): **13/13 pass on the Mac**; iOS: test
+build succeeded for generic iOS Simulator, run in `ci/ios-viewer-tests.sh` (focused list).
+
+### Native capture and the kit's checker
+
+`SpatialMapCoreTests/nativeCapture()` loads each pose's inputs (viewport, yaw, tilt, distance, target, spread — no
+expected field is copied), runs the production `SpatialLayout`/`OrbitCamera`/`SpatialCurve` code at 1036×615, 810×444 and
+380×410, records `native-capture.json` (test attachment + one console line), and compares it with the reference at the
+spec's tolerances in the test itself, so the check repeats on every Mac and iOS test run.
+
+`scripts/3d/native-capture-check.sh [result.xcresult | console.txt]` (no argument: runs the test with xcodebuild) extracts
+the capture and runs `python3 check_reference.py native-capture.json`. Result on 2026-12-15 (Mac):
+
+```
+Reference OK. 3 source lines, 15 poses, 135 node positions, 165 curve midpoints.
+Native capture file matches reference tolerances. Still check rendered output and data behaviour.
+```
+
+Worst error: nodes 3.4e-13 pt, curve midpoints 2.8e-13 pt. Capture and log: `docs/3d/evidence/native-capture.json`,
+`docs/3d/evidence/native-capture-checker.txt` (synthetic fixture data only).
+
 ## Acceptance items
 
 (filled in per stage below)
