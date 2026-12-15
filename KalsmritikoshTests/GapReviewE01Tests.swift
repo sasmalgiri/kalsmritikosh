@@ -165,4 +165,34 @@ struct GapReviewE01Tests {
         // The hold's words come from the catalogue, in every interface language.
         #expect(SearchHoldText.line(.unreadable, mode: .find).contains("Nothing was searched"))
     }
+
+    /// Follow-up 2026-12-15: with a case open, the header box searches that case — the library's empty screen says so
+    /// instead of "Type in the search box at the top"; without a case the wording is unchanged. Both from the catalogue,
+    /// translated into the ten languages.
+    @Test("The library's empty screen says the top search box searches the open case when one is open; unchanged without a case")
+    func emptyScreenWordingFollowsTheOpenCase() throws {
+        let view = Self.source("Kalsmritikosh/UI/SearchView.swift")
+        let caseWords = "With a case open, the search box at the top searches that case. The examples below search every document; a word search answers at once, without waiting for AI."
+        let libraryWords = "Type in the search box at the top; a word search answers at once, without waiting for AI."
+        #expect(view.contains("@AppStorage(ActiveCaseContext.key, store: AppDefaults.store) private var activeCaseRaw"))
+        let branch = try #require(view.range(of: "if ActiveCaseContext.caseID(raw: activeCaseRaw) != nil {"))
+        let caseLine = try #require(view.range(of: "String(localized: \"\(caseWords)\", bundle: L10n.bundle)"))
+        let libraryLine = try #require(view.range(of: "String(localized: \"\(libraryWords)\", bundle: L10n.bundle)"))
+        #expect(branch.upperBound < caseLine.lowerBound && caseLine.upperBound < libraryLine.lowerBound)
+        #expect(view.contains("Text([PersonaEveryday.searchHint(persona), boxHint].joined(separator: \" \"))"))
+        // In the catalogue with all ten translations.
+        let data = try Data(contentsOf: Self.repoRoot.appendingPathComponent("Kalsmritikosh/Localizable.xcstrings"))
+        struct Unit: Decodable { let value: String }
+        struct Loc: Decodable { let stringUnit: Unit? }
+        struct Entry: Decodable { let localizations: [String: Loc]? }
+        struct Catalogue: Decodable { let strings: [String: Entry] }
+        let catalogue = try JSONDecoder().decode(Catalogue.self, from: data)
+        for key in [caseWords, libraryWords] {
+            let entry = try #require(catalogue.strings[key], "\(key) not in the catalogue")
+            for lang in ["de", "es", "fr", "hi", "it", "ja", "ko", "pt-BR", "zh-Hans", "zh-Hant"] {
+                let value = entry.localizations?[lang]?.stringUnit?.value ?? ""
+                #expect(!value.isEmpty, "\(lang): \(key)")
+            }
+        }
+    }
 }

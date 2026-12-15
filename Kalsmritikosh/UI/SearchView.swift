@@ -48,6 +48,8 @@ public struct SearchView: View {
     @State private var batchProgress = 0
     /// Persona walk 2026-12-07: the empty search speaks the profession's words and offers its own searches.
     @AppStorage(WorkProfile.personaKey, store: AppDefaults.store) private var personaRaw = ""
+    /// The open case (E01): with one open, the header search box searches that case, so the empty screen says so.
+    @AppStorage(ActiveCaseContext.key, store: AppDefaults.store) private var activeCaseRaw = ""
     @Environment(\.personaOverride) private var personaOverride
 
     public init() {}
@@ -198,6 +200,15 @@ public struct SearchView: View {
 
     private var persona: WorkPersona { _ = personaRaw; return PersonaEveryday.resolve(personaOverride) }
 
+    /// Where to type. Gap review E01 follow-up (2026-12-15): with a case open the header box searches the open case (it
+    /// carries the case), so "type in the search box at the top" would not search the library this screen shows.
+    private var boxHint: String {
+        if ActiveCaseContext.caseID(raw: activeCaseRaw) != nil {
+            return String(localized: "With a case open, the search box at the top searches that case. The examples below search every document; a word search answers at once, without waiting for AI.", bundle: L10n.bundle)
+        }
+        return String(localized: "Type in the search box at the top; a word search answers at once, without waiting for AI.", bundle: L10n.bundle)
+    }
+
     private var emptyState: some View {
         VStack(spacing: 16) {
             Spacer()
@@ -211,7 +222,7 @@ public struct SearchView: View {
             }
             Text("Search all your \(EvidenceWords.for(persona).items)")
                 .font(Theme.display(24, .bold))
-            Text([PersonaEveryday.searchHint(persona), String(localized: "Type in the search box at the top; a word search answers at once, without waiting for AI.", bundle: L10n.bundle)].joined(separator: " "))
+            Text([PersonaEveryday.searchHint(persona), boxHint].joined(separator: " "))
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

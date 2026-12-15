@@ -7403,5 +7403,6 @@
  "Originals kept: %lld (already there: %lld).": "रखी गई मूल फ़ाइलें: %1$lld (पहले से मौजूद: %2$lld)।",
  "Passphrase": "पासफ़्रेज़",
  "The package could not be opened: the passphrase is wrong, or it was changed or damaged. Nothing was stored.": "पैकेज खोला नहीं जा सका: पासफ़्रेज़ गलत है, या इसे बदल दिया गया है या यह क्षतिग्रस्त है। कुछ भी संग्रहीत नहीं किया गया।",
- "You choose a folder for the originals. Each is written byte for byte, named by its SHA-256, and never overwritten.": "आप मूल फ़ाइलों के लिए एक फ़ोल्डर चुनते हैं। हर फ़ाइल को बाइट-दर-बाइट लिखा जाता है, उसके SHA-256 से नाम दिया जाता है, और कभी ओवरराइट नहीं किया जाता।"
+ "You choose a folder for the originals. Each is written byte for byte, named by its SHA-256, and never overwritten.": "आप मूल फ़ाइलों के लिए एक फ़ोल्डर चुनते हैं। हर फ़ाइल को बाइट-दर-बाइट लिखा जाता है, उसके SHA-256 से नाम दिया जाता है, और कभी ओवरराइट नहीं किया जाता।",
+ "With a case open, the search box at the top searches that case. The examples below search every document; a word search answers at once, without waiting for AI.": "कोई केस खुला हो, तो सबसे ऊपर का खोज बॉक्स उसी केस में खोजता है। नीचे दिए उदाहरण हर दस्तावेज़ में खोजते हैं; शब्द खोज AI की प्रतीक्षा किए बिना तुरंत उत्तर देती है।"
 }

@@ -7403,5 +7403,6 @@
  "Originals kept: %lld (already there: %lld).": "Originais mantidos: %1$lld (já presentes: %2$lld).",
  "Passphrase": "Frase secreta",
  "The package could not be opened: the passphrase is wrong, or it was changed or damaged. Nothing was stored.": "Não foi possível abrir o pacote: a frase secreta está incorreta, ou ele foi alterado ou danificado. Nada foi armazenado.",
- "You choose a folder for the originals. Each is written byte for byte, named by its SHA-256, and never overwritten.": "Você escolhe uma pasta para os originais. Cada um é gravado byte a byte, nomeado pelo seu SHA-256, e nunca é substituído."
+ "You choose a folder for the originals. Each is written byte for byte, named by its SHA-256, and never overwritten.": "Você escolhe uma pasta para os originais. Cada um é gravado byte a byte, nomeado pelo seu SHA-256, e nunca é substituído.",
+ "With a case open, the search box at the top searches that case. The examples below search every document; a word search answers at once, without waiting for AI.": "Com um caso aberto, a caixa de busca no topo busca nesse caso. Os exemplos abaixo buscam em todos os documentos; uma busca por palavras responde na hora, sem esperar pela AI."
 }

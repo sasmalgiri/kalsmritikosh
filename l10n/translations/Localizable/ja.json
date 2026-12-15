@@ -6989,5 +6989,6 @@
  "Originals kept: %lld (already there: %lld).": "保持した原本：%1$lld件（既存：%2$lld件）。",
  "Passphrase": "パスフレーズ",
  "The package could not be opened: the passphrase is wrong, or it was changed or damaged. Nothing was stored.": "パッケージを開けませんでした：パスフレーズが間違っているか、変更または破損しています。何も保存されませんでした。",
- "You choose a folder for the originals. Each is written byte for byte, named by its SHA-256, and never overwritten.": "原本を保存するフォルダを選びます。各ファイルはバイト単位でそのまま書き込まれ、SHA-256で命名され、上書きされることはありません。"
+ "You choose a folder for the originals. Each is written byte for byte, named by its SHA-256, and never overwritten.": "原本を保存するフォルダを選びます。各ファイルはバイト単位でそのまま書き込まれ、SHA-256で命名され、上書きされることはありません。",
+ "With a case open, the search box at the top searches that case. The examples below search every document; a word search answers at once, without waiting for AI.": "案件を開いているときは、上部の検索ボックスはその案件内を検索します。下の例はすべての書類を検索します。語句検索はAIを待たずにすぐに答えます。"
 }
