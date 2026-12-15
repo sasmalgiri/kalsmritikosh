@@ -1,0 +1,12 @@
+PASS documents read
+PASS case with documents
+PASS Turn on AI… opens the setup sheet
+PASS Allow pressed in the setup sheet
+AXStaticText|||· 1,650 of 2,000 credits left this month · resets 14 Jan 2027|online.creditMeter
+PASS the once-per-case permission sheet appears
+PASS Not now: search results, nothing sent
+PASS the sheet asks again after Not now
+PASS Allow: the send goes ahead, stopped by the walk simulation
+1,650 of 2,000 credits left this month · resets 14 Jan 2027
+8 passed, 0 failed
+WALK-EXIT 0

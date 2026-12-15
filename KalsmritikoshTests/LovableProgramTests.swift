@@ -330,12 +330,17 @@ struct LovableProgramTests {
         #expect(ask.upperBound < host.lowerBound && host.upperBound < nextSheet.lowerBound, "inside the Ask panel's content")
         let app = try Self.source("Kalsmritikosh/KalsmritikoshApp.swift")
         #expect(app.contains(".modifier(ConsentSheets())"))
-        // Who presents: the innermost nested host; the root only while no nested host is open.
+        // Who presents: every nested host (the walked behaviour); the root only while no nested host is open.
+        #expect(ConsentSheetHosts.presents(nested: false, nestedOpen: 0))
+        #expect(!ConsentSheetHosts.presents(nested: false, nestedOpen: 1))
+        #expect(ConsentSheetHosts.presents(nested: true, nestedOpen: 2))
+        // Who may decline on dismiss: only the innermost nested host, or the root when none is open — a copy that could
+        // not be shown (its sheet slot taken) never answers "Not now" for the person.
         let outer = UUID(), inner = UUID()
-        #expect(ConsentSheetHosts.presents(nested: false, host: nil, innermost: nil))
-        #expect(!ConsentSheetHosts.presents(nested: false, host: nil, innermost: outer))
-        #expect(ConsentSheetHosts.presents(nested: true, host: outer, innermost: outer))
-        #expect(!ConsentSheetHosts.presents(nested: true, host: outer, innermost: inner))
+        #expect(ConsentSheetHosts.declines(nested: false, host: nil, innermost: nil))
+        #expect(!ConsentSheetHosts.declines(nested: false, host: nil, innermost: outer))
+        #expect(ConsentSheetHosts.declines(nested: true, host: outer, innermost: outer))
+        #expect(!ConsentSheetHosts.declines(nested: true, host: outer, innermost: inner))
         let hosts = ConsentSheetHosts()
         hosts.opened(outer); #expect(hosts.nestedOpen == 1 && hosts.innermost == outer)
         hosts.opened(inner); #expect(hosts.nestedOpen == 2 && hosts.innermost == inner)

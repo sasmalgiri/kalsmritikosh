@@ -23,11 +23,15 @@
 
 import SwiftUI
 import Observation
+import os
 
-/// The sheets that host the permission sheets themselves, in the order they appeared. Only the innermost (the last
-/// to appear, still on screen) presents them; the window root presents them only while no such sheet is open (it
-/// could not: its window already has a sheet). Audit 2026-12-15: hosts can nest (the case's Ask panel opens the
-/// Investigate sheet), and an outer host whose sheet slot is taken by an inner sheet could not present either.
+/// The sheets that host the permission sheets themselves, in the order they appeared. Every open nested host presents
+/// them (the walked behaviour of 9844803d: a host whose sheet slot is taken by an inner sheet simply cannot show it, and
+/// the inner host does); the window root presents them only while no nested host is open (it could not: its window
+/// already has a sheet). Only the innermost open host — or the root when none is open — may DECLINE when its copy is
+/// dismissed, so a copy that could not be shown never answers "Not now" for the person. Audit 2026-12-15: hosts can
+/// nest (the case's Ask panel opens the Investigate sheet). A first version (8a6fda26) let only the innermost host
+/// present; the consent walk on it showed no sheet and a declined case read, so presenting went back to every host.
 @MainActor
 @Observable
 final class ConsentSheetHosts {
@@ -35,12 +39,21 @@ final class ConsentSheetHosts {
     private(set) var open: [UUID] = []
     var nestedOpen: Int { open.count }
     var innermost: UUID? { open.last }
-    func opened(_ id: UUID) { open.removeAll { $0 == id }; open.append(id) }
-    func closed(_ id: UUID) { open.removeAll { $0 == id } }
+    func opened(_ id: UUID) {
+        open.removeAll { $0 == id }; open.append(id)
+        KalsmritikoshLog.ui.debug("Permission-sheet host opened (\(self.open.count, privacy: .public) open)")
+    }
+    func closed(_ id: UUID) {
+        open.removeAll { $0 == id }
+        KalsmritikoshLog.ui.debug("Permission-sheet host closed (\(self.open.count, privacy: .public) open)")
+    }
 
-    /// Whether a host presents the permission sheets now: a nested host when it is the innermost open one; the root
-    /// only while no nested host is open.
-    nonisolated static func presents(nested: Bool, host: UUID?, innermost: UUID?) -> Bool {
+    /// Whether a host presents the permission sheets now: every nested host; the root only while no nested host is open.
+    nonisolated static func presents(nested: Bool, nestedOpen: Int) -> Bool { nested || nestedOpen == 0 }
+
+    /// Whether a host's dismissal may decline the pending request: the innermost nested host; the root only while no
+    /// nested host is open.
+    nonisolated static func declines(nested: Bool, host: UUID?, innermost: UUID?) -> Bool {
         nested ? (host != nil && host == innermost) : innermost == nil
     }
 }
@@ -60,26 +73,27 @@ struct ConsentSheets: ViewModifier {
             .onDisappear { if nested { ConsentSheetHosts.shared.closed(hostID) } }
     }
 
-    private var active: Bool { ConsentSheetHosts.presents(nested: nested, host: hostID, innermost: ConsentSheetHosts.shared.innermost) }
+    private var active: Bool { ConsentSheetHosts.presents(nested: nested, nestedOpen: ConsentSheetHosts.shared.nestedOpen) }
+    private var mayDecline: Bool { ConsentSheetHosts.declines(nested: nested, host: hostID, innermost: ConsentSheetHosts.shared.innermost) }
 
     /// AI split AI-49 — once per question asked outside a case.
     private var archiveQuestion: Binding<ArchiveQuestionConsentRequest?> {
         Binding(get: { active ? ArchiveQuestionConsent.shared.pending : nil },
-                set: { if active, $0 == nil, ArchiveQuestionConsent.shared.pending != nil { ArchiveQuestionConsent.shared.resolve(allow: false) } })
+                set: { if mayDecline, $0 == nil, ArchiveQuestionConsent.shared.pending != nil { ArchiveQuestionConsent.shared.resolve(allow: false) } })
     }
 
     private var outbound: Binding<OutboundPreview?> {
         Binding(get: { active ? OutboundConsent.shared.pending : nil },
-                set: { if active, $0 == nil, OutboundConsent.shared.pending != nil { OutboundConsent.shared.resolve(allow: false) } })
+                set: { if mayDecline, $0 == nil, OutboundConsent.shared.pending != nil { OutboundConsent.shared.resolve(allow: false) } })
     }
 
     private var caseRead: Binding<CaseReadConsentRequest?> {
         Binding(get: { active ? CaseReadConsent.shared.pending : nil },
-                set: { if active, $0 == nil, CaseReadConsent.shared.pending != nil { CaseReadConsent.shared.resolve(allow: false) } })
+                set: { if mayDecline, $0 == nil, CaseReadConsent.shared.pending != nil { CaseReadConsent.shared.resolve(allow: false) } })
     }
 
     private var importAI: Binding<ImportAIConsentRequest?> {
         Binding(get: { active ? ImportAIConsent.shared.pending : nil },
-                set: { if active, $0 == nil, ImportAIConsent.shared.pending != nil { ImportAIConsent.shared.resolve(allow: false) } })
+                set: { if mayDecline, $0 == nil, ImportAIConsent.shared.pending != nil { ImportAIConsent.shared.resolve(allow: false) } })
     }
 }
