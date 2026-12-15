@@ -7,6 +7,10 @@
 //  made once (SpatialRenderer); drawable-size changes are handled explicitly; drawing is on demand (no free-running loop);
 //  when the view is dismissed the coordinator stops drawing and late callbacks are ignored. A missing device, library or
 //  pipeline is reported once through `onFailure` so the host shows its existing map or list with a retry.
+//  Stage 3: the platform gesture bridges. The MTKView subclass turns Mac mouse / right mouse / scroll wheel / trackpad
+//  magnify and iPhone/iPad one-finger pan, two-finger pan, pinch and tap into `SpatialGestureEvent`s for the ONE state
+//  machine (SpatialGesture.swift); the shell decides what they mean. `SpatialSurfaceLink` lets the shell ask the
+//  coordinator for a pick patch of the frame it last drew (never another frame's).
 //
 
 import Foundation
@@ -16,6 +20,19 @@ import SwiftUI
 /// Why the 3D surface could not be made.
 public nonisolated enum SpatialRenderFailure: String, Error, Sendable, Equatable {
     case noDevice, noLibrary, noPipeline, noQueue
+}
+
+/// The shell's handle on its surface: a pick patch around a point in the scene and camera last drawn. Weak, so a dismissed
+/// surface answers nothing.
+@MainActor
+public final class SpatialSurfaceLink {
+    weak var coordinator: OrbitSurfaceCoordinator?
+    public init() {}
+
+    /// The pick patch at `point` (viewport points) in what is on screen now; nil when nothing is drawn.
+    public func pickPatch(at point: CGPoint) -> SpatialPickPatch? {
+        coordinator?.pickPatch(at: point)
+    }
 }
 
 /// What the surface draws: the scene (rebuilt only when its generation changes) and the camera (uniforms only).
@@ -34,15 +51,27 @@ public final class OrbitSurfaceCoordinator: NSObject, MTKViewDelegate {
     var renderer: SpatialRenderer?
     var content: OrbitSurfaceContent
     var onFailure: (SpatialRenderFailure) -> Void
+    var onEvent: (SpatialGestureEvent) -> Void
     private(set) var active = true
+    private weak var view: OrbitMTKView?
 
-    init(content: OrbitSurfaceContent, onFailure: @escaping (SpatialRenderFailure) -> Void) {
+    init(content: OrbitSurfaceContent, onFailure: @escaping (SpatialRenderFailure) -> Void,
+         onEvent: @escaping (SpatialGestureEvent) -> Void) {
         self.content = content
         self.onFailure = onFailure
+        self.onEvent = onEvent
     }
 
     func makeView() -> MTKView {
-        let view = MTKView(frame: .zero)
+        let view = OrbitMTKView(frame: .zero)
+        self.view = view
+        view.onEvent = { [weak self] e in
+            guard let self, self.active else { return }
+            self.onEvent(e)
+        }
+        #if os(iOS)
+        view.installGestures()
+        #endif
         switch SpatialRenderer.make(for: view) {
         case .success(let r): renderer = r
         case .failure(let f): reportLater(f)
@@ -73,7 +102,18 @@ public final class OrbitSurfaceCoordinator: NSObject, MTKViewDelegate {
         #endif
     }
 
+    /// A pick patch around `point` in the scene and camera last handed to the surface, at the drawable's pixel scale.
+    func pickPatch(at point: CGPoint) -> SpatialPickPatch? {
+        guard active, let renderer, let scene = content.scene, let view else { return nil }
+        let w = Double(view.bounds.width)
+        guard w >= 1 else { return nil }
+        let vp = SpatialViewport(width: w, height: Double(view.bounds.height))
+        let scale = max(1, Double(view.drawableSize.width) / w)
+        return renderer.pickPatch(scene: scene, camera: content.camera, viewport: vp, at: point, scale: scale)
+    }
+
     func stop(_ view: MTKView) {
+        (view as? OrbitMTKView)?.onEvent = nil
         active = false
         view.isPaused = true
         view.delegate = nil
@@ -95,15 +135,25 @@ public final class OrbitSurfaceCoordinator: NSObject, MTKViewDelegate {
 #if os(macOS)
 public struct OrbitSurface: NSViewRepresentable {
     let content: OrbitSurfaceContent
+    let link: SpatialSurfaceLink?
     let onFailure: (SpatialRenderFailure) -> Void
+    let onEvent: (SpatialGestureEvent) -> Void
 
-    public init(content: OrbitSurfaceContent, onFailure: @escaping (SpatialRenderFailure) -> Void) {
-        self.content = content; self.onFailure = onFailure
+    public init(content: OrbitSurfaceContent, link: SpatialSurfaceLink? = nil, onFailure: @escaping (SpatialRenderFailure) -> Void,
+                onEvent: @escaping (SpatialGestureEvent) -> Void = { _ in }) {
+        self.content = content; self.link = link; self.onFailure = onFailure; self.onEvent = onEvent
     }
-    public func makeCoordinator() -> OrbitSurfaceCoordinator { OrbitSurfaceCoordinator(content: content, onFailure: onFailure) }
-    public func makeNSView(context: Context) -> MTKView { context.coordinator.makeView() }
+    public func makeCoordinator() -> OrbitSurfaceCoordinator {
+        OrbitSurfaceCoordinator(content: content, onFailure: onFailure, onEvent: onEvent)
+    }
+    public func makeNSView(context: Context) -> MTKView {
+        link?.coordinator = context.coordinator
+        return context.coordinator.makeView()
+    }
     public func updateNSView(_ view: MTKView, context: Context) {
         context.coordinator.onFailure = onFailure
+        context.coordinator.onEvent = onEvent
+        link?.coordinator = context.coordinator
         context.coordinator.update(view, content: content)
     }
     public static func dismantleNSView(_ view: MTKView, coordinator: OrbitSurfaceCoordinator) { coordinator.stop(view) }
@@ -111,17 +161,131 @@ public struct OrbitSurface: NSViewRepresentable {
 #else
 public struct OrbitSurface: UIViewRepresentable {
     let content: OrbitSurfaceContent
+    let link: SpatialSurfaceLink?
     let onFailure: (SpatialRenderFailure) -> Void
+    let onEvent: (SpatialGestureEvent) -> Void
 
-    public init(content: OrbitSurfaceContent, onFailure: @escaping (SpatialRenderFailure) -> Void) {
-        self.content = content; self.onFailure = onFailure
+    public init(content: OrbitSurfaceContent, link: SpatialSurfaceLink? = nil, onFailure: @escaping (SpatialRenderFailure) -> Void,
+                onEvent: @escaping (SpatialGestureEvent) -> Void = { _ in }) {
+        self.content = content; self.link = link; self.onFailure = onFailure; self.onEvent = onEvent
     }
-    public func makeCoordinator() -> OrbitSurfaceCoordinator { OrbitSurfaceCoordinator(content: content, onFailure: onFailure) }
-    public func makeUIView(context: Context) -> MTKView { context.coordinator.makeView() }
+    public func makeCoordinator() -> OrbitSurfaceCoordinator {
+        OrbitSurfaceCoordinator(content: content, onFailure: onFailure, onEvent: onEvent)
+    }
+    public func makeUIView(context: Context) -> MTKView {
+        link?.coordinator = context.coordinator
+        return context.coordinator.makeView()
+    }
     public func updateUIView(_ view: MTKView, context: Context) {
         context.coordinator.onFailure = onFailure
+        context.coordinator.onEvent = onEvent
+        link?.coordinator = context.coordinator
         context.coordinator.update(view, content: content)
     }
     public static func dismantleUIView(_ view: MTKView, coordinator: OrbitSurfaceCoordinator) { coordinator.stop(view) }
+}
+#endif
+
+// MARK: - Platform gesture bridges
+
+/// The MTKView that reports pointer and touch input as `SpatialGestureEvent`s (viewport points, top left).
+final class OrbitMTKView: MTKView {
+    var onEvent: ((SpatialGestureEvent) -> Void)?
+
+    #if os(macOS)
+    // Keyboard goes to the SwiftUI shell's focus (arrow keys only while the map owns focus), not to this view.
+    override var acceptsFirstResponder: Bool { false }
+
+    /// Viewport points from the top left (the view itself stays unflipped so the drawable is untouched).
+    private func point(_ e: NSEvent) -> (Double, Double) {
+        let p = convert(e.locationInWindow, from: nil)
+        return (Double(p.x), Double(bounds.height - p.y))
+    }
+    override func mouseDown(with e: NSEvent) {
+        let (x, y) = point(e)
+        onEvent?(.down(x: x, y: y, mode: e.modifierFlags.contains(.shift) ? .pan : .orbit))
+    }
+    override func mouseDragged(with e: NSEvent) { let (x, y) = point(e); onEvent?(.moved(x: x, y: y)) }
+    override func mouseUp(with e: NSEvent) { let (x, y) = point(e); onEvent?(.up(x: x, y: y)) }
+    override func rightMouseDown(with e: NSEvent) { let (x, y) = point(e); onEvent?(.down(x: x, y: y, mode: .pan)) }
+    override func rightMouseDragged(with e: NSEvent) { let (x, y) = point(e); onEvent?(.moved(x: x, y: y)) }
+    override func rightMouseUp(with e: NSEvent) { let (x, y) = point(e); onEvent?(.up(x: x, y: y)) }
+    override func otherMouseDown(with e: NSEvent) { let (x, y) = point(e); onEvent?(.down(x: x, y: y, mode: .pan)) }
+    override func otherMouseDragged(with e: NSEvent) { let (x, y) = point(e); onEvent?(.moved(x: x, y: y)) }
+    override func otherMouseUp(with e: NSEvent) { let (x, y) = point(e); onEvent?(.up(x: x, y: y)) }
+    override func scrollWheel(with e: NSEvent) {
+        // The browser convention of the reference (positive: away); a mouse wheel's line steps are made points.
+        let d = Double(e.scrollingDeltaY) * (e.hasPreciseScrollingDeltas ? 1 : 40)
+        if d != 0 { onEvent?(.scroll(delta: -d)) }
+    }
+    override func magnify(with e: NSEvent) {
+        onEvent?(.pinch(scale: 1 + Double(e.magnification)))
+        if e.phase == .ended || e.phase == .cancelled { onEvent?(.multiTouchEnded) }
+    }
+    #else
+    private var lastTwo = CGPoint.zero
+
+    func installGestures() {
+        isMultipleTouchEnabled = true
+        let one = UIPanGestureRecognizer(target: self, action: #selector(onePan(_:)))
+        one.maximumNumberOfTouches = 1
+        let two = UIPanGestureRecognizer(target: self, action: #selector(twoPan(_:)))
+        two.minimumNumberOfTouches = 2
+        let pinch = UIPinchGestureRecognizer(target: self, action: #selector(pinch(_:)))
+        let tap = UITapGestureRecognizer(target: self, action: #selector(tap(_:)))
+        tap.require(toFail: one)
+        for g in [one, two, pinch, tap] as [UIGestureRecognizer] { g.delegate = self; addGestureRecognizer(g) }
+    }
+
+    @objc private func onePan(_ g: UIPanGestureRecognizer) {
+        let p = g.location(in: self), t = g.translation(in: self)
+        switch g.state {
+        case .began:
+            onEvent?(.down(x: Double(p.x - t.x), y: Double(p.y - t.y), mode: .orbit))
+            onEvent?(.moved(x: Double(p.x), y: Double(p.y)))
+        case .changed: onEvent?(.moved(x: Double(p.x), y: Double(p.y)))
+        case .ended: onEvent?(.up(x: Double(p.x), y: Double(p.y)))
+        default: onEvent?(.cancelled)
+        }
+    }
+
+    @objc private func twoPan(_ g: UIPanGestureRecognizer) {
+        let t = g.translation(in: self)
+        switch g.state {
+        case .began: lastTwo = t
+        case .changed:
+            onEvent?(.twoFingerPan(dx: Double(t.x - lastTwo.x), dy: Double(t.y - lastTwo.y)))
+            lastTwo = t
+        default: onEvent?(.multiTouchEnded)
+        }
+    }
+
+    @objc private func pinch(_ g: UIPinchGestureRecognizer) {
+        switch g.state {
+        case .began, .changed:
+            onEvent?(.pinch(scale: Double(g.scale)))
+            g.scale = 1
+        default: onEvent?(.multiTouchEnded)
+        }
+    }
+
+    @objc private func tap(_ g: UITapGestureRecognizer) {
+        guard g.state == .ended else { return }
+        let p = g.location(in: self)
+        onEvent?(.down(x: Double(p.x), y: Double(p.y), mode: .orbit))
+        onEvent?(.up(x: Double(p.x), y: Double(p.y)))
+    }
+    #endif
+}
+
+#if os(iOS)
+extension OrbitMTKView: UIGestureRecognizerDelegate {
+    /// Pinch and two-finger pan run together (zoom while panning); the one-finger orbit and the tap stay exclusive.
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+        let multi = { (r: UIGestureRecognizer) in
+            r is UIPinchGestureRecognizer || ((r as? UIPanGestureRecognizer)?.minimumNumberOfTouches ?? 0) >= 2
+        }
+        return multi(g) && multi(other)
+    }
 }
 #endif

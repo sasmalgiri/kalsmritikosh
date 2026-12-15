@@ -305,14 +305,25 @@ final class SpatialRenderer {
     /// The frame-local pick number of the nearest visible surface at `point` (viewport points), 0 when nothing is there.
     /// Rendered on demand with the same instances, transforms and depth as the picture.
     func pick(scene: SpatialScene, camera: OrbitCamera, viewport vp: SpatialViewport, at point: CGPoint, scale: Double = 2) -> UInt32 {
-        guard vp.isUsable else { return 0 }
+        guard let p = pickPatch(scene: scene, camera: camera, viewport: vp, at: point, radius: 0, scale: scale) else { return 0 }
+        return p.value(p.centreX, p.centreY)
+    }
+
+    /// The pick numbers in a (2r+1)² pixel patch around `point` (r = `radius` points × scale, clipped to the viewport), with
+    /// the scene generation they were drawn for — resolved by `SpatialPicking.resolve` in the matching scene only.
+    func pickPatch(scene: SpatialScene, camera: OrbitCamera, viewport vp: SpatialViewport, at point: CGPoint,
+                   radius: Double = SpatialPicking.neighbourhood, scale: Double = 2) -> SpatialPickPatch? {
+        guard vp.isUsable, scale > 0 else { return nil }
         let w = Int((vp.width * scale).rounded()), h = Int((vp.height * scale).rounded())
         let px = Int((Double(point.x) * scale).rounded(.down)), py = Int((Double(point.y) * scale).rounded(.down))
-        guard px >= 0, py >= 0, px < w, py < h,
-              let ids = texture(.r32Uint, w, h, samples: 1, usage: .renderTarget),
+        guard px >= 0, py >= 0, px < w, py < h else { return nil }
+        let r = Int((radius * scale).rounded())
+        let x0 = max(0, px - r), y0 = max(0, py - r), x1 = min(w - 1, px + r), y1 = min(h - 1, py + r)
+        let pw = x1 - x0 + 1, ph = y1 - y0 + 1
+        guard let ids = texture(.r32Uint, w, h, samples: 1, usage: .renderTarget),
               let depth = texture(Self.depthFormat, w, h, samples: 1, usage: .renderTarget),
-              let out = device.makeBuffer(length: 4, options: .storageModeShared),
-              let buffer = queue.makeCommandBuffer() else { return 0 }
+              let out = device.makeBuffer(length: pw * ph * 4, options: .storageModeShared),
+              let buffer = queue.makeCommandBuffer() else { return nil }
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = ids
         pass.colorAttachments[0].loadAction = .clear
@@ -322,18 +333,22 @@ final class SpatialRenderer {
         pass.depthAttachment.clearDepth = 1
         pass.depthAttachment.loadAction = .clear
         pass.depthAttachment.storeAction = .dontCare
-        guard let e = buffer.makeRenderCommandEncoder(descriptor: pass) else { return 0 }
+        guard let e = buffer.makeRenderCommandEncoder(descriptor: pass) else { return nil }
         prepare(scene)
         var u = Self.uniforms(camera, vp, pixels: CGSize(width: w, height: h))
         encodeScene(e, scene, uniforms: &u, pick: true)
         e.endEncoding()
-        guard let blit = buffer.makeBlitCommandEncoder() else { return 0 }
-        blit.copy(from: ids, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: px, y: py, z: 0),
-                  sourceSize: MTLSize(width: 1, height: 1, depth: 1), to: out, destinationOffset: 0,
-                  destinationBytesPerRow: 4, destinationBytesPerImage: 4)
+        guard let blit = buffer.makeBlitCommandEncoder() else { return nil }
+        blit.copy(from: ids, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: x0, y: y0, z: 0),
+                  sourceSize: MTLSize(width: pw, height: ph, depth: 1), to: out, destinationOffset: 0,
+                  destinationBytesPerRow: pw * 4, destinationBytesPerImage: pw * ph * 4)
         blit.endEncoding()
         buffer.commit()
         buffer.waitUntilCompleted()
-        return buffer.status == .completed ? out.contents().load(as: UInt32.self) : 0
+        guard buffer.status == .completed else { return nil }
+        let raw = out.contents().bindMemory(to: UInt32.self, capacity: pw * ph)
+        let values = Array(UnsafeBufferPointer(start: raw, count: pw * ph))
+        return SpatialPickPatch(generation: scene.generation, width: pw, height: ph, centreX: px - x0, centreY: py - y0,
+                                values: values, scale: scale)
     }
 }

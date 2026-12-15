@@ -34,9 +34,11 @@ public nonisolated enum SpatialLabelLayout {
         public let titleSize: Double
         public let height: Double
         public let showsSubtitle: Bool
-        public static func `for`(_ vp: SpatialViewport) -> Metrics {
-            vp.isCompact ? Metrics(titleSize: 11, height: 23, showsSubtitle: false)
-                : Metrics(titleSize: vp.width < 820 ? 12 : 14, height: 41, showsSubtitle: true)
+        /// `textScale` follows Dynamic Type (1 at the default size).
+        public static func `for`(_ vp: SpatialViewport, textScale: Double = 1) -> Metrics {
+            let k = min(1.6, max(0.85, textScale))
+            return vp.isCompact ? Metrics(titleSize: 11 * k, height: 23 * k, showsSubtitle: false)
+                : Metrics(titleSize: (vp.width < 820 ? 12 : 14) * k, height: 41 * k, showsSubtitle: true)
         }
     }
 
@@ -47,7 +49,7 @@ public nonisolated enum SpatialLabelLayout {
 
     /// Lay out the labels. `measure(text, isTitle)` returns the text width in points.
     public static func layout(scene: SpatialScene, camera: OrbitCamera, viewport vp: SpatialViewport, selected: SpatialID?,
-                              showAll: Bool, measure: (String, Bool) -> Double) -> [SpatialLabel] {
+                              showAll: Bool, textScale: Double = 1, measure: (String, Bool) -> Double) -> [SpatialLabel] {
         guard vp.isUsable else { return [] }
         let snap = scene.snapshot
         struct Seen { let node: SpatialNode; let p: SpatialProjection; let r: Double }
@@ -81,7 +83,7 @@ public nonisolated enum SpatialLabelLayout {
             if a.p.depth != b.p.depth { return a.p.depth < b.p.depth }
             return a.node.id < b.node.id
         }
-        let m = Metrics.for(vp)
+        let m = Metrics.for(vp, textScale: textScale)
         var occupied: [CGRect] = visible.map { s in
             let r = s.r * 0.88
             return CGRect(x: s.p.x - r, y: s.p.y - r, width: 2 * r, height: 2 * r)
@@ -160,21 +162,68 @@ extension SpatialColor {
     nonisolated var swiftUI: Color { Color(.sRGB, red: srgb.x, green: srgb.y, blue: srgb.z, opacity: 1) }
 }
 
+/// The labels last drawn (their rectangles, for label taps), with the scene generation and camera they were laid out
+/// for — a tap uses them only while both still match what is on screen.
+public final nonisolated class SpatialLabelCache: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: (generation: Int, camera: OrbitCamera, hits: [SpatialLabelHit])?
+    public init() {}
+
+    func store(generation: Int, camera: OrbitCamera, hits: [SpatialLabelHit]) {
+        lock.lock(); stored = (generation, camera, hits); lock.unlock()
+    }
+    public func hits(generation: Int, camera: OrbitCamera) -> [SpatialLabelHit] {
+        lock.lock(); defer { lock.unlock() }
+        guard let s = stored, s.generation == generation, s.camera == camera else { return [] }
+        return s.hits
+    }
+    public func clear() { lock.lock(); stored = nil; lock.unlock() }
+}
+
 /// The overlay: labels, selection brackets, the selected link's verb and (regular width) the compass.
 struct SpatialOverlay: View {
     let scene: SpatialScene?
     let camera: OrbitCamera
     let selected: SpatialID?
     let showLabels: Bool
+    var cache: SpatialLabelCache? = nil
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        let style = Style(highContrast: contrast == .increased, textScale: Self.textScale(typeSize))
         Canvas { ctx, size in
             let vp = SpatialViewport(width: Double(size.width), height: Double(size.height))
-            if let scene { Self.draw(&ctx, scene: scene, camera: camera, vp: vp, selected: selected, showLabels: showLabels) }
+            if let scene {
+                let labels = Self.draw(&ctx, scene: scene, camera: camera, vp: vp, selected: selected, showLabels: showLabels, style: style)
+                cache?.store(generation: scene.generation, camera: camera, hits: labels.map {
+                    SpatialLabelHit(id: $0.id, x: Double($0.rect.minX), y: Double($0.rect.minY), width: Double($0.rect.width),
+                                    height: Double($0.rect.height), highlighted: $0.highlighted)
+                })
+            }
             if !vp.isCompact && vp.isUsable { Self.drawCompass(&ctx, camera: camera, vp: vp) }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    /// Increase Contrast: opaque label backs, light edges and heavier strokes. Dynamic Type: larger label text.
+    struct Style {
+        var highContrast = false
+        var textScale = 1.0
+    }
+
+    static func textScale(_ t: DynamicTypeSize) -> Double {
+        switch t {
+        case .xSmall: return 0.85
+        case .small: return 0.9
+        case .medium: return 0.95
+        case .large: return 1
+        case .xLarge: return 1.1
+        case .xxLarge: return 1.2
+        case .xxxLarge: return 1.3
+        default: return 1.5
+        }
     }
 
     static let calloutFill = Color(.sRGB, red: 0.11, green: 0.18, blue: 0.26)
@@ -182,17 +231,19 @@ struct SpatialOverlay: View {
     static let labelEdge = Color(.sRGB, red: 0.17, green: 0.25, blue: 0.35)
     static let labelInk = Color(.sRGB, red: 0.88, green: 0.94, blue: 1)
 
-    static func titleFont(_ vp: SpatialViewport) -> Font {
-        .system(size: SpatialLabelLayout.Metrics.for(vp).titleSize, weight: .semibold)
+    static func titleFont(_ vp: SpatialViewport, textScale: Double = 1) -> Font {
+        .system(size: SpatialLabelLayout.Metrics.for(vp, textScale: textScale).titleSize, weight: .semibold)
     }
 
+    @discardableResult
     static func draw(_ ctx: inout GraphicsContext, scene: SpatialScene, camera: OrbitCamera, vp: SpatialViewport,
-                     selected: SpatialID?, showLabels: Bool) {
-        let metrics = SpatialLabelLayout.Metrics.for(vp)
-        let titleFont = Self.titleFont(vp), subFont = Font.system(size: 11)
+                     selected: SpatialID?, showLabels: Bool, style: Style = Style()) -> [SpatialLabel] {
+        let metrics = SpatialLabelLayout.Metrics.for(vp, textScale: style.textScale)
+        let titleFont = Self.titleFont(vp, textScale: style.textScale), subFont = Font.system(size: 11 * min(1.6, style.textScale))
         let resolvedContext = ctx
+        let edgeWidth: CGFloat = style.highContrast ? 2 : 1
         let labels = SpatialLabelLayout.layout(scene: scene, camera: camera, viewport: vp, selected: selected,
-                                               showAll: showLabels) { text, title in
+                                               showAll: showLabels, textScale: style.textScale) { text, title in
             Double(resolvedContext.resolve(Text(text).font(title ? titleFont : subFont)).measure(in: CGSize(width: 2000, height: 100)).width)
         }
         for l in labels {
@@ -207,15 +258,16 @@ struct SpatialOverlay: View {
                 ctx.stroke(ring, with: .color(tint), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
             }
             let capsule = Path(roundedRect: l.rect, cornerRadius: 6)
-            let fill: Color = l.highlighted ? Self.calloutFill : Self.labelFill
-            let edge: Color = l.highlighted ? tint : Self.labelEdge
-            let ink: Color = l.highlighted ? tint : Self.labelInk
+            let fill: Color = l.highlighted ? Self.calloutFill : (style.highContrast ? Self.calloutFill.opacity(1) : Self.labelFill)
+            let edge: Color = l.highlighted ? tint : (style.highContrast ? Self.labelInk : Self.labelEdge)
+            let ink: Color = l.highlighted && !style.highContrast ? tint : Self.labelInk
             ctx.fill(capsule, with: .color(fill))
-            ctx.stroke(capsule, with: .color(edge), lineWidth: 1)
-            let titleY = metrics.showsSubtitle ? l.rect.minY + 13 : l.rect.midY
+            ctx.stroke(capsule, with: .color(edge), lineWidth: l.highlighted ? edgeWidth + 0.5 : edgeWidth)
+            let titleY = metrics.showsSubtitle ? l.rect.minY + l.rect.height * 0.32 : l.rect.midY
             ctx.draw(Text(l.title).font(titleFont).foregroundColor(ink), at: CGPoint(x: l.rect.midX, y: titleY))
             if metrics.showsSubtitle {
-                ctx.draw(Text(l.subtitle).font(.system(size: 11)).foregroundColor(tint), at: CGPoint(x: l.rect.midX, y: l.rect.minY + 30))
+                ctx.draw(Text(l.subtitle).font(subFont).foregroundColor(style.highContrast ? Self.labelInk : tint),
+                         at: CGPoint(x: l.rect.midX, y: l.rect.minY + l.rect.height * 0.73))
             }
         }
         // The selected link's verb at its curve's midpoint.
@@ -226,9 +278,10 @@ struct SpatialOverlay: View {
             let w = text.measure(in: CGSize(width: 1000, height: 100)).width + 16
             let box = Path(roundedRect: CGRect(x: p.x - w / 2, y: p.y - 12, width: w, height: 24), cornerRadius: 7)
             ctx.fill(box, with: .color(Color(.sRGB, red: 0.05, green: 0.086, blue: 0.15)))
-            ctx.stroke(box, with: .color(tint), lineWidth: 1)
+            ctx.stroke(box, with: .color(tint), lineWidth: edgeWidth)
             ctx.draw(text, at: CGPoint(x: p.x, y: p.y))
         }
+        return labels
     }
 
     static func drawCompass(_ ctx: inout GraphicsContext, camera: OrbitCamera, vp: SpatialViewport) {

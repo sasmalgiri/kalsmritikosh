@@ -113,13 +113,15 @@ public nonisolated struct SpatialNode: Hashable, Sendable, Identifiable {
     public let parent: SpatialID?
     /// The transaction's ISO currency code for money records (the glyph's mark comes from it; never converted).
     public let currency: String?
+    /// The host's words for the state (why it is missing, held or open; a fold's contents) — text, never colour alone.
+    public let reason: String
 
     public init(id: SpatialID, kind: SpatialKind, title: String, subtitle: String, state: SpatialNodeState,
                 origins: [OriginKey], placement: SpatialPlacement, radius: Double,
-                sourceGroup: String? = nil, parent: SpatialID? = nil, currency: String? = nil) {
+                sourceGroup: String? = nil, parent: SpatialID? = nil, currency: String? = nil, reason: String = "") {
         self.id = id; self.kind = kind; self.title = title; self.subtitle = subtitle; self.state = state
         self.origins = origins; self.placement = placement; self.radius = radius
-        self.sourceGroup = sourceGroup; self.parent = parent; self.currency = currency
+        self.sourceGroup = sourceGroup; self.parent = parent; self.currency = currency; self.reason = reason
     }
 }
 
@@ -134,6 +136,8 @@ public nonisolated struct SpatialLink: Hashable, Sendable, Identifiable {
     public let state: SpatialLinkState
     /// The citation, account or item this specific edge rests on.
     public let basis: [OriginKey]
+    /// The host's words for that basis ("Bala's statement", "the statement line names P-42").
+    public let basisText: String
     /// The host's reason text for the state (why it is unresolved, what failed).
     public let reason: String
     /// A featured link is drawn thicker and lifted higher (the reference's demo reversal).
@@ -142,9 +146,10 @@ public nonisolated struct SpatialLink: Hashable, Sendable, Identifiable {
     public var bend: Double?
 
     public init(id: SpatialID, from: SpatialID, to: SpatialID, relation: String, directed: Bool, state: SpatialLinkState,
-                basis: [OriginKey], reason: String = "", featured: Bool = false, bend: Double? = nil) {
+                basis: [OriginKey], reason: String = "", featured: Bool = false, bend: Double? = nil, basisText: String = "") {
         self.id = id; self.from = from; self.to = to; self.relation = relation; self.directed = directed
         self.state = state; self.basis = basis; self.reason = reason; self.featured = featured; self.bend = bend
+        self.basisText = basisText
     }
 }
 

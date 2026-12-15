@@ -2,41 +2,77 @@
 //  SpatialMapView.swift
 //  SyncCore (shared by the Mac app and the iPhone/iPad app)
 //
-//  Owner instructions 2026-12-15, 3D kit §3/§4.1 — the SwiftUI shell around the 3D surface. The host supplies its words
-//  (each app localises them through its own catalogue), an authorised snapshot (nil until its live adapter is connected:
-//  stage 4 Mac, stage 5 mobile) and its existing map or list as the fallback: if the device, shader library or pipeline
-//  cannot be made, the fallback is shown with a brief explanation and a Retry action, never a blank. The overlay labels
-//  use the same camera and viewport as the meshes. Camera state is view state only (memory, per window).
-//  Stage 2: drag orbits (§5 rates); picking, inspection, the gesture state machine, Fit, trace and keyboard come in
-//  stage 3 (docs/3d/STATUS.md).
+//  Owner instructions 2026-12-15, 3D kit §3/§4.1/§5 — the SwiftUI shell around the 3D surface. The host supplies its words
+//  (localised by the host), an authorised snapshot, the view state it keeps for this window (in memory), optionally the
+//  permitted trace of a record, what to do with an intent (select, trace, inspect a source, clear), and its existing map
+//  or list as the fallback: if the device, shader library or pipeline cannot be made, the fallback is shown with a brief
+//  explanation and a Retry action, never a blank.
+//
+//  Stage 3 (interaction): one gesture state machine for every pointer and touch (SpatialGesture.swift); taps resolved by
+//  the depth-tested pick patch, label taps first, an accessible candidate list when ambiguous; selection leaves the
+//  camera where it is; Focus / Back / Fit with 675 ms smoothstep travel; Isolate trace (prior view saved, only the
+//  permitted trace shown, the active scope stated, restored in one action); depth slider 0–165 % and labels toggle;
+//  optional auto-orbit stopping on input, navigation, loss of focus and backgrounding; Reduce Motion lands every move at
+//  once and turns off the sweep and auto-orbit; the opening sweep plays once, as a first-use preview. Keyboard (only
+//  while the map has focus): arrows orbit, + / − zoom, ] / [ next and previous record or connection, L the selected
+//  record's connections in turn, F Focus, H Fit, B Back, T trace, O or Return open the source, Escape cancels. The
+//  equivalent list (SpatialMapList) shows the same selection, direction, evidence, status, scope and actions, and is
+//  what VoiceOver reads for the surface.
+//
+//  The scene is laid out off the main actor; a result whose request no longer matches (another scope, filter, width
+//  class or depth) is dropped. On a case switch or loss of authorisation (another case or permission epoch, or no
+//  snapshot) the frame, labels, pick table, candidates and the isolated trace are cleared at once.
 //
 
 import SwiftUI
-
-/// The host's words for the shell (localised by the host).
-public struct SpatialMapStrings {
-    public let surfaceLabel: String
-    public let unavailable: String
-    public let retry: String
-    public init(surfaceLabel: String, unavailable: String, retry: String) {
-        self.surfaceLabel = surfaceLabel; self.unavailable = unavailable; self.retry = retry
-    }
-}
+import simd
 
 public struct SpatialMapView<Fallback: View>: View {
     let strings: SpatialMapStrings
     let snapshot: SpatialSnapshot?
+    @Binding var state: SpatialViewState
+    let trace: ((SpatialID) -> Set<SpatialID>)?
+    let onIntent: (SpatialIntent) -> Void
     let fallback: Fallback
+
     @State private var failure: SpatialRenderFailure?
     @State private var attempt = 0
-    @State private var camera = OrbitCamera.home
-    @State private var dragOrigin: OrbitCamera?
     @State private var scene: SpatialScene?
     @State private var generation = 0
-    @State private var showLabels = true
+    @State private var machine = SpatialGestureMachine()
+    @State private var candidates: [SpatialID] = []
+    @State private var candidatePoint = CGPoint.zero
+    @State private var size = CGSize.zero
+    @State private var showList = false
+    @State private var link = SpatialSurfaceLink()
+    @State private var labelCache = SpatialLabelCache()
+    @State private var lastTick = 0.0
+    @FocusState private var focused: Bool
+    @AppStorage(SpatialMapFeature.previewShownKey) private var previewShown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    #if os(macOS)
+    @Environment(\.controlActiveState) private var controlActive
+    #endif
 
-    public init(strings: SpatialMapStrings, snapshot: SpatialSnapshot? = nil, @ViewBuilder fallback: () -> Fallback) {
-        self.strings = strings; self.snapshot = snapshot; self.fallback = fallback()
+    public init(strings: SpatialMapStrings, snapshot: SpatialSnapshot?, state: Binding<SpatialViewState>,
+                trace: ((SpatialID) -> Set<SpatialID>)? = nil, onIntent: @escaping (SpatialIntent) -> Void,
+                @ViewBuilder fallback: () -> Fallback) {
+        self.strings = strings; self.snapshot = snapshot; self._state = state; self.trace = trace
+        self.onIntent = onIntent; self.fallback = fallback()
+    }
+
+    /// What is drawn: the host's snapshot, or only the isolated trace's permitted records within it.
+    var shown: SpatialSnapshot? {
+        guard let snapshot else { return nil }
+        guard let iso = state.isolation else { return snapshot }
+        return snapshot.restricted(to: iso.ids)
+    }
+
+    struct SceneRequest: Equatable {
+        let snapshot: SpatialSnapshot?
+        let compact: Bool
+        let spread: Double
     }
 
     public var body: some View {
@@ -49,41 +85,291 @@ public struct SpatialMapView<Fallback: View>: View {
                 .padding(.horizontal, 10).padding(.top, 6)
                 fallback
             }
-        } else {
-            GeometryReader { geo in
-                let compact = geo.size.width < 620
-                ZStack {
-                    OrbitSurface(content: OrbitSurfaceContent(scene: scene, camera: camera)) { f in failure = f }
-                        .id(attempt)
-                    SpatialOverlay(scene: scene, camera: camera, selected: snapshot?.selected, showLabels: showLabels)
-                }
-                .contentShape(Rectangle())
-                .gesture(orbitDrag)
-                .onAppear { rebuild(compact: compact) }
-                .onChange(of: compact) { _, c in rebuild(compact: c) }
-                .onChange(of: snapshot) { _, _ in rebuild(compact: compact) }
+        } else if showList {
+            VStack(spacing: 0) {
+                listBar
+                SpatialMapList(strings: strings, snapshot: shown, scopeLine: scopeLine, onIntent: intent, onFocus: nil)
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(strings.surfaceLabel)
+        } else {
+            stage
         }
     }
 
-    private var orbitDrag: some Gesture {
-        DragGesture(minimumDistance: 2)
-            .onChanged { v in
-                let start = dragOrigin ?? camera
-                if dragOrigin == nil { dragOrigin = camera }
-                var c = start
-                c.orbit(dx: Double(v.translation.width), dy: Double(v.translation.height))
-                camera = c
+    private var stage: some View {
+        GeometryReader { geo in
+            let compact = geo.size.width < 620
+            let request = SceneRequest(snapshot: shown, compact: compact, spread: state.camera.spread)
+            ZStack(alignment: .topLeading) {
+                OrbitSurface(content: OrbitSurfaceContent(scene: scene, camera: state.camera), link: link,
+                             onFailure: { f in failure = f }, onEvent: { e in handle(e) })
+                    .id(attempt)
+                SpatialOverlay(scene: scene, camera: state.camera, selected: shown?.selected, showLabels: state.showLabels,
+                               cache: labelCache)
+                    .allowsHitTesting(false)
+                overlays(compact: compact)
             }
-            .onEnded { _ in dragOrigin = nil }
+            .focusable()
+            .focused($focused)
+            .focusEffectDisabled()
+            .onKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow]) { press in arrow(press.key) }
+            .onKeyPress(characters: .init(charactersIn: "+=-[]lfhbto"), phases: .down) { press in key(press.characters) }
+            .onKeyPress(.return) { openSource(); return .handled }
+            .onKeyPress(.escape) { escape() }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(strings.surfaceLabel)
+            .accessibilityValue(scopeLine ?? "")
+            .accessibilityChildren { SpatialMapList.accessibilityRows(strings: strings, snapshot: shown, onIntent: intent, onFocus: focus) }
+            .onAppear { size = geo.size; state.reduceMotion = reduceMotion }
+            .onChange(of: geo.size) { _, s in size = s }
+            .task(id: request) { await build(request) }
+            .task(id: state.isMoving) { await runClock() }
+            .onChange(of: reduceMotion) { _, r in state.reduceMotion = r }
+            .onChange(of: snapshot?.scope) { old, new in scopeChanged(old, new) }
+            .onChange(of: scenePhase) { _, p in if p != .active { state.setAutoOrbit(false) } }
+            #if os(macOS)
+            .onChange(of: controlActive) { _, a in if a == .inactive { state.setAutoOrbit(false) } }
+            #endif
+            .onDisappear { state.setAutoOrbit(false); state.takeControl() }
+        }
     }
 
-    /// The scene is rebuilt only when the snapshot, the width class or the spread changes; never on camera motion.
-    private func rebuild(compact: Bool) {
-        guard let snapshot else { scene = nil; return }
+    // MARK: Overlays: scope, controls, selected item, candidates
+
+    @ViewBuilder private func overlays(compact: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let line = scopeLine {
+                HStack(spacing: 8) {
+                    Label(line, systemImage: "scope").font(.callout.weight(.semibold))
+                    Button(strings.showAll) { restore() }.buttonStyle(.borderedProminent)
+                }
+                .padding(8)
+                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
+            }
+            Spacer(minLength: 0)
+            HStack(alignment: .bottom, spacing: 8) {
+                if let sel = shown?.selected, let s = shown {
+                    SpatialSelectionCard(strings: strings, snapshot: s, id: sel, isolated: state.isolation != nil,
+                                         focus: { focus(sel) }, trace: { isolate(sel) }, openSource: { openSource() })
+                        .frame(maxWidth: compact ? .infinity : 360, alignment: .leading)
+                }
+                Spacer(minLength: 0)
+                controls
+            }
+            if !compact {
+                Text(strings.hint + " · " + strings.depthNote).font(.caption).foregroundStyle(.secondary)
+                    .padding(.horizontal, 6).padding(.vertical, 3)
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 5))
+                    .help(strings.keyboardHelp)
+            }
+        }
+        .padding(10)
+        if !candidates.isEmpty, let s = shown {
+            SpatialCandidateList(strings: strings, snapshot: s, ids: candidates,
+                                 choose: { id in candidates = []; select(id) }, cancel: { candidates = [] })
+                .frame(width: 300)
+                .offset(x: min(max(8, candidatePoint.x - 150), max(8, size.width - 308)), y: min(max(8, candidatePoint.y + 12), max(8, size.height - 220)))
+        }
+    }
+
+    private var controls: some View {
+        VStack(alignment: .trailing, spacing: 6) {
+            HStack(spacing: 4) {
+                iconButton("arrow.uturn.backward", strings.back) { state.goBack(now: Self.now()) }.disabled(!state.canGoBack)
+                iconButton("scope", strings.focus) { if let s = shown?.selected { focus(s) } }.disabled(shown?.selected == nil)
+                iconButton("viewfinder", strings.fit) { state.fit(now: Self.now()) }
+                iconButton("minus.magnifyingglass", strings.zoomOut) { state.zoom(closer: false) }
+                iconButton("plus.magnifyingglass", strings.zoomIn) { state.zoom(closer: true) }
+            }
+            HStack(spacing: 6) {
+                Text(strings.depth).font(.caption)
+                Slider(value: Binding(get: { state.camera.spread }, set: { state.setSpread($0) }), in: SpatialViewState.spreadRange)
+                    .frame(width: 110)
+                    .accessibilityLabel(strings.depth)
+                    .accessibilityValue(Text("\(Int((state.camera.spread * 100).rounded())) %"))
+                Toggle(strings.labels, isOn: $state.showLabels).toggleStyle(.button).font(.caption)
+                if !reduceMotion {
+                    Button(state.autoOrbit ? strings.pauseOrbit : strings.autoOrbit) { state.setAutoOrbit(!state.autoOrbit) }
+                        .font(.caption)
+                }
+                Button(strings.list) { showList = true }.font(.caption)
+            }
+        }
+        .padding(8)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 9))
+        .controlSize(.small)
+    }
+
+    private var listBar: some View {
+        HStack {
+            Button(strings.view3D) { showList = false }
+            Spacer()
+        }
+        .padding(8)
+    }
+
+    private func iconButton(_ symbol: String, _ title: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) { Image(systemName: symbol).frame(minWidth: 22, minHeight: 22) }
+            .help(title)
+            .accessibilityLabel(title)
+    }
+
+    /// The active scope while a trace is isolated (nil: the full map).
+    var scopeLine: String? {
+        guard let iso = state.isolation, let s = shown else { return nil }
+        let title = snapshot?.node(iso.root)?.title ?? snapshot?.link(iso.root)?.relation ?? ""
+        return strings.traceScope(title, s.nodes.count, s.links.count)
+    }
+
+    // MARK: Input
+
+    static func now() -> Double { ProcessInfo.processInfo.systemUptime }
+
+    private func viewport() -> SpatialViewport { SpatialViewport(width: Double(size.width), height: Double(size.height)) }
+
+    private func handle(_ e: SpatialGestureEvent) {
+        for a in machine.handle(e) {
+            if case .began = a { focused = true; candidates = [] }
+            if case .tap(let x, let y) = a { tap(x, y); continue }
+            state.apply(a, viewport: viewport())
+        }
+    }
+
+    private func tap(_ x: Double, _ y: Double) {
+        guard let scene else { return }
+        let hits = labelCache.hits(generation: scene.generation, camera: state.camera)
+        if let id = SpatialPicking.label(at: x, y, in: hits) { select(id); return }
+        guard let patch = link.pickPatch(at: CGPoint(x: x, y: y)) else { return }
+        switch SpatialPicking.resolve(patch, sceneGeneration: scene.generation, idForPick: scene.id(forPick:)) {
+        case .nothing: break
+        case .hit(let id): select(id)
+        case .choose(let ids): candidates = ids; candidatePoint = CGPoint(x: x, y: y)
+        }
+    }
+
+    private func intent(_ i: SpatialIntent) {
+        switch i {
+        case .trace(let id): isolate(id)
+        case .restorePreviousView: restore()
+        default: onIntent(i)
+        }
+    }
+
+    /// Selection leaves the camera where it is.
+    private func select(_ id: SpatialID) { onIntent(.select(id)) }
+
+    private func focus(_ id: SpatialID) {
+        guard let scene, let c = SpatialNavigation.centre(of: id, in: (scene.centres, scene.curves)) else { return }
+        state.focus(on: c, now: Self.now())
+    }
+
+    private func isolate(_ id: SpatialID) {
+        guard let snapshot else { return }
+        let permitted = Set(snapshot.nodes.map(\.id))
+        var ids = (trace?(id) ?? SpatialNavigation.neighbourhood(of: id, in: snapshot)).intersection(permitted)
+        if let l = snapshot.link(id) { ids.formUnion([l.from, l.to]) }
+        guard !ids.isEmpty else { return }
+        state.isolate(root: id, ids: ids, now: Self.now())
+        onIntent(.trace(id))
+    }
+
+    private func restore() {
+        state.restore(now: Self.now())
+        onIntent(.restorePreviousView)
+    }
+
+    private func openSource() {
+        guard let s = shown, let id = s.selected else { return }
+        let key = s.node(id)?.origins.first ?? s.link(id)?.basis.first
+        if let key { onIntent(.inspectSource(key)) }
+    }
+
+    private func arrow(_ k: KeyEquivalent) -> KeyPress.Result {
+        let now = Self.now()
+        switch k {
+        case .leftArrow: state.step(yawSteps: -1, tiltSteps: 0, now: now)
+        case .rightArrow: state.step(yawSteps: 1, tiltSteps: 0, now: now)
+        case .upArrow: state.step(yawSteps: 0, tiltSteps: 1, now: now)
+        case .downArrow: state.step(yawSteps: 0, tiltSteps: -1, now: now)
+        default: return .ignored
+        }
+        return .handled
+    }
+
+    private func key(_ c: String) -> KeyPress.Result {
+        guard let s = shown else { return .ignored }
+        switch c {
+        case "+", "=": state.zoom(closer: true)
+        case "-": state.zoom(closer: false)
+        case "]": SpatialNavigation.step(from: s.selected, by: 1, in: s).map(select)
+        case "[": SpatialNavigation.step(from: s.selected, by: -1, in: s).map(select)
+        case "l": cycleLinks(s)
+        case "f": if let id = s.selected { focus(id) }
+        case "h": state.fit(now: Self.now())
+        case "b": state.goBack(now: Self.now())
+        case "t": if state.isolation != nil { restore() } else if let id = s.selected { isolate(id) }
+        case "o": openSource()
+        default: return .ignored
+        }
+        return .handled
+    }
+
+    /// L: from a record, its connections in turn; from a connection, its next sibling connection of the same record.
+    private func cycleLinks(_ s: SpatialSnapshot) {
+        guard let sel = s.selected else { return }
+        if s.node(sel) != nil {
+            if let first = SpatialNavigation.related(to: sel, in: s).first { select(first) }
+            return
+        }
+        guard let l = s.link(sel) else { return }
+        let siblings = SpatialNavigation.related(to: l.from, in: s)
+        guard let i = siblings.firstIndex(of: sel) else { return }
+        select(siblings[(i + 1) % siblings.count])
+    }
+
+    private func escape() -> KeyPress.Result {
+        if !candidates.isEmpty { candidates = []; return .handled }
+        if state.isolation != nil { restore(); return .handled }
+        if shown?.selected != nil { onIntent(.clearSelection); return .handled }
+        return .ignored
+    }
+
+    // MARK: Scene and clock
+
+    /// Laid out off the main actor; dropped if the request changed meanwhile (scope, filters, width class, depth).
+    private func build(_ request: SceneRequest) async {
+        guard let snap = request.snapshot else { scene = nil; labelCache.clear(); return }
         generation += 1
-        scene = SpatialScene.build(snapshot, compact: compact, spread: camera.spread, generation: generation)
+        let g = generation
+        let built = await Task.detached(priority: .userInitiated) {
+            SpatialScene.build(snap, compact: request.compact, spread: request.spread, generation: g)
+        }.value
+        guard !Task.isCancelled, g == generation, shown == request.snapshot else { return }
+        scene = built
+        if !previewShown && !reduceMotion {
+            previewShown = true
+            state.openingSweep(now: Self.now())
+        }
+    }
+
+    private func runClock() async {
+        lastTick = Self.now()
+        while state.isMoving && !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(16))
+            let now = Self.now()
+            state.tick(now: now, dt: now - lastTick)
+            lastTick = now
+        }
+    }
+
+    /// Another case, revision of authorisation, or no snapshot: cover and clear at once (never a stale frame).
+    private func scopeChanged(_ old: ScopeToken?, _ new: ScopeToken?) {
+        let lost = new == nil || old?.caseID != new?.caseID || old?.permissionEpoch != new?.permissionEpoch
+        guard lost else { return }
+        generation += 1
+        scene = nil
+        labelCache.clear()
+        candidates = []
+        // Nothing of the earlier case's view carries over (its trace, its Back stack, its framing).
+        if old?.caseID != new?.caseID { state.reset() } else { state.clearIsolation() }
     }
 }

@@ -17,6 +17,8 @@ public nonisolated enum SpatialMapFeature {
 
     public static let enabledKey = "spatialMapEnabled"
     public static let modeKey = "spatialMapMode"
+    /// The first-use opening sweep has been shown on this device (a local preference; never case data).
+    public static let previewShownKey = "spatialMapPreviewShown"
 
     /// How the map's drawing region is shown when the feature is on.
     public enum Mode: String, Sendable, CaseIterable, Identifiable {
