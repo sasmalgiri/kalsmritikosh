@@ -35,14 +35,14 @@ public final class SpatialSurfaceLink {
     }
 }
 
-/// What the surface draws: the scene (rebuilt only when its generation changes) and the camera (uniforms only).
+/// What the surface draws: the scene (uploaded only when its unique identity changes) and the camera (uniforms only).
 /// Without a scene the surface shows the empty midnight-navy stage with its floor grid.
 public struct OrbitSurfaceContent: Equatable {
     public var scene: SpatialScene?
     public var camera: OrbitCamera
     public init(scene: SpatialScene? = nil, camera: OrbitCamera = .home) { self.scene = scene; self.camera = camera }
     public static func == (a: OrbitSurfaceContent, b: OrbitSurfaceContent) -> Bool {
-        a.scene?.generation == b.scene?.generation && a.camera == b.camera
+        a.scene?.identity == b.scene?.identity && a.camera == b.camera
     }
 }
 

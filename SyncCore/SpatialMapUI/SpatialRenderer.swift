@@ -61,7 +61,8 @@ final class SpatialRenderer {
     private var meshes: [SpatialMeshKey: GPUMesh] = [:]
     private var instanceBuffer: MTLBuffer?
     private var tubeMesh: GPUMesh?
-    private var preparedGeneration: Int?
+    /// The identity of the scene whose buffers are uploaded (identity, not generation: a reused generation re-uploads).
+    private(set) var preparedIdentity: UInt64?
 
     /// Midnight navy #080F1E (sRGB), as a linear clear colour for the sRGB attachment.
     static let clear: MTLClearColor = {
@@ -149,10 +150,10 @@ final class SpatialRenderer {
         return out
     }
 
-    // MARK: Scene upload (only when the scene's generation changes)
+    // MARK: Scene upload (only when another scene — by its unique identity — is handed over)
 
     func prepare(_ scene: SpatialScene) {
-        guard preparedGeneration != scene.generation else { return }
+        guard preparedIdentity != scene.identity else { return }
         for b in scene.batches where meshes[b.mesh] == nil {
             if let m = upload(SpatialMeshes.data(b.mesh)) { meshes[b.mesh] = m }
         }
@@ -164,7 +165,7 @@ final class SpatialRenderer {
             }
         }
         tubeMesh = scene.tubes.indices.isEmpty ? nil : upload(scene.tubes)
-        preparedGeneration = scene.generation
+        preparedIdentity = scene.identity
     }
 
     private func upload(_ data: SpatialMeshData) -> GPUMesh? {
@@ -349,6 +350,6 @@ final class SpatialRenderer {
         let raw = out.contents().bindMemory(to: UInt32.self, capacity: pw * ph)
         let values = Array(UnsafeBufferPointer(start: raw, count: pw * ph))
         return SpatialPickPatch(generation: scene.generation, width: pw, height: ph, centreX: px - x0, centreY: py - y0,
-                                values: values, scale: scale)
+                                values: values, scale: scale, sceneIdentity: scene.identity)
     }
 }

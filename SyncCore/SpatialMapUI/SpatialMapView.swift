@@ -236,10 +236,10 @@ public struct SpatialMapView<Fallback: View>: View {
 
     private func tap(_ x: Double, _ y: Double) {
         guard let scene else { return }
-        let hits = labelCache.hits(generation: scene.generation, camera: state.camera)
+        let hits = labelCache.hits(identity: scene.identity, camera: state.camera)
         if let id = SpatialPicking.label(at: x, y, in: hits) { select(id); return }
         guard let patch = link.pickPatch(at: CGPoint(x: x, y: y)) else { return }
-        switch SpatialPicking.resolve(patch, sceneGeneration: scene.generation, idForPick: scene.id(forPick:)) {
+        switch SpatialPicking.resolve(patch, sceneGeneration: scene.generation, sceneIdentity: scene.identity, idForPick: scene.id(forPick:)) {
         case .nothing: break
         case .hit(let id): select(id)
         case .choose(let ids): candidates = ids; candidatePoint = CGPoint(x: x, y: y)
@@ -338,7 +338,7 @@ public struct SpatialMapView<Fallback: View>: View {
     /// Laid out off the main actor; dropped if the request changed meanwhile (scope, filters, width class, depth).
     private func build(_ request: SceneRequest) async {
         guard let snap = request.snapshot else { scene = nil; labelCache.clear(); return }
-        generation += 1
+        generation = SpatialSceneCounter.nextGeneration()
         let g = generation
         let built = await Task.detached(priority: .userInitiated) {
             SpatialScene.build(snap, compact: request.compact, spread: request.spread, generation: g)
@@ -365,7 +365,7 @@ public struct SpatialMapView<Fallback: View>: View {
     private func scopeChanged(_ old: ScopeToken?, _ new: ScopeToken?) {
         let lost = new == nil || old?.caseID != new?.caseID || old?.permissionEpoch != new?.permissionEpoch
         guard lost else { return }
-        generation += 1
+        generation = SpatialSceneCounter.nextGeneration()
         scene = nil
         labelCache.clear()
         candidates = []

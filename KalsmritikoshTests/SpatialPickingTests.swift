@@ -32,7 +32,7 @@ struct SpatialPickingTests {
     /// What a tap at `p` selects (the production path: pick patch → SpatialPicking.resolve).
     static func tap(_ r: SpatialRenderer, _ scene: SpatialScene, _ cam: OrbitCamera, _ vp: SpatialViewport, _ p: CGPoint) -> SpatialPickOutcome {
         guard let patch = r.pickPatch(scene: scene, camera: cam, viewport: vp, at: p) else { return .nothing }
-        return SpatialPicking.resolve(patch, sceneGeneration: scene.generation, idForPick: scene.id(forPick:))
+        return SpatialPicking.resolve(patch, sceneGeneration: scene.generation, sceneIdentity: scene.identity, idForPick: scene.id(forPick:))
     }
 
     /// A screen point where a tap selects exactly `id` (a node's centre; a link: points along its curve), or nil.
@@ -70,7 +70,7 @@ struct SpatialPickingTests {
         for (vp, compact) in views {
             for state in [SpatialFixture.CaseState.missing, .received] {
                 let snap = try SpatialFixture.snapshot(file, compact: compact, state: state)
-                // Each scene its own generation: the renderer re-uploads buffers only when the generation changes.
+                // Each scene its own generation (as the shell does); the renderer uploads by the scene's unique identity.
                 generation += 1
                 let scene = SpatialScene.build(snap, compact: compact, spread: 1, generation: generation)
                 for id in snap.nodes.map(\.id) + snap.links.map(\.id) {
@@ -130,5 +130,35 @@ struct SpatialPickingTests {
         if case .hit(let id) = outcome { #expect(trace.node(id) != nil || trace.link(id) != nil) }
         if case .choose(let ids) = outcome { #expect(ids.allSatisfy { trace.node($0) != nil || trace.link($0) != nil }) }
         #expect(outcome != .hit(a.id), "P-41 is outside the P-42 trace and cannot be tapped")
+    }
+
+    @Test("A reused generation cannot pick against a stale scene: the renderer re-uploads by identity and a patch resolves only in its own scene")
+    func reusedGenerationIsGuarded() throws {
+        let r = try Self.renderer()
+        let vp = SpatialViewport(width: 1036, height: 615)
+        let scope = ScopeToken(caseID: "gen", revision: "1", permissionEpoch: 1, filterGeneration: 1)
+        func node(_ id: String, u: Double) -> SpatialNode {
+            SpatialNode(id: SpatialID(caseID: "gen", originType: "t", recordID: id), kind: .document, title: id, subtitle: "",
+                        state: .established, origins: [], placement: SpatialPlacement(u: u, v: 0, depth: 0), radius: 34)
+        }
+        // Two different scenes built by careless callers with the SAME generation number.
+        let a = SpatialScene.build(try SpatialSnapshot(scope: scope, nodes: [node("left", u: -300)], links: []), compact: false, spread: 1, generation: 5)
+        let b = SpatialScene.build(try SpatialSnapshot(scope: scope, nodes: [node("right", u: 300)], links: []), compact: false, spread: 1, generation: 5)
+        #expect(a.generation == b.generation && a.identity != b.identity)
+        let centre = try #require(b.centres[b.pickIDs[0]])
+        let right = try #require(OrbitCamera.home.project(centre, in: vp))
+        let pt = CGPoint(x: right.x, y: right.y)
+        // Draw A, then B: B's buffers are uploaded although the generation did not change, so B's glyph is hit.
+        _ = r.pickPatch(scene: a, camera: .home, viewport: vp, at: pt)
+        #expect(r.preparedIdentity == a.identity)
+        #expect(Self.tap(r, b, .home, vp, pt) == .hit(b.pickIDs[0]))
+        #expect(r.preparedIdentity == b.identity)
+        // A patch drawn from B is refused by A's table (same generation, other identity) — never resolved as A's pick 1.
+        let patch = try #require(r.pickPatch(scene: b, camera: .home, viewport: vp, at: pt))
+        #expect(patch.value(patch.centreX, patch.centreY) == 1)
+        #expect(SpatialPicking.resolve(patch, sceneGeneration: a.generation, sceneIdentity: a.identity, idForPick: a.id(forPick:)) == .nothing)
+        // The shell's generation counter never repeats.
+        let g1 = SpatialSceneCounter.nextGeneration(), g2 = SpatialSceneCounter.nextGeneration()
+        #expect(g2 > g1)
     }
 }

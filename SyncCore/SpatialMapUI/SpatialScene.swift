@@ -10,7 +10,21 @@
 //
 
 import Foundation
+import os
 import simd
+
+/// Process-wide monotonic counters: scene identities (one per build) and scene generations (one per shell request). Every
+/// caller asks here, so no two scenes in the process share a generation from the shell or an identity from a build.
+public nonisolated enum SpatialSceneCounter {
+    private static let identities = OSAllocatedUnfairLock<UInt64>(initialState: 0)
+    private static let generations = OSAllocatedUnfairLock<Int>(initialState: 0)
+
+    /// A new scene identity (never 0, never reused in this process).
+    public static func next() -> UInt64 { identities.withLock { $0 += 1; return $0 } }
+
+    /// A new generation for a scene request (never reused in this process).
+    public static func nextGeneration() -> Int { generations.withLock { $0 += 1; return $0 } }
+}
 
 public nonisolated struct SpatialScene: Sendable {
 
@@ -20,6 +34,9 @@ public nonisolated struct SpatialScene: Sendable {
     }
 
     public let generation: Int
+    /// Unique per build in this process (never reused, whatever generation a caller passes): the renderer uploads by it
+    /// and a pick patch carries it, so a reused generation can never upload late or pick against another scene.
+    public let identity: UInt64
     public let snapshot: SpatialSnapshot
     public let compact: Bool
     public let spread: Double
@@ -107,7 +124,7 @@ public nonisolated struct SpatialScene: Sendable {
             start = i + 1
         }
         let instances = ordered.map(\.instance) + tubeInstances
-        return SpatialScene(generation: generation, snapshot: snapshot, compact: compact, spread: spread,
+        return SpatialScene(generation: generation, identity: SpatialSceneCounter.next(), snapshot: snapshot, compact: compact, spread: spread,
                             centres: centres, curves: curves, instances: instances, batches: batches,
                             tubes: tubes, tubeBase: ordered.count, pickIDs: pickIDs)
     }

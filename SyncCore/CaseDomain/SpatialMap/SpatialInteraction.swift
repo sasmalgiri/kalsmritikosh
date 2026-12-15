@@ -33,10 +33,15 @@ public nonisolated struct SpatialPickPatch: Sendable, Equatable {
     public let values: [UInt32]
     /// Pixels per point (the radius below is in pixels).
     public let scale: Double
+    /// The unique identity of the scene drawn (0: not stated). Checked as well as the generation, so a caller that reused a
+    /// generation number still cannot resolve one scene's pick numbers in another scene's table.
+    public let sceneIdentity: UInt64
 
-    public init(generation: Int, width: Int, height: Int, centreX: Int, centreY: Int, values: [UInt32], scale: Double) {
+    public init(generation: Int, width: Int, height: Int, centreX: Int, centreY: Int, values: [UInt32], scale: Double,
+                sceneIdentity: UInt64 = 0) {
         self.generation = generation; self.width = width; self.height = height
         self.centreX = centreX; self.centreY = centreY; self.values = values; self.scale = scale
+        self.sceneIdentity = sceneIdentity
     }
 
     public func value(_ x: Int, _ y: Int) -> UInt32 {
@@ -57,9 +62,12 @@ public nonisolated enum SpatialPicking {
     /// The neighbourhood sampled when the exact point is empty, in points.
     public static let neighbourhood = 6.0
 
-    /// Resolve a pick patch in the scene it was drawn for. `idForPick` is the scene's own table.
-    public static func resolve(_ patch: SpatialPickPatch, sceneGeneration: Int, idForPick: (UInt32) -> SpatialID?) -> SpatialPickOutcome {
+    /// Resolve a pick patch in the scene it was drawn for. `idForPick` is the scene's own table. With `sceneIdentity`, the
+    /// patch must also name that exact scene (a reused generation, or an unstated identity, resolves to nothing).
+    public static func resolve(_ patch: SpatialPickPatch, sceneGeneration: Int, sceneIdentity: UInt64? = nil,
+                               idForPick: (UInt32) -> SpatialID?) -> SpatialPickOutcome {
         guard patch.generation == sceneGeneration else { return .nothing }
+        if let sceneIdentity, patch.sceneIdentity != sceneIdentity { return .nothing }
         let exact = patch.value(patch.centreX, patch.centreY)
         if exact != 0 { return idForPick(exact).map { .hit($0) } ?? .nothing }
         let r = max(1, Int((neighbourhood * patch.scale).rounded()))

@@ -215,6 +215,12 @@ struct SpatialInteractionTests {
     func lateAndLabels() {
         let p = Self.patch(generation: 6) { _, _ in 1 }
         #expect(SpatialPicking.resolve(p, sceneGeneration: 7, idForPick: Self.idFor) == .nothing)
+        // A caller that reused the generation: the scene identity still has to match (an unstated identity does not).
+        let same = Self.patch(generation: 7) { _, _ in 1 }
+        #expect(SpatialPicking.resolve(same, sceneGeneration: 7, sceneIdentity: 42, idForPick: Self.idFor) == .nothing)
+        let named = SpatialPickPatch(generation: 7, width: 1, height: 1, centreX: 0, centreY: 0, values: [1], scale: 1, sceneIdentity: 42)
+        #expect(SpatialPicking.resolve(named, sceneGeneration: 7, sceneIdentity: 42, idForPick: Self.idFor) == .hit(Self.ids[0]))
+        #expect(SpatialPicking.resolve(named, sceneGeneration: 7, sceneIdentity: 43, idForPick: Self.idFor) == .nothing)
         let labels = [SpatialLabelHit(id: Self.ids[2], x: 10, y: 10, width: 50, height: 20, highlighted: false),
                       SpatialLabelHit(id: Self.ids[4], x: 40, y: 15, width: 50, height: 20, highlighted: true)]
         #expect(SpatialPicking.label(at: 20, 20, in: labels) == Self.ids[2])

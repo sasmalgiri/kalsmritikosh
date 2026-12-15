@@ -162,19 +162,19 @@ extension SpatialColor {
     nonisolated var swiftUI: Color { Color(.sRGB, red: srgb.x, green: srgb.y, blue: srgb.z, opacity: 1) }
 }
 
-/// The labels last drawn (their rectangles, for label taps), with the scene generation and camera they were laid out
-/// for — a tap uses them only while both still match what is on screen.
+/// The labels last drawn (their rectangles, for label taps), with the scene identity and camera they were laid out for —
+/// a tap uses them only while both still match what is on screen (identity, not generation: never reused).
 public final nonisolated class SpatialLabelCache: @unchecked Sendable {
     private let lock = NSLock()
-    private var stored: (generation: Int, camera: OrbitCamera, hits: [SpatialLabelHit])?
+    private var stored: (identity: UInt64, camera: OrbitCamera, hits: [SpatialLabelHit])?
     public init() {}
 
-    func store(generation: Int, camera: OrbitCamera, hits: [SpatialLabelHit]) {
-        lock.lock(); stored = (generation, camera, hits); lock.unlock()
+    func store(identity: UInt64, camera: OrbitCamera, hits: [SpatialLabelHit]) {
+        lock.lock(); stored = (identity, camera, hits); lock.unlock()
     }
-    public func hits(generation: Int, camera: OrbitCamera) -> [SpatialLabelHit] {
+    public func hits(identity: UInt64, camera: OrbitCamera) -> [SpatialLabelHit] {
         lock.lock(); defer { lock.unlock() }
-        guard let s = stored, s.generation == generation, s.camera == camera else { return [] }
+        guard let s = stored, s.identity == identity, s.camera == camera else { return [] }
         return s.hits
     }
     public func clear() { lock.lock(); stored = nil; lock.unlock() }
@@ -196,7 +196,7 @@ struct SpatialOverlay: View {
             let vp = SpatialViewport(width: Double(size.width), height: Double(size.height))
             if let scene {
                 let labels = Self.draw(&ctx, scene: scene, camera: camera, vp: vp, selected: selected, showLabels: showLabels, style: style)
-                cache?.store(generation: scene.generation, camera: camera, hits: labels.map {
+                cache?.store(identity: scene.identity, camera: camera, hits: labels.map {
                     SpatialLabelHit(id: $0.id, x: Double($0.rect.minX), y: Double($0.rect.minY), width: Double($0.rect.width),
                                     height: Double($0.rect.height), highlighted: $0.highlighted)
                 })
