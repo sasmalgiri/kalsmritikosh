@@ -42,8 +42,8 @@ migration, sync event or custody entry for the flag, the mode or the camera.
 | 2 · Reference renderer | camera, meshes, tubes, lighting, depth; 15 poses | **done on the Mac (offscreen, fixture)**; iOS compiles (default.metallib in the simulator and device builds), iOS renders unverified (no simulator runtime here, no device); live visual sign-off by the owner open |
 | 3 · Interaction | picking, inspection, gestures, Fit, trace, motion, keyboard/list | **done on the Mac (unit + GPU tests, fixture)**; iOS compiles, iOS run on CI; live pointer/touch, VoiceOver and Dynamic Type checks by a person open (stage 7) |
 | 4 · Live Mac map | displayed projection + filtered result, selection, inspector, history | **done (unit level, Mac)**; not yet walked in the running app with the flag on |
-| 5 · Live mobile map | typed board links, full-screen route, permission-checked deep links | **open** |
-| 6 · Evidence rules | shared financial interpretation in all consumers, source checks, invalidation, export gates | **partial** (§6.2 resolver) |
+| 5 · Live mobile map | typed board links, full-screen route, permission-checked deep links | **done (logic tested on the Mac host; iOS on CI)**; the screens compile for iOS; no device, simulator run, person or recording yet |
+| 6 · Evidence rules | shared financial interpretation in all consumers, source checks, invalidation, export gates | **done for the map consumers (automated, Mac host; iOS on CI)**; phone R-19 → P-42 link needs a typed original-transaction reference (not recorded on the phone yet); the forensic tracing schedule keeps its own explicit `reversalOf` rule (FAReversalRule) — not yet folded into CaseSettlementRule |
 | 7 · Qualification | devices, accessibility, localisation, offline, scale, rollback, review packet | **open** |
 
 ## Shared core (§3, §4.3, §4.4) — `SyncCore/CaseDomain/SpatialMap/`
@@ -119,9 +119,12 @@ the runner's Xcode lacks it (Xcode 26+ ships it separately; this Mac needed it t
 | First acceptance journey (§1) steps 1–5 | partial — steps 1–3 and 5 have their building blocks (selection, edge facts, trace isolate/restore, mode switch keeping state); page-3 receipt/alteration in all consumers is stage 6; no recorded run |
 | Live Mac map from displayed projection/result, history revision, selection round-trip | **done (unit)** — MacSpatialAdapterTests 6/6 |
 | Path search / neighbours / highlights constrained to allowed nodes AND links | **done** — CaseMapPathScope; Tools ▸ relationship patterns use the view's scope |
-| Live mobile map from the authorised board, typed links, full-screen route, deep links | open (stage 5) |
+| Live mobile map from the authorised board, typed links, full-screen route, deep links | **done (unit/store level)** — ViewerSpatialAdapterTests 5/5 (stage 5) |
 | §6.2 shared settlement resolver: money matrix (refund without target, other account, other currency, partial, duplicate import, duplicate debit ID, receipt, missing invoice, incomplete statement, conflicting credit) | done (2bf9854f; 13/13 matrix, INV-2041 missing/received/altered 3/3) |
-| §6.2 items 5–6 in every consumer (map, inspector, outputs; dependency invalidation on basis/access change) | open (stage 6) |
+| §6.2 items 5–6 in every consumer (map, inspector, outputs; dependency invalidation on basis/access change) | **done for map, list and inspector on both hosts** (stage 6; same snapshot feeds list and selection card); outputs: unchanged export authority (frozen map + evidence table); phone job report's tracing schedule uses FAReversalRule (see stage 6 notes) |
+| §1 journey step 4 (receive page 3, inspect R-19 → P-42, change the copy, reliance withdrawn) | **automated** at shared level (fixture through the production rules) and on the phone store (as a person records it); no recorded on-screen run |
+| Production matrix: Scope and history / Source failures / Graph quality | **automated** (model level; see stage 6); live on-screen check by a person open |
+| Production matrix: Cross-view, Offline and privacy, Recovery, Export, Performance | open (stage 7) except the parts named under stages 4–6 |
 | Accessibility list equivalent, VoiceOver, Dynamic Type, localisation of new 3D text, RTL | partial — shell strings in 11 languages; the rest stage 3/7 |
 | Performance (100/200 … 2,000/4,000), offline/privacy, recovery, export | open (stage 7) |
 | Visual sign-off vs HTML on each platform; physical devices | open (owner / stage 7) |
@@ -173,9 +176,85 @@ excluded intermediary → no path, no count; history revision vs live). Existing
 Not verified here: the running app with the flag on (no walk recorded for 3D yet); large live cases (performance is
 stage 7); iOS is untouched by stage 4 (the shared code did not change).
 
+## Scene generation guard — `60413fc7`
+
+The renderer uploaded a scene only when the caller's generation number changed, so two different scenes built with the
+same number (a careless caller, a test) could be drawn or picked against stale buffers. Now every `SpatialScene.build`
+takes a unique process-wide `identity` (`SpatialSceneCounter.next()`); the renderer uploads by identity, the surface redraws
+on it, the label cache is keyed by it, every pick patch carries it and `SpatialPicking.resolve(…, sceneIdentity:)` refuses
+a patch of another scene even with a matching generation. The shell (used by the Mac and phone adapters) takes its
+generations from `SpatialSceneCounter.nextGeneration()`. Test: `SpatialPickingTests/reusedGenerationIsGuarded` (GPU) and
+`SpatialInteractionTests/lateAndLabels` (unit) — pass on the Mac.
+
+## Stage 5 — live iPhone/iPad map (§2 Viewer rows, §3 step 1, §5) — `8ba92d75`
+
+| Part | What |
+|---|---|
+| Board (`KalsmritikoshViewer/CaseBoard.swift`) | `BoardMapEdge` typed at its creation sites: relation (finding → evidence via citation, conflict → evidence via account, enquiry → conflict, request → enquiry, request → evidence via received item, chronology → evidence via citation), basis kind + ID, source version, part, locator, span, stance, status (`sourceChanged` while the cited passage has an open review flag). Keyed by relation + generating record + basis, so two citations stay two edges. Only edges whose two ends are board records are kept (a hidden item leaves no edge, ID or link count in the 2D summary either). The board carries its case revision. |
+| Adapter (`ViewerSpatialAdapter.swift`, logic also compiled into the Mac test target) | `CaseStore.spatialMap` = ONE authorised `board` read + the role + the person's hidden-item set (digest only). No store enumeration by the renderer. Stable compound IDs. Records by the board's kinds (unsupported kinds: neutral solid with the translated label). Missing things only with a basis: outstanding request items ("Asks for") and pages the pages' own numbering expects ("Expects"), both unresolved. Money lines, the reference and credit → debit links only from the shared settlement rule; net movement only when the rule computes one. Scope = case + context revision + permission epoch (role + hidden set) + dependency digest. Actions by role (open record, open source, review the changed source for review/work roles) as `CaseDeepLink`s; before opening, the screen reads the map again and `permits` the link, then `CaseStore.resolve` checks the role at that moment. |
+| Screen | "Open 3D map" (flag on) under the unchanged one-/two-hop summary opens the whole case map around the focus. iPhone: full-screen scene, Back, Fit and a compact View menu (zoom, labels, depth stops 0/50/100/165 %, auto orbit, List) with 44-pt targets (`SpatialMapView` chrome `.touch`); a bottom panel below the scene (title, status, reason, Trace, Focus, Open source; More: basis, versions, actions). The one-finger orbit never starts in the leading 24 pt (system back). iPad: inspector beside the scene when the map keeps ≥ 620 pt in regular width, else the panel; the selection is kept outside the layout. Authorisation loss clears the map and states the reason. 69 Viewer strings, ten languages (needs_review). |
+
+Tests: `ViewerSpatialAdapterTests` 5/5 (Mac host) — typed links, two citations = two links, stable IDs, gap with basis,
+deep links resolved by the store; restricted HR witness note absent for a viewer (no record, link end, basis, row, ID,
+count or restored selection; deep link refused) and present for the investigator; role change / revoke / contributor /
+reviewer epochs and review actions; unsupported kinds; phone/iPad size classes at model level. In
+`ci/ios-viewer-tests.sh` (iOS run on CI, not run here — no simulator runtime).
+
+Not verified here: the screens on an iPhone or iPad (no simulator runtime, no device): portrait/landscape, split view,
+pointer + touch together, gesture conflicts with scrolling and the system back gesture, VoiceOver, Dynamic Type.
+
+## Stage 6 — evidence rules (§6.1–§6.3) — `641235d2`
+
+| Part | What |
+|---|---|
+| `SpatialEvidenceRules` (shared) | source check → record / link state; credit → original link only when the settlement rule linked it (verb from its state); `Integrity` keeps file check, relationship basis and human review apart; `moneyKind` (debit / credit / question / document from `CaseMoneyDirection`) used by BOTH adapters — the Mac map drew a refund as a debit coin before (`CaseMapMoney.kind`); `dependencyDigest` of every shown state, reason and basis in BOTH adapters' scope token |
+| `SpatialScopeChange` (shared) | the shell's single rule for a new scope token: another case / from nothing → reset; another permission epoch / no snapshot → clear frame, labels, picks, candidates, trace; another revision or filter generation → rebuild |
+| Export | unchanged: the frozen map + evidence table through the existing output service. The 3D map raises no export intent and has no image export; a test fails to compile if an intent or command is added, and another fails if shipped 3D code mentions the fixture, a harness, a simulation or export |
+
+Tests (Mac host; the three shared/phone suites also in `ci/ios-viewer-tests.sh`):
+- `SpatialEvidenceJourneyTests` 8/8 — INV-2041 through the production rules (SHA-256 file check → observations →
+  CaseSettlementRule → SpatialEvidenceRules), compared with the JSON's own `states` table: missing (e8/e9/e10 unresolved,
+  no arrowheads in the built scene, gross ₹20,000, no net, nothing invented), received (Contains / Records / Reverses,
+  R-19 → P-42 on the line naming it, net ₹10,000 over P-41, P-42, R-19), altered (page 3 failed → on hold, reliance
+  withdrawn, net invalidated, no P-41 link, earlier assessment and expected digest kept); the six-item trace with only
+  e1, e3, e5, e9, e10 in every state; integrity apart; ALCOA++ rows; scope changes; no harness or export in shipped code.
+- `ViewerSpatialJourneyTests` 3/3 — the same journey recorded on the phone's encrypted store as a person would (two
+  pages, two debits, a request; page 3 received as a new version; then an altered copy): gap and request, received item,
+  net ₹10,000 equal to the shared rule's figure, flag with both versions, nothing upgraded by re-reading or a relaunch;
+  a restricted statement absent for a viewer; an unclassified credit without a link; source failures (pending page,
+  superseded passage, requested-not-received, missing record, denied after revoke, recovered only through
+  `closeReviewFlag`).
+- `SpatialGraphQualityTests` 5/5 — empty, one record, disconnected, parallel (both directions), cycles, self-links,
+  coincident endpoints, long names, unknown kinds, group nodes, duplicate / dangling IDs refused.
+- `MacSpatialAdapterTests` +2 (8/8) — on a real case file: refund = credit, payment = debit, invoice = document, no link
+  between them (the Mac's `settlesRecordID` is never drawn as a reversal); a status change with the same IDs changes the
+  scope token.
+- Regression: map, history, money and spatial suites 216/216 on the Mac.
+
+ALCOA++ rows: Accurate, Complete, Consistent, Original, Traceable, Verifiable, Reliable — automated (shared level);
+Available (an unavailable item says so) and Enduring (versions kept in the flag) — automated on the phone store.
+Attributable (who recorded a disputed link), Legible (original passage at its locator on screen), Contemporaneous (event /
+capture / review times on the map) — not automated by this work; they rely on the existing records and screens.
+
+Differences found and left as they are (honest limits, not hidden):
+- The phone records no original-transaction reference on a chronology line, so on the phone R-19 → P-42 is never
+  drawn as supported; the credit says why. Closing this needs a typed field (a phone schema version, with old-reader,
+  backup and restore tests) — not done here.
+- The forensic accountant's tracing schedule (`fa.tracing-schedule`, phone job report) uses `FAReversalRule` with its own
+  explicit `reversalOf` — a second rule of the same intent (an explicit original is required) that is not yet the
+  shared `CaseSettlementRule`.
+
+Builds on 2026-12-16 after stage 6: Mac build-for-testing; iOS build-for-testing (generic iOS Simulator); iOS Debug build
+for a generic device (unsigned). Guards clean; l10n check 0; model-name grep 25.
+
+Not verified here: any of this on screen (no recorded run of the journey on the Mac or a device); iOS test runs (CI).
+
 ## Next
 
-Stage 5 (live mobile map: typed board links, full-screen route, permission-checked deep links), stage 6 (shared
-financial interpretation and source checks in every consumer, dependency invalidation, export gates; the page-3
-receive/alter journey), stage 7 (devices, accessibility by a person, localisation review, offline, scale 100/200 …
-2,000/4,000, rollback, review packet, owner visual sign-off).
+Stage 7 (qualification): physical devices (iPhone, iPad, older Mac; portrait/landscape, split view, pointer + touch),
+accessibility by a person (VoiceOver, Dynamic Type, Increase Contrast, RTL where supported), native review of the ten
+machine translations, offline/airplane-mode and diagnostics checks, recovery (rotate, background, revoke mid-load,
+missing Metal device), scale 100/200 … 2,000/4,000 with frame-time and memory measurements, archived builds loading the
+default Metal library on both platforms, the disabled path verified on the same build, rollback procedure, the review
+packet with three platform recordings, and the owner's visual sign-off against the HTML. Also from stages 5–6: the
+phone's typed original-transaction reference and folding FAReversalRule into the shared rule.
