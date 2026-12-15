@@ -160,6 +160,34 @@ public nonisolated struct CaseMapPathResult: Codable, Sendable, Equatable {
     }
 }
 
+/// 3D kit §2 (owner instructions 2026-12-15) — what a view permits a path search, neighbour list or highlight to use: the
+/// records AND the links it shows. Anything outside is never followed, reached, returned or counted, so an excluded
+/// intermediary (folded, hidden, filtered or unauthorised) cannot produce a visible path or leak through a count.
+public nonisolated struct CaseMapPathScope: Sendable, Equatable {
+    public let nodes: Set<CaseMapNodeID>
+    public let links: Set<String>
+    public init(nodes: Set<CaseMapNodeID>, links: Set<String>) { self.nodes = nodes; self.links = links }
+
+    /// The scope of a view: its shown records and the links it shows between them.
+    public init(_ r: CaseMapViewResult) { self.init(nodes: Set(r.shown), links: Set(r.links)) }
+
+    public func allows(_ l: CaseMapLink) -> Bool { links.contains(l.id) && nodes.contains(l.from) && nodes.contains(l.to) }
+
+    /// The permitted neighbours of a record (stable order), through permitted links only.
+    public func neighbours(of id: CaseMapNodeID, in p: CaseMapProjection) -> [CaseMapNodeID] {
+        guard nodes.contains(id) else { return [] }
+        var out = Set<CaseMapNodeID>()
+        for l in p.links(of: id) where allows(l) { out.insert(l.from == id ? l.to : l.from) }
+        return out.sorted()
+    }
+
+    /// The links to highlight for a record: its permitted links only.
+    public func highlighted(for id: CaseMapNodeID, in p: CaseMapProjection) -> Set<String> {
+        guard nodes.contains(id) else { return [] }
+        return Set(p.links(of: id).filter(allows).map(\.id))
+    }
+}
+
 public nonisolated enum CaseMapPathSearch {
 
     static func rank(_ c: CaseMapCertainty) -> Int {
@@ -173,11 +201,13 @@ public nonisolated enum CaseMapPathSearch {
     }
 
     /// Enumerate simple paths (no record twice) breadth-first, shortest first, within the declared bounds.
-    public static func run(_ q: CaseMapPathQuery, in p: CaseMapProjection) -> Result<CaseMapPathResult, CaseMapPathError> {
+    /// With `scope`, candidates are constrained to its records and links BEFORE each traversal step: a link or record
+    /// outside it is skipped without being examined or counted (no step, no "not followed" reason, no reached record).
+    public static func run(_ q: CaseMapPathQuery, in p: CaseMapProjection, scope: CaseMapPathScope? = nil) -> Result<CaseMapPathResult, CaseMapPathError> {
         let problems = q.problems
         guard problems.isEmpty else { return .failure(.rejected(problems)) }
-        guard p.node(q.from) != nil else { return .failure(.notInMap("start")) }
-        if let to = q.to, p.node(to) == nil { return .failure(.notInMap("end")) }
+        guard p.node(q.from) != nil, scope?.nodes.contains(q.from) ?? true else { return .failure(.notInMap("start")) }
+        if let to = q.to, p.node(to) == nil || !(scope?.nodes.contains(to) ?? true) { return .failure(.notInMap("end")) }
         let types = Set(q.linkTypes)
         let through = q.throughKinds.map(Set.init)
         var notFollowed: [String: Int] = [:]
@@ -198,6 +228,7 @@ public nonisolated enum CaseMapPathSearch {
             for path in frontier {
                 guard let here = path.nodes.last else { continue }
                 for l in p.links(of: here).sorted(by: { $0.id < $1.id }) {
+                    if let scope, !scope.allows(l) { continue }   // outside the view: never examined, never counted
                     steps += 1
                     if steps > q.maxSteps { stepLimit = true; break outer }
                     examined.insert(l.id)

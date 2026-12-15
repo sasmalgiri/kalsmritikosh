@@ -147,7 +147,8 @@ struct CaseMapWorkspaceView: View {
         .sheet(item: $tools) { t in
             CaseMapToolsPanel(model: model, projection: map.projection, service: service, tool: t,
                               close: { tools = nil; Task { await reload() } },
-                              open: { id in tools = nil; _ = map.reveal(id) })
+                              open: { id in tools = nil; _ = map.reveal(id) },
+                              pathScope: map.result.map(CaseMapPathScope.init))
                 .modifier(ConsentSheets(nested: true))
         }
         .sheet(item: $openSource) { target in CitationSourceSheet(target: target) { openSource = nil } }

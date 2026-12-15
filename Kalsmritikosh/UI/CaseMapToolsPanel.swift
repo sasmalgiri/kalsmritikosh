@@ -197,6 +197,8 @@ struct CaseMapToolsPanel: View {
     let close: () -> Void
     /// Shows a record on the map (the workspace closes the panel and reveals it); nil: no map behind the panel.
     var open: ((CaseMapNodeID) -> Void)? = nil
+    /// 3D kit §2 — what the map's current view permits relationship paths to use (nil: the whole projection).
+    var pathScope: CaseMapPathScope? = nil
     @State private var showMore = false
 
     private func toolRow(_ t: CaseMapTool) -> some View {
@@ -270,7 +272,7 @@ struct CaseMapToolsPanel: View {
         case .team: CaseTeamWorkTool(caseID: model.caseID, actor: model.actor, open: open)
         case .teamFolder: CaseTeamFolderTool(caseID: model.caseID, actor: model.actor)
         case .people: CasePeopleRolesTool(caseID: model.caseID, actor: model.actor)
-        case .patterns: CasePatternTool(caseID: model.caseID, actor: model.actor, projection: projection)
+        case .patterns: CasePatternTool(caseID: model.caseID, actor: model.actor, projection: projection, scope: pathScope)
         case .history: CaseHistorySetTool(caseID: model.caseID, actor: model.actor, service: service, open: open)
         case .closing: CaseMapClosingTool(caseID: model.caseID, actor: model.actor, service: service, open: open)
         case .briefings: CaseBriefingsTool(caseID: model.caseID, actor: model.actor, service: service)
@@ -1014,6 +1016,9 @@ struct CasePatternTool: View {
     let caseID: UUID
     let actor: String
     let projection: CaseMapProjection?
+    /// 3D kit §2 — the view's permitted records and links: the pickers offer only them and the search follows only them,
+    /// so a folded, hidden or filtered record can neither carry a path nor show in a count.
+    var scope: CaseMapPathScope? = nil
     @State private var from: CaseMapNodeID?
     @State private var to: CaseMapNodeID?
     @State private var lines: [String] = []
@@ -1026,11 +1031,11 @@ struct CasePatternTool: View {
             if let p = projection, p.nodes.count > 1 {
                 Picker("From", selection: $from) {
                     Text("Choose an item").tag(CaseMapNodeID?.none)
-                    ForEach(p.nodes) { n in Text("\(n.kind.label): \(String(n.title.prefix(60)))").tag(Optional(n.id)) }
+                    ForEach(choices(p)) { n in Text("\(n.kind.label): \(String(n.title.prefix(60)))").tag(Optional(n.id)) }
                 }
                 Picker("To", selection: $to) {
                     Text("Any item").tag(CaseMapNodeID?.none)
-                    ForEach(p.nodes) { n in Text("\(n.kind.label): \(String(n.title.prefix(60)))").tag(Optional(n.id)) }
+                    ForEach(choices(p)) { n in Text("\(n.kind.label): \(String(n.title.prefix(60)))").tag(Optional(n.id)) }
                 }
                 HStack {
                     Button("Find paths") { find(p) }.caseMapControlHelp("Find paths")
@@ -1059,7 +1064,7 @@ struct CasePatternTool: View {
         guard let from else { return }
         var q = CaseMapPathQuery(from: from, to: to)
         if deeper { q.maxLength = Self.deeperLength; q.maxSteps = Self.deeperSteps }   // Unified path GRAPH-13 (owner 2026-11-22, round 2) — not tested yet.
-        switch CaseMapPathSearch.run(q, in: p) {
+        switch CaseMapPathSearch.run(q, in: p, scope: scope) {
         case .success(let r): lines = r.lines; lastQuery = q; state = .ready
         case .failure(let e):
             lastQuery = nil
@@ -1068,6 +1073,10 @@ struct CasePatternTool: View {
             case .notInMap(let what): state = .empty(what: String(localized: "\(what) is not on the map now.", bundle: L10n.bundle), next: String(localized: "Choose Refresh on the map, then pick the items again.", bundle: L10n.bundle))
             }
         }
+    }
+    private func choices(_ p: CaseMapProjection) -> [CaseMapNode] {
+        guard let scope else { return p.nodes }
+        return p.nodes.filter { scope.nodes.contains($0.id) }
     }
     /// Unified path GRAPH-13 (owner 2026-11-22, round 2) — not tested yet. "Search deeper" bounds (Connections uses 8 steps).
     static let deeperLength = 8
