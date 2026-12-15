@@ -2,45 +2,338 @@
 //  SpatialRenderer.swift
 //  SyncCore (shared by the Mac app and the iPhone/iPad app)
 //
-//  Owner instructions 2026-12-15, 3D kit §4.1 — made once per surface: the device and command queue. Stage 1 clears the
-//  viewport to midnight navy (#080F1E) in an sRGB colour attachment with a depth32Float attachment (clear depth 1).
+//  Owner instructions 2026-12-15, 3D kit §4.1 — made ONCE per surface: the device, queue, pipelines (colour, pick,
+//  background, grid), depth states, the canonical mesh cache and reusable buffers. Draw order: background glow, opaque
+//  meshes and tubes with depth (depth32Float, clear 1, less-than, writes on), then the floor grid depth-tested without
+//  writing, so a decorative line never covers nearer evidence. sRGB colour attachment, 4× MSAA everywhere it draws.
+//  Picking renders the same instances with the same transforms into an r32Uint attachment (cleared to 0) with its own
+//  depth, on demand, and returns only the frame-local pick number; the caller resolves it in the matching scene.
+//  Viewport math is in POINTS (OrbitCamera); the pixel scale is applied once here for attachments and pick coordinates.
+//  Any device, library or pipeline failure is reported, and the host shows its existing map or list with Retry.
 //
 
+import CoreGraphics
 import Foundation
 import MetalKit
+import simd
+
+/// Must match `SpatialUniforms` in SpatialShaders.metal.
+nonisolated struct SpatialUniforms {
+    var viewProjection: simd_float4x4
+    var eye: SIMD4<Float>
+    var lightDirection0: SIMD4<Float>
+    var lightDirection1: SIMD4<Float>
+    var lightDirection2: SIMD4<Float>
+    var lightColor0: SIMD4<Float>
+    var lightColor1: SIMD4<Float>
+    var lightColor2: SIMD4<Float>
+    var sky: SIMD4<Float>
+    var ground: SIMD4<Float>
+    var specular: SIMD4<Float>
+    var viewport: SIMD4<Float>
+    var glow: SIMD4<Float>
+}
+
+/// Must match `SpatialGridVertex` in SpatialShaders.metal (16 bytes).
+nonisolated struct SpatialGridVertex {
+    var x, y, z, alpha: Float
+}
 
 @MainActor
 final class SpatialRenderer {
+    static let sampleCount = 4
+    static let colorFormat = MTLPixelFormat.bgra8Unorm_srgb
+    static let depthFormat = MTLPixelFormat.depth32Float
+
     let device: MTLDevice
     let queue: MTLCommandQueue
+    private let colorPipeline: MTLRenderPipelineState
+    private let pickPipeline: MTLRenderPipelineState
+    private let backgroundPipeline: MTLRenderPipelineState
+    private let gridPipeline: MTLRenderPipelineState
+    private let depthWrite: MTLDepthStencilState
+    private let depthTestOnly: MTLDepthStencilState
+    private let depthOff: MTLDepthStencilState
+    private let grid: MTLBuffer
+    private let gridCount: Int
+
+    private struct GPUMesh { let vertices: MTLBuffer; let indices: MTLBuffer; let count: Int }
+    private var meshes: [SpatialMeshKey: GPUMesh] = [:]
+    private var instanceBuffer: MTLBuffer?
+    private var tubeMesh: GPUMesh?
+    private var preparedGeneration: Int?
 
     /// Midnight navy #080F1E (sRGB), as a linear clear colour for the sRGB attachment.
     static let clear: MTLClearColor = {
-        func linear(_ c: Double) -> Double { c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
-        return MTLClearColor(red: linear(8 / 255), green: linear(15 / 255), blue: linear(30 / 255), alpha: 1)
+        let l = SpatialColor(hex: 0x080f1e).linear
+        return MTLClearColor(red: l.x, green: l.y, blue: l.z, alpha: 1)
     }()
 
-    private init(device: MTLDevice, queue: MTLCommandQueue) {
+    private init(device: MTLDevice, queue: MTLCommandQueue, pipelines: [MTLRenderPipelineState],
+                 depth: [MTLDepthStencilState], grid: MTLBuffer, gridCount: Int) {
         self.device = device; self.queue = queue
+        colorPipeline = pipelines[0]; pickPipeline = pipelines[1]; backgroundPipeline = pipelines[2]; gridPipeline = pipelines[3]
+        depthWrite = depth[0]; depthTestOnly = depth[1]; depthOff = depth[2]
+        self.grid = grid; self.gridCount = gridCount
     }
 
-    static func make(for view: MTKView) -> Result<SpatialRenderer, SpatialRenderFailure> {
-        guard let device = MTLCreateSystemDefaultDevice() else { return .failure(.noDevice) }
+    /// Make the renderer (and configure `view` when given). Every failure is typed; nothing is half-made.
+    static func make(for view: MTKView? = nil, device given: MTLDevice? = nil) -> Result<SpatialRenderer, SpatialRenderFailure> {
+        guard let device = given ?? MTLCreateSystemDefaultDevice() else { return .failure(.noDevice) }
         guard let queue = device.makeCommandQueue() else { return .failure(.noQueue) }
-        view.device = device
-        view.colorPixelFormat = .bgra8Unorm_srgb
-        view.depthStencilPixelFormat = .depth32Float
-        view.clearDepth = 1
-        view.clearColor = clear
-        return .success(SpatialRenderer(device: device, queue: queue))
+        guard let library = device.makeDefaultLibrary(),
+              let vertex = library.makeFunction(name: "spatial_vertex"),
+              let fragment = library.makeFunction(name: "spatial_fragment"),
+              let pickFragment = library.makeFunction(name: "spatial_pick_fragment"),
+              let bgVertex = library.makeFunction(name: "spatial_background_vertex"),
+              let bgFragment = library.makeFunction(name: "spatial_background_fragment"),
+              let gridVertex = library.makeFunction(name: "spatial_grid_vertex"),
+              let gridFragment = library.makeFunction(name: "spatial_grid_fragment") else { return .failure(.noLibrary) }
+        func pipeline(_ v: MTLFunction, _ f: MTLFunction, color: MTLPixelFormat, samples: Int, blend: Bool) -> MTLRenderPipelineState? {
+            let d = MTLRenderPipelineDescriptor()
+            d.vertexFunction = v; d.fragmentFunction = f
+            d.colorAttachments[0].pixelFormat = color
+            d.depthAttachmentPixelFormat = depthFormat
+            d.rasterSampleCount = samples
+            if blend {
+                d.colorAttachments[0].isBlendingEnabled = true
+                d.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
+                d.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
+                d.colorAttachments[0].sourceAlphaBlendFactor = .one
+                d.colorAttachments[0].destinationAlphaBlendFactor = .oneMinusSourceAlpha
+            }
+            return try? device.makeRenderPipelineState(descriptor: d)
+        }
+        guard let color = pipeline(vertex, fragment, color: colorFormat, samples: sampleCount, blend: false),
+              let pick = pipeline(vertex, pickFragment, color: .r32Uint, samples: 1, blend: false),
+              let background = pipeline(bgVertex, bgFragment, color: colorFormat, samples: sampleCount, blend: false),
+              let gridState = pipeline(gridVertex, gridFragment, color: colorFormat, samples: sampleCount, blend: true)
+        else { return .failure(.noPipeline) }
+        func depthState(_ compare: MTLCompareFunction, write: Bool) -> MTLDepthStencilState? {
+            let d = MTLDepthStencilDescriptor()
+            d.depthCompareFunction = compare; d.isDepthWriteEnabled = write
+            return device.makeDepthStencilState(descriptor: d)
+        }
+        let gridVertices = Self.gridVertices()
+        guard let dw = depthState(.less, write: true), let dt = depthState(.less, write: false),
+              let off = depthState(.always, write: false),
+              let gridBuffer = device.makeBuffer(bytes: gridVertices, length: MemoryLayout<SpatialGridVertex>.stride * gridVertices.count)
+        else { return .failure(.noPipeline) }
+        if let view {
+            view.device = device
+            view.colorPixelFormat = colorFormat
+            view.depthStencilPixelFormat = depthFormat
+            view.sampleCount = sampleCount
+            view.clearDepth = 1
+            view.clearColor = clear
+        }
+        return .success(SpatialRenderer(device: device, queue: queue, pipelines: [color, pick, background, gridState],
+                                        depth: [dw, dt, off], grid: gridBuffer, gridCount: gridVertices.count))
     }
 
-    func draw(in view: MTKView, content: OrbitSurfaceContent) {
-        guard view.drawableSize.width >= 1, view.drawableSize.height >= 1,
+    /// The reference's floor: world level −305, 60-unit spacing, ±16 lines each way, fading with distance from centre.
+    static func gridVertices() -> [SpatialGridVertex] {
+        var out: [SpatialGridVertex] = []
+        let level: Float = -305
+        for axis in 0..<2 {
+            for i in -16...16 {
+                for j in -15...16 {
+                    for k in [j - 1, j] {
+                        let a = Float(axis == 1 ? i : k) * 60, b = Float(axis == 1 ? k : i) * 60
+                        let v = max(0, 1 - Float(hypot(Double(i), Double(j))) / 16)
+                        out.append(SpatialGridVertex(x: a, y: level, z: b, alpha: v * 0.29))
+                    }
+                }
+            }
+        }
+        return out
+    }
+
+    // MARK: Scene upload (only when the scene's generation changes)
+
+    func prepare(_ scene: SpatialScene) {
+        guard preparedGeneration != scene.generation else { return }
+        for b in scene.batches where meshes[b.mesh] == nil {
+            if let m = upload(SpatialMeshes.data(b.mesh)) { meshes[b.mesh] = m }
+        }
+        let bytes = MemoryLayout<SpatialInstance>.stride * max(scene.instances.count, 1)
+        if (instanceBuffer?.length ?? 0) < bytes { instanceBuffer = device.makeBuffer(length: bytes * 2) }
+        if let buffer = instanceBuffer, !scene.instances.isEmpty {
+            scene.instances.withUnsafeBytes { raw in
+                if let base = raw.baseAddress { buffer.contents().copyMemory(from: base, byteCount: raw.count) }
+            }
+        }
+        tubeMesh = scene.tubes.indices.isEmpty ? nil : upload(scene.tubes)
+        preparedGeneration = scene.generation
+    }
+
+    private func upload(_ data: SpatialMeshData) -> GPUMesh? {
+        guard !data.indices.isEmpty,
+              let v = device.makeBuffer(bytes: data.vertices, length: MemoryLayout<SpatialVertex>.stride * data.vertices.count),
+              let i = device.makeBuffer(bytes: data.indices, length: MemoryLayout<UInt32>.stride * data.indices.count)
+        else { return nil }
+        return GPUMesh(vertices: v, indices: i, count: data.indices.count)
+    }
+
+    // MARK: Uniforms
+
+    static func uniforms(_ camera: OrbitCamera, _ vp: SpatialViewport, pixels: CGSize) -> SpatialUniforms {
+        func lin(_ hex: UInt32, _ intensity: Double) -> SIMD4<Float> {
+            let l = SpatialColor(hex: hex).linear * intensity
+            return SIMD4(Float(l.x), Float(l.y), Float(l.z), 0)
+        }
+        func dir(_ x: Double, _ y: Double, _ z: Double) -> SIMD4<Float> {
+            let d = simd_normalize(SIMD3(x, y, z))
+            return SIMD4(Float(d.x), Float(d.y), Float(d.z), 0)
+        }
+        let eye = camera.eye(vp)
+        var spec = lin(0x657896, 1)
+        spec.w = 42
+        let scale = vp.width > 0 ? Double(pixels.width) / vp.width : 1
+        return SpatialUniforms(
+            viewProjection: camera.clipMatrix(vp),
+            eye: SIMD4(Float(eye.x), Float(eye.y), Float(eye.z), 1),
+            lightDirection0: dir(-3, 5, 3), lightDirection1: dir(2, 2, -4), lightDirection2: dir(3, -1, 2),
+            lightColor0: lin(0xfffaf2, 2.8), lightColor1: lin(0x98e4ff, 3.2), lightColor2: lin(0x90b7ff, 0.72),
+            sky: lin(0xe6f6ff, 1.45), ground: lin(0x687cca, 1.45), specular: spec,
+            viewport: SIMD4(Float(pixels.width), Float(pixels.height), 0.06, 0),
+            glow: SIMD4(Float(vp.width * 0.49 * scale), Float(vp.height * 0.5 * scale),
+                        Float(max(vp.width, vp.height) * 0.59 * scale), 0.66))
+    }
+
+    // MARK: Encoding
+
+    private func encodeScene(_ e: MTLRenderCommandEncoder, _ scene: SpatialScene, uniforms: inout SpatialUniforms, pick: Bool) {
+        guard let instances = instanceBuffer, !scene.instances.isEmpty else { return }
+        e.setRenderPipelineState(pick ? pickPipeline : colorPipeline)
+        e.setDepthStencilState(depthWrite)
+        e.setCullMode(.none)
+        e.setVertexBuffer(instances, offset: 0, index: 1)
+        e.setVertexBytes(&uniforms, length: MemoryLayout<SpatialUniforms>.stride, index: 2)
+        if !pick { e.setFragmentBytes(&uniforms, length: MemoryLayout<SpatialUniforms>.stride, index: 2) }
+        for b in scene.batches {
+            guard let m = meshes[b.mesh], !b.range.isEmpty else { continue }
+            e.setVertexBuffer(m.vertices, offset: 0, index: 0)
+            e.drawIndexedPrimitives(type: .triangle, indexCount: m.count, indexType: .uint32, indexBuffer: m.indices,
+                                    indexBufferOffset: 0, instanceCount: b.range.count, baseVertex: 0,
+                                    baseInstance: b.range.lowerBound)
+        }
+        if let tubes = tubeMesh {
+            e.setVertexBuffer(tubes.vertices, offset: 0, index: 0)
+            e.drawIndexedPrimitives(type: .triangle, indexCount: tubes.count, indexType: .uint32, indexBuffer: tubes.indices,
+                                    indexBufferOffset: 0, instanceCount: 1, baseVertex: 0, baseInstance: scene.tubeBase)
+        }
+    }
+
+    private func encodeFrame(_ e: MTLRenderCommandEncoder, _ scene: SpatialScene?, uniforms: inout SpatialUniforms) {
+        e.setRenderPipelineState(backgroundPipeline)
+        e.setDepthStencilState(depthOff)
+        e.setFragmentBytes(&uniforms, length: MemoryLayout<SpatialUniforms>.stride, index: 2)
+        e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        if let scene { encodeScene(e, scene, uniforms: &uniforms, pick: false) }
+        e.setRenderPipelineState(gridPipeline)
+        e.setDepthStencilState(depthTestOnly)
+        e.setVertexBuffer(grid, offset: 0, index: 0)
+        e.setVertexBytes(&uniforms, length: MemoryLayout<SpatialUniforms>.stride, index: 2)
+        e.drawPrimitives(type: .line, vertexStart: 0, vertexCount: gridCount)
+    }
+
+    /// Draw into the view's drawable. The viewport is the view's bounds in points.
+    func draw(in view: MTKView, scene: SpatialScene?, camera: OrbitCamera) {
+        let vp = SpatialViewport(width: Double(view.bounds.width), height: Double(view.bounds.height))
+        guard vp.isUsable, view.drawableSize.width >= 1, view.drawableSize.height >= 1,
               let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable,
               let buffer = queue.makeCommandBuffer(), let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
+        if let scene { prepare(scene) }
+        var u = Self.uniforms(camera, vp, pixels: view.drawableSize)
+        encodeFrame(encoder, scene, uniforms: &u)
         encoder.endEncoding()
         buffer.present(drawable)
         buffer.commit()
+    }
+
+    // MARK: Offscreen (tests, snapshots of the view for review) and picking
+
+    private func texture(_ format: MTLPixelFormat, _ w: Int, _ h: Int, samples: Int, usage: MTLTextureUsage) -> MTLTexture? {
+        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: w, height: h, mipmapped: false)
+        d.textureType = samples > 1 ? .type2DMultisample : .type2D
+        d.sampleCount = samples
+        d.storageMode = .private
+        d.usage = usage
+        return device.makeTexture(descriptor: d)
+    }
+
+    /// Render one frame offscreen at `scale` pixels per point and read it back as an sRGB image.
+    func image(scene: SpatialScene?, camera: OrbitCamera, viewport vp: SpatialViewport, scale: Double = 2) -> CGImage? {
+        guard vp.isUsable else { return nil }
+        let w = Int((vp.width * scale).rounded()), h = Int((vp.height * scale).rounded())
+        guard let msaa = texture(Self.colorFormat, w, h, samples: Self.sampleCount, usage: .renderTarget),
+              let resolve = texture(Self.colorFormat, w, h, samples: 1, usage: [.renderTarget, .shaderRead]),
+              let depth = texture(Self.depthFormat, w, h, samples: Self.sampleCount, usage: .renderTarget),
+              let out = device.makeBuffer(length: w * h * 4, options: .storageModeShared),
+              let buffer = queue.makeCommandBuffer() else { return nil }
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = msaa
+        pass.colorAttachments[0].resolveTexture = resolve
+        pass.colorAttachments[0].loadAction = .clear
+        pass.colorAttachments[0].clearColor = Self.clear
+        pass.colorAttachments[0].storeAction = .multisampleResolve
+        pass.depthAttachment.texture = depth
+        pass.depthAttachment.clearDepth = 1
+        pass.depthAttachment.loadAction = .clear
+        pass.depthAttachment.storeAction = .dontCare
+        guard let e = buffer.makeRenderCommandEncoder(descriptor: pass) else { return nil }
+        if let scene { prepare(scene) }
+        var u = Self.uniforms(camera, vp, pixels: CGSize(width: w, height: h))
+        encodeFrame(e, scene, uniforms: &u)
+        e.endEncoding()
+        guard let blit = buffer.makeBlitCommandEncoder() else { return nil }
+        blit.copy(from: resolve, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0),
+                  sourceSize: MTLSize(width: w, height: h, depth: 1), to: out, destinationOffset: 0,
+                  destinationBytesPerRow: w * 4, destinationBytesPerImage: w * h * 4)
+        blit.endEncoding()
+        buffer.commit()
+        buffer.waitUntilCompleted()
+        guard buffer.status == .completed else { return nil }
+        let data = Data(bytes: out.contents(), count: w * h * 4)
+        guard let provider = CGDataProvider(data: data as CFData), let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        let info = CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
+        return CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4, space: space,
+                       bitmapInfo: info, provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)
+    }
+
+    /// The frame-local pick number of the nearest visible surface at `point` (viewport points), 0 when nothing is there.
+    /// Rendered on demand with the same instances, transforms and depth as the picture.
+    func pick(scene: SpatialScene, camera: OrbitCamera, viewport vp: SpatialViewport, at point: CGPoint, scale: Double = 2) -> UInt32 {
+        guard vp.isUsable else { return 0 }
+        let w = Int((vp.width * scale).rounded()), h = Int((vp.height * scale).rounded())
+        let px = Int((Double(point.x) * scale).rounded(.down)), py = Int((Double(point.y) * scale).rounded(.down))
+        guard px >= 0, py >= 0, px < w, py < h,
+              let ids = texture(.r32Uint, w, h, samples: 1, usage: .renderTarget),
+              let depth = texture(Self.depthFormat, w, h, samples: 1, usage: .renderTarget),
+              let out = device.makeBuffer(length: 4, options: .storageModeShared),
+              let buffer = queue.makeCommandBuffer() else { return 0 }
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = ids
+        pass.colorAttachments[0].loadAction = .clear
+        pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
+        pass.colorAttachments[0].storeAction = .store
+        pass.depthAttachment.texture = depth
+        pass.depthAttachment.clearDepth = 1
+        pass.depthAttachment.loadAction = .clear
+        pass.depthAttachment.storeAction = .dontCare
+        guard let e = buffer.makeRenderCommandEncoder(descriptor: pass) else { return 0 }
+        prepare(scene)
+        var u = Self.uniforms(camera, vp, pixels: CGSize(width: w, height: h))
+        encodeScene(e, scene, uniforms: &u, pick: true)
+        e.endEncoding()
+        guard let blit = buffer.makeBlitCommandEncoder() else { return 0 }
+        blit.copy(from: ids, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: px, y: py, z: 0),
+                  sourceSize: MTLSize(width: 1, height: 1, depth: 1), to: out, destinationOffset: 0,
+                  destinationBytesPerRow: 4, destinationBytesPerImage: 4)
+        blit.endEncoding()
+        buffer.commit()
+        buffer.waitUntilCompleted()
+        return buffer.status == .completed ? out.contents().load(as: UInt32.self) : 0
     }
 }

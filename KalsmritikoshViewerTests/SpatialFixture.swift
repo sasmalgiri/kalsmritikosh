@@ -67,13 +67,21 @@ nonisolated enum SpatialFixture {
             let t = compact ? n.phone : n.desk
             let held: SpatialNodeState = state == .missing ? .missing : .held
             let st: SpatialNodeState = (n.id == "s3" || n.id == "r") && state != .received ? (n.id == "r" ? .open : held) : .established
-            return SpatialNode(id: id(n.id), kind: kind(n.id, state), title: n.name, subtitle: n.role, state: st,
+            // The reference's words per state (§6.1): the fixture's names are the received state's.
+            let words: [CaseState: [String: (String, String)]] = [
+                .missing: ["s3": ("Page 3 missing", "Request pending"), "r": ("Reversal?", "Open question")],
+                .altered: ["s3": ("Page 3 on hold", "Check required"), "r": ("R-19 on hold", "Unverified copy")]]
+            let w = words[state]?[n.id] ?? (n.name, n.role)
+            return SpatialNode(id: id(n.id), kind: kind(n.id, state), title: w.0, subtitle: w.1, state: st,
                                origins: [OriginKey(type: "fixture", recordID: n.id)],
                                placement: SpatialLayout.reference(x: t[0], y: t[1], depth: t[2], compact: compact),
-                               radius: n.radius, sourceGroup: ["s1", "s2", "s3", "book"].contains(n.id) ? "B-01" : nil)
+                               radius: n.radius, sourceGroup: ["s1", "s2", "s3", "book"].contains(n.id) ? "B-01" : nil,
+                               currency: ["a", "b", "r"].contains(n.id) ? "INR" : nil)
         }
+        let verbs: [CaseState: [String: String]] = [.missing: ["e8": "Missing", "e9": "Check needed", "e10": "Unresolved"],
+                                                    .altered: ["e8": "On hold", "e9": "Check failed", "e10": "Unresolved"]]
         let links = file.links.map { l in
-            SpatialLink(id: id(l.id), from: id(l.from), to: id(l.to), relation: l.name, directed: true,
+            SpatialLink(id: id(l.id), from: id(l.from), to: id(l.to), relation: verbs[state]?[l.id] ?? l.name, directed: true,
                         state: unresolved.contains(l.id) ? .unresolved : .established,
                         basis: [OriginKey(type: "fixture", recordID: l.id)], featured: l.id == "e10", bend: l.bend)
         }

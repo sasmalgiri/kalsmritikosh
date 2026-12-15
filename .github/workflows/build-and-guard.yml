@@ -161,6 +161,9 @@ jobs:
           echo "path=$NEWEST" >> "$GITHUB_OUTPUT"
           echo "version=$(xcodebuild -version | tr '\n' ' ' | sed 's/ *$//')" >> "$GITHUB_OUTPUT"
 
+      - name: Metal toolchain (3D map shaders)
+        run: bash ci/ensure-metal-toolchain.sh
+
       - name: Build (Debug)
         env:
           NSUnbufferedIO: YES
@@ -245,6 +248,9 @@ jobs:
           NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
           if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; fi
           xcodebuild -version
+
+      - name: Metal toolchain (3D map shaders)
+        run: bash ci/ensure-metal-toolchain.sh
 
       - name: Build the iPhone/iPad app (simulator SDK)
         env:
@@ -566,6 +572,9 @@ jobs:
           if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; fi
           xcodebuild -version
 
+      - name: Metal toolchain (3D map shaders)
+        run: bash ci/ensure-metal-toolchain.sh
+
       - name: Suites that reference the changes
         env:
           BASE: ${{ needs.ci-mode.outputs.base }}
@@ -614,6 +623,9 @@ jobs:
           xcodebuild -version
           xcrun simctl list runtimes available
 
+      - name: Metal toolchain (3D map shaders)
+        run: bash ci/ensure-metal-toolchain.sh
+
       - name: iPhone/iPad tests (simulator)
         timeout-minutes: 50
         env:
@@ -660,6 +672,9 @@ jobs:
           NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
           if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; fi
           xcodebuild -version
+      - name: Metal toolchain (3D map shaders)
+        run: bash ci/ensure-metal-toolchain.sh
+
       - name: Build (Release)
         env:
           NSUnbufferedIO: YES
@@ -721,6 +736,9 @@ jobs:
           NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
           if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; fi
           xcodebuild -version
+      - name: Metal toolchain (3D map shaders)
+        run: bash ci/ensure-metal-toolchain.sh
+
       - name: Run migration-matrix group
         env:
           NSUnbufferedIO: YES
@@ -753,6 +771,9 @@ jobs:
           NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
           if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; fi
           xcodebuild -version
+      - name: Metal toolchain (3D map shaders)
+        run: bash ci/ensure-metal-toolchain.sh
+
       - name: Run parser-fixtures group
         env:
           NSUnbufferedIO: YES
@@ -783,6 +804,9 @@ jobs:
           NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
           if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; fi
           xcodebuild -version
+      - name: Metal toolchain (3D map shaders)
+        run: bash ci/ensure-metal-toolchain.sh
+
       - name: Run report-receipt-integrity group
         env:
           NSUnbufferedIO: YES
@@ -814,6 +838,9 @@ jobs:
           NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
           if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; fi
           xcodebuild -version
+      - name: Metal toolchain (3D map shaders)
+        run: bash ci/ensure-metal-toolchain.sh
+
       - name: Run sensitive-export group
         env:
           NSUnbufferedIO: YES

@@ -111,13 +111,15 @@ public nonisolated struct SpatialNode: Hashable, Sendable, Identifiable {
     public let sourceGroup: String?
     /// The record this one is part of (a page's statement set), kept near it.
     public let parent: SpatialID?
+    /// The transaction's ISO currency code for money records (the glyph's mark comes from it; never converted).
+    public let currency: String?
 
     public init(id: SpatialID, kind: SpatialKind, title: String, subtitle: String, state: SpatialNodeState,
                 origins: [OriginKey], placement: SpatialPlacement, radius: Double,
-                sourceGroup: String? = nil, parent: SpatialID? = nil) {
+                sourceGroup: String? = nil, parent: SpatialID? = nil, currency: String? = nil) {
         self.id = id; self.kind = kind; self.title = title; self.subtitle = subtitle; self.state = state
         self.origins = origins; self.placement = placement; self.radius = radius
-        self.sourceGroup = sourceGroup; self.parent = parent
+        self.sourceGroup = sourceGroup; self.parent = parent; self.currency = currency
     }
 }
 

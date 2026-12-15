@@ -18,9 +18,15 @@ public nonisolated enum SpatialRenderFailure: String, Error, Sendable, Equatable
     case noDevice, noLibrary, noPipeline, noQueue
 }
 
-/// What the surface draws. Stage 1: nothing but the empty midnight-navy surface.
+/// What the surface draws: the scene (rebuilt only when its generation changes) and the camera (uniforms only).
+/// Without a scene the surface shows the empty midnight-navy stage with its floor grid.
 public struct OrbitSurfaceContent: Equatable {
-    public init() {}
+    public var scene: SpatialScene?
+    public var camera: OrbitCamera
+    public init(scene: SpatialScene? = nil, camera: OrbitCamera = .home) { self.scene = scene; self.camera = camera }
+    public static func == (a: OrbitSurfaceContent, b: OrbitSurfaceContent) -> Bool {
+        a.scene?.generation == b.scene?.generation && a.camera == b.camera
+    }
 }
 
 @MainActor
@@ -81,7 +87,7 @@ public final class OrbitSurfaceCoordinator: NSObject, MTKViewDelegate {
     public nonisolated func draw(in view: MTKView) {
         MainActor.assumeIsolated {
             guard active, let renderer else { return }
-            renderer.draw(in: view, content: content)
+            renderer.draw(in: view, scene: content.scene, camera: content.camera)
         }
     }
 }
