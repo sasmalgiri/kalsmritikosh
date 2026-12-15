@@ -64,6 +64,25 @@ public nonisolated struct ScopeToken: Hashable, Sendable {
     }
 }
 
+/// What a change of scope token does to what the shell shows (3D kit §3 step 3; the production matrix's Scope and history
+/// row). Another case: everything of the earlier case goes (frame, labels, pick table, candidates, trace, Back stack,
+/// framing); so does arriving from no snapshot. Another permission epoch, or no snapshot (authorisation lost): the frame, labels, pick table, candidates
+/// and isolated trace are cleared at once; the framing may stay. Another revision or filter generation (a changed basis):
+/// the scene is rebuilt from the new snapshot (the old one is never picked against) and the view stays.
+public nonisolated enum SpatialScopeChange: Equatable, Sendable {
+    case none, rebuild, clear, reset
+
+    public static func of(_ old: ScopeToken?, _ new: ScopeToken?) -> SpatialScopeChange {
+        if old == new { return .none }
+        guard let new else { return .clear }
+        // From nothing (first data, or after authorisation was lost) the earlier view is not trusted: start afresh.
+        guard let old else { return .reset }
+        if old.caseID != new.caseID { return .reset }
+        if old.permissionEpoch != new.permissionEpoch { return .clear }
+        return .rebuild
+    }
+}
+
 /// What a node stands for, by the app's existing domain kinds. The glyph is chosen from this, never from a file type.
 public nonisolated enum SpatialKind: String, Sendable, CaseIterable, Codable {
     case account, debit, credit, invoiceReference, evidencePart, sourceSet, gap, question

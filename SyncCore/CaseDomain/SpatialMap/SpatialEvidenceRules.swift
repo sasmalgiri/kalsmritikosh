@@ -35,6 +35,19 @@ public nonisolated enum SpatialEvidenceRules {
         }
     }
 
+    /// A money record's glyph from its kind, by the shared money direction (the same on the Mac and the phone): debits
+    /// are coins, credits a returning torus, an unclassified line an open question, an invoice a document; nil when the
+    /// kind is not a movement or an invoice (an allegation, an estimate: the host's own kind applies).
+    public static func moneyKind(_ k: FAKind) -> SpatialKind? {
+        if k == .invoice { return .document }
+        switch CaseMoneyDirection.of(k) {
+        case .debit?: return .debit
+        case .credit?: return .credit
+        case .unknown?: return .question
+        case nil: return nil
+        }
+    }
+
     /// A link's state from the checks of everything it rests on: established only while all are current.
     public static func linkState(_ checks: [CaseSourceCheck]) -> SpatialLinkState {
         checks.allSatisfy { $0 == .current } ? .established : .unresolved

@@ -457,13 +457,14 @@ public struct SpatialMapView<Fallback: View>: View {
 
     /// Another case, revision of authorisation, or no snapshot: cover and clear at once (never a stale frame).
     private func scopeChanged(_ old: ScopeToken?, _ new: ScopeToken?) {
-        let lost = new == nil || old?.caseID != new?.caseID || old?.permissionEpoch != new?.permissionEpoch
-        guard lost else { return }
+        let change = SpatialScopeChange.of(old, new)
+        guard change == .clear || change == .reset else { return }
         generation = SpatialSceneCounter.nextGeneration()
         scene = nil
         labelCache.clear()
         candidates = []
         // Nothing of the earlier case's view carries over (its trace, its Back stack, its framing).
-        if old?.caseID != new?.caseID { state.reset() } else { state.clearIsolation() }
+        if change == .reset { state.reset() } else { state.clearIsolation() }
     }
+
 }

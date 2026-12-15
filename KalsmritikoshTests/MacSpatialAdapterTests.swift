@@ -271,4 +271,51 @@ struct MacSpatialAdapterTests {
         let current = try spatialMapping(model)
         #expect(current.snapshot.node(laterID) != nil)
     }
+
+    // MARK: Stage 6 — the shared rules on the Mac map
+
+    @Test("Mac money records through the shared direction rule: a refund is a credit, a payment a debit, an invoice a document; a refund linked to an invoice draws no reversal or settlement link")
+    func moneyByTheSharedRule() async throws {
+        let f = try await CaseFileTests.fixture(title: "3D money")
+        let x = try await f.file.addMoneyAccount(caseID: f.caseID, identifier: "7718", actor: "Ada")
+        let y = try await f.file.addMoneyAccount(caseID: f.caseID, identifier: "2001", actor: "Ada")
+        func input(_ kind: CaseMoneyKind, _ amount: String, _ ref: String, settles: UUID?) -> CaseMoneyRecordInput {
+            var i = CaseMoneyRecordInput(kind: kind, amountText: amount)
+            i.date = "2026-03-12"; i.reference = ref; i.payerAccountID = kind == .refund ? y : x; i.payeeAccountID = kind == .refund ? x : y
+            i.settlesRecordID = settles
+            return i
+        }
+        let invoice = try await f.file.recordMoney(caseID: f.caseID, input(.invoice, "INR 10,000", "INV-2041", settles: nil), actor: "Ada")
+        let payment = try await f.file.recordMoney(caseID: f.caseID, input(.payment, "INR 10,000", "P-42", settles: invoice), actor: "Ada")
+        let refund = try await f.file.recordMoney(caseID: f.caseID, input(.refund, "INR 10,000", "R-19", settles: invoice), actor: "Ada")
+        let model = CaseMapWorkspaceModel(caseID: f.caseID, workspace: CaseWorkspaceHolder(caseID: f.caseID, defaults: spatialDefaults()))
+        model.startOnOverview()
+        await model.refresh(CaseMapService(sources: caseMapSources(f)))
+        await openGroups(model)
+        let m = try spatialMapping(model)
+        func kind(_ id: UUID) -> SpatialKind? {
+            m.snapshot.node(MacSpatialAdapter.id(CaseMapNodeID(caseID: f.caseID, kind: .moneyRecord, recordID: id.uuidString)))?.kind
+        }
+        let shown = m.snapshot.nodes.filter { $0.id.rawValue.contains(CaseMapRecordKind.moneyRecord.rawValue) }
+        #expect(!shown.isEmpty, "the money records are on the map")
+        #expect(kind(refund) == .credit && kind(payment) == .debit && kind(invoice) == .document)
+        // Nothing asserts that the refund reverses or settles anything: no link joins the two money records.
+        let ids = Set([payment, refund, invoice].map { MacSpatialAdapter.id(CaseMapNodeID(caseID: f.caseID, kind: .moneyRecord, recordID: $0.uuidString)) })
+        #expect(!m.snapshot.links.contains { ids.contains($0.from) && ids.contains($0.to) })
+    }
+
+    @Test("A changed basis (a record's status) with the same shown IDs changes the scope token: the scene, labels and picks are rebuilt")
+    func dependencyInvalidates() async throws {
+        let c = UUID()
+        let a = S3Synth.node(c, .person, "pa", .person, "Asha")
+        let b = S3Synth.node(c, .person, "pb", .person, "Bala")
+        let stale = S3Synth.node(c, .person, "pb", .person, "Bala", status: CaseMapStatus(.stale, "Source changed"))
+        let l = S3Synth.link(c, .mentions, a.id, b.id)
+        let one = try spatialMapping(spatialModel(S3Synth.projection(c, [a, b], [l])))
+        let two = try spatialMapping(spatialModel(S3Synth.projection(c, [a, stale], [l])))
+        #expect(Set(one.snapshot.nodes.map(\.id)) == Set(two.snapshot.nodes.map(\.id)))
+        #expect(one.snapshot.scope.filterGeneration != two.snapshot.scope.filterGeneration)
+        #expect(SpatialScopeChange.of(one.snapshot.scope, two.snapshot.scope) == .rebuild)
+    }
 }
+

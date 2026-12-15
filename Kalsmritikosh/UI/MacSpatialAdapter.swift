@@ -165,11 +165,14 @@ nonisolated enum MacSpatialAdapter {
         return Int(h & 0x7fff_ffff_ffff_ffff)
     }
 
-    static func scope(_ i: Input) -> ScopeToken {
+    /// `dependency`: the shared digest of every shown state, reason and basis (SpatialEvidenceRules.dependencyDigest), so a
+    /// changed basis — a source check, a review state, a withdrawn reliance — invalidates the drawn scene like a filter does.
+    static func scope(_ i: Input, dependency: Int = 0) -> ScopeToken {
         let revision = i.historyID.map { "history:" + $0 } ?? "live:" + (i.liveFingerprint ?? "")
         let r = i.result
         var shown = r.shown.map(\.key) + ["|"] + r.links + ["|"] + r.collapsedGroups.map(\.id)
         shown += r.folds.keys.map(\.key).sorted()
+        shown.append(String(dependency))
         return ScopeToken(caseID: i.projection.caseID.uuidString, revision: revision,
                           permissionEpoch: digest([i.liveFingerprint ?? ""]), filterGeneration: digest(shown))
     }
@@ -185,7 +188,10 @@ nonisolated enum MacSpatialAdapter {
         case .evidence: return .document
         case .statement, .finding: return .evidencePart
         case .note: return .document
-        case .money: return n.id.kind == .moneyAccount ? .account : .debit
+        case .money:
+            if n.id.kind == .moneyAccount { return .account }
+            // The shared direction rule (the phone uses the same): a refund or reversal is a credit, never a debit glyph.
+            return n.money?.kind.flatMap(SpatialEvidenceRules.moneyKind) ?? .debit
         case .group: return .unknown
         }
     }
@@ -282,7 +288,8 @@ nonisolated enum MacSpatialAdapter {
         let placed = place(drafts, planar: planar, unplaced: unplaced, links: links)
         let selected: SpatialID? = i.selectedNode.map(id) ?? i.selectedLink.map { id(link: $0, caseID: c) }
         let keep = selected.flatMap { s in nodeOf[s] != nil || linkOf[s] != nil ? s : nil }
-        guard let snap = try? SpatialSnapshot(scope: scope(i), nodes: placed, links: links, selected: keep) else {
+        let dependency = SpatialEvidenceRules.dependencyDigest(nodes: placed, links: links)
+        guard let snap = try? SpatialSnapshot(scope: scope(i, dependency: dependency), nodes: placed, links: links, selected: keep) else {
             KalsmritikoshLog.ui.error("3D map: the shown records did not form a valid snapshot; nothing is drawn")
             return nil
         }

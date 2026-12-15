@@ -287,6 +287,9 @@ public nonisolated struct CaseMapValidity: Hashable, Sendable {
 public nonisolated struct CaseMapMoney: Hashable, Sendable {
     public let amount: Decimal
     public let currency: String
+    /// 3D kit §6.2: the money record's kind, so every consumer draws debit and credit by the shared direction rule (nil:
+    /// a movement read from documents, whose direction is its payer → payee link).
+    public var kind: FAKind? = nil
     public var display: String {
         if currency == FundsMoney.unstated { return FAMoney.format(amount, currency: "") + " (currency not stated)" }
         return ExportDateStyle.money(amount, currency: currency)   // ALCOA ALC-19 — always with its ISO code
@@ -1524,7 +1527,7 @@ public nonisolated enum CaseMapProjector {
                                        sources: r.sourceVersionID.map { [CaseMapSourceRef(sourceVersionID: $0, objectID: objectForVersion[$0], blockID: r.blockID, documentName: nameForVersion[$0] ?? r.sourceName, quote: r.quote)] } ?? [],
                                        author: .investigator(r.recordedBy), recordedAt: r.recordedAt, eventDate: r.date.flatMap(CaseMoneyLedger.date), history: [],
                                        changedSourceWarning: nil, isDocumentary: false)
-                if let v = r.amount { node.money = CaseMapMoney(amount: v.magnitude, currency: r.currency.isEmpty ? FundsMoney.unstated : r.currency) }
+                if let v = r.amount { node.money = CaseMapMoney(amount: v.magnitude, currency: r.currency.isEmpty ? FundsMoney.unstated : r.currency, kind: r.kind.faKind) }
                 // Deep dive batch 3 — a money day is stored as that day's UTC midnight: it says so, so its label, its span and
                 // its timeline bucket are that day everywhere (west of UTC it showed the day before).
                 if r.date != nil { node.datePrecision = .day; node.dateTimeZone = "UTC" } else if let dt = r.dateText { node.dateText = dt }

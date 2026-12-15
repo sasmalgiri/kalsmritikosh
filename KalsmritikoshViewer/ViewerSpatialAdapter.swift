@@ -89,6 +89,13 @@ nonisolated struct ViewerSpatialMapping: Sendable, Equatable {
         return out
     }
 
+    /// Does this (freshly read) mapping still permit opening `link` for the item `id`? A link taken from an earlier read —
+    /// before a role change, an access change or a changed basis — opens only if the same action is offered now.
+    func permits(_ link: CaseDeepLink, for id: SpatialID) -> Bool {
+        guard snapshot.node(id) != nil || snapshot.link(id) != nil else { return false }
+        return actions(for: id).contains { $0.link.kind == link.kind && $0.link.recordID == link.recordID && $0.link.itemID == link.itemID }
+    }
+
     /// The deep link Open source follows for an origin key of the selected item (its evidence, never another item).
     func source(for key: OriginKey, selected: SpatialID?) -> CaseDeepLink? {
         guard let s = selected else { return nil }
@@ -127,15 +134,7 @@ nonisolated enum ViewerSpatialAdapter {
         }
     }
 
-    static func moneyKind(_ k: FAKind) -> SpatialKind? {
-        if k == .invoice { return .document }
-        switch CaseMoneyDirection.of(k) {
-        case .debit?: return .debit
-        case .credit?: return .credit
-        case .unknown?: return .question
-        case nil: return nil
-        }
-    }
+    static func moneyKind(_ k: FAKind) -> SpatialKind? { SpatialEvidenceRules.moneyKind(k) }
 
     static func radius(_ k: SpatialKind) -> Double {
         switch k {
@@ -729,8 +728,7 @@ struct ViewerSpatialMapScreen: View {
         let id = session.selected
         Task {
             await reload()
-            guard let id, let m = mapping, m.snapshot.node(id) != nil || m.snapshot.link(id) != nil else { return }
-            guard m.actions(for: id).contains(where: { $0.link.kind == link.kind && $0.link.recordID == link.recordID }) else { return }
+            guard let id, let m = mapping, m.permits(link, for: id) else { return }
             opened = link
         }
     }
