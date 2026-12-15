@@ -195,6 +195,7 @@ public struct AskView: View {
                     Task { await acceptInvestigationAsAnswer(synthesis) }
                 }
             )
+            .modifier(ConsentSheets(nested: true))   // the investigation asks its permission while this sheet is up
         }
     }
 

@@ -672,6 +672,9 @@ public struct PersonaJobsView: View {
     @State private var model: PersonaJobsModel?
     @State private var docJob: PersonaJob?          // JOB-DOC: job whose documentation sheet is open
     @State private var runnerJob: PersonaJob?       // JOB-RUN: job whose guided walkthrough is open
+    /// "Run job now" closes the walkthrough; the job starts once the sheet has gone, so an AI permission it asks for is
+    /// shown by the window (a window shows one sheet at a time). Audit 2026-12-15.
+    @State private var runAfterRunner: PersonaJob?
     @State private var resultJob: PersonaJob?       // A1: job whose saved result is open
     /// CS5b — a job whose product is a persona slice's record: its working screen for the open matter.
     @State private var sliceJob: PersonaJob?
@@ -716,16 +719,21 @@ public struct PersonaJobsView: View {
                         if let repo = model.resultsRepository, let caseID = model.activeCaseID {
                             JobResultView(model: JobResultModel(repo: repo, caseID: caseID, jobID: job.id, jobTitle: job.title), actor: InvestigatorProfile.name,
                                           onRerun: { await model.run(job, actor: InvestigatorProfile.name, at: Date()) })
+                            .modifier(ConsentSheets(nested: true))   // "Save query and re-run" asks its permission here
                         }
                     }
-                    .sheet(item: $runnerJob) { job in
+                    .sheet(item: $runnerJob, onDismiss: {
+                        guard let job = runAfterRunner else { return }
+                        runAfterRunner = nil
+                        Task { await model.run(job, actor: InvestigatorProfile.name, at: Date()) }
+                    }) { job in
                         // JOB-RUN — guided Previous/Next walkthrough over the job's
                         // documented workflow; "Run job now" uses the SAME launch path.
                         if let doc = JobDocumentationCatalog.doc(forJob: job) {
                             JobRunnerView(
                                 job: job, doc: doc,
                                 canRun: !model.busy && model.activeCaseID != nil,
-                                onRun: { Task { await model.run(job, actor: InvestigatorProfile.name, at: Date()) } },
+                                onRun: { runAfterRunner = job },
                                 onClose: { runnerJob = nil },
                                 onStartWorkflow: {
                                     // Hand off to the Work Center as a full guided

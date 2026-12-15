@@ -361,6 +361,9 @@ struct CaseContradictionsSection: View {
     @State private var openSource: CitationOpenTarget?
     @State private var openedPassage: OpenedSource?
     @State private var showingAILook = false
+    /// "Look" closes the sheet; the look starts once it has gone, so the case's AI permission is shown by the window
+    /// (a window shows one sheet at a time). Audit 2026-12-15.
+    @State private var runAILookAfterSheet = false
 
     private var model: CaseContradictionReviewModel { caseModel.review }
 
@@ -428,7 +431,11 @@ struct CaseContradictionsSection: View {
         // while the note field has focus (a menu key equivalent is not taken by the text field).
         .focusedSceneValue(\.caseReview, CaseReviewCommandTarget { key in Task { await perform(key) } })
         .task(id: caseID) { await reload() }
-        .sheet(isPresented: $showingAILook) { aiLookSheet }
+        .sheet(isPresented: $showingAILook, onDismiss: {
+            guard runAILookAfterSheet else { return }
+            runAILookAfterSheet = false
+            Task { await runAILook() }
+        }) { aiLookSheet }
         .sheet(item: $openSource) { target in CitationSourceSheet(target: target) { openSource = nil } }
         .sheet(item: $openedPassage) { opened in CitedPassageSheet(opened: opened) { openedPassage = nil } }
     }
@@ -468,8 +475,8 @@ struct CaseContradictionsSection: View {
     @ViewBuilder private var aiLookSheet: some View {
         if let preview = model.aiPreview {
             AIConflictLookSheet(preview: preview, onRun: {
+                runAILookAfterSheet = true
                 showingAILook = false
-                Task { await runAILook() }
             }, onCancel: { showingAILook = false })
         }
     }

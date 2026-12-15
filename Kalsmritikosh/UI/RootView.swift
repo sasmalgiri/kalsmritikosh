@@ -880,7 +880,7 @@ public struct RootView: View {
                     .controlSize(.small)
                     .padding(.horizontal, 8)
                     .padding(.bottom, 6)
-                    .sheet(item: $openTool) { ToolHubView(hub: $0) }
+                    .sheet(item: $openTool) { ToolHubView(hub: $0).modifier(ConsentSheets(nested: true)) }
                 }
                 // W1-9 — the queue for added files.
                 if ProductModuleFlags.isEnabled(.importQueue), !appState.importQueue.items.isEmpty {
@@ -894,7 +894,7 @@ public struct RootView: View {
                     .controlSize(.small)
                     .padding(.horizontal, 8)
                     .padding(.bottom, 6)
-                    .sheet(isPresented: $showImportQueue) { ImportQueueView(queue: appState.importQueue) }
+                    .sheet(isPresented: $showImportQueue) { ImportQueueView(queue: appState.importQueue).modifier(ConsentSheets(nested: true)) }
                 }
                 // HYBRID MODE — the Simple/Advanced and Full power/Lightning
                 // toggles were removed (owner request 2026-09-16): the app runs

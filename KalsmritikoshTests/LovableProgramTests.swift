@@ -330,13 +330,62 @@ struct LovableProgramTests {
         #expect(ask.upperBound < host.lowerBound && host.upperBound < nextSheet.lowerBound, "inside the Ask panel's content")
         let app = try Self.source("Kalsmritikosh/KalsmritikoshApp.swift")
         #expect(app.contains(".modifier(ConsentSheets())"))
-        // Who presents: the nested host always; the root only while no nested host is open.
-        #expect(ConsentSheetHosts.presents(nested: false, nestedOpen: 0))
-        #expect(!ConsentSheetHosts.presents(nested: false, nestedOpen: 1))
-        #expect(ConsentSheetHosts.presents(nested: true, nestedOpen: 1))
+        // Who presents: the innermost nested host; the root only while no nested host is open.
+        let outer = UUID(), inner = UUID()
+        #expect(ConsentSheetHosts.presents(nested: false, host: nil, innermost: nil))
+        #expect(!ConsentSheetHosts.presents(nested: false, host: nil, innermost: outer))
+        #expect(ConsentSheetHosts.presents(nested: true, host: outer, innermost: outer))
+        #expect(!ConsentSheetHosts.presents(nested: true, host: outer, innermost: inner))
         let hosts = ConsentSheetHosts()
-        hosts.opened(); #expect(hosts.nestedOpen == 1)
-        hosts.closed(); hosts.closed(); #expect(hosts.nestedOpen == 0)
+        hosts.opened(outer); #expect(hosts.nestedOpen == 1 && hosts.innermost == outer)
+        hosts.opened(inner); #expect(hosts.nestedOpen == 2 && hosts.innermost == inner)
+        hosts.closed(inner); #expect(hosts.innermost == outer)
+        hosts.closed(outer); hosts.closed(outer); #expect(hosts.nestedOpen == 0 && hosts.innermost == nil)
+    }
+
+    /// Audit 2026-12-15 (after the Ask panel fix 9844803d): every sheet of the Mac app from which an action can ask for an
+    /// AI permission (outbound send, case read, import, archive question) while the sheet is up hosts the permission
+    /// sheets itself — a window shows one sheet at a time, so the root's copy could never appear and the action would
+    /// wait forever. Each entry: the file and the text that opens the sheet's content; the host must follow it before the
+    /// file's next sheet or popover.
+    @Test("Every sheet that can ask for an AI permission hosts the permission sheets; close-then-run sheets start after closing")
+    func everyAIStartingSheetHostsThePermissionSheets() throws {
+        let host = ".modifier(ConsentSheets(nested: true))"
+        let sites: [(file: String, content: String, why: String)] = [
+            ("Kalsmritikosh/UI/CaseFileView.swift", "AskView(caseScope: AskCaseScope(caseID: s.caseHeader.id", "case question → case read, outbound"),
+            ("Kalsmritikosh/UI/LibraryView.swift", "TopicReconstructionSheet(topic: topic)", "story of a topic on open → archive question"),
+            ("Kalsmritikosh/UI/AskView.swift", "InvestigationSheet(", "Investigate → archive question"),
+            ("Kalsmritikosh/UI/SavedQueriesView.swift", "SavedQueryInvestigationSheet(", "re-investigate → archive question"),
+            ("Kalsmritikosh/UI/SourcesView.swift", "OnlineToolsView()", "capture, transcription, lookups → outbound"),
+            ("Kalsmritikosh/UI/RootView.swift", "ToolHubView(hub: $0)", "DEVONthink import, capture, notes → import; alerts → outbound"),
+            ("Kalsmritikosh/UI/RootView.swift", "ImportQueueView(queue: appState.importQueue)", "a queued import's next round → import"),
+            ("Kalsmritikosh/UI/NavigationAreas.swift", "ImportQueueView(queue: appState.importQueue)", "a queued import's next round → import"),
+            ("Kalsmritikosh/UI/CaseMapWorkspaceView.swift", "CaseMethodReviewSheet(target: t", "AI method review → case read"),
+            ("Kalsmritikosh/UI/CaseMapWorkCommands.swift", "CaseMethodReviewSheet(target: t", "AI method review → case read"),
+            ("Kalsmritikosh/UI/CaseMapWorkspaceView.swift", "CaseMapDrawStorySheet(", "Draw the story, send and run → case read"),
+            ("Kalsmritikosh/UI/CaseMapWorkspaceView.swift", "CaseMapToolsPanel(model: model", "case assistant → case read"),
+            ("Kalsmritikosh/UI/PersonaJobsView.swift", "JobResultView(model: JobResultModel(", "save query and re-run → case read, outbound"),
+        ]
+        var perFile: [String: Int] = [:]
+        for site in sites {
+            let text = try Self.source(site.file)
+            let start = try #require(text.range(of: site.content), "\(site.file): \(site.content)")
+            let rest = text[start.upperBound...]
+            let next = [rest.range(of: ".sheet("), rest.range(of: ".popover(")].compactMap { $0?.lowerBound }.min() ?? rest.endIndex
+            #expect(rest[..<next].contains(host), "\(site.file): the sheet with \(site.content) (\(site.why)) does not host the permission sheets")
+            perFile[site.file, default: 0] += 1
+        }
+        // No host outside the list (a new one must be listed here with its reason), and none removed.
+        for (file, n) in perFile {
+            let text = try Self.source(file)
+            #expect(text.components(separatedBy: host).count - 1 == n, "\(file): hosts != listed sheets")
+        }
+        // Sheets that close and then start AI work start it after the sheet has gone (onDismiss), so the root presents.
+        let jobs = try Self.source("Kalsmritikosh/UI/PersonaJobsView.swift")
+        #expect(jobs.contains("onRun: { runAfterRunner = job }") && jobs.contains(".sheet(item: $runnerJob, onDismiss: {"))
+        let conflicts = try Self.source("Kalsmritikosh/UI/CaseContradictionsSection.swift")
+        #expect(conflicts.contains(".sheet(isPresented: $showingAILook, onDismiss: {") && conflicts.contains("runAILookAfterSheet = true"))
+        #expect(!conflicts.contains("showingAILook = false\n                Task { await runAILook() }"))
     }
 
     @Test("L5: 'This answer is wrong' is kept beside the answer (fixed, removed with it), needs what is wrong, and exports as a safe CSV")

@@ -87,6 +87,7 @@ struct CaseMapWorkspaceView: View {
         .onChange(of: model.requests.map(\.request.revision)) { _, _ in scheduleReload() }
         .sheet(item: $methodReview) { t in
             CaseMethodReviewSheet(target: t, actor: model.actor, closed: model.snapshot?.caseHeader.status == .closed) { methodReview = nil }
+                .modifier(ConsentSheets(nested: true))
         }
         .sheet(isPresented: $showChanges) {
             CaseChangeFeedPanel(map: map, feedService: feedService, actor: model.actor) { showChanges = false }
@@ -124,6 +125,7 @@ struct CaseMapWorkspaceView: View {
                                       rulesOnly: { Task { await drawStoryAI(send: false) } },
                                       reviewOneByOne: { reviewSuggestions() },
                                       close: { finishDrawStory() })
+                .modifier(ConsentSheets(nested: true))
             }
         }
         // Map story P4/P5 — the link editor when it is not opened from the map itself (correcting a suggestion from the details,
@@ -146,6 +148,7 @@ struct CaseMapWorkspaceView: View {
             CaseMapToolsPanel(model: model, projection: map.projection, service: service, tool: t,
                               close: { tools = nil; Task { await reload() } },
                               open: { id in tools = nil; _ = map.reveal(id) })
+                .modifier(ConsentSheets(nested: true))
         }
         .sheet(item: $openSource) { target in CitationSourceSheet(target: target) { openSource = nil } }
         .sheet(item: $openedPassage) { opened in

@@ -49,6 +49,7 @@ public struct SavedQueriesView: View {
                     runError = nil
                 }
             )
+            .modifier(ConsentSheets(nested: true))   // the re-investigation asks its permission while this sheet is up
         }
     }
 

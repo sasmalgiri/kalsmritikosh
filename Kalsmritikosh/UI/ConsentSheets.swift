@@ -13,28 +13,42 @@
 //  "Reconstructing from your archive…". A sheet that can ask for a permission hosts the permission sheets itself
 //  (`ConsentSheets(nested: true)`, presented over it); while one is open the root's copies stand down.
 //
+//  Audit 2026-12-15 (every sheet from which an action can ask for an AI permission): the hosts are the case's Ask
+//  panel, the story-of-a-topic sheet (Library), the Investigate sheets (Ask, Saved questions), Online tools (Sources),
+//  the tool hub, the import queue, the case map's method review (two places), draw-the-story and tools panel, and a
+//  job's result. Where a sheet closes and then starts the AI work (Run job now, Look for conflicts with AI) the work
+//  starts after the sheet has gone (onDismiss), so the root presents. Regression test:
+//  LovableProgramTests/everyAIStartingSheetHostsThePermissionSheets.
+//
 
 import SwiftUI
 import Observation
 
-/// How many sheets that host the permission sheets themselves are open (the case's Ask panel). While one is,
-/// the window root does not try to present them (it could not: its window already has a sheet).
+/// The sheets that host the permission sheets themselves, in the order they appeared. Only the innermost (the last
+/// to appear, still on screen) presents them; the window root presents them only while no such sheet is open (it
+/// could not: its window already has a sheet). Audit 2026-12-15: hosts can nest (the case's Ask panel opens the
+/// Investigate sheet), and an outer host whose sheet slot is taken by an inner sheet could not present either.
 @MainActor
 @Observable
 final class ConsentSheetHosts {
     static let shared = ConsentSheetHosts()
-    private(set) var nestedOpen = 0
-    func opened() { nestedOpen += 1 }
-    func closed() { nestedOpen = max(0, nestedOpen - 1) }
+    private(set) var open: [UUID] = []
+    var nestedOpen: Int { open.count }
+    var innermost: UUID? { open.last }
+    func opened(_ id: UUID) { open.removeAll { $0 == id }; open.append(id) }
+    func closed(_ id: UUID) { open.removeAll { $0 == id } }
 
-    /// Whether a host presents the permission sheets now: a nested host always; the root only while no nested
-    /// host is open.
-    nonisolated static func presents(nested: Bool, nestedOpen: Int) -> Bool { nested || nestedOpen == 0 }
+    /// Whether a host presents the permission sheets now: a nested host when it is the innermost open one; the root
+    /// only while no nested host is open.
+    nonisolated static func presents(nested: Bool, host: UUID?, innermost: UUID?) -> Bool {
+        nested ? (host != nil && host == innermost) : innermost == nil
+    }
 }
 
 struct ConsentSheets: ViewModifier {
     /// true: this copy sits in a sheet (presented over it); false: the window root.
     var nested = false
+    @State private var hostID = UUID()
 
     func body(content: Content) -> some View {
         content
@@ -42,11 +56,11 @@ struct ConsentSheets: ViewModifier {
             .sheet(item: caseRead) { request in CaseReadConsentSheet(request: request) }
             .sheet(item: importAI) { request in ImportAIConsentSheet(request: request) }
             .sheet(item: archiveQuestion) { request in ArchiveQuestionConsentSheet(request: request) }
-            .onAppear { if nested { ConsentSheetHosts.shared.opened() } }
-            .onDisappear { if nested { ConsentSheetHosts.shared.closed() } }
+            .onAppear { if nested { ConsentSheetHosts.shared.opened(hostID) } }
+            .onDisappear { if nested { ConsentSheetHosts.shared.closed(hostID) } }
     }
 
-    private var active: Bool { ConsentSheetHosts.presents(nested: nested, nestedOpen: ConsentSheetHosts.shared.nestedOpen) }
+    private var active: Bool { ConsentSheetHosts.presents(nested: nested, host: hostID, innermost: ConsentSheetHosts.shared.innermost) }
 
     /// AI split AI-49 — once per question asked outside a case.
     private var archiveQuestion: Binding<ArchiveQuestionConsentRequest?> {

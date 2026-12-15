@@ -46,6 +46,7 @@ public struct LibraryView: View {
             }
             .environment(appState)
             .frame(minWidth: 720, minHeight: 540)
+            .modifier(ConsentSheets(nested: true))   // it asks the archive question permission as it opens
         }
     }
 

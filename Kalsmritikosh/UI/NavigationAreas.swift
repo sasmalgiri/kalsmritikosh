@@ -177,7 +177,7 @@ struct EvidenceAreaView: View {
         }
         .task(id: activeRaw) { await context.load(appState, raw: activeRaw) }
         .onAppear { if let section { lastSection = section.rawValue } }
-        .sheet(isPresented: $showImportQueue) { ImportQueueView(queue: appState.importQueue) }
+        .sheet(isPresented: $showImportQueue) { ImportQueueView(queue: appState.importQueue).modifier(ConsentSheets(nested: true)) }
     }
 
     private func pick(_ s: EvidenceSection) {

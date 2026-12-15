@@ -105,7 +105,7 @@ public struct SourcesView: View {
                 await refresh()
             }
         }
-        .sheet(isPresented: $showOnlineTools) { OnlineToolsView() }
+        .sheet(isPresented: $showOnlineTools) { OnlineToolsView().modifier(ConsentSheets(nested: true)) }
         .alert("Legal hold", isPresented: Binding(get: { holdBlock != nil }, set: { if !$0 { holdBlock = nil } })) {
             Button("OK", role: .cancel) { holdBlock = nil }
         } message: {
