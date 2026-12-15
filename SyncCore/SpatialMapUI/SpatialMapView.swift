@@ -27,6 +27,20 @@
 import SwiftUI
 import simd
 
+/// How the shell dresses the scene: `.standard` (Mac: control cluster, selection card, hint line) or `.touch` (iPhone and
+/// iPad: Back, Fit and a compact View menu with 44-point targets; the host shows the selection in its own bottom panel or
+/// inspector).
+public enum SpatialMapChrome: Sendable, Equatable {
+    case standard, touch
+    /// The depth choices of the touch View menu (0–165 %).
+    public static let depthStops: [Double] = [0, 0.5, 1, 1.65]
+}
+
+/// What a host's own panel asks the scene to do (the scene owns the camera, the trace and the scene centres).
+public enum SpatialMapCommand: Hashable, Sendable {
+    case focus(SpatialID), trace(SpatialID), restore, fit, back
+}
+
 public struct SpatialMapView<Fallback: View>: View {
     let strings: SpatialMapStrings
     let snapshot: SpatialSnapshot?
@@ -34,6 +48,8 @@ public struct SpatialMapView<Fallback: View>: View {
     let trace: ((SpatialID) -> Set<SpatialID>)?
     let onIntent: (SpatialIntent) -> Void
     let fallback: Fallback
+    var chrome: SpatialMapChrome = .standard
+    @Binding var command: SpatialMapCommand?
 
     @State private var failure: SpatialRenderFailure?
     @State private var attempt = 0
@@ -56,9 +72,11 @@ public struct SpatialMapView<Fallback: View>: View {
     #endif
 
     public init(strings: SpatialMapStrings, snapshot: SpatialSnapshot?, state: Binding<SpatialViewState>,
-                trace: ((SpatialID) -> Set<SpatialID>)? = nil, onIntent: @escaping (SpatialIntent) -> Void,
+                trace: ((SpatialID) -> Set<SpatialID>)? = nil, chrome: SpatialMapChrome = .standard,
+                command: Binding<SpatialMapCommand?> = .constant(nil), onIntent: @escaping (SpatialIntent) -> Void,
                 @ViewBuilder fallback: () -> Fallback) {
         self.strings = strings; self.snapshot = snapshot; self._state = state; self.trace = trace
+        self.chrome = chrome; self._command = command
         self.onIntent = onIntent; self.fallback = fallback()
     }
 
@@ -125,6 +143,7 @@ public struct SpatialMapView<Fallback: View>: View {
             .task(id: state.isMoving) { await runClock() }
             .onChange(of: reduceMotion) { _, r in state.reduceMotion = r }
             .onChange(of: snapshot?.scope) { old, new in scopeChanged(old, new) }
+            .onChange(of: command) { _, c in perform(c) }
             .onChange(of: scenePhase) { _, p in if p != .active { state.setAutoOrbit(false) } }
             #if os(macOS)
             .onChange(of: controlActive) { _, a in if a == .inactive { state.setAutoOrbit(false) } }
@@ -136,6 +155,81 @@ public struct SpatialMapView<Fallback: View>: View {
     // MARK: Overlays: scope, controls, selected item, candidates
 
     @ViewBuilder private func overlays(compact: Bool) -> some View {
+        if chrome == .touch { touchOverlays } else { standardOverlays(compact: compact) }
+    }
+
+    /// iPhone and iPad: the trace scope with Show all, then Back, Fit and the View menu (44-point targets). The selected
+    /// item is shown by the host (bottom panel or inspector), so nothing here covers the scene's lower part.
+    @ViewBuilder private var touchOverlays: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top, spacing: 8) {
+                if let line = scopeLine {
+                    HStack(spacing: 8) {
+                        Label(line, systemImage: "scope").font(.callout.weight(.semibold))
+                        Button(strings.showAll) { restore() }.buttonStyle(.borderedProminent).frame(minHeight: 44)
+                    }
+                    .padding(8)
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
+                }
+                Spacer(minLength: 0)
+                touchButton("arrow.uturn.backward", strings.back) { state.goBack(now: Self.now()) }.disabled(!state.canGoBack)
+                touchButton("viewfinder", strings.fit) { state.fit(now: Self.now()) }
+                viewMenu
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(8)
+        if !candidates.isEmpty, let s = shown {
+            SpatialCandidateList(strings: strings, snapshot: s, ids: candidates,
+                                 choose: { id in candidates = []; select(id) }, cancel: { candidates = [] })
+                .frame(width: min(300, max(200, size.width - 16)))
+                .offset(x: min(max(8, candidatePoint.x - 150), max(8, size.width - 308)), y: min(max(8, candidatePoint.y + 12), max(8, size.height - 220)))
+        }
+    }
+
+    private var viewMenu: some View {
+        Menu {
+            Button(strings.zoomIn) { state.zoom(closer: true) }
+            Button(strings.zoomOut) { state.zoom(closer: false) }
+            Toggle(strings.labels, isOn: $state.showLabels)
+            Picker(strings.depth, selection: Binding(get: { Self.depthStop(state.camera.spread) }, set: { state.setSpread($0) })) {
+                ForEach(Self.depthStops, id: \.self) { v in Text("\(Int((v * 100).rounded())) %").tag(v) }
+            }
+            if !reduceMotion {
+                Button(state.autoOrbit ? strings.pauseOrbit : strings.autoOrbit) { state.setAutoOrbit(!state.autoOrbit) }
+            }
+            Button(strings.list) { showList = true }
+        } label: {
+            Image(systemName: "slider.horizontal.3").frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 9))
+        .accessibilityLabel(strings.viewMenu ?? strings.view3D)
+    }
+
+    /// The depth choices of the touch View menu (0–165 %).
+    static var depthStops: [Double] { SpatialMapChrome.depthStops }
+    static func depthStop(_ v: Double) -> Double { depthStops.min { abs($0 - v) < abs($1 - v) } ?? 1 }
+
+    private func touchButton(_ symbol: String, _ title: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) { Image(systemName: symbol).frame(width: 44, height: 44).contentShape(Rectangle()) }
+            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 9))
+            .accessibilityLabel(title)
+    }
+
+    /// A host panel's request, performed once.
+    private func perform(_ c: SpatialMapCommand?) {
+        guard let c else { return }
+        command = nil
+        switch c {
+        case .focus(let id): focus(id)
+        case .trace(let id): isolate(id)
+        case .restore: restore()
+        case .fit: state.fit(now: Self.now())
+        case .back: state.goBack(now: Self.now())
+        }
+    }
+
+    @ViewBuilder private func standardOverlays(compact: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             if let line = scopeLine {
                 HStack(spacing: 8) {

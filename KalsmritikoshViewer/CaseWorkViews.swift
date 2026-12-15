@@ -89,7 +89,7 @@ struct CaseWorkSections: View {
                 let focus = b.next.links.first?.recordID ?? b.map.nodes[0].id
                 CaseMapView(map: b.map.local(around: focus, depth: size == .regular ? 2 : 1), height: size == .regular ? 320 : 180)
                 NavigationLink(ViewerText.text("work.map.list", "The same as a list")) { CaseMapList(map: b.map) }
-                ViewerSpatialMapLink(map: b.map, focus: focus)
+                ViewerSpatialMapLink(workspace: workspace, caseID: standalone.id, focus: focus)
             }
         }
         Section(ViewerText.text("work.manage", "Manage")) {
@@ -1027,21 +1027,6 @@ struct CaseChronologyView: View {
         let o = await workspace.store.addChronology(day, what, kind: kind, amount: amount.isEmpty ? nil : amount, reference: reference, to: caseID, as: workspace.actor)
         if let u = o.unavailable { problem = CaseWords.reason(u.reason) } else { what = ""; amount = ""; problem = nil }
         await load()
-    }
-}
-
-enum CaseSettlementWords {
-    static func line(_ s: CaseSettlement) -> String {
-        let amount = s.currency + " " + FAMoney.format(s.amount, currency: s.currency)
-        switch s.conclusion {
-        case .settledOnce: return ViewerText.format("settle.once", "%1$@ (%2$@): settled once; %3$@ invoice copy/copies is not a second payment.", s.reference, amount, String(s.invoiceCopies))
-        case .secondPaymentUnconfirmed: return ViewerText.format("settle.unconfirmed", "%1$@ (%2$@): one debit found; a second payment is unconfirmed because the statements are incomplete.", s.reference, amount)
-        case .secondDebitReversed: return ViewerText.format("settle.reversed", "%1$@ (%2$@): a second debit was reversed; settled once.", s.reference, amount)
-        case .secondPaymentMade: return ViewerText.format("settle.twice", "%1$@ (%2$@): two debits and no reversal found.", s.reference, amount)
-        case .creditUnresolved: return ViewerText.format("settle.credit.noOriginal", "%1$@ (%2$@): a credit after the second debit is not linked to the debit it returns (it is not classified, or its source does not name the original transaction); its purpose is unresolved.", s.reference, amount)
-        case .incomplete: return ViewerText.format("settle.incomplete", "%1$@ (%2$@): %3$@ debit(s) found in the pages present; the statements are incomplete, so whether it was paid, and how often, is unresolved.", s.reference, amount, String(s.debits))
-        case .unpaid: return ViewerText.format("settle.unpaid", "%1$@ (%2$@): no debit found.", s.reference, amount)
-        }
     }
 }
 

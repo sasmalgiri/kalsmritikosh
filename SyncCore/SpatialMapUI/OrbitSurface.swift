@@ -224,6 +224,8 @@ final class OrbitMTKView: MTKView {
     }
     #else
     private var lastTwo = CGPoint.zero
+    /// Points at the leading edge left to the system back gesture.
+    static let edgeReserve: CGFloat = 24
 
     func installGestures() {
         isMultipleTouchEnabled = true
@@ -286,6 +288,14 @@ extension OrbitMTKView: UIGestureRecognizerDelegate {
             r is UIPinchGestureRecognizer || ((r as? UIPanGestureRecognizer)?.minimumNumberOfTouches ?? 0) >= 2
         }
         return multi(g) && multi(other)
+    }
+
+    /// The one-finger orbit never starts at the screen's leading edge, so the system back gesture keeps working there.
+    override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+        guard let pan = g as? UIPanGestureRecognizer, pan.maximumNumberOfTouches == 1 else { return true }
+        let p = pan.location(in: self)
+        let leading = effectiveUserInterfaceLayoutDirection == .rightToLeft ? bounds.width - p.x : p.x
+        return leading > Self.edgeReserve
     }
 }
 #endif

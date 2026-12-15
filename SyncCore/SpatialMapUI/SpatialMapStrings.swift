@@ -54,6 +54,8 @@ public struct SpatialMapStrings {
     public let linkState: (SpatialLinkState) -> String
     /// "Trace of P-42: 6 records, 7 connections" (the active scope while a trace is isolated).
     public let traceScope: (_ title: String, _ records: Int, _ connections: Int) -> String
+    /// The touch View menu's spoken name (iPhone/iPad hosts; the Mac's standard chrome has no such menu).
+    public var viewMenu: String?
 
     public init(surfaceLabel: String, unavailable: String, retry: String, fit: String, focus: String, back: String,
                 trace: String, showAll: String, zoomIn: String, zoomOut: String, labels: String, depth: String,
@@ -62,7 +64,7 @@ public struct SpatialMapStrings {
                 relationship: String, to: String, basis: String, sourceVersion: String, noVersion: String, status: String,
                 reason: String, records: String, connections: String,
                 nodeState: @escaping (SpatialNodeState) -> String, linkState: @escaping (SpatialLinkState) -> String,
-                traceScope: @escaping (String, Int, Int) -> String) {
+                traceScope: @escaping (String, Int, Int) -> String, viewMenu: String? = nil) {
         self.surfaceLabel = surfaceLabel; self.unavailable = unavailable; self.retry = retry
         self.fit = fit; self.focus = focus; self.back = back; self.trace = trace; self.showAll = showAll
         self.zoomIn = zoomIn; self.zoomOut = zoomOut; self.labels = labels; self.depth = depth
@@ -72,6 +74,7 @@ public struct SpatialMapStrings {
         self.to = to; self.basis = basis; self.sourceVersion = sourceVersion; self.noVersion = noVersion
         self.status = status; self.reason = reason; self.records = records; self.connections = connections
         self.nodeState = nodeState; self.linkState = linkState; self.traceScope = traceScope
+        self.viewMenu = viewMenu
     }
 
     /// A connection read aloud and listed: "P-42 → Reverses → R-19" (an undirected one with a two-way arrow).

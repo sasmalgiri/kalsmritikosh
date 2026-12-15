@@ -70,7 +70,57 @@ nonisolated struct CaseNextAction: Sendable, Equatable {
 
 nonisolated struct BoardMapNode: Sendable, Equatable, Hashable, Identifiable { let id: UUID; let kind: CaseLinkKind; let label: String }
 
-nonisolated struct BoardMapEdge: Sendable, Equatable, Hashable { let from: UUID; let to: UUID }
+/// What a board link means (3D kit §3 step 1): typed where the generating record is still known.
+nonisolated enum BoardMapRelation: String, Sendable, Codable, Equatable, Hashable {
+    /// finding → evidence, through one citation (its stance says for, against or context)
+    case findingCites
+    /// contradiction → evidence, through one account
+    case conflictAccount
+    /// line of enquiry → the contradiction it follows up
+    case enquiryFollows
+    /// request → the line of enquiry it serves
+    case requestServes
+    /// request → evidence, through the request item it was received for
+    case requestReceived
+    /// chronology entry → evidence, through one citation
+    case chronologyCites
+}
+
+/// What one edge rests on: the citation, the account, the request item, or the generating record itself.
+nonisolated enum BoardMapBasisKind: String, Sendable, Codable, Equatable, Hashable { case citation, account, item, record }
+
+/// Whether reliance on the edge's basis stands: current, or withdrawn because the cited passage's source changed (an
+/// open review flag) until a person reviews it.
+nonisolated enum BoardMapEdgeStatus: String, Sendable, Codable, Equatable, Hashable { case current, sourceChanged }
+
+/// One typed board link, made where the generating record and its citation, account or item are known. Two citations of
+/// the same passage pair stay two edges (keyed by relation, generating record and basis — never by the endpoints).
+nonisolated struct BoardMapEdge: Sendable, Equatable, Hashable {
+    let from: UUID
+    let to: UUID
+    let relation: BoardMapRelation
+    let basisKind: BoardMapBasisKind
+    /// The citation, account (citation) or item ID; the generating record's ID for a record basis.
+    let basisID: UUID
+    /// The evidence version the basis cites (nil: not a citation).
+    var sourceVersion: Int? = nil
+    /// Part, locator and span of a cited passage (nil: not a citation).
+    var part: Int? = nil
+    var locator: CaseLocatorKind? = nil
+    var start: Double? = nil
+    var end: Double? = nil
+    var stance: CaseCitationStance? = nil
+    var status: BoardMapEdgeStatus = .current
+
+    /// The stable key of this assertion within the case.
+    var key: String { relation.rawValue + "/" + from.uuidString + "/" + basisID.uuidString }
+
+    static func cited(_ from: UUID, _ c: CaseCitation, _ relation: BoardMapRelation, kind: BoardMapBasisKind, flagged: Set<UUID>) -> BoardMapEdge {
+        BoardMapEdge(from: from, to: c.evidenceID, relation: relation, basisKind: kind, basisID: c.id, sourceVersion: c.version,
+                     part: c.part, locator: c.locator, start: c.start, end: c.end, stance: c.stance,
+                     status: flagged.contains(c.id) ? .sourceChanged : .current)
+    }
+}
 
 /// The case's links as a small graph; the phone shows the neighbourhood of the focused record, the iPad a wider one.
 nonisolated struct CaseBoardMap: Sendable, Equatable {
@@ -94,6 +144,8 @@ nonisolated struct CaseBoardMap: Sendable, Equatable {
 
 nonisolated struct CaseBoard: Sendable, Equatable {
     let caseID: UUID
+    /// The case's context revision the board was read at (deep links carry it).
+    let caseRevision: Int
     let question: String
     let position: String
     let missingProof: [String]
@@ -136,7 +188,7 @@ nonisolated enum CaseBoardProjection {
     static func make(_ i: CaseBoardInput, now: Date) -> CaseBoard {
         let flagged = Set(i.flags.filter { $0.ownerKind == "chronology" && !$0.closed }.map(\.citationID))
         let settlement = CaseSettlementCheck.check(i.chronology, statementComplete: i.pageGaps.isEmpty && i.coverage.isComplete, flagged: flagged)
-        return CaseBoard(caseID: i.caseID, question: i.question, position: position(i), missingProof: missingProof(i),
+        return CaseBoard(caseID: i.caseID, caseRevision: i.caseRevision, question: i.question, position: position(i), missingProof: missingProof(i),
                          next: nextAction(i, now: now), chronology: i.chronology, people: i.people,
                          possibleSamePeople: possibleSame(i.people, decided: i.identity), findings: i.findings, conflicts: i.conflicts,
                          requests: i.requests, enquiries: i.enquiries, flags: i.flags, coverage: i.coverage, pageGaps: i.pageGaps,
@@ -253,34 +305,41 @@ nonisolated enum CaseBoardProjection {
         return out
     }
 
+    /// The board's links, typed at their creation sites (3D kit §3 step 1): finding → evidence via citation, conflict →
+    /// evidence via account, enquiry → conflict, request → enquiry, request → evidence via received item, chronology →
+    /// evidence via citation. Only edges whose two ends are records of this board are kept, so an item the person may not
+    /// open (absent from coverage) leaves no edge, no ID and no count behind.
     static func map(_ i: CaseBoardInput) -> CaseBoardMap {
         var nodes: [BoardMapNode] = []
         var edges: [BoardMapEdge] = []
-        var evidence: Set<UUID> = []
+        let flagged = Set(i.flags.filter { !$0.closed }.map(\.citationID))
         for f in i.findings {
             nodes.append(BoardMapNode(id: f.id, kind: .finding, label: f.question))
-            for c in f.citations { edges.append(BoardMapEdge(from: f.id, to: c.evidenceID)); evidence.insert(c.evidenceID) }
+            for c in f.citations { edges.append(.cited(f.id, c, .findingCites, kind: .citation, flagged: flagged)) }
         }
         for c in i.conflicts {
             nodes.append(BoardMapNode(id: c.id, kind: .conflict, label: c.point))
-            for a in c.accounts { edges.append(BoardMapEdge(from: c.id, to: a.evidenceID)); evidence.insert(a.evidenceID) }
+            for a in c.accounts { edges.append(.cited(c.id, a, .conflictAccount, kind: .account, flagged: flagged)) }
         }
         for e in i.enquiries {
             nodes.append(BoardMapNode(id: e.id, kind: .enquiry, label: e.action))
-            if let c = e.conflictID { edges.append(BoardMapEdge(from: e.id, to: c)) }
+            if let c = e.conflictID { edges.append(BoardMapEdge(from: e.id, to: c, relation: .enquiryFollows, basisKind: .record, basisID: e.id)) }
         }
         for r in i.requests {
             nodes.append(BoardMapNode(id: r.id, kind: .request, label: r.description))
-            if let e = r.enquiryID { edges.append(BoardMapEdge(from: r.id, to: e)) }
-            for item in r.items { if let ev = item.receivedEvidence { edges.append(BoardMapEdge(from: r.id, to: ev)); evidence.insert(ev) } }
+            if let e = r.enquiryID { edges.append(BoardMapEdge(from: r.id, to: e, relation: .requestServes, basisKind: .record, basisID: r.id)) }
+            for item in r.items {
+                if let ev = item.receivedEvidence { edges.append(BoardMapEdge(from: r.id, to: ev, relation: .requestReceived, basisKind: .item, basisID: item.id)) }
+            }
         }
         for c in i.chronology {
             nodes.append(BoardMapNode(id: c.id, kind: .chronology, label: c.day + " " + c.what))
-            for x in c.citations { edges.append(BoardMapEdge(from: c.id, to: x.evidenceID)); evidence.insert(x.evidenceID) }
+            for x in c.citations { edges.append(.cited(c.id, x, .chronologyCites, kind: .citation, flagged: flagged)) }
         }
-        for e in i.coverage.entries { evidence.insert(e.evidenceID) }
-        for e in i.coverage.entries where evidence.contains(e.evidenceID) { nodes.append(BoardMapNode(id: e.evidenceID, kind: .evidence, label: e.title)) }
-        return CaseBoardMap(nodes: nodes, edges: edges)
+        // Every item the person may open is a record of the map (as before); hidden items are not in coverage.
+        for e in i.coverage.entries { nodes.append(BoardMapNode(id: e.evidenceID, kind: .evidence, label: e.title)) }
+        let known = Set(nodes.map(\.id))
+        return CaseBoardMap(nodes: nodes, edges: edges.filter { known.contains($0.from) && known.contains($0.to) })
     }
 }
 
@@ -362,5 +421,21 @@ nonisolated enum CaseSettlementCheck {
     /// An account's arithmetic: opening + credits − debits against the stated closing (exact decimals, one currency).
     static func difference(opening: Decimal, movements: [Decimal], statedClosing: Decimal) -> Decimal {
         statedClosing - movements.reduce(opening, +)
+    }
+}
+
+/// The board's settlement words (the chronology screen, the board and the 3D map read the same line).
+nonisolated enum CaseSettlementWords {
+    static func line(_ s: CaseSettlement) -> String {
+        let amount = s.currency + " " + FAMoney.format(s.amount, currency: s.currency)
+        switch s.conclusion {
+        case .settledOnce: return ViewerText.format("settle.once", "%1$@ (%2$@): settled once; %3$@ invoice copy/copies is not a second payment.", s.reference, amount, String(s.invoiceCopies))
+        case .secondPaymentUnconfirmed: return ViewerText.format("settle.unconfirmed", "%1$@ (%2$@): one debit found; a second payment is unconfirmed because the statements are incomplete.", s.reference, amount)
+        case .secondDebitReversed: return ViewerText.format("settle.reversed", "%1$@ (%2$@): a second debit was reversed; settled once.", s.reference, amount)
+        case .secondPaymentMade: return ViewerText.format("settle.twice", "%1$@ (%2$@): two debits and no reversal found.", s.reference, amount)
+        case .creditUnresolved: return ViewerText.format("settle.credit.noOriginal", "%1$@ (%2$@): a credit after the second debit is not linked to the debit it returns (it is not classified, or its source does not name the original transaction); its purpose is unresolved.", s.reference, amount)
+        case .incomplete: return ViewerText.format("settle.incomplete", "%1$@ (%2$@): %3$@ debit(s) found in the pages present; the statements are incomplete, so whether it was paid, and how often, is unresolved.", s.reference, amount, String(s.debits))
+        case .unpaid: return ViewerText.format("settle.unpaid", "%1$@ (%2$@): no debit found.", s.reference, amount)
+        }
     }
 }
