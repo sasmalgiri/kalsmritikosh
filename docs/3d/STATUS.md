@@ -40,8 +40,8 @@ migration, sync event or custody entry for the flag, the mode or the camera.
 |---|---|---|
 | 1 · Baseline | baseline record, disabled flag, empty native surface | **done** (Mac tests; iOS build; iOS flag test on CI) |
 | 2 · Reference renderer | camera, meshes, tubes, lighting, depth; 15 poses | **done on the Mac (offscreen, fixture)**; iOS compiles (default.metallib in the simulator and device builds), iOS renders unverified (no simulator runtime here, no device); live visual sign-off by the owner open |
-| 3 · Interaction | picking, inspection, gestures, Fit, trace, motion, keyboard/list | **open** |
-| 4 · Live Mac map | displayed projection + filtered result, selection, inspector, history | **open** |
+| 3 · Interaction | picking, inspection, gestures, Fit, trace, motion, keyboard/list | **done on the Mac (unit + GPU tests, fixture)**; iOS compiles, iOS run on CI; live pointer/touch, VoiceOver and Dynamic Type checks by a person open (stage 7) |
+| 4 · Live Mac map | displayed projection + filtered result, selection, inspector, history | **done (unit level, Mac)**; not yet walked in the running app with the flag on |
 | 5 · Live mobile map | typed board links, full-screen route, permission-checked deep links | **open** |
 | 6 · Evidence rules | shared financial interpretation in all consumers, source checks, invalidation, export gates | **partial** (§6.2 resolver) |
 | 7 · Qualification | devices, accessibility, localisation, offline, scale, rollback, review packet | **open** |
@@ -114,10 +114,11 @@ the runner's Xcode lacks it (Xcode 26+ ships it separately; this Mac needed it t
 | sRGB, depth32Float, MSAA, depth-tested tubes and dashes, r32Uint pick | done (Mac offscreen); iOS on device open |
 | Default Metal library in both targets | done for Debug/Release builds; "loads in an archived build for each platform" open (no signed archive here) |
 | Device/shader/pipeline failure → 2D/List with Retry | built (`SpatialMapView`); no automated failure-injection test yet |
-| Every visible node/link individually reachable; occluded item cannot steal a tap; neighbourhood sampling for thin links; candidate list | open (stage 3; the single-point pick pass exists and is tested for nodes) |
-| Gesture state machine, pan/zoom/keys, Fit, Focus/Back, trace isolate, spread slider, auto-orbit, Reduce Motion | open (stage 3; camera math done and tested; drag-orbit only) |
-| First acceptance journey (§1) steps 1–5 | open (stages 3–6) |
-| Live Mac map from displayed projection/result, history revision, selection round-trip | open (stage 4) |
+| Every visible node/link individually reachable; occluded item cannot steal a tap; neighbourhood sampling for thin links; candidate list | **done** — GPU test on the fixture (missing/received, 1036×615 and 380×410); the candidate list is built, its on-screen use not walked |
+| Gesture state machine, pan/zoom/keys, Fit, Focus/Back, trace isolate, spread slider, auto-orbit, Reduce Motion | **done (unit)** — machine and view state tested; the platform bridges (mouse, scroll, magnify, touch recognisers) compile on both platforms, not yet exercised by a person or a UI test |
+| First acceptance journey (§1) steps 1–5 | partial — steps 1–3 and 5 have their building blocks (selection, edge facts, trace isolate/restore, mode switch keeping state); page-3 receipt/alteration in all consumers is stage 6; no recorded run |
+| Live Mac map from displayed projection/result, history revision, selection round-trip | **done (unit)** — MacSpatialAdapterTests 6/6 |
+| Path search / neighbours / highlights constrained to allowed nodes AND links | **done** — CaseMapPathScope; Tools ▸ relationship patterns use the view's scope |
 | Live mobile map from the authorised board, typed links, full-screen route, deep links | open (stage 5) |
 | §6.2 shared settlement resolver: money matrix (refund without target, other account, other currency, partial, duplicate import, duplicate debit ID, receipt, missing invoice, incomplete statement, conflicting credit) | done (2bf9854f; 13/13 matrix, INV-2041 missing/received/altered 3/3) |
 | §6.2 items 5–6 in every consumer (map, inspector, outputs; dependency invalidation on basis/access change) | open (stage 6) |
@@ -125,6 +126,56 @@ the runner's Xcode lacks it (Xcode 26+ ships it separately; this Mac needed it t
 | Performance (100/200 … 2,000/4,000), offline/privacy, recovery, export | open (stage 7) |
 | Visual sign-off vs HTML on each platform; physical devices | open (owner / stage 7) |
 
-Next: stage 3 (interaction) — gesture state machine, neighbourhood picking with the candidate list, inspector intents,
-Fit/Focus/Back, trace isolation, spread and labels controls, auto-orbit with Reduce Motion, keyboard and list
-equivalents, a debug host showing the fixture.
+## Stage 3 — interaction (§4.5, §5) — `da359052`
+
+| File | What |
+|---|---|
+| `SpatialMap/SpatialGesture.swift` | the ONE gesture state machine: only a press released within 4 pt is a tap; drag (orbit, or pan with Shift / secondary button), pinch, two-finger pan, scroll and cancel never end as a tap; `.began` on every press/pinch/pan/scroll stops travel and auto-orbit at once |
+| `SpatialMap/SpatialViewState.swift` | camera + 675 ms smoothstep travel on the shortest yaw arc; Focus (target = record centre or link curve middle, distance 590, Back stack); Fit/Home keeping whole turns and 100 % depth; isolate a trace (prior camera and Back stack saved, restored in one action); spread 0–165 %; labels; auto-orbit 0.28 rad/s; Reduce Motion (every move lands at once, no sweep, no auto-orbit; turning it on stops motion); first-use sweep −0.89 / 0.66 / 1170 → Home in 1.7 s; live scene bounds |
+| `SpatialMap/SpatialInteraction.swift` | pick-patch resolution (exact depth-tested pixel wins → an occluded item cannot steal a tap; neighbourhood of 6 pt only when the pixel is empty; several → nearest-first candidate list; a patch of another scene generation → nothing; labels first); stable reading order; Next/Previous; a record's connections; default trace (record + neighbours; a link's two ends); `SpatialLinkFacts` = from, verb, to, basis, source version, status, reason |
+| `SpatialMapUI/OrbitSurface.swift` | MTKView subclass: Mac mouse / right / other mouse / scroll wheel / magnify; iPhone/iPad one-finger pan, two-finger pan, pinch, tap recognisers → the machine; `SpatialSurfaceLink` gives the shell a pick patch of the frame last drawn |
+| `SpatialMapUI/SpatialRenderer.swift` | `pickPatch` — (2r+1)² r32Uint patch with the scene generation |
+| `SpatialMapUI/SpatialMapView.swift` | label taps, candidate list, selection card, trace scope banner + Show all, control cluster (Back, Focus, Fit, zoom −/+, depth slider, Labels, Auto orbit / Pause, List), legend line (depth means no time, distance, credibility or strength), keyboard only while the map has focus (arrows, + −, ] [, L, F, H, B, T, O / Return, Esc); auto-orbit stops on input, disappearance, an inactive window and backgrounding; layout off the main actor, dropped when the request changed; case / permission change clears frame, labels, pick table, candidates, isolation |
+| `SpatialMapUI/SpatialMapList.swift` | the equivalent list (same snapshot → same filters and trace; same selection; direction arrows; basis, version and status in words; Select / Focus / Trace / Open source) and the same rows as the surface's VoiceOver children; Dynamic Type text styles; selection card; candidate list |
+| `SpatialMapUI/SpatialLabels.swift` | overlay labels follow Dynamic Type (×0.85–1.6) and Increase Contrast (opaque backs, light edges, heavier strokes); last label rectangles kept for label taps (same generation and camera only) |
+| `SpatialMapUI/SpatialMapStrings.swift` | every shown or spoken word comes from the host's catalogue: 38 `map3d.*` keys in Shell (Mac) and Viewer (iPhone/iPad), ten languages each, `needs_review` |
+
+Tests: `SpatialInteractionTests` 13/13 (Mac; compiled for iOS; in `ci/ios-viewer-tests.sh`) — tap vs drag, spoiled taps
+(pinch, two-finger pan, scroll, cancel), §5 rates and clamps, Focus/Back/Fit math, shortest arc, input cancels travel,
+isolate/restore, Reduce Motion / sweep / auto-orbit, pick resolution (exact pixel, neighbourhood, candidates, late
+patch, labels), reading order and keyboard reachability, default trace, connection facts. `SpatialPickingTests` 3/3
+(Mac GPU) — every fixture node and link reachable by a tap (missing and received, regular and compact); an occluded glyph
+and a link passing behind a glyph cannot steal a tap; an isolated trace's pick table holds only its records.
+
+Not verified here: the bridges with a real mouse, trackpad or touch; VoiceOver, Dynamic Type and Increase Contrast by a
+person; the opening sweep and auto-orbit on screen; iOS test runs (CI).
+
+## Stage 4 — live Mac map (§2, §3 steps 1–5) — `2af2878d`, `fcd67cfc`
+
+`Kalsmritikosh/UI/MacSpatialAdapter.swift`: one main-actor pass reads `map.projection` (a recorded state while one is
+open — never `liveProjection` over it), `map.result` (shown IDs, links, folds, collapsed groups, before 2D culling) and
+`map.displayPlacements`; builds typed IDs (case / record kind / record ID; links by their stable digest per assertion;
+groups by group ID), states and reasons (status, review, certainty, validity, changed-source warning, fold summary),
+origin keys with the original locators (object, source version, block) and the link's basis words; places
+deterministically from the displayed 2D positions (normalised, depth lanes per source document, collision pass). Scope
+token = case + revision (`live:<scope fingerprint>` / `history:<checkpoint>`) + permission epoch (stable digest of the
+read scope) + filter generation (stable digest of what is shown). Picks → `map.select(.node/.link)` (inspector, origins,
+Back reused); a collapsed group selects nothing; Open source → the workspace's existing cited-version opening. Camera per
+window and case in memory (`CaseMapWorkspaceModel.spatialView`, reset on close-out); mode per user on this Mac. No new
+write path; no migration. `CaseMapPathScope` (in `CaseMapPathSearch.swift`): paths, neighbours and highlights use only
+the view's records AND links, skipped before each step (no count leak); Tools ▸ relationship patterns use it.
+
+Tests: `MacSpatialAdapterTests` 6/6 (several views, collapsed groups opened and closed, hidden record and its links,
+fold; two assertions stay two links; versions and block locators; selection round-trip; List ↔ map keeps case,
+revision, filters, selection; camera never changes the snapshot; deterministic layout following 2D; scope token;
+excluded intermediary → no path, no count; history revision vs live). Existing map suites 123/123.
+
+Not verified here: the running app with the flag on (no walk recorded for 3D yet); large live cases (performance is
+stage 7); iOS is untouched by stage 4 (the shared code did not change).
+
+## Next
+
+Stage 5 (live mobile map: typed board links, full-screen route, permission-checked deep links), stage 6 (shared
+financial interpretation and source checks in every consumer, dependency invalidation, export gates; the page-3
+receive/alter journey), stage 7 (devices, accessibility by a person, localisation review, offline, scale 100/200 …
+2,000/4,000, rollback, review packet, owner visual sign-off).
