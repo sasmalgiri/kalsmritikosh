@@ -1,0 +1,32 @@
+PASS documents read
+PASS case made and its documents added
+ROUTE 51 PASS — Case tools ▸ Briefings ▸ Create briefing ▸ Export this briefing… — Briefing — For the director.md (229 bytes) — Exported Briefing — For the director.md (SHA-256 93ac0d05bcf2…), recorded.
+PASS NEW Briefings ▸ "Still current?" part opens (what was made in the case, with its scope)
+ROUTE 52 PASS — Case tools ▸ Exchange files ▸ Export structured exchange (JSON)… — Exchange — Was the supplier paid twice, and who approved it.json (676 bytes) — Tool: Check against saved lists
+PASS NEW Case tools ▸ Money ▸ Record who approved a decision… — recorded and listed (Who approved (1)) with its document and words
+FAIL Auto-fill found the payment
+  (menu Where it is said: not found)
+PASS NEW Money ▸ a payment record ▸ "Who approved it…" — recorded under the payment
+PASS NEW People in the case lists "Who approved (2)"
+PASS NEW MONEY-13 a money record's "Open source" opens its document in the source viewer
+PASS NEW the map's payment item selected (its details show "Approved by …" — see n07-who-approved-map.png)
+ROUTE 48 PASS — Case map ▸ select an item (the payment) ▸ Export ▸ Export the selected branch as a package… — Case package — Was the supplier paid twice, and who approved it.html (12914 bytes) — Exported Case package — Was the supplier paid twice, and who approved it.html (SHA-256 bb797e475f34…), recorded.
+PASS NEW the branch package carries who approved the payment
+ROUTE 17 PASS — Professional Jobs ▸ Guided workflows ▸ Start ▸ Copy Report — 375 characters on the clipboard
+ROUTE 17 PASS — Professional Jobs ▸ Guided workflows ▸ Print → print preview → Save as PDF… — WF-2026-0001.pdf (14147 bytes)
+PASS MERGED palette "Timeline" opens Timeline ▸ Dated events (window title "Timeline")
+PASS MERGED palette "History" opens Timeline ▸ What happened (window title "History")
+PASS MERGED palette "Case Story" opens Timeline ▸ A subject's story (window title "Case Story")
+PASS MERGED palette "Dossier" opens People ▸ One person (window title "Dossier")
+PASS MERGED palette "Explore" opens People ▸ Who connects (window title "Explore")
+PASS MERGED palette "Connections" opens People ▸ Chain between two (window title "Connections")
+PASS MERGED palette "Review" opens Needs attention ▸ To resolve (window title "Review")
+PASS MERGED palette "Insights" opens Needs attention ▸ Gaps and patterns (window title "Insights")
+PASS MERGED palette "What Changed" opens Needs attention ▸ What changed (window title "What Changed")
+PASS MERGED palette "Findings" opens Needs attention ▸ Facts by status (window title "Findings")
+PASS MERGED palette "Assertions" opens Needs attention ▸ Statements found (window title "Assertions")
+PASS MERGED palette "Professional Jobs" opens Professional Jobs ▸ Jobs (window title "Professional Jobs")
+PASS MERGED palette "Work Center" opens Professional Jobs ▸ Guided workflows (window title "Work Center")
+PASS MERGED palette "Logs & Trackers" opens Professional Jobs ▸ Logs (window title "Logs & Trackers")
+PASS MERGED the part picker is found by its identifier nav.merged.attention.part
+scripts/gui-walk-routes.sh: line 308: found: unbound variable

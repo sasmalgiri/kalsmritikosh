@@ -195,8 +195,9 @@ for _ in 1 2; do texts | grep -q "Who approved this payment" && break; press "Wh
 fill "Who approved it, as the document names them" "Vikram Rao"
 fill "Their role there, optional (e.g. director)" "accounts manager"
 # the form starts on the payment's own document when it has one (which Auto-fill found decides): choose Vikram Rao's statement
-for d in "No document — my own entry" bank-statement-7718-march.md statement-vikram-rao.md invoice-INV-2041.md email-invoice-resend-1.eml; do
-  "$AXQ" menut "$d" "statement-vikram-rao.md" >/dev/null 2>&1 && break; keycode 53 0.3
+# 2026-12-15: by the picker's own label ("Where it is said"); never Escape here — it is the form's Cancel and closed the form
+menut "Where it is said" "statement-vikram-rao.md" || for d in "No document — my own entry" bank-statement-7718-march.md invoice-INV-2041.md email-invoice-resend-1.eml email-invoice-resend-2.eml memo-staff-picnic.md report-generator-service-1.md report-generator-service-2.md statement-asha-rao.md; do
+  [ "$("$AXQ" menut "$d" "statement-vikram-rao.md" 2>/dev/null)" = chosen ] && break
 done; sleep 1
 fill "The words that say so, exactly as the document writes them" "the approval came after the payment had already gone out"
 shot n03-who-approved-payment-form
@@ -280,8 +281,8 @@ fi
 # ---------- Professional Jobs (12, 17) and the merged screens ----------
 if want jobs; then
 press "Professional Jobs"; sleep 3; press "Open"; sleep 4
-press "Run" 2; sleep 8
-press "Open result"; sleep 4
+field jobs.find; typed "Source reliability"; sleep 2   # 2026-12-15: pin the job by name (the list order changed with CS1/CS5)
+for n in 1 2 3; do press "Run" $n; sleep 8; press "Open result" && break; done; sleep 4; shot r12-job-screen
 marker; press "Export…" && file_route 12 "Professional Jobs ▸ Jobs ▸ Source reliability ▸ Run ▸ Open result ▸ Export…" ".md" r12-job-result
 press "Done"; sleep 2
 press "Guided workflows"; sleep 3; press "Start"; sleep 5
@@ -363,7 +364,8 @@ echo "$T" | grep -q "What was searched" && echo "$T" | grep -qE "not searched" &
 echo "$T" | grep -qE "Case records: [0-9]+ matching of [0-9]+ searched" && pass "SEARCH-01 the case's own records are searched too: $(echo "$T" | grep -oE 'Case records: [0-9]+ matching of [0-9]+ searched' | head -1)" || fail "SEARCH-01 case records searched"
 shot t01-case-search
 segment_id nav.search.scope "Whole library"; sleep 2
-field "Search — the open case, or the whole library — type and press return…"; typed "invoice"; keycode 36 4
+# 2026-12-15: since E01 (5f61de6a) the header box searches the open case; the library's own example searches in place
+press "Everything that names Vikram Rao"; sleep 4
 pbcopy </dev/null; press "Copy link" && clip_route 23 "Search ▸ Whole library ▸ a result ▸ Copy link (a link; no document text)"
 shot r23-copy-link
 press "Tag"; sleep 3; fill "Add a tag" "share"; press "Add"; sleep 2; press "Done"; sleep 2
@@ -387,7 +389,7 @@ fi
 
 # ---------- Result tables / Data Lab (16) ----------
 if want datalab; then
-key 6 2; texts | grep -q "|Show all tools" && click_id nav.moreTools.showAll; sleep 2; click_id nav.moreTools.dataLab; sleep 3
+palette "Result tables"; sleep 2; shot r16-datalab-screen   # 2026-12-15: by name (the Everything else row sits below the fold, out of the AX tree)
 menut "Build from evidence" "Timeline — from dated events"; sleep 6
 for spec in "CSV — spreadsheet interchange:.csv:csv" "Excel workbook (.xlsx):.xlsx:xlsx" "Word report (.docx):.docx:docx" "PDF report:.pdf:pdf"; do
   item=${spec%%:*}; rest=${spec#*:}; ext=${rest%%:*}; tag=${rest#*:}
@@ -398,7 +400,7 @@ fi
 
 # ---------- A persona studio (13): HR Investigation ----------
 if want studio; then
-key 6 2; click_id nav.moreTools.hrStudio; sleep 3; press "Load a worked example"; sleep 4
+palette "HR Investigation"; sleep 2; press "Load a worked example"; sleep 4   # 2026-12-15: by name (row below the fold)
 pbcopy </dev/null; press "Copy"; sleep 2; shot r13-studio-gate; alert_ok; clip_route 13 "Everything else ▸ HR Investigation ▸ worked example ▸ Copy (after \"Mark as my entries and continue\")"
 marker; press "Export Markdown"; sleep 2; alert_ok
 file_route 13 "HR Investigation ▸ Export Markdown (file exporter)" ".txt" r13-studio-export
@@ -419,11 +421,11 @@ fi
 
 # ---------- Convert (21), Query and Redaction (22) ----------
 if want convert; then
-palette "Convert"; press "Add file(s)…"; sleep 3
+palette "Convert"; press "Add files…"; sleep 3   # CS3c 7e5c6548 renamed "Add file(s)…"
 front; osascript -e 'tell application "System Events" to keystroke "g" using {command down, shift down}' >/dev/null; sleep 2
 typed "$CASEDOCS/invoice-INV-2041.md"; keycode 36 2; keycode 36 3
 press "Convert"; sleep 5
-pbcopy </dev/null; press "Copy" && clip_route 21 "Convert (palette) ▸ Add file(s)… invoice-INV-2041.md ▸ Convert ▸ Copy"
+pbcopy </dev/null; press "Copy" && clip_route 21 "Convert (palette) ▸ Add files… invoice-INV-2041.md ▸ Convert ▸ Copy"
 marker; sleep 1
 if press "Save as…" || { sleep 2; press "Save as…"; }; then file_route 21 "Convert ▸ Save as…" ".txt" r21-convert
 else route 21 FAIL "Convert ▸ Save as…" "no Save as… button found"; fi

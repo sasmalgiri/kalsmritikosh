@@ -41,6 +41,26 @@ approved it…" on the payment, People listing who approved, MONEY-13 Open sourc
 naming who approved (it could not find the field "The words that say so, exactly as the document writes them"). Same
 caveat: not yet classified.
 
+## Classification and re-walk (agent, 2026-12-15 05:25–06:30 IST, build 9844803d)
+
+The failures above, classified from the code, `git log` and a re-walk after updating `scripts/gui-walk-routes.sh`
+(evidence `docs/evidence/gui-walk-2026-12-15-consent-fix/`; full run 69 passed, 10 failed; subset run after the last fix).
+No route failure is an app regression on the route itself; one product behaviour change (E01) is noted for the owner.
+
+| Item | Class | Evidence | Re-walk |
+|---|---|---|---|
+| 13 HR Investigation | walk script: the row sits below the fold of Everything else (not in the AX tree) | now opened by name through ⌘K | **PASS** (copy, Export Markdown, Print) |
+| 21 Convert | walk script: CS3c 7e5c6548 renamed "Add file(s)…" to "Add files…" (ConvertView.swift:174) | label updated | **PASS** |
+| 23 Copy link, 29 Export slice | walk script, after a product change: since E01 5f61de6a the header box always searches the open case (RootView.swift:1392; NavigationMap.swift:474 re-narrows to the case), so "Whole library" + typing in the header ran a case search, which has no Copy link / Tag; 29 needs the tag 23 makes. The library screen's own example search works in place | walk uses "Everything that names Vikram Rao" | **PASS** both. Owner note: with a case open, the library's empty screen still says "Type in the search box at the top", and that box now searches the case — a wording/behaviour question for the owner, not fixed here |
+| Who approved (payment form, People list, MONEY-13 Open source, branch package, report table) | walk script: the payment form starts on the payment's own document, the old loop missed that name and pressed Escape, which is the form's Cancel (CaseApprovalViews.swift:174), closing the form and then the tools | Escape removed; every document name tried | **PASS** (subset run: payment approval, "Who approved (2)", Open source, branch package) |
+| "Auto-fill found the payment" | walk timing: the payment is on the map (the payment form opened from it; it passed in the first 6985bbe0 run), the check reads before Auto-fill finishes | — | flaky, open |
+| 12 Professional Jobs ▸ Source reliability | walk geometry: the job is found ("1 of 11 jobs match") but its card is below the fold of the 556 pt-tall window, so Run is not in the AX tree | job pinned by name; still needs a scroll or a taller window | not reached |
+| 16 Result tables ▸ Build from evidence | walk geometry (likely the same): the screen opens by ⌘K; the menu (DataLabView.swift:213, unchanged since ccbb008b but for wording) is not found | screenshot added for the next run | not reached |
+| 40 DEVONthink | walk environment: the app wrote the note and said where; the shell cannot read the app's container | — | same as ccbb008b (pass on the app's statement) |
+| MAP-STORY hover, Space Quick look, drag-to-link | walk geometry, not proven: the map has the lower third of the window (E05's next-action line and the notes above it); no document card lies wholly inside it, so the pointer rests on one under the footer | ms01-hover-card.png | open; needs a taller window |
+
+Routes 18, 24, 25 and 41 are still not walked. This gate stays OPEN.
+
 ## Earlier record (candidate ccbb008b, kept)
 
 Earlier candidate: ccbb008b1563eabf79df9ecea7a44ac80b40d286

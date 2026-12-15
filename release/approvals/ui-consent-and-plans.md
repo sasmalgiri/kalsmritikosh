@@ -6,8 +6,32 @@ app, extension or project file differs from 6985bbe0); an ad-hoc walk on `script
 (`docs/evidence/gui-walk-2026-12-15/walk-consent.sh`): throwaway ledger (`--ui-test --acceptance-case`), simulated AI
 Included plan (or no plan for the picker), nothing bought, no key, nothing sent.
 
-**Status: INCOMPLETE** — the permission sheet did not appear on this candidate (below), and the TestFlight part is
-still the owner's.
+**Status: INCOMPLETE** — on 6985bbe0 itself the permission sheet did not appear (a product defect, below); it is fixed in
+9844803d and walked there (next section), so the candidate needs that commit; the TestFlight part is still the owner's.
+
+## Re-walk on the fix 9844803d (agent, 2026-12-15 05:15–05:20 IST)
+
+Root cause (product defect, regression since L2 43d84a66, 2026-12-06 — after e61f9002): "Ask about this case" became a
+sheet of the case screen, while the permission sheets (case read, outbound, import, archive question) were presented
+only by the window root (`ConsentSheets` in KalsmritikoshApp). A macOS window shows one sheet at a time, so the root's
+"Let the AI read this case?" never appeared over the Ask panel and `CaseReadConsent.request` waited for an answer
+forever — the question stayed at "Reconstructing from your archive…". On e61f9002 the case Ask was a screen, not a
+sheet, so the root could present it. Proof on the build: the same walk, unchanged, passes once the Ask panel hosts the
+sheets itself (`ConsentSheets(nested: true)`; the root's copies stand down while it is open). Not a walk artefact.
+
+Build: Debug made by Xcode from 9844803d (6985bbe0 + d07780bb/44110af3/d89cd613 records and CI + the fix); the same
+`walk-consent.sh` (`SKIP_PLANS=1`), throwaway ledger, simulated AI Included plan, nothing sent or bought. **8 passed, 0 failed.**
+Evidence: `docs/evidence/gui-walk-2026-12-15-consent-fix/`.
+
+| Part | Result on 9844803d | Evidence |
+|---|---|---|
+| Once-per-case permission sheet | PASS — over the Ask panel within seconds: Anthropic (Claude Opus 5.5) through the publisher's relay, 9 documents (7 KB, about 2,510 tokens), the unread scan named, the estimate (at most about 23 credits first read, about 21 per question) and "You have 1,650 credits left" | consent-sheet.png, c03-consent-texts.txt |
+| Not now | PASS — nothing sent; "You have not allowed the AI to read this case's documents, so these are search results" | consent-not-now.png |
+| Asks again after Not now; Allow for this case | PASS — the sheet came back for the next question; after Allow the send went ahead and was stopped by the walk simulation ("Walk simulation — nothing sent") | consent-allowed.png, c05-allowed-texts.txt |
+| Credit meter | PASS (unchanged) — 1,650 of 2,000 credits left this month | consent-walk-output.txt |
+
+Tests: LovableProgramTests/askPanelHostsThePermissionSheets (new) and 24 suites touching the changed files (216 tests)
+pass; `bash ci/guards/run-all.sh` clean.
 
 | Part | Result on 6985bbe0 | Evidence |
 |---|---|---|
@@ -15,7 +39,7 @@ still the owner's.
 | Offline search results (Online off) | PASS — "Search results for … the 8 best matching passages. Online mode is off, so the AI is not used, so no answer is written" with the passages and sources | (gate acceptance-case-ui, l1-03-answer.png) |
 | Turn on AI… (one step) | PASS — the sheet names Anthropic (Claude Opus 5.5) through the publisher's relay, the attestation, the accuracy notice, Privacy policy and Terms; "Allow AI to read case documents you permit" turns Online on | ai-setup-sheet-texts.txt |
 | Credit meter | PASS — the Online bar: "Online — answers may use AI Included, AI Pro or Highest Precision (Claude Opus 5.5) · 1,650 of 2,000 credits left this month · resets 14 Jan 2027" | online-bar-credit-meter.png |
-| Once-per-case permission sheet, Not now, Allow for this case | **FAIL — not reached**: after AI was turned on, "Was invoice INV-2041 paid twice?" in Ask about this case stayed at "Reconstructing from your archive…" for more than 3 minutes and no permission sheet appeared (two runs, 30 s and 180 s waits). On e61f9002 the sheet appeared after about 2 s. Not fixed (the candidate is frozen) and not yet diagnosed: it may be a product defect on the case Ask path with AI on under the walk simulation, or a walk condition | case-ask-no-permission-sheet.png, consent-walk-output.txt |
+| Once-per-case permission sheet, Not now, Allow for this case | **FAIL — not reached**: after AI was turned on, "Was invoice INV-2041 paid twice?" in Ask about this case stayed at "Reconstructing from your archive…" for more than 3 minutes and no permission sheet appeared (two runs, 30 s and 180 s waits). On e61f9002 the sheet appeared after about 2 s. Diagnosed and fixed in 9844803d (above): a product defect — the root cannot show the permission sheet over the Ask panel | case-ask-no-permission-sheet.png, consent-walk-output.txt |
 
 Owner step still open (SHIP-13, unchanged): the credit meter on a real AI plan in TestFlight.
 
