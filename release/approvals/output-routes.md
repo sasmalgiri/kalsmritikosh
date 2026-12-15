@@ -1,6 +1,22 @@
 # Evidence — output routes retested in the GUI (gate `output-routes`) — AGENT walk, partial
 
-Candidate: 6985bbe0650bacc6a9ee9cdc02075256d06d85fd
+Candidate: 5964fbd6b11ce08d399b93c8cc07aa7065621c5e
+Re-pointed by: agent (Claude), 2026-12-15 14:45 IST.
+
+**Status on 5964fbd6: INCOMPLETE — no route was re-walked on this commit.** The walk scripts now size the window to the
+screen's usable size before the routes, the map-story pointer checks and routes 12 and 16 (4b2a20a5, section "Walk window
+size" below), but the Mac's screen was locked all session (`IOConsoleLocked = Yes` at 08:13, 13:00 and 14:39 IST), so
+neither the sized re-walk nor a full routes walk could run. App code changed since 6985bbe0 only in which sheets host the
+AI permission sheets, two close-then-run sheets, and one Search sentence (cd3c939c: with a case open, the library's
+empty screen now says the box at the top searches that case — the owner note in the classification below is answered);
+no export path changed. Open: routes 12 and 16 and the MAP-STORY hover / Space Quick look / drag-to-link checks (need the
+sized re-walk), "Auto-fill found the payment" (walk timing), routes 18, 24, 25 and 41 (not walked), route 40 (container
+limit). Next step: `ONLY=mapstory-hover,mapstory-link,jobs,datalab OUT=<dir> bash scripts/gui-walk-routes.sh` on a Debug
+build of 5964fbd6, then the full routes walk.
+
+## Record on the previous candidate 6985bbe0 (kept)
+
+Earlier candidate line: 6985bbe0650bacc6a9ee9cdc02075256d06d85fd
 Walked by: AGENT (Claude), not a person — `scripts/gui-walk-l1.sh` (2026-12-14 23:51–00:00 IST, run 2) and
 `scripts/gui-walk-routes.sh` (2026-12-15 00:00–00:35 IST). Build: Debug, development-signed, made by Xcode from the working
 tree at 44110af3 (no app, extension or project file differs from 6985bbe0); `--ui-test --acceptance-case
@@ -61,7 +77,7 @@ No route failure is an app regression on the route itself; one product behaviour
 
 Routes 18, 24, 25 and 41 are still not walked. This gate stays OPEN.
 
-## Walk window size (agent, 2026-12-15 08:13 IST)
+## Walk window size (agent, 2026-12-15 08:13 IST, 4b2a20a5)
 
 `scripts/gui-walk/lib.sh` gained `size_window` (the main screen's usable frame, at most 1440 × 900, top-left under the
 menu bar; on this Mac 1470 × 847 usable, so 1440 × 847) and `screen_usable`; `scripts/gui-walk-routes.sh` sizes the window

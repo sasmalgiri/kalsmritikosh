@@ -1,6 +1,18 @@
 # Evidence — the acceptance case walked through the UI (gate `acceptance-case-ui`) — AGENT walk
 
-Candidate: 6985bbe0650bacc6a9ee9cdc02075256d06d85fd
+Candidate: 5964fbd6b11ce08d399b93c8cc07aa7065621c5e
+Re-pointed by: agent (Claude), 2026-12-15 14:45 IST.
+
+**Status: INCOMPLETE on 5964fbd6** — `scripts/gui-walk-l1.sh` has not been run on this commit: the Mac's screen was
+locked all session (`IOConsoleLocked = Yes` at 08:13, 13:00 and 14:39 IST). App code changed since 6985bbe0 only in UI
+presentation: the AI permission sheets are hosted by the sheets that can ask for them (8a6fda26, after 9844803d), two
+sheets start their AI work after closing, and the library's empty Search screen names the open case (cd3c939c); CI run
+49483491569 on 5964fbd6 is green. The 47-pass walk on 6985bbe0 (below) is the latest walk. Next step: run the L1 walk on
+a Debug build of 5964fbd6 and replace this status with its result.
+
+## Record on the previous candidate 6985bbe0 (kept)
+
+Earlier candidate line: 6985bbe0650bacc6a9ee9cdc02075256d06d85fd
 Walked by: AGENT (Claude), not a person — the automatic GUI walk `scripts/gui-walk-l1.sh` (owner rule 2026-11-01: agents
 replace human review and are labelled as the agent). Date: 2026-12-14, 23:51–00:00 IST (run 2; run 1 at 23:36). Build:
 Debug, development-signed, made by Xcode from the working tree at 44110af3 (6985bbe0 + release records + the CI

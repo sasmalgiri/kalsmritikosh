@@ -1,6 +1,22 @@
 # Evidence — permission sheet, plan picker, credit meter, offline search results walked in the GUI (gate `ui-consent-and-plans`)
 
-Candidate: 6985bbe0650bacc6a9ee9cdc02075256d06d85fd
+Candidate: 5964fbd6b11ce08d399b93c8cc07aa7065621c5e
+Re-pointed by: agent (Claude), 2026-12-15 14:45 IST.
+
+**Status: INCOMPLETE on 5964fbd6** — the permission-sheet walk has not been run on this commit. Since the 8/8 walk on
+9844803d (below), 8a6fda26 changed how the permission sheets are presented: `ConsentSheetHosts` is now an ordered list
+(only the innermost open host presents), eleven more sheets host them, and "Run job now" / "Look for conflicts with AI"
+start their work after their sheet has closed. Covered by unit tests (LovableProgramTests
+`askPanelHostsThePermissionSheets`, `everyAIStartingSheetHostsThePermissionSheets`; 296 tests of the touching suites; the
+full CI run 49483491569 green), not yet by a GUI walk: the Mac's screen was locked all session (`IOConsoleLocked = Yes`
+at 08:13, 13:00 and 14:39 IST), so System Events cannot drive the app. Next step: the same
+`docs/evidence/gui-walk-2026-12-15/walk-consent.sh` (`SKIP_PLANS=1`) on a Debug build of 5964fbd6. The plan picker, Turn
+on AI…, the credit meter and the offline results (below) are unchanged code since 6985bbe0. Owner step SHIP-13 (the
+credit meter on a real AI plan in TestFlight) is still open.
+
+## Record on the previous candidate 6985bbe0 (kept)
+
+Earlier candidate line: 6985bbe0650bacc6a9ee9cdc02075256d06d85fd
 Walked by: agent (Claude), 2026-12-15 00:35–01:20 IST, Debug build made by Xcode from the working tree at 44110af3 (no
 app, extension or project file differs from 6985bbe0); an ad-hoc walk on `scripts/gui-walk/lib.sh`
 (`docs/evidence/gui-walk-2026-12-15/walk-consent.sh`): throwaway ledger (`--ui-test --acceptance-case`), simulated AI

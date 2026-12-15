@@ -4,9 +4,19 @@ Decision: ACCEPTED
 By: Owner (publisher) — decision of 2026-12-12, given in writing to the agent and recorded in `SHIP_DECISIONS.md`; this file was written by the agent (Claude) from that decision, not signed by the owner in it
 Role: owner
 Date: 2026-12-12
-Commit: 6985bbe0650bacc6a9ee9cdc02075256d06d85fd
+Commit: 5964fbd6b11ce08d399b93c8cc07aa7065621c5e
 
-Candidate 6985bbe0 (combined macOS + iOS, frozen 2026-12-14, `docs/RELEASE_CANDIDATE.md`). The owner accepted shipping
+Re-pointed by the agent (Claude), 2026-12-15, from 6985bbe0 to the new combined candidate 5964fbd6, on the owner's
+standing 2026-12-12 decision (it is not tied to a commit's code). What changed between the two, checked with
+`git diff --stat 6985bbe0 5964fbd6`: the Mac app's UI only — which sheets host the AI permission sheets (the permissions
+themselves, their wording and what they allow are unchanged; an action started inside a sheet now shows its permission
+instead of waiting forever), two sheets start their AI work after closing, one Search sentence (with ten machine-draft
+translations); tests; CI files; walk scripts; records. No terms, privacy policy, support page, listing, entitlement,
+`PrivacyInfo.xcprivacy`, network path, relay or iOS code changed. The provenance and limits below still apply unchanged
+(no agent confirmation review covers 992afe17..6985bbe0, nor 6985bbe0..5964fbd6, which adds no legal or privacy
+surface).
+
+Previous candidate 6985bbe0 (combined macOS + iOS, frozen 2026-12-14; superseded by 5964fbd6, `docs/RELEASE_CANDIDATE.md`). The owner accepted shipping
 without counsel: LN21 (Message Batches retention wording) accepted as published, no lawyer's review of the terms,
 privacy policy, label or listing. LN29 closed by 7a7f24b3 (2026-12-06). LS33 closed agent-side 2026-12-07. No open item
 of the agent review below remains on the agent side.

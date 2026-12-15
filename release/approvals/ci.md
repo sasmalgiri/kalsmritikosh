@@ -1,11 +1,47 @@
 # Evidence — hosted CI on the candidate (gate `ci`)
 
-Candidate: 6985bbe0650bacc6a9ee9cdc02075256d06d85fd
+Candidate: 5964fbd6b11ce08d399b93c8cc07aa7065621c5e
+Recorded by: agent (Claude), 2026-12-15, from `gh run view 49483491569` and the build-and-test / build-for-testing job
+logs (read from GitHub through `gh api`, not from console text).
+
+**Status: PASS** — every job of the full run on the candidate commit itself concluded success.
+
+### Full run on 5964fbd6 — run 49483491569
+
+Run: https://github.com/sasmalgiri/kalsmritikosh/actions/runs/49483491569 — workflow "Build + Guards", head SHA
+5964fbd6b11ce08d399b93c8cc07aa7065621c5e, full mode (pull request from `investigations-next`), 2026-12-15 06:56 → 09:00
+UTC, concluded **success**.
+
+| Job | Conclusion |
+|---|---|
+| ci-mode, architecture-guards | success |
+| build-for-testing | success — "7555 tests in 1164 suites -> 10 batches (estimated minutes [36, 20, 20, 20, 20, 20, 20, 19, 19, 19])" |
+| test-batch (1) … test-batch (10) | success, all ten (batch 1 = `PersonaWalkCaseTests` alone, 07:52–08:28; the others 17–28 min) |
+| build-and-test | success — merged bundle "result=Passed total=7555 executed=7506 passed=7501 failed=0 skipped=49 (floor=3836)"; standalone verifier and its attack matrix: "all attacks refused, clean bundle verified" |
+| ios-app-build, ios-viewer-tests | success |
+| release-build, migration-matrix, parser-fixtures, report-receipt-integrity, sensitive-export | success |
+| targeted-tests | skipped (full mode) |
+
+### The runs between 6985bbe0 and this candidate
+
+| Run | Head | Result | Cause and fix |
+|---|---|---|---|
+| 49344624509 | 6985bbe0 | success, all eight jobs (2026-12-14 17:12–20:40 UTC) | — (the previous candidate's confirmation run) |
+| 49388527998 | d89cd613 (records only) | failure: test-batch (8), one test | `CaseMapPerfHarnessTests/mapStoryBudgets()` motion frame 4.38 ms on a shared runner against 4 ms (1.20–1.36 ms on a Mac). Fixed in c31703f0: on a hosted runner (`KALS_HOSTED_CI`) the per-frame budgets get a 2× ceiling (motion 8 ms, hover 4 ms); the strict budgets stay on real hardware; the log line names the budget that applied |
+| 49449199973 | 4b2a20a5 | failure: test-batch (9) — its step hit the 50-minute limit while still running; every test that ran passed | The round-robin deal put `PersonaWalkCaseTests` (one parameterised test, 29.5 min on the run before, 36 min here) with a tenth of all other suites. Fixed in 5964fbd6: suites are dealt by estimated minutes (`ci/test-suite-weights.json`), that suite runs alone, the step limit is 60 min (`docs/ci/CI_MODES.md`) |
+| 49483491569 | 5964fbd6 | **success** | this candidate |
+
+5964fbd6 differs from 4b2a20a5 only in CI files (`ci/run-tests-batched.sh`, `ci/test-suite-weights.json`, the workflow,
+`docs/ci/CI_MODES.md`).
+
+## Earlier record (candidate 6985bbe0, kept)
+
+Earlier candidate line: 6985bbe0650bacc6a9ee9cdc02075256d06d85fd
 Recorded by: agent (Claude), 2026-12-14, from `gh run view` (job conclusions and the build-and-test job log read from
 GitHub, not from console text).
 
-**Status: INCOMPLETE** — no run on this exact commit has completed yet. The gate stays open until the confirmation run
-below finishes green and is appended here (and this status line is replaced by its result).
+Status at the time: open until its confirmation run finished; run 49344624509 on 6985bbe0 then concluded success (all
+eight jobs), recorded above.
 
 Combined macOS + iOS candidate (owner 2026-12-14: release both together). The workflow "Build + Guards" now has eight
 jobs (the seven Mac jobs plus `ios-viewer-tests`).
@@ -42,7 +78,7 @@ are identical to 2fc51349, so run 49284699132 tested the candidate's product cod
 ### Confirmation run on 6985bbe0 — run 49344624509
 
 Run: https://github.com/sasmalgiri/kalsmritikosh/actions/runs/49344624509 — head SHA
-6985bbe0650bacc6a9ee9cdc02075256d06d85fd, created 2026-12-14T17:12:07Z. Pending — to be appended when it completes.
+6985bbe0650bacc6a9ee9cdc02075256d06d85fd, created 2026-12-14T17:12:07Z, concluded **success** at 20:40 UTC (all eight jobs).
 
 ### Earlier fully green runs (supporting, not on this candidate)
 

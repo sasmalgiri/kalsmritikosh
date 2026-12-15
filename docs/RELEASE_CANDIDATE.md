@@ -5,9 +5,62 @@ Unsigned digests identify compiled code and are supporting evidence only; the su
 build, whose identifiers the *owner* records in `release/approvals/distribution-archive.md`. Release status is the output of
 `bash scripts/release-check.sh` — currently **BLOCKED**.
 
-## Current candidate (2026-12-14, combined macOS + iOS, schema v236) — agent-frozen, unit, simulator and CI tested only
+## Current candidate (2026-12-15, combined macOS + iOS, schema v236) — agent-frozen, unit, simulator and CI tested only
 
-Candidate: 6985bbe0650bacc6a9ee9cdc02075256d06d85fd
+Candidate: 5964fbd6b11ce08d399b93c8cc07aa7065621c5e
+
+Supersedes 6985bbe0 (below). One candidate for both apps, as decided by the owner on 2026-12-14. Everything in the
+6985bbe0 section (bundle identifiers, versions, toolchain, models, relay, owner decisions) carries over unchanged unless
+stated here.
+
+| Field | Value |
+|---|---|
+| Commit | `5964fbd6b11ce08d399b93c8cc07aa7065621c5e` on `investigations-next` (PR #169), pushed 2026-12-15 |
+| Schema | **v236** (unchanged) |
+| Mac app / iPhone and iPad app | as 6985bbe0: `ecosanskritiinnovation.Kalsmritikosh` (+ Share, Clipper, NetworkHelper) 1.0 (1), macOS 15.6+; `ecosanskritiinnovation.KalsmritikoshViewer` 1.0 (1), iOS/iPadOS 18.0+. No iOS, extension, relay or project file changed since 6985bbe0 |
+| Relay | unchanged (deployed 2026-12-13, version `83f45627`) |
+| Local changes not in the candidate | none at freeze (`git status` clean) |
+
+### What 5964fbd6 adds since 6985bbe0
+
+- **The case's AI permission sheet over "Ask about this case"** (9844803d, P0, regression since L2 43d84a66): the
+  permission was asked of the window root, which cannot show a sheet while the Ask panel (a sheet) is up, so a case
+  question waited forever at "Reconstructing from your archive…". The panel now hosts the permission sheets.
+- **Every sheet that can ask for an AI permission hosts them** (8a6fda26, the audit after 9844803d): the story of a topic
+  (Library), Investigate (Ask, also inside the case Ask panel) and Saved questions' re-investigate, Online tools, the tool
+  hub, the import queue (two places), the case map's method review (two places), Draw the story, the tools panel (case
+  assistant) and a job's result; only the innermost open host presents them; "Run job now" and "Look for conflicts with
+  AI" start their work after their sheet has closed. Test: LovableProgramTests/everyAIStartingSheetHostsThePermissionSheets.
+- **Search wording** (cd3c939c, E01 follow-up): with a case open, the library's empty Search screen says the box at the
+  top searches that case and that the examples below search every document (ten machine-draft translations,
+  needs_review).
+- **Test and CI only**: the map story's per-frame budgets get a 2× ceiling on hosted runners only (c31703f0; strict 4 ms /
+  2 ms on real hardware); CI deals suites into batches by estimated minutes and gives a batch 60 minutes (5964fbd6); the
+  walk scripts size the app's window to the screen (4b2a20a5).
+
+### Verification on this commit
+
+| What | Result |
+|---|---|
+| Hosted CI, full run on `5964fbd6` (run 49483491569, 2026-12-15 06:56–09:00 UTC) | **success, every job**: architecture-guards, build-for-testing, test-batch 1–10, build-and-test (7,555 tests, 7,506 executed, 0 failed, 49 skipped, floor 3,836; verifier attack matrix), ios-app-build, ios-viewer-tests, release-build, migration-matrix, parser-fixtures, report-receipt-integrity, sensitive-export (`release/approvals/ci.md`) |
+| Runs between 6985bbe0 and 5964fbd6 | 49388527998 (d89cd613) failed on the motion-frame budget on a shared runner → c31703f0; 49449199973 (4b2a20a5) failed on batch 9's 50-minute step limit (persona walk dealt with a tenth of the rest; every test that ran passed) → 5964fbd6 |
+| Touching suites (Xcode MCP, this Mac) | LovableProgramTests 34/34; the 36 suites that reference the changed views 296/296; GapReviewE01 8/8 with Navigation, Interface language, Localization catalogue and Report suites 37/37; CaseMapPerfHarnessTests/mapStoryBudgets (strict budgets: first paint 31.8 ms, hover 0.337 ms, motion 1.20 ms) |
+| Simulation journeys (`release/approvals/simulation-journeys.md`) | all six plan journeys pass on 4b2a20a5 (= the candidate's app code); the known StoreKit test-environment failure `billingRetryWithGrace…` as on every recent candidate; relay `npm test` 58/58 |
+| Guards, l10n | `bash ci/guards/run-all.sh` clean; `scripts/l10n/l10n.py check` 0 problems; the model-name grep finds the same 25 lines as before |
+| GUI walks on this commit | **not run** — the Mac's screen was locked all session (`IOConsoleLocked = Yes`). The consent walk passed 8/8 on 9844803d before 8a6fda26 changed the presentation; the L1 walk (47 passed) and the routes walk are on 6985bbe0/9844803d. Gates acceptance-case-ui, ui-consent-and-plans and output-routes name 5964fbd6 and stay open until these walks run |
+| Release check (2026-12-15, after these records) | `bash scripts/release-check.sh --candidate 5964fbd6…`: **BLOCKED**, 10 PASS, 0 FAIL, 8 OPEN, exit 1. PASS: guards, claims, schema-pin, fair-eval, no-debug-boot-args-in-release, ci, candidate-packet, simulation-journeys, relay-host-configured, legal-privacy. OPEN: acceptance-case-ui, ui-consent-and-plans, output-routes (the GUI walks on this commit, screen locked), persona-journeys-distribution, distribution-archive, testflight, storekit (need signed builds), publisher-decision (owner) |
+
+### Not done on this commit — owner-only steps before release
+
+As listed for 6985bbe0 below (items 1–7: device runs D01–D08, signing/archive/upload/TestFlight for both apps, the
+encryption questionnaire, publishing the privacy and support pages, the App Privacy answer, App Store Connect products,
+the relay sandbox check), plus: the GUI walks on 5964fbd6 on an unlocked screen (the agent can run them:
+`scripts/gui-walk-l1.sh`, `docs/evidence/gui-walk-2026-12-15/walk-consent.sh`, `scripts/gui-walk-routes.sh`), and the
+owner's binding decision to submit (`release/approvals/publisher-decision.md`).
+
+## Previous candidate (2026-12-14, combined macOS + iOS, schema v236) — agent-frozen, unit, simulator and CI tested only (history)
+
+Candidate line at the time: 6985bbe0650bacc6a9ee9cdc02075256d06d85fd
 
 One candidate for both apps: the owner decided on 2026-12-14 to release the Mac app and the iPhone/iPad app together
 (decision relayed to the agent). Both are built from this one commit; the Mac app and the iOS app are uploaded as two
@@ -64,7 +117,7 @@ App Store Connect apps (or one app record per platform as the owner sets it up),
 |---|---|
 | Hosted CI, full run on `2fc51349` (run 49284699132, 2026-12-14 12:19–16:28 UTC) | ios-viewer-tests, architecture-guards, parser-fixtures, sensitive-export, migration-matrix, release-build, report-receipt-integrity **success**. build-and-test **failure**: 7,552 tests in 1,164 suites ran in 10 batches; batches 1–7, 9, 10 passed, batch 8 failed on one test — `CaseMapPerfHarnessTests/mapStoryBudgets()` "motion frame at 60 money lines: 4.045875 ms" against a 4 ms budget on a shared runner |
 | 6985bbe0 vs 2fc51349 | `git diff --stat 2fc51349 6985bbe0`: 1 file, `KalsmritikoshTests/CaseMapPerfHarnessTests.swift` (test-only, 8+/3−). App, extension, viewer and relay code identical. Locally the changed test passes (motion frame 1.36 ms) |
-| Hosted CI on the candidate itself (run 49344624509, head `6985bbe0`) | pending — to be appended when it completes (`release/approvals/ci.md`) |
+| Hosted CI on the candidate itself (run 49344624509, head `6985bbe0`) | success, all eight jobs (2026-12-14 17:12–20:40 UTC) |
 | Earlier fully green runs | `38d84999` run 49173494935 (all eight jobs, Mac + iOS); `970528c2` run 49071777098 (all seven Mac jobs) |
 | Accuracy | offline replay 104/106 with 0 confidently wrong after E04 (the agent's own rescoring, not blind); the owner accepted the offline accuracy against the 98 % bar (2026-12-12); no live blind run on this candidate (waived by the owner) |
 | Release check (2026-12-14, after these records) | `bash scripts/release-check.sh`: **BLOCKED**, 8 PASS, 0 FAIL, 10 OPEN, exit 1. PASS: guards, claims, schema-pin, fair-eval, no-debug-boot-args-in-release, candidate-packet, relay-host-configured, legal-privacy (owner acceptance, see its provenance note). OPEN: ci (the confirmation run is pending), acceptance-case-ui, simulation-journeys, ui-consent-and-plans, output-routes (records name earlier candidates), persona-journeys-distribution, distribution-archive, testflight, storekit (need signed builds), publisher-decision (owner) |
