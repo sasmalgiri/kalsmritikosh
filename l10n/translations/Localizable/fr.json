@@ -7409,5 +7409,10 @@
   "one": "%lld remboursement ou contre-passation est relié à une facture ou une réclamation. Il ne la règle pas et le paiement qu’il restitue n’est pas identifié ; il n’est donc pas déduit — vérifiez-le.",
   "other": "%lld remboursements ou contre-passations sont reliés à une facture ou une réclamation. Ils ne la règlent pas et le paiement qu’ils restituent n’est pas identifié ; ils ne sont donc pas déduits — vérifiez-les."
  },
- "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ est réglé pour plus que son montant. Vérifiez s’il y a un paiement en double ou un lien erroné ; rien n’est conclu."
+ "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ est réglé pour plus que son montant. Vérifiez s’il y a un paiement en double ou un lien erroné ; rien n’est conclu.",
+ "Map drawing": "Tracé de la carte",
+ "2D": "2D",
+ "3D Orbit": "Orbite 3D",
+ "3D map of the case": "Carte 3D du dossier",
+ "The 3D map could not start on this Mac, so the 2D map is shown.": "La carte 3D n’a pas pu démarrer sur ce Mac ; la carte 2D est affichée."
 }

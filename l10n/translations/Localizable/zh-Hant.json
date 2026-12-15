@@ -6994,5 +6994,10 @@
  "%lld refunds or reversals are linked to an invoice or claim. They do not settle it, and the payment they return is not identified, so they are not subtracted — check them.": {
   "other": "%lld 筆退款或沖正與發票或索賠關聯。它們並不結清該發票或索賠,且其退回的付款未被識別,因此不予扣減——請核查。"
  },
- "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ 的結清金額超過其金額。請核查是否存在重複付款或錯誤關聯;不作任何結論。"
+ "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ 的結清金額超過其金額。請核查是否存在重複付款或錯誤關聯;不作任何結論。",
+ "Map drawing": "地圖繪製",
+ "2D": "2D",
+ "3D Orbit": "3D 環繞",
+ "3D map of the case": "案件的 3D 地圖",
+ "The 3D map could not start on this Mac, so the 2D map is shown.": "此 Mac 上無法啟動 3D 地圖,因此顯示 2D 地圖。"
 }

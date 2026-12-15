@@ -6994,5 +6994,10 @@
  "%lld refunds or reversals are linked to an invoice or claim. They do not settle it, and the payment they return is not identified, so they are not subtracted — check them.": {
   "other": "%lld件の返金または取消が請求書または請求に結び付けられています。これらはそれを決済するものではなく、戻す支払いも特定されていないため、差し引かれません。確認してください。"
  },
- "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ はその金額を超えて決済されています。二重支払いまたは誤った結び付けを確認してください。何も結論付けません。"
+ "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ はその金額を超えて決済されています。二重支払いまたは誤った結び付けを確認してください。何も結論付けません。",
+ "Map drawing": "マップの描画",
+ "2D": "2D",
+ "3D Orbit": "3D オービット",
+ "3D map of the case": "案件の3Dマップ",
+ "The 3D map could not start on this Mac, so the 2D map is shown.": "このMacでは3Dマップを開始できなかったため、2Dマップを表示しています。"
 }

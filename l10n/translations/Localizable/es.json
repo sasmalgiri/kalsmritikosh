@@ -7409,5 +7409,10 @@
   "one": "%lld reembolso o reversión está vinculado a una factura o reclamación. No la liquida y el pago que devuelve no está identificado, así que no se resta: revíselo.",
   "other": "%lld reembolsos o reversiones están vinculados a una factura o reclamación. No la liquidan y el pago que devuelven no está identificado, así que no se restan: revíselos."
  },
- "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ está liquidado por más de su importe. Compruebe si hay un pago duplicado o un vínculo erróneo; no se concluye nada."
+ "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ está liquidado por más de su importe. Compruebe si hay un pago duplicado o un vínculo erróneo; no se concluye nada.",
+ "Map drawing": "Dibujo del mapa",
+ "2D": "2D",
+ "3D Orbit": "Órbita 3D",
+ "3D map of the case": "Mapa 3D del caso",
+ "The 3D map could not start on this Mac, so the 2D map is shown.": "El mapa 3D no pudo iniciarse en este Mac, así que se muestra el mapa 2D."
 }

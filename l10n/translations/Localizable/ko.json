@@ -6994,5 +6994,10 @@
  "%lld refunds or reversals are linked to an invoice or claim. They do not settle it, and the payment they return is not identified, so they are not subtracted — check them.": {
   "other": "환불 또는 취소 %lld건이 송장 또는 청구에 연결되어 있습니다. 이는 그것을 정산하지 않으며 되돌리는 지급이 식별되지 않았으므로 차감되지 않습니다. 확인하십시오."
  },
- "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ 이(가) 금액보다 많이 정산되었습니다. 중복 지급 또는 잘못된 연결을 확인하십시오. 아무것도 결론 내리지 않습니다."
+ "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ 이(가) 금액보다 많이 정산되었습니다. 중복 지급 또는 잘못된 연결을 확인하십시오. 아무것도 결론 내리지 않습니다.",
+ "Map drawing": "지도 그리기",
+ "2D": "2D",
+ "3D Orbit": "3D 궤도 보기",
+ "3D map of the case": "사건의 3D 지도",
+ "The 3D map could not start on this Mac, so the 2D map is shown.": "이 Mac에서 3D 지도를 시작할 수 없어 2D 지도를 표시합니다."
 }

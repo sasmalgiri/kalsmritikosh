@@ -89,6 +89,7 @@ struct CaseWorkSections: View {
                 let focus = b.next.links.first?.recordID ?? b.map.nodes[0].id
                 CaseMapView(map: b.map.local(around: focus, depth: size == .regular ? 2 : 1), height: size == .regular ? 320 : 180)
                 NavigationLink(ViewerText.text("work.map.list", "The same as a list")) { CaseMapList(map: b.map) }
+                ViewerSpatialMapLink(map: b.map, focus: focus)
             }
         }
         Section(ViewerText.text("work.manage", "Manage")) {

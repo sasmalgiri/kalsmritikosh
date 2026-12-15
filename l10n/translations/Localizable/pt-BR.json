@@ -7409,5 +7409,10 @@
   "one": "%lld reembolso ou estorno está vinculado a uma fatura ou reivindicação. Ele não a quita, e o pagamento que devolve não está identificado; por isso não é subtraído — verifique-o.",
   "other": "%lld reembolsos ou estornos estão vinculados a uma fatura ou reivindicação. Eles não a quitam, e o pagamento que devolvem não está identificado; por isso não são subtraídos — verifique-os."
  },
- "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ está quitado por mais do que o seu valor. Verifique se há pagamento em duplicidade ou vínculo errado; nada é concluído."
+ "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ está quitado por mais do que o seu valor. Verifique se há pagamento em duplicidade ou vínculo errado; nada é concluído.",
+ "Map drawing": "Desenho do mapa",
+ "2D": "2D",
+ "3D Orbit": "Órbita 3D",
+ "3D map of the case": "Mapa 3D do caso",
+ "The 3D map could not start on this Mac, so the 2D map is shown.": "O mapa 3D não pôde iniciar neste Mac, então o mapa 2D é exibido."
 }

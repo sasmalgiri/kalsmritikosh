@@ -7409,5 +7409,10 @@
   "one": "%lld Erstattung oder Stornierung ist mit einer Rechnung oder Forderung verknüpft. Sie begleicht sie nicht, und die Zahlung, die sie zurückführt, ist nicht bestimmt; sie wird daher nicht abgezogen – prüfen Sie sie.",
   "other": "%lld Erstattungen oder Stornierungen sind mit einer Rechnung oder Forderung verknüpft. Sie begleichen sie nicht, und die Zahlung, die sie zurückführen, ist nicht bestimmt; sie werden daher nicht abgezogen – prüfen Sie sie."
  },
- "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ ist mit mehr als seinem Betrag beglichen. Prüfen Sie auf eine doppelte Zahlung oder eine falsche Verknüpfung; es wird nichts gefolgert."
+ "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ ist mit mehr als seinem Betrag beglichen. Prüfen Sie auf eine doppelte Zahlung oder eine falsche Verknüpfung; es wird nichts gefolgert.",
+ "Map drawing": "Kartendarstellung",
+ "2D": "2D",
+ "3D Orbit": "3D-Orbit",
+ "3D map of the case": "3D-Karte des Falls",
+ "The 3D map could not start on this Mac, so the 2D map is shown.": "Die 3D-Karte konnte auf diesem Mac nicht starten, daher wird die 2D-Karte angezeigt."
 }

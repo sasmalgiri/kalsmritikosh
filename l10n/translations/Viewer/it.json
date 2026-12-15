@@ -2178,5 +2178,10 @@
  "transfer.restricted.allowed": "Solo per: %1$@",
  "transfer.omitted": "Escluso dalla copia del collega: %1$@ elemento/i riservato/i, %2$@ record riservato/i.",
  "settle.credit.noOriginal": "%1$@ (%2$@): un accredito successivo al secondo addebito non è collegato all’addebito che restituisce (non è classificato, oppure la sua fonte non indica la transazione originale); il suo scopo non è chiarito.",
- "settle.incomplete": "%1$@ (%2$@): %3$@ addebito/i trovato/i nelle pagine presenti; gli estratti sono incompleti, quindi non è chiarito se sia stato pagato, né quante volte."
+ "settle.incomplete": "%1$@ (%2$@): %3$@ addebito/i trovato/i nelle pagine presenti; gli estratti sono incompleti, quindi non è chiarito se sia stato pagato, né quante volte.",
+ "map3d.open": "Apri mappa 3D",
+ "map3d.title": "Mappa 3D",
+ "map3d.a11y": "Mappa 3D del caso",
+ "map3d.unavailable": "Non è stato possibile avviare la mappa 3D su questo dispositivo, quindi viene mostrato l’elenco.",
+ "map3d.retry": "Riprova"
 }

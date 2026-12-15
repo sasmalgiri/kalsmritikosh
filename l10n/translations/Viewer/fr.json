@@ -2178,5 +2178,10 @@
  "transfer.restricted.allowed": "Uniquement pour : %1$@",
  "transfer.omitted": "Omis de la copie du collègue : %1$@ élément(s) restreint(s), %2$@ enregistrement(s) restreint(s).",
  "settle.credit.noOriginal": "%1$@ (%2$@) : un crédit postérieur au second débit n’est pas relié au débit qu’il restitue (il n’est pas classé, ou sa source ne nomme pas l’opération d’origine) ; son objet n’est pas établi.",
- "settle.incomplete": "%1$@ (%2$@) : %3$@ débit(s) trouvé(s) dans les pages présentes ; les relevés sont incomplets, il n’est donc pas établi si le paiement a eu lieu, ni combien de fois."
+ "settle.incomplete": "%1$@ (%2$@) : %3$@ débit(s) trouvé(s) dans les pages présentes ; les relevés sont incomplets, il n’est donc pas établi si le paiement a eu lieu, ni combien de fois.",
+ "map3d.open": "Ouvrir la carte 3D",
+ "map3d.title": "Carte 3D",
+ "map3d.a11y": "Carte 3D du dossier",
+ "map3d.unavailable": "La carte 3D n’a pas pu démarrer sur cet appareil ; la liste est affichée.",
+ "map3d.retry": "Réessayer"
 }

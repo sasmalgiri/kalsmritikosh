@@ -7409,5 +7409,10 @@
   "one": "%lld rimborso o storno è collegato a una fattura o richiesta. Non la salda e il pagamento che restituisce non è identificato, quindi non viene sottratto: verificalo.",
   "other": "%lld rimborsi o storni sono collegati a una fattura o richiesta. Non la saldano e il pagamento che restituiscono non è identificato, quindi non vengono sottratti: verificali."
  },
- "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ risulta saldato per più del suo importo. Verifica un pagamento doppio o un collegamento errato; non si conclude nulla."
+ "%@ is settled by more than its amount. Check for a duplicate payment or a wrong link; nothing is concluded.": "%@ risulta saldato per più del suo importo. Verifica un pagamento doppio o un collegamento errato; non si conclude nulla.",
+ "Map drawing": "Disegno della mappa",
+ "2D": "2D",
+ "3D Orbit": "Orbita 3D",
+ "3D map of the case": "Mappa 3D del caso",
+ "The 3D map could not start on this Mac, so the 2D map is shown.": "Non è stato possibile avviare la mappa 3D su questo Mac, quindi viene mostrata la mappa 2D."
 }

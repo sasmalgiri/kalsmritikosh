@@ -2178,5 +2178,10 @@
  "transfer.restricted.allowed": "Somente para: %1$@",
  "transfer.omitted": "Deixado de fora da cópia do colega: %1$@ item(ns) restrito(s), %2$@ registro(s) restrito(s).",
  "settle.credit.noOriginal": "%1$@ (%2$@): um crédito após o segundo débito não está vinculado ao débito que devolve (não está classificado, ou sua fonte não nomeia a transação original); sua finalidade não está resolvida.",
- "settle.incomplete": "%1$@ (%2$@): %3$@ débito(s) encontrado(s) nas páginas presentes; os extratos estão incompletos, então não está resolvido se foi pago, nem quantas vezes."
+ "settle.incomplete": "%1$@ (%2$@): %3$@ débito(s) encontrado(s) nas páginas presentes; os extratos estão incompletos, então não está resolvido se foi pago, nem quantas vezes.",
+ "map3d.open": "Abrir mapa 3D",
+ "map3d.title": "Mapa 3D",
+ "map3d.a11y": "Mapa 3D do caso",
+ "map3d.unavailable": "O mapa 3D não pôde iniciar neste dispositivo, então a lista é exibida.",
+ "map3d.retry": "Tentar novamente"
 }

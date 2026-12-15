@@ -2178,5 +2178,10 @@
  "transfer.restricted.allowed": "Nur für: %1$@",
  "transfer.omitted": "In der Kopie für den Kollegen weggelassen: %1$@ eingeschränkte(s) Dokument(e), %2$@ eingeschränkte(r) Eintrag/Einträge.",
  "settle.credit.noOriginal": "%1$@ (%2$@): Eine Gutschrift nach der zweiten Belastung ist nicht mit der Belastung verknüpft, die sie zurückführt (sie ist nicht klassifiziert, oder ihre Quelle nennt die ursprüngliche Transaktion nicht); ihr Zweck ist ungeklärt.",
- "settle.incomplete": "%1$@ (%2$@): %3$@ Belastung(en) auf den vorhandenen Seiten gefunden; die Auszüge sind unvollständig, daher ist offen, ob und wie oft gezahlt wurde."
+ "settle.incomplete": "%1$@ (%2$@): %3$@ Belastung(en) auf den vorhandenen Seiten gefunden; die Auszüge sind unvollständig, daher ist offen, ob und wie oft gezahlt wurde.",
+ "map3d.open": "3D-Karte öffnen",
+ "map3d.title": "3D-Karte",
+ "map3d.a11y": "3D-Karte des Falls",
+ "map3d.unavailable": "Die 3D-Karte konnte auf diesem Gerät nicht starten, daher wird die Liste angezeigt.",
+ "map3d.retry": "Erneut versuchen"
 }

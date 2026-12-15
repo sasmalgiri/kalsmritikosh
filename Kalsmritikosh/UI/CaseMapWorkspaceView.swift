@@ -725,8 +725,15 @@ struct CaseMapWorkspaceView: View {
             case .timeline:
                 CaseMapTimeline(map: map, projection: p, result: result)
             case .map:
-                CaseMapCanvas(map: map, projection: p, result: result, repository: repository, actor: model.actor,
-                              addFoundName: { id in addFoundName(id, in: p) }, reload: { await reload() })
+                if SpatialMapFeature.isEnabled() {
+                    MacSpatialMapRegion {
+                        CaseMapCanvas(map: map, projection: p, result: result, repository: repository, actor: model.actor,
+                                      addFoundName: { id in addFoundName(id, in: p) }, reload: { await reload() })
+                    }
+                } else {
+                    CaseMapCanvas(map: map, projection: p, result: result, repository: repository, actor: model.actor,
+                                  addFoundName: { id in addFoundName(id, in: p) }, reload: { await reload() })
+                }
             }
         }
     }
