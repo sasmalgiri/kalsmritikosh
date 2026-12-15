@@ -4,8 +4,14 @@ Decision: ACCEPTED
 By: Owner (publisher) — decision of 2026-12-12, given in writing to the agent and recorded in `SHIP_DECISIONS.md`; this file was written by the agent (Claude) from that decision, not signed by the owner in it
 Role: owner
 Date: 2026-12-12
-Commit: 5964fbd6b11ce08d399b93c8cc07aa7065621c5e
+Commit: b58b8755049014b5ec36616cb1c9772920887b45
 
+Re-pointed by the agent (Claude), 2026-12-15, to b58b8755, which replaces 5964fbd6 (withdrawn the same day): it adds only
+the consent fix in `Kalsmritikosh/UI/ConsentSheets.swift` (which copy of the AI permission sheet is shown and which may
+decline on dismiss — the permissions, their wording and what they allow are unchanged), its test and walk evidence. The
+note below for 5964fbd6 applies unchanged.
+
+Earlier re-point (5964fbd6):
 Re-pointed by the agent (Claude), 2026-12-15, from 6985bbe0 to the new combined candidate 5964fbd6, on the owner's
 standing 2026-12-12 decision (it is not tied to a commit's code). What changed between the two, checked with
 `git diff --stat 6985bbe0 5964fbd6`: the Mac app's UI only — which sheets host the AI permission sheets (the permissions

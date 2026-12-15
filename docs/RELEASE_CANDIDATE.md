@@ -5,9 +5,51 @@ Unsigned digests identify compiled code and are supporting evidence only; the su
 build, whose identifiers the *owner* records in `release/approvals/distribution-archive.md`. Release status is the output of
 `bash scripts/release-check.sh` — currently **BLOCKED**.
 
-## Current candidate (2026-12-15, combined macOS + iOS, schema v236) — agent-frozen, unit, simulator and CI tested only
+## Current candidate (2026-12-15, evening; combined macOS + iOS, schema v236) — agent-frozen; unit, simulator, CI and agent GUI-walk tested
 
-Candidate: 5964fbd6b11ce08d399b93c8cc07aa7065621c5e
+Candidate: b58b8755049014b5ec36616cb1c9772920887b45
+
+Supersedes 5964fbd6 (below, withdrawn the same day) and 6985bbe0. Everything in those sections (bundle identifiers,
+versions, toolchain, models, relay, owner decisions) carries over unless stated here.
+
+| Field | Value |
+|---|---|
+| Commit | `b58b8755049014b5ec36616cb1c9772920887b45` on `investigations-next` (PR #169), pushed 2026-12-15 |
+| Schema | **v236** (unchanged) |
+| Apps | as 6985bbe0: Mac `ecosanskritiinnovation.Kalsmritikosh` 1.0 (1), macOS 15.6+; iPhone/iPad `ecosanskritiinnovation.KalsmritikoshViewer` 1.0 (1), iOS/iPadOS 18.0+. No iOS, extension, relay or project file changed since 6985bbe0 |
+| Local changes not in the candidate | none at freeze (the walk-script fixes used by the walks are committed with the records; they are not app code) |
+
+### What b58b8755 adds
+
+Everything listed for 5964fbd6 below (the permission sheets hosted by every sheet that can ask for them, the Search
+wording, the hosted-runner perf ceilings and batch dealing, the sized walk window), and:
+- **Consent fix** (b58b8755, P0, found by the agent's consent walk on 5964fbd6): 8a6fda26 let only the innermost open
+  host present the permission sheets; on the running app no "Let the AI read this case?" sheet appeared over the Ask
+  panel and the case read was declined without the person. Now every open nested host presents them (as walked on
+  9844803d) and only the innermost copy, or the root with none open, may decline on dismiss.
+
+### Verification on this commit
+
+| What | Result |
+|---|---|
+| Hosted CI, full run on `b58b8755` (run 49512679592, 2026-12-15 09:54–12:43 UTC) | **success, every job**: guards, build-for-testing, test-batch 1–10, build-and-test (7,555 tests, 7,506 executed, 0 failed, 49 skipped, floor 3,836; verifier attack matrix), ios-app-build, ios-viewer-tests, release-build, migration-matrix, parser-fixtures, report-receipt-integrity, sensitive-export |
+| Agent GUI walks on a Debug build of b58b8755 (`docs/evidence/gui-walk-2026-12-15-fix/`, `…-consent-recheck/`) | consent walk **8/8**; L1 acceptance walk **47 passed, 0 failed**, 2 stated limits; routes walk **80 passed, 4 failed** — every route it reaches passes except 40 (DEVONthink not installed; container limit); routes 12 and 16 now pass; the map story's hover card, Space Quick look and drag-to-link did not respond to the walk's synthetic pointer (open, not classified) |
+| Simulation journeys | all six plan journeys pass on b58b8755; the known StoreKit test-environment failure `billingRetryWithGrace…`; relay 58/58 |
+| Touching suites | LovableProgramTests 34/34, AgentSplitX4, PersonaWalkShell, CaseWorkspaceChrome (61/61 together) after the fix; earlier on 8a6fda26..cd3c939c the 36 suites referencing the changed views 296/296 |
+| Guards, l10n | `bash ci/guards/run-all.sh` clean; `scripts/l10n/l10n.py check` 0 problems; model-name grep 25 lines as before |
+| Release check (2026-12-15, after these records) | `bash scripts/release-check.sh --candidate b58b8755…`: **BLOCKED**, 11 PASS, 0 FAIL, 7 OPEN, exit 1. PASS: guards, claims, schema-pin, fair-eval, no-debug-boot-args-in-release, ci, candidate-packet, acceptance-case-ui, simulation-journeys, relay-host-configured, legal-privacy. OPEN: ui-consent-and-plans (SHIP-13, owner, TestFlight), output-routes (routes 18, 24, 25, 41 not walked; 40 container limit; the map pointer checks), persona-journeys-distribution, distribution-archive, testflight, storekit (signed builds), publisher-decision (owner) |
+
+### Not done on this commit — owner steps before release
+
+As listed for 6985bbe0 below (items 1–7: device runs D01–D08, signing/archive/upload/TestFlight for both apps, the
+encryption questionnaire, publishing the privacy and support pages, the App Privacy answer, App Store Connect products,
+the relay sandbox check), SHIP-13 (the credit meter on a real AI plan in TestFlight), routes 18, 24, 25 and 41 and the
+map story pointer checks (hover, Space Quick look, drag-to-link) by a person, and the owner's binding decision to submit
+(`release/approvals/publisher-decision.md`).
+
+## Withdrawn candidate (2026-12-15, morning) — 5964fbd6, withdrawn the same day: the consent walk on it failed (history)
+
+Candidate line at the time: 5964fbd6b11ce08d399b93c8cc07aa7065621c5e
 
 Supersedes 6985bbe0 (below). One candidate for both apps, as decided by the owner on 2026-12-14. Everything in the
 6985bbe0 section (bundle identifiers, versions, toolchain, models, relay, owner decisions) carries over unchanged unless

@@ -1,9 +1,23 @@
 # Evidence — the acceptance case walked through the UI (gate `acceptance-case-ui`) — AGENT walk
 
-Candidate: 5964fbd6b11ce08d399b93c8cc07aa7065621c5e
+Candidate: b58b8755049014b5ec36616cb1c9772920887b45
+Walked by: AGENT (Claude), not a person — `scripts/gui-walk-l1.sh`, 2026-12-15 15:55–16:15 IST. Build: Debug, made by
+Xcode from the working tree at b58b8755 (only the two walk-script fixes of `scripts/gui-walk-routes.sh` uncommitted; no
+app code differs), launched by the script with `--ui-test --acceptance-case --ui-walk-simulated-plan=aiIncluded`
+(throwaway ledger; nothing sent or bought; Online off), window sized to 1440 × 846. Evidence:
+`docs/evidence/gui-walk-2026-12-15-fix/l1-output.txt`.
+
+**Result on b58b8755: 47 passed, 0 failed, 2 stated limits** — the same steps and limits as the 47-pass run on 6985bbe0
+(below): money without AI keeps the found amount "not yet classified" and shows no paid/refunded figure; the rules find no
+contradiction pair (the witnesses disagree in sentences) and say that this does not prove the documents agree. Routes 1–4,
+19, 42–47, 49, 50, 53 and 54 passed in the same walk.
+
+## Record on 5964fbd6 (candidate withdrawn 2026-12-15, kept)
+
+Earlier candidate line: 5964fbd6b11ce08d399b93c8cc07aa7065621c5e
 Re-pointed by: agent (Claude), 2026-12-15 14:45 IST.
 
-**Status: INCOMPLETE on 5964fbd6** — `scripts/gui-walk-l1.sh` has not been run on this commit: the Mac's screen was
+**Status on 5964fbd6 (at the time): not complete** — `scripts/gui-walk-l1.sh` has not been run on this commit: the Mac's screen was
 locked all session (`IOConsoleLocked = Yes` at 08:13, 13:00 and 14:39 IST). App code changed since 6985bbe0 only in UI
 presentation: the AI permission sheets are hosted by the sheets that can ask for them (8a6fda26, after 9844803d), two
 sheets start their AI work after closing, and the library's empty Search screen names the open case (cd3c939c); CI run

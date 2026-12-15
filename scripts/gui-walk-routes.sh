@@ -309,7 +309,8 @@ done
 palette "Review"; y=$("$AXQ" frame "nav.merged.attention.part" 2>/dev/null | cut -d, -f2)
 [ -n "$y" ] && pass "MERGED the part picker is found by its identifier nav.merged.attention.part" || fail "MERGED part picker identifier nav.merged.attention.part"
 # the "Online mode is off" banner under the toolbar: is the merged header (name + picker) below it, or drawn under it?
-bb=$("$AXQ" frame aiSetup.prompt.action 2>/dev/null); bbot=$(( $(echo "$bb" | cut -d, -f2) + $(echo "$bb" | cut -d, -f4) ))
+bb=$("$AXQ" frame aiSetup.prompt.action 2>/dev/null); echo "$bb" | grep -qE '^-?[0-9]+,-?[0-9]+,[0-9]+,[0-9]+$' || bb=""   # "not found" when Online is on
+bbot=0; [ -n "$bb" ] && bbot=$(( $(echo "$bb" | cut -d, -f2) + $(echo "$bb" | cut -d, -f4) ))
 shot m-needs-attention-header
 if [ -n "$bb" ] && [ -n "$y" ]; then
   [ "$y" -ge "$bbot" ] && pass "MERGED the header is below the AI banner (picker top $y ≥ banner bottom $bbot)" \
@@ -394,7 +395,7 @@ fi
 # ---------- Result tables / Data Lab (16) ----------
 if want datalab; then
 size_window >/dev/null   # rows and menus below the fold are outside the AX tree
-palette "Result tables"; sleep 2; shot r16-datalab-screen   # 2026-12-15: by name (the Everything else row sits below the fold, out of the AX tree)
+palette "DataLab"; sleep 2; shot r16-datalab-screen   # 2026-12-15: by its palette name "DataLab" ("Result tables" matched The constitution); by name (the Everything else row sits below the fold, out of the AX tree)
 menut "Build from evidence" "Timeline — from dated events"; sleep 6
 for spec in "CSV — spreadsheet interchange:.csv:csv" "Excel workbook (.xlsx):.xlsx:xlsx" "Word report (.docx):.docx:docx" "PDF report:.pdf:pdf"; do
   item=${spec%%:*}; rest=${spec#*:}; ext=${rest%%:*}; tag=${rest#*:}

@@ -1,9 +1,33 @@
 # Evidence — output routes retested in the GUI (gate `output-routes`) — AGENT walk, partial
 
-Candidate: 5964fbd6b11ce08d399b93c8cc07aa7065621c5e
+Candidate: b58b8755049014b5ec36616cb1c9772920887b45
+Walked by: AGENT (Claude), not a person — `scripts/gui-walk-l1.sh` and `scripts/gui-walk-routes.sh` (full, then the
+subsets `mapstory-hover,mapstory-link,jobs,datalab` and `datalab`), 2026-12-15 15:30–16:55 IST, Debug build from the
+working tree at b58b8755 (the two walk-script fixes below uncommitted at the time, committed with this record; no app
+code differs), window 1440 × 846. Evidence: `docs/evidence/gui-walk-2026-12-15-fix/` (outputs, routes table, SHA-256 of
+every export).
+
+**Status on b58b8755: INCOMPLETE — every route the walks reach passes except 40; four routes are not walked.**
+
+| # | Result on b58b8755 |
+|---|---|
+| 1–4, 19, 42–47, 49, 50, 53, 54 | PASS (L1 walk) |
+| 5–17, 20–23, 26–39, 48, 51, 52 | PASS (routes walk) — including **12** (Source reliability.md, with the sized window) and **16** (CSV, XLSX, DOCX, PDF; the walk now opens the screen by its palette name "DataLab" — ⌘K "Result tables" had opened The constitution, so the earlier "walk geometry" class for 16 was wrong: it was the name), 13, 21, 23 and 29 |
+| 40 | FAIL in the walk's own check, environment: DEVONthink is not installed; the app saved the note in its container and said where; the walk's shell cannot read the container (as on ccbb008b) |
+| 18, 24, 25, 41 | not walked (as before) |
+
+Feature checks: the who-approved chain and the merged screens pass. **Map story pointer checks stay open**: at 1440 × 846
+the cards lie inside the map, but the hover card and the link editor did not appear for the walk's synthetic pointer
+(`axq moveto` / `axq drag`) in either run, and Space Quick look passed in one run and failed in the other — not classified
+(synthetic events or product); a person's pointer check is the remaining evidence. Walk-script fixes: the DataLab name,
+and a missing banner frame no longer stops the walk under `set -u`.
+
+## Record on 5964fbd6 (candidate withdrawn 2026-12-15, kept)
+
+Earlier candidate line: 5964fbd6b11ce08d399b93c8cc07aa7065621c5e
 Re-pointed by: agent (Claude), 2026-12-15 14:45 IST.
 
-**Status on 5964fbd6: INCOMPLETE — no route was re-walked on this commit.** The walk scripts now size the window to the
+**Status on 5964fbd6 (at the time): not complete — no route was re-walked on that commit.** The walk scripts now size the window to the
 screen's usable size before the routes, the map-story pointer checks and routes 12 and 16 (4b2a20a5, section "Walk window
 size" below), but the Mac's screen was locked all session (`IOConsoleLocked = Yes` at 08:13, 13:00 and 14:39 IST), so
 neither the sized re-walk nor a full routes walk could run. App code changed since 6985bbe0 only in which sheets host the

@@ -1,9 +1,25 @@
 # Evidence — permission sheet, plan picker, credit meter, offline search results walked in the GUI (gate `ui-consent-and-plans`)
 
-Candidate: 5964fbd6b11ce08d399b93c8cc07aa7065621c5e
+Candidate: b58b8755049014b5ec36616cb1c9772920887b45
+Walked by: agent (Claude), 2026-12-15 14:56–15:05 IST, Debug build made by Xcode from b58b8755 (committed); the same
+`docs/evidence/gui-walk-2026-12-15/walk-consent.sh` (`SKIP_PLANS=1`), throwaway ledger, simulated AI Included plan,
+nothing sent or bought. Evidence: `docs/evidence/gui-walk-2026-12-15-consent-recheck/`.
+
+**Agent part on b58b8755: 8 passed, 0 failed** — the once-per-case permission sheet over the Ask panel, Not now (search
+results, nothing sent), asked again after Not now, Allow for this case (the send stopped by the walk simulation), the
+credit meter. The same walk on a build of 5964fbd6 passed 7 of 8 (no sheet was shown and the case read was declined
+without the person) — a product defect in 8a6fda26, fixed in b58b8755 (every open nested host presents the sheets, as on
+9844803d; only the innermost copy may decline on dismiss). The plan picker, Turn on AI…, the credit meter text and the
+offline results are unchanged code since 6985bbe0 (walked there, below).
+
+**Status: INCOMPLETE** until the owner step SHIP-13 (the credit meter on a real AI plan in TestFlight) is recorded.
+
+## Record on 5964fbd6 (candidate withdrawn 2026-12-15, kept)
+
+Earlier candidate line: 5964fbd6b11ce08d399b93c8cc07aa7065621c5e
 Re-pointed by: agent (Claude), 2026-12-15 14:45 IST.
 
-**Status: INCOMPLETE on 5964fbd6** — the permission-sheet walk has not been run on this commit. Since the 8/8 walk on
+**Status on 5964fbd6 (at the time): not complete** — the permission-sheet walk has not been run on this commit. Since the 8/8 walk on
 9844803d (below), 8a6fda26 changed how the permission sheets are presented: `ConsentSheetHosts` is now an ordered list
 (only the innermost open host presents), eleven more sheets host them, and "Run job now" / "Look for conflicts with AI"
 start their work after their sheet has closed. Covered by unit tests (LovableProgramTests

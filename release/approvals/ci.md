@@ -1,6 +1,30 @@
 # Evidence — hosted CI on the candidate (gate `ci`)
 
-Candidate: 5964fbd6b11ce08d399b93c8cc07aa7065621c5e
+Candidate: b58b8755049014b5ec36616cb1c9772920887b45
+Recorded by: agent (Claude), 2026-12-15, from `gh run view 49512679592` and the build-and-test job log (read from GitHub
+through `gh api`, not from console text).
+
+**Status: PASS** — every job of the full run on the candidate commit itself concluded success.
+
+### Full run on b58b8755 — run 49512679592
+
+Run: https://github.com/sasmalgiri/kalsmritikosh/actions/runs/49512679592 — workflow "Build + Guards", head SHA
+b58b8755049014b5ec36616cb1c9772920887b45, full mode, 2026-12-15 09:54 → 12:43 UTC, concluded **success**.
+
+| Job | Conclusion |
+|---|---|
+| ci-mode, architecture-guards, build-for-testing | success |
+| test-batch (1) … test-batch (10) | success, all ten (batch 1, the persona walk alone, 10:48–11:20; the others 15–25 min) |
+| build-and-test | success — "result=Passed total=7555 executed=7506 passed=7501 failed=0 skipped=49 (floor=3836)"; verifier attack matrix "all attacks refused, clean bundle verified" |
+| ios-app-build, ios-viewer-tests, release-build, migration-matrix, parser-fixtures, report-receipt-integrity, sensitive-export | success |
+
+b58b8755 = 5964fbd6 + 0ace1688 (records) + the consent fix (Kalsmritikosh/UI/ConsentSheets.swift, its test, walk evidence).
+5964fbd6 was frozen and recorded (run 49483491569 green, below) and then withdrawn the same day: the consent walk on it
+failed (`docs/evidence/gui-walk-2026-12-15-consent-recheck/`).
+
+## Earlier record (candidate 5964fbd6, withdrawn 2026-12-15, kept)
+
+Earlier candidate line: 5964fbd6b11ce08d399b93c8cc07aa7065621c5e
 Recorded by: agent (Claude), 2026-12-15, from `gh run view 49483491569` and the build-and-test / build-for-testing job
 logs (read from GitHub through `gh api`, not from console text).
 
