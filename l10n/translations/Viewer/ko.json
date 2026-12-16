@@ -2288,5 +2288,13 @@
  "map3d.less": "간단히",
  "map3d.more": "더 보기",
  "map3d.nothingSelected": "지도나 목록에서 기록 또는 연결을 선택하십시오.",
- "map3d.viewMenu": "보기 옵션"
+ "map3d.viewMenu": "보기 옵션",
+ "jobrule.fa.reversal.otherAccount": "취소 거래가 취소 대상 거래와 다른 계좌에 있습니다.",
+ "chronology.account": "명세서에 적힌 그대로의 계좌",
+ "chronology.transactionID": "명세서상 이 줄의 거래 ID",
+ "chronology.original": "출처상 이 줄이 되돌리는 거래(예: P-42)",
+ "chronology.original.footer": "이 줄의 인용 구절이 그 거래를 명시하고 계좌와 통화가 같을 때만 해당 출금에 연결됩니다.",
+ "chronology.line.account": "계좌 %1$@",
+ "chronology.line.original": "%1$@ 되돌림",
+ "map3d.reason.originalUnmatched": "출처가 되돌리는 거래를 명시하지만, 같은 계좌와 통화에서 그 ID를 가진 출금이 여기에 하나만 기록되어 있지 않으므로 어떤 출금을 되돌리는지는 미해결입니다."
 }

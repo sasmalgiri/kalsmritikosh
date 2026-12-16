@@ -199,8 +199,10 @@ nonisolated extension CaseJobRecord {
 
 nonisolated extension CaseChronologyEntry {
     func hiding(_ h: Set<String>) -> CaseChronologyEntry {
-        CaseChronologyEntry(id: id, day: day, what: what, kind: kind, amount: amount, currency: currency, reference: reference,
-                            citations: citations.hiding(h))
+        let kept = citations.hiding(h)
+        return CaseChronologyEntry(id: id, day: day, what: what, kind: kind, amount: amount, currency: currency, reference: reference,
+                                   citations: kept, account: account, transactionID: transactionID, originalTransactionID: originalTransactionID,
+                                   citationsWithheld: citationsWithheld || kept.count != citations.count)
     }
 }
 

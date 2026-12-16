@@ -2288,5 +2288,13 @@
  "map3d.less": "收合",
  "map3d.more": "更多",
  "map3d.nothingSelected": "請在地圖或列表中選擇一筆記錄或一個關聯。",
- "map3d.viewMenu": "顯示選項"
+ "map3d.viewMenu": "顯示選項",
+ "jobrule.fa.reversal.otherAccount": "沖銷所在帳戶與其沖銷的款項不同。",
+ "chronology.account": "帳戶(依對帳單所載)",
+ "chronology.transactionID": "此行在對帳單上的交易編號",
+ "chronology.original": "來源稱其退回的交易(例如 P-42)",
+ "chronology.original.footer": "僅當此行的引用段落寫明該交易且帳戶和幣別相同時,才與該扣款連結。",
+ "chronology.line.account": "帳戶 %1$@",
+ "chronology.line.original": "退回 %1$@",
+ "map3d.reason.originalUnmatched": "其來源寫明了所退回的交易,但此處沒有在同一帳戶和幣別中記錄唯一一筆該編號的扣款,因此退回的是哪筆扣款尚未確定。"
 }

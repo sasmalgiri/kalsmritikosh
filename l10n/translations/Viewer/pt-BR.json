@@ -2288,5 +2288,13 @@
  "map3d.less": "Menos",
  "map3d.more": "Mais",
  "map3d.nothingSelected": "Selecione um registro ou uma conexão no mapa ou na lista.",
- "map3d.viewMenu": "Opções de visualização"
+ "map3d.viewMenu": "Opções de visualização",
+ "jobrule.fa.reversal.otherAccount": "O estorno está em uma conta diferente da do movimento que ele estorna.",
+ "chronology.account": "Conta, como consta no extrato",
+ "chronology.transactionID": "ID da transação desta linha no extrato",
+ "chronology.original": "Transação que, segundo a fonte, ela devolve (ex.: P-42)",
+ "chronology.original.footer": "Vinculada a esse débito somente quando um trecho citado desta linha o nomeia, na mesma conta e moeda.",
+ "chronology.line.account": "Conta %1$@",
+ "chronology.line.original": "devolve %1$@",
+ "map3d.reason.originalUnmatched": "A fonte nomeia a transação que ela devolve, mas não há aqui um único débito com esse ID na mesma conta e moeda, então não está resolvido qual débito ela devolve."
 }

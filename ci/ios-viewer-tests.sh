@@ -31,7 +31,7 @@ if [ "$MODE" = focused ]; then
            KalsmritikoshViewerTests/StandaloneSliceTests KalsmritikoshViewerTests/StandaloneContinuityTests \
            KalsmritikoshViewerTests/ProfessionalPilotTests \
            KalsmritikoshViewerTests/ProfessionalExpansionTests \
-           KalsmritikoshViewerTests/SpatialMapFeatureTests KalsmritikoshViewerTests/SpatialMapCoreTests KalsmritikoshViewerTests/SpatialSceneTests KalsmritikoshViewerTests/SpatialInteractionTests KalsmritikoshViewerTests/ViewerSpatialAdapterTests KalsmritikoshViewerTests/ViewerSpatialJourneyTests KalsmritikoshViewerTests/SpatialEvidenceJourneyTests KalsmritikoshViewerTests/SpatialGraphQualityTests \
+           KalsmritikoshViewerTests/SpatialMapFeatureTests KalsmritikoshViewerTests/SpatialMapCoreTests KalsmritikoshViewerTests/SpatialSceneTests KalsmritikoshViewerTests/SpatialInteractionTests KalsmritikoshViewerTests/ViewerSpatialAdapterTests KalsmritikoshViewerTests/ViewerSpatialJourneyTests KalsmritikoshViewerTests/ChronologyOriginalTests KalsmritikoshViewerTests/SpatialEvidenceJourneyTests KalsmritikoshViewerTests/SpatialGraphQualityTests \
            KalsmritikoshViewerUITests; do ONLY+=("-only-testing:$s"); done
 fi
 

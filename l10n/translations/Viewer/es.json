@@ -2288,5 +2288,13 @@
  "map3d.less": "Menos",
  "map3d.more": "Más",
  "map3d.nothingSelected": "Seleccione un registro o una conexión en el mapa o en la lista.",
- "map3d.viewMenu": "Opciones de vista"
+ "map3d.viewMenu": "Opciones de vista",
+ "jobrule.fa.reversal.otherAccount": "La reversión está en otra cuenta distinta de la del movimiento que revierte.",
+ "chronology.account": "Cuenta, tal como figura en el extracto",
+ "chronology.transactionID": "ID de transacción de esta línea en el extracto",
+ "chronology.original": "Transacción que, según su fuente, devuelve (p. ej., P-42)",
+ "chronology.original.footer": "Se vincula a ese cargo solo cuando un pasaje citado de esta línea lo nombra, en la misma cuenta y moneda.",
+ "chronology.line.account": "Cuenta %1$@",
+ "chronology.line.original": "devuelve %1$@",
+ "map3d.reason.originalUnmatched": "Su fuente nombra la transacción que devuelve, pero aquí no hay registrado un único cargo con ese ID en la misma cuenta y moneda, así que no está resuelto qué cargo devuelve."
 }

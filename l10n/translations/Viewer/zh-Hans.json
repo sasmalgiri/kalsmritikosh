@@ -2288,5 +2288,13 @@
  "map3d.less": "收起",
  "map3d.more": "更多",
  "map3d.nothingSelected": "请在地图或列表中选择一条记录或一个关联。",
- "map3d.viewMenu": "显示选项"
+ "map3d.viewMenu": "显示选项",
+ "jobrule.fa.reversal.otherAccount": "冲销所在账户与其冲销的款项不同。",
+ "chronology.account": "账户(按对账单所载)",
+ "chronology.transactionID": "此行在对账单上的交易编号",
+ "chronology.original": "来源称其退回的交易(例如 P-42)",
+ "chronology.original.footer": "仅当此行的引用段落写明该交易且账户和币种相同时,才与该借记关联。",
+ "chronology.line.account": "账户 %1$@",
+ "chronology.line.original": "退回 %1$@",
+ "map3d.reason.originalUnmatched": "其来源写明了所退回的交易,但此处没有在同一账户和币种中记录唯一一笔该编号的借记,因此退回的是哪笔借记尚未确定。"
 }

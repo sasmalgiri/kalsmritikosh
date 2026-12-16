@@ -114,6 +114,28 @@ nonisolated struct CaseChronologyEntry: Sendable, Equatable, Identifiable {
     let currency: String
     let reference: String
     let citations: [CaseCitation]
+    /// The line's account, its own source-native transaction ID and — for a credit — the original transaction the person
+    /// read its source as naming (schema v5; "" when not recorded). The original is a lead until the settlement rule finds
+    /// an authorised, versioned, current citation of this line that names it (CaseSettlementCheck.observations).
+    var account: String = ""
+    var transactionID: String = ""
+    var originalTransactionID: String = ""
+    /// A citation of this line was left out because its source is restricted for the person reading.
+    var citationsWithheld: Bool = false
+}
+
+/// What a person types about a money line's identity (schema v5): its account, its own transaction ID and, for a credit,
+/// the original transaction its source names.
+nonisolated struct CaseChronologyMoneyIdentity: Sendable, Equatable {
+    var account = ""
+    var transactionID = ""
+    var originalTransactionID = ""
+    static let empty = CaseChronologyMoneyIdentity()
+
+    var trimmed: CaseChronologyMoneyIdentity {
+        func t(_ s: String) -> String { s.trimmingCharacters(in: .whitespacesAndNewlines) }
+        return CaseChronologyMoneyIdentity(account: t(account), transactionID: t(transactionID), originalTransactionID: t(originalTransactionID))
+    }
 }
 
 nonisolated enum CaseWorkProductState: String, Sendable, Codable, Equatable, CaseIterable { case readyToPrepare, draft, needsReconciliation, reviewed }
@@ -255,10 +277,19 @@ extension CaseStore {
 
     /// A dated entry. An amount must be ONE exact amount in a stated currency (FAMoney, the Mac's rule) or none.
     func addChronology(_ day: String, _ what: String, kind: FAKind = .unclassified, amount: String? = nil, currency: String? = nil, reference: String = "",
-                       citing: [CaseCitationInput] = [], to caseID: UUID, as actor: CaseActor, at date: Date = Date()) -> CaseOutcome<UUID> {
+                       money: CaseChronologyMoneyIdentity = .empty, citing: [CaseCitationInput] = [], to caseID: UUID, as actor: CaseActor,
+                       at date: Date = Date()) -> CaseOutcome<UUID> {
         outcome(what) {
             let role = try require(.work, actor, caseID)
             guard Self.isDay(day), !what.trimmingCharacters(in: .whitespaces).isEmpty else { throw CaseUnavailable(reason: .incomplete, intended: "day") }
+            let identity = money.trimmed
+            // Only a credit returns money from an original; a debit, an invoice or an unclassified line names none.
+            if !identity.originalTransactionID.isEmpty && CaseMoneyDirection.of(kind) != .credit {
+                throw CaseUnavailable(reason: .incomplete, intended: "original")
+            }
+            if !identity.originalTransactionID.isEmpty && identity.originalTransactionID == identity.transactionID {
+                throw CaseUnavailable(reason: .incomplete, intended: "original")
+            }
             var stored: (String, String)?
             if let amount, !amount.isEmpty {
                 let cur = currency ?? FAMoney.currency(of: amount)
@@ -267,16 +298,21 @@ extension CaseStore {
             }
             let db = try ledger(), id = UUID()
             try transaction(db) {
-                try db.exec("INSERT INTO chronology (id, case_id, day, what, kind, amount, currency, reference, actor, at) VALUES (?,?,?,?,?,?,?,?,?,?);",
-                            [.text(id.uuidString), .text(caseID.uuidString), .text(day), .text(what), .text(kind.rawValue),
-                             stored.map { .text($0.0) } ?? .null, stored.map { .text($0.1) } ?? .null, .text(reference), .text(actor.name),
-                             .real(date.timeIntervalSince1970)])
+                try db.exec("""
+                    INSERT INTO chronology (id, case_id, day, what, kind, amount, currency, reference, actor, at, account, transaction_id,
+                        original_transaction_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?);
+                    """, [.text(id.uuidString), .text(caseID.uuidString), .text(day), .text(what), .text(kind.rawValue),
+                          stored.map { .text($0.0) } ?? .null, stored.map { .text($0.1) } ?? .null, .text(reference), .text(actor.name),
+                          .real(date.timeIntervalSince1970), Self.optionalText(identity.account), Self.optionalText(identity.transactionID),
+                          Self.optionalText(identity.originalTransactionID)])
                 try insertCitations(db, caseID, owner: "chronology", id, revision: 1, citing, date)
                 try log(db, caseID, "chronologyAdded", actor, role, id.uuidString, date)
             }
             return id
         }
     }
+
+    nonisolated static func optionalText(_ s: String) -> CaseSQL.Value { s.isEmpty ? .null : .text(s) }
 
     static func isDay(_ s: String) -> Bool {
         let f = DateFormatter()
@@ -290,14 +326,18 @@ extension CaseStore {
             _ = try require(.read, actor, caseID)
             let db = try ledger()
             let hidden = try hiddenEvidence(db, caseID, from: actor)
-            let rows = try db.query("SELECT id, day, what, kind, amount, currency, reference FROM chronology WHERE case_id = ? ORDER BY day, at, rowid;",
-                                    [.text(caseID.uuidString)])
+            let rows = try db.query("""
+                SELECT id, day, what, kind, amount, currency, reference, account, transaction_id, original_transaction_id
+                FROM chronology WHERE case_id = ? ORDER BY day, at, rowid;
+                """, [.text(caseID.uuidString)])
             return try rows.compactMap { r -> CaseChronologyEntry? in
                 guard let id = r.s(0).flatMap(UUID.init(uuidString:)) else { return nil }
                 let amount = r.s(4).flatMap { Decimal(string: $0, locale: Locale(identifier: "en_US_POSIX")) }
-                return CaseChronologyEntry(id: id, day: r.s(1) ?? "", what: r.s(2) ?? "", kind: FAKind(rawValue: r.s(3) ?? "") ?? .unclassified,
-                                           amount: amount, currency: r.s(5) ?? "", reference: r.s(6) ?? "",
-                                           citations: try citations(db, owner: "chronology", id)).hiding(hidden)
+                let entry = CaseChronologyEntry(id: id, day: r.s(1) ?? "", what: r.s(2) ?? "", kind: FAKind(rawValue: r.s(3) ?? "") ?? .unclassified,
+                                                amount: amount, currency: r.s(5) ?? "", reference: r.s(6) ?? "",
+                                                citations: try citations(db, owner: "chronology", id), account: r.s(7) ?? "",
+                                                transactionID: r.s(8) ?? "", originalTransactionID: r.s(9) ?? "")
+                return entry.hiding(hidden)
             }
         }
     }

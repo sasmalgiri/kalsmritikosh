@@ -2288,5 +2288,13 @@
  "map3d.less": "Moins",
  "map3d.more": "Plus",
  "map3d.nothingSelected": "Sélectionnez un élément ou une connexion sur la carte ou dans la liste.",
- "map3d.viewMenu": "Options d'affichage"
+ "map3d.viewMenu": "Options d'affichage",
+ "jobrule.fa.reversal.otherAccount": "L’extourne porte sur un autre compte que le mouvement qu’elle annule.",
+ "chronology.account": "Compte, tel qu’indiqué sur le relevé",
+ "chronology.transactionID": "Identifiant de transaction de cette ligne sur le relevé",
+ "chronology.original": "Transaction que sa source dit rembourser (p. ex. P-42)",
+ "chronology.original.footer": "Lié à ce débit uniquement si un passage cité de cette ligne le nomme, dans le même compte et la même devise.",
+ "chronology.line.account": "Compte %1$@",
+ "chronology.line.original": "rembourse %1$@",
+ "map3d.reason.originalUnmatched": "Sa source nomme la transaction qu’il rembourse, mais aucun débit unique portant cet identifiant n’est enregistré ici dans le même compte et la même devise ; le débit remboursé reste donc non résolu."
 }

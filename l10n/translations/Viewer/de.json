@@ -2288,5 +2288,13 @@
  "map3d.less": "Weniger",
  "map3d.more": "Mehr",
  "map3d.nothingSelected": "Wählen Sie einen Datensatz oder eine Verbindung auf der Karte oder in der Liste aus.",
- "map3d.viewMenu": "Ansichtsoptionen"
+ "map3d.viewMenu": "Ansichtsoptionen",
+ "jobrule.fa.reversal.otherAccount": "Die Stornierung liegt auf einem anderen Konto als die Bewegung, die sie storniert.",
+ "chronology.account": "Konto, wie es auf dem Auszug steht",
+ "chronology.transactionID": "Transaktions-ID dieser Zeile auf dem Auszug",
+ "chronology.original": "Transaktion, die laut Quelle zurückgeführt wird (z. B. P-42)",
+ "chronology.original.footer": "Nur dann mit dieser Belastung verknüpft, wenn eine zitierte Passage dieser Zeile sie nennt, im selben Konto und in derselben Währung.",
+ "chronology.line.account": "Konto %1$@",
+ "chronology.line.original": "führt %1$@ zurück",
+ "map3d.reason.originalUnmatched": "Ihre Quelle nennt die Transaktion, die sie zurückführt, aber hier ist keine einzelne Belastung mit dieser ID im selben Konto und in derselben Währung erfasst; daher ist ungeklärt, welche Belastung sie zurückführt."
 }

@@ -10369,6 +10369,78 @@
         }
       }
     },
+    "chronology.account" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Konto, wie es auf dem Auszug steht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account, as the statement states it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuenta, tal como figura en el extracto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compte, tel qu’indiqué sur le relevé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "खाता, जैसा स्टेटमेंट में लिखा है"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conto, come indicato nell’estratto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "口座(明細書の記載どおり)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "명세서에 적힌 그대로의 계좌"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conta, como consta no extrato"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "账户(按对账单所载)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "帳戶(依對帳單所載)"
+          }
+        }
+      }
+    },
     "chronology.add" : {
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",
@@ -10657,6 +10729,294 @@
         }
       }
     },
+    "chronology.line.account" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Konto %1$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuenta %1$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compte %1$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "खाता %1$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conto %1$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "口座 %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "계좌 %1$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conta %1$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "账户 %1$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "帳戶 %1$@"
+          }
+        }
+      }
+    },
+    "chronology.line.original" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "führt %1$@ zurück"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "returns %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "devuelve %1$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "rembourse %1$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ लौटाता है"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "restituisce %1$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ を戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ 되돌림"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "devolve %1$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "退回 %1$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "退回 %1$@"
+          }
+        }
+      }
+    },
+    "chronology.original" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transaktion, die laut Quelle zurückgeführt wird (z. B. P-42)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transaction its source says it returns (e.g. P-42)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transacción que, según su fuente, devuelve (p. ej., P-42)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transaction que sa source dit rembourser (p. ex. P-42)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "वह लेन-देन जिसे स्रोत के अनुसार यह लौटाता है (जैसे P-42)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transazione che, secondo la fonte, restituisce (ad es. P-42)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "出典上、この行が戻す取引(例: P-42)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "출처상 이 줄이 되돌리는 거래(예: P-42)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transação que, segundo a fonte, ela devolve (ex.: P-42)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "来源称其退回的交易(例如 P-42)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "來源稱其退回的交易(例如 P-42)"
+          }
+        }
+      }
+    },
+    "chronology.original.footer" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nur dann mit dieser Belastung verknüpft, wenn eine zitierte Passage dieser Zeile sie nennt, im selben Konto und in derselben Währung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linked to that debit only when a cited passage of this line names it, in the same account and currency."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se vincula a ese cargo solo cuando un pasaje citado de esta línea lo nombra, en la misma cuenta y moneda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lié à ce débit uniquement si un passage cité de cette ligne le nomme, dans le même compte et la même devise."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "उस डेबिट से तभी जोड़ा जाता है जब इस पंक्ति का कोई उद्धृत अंश उसका नाम ले, उसी खाते और मुद्रा में।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Collegato a quell’addebito solo quando un passo citato di questa riga lo nomina, nello stesso conto e nella stessa valuta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この行の引用箇所がその取引を明記し、口座と通貨が同じ場合にのみ、その引き落としに結び付けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 줄의 인용 구절이 그 거래를 명시하고 계좌와 통화가 같을 때만 해당 출금에 연결됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vinculada a esse débito somente quando um trecho citado desta linha o nomeia, na mesma conta e moeda."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仅当此行的引用段落写明该交易且账户和币种相同时,才与该借记关联。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "僅當此行的引用段落寫明該交易且帳戶和幣別相同時,才與該扣款連結。"
+          }
+        }
+      }
+    },
     "chronology.reference" : {
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",
@@ -10797,6 +11157,78 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "付款核對（本機運算）"
+          }
+        }
+      }
+    },
+    "chronology.transactionID" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transaktions-ID dieser Zeile auf dem Auszug"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This line's transaction ID on the statement"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ID de transacción de esta línea en el extracto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Identifiant de transaction de cette ligne sur le relevé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "स्टेटमेंट पर इस पंक्ति की लेन-देन ID"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ID transazione di questa riga nell’estratto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "明細書上のこの行の取引ID"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "명세서상 이 줄의 거래 ID"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ID da transação desta linha no extrato"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此行在对账单上的交易编号"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此行在對帳單上的交易編號"
           }
         }
       }
@@ -111889,6 +112321,78 @@
         }
       }
     },
+    "jobrule.fa.reversal.otherAccount" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Stornierung liegt auf einem anderen Konto als die Bewegung, die sie storniert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The reversal is on another account than the movement it reverses."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La reversión está en otra cuenta distinta de la del movimiento que revierte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’extourne porte sur un autre compte que le mouvement qu’elle annule."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "रिवर्सल उस लेन-देन से अलग खाते में है जिसे वह उलटता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo storno è su un conto diverso da quello del movimento che storna."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取消が、取り消す対象の取引とは別の口座にあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "취소 거래가 취소 대상 거래와 다른 계좌에 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O estorno está em uma conta diferente da do movimento que ele estorna."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "冲销所在账户与其冲销的款项不同。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "沖銷所在帳戶與其沖銷的款項不同。"
+          }
+        }
+      }
+    },
     "jobrule.fa.reversal.reversalNotReadable" : {
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",
@@ -127581,6 +128085,78 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "此裝置上沒有經授權的現行來源指明它所退回的交易，因此它退回哪一筆借記尚未查明。"
+          }
+        }
+      }
+    },
+    "map3d.reason.originalUnmatched" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ihre Quelle nennt die Transaktion, die sie zurückführt, aber hier ist keine einzelne Belastung mit dieser ID im selben Konto und in derselben Währung erfasst; daher ist ungeklärt, welche Belastung sie zurückführt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its source names the transaction it returns, but no single debit with that ID in the same account and currency is recorded here, so which debit it returns is unresolved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Su fuente nombra la transacción que devuelve, pero aquí no hay registrado un único cargo con ese ID en la misma cuenta y moneda, así que no está resuelto qué cargo devuelve."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sa source nomme la transaction qu’il rembourse, mais aucun débit unique portant cet identifiant n’est enregistré ici dans le même compte et la même devise ; le débit remboursé reste donc non résolu."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इसका स्रोत उस लेन-देन का नाम देता है जिसे यह लौटाता है, पर यहाँ उसी खाते और मुद्रा में उस ID वाला कोई एक डेबिट दर्ज नहीं है, इसलिए यह अनसुलझा है कि यह किस डेबिट को लौटाता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La sua fonte nomina la transazione che restituisce, ma qui non è registrato un unico addebito con quell’ID nello stesso conto e nella stessa valuta, quindi quale addebito restituisca resta irrisolto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "出典は戻す対象の取引を示していますが、同じ口座・通貨でそのIDを持つ引き落としがここに一件だけ記録されてはいないため、どの引き落としを戻すものかは未解決です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "출처가 되돌리는 거래를 명시하지만, 같은 계좌와 통화에서 그 ID를 가진 출금이 여기에 하나만 기록되어 있지 않으므로 어떤 출금을 되돌리는지는 미해결입니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A fonte nomeia a transação que ela devolve, mas não há aqui um único débito com esse ID na mesma conta e moeda, então não está resolvido qual débito ela devolve."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "其来源写明了所退回的交易,但此处没有在同一账户和币种中记录唯一一笔该编号的借记,因此退回的是哪笔借记尚未确定。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "其來源寫明了所退回的交易,但此處沒有在同一帳戶和幣別中記錄唯一一筆該編號的扣款,因此退回的是哪筆扣款尚未確定。"
           }
         }
       }

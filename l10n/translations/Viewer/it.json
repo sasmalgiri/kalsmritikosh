@@ -2288,5 +2288,13 @@
  "map3d.less": "Meno",
  "map3d.more": "Altro",
  "map3d.nothingSelected": "Seleziona un elemento o un collegamento sulla mappa o nell'elenco.",
- "map3d.viewMenu": "Opzioni di visualizzazione"
+ "map3d.viewMenu": "Opzioni di visualizzazione",
+ "jobrule.fa.reversal.otherAccount": "Lo storno è su un conto diverso da quello del movimento che storna.",
+ "chronology.account": "Conto, come indicato nell’estratto",
+ "chronology.transactionID": "ID transazione di questa riga nell’estratto",
+ "chronology.original": "Transazione che, secondo la fonte, restituisce (ad es. P-42)",
+ "chronology.original.footer": "Collegato a quell’addebito solo quando un passo citato di questa riga lo nomina, nello stesso conto e nella stessa valuta.",
+ "chronology.line.account": "Conto %1$@",
+ "chronology.line.original": "restituisce %1$@",
+ "map3d.reason.originalUnmatched": "La sua fonte nomina la transazione che restituisce, ma qui non è registrato un unico addebito con quell’ID nello stesso conto e nella stessa valuta, quindi quale addebito restituisca resta irrisolto."
 }

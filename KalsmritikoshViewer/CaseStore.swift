@@ -284,7 +284,7 @@ nonisolated extension Array where Element == CaseSQL.Value {
 // MARK: - Schema (versioned; each version in one transaction after a rollback copy)
 
 nonisolated enum CaseStoreSchema {
-    static let migrations: [(Int, String)] = [(1, v1), (2, v2), (3, v3), (4, v4)]
+    static let migrations: [(Int, String)] = [(1, v1), (2, v2), (3, v3), (4, v4), (5, v5)]
     static var latest: Int { migrations.last?.0 ?? 0 }
 
     static let v1 = """

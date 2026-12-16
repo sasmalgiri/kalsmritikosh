@@ -2288,5 +2288,13 @@
  "map3d.less": "折りたたむ",
  "map3d.more": "さらに表示",
  "map3d.nothingSelected": "マップまたはリストで記録かつながりを選択してください。",
- "map3d.viewMenu": "表示オプション"
+ "map3d.viewMenu": "表示オプション",
+ "jobrule.fa.reversal.otherAccount": "取消が、取り消す対象の取引とは別の口座にあります。",
+ "chronology.account": "口座(明細書の記載どおり)",
+ "chronology.transactionID": "明細書上のこの行の取引ID",
+ "chronology.original": "出典上、この行が戻す取引(例: P-42)",
+ "chronology.original.footer": "この行の引用箇所がその取引を明記し、口座と通貨が同じ場合にのみ、その引き落としに結び付けます。",
+ "chronology.line.account": "口座 %1$@",
+ "chronology.line.original": "%1$@ を戻す",
+ "map3d.reason.originalUnmatched": "出典は戻す対象の取引を示していますが、同じ口座・通貨でそのIDを持つ引き落としがここに一件だけ記録されてはいないため、どの引き落としを戻すものかは未解決です。"
 }

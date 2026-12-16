@@ -974,6 +974,9 @@ struct CaseChronologyView: View {
     @State private var kind = FAKind.unclassified
     @State private var amount = ""
     @State private var reference = ""
+    @State private var money = CaseChronologyMoneyIdentity()
+    @State private var chosen: [CaseCitationInput] = []
+    @State private var labels: [UUID: String] = [:]
     @State private var problem: String?
 
     var body: some View {
@@ -982,6 +985,7 @@ struct CaseChronologyView: View {
                 VStack(alignment: .leading) {
                     Text(verbatim: "\(e.day) · \(e.what)").font(.callout)
                     if let a = e.amount { Text(verbatim: "\(e.currency) \(FAMoney.format(a, currency: e.currency)) · \(e.reference)").font(.caption.monospaced()) }
+                    if let id = Self.identityLine(e) { Text(id).font(.caption.monospaced()) }
                     Text(verbatim: "\(e.citations.count)").font(.caption2).foregroundStyle(.secondary)
                 }
             }
@@ -998,9 +1002,20 @@ struct CaseChronologyView: View {
                 }
                 TextField(ViewerText.text("chronology.amount", "Amount with its currency (e.g. EUR 600,000.00)"), text: $amount)
                 TextField(ViewerText.text("chronology.reference", "Reference (invoice number …)"), text: $reference)
+                if CaseMoneyDirection.of(kind) != nil {
+                    TextField(ViewerText.text("chronology.account", "Account, as the statement states it"), text: $money.account)
+                    TextField(ViewerText.text("chronology.transactionID", "This line's transaction ID on the statement"), text: $money.transactionID)
+                }
+                if CaseMoneyDirection.of(kind) == .credit {
+                    TextField(ViewerText.text("chronology.original", "Transaction its source says it returns (e.g. P-42)"), text: $money.originalTransactionID)
+                    Text(ViewerText.text("chronology.original.footer", "Linked to that debit only when a cited passage of this line names it, in the same account and currency."))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
                 Button(ViewerText.text("common.save", "Save")) { Task { await add() } }.disabled(day.isEmpty || what.isEmpty)
                 if let problem { Text(problem).foregroundStyle(.orange) }
             }
+            // The statement line the entry is read from (its passage is what a recorded original is checked against).
+            CasePassagePicker(workspace: workspace, caseID: caseID, chosen: $chosen, labels: $labels, stances: [.supports, .context])
         }
         .navigationTitle(ViewerText.text("work.chronology", "Chronology"))
         .task { await load() }
@@ -1023,9 +1038,23 @@ struct CaseChronologyView: View {
         settlement = await workspace.store.board(caseID, as: workspace.actor).value?.settlement ?? []
     }
 
+    /// "Account 7718 · R-19 · returns P-42" (nil when nothing of the line's identity is recorded).
+    static func identityLine(_ e: CaseChronologyEntry) -> String? {
+        var parts: [String] = []
+        if !e.account.isEmpty { parts.append(ViewerText.format("chronology.line.account", "Account %1$@", e.account)) }
+        if !e.transactionID.isEmpty { parts.append(e.transactionID) }
+        if !e.originalTransactionID.isEmpty { parts.append(ViewerText.format("chronology.line.original", "returns %1$@", e.originalTransactionID)) }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
     private func add() async {
-        let o = await workspace.store.addChronology(day, what, kind: kind, amount: amount.isEmpty ? nil : amount, reference: reference, to: caseID, as: workspace.actor)
-        if let u = o.unavailable { problem = CaseWords.reason(u.reason) } else { what = ""; amount = ""; problem = nil }
+        let credit = CaseMoneyDirection.of(kind) == .credit
+        var identity = CaseMoneyDirection.of(kind) == nil ? CaseChronologyMoneyIdentity.empty : money
+        if !credit { identity.originalTransactionID = "" }
+        let o = await workspace.store.addChronology(day, what, kind: kind, amount: amount.isEmpty ? nil : amount, reference: reference,
+                                                    money: identity, citing: chosen, to: caseID, as: workspace.actor)
+        if let u = o.unavailable { problem = CaseWords.reason(u.reason); await load(); return }
+        what = ""; amount = ""; money = CaseChronologyMoneyIdentity(); chosen = []; labels = [:]; problem = nil
         await load()
     }
 }

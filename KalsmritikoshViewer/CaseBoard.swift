@@ -408,14 +408,33 @@ nonisolated enum CaseSettlementCheck {
     /// The chronology's money lines as ledger observations. Lineage: the first cited passage (two entries citing the same
     /// passage for the same day and amount are one line recorded twice). A line whose cited passage was replaced by a newer
     /// source version (an open review flag) is not current: reliance on it is withdrawn until a person reviews it.
+    ///
+    /// Schema v5: the line's account and own transaction ID identify it within its statement; a credit's recorded original
+    /// becomes a claim the rule tests — the citation of this line that names it (else its first citation), with its source
+    /// version, whether the person reading may open it and whether it is still current. The recorded ID alone links nothing.
     static func observations(_ entries: [CaseChronologyEntry], flagged: Set<UUID>) -> [CaseLedgerObservation] {
         entries.compactMap { e -> CaseLedgerObservation? in
             guard CaseMoneyDirection.of(e.kind) != nil else { return nil }
             let lineage = e.citations.first.map { "\($0.evidenceID.uuidString)|\($0.partSHA)|\($0.passageID?.uuidString ?? "")" } ?? ""
             let stale = e.citations.contains { flagged.contains($0.id) }
-            return CaseLedgerObservation(id: e.id.uuidString, lineage: lineage, day: e.day, kind: e.kind, amount: e.amount,
-                                         currency: e.currency, reference: e.reference, check: stale ? .stale : .current)
+            return CaseLedgerObservation(id: e.id.uuidString, lineage: lineage, account: e.account, transactionID: e.transactionID, day: e.day,
+                                         kind: e.kind, amount: e.amount, currency: e.currency, reference: e.reference,
+                                         check: stale ? .stale : .current, original: claim(e, flagged: flagged))
         }
+    }
+
+    /// A credit's recorded original as the rule's claim (nil: none recorded).
+    static func claim(_ e: CaseChronologyEntry, flagged: Set<UUID>) -> CaseOriginalClaim? {
+        let named = e.originalTransactionID
+        guard !named.isEmpty else { return nil }
+        let naming = e.citations.first { CaseSettlementRule.names($0.quote, named) }
+        guard let c = naming ?? e.citations.first else {
+            // No citation this person may open: withheld → not authorised; none at all → not versioned.
+            return CaseOriginalClaim(transactionID: named, citationID: "", evidenceVersion: nil, authorised: !e.citationsWithheld,
+                                     check: .missing, quote: "")
+        }
+        return CaseOriginalClaim(transactionID: named, citationID: c.id.uuidString, evidenceVersion: c.version, authorised: true,
+                                 check: flagged.contains(c.id) ? .stale : .current, quote: c.quote)
     }
 
     /// An account's arithmetic: opening + credits − debits against the stated closing (exact decimals, one currency).

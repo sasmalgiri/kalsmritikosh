@@ -8,9 +8,10 @@
 //    • missing: page 3 expected from the pages' own numbering (unresolved, no arrowhead), the request asks for it,
 //      gross debits stated, no net, no credit;
 //    • received: no gap, the request's received item, R-19 recorded in page 3, net ₹10,000 over the three lines (the
-//      shared rule's own figure); R-19 → P-42 is NOT drawn on this device — the phone records no original-transaction
-//      reference, so the rule cannot link them and the credit says why;
-//    • altered copy: R-19's citation flagged, reliance withdrawn, the net invalidated, no link to P-41, both versions
+//      shared rule's own figure); R-19 → P-42 supported — the person records the line's account, its own transaction ID
+//      and the original it names (schema v5), and the shared rule confirms it from the cited page-3 passage that names
+//      P-42 (same account, currency, amount within the original); a credit recorded without an original says why;
+//    • altered copy: R-19's citation flagged, reliance withdrawn (no R-19 → P-42 any more), the net invalidated, no link to P-41, both versions
 //      kept; re-reading, switching views and relaunching never upgrade it;
 //    • denied access (the statement restricted): nothing of it for a viewer; ambiguous (an unclassified credit): no link;
 //    • source failures: pending (a page not read), superseded (a changed passage), denied, unavailable (requested, not
@@ -58,6 +59,7 @@ struct ViewerSpatialJourneyTests {
         for (part, tx, day) in [(1, "P-41", "2026-03-05"), (2, "P-42", "2026-03-12")] {
             let h = try await hit(f, "Debit", part: part, in: c.id)
             debits.append(try #require(await f.store.addChronology(day, tx + " debit", kind: .payment, amount: "INR 10,000", reference: "INV-2041",
+                                                                   money: .init(account: "7718", transactionID: tx),
                                                                    citing: [.init(passageID: h.id, stance: .supports)], to: c.id, as: f.owner).value))
         }
         let request = try #require(await f.store.createRequest("Statement B-01 page 3", items: ["Page 3 of statement B-01"], recipient: "Bank",
@@ -66,7 +68,7 @@ struct ViewerSpatialJourneyTests {
     }
 
     /// Page 3 arrives (a new version of the statement), the request's item is received, R-19 is recorded from it.
-    static func receive(_ j: Journey, page3: String = p3) async throws -> UUID {
+    static func receive(_ j: Journey, page3: String = p3, original: String = "P-42") async throws -> UUID {
         let s = j.f.store
         let file = try SliceFixture.text(page3, j.f.dir)
         _ = try #require(await s.reviseSource(j.statement.id, [.keep(part: 1), .keep(part: 2), .add(file)], reason: "Bank sent page 3", as: j.f.owner).value)
@@ -75,6 +77,7 @@ struct ViewerSpatialJourneyTests {
         _ = await s.closeRequest(j.request.id, fulfilled: true, note: "Page 3 received", as: j.f.owner)
         let h = try await hit(j.f, "Credit", part: 3, in: j.c.id)
         return try #require(await s.addChronology("2026-03-13", "R-19 credit", kind: .reversal, amount: "INR 10,000", reference: "INV-2041",
+                                                  money: .init(account: "7718", transactionID: "R-19", originalTransactionID: original),
                                                   citing: [.init(passageID: h.id, stance: .supports)], to: j.c.id, as: j.f.owner).value)
     }
 
@@ -85,6 +88,13 @@ struct ViewerSpatialJourneyTests {
         let flagged = Set(b.flags.filter { !$0.closed }.map(\.citationID))
         let obs = CaseSettlementCheck.observations(b.chronology, flagged: flagged)
         return CaseSettlementRule.resolve(obs, statementComplete: b.pageGaps.isEmpty && b.coverage.isComplete).movements.first
+    }
+
+    /// The shared rule's answer for one credit on this board.
+    static func resolution(_ b: CaseBoard, _ credit: UUID) -> CaseCreditResolution? {
+        let flagged = Set(b.flags.filter { !$0.closed }.map(\.citationID))
+        let obs = CaseSettlementCheck.observations(b.chronology, flagged: flagged)
+        return CaseSettlementRule.resolve(obs, statementComplete: b.pageGaps.isEmpty && b.coverage.isComplete).credit(credit.uuidString)
     }
 
     func arrows(_ s: SpatialSnapshot) -> Set<UInt32> {
@@ -131,9 +141,17 @@ struct ViewerSpatialJourneyTests {
         let mv2 = try #require(Self.movement(board2))
         #expect(mv2.netDebit == 10_000 && mv2.population.count == 3, "net ₹10,000 over the three lines (the shared rule's figure)")
         #expect(r.reason.contains(ViewerSpatialWords.movement(mv2)))
-        // This device records no original-transaction reference: no R-19 → P-42 link, and the credit says why.
-        #expect(!m.snapshot.links.contains { $0.from == r.id && $0.to == p42.id })
-        #expect(r.reason.contains(ViewerText.text("map3d.reason.noOriginal", "No authorised, current source on this device names the transaction it returns, so which debit it returns is unresolved.")))
+        // R-19 → P-42 supported: the cited page-3 passage names P-42, same account 7718 and INR, within P-42's amount.
+        let settles = try #require(m.snapshot.links.first { $0.from == r.id && $0.to == p42.id })
+        #expect(settles.state == .established && settles.directed && settles.featured)
+        #expect(settles.relation == ViewerSpatialWords.credit(.reverses))
+        let resolution = try #require(Self.resolution(board2, r19))
+        #expect(resolution.state == .fullReversal && resolution.reason == .explicitOriginal && resolution.originalTransactionID == "P-42")
+        #expect(resolution.originalObservationID == j.debits[1].uuidString, "the unique debit P-42 in account 7718 — never P-41")
+        #expect(!m.snapshot.links.contains { $0.from == r.id && $0.to == Self.node(j, .chronology, j.debits[0]) })
+        #expect(settles.basis.map(\.recordID).contains(j.debits[1].uuidString) && settles.basis.allSatisfy { $0.version == "rule v\(CaseSettlementRule.version)" })
+        let settlement = board2.settlement.first { $0.reference == "INV-2041" }
+        #expect(settlement?.reversals == 1 && settlement?.conclusion == .secondDebitReversed, "the board reads the same rule: settled once")
 
         // Altered copy: page 3 replaced with "Reverses P-41".
         let file = try SliceFixture.text(Self.p3altered, j.f.dir)
@@ -151,6 +169,9 @@ struct ViewerSpatialJourneyTests {
             #expect(link.state == .unresolved && !arrows(a.snapshot).contains(SpatialScene.build(a.snapshot, compact: true, spread: 1, generation: 1).pick(for: link.id) ?? 0))
             let p41 = Self.node(j, .chronology, j.debits[0])
             #expect(!a.snapshot.links.contains { $0.from == held.id && $0.to == p41 }, "never reassigned to P-41")
+            #expect(!a.snapshot.links.contains { $0.from == held.id && $0.to == p42.id }, "reliance on R-19 → P-42 withdrawn")
+            let b0 = try #require(await store.board(j.c.id, as: j.f.owner).value)
+            #expect(Self.resolution(b0, r19)?.reason == .sourceNotCurrent && Self.resolution(b0, r19)?.originalObservationID == nil)
             let b = try #require(await store.board(j.c.id, as: j.f.owner).value)
             let mv = try #require(Self.movement(b))
             #expect(mv.netDebit == nil && mv.blockers.contains { if case .sourceNotCurrent = $0 { return true }; return false }, "calculations invalidated")

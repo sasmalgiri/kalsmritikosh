@@ -513,6 +513,8 @@ nonisolated enum ViewerSpatialWords {
             return ViewerText.text("map3d.reason.receipt", "An ordinary receipt, not a reversal.")
         case .notClassified:
             return ViewerText.text("map3d.reason.creditUnclassified", "Not classified yet: its purpose is unresolved.")
+        case .originalNotFound, .originalInOtherAccount, .accountNotStated, .currencyDiffers, .amountUnreadable:
+            return ViewerText.text("map3d.reason.originalUnmatched", "Its source names the transaction it returns, but no single debit with that ID in the same account and currency is recorded here, so which debit it returns is unresolved.")
         default:
             return ViewerText.text("map3d.reason.noOriginal", "No authorised, current source on this device names the transaction it returns, so which debit it returns is unresolved.")
         }
