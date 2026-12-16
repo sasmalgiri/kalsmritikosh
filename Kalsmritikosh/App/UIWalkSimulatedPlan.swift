@@ -24,6 +24,32 @@
 import Foundation
 import os
 
+/// Live evaluation on the disposable ledger (2026-12-16, the investigator's run of a solved case): the launch argument
+/// `--ui-walk-own-key-from-env`, honoured only together with `--acceptance-case`, makes this process use the person's own
+/// Anthropic key from the environment variable `KALS_WALK_OWN_KEY` — held in memory, never written to the Keychain or the
+/// defaults, so the owner's app keeps no key afterwards. Unlike the simulated plan, requests really leave this Mac (that is
+/// the point: the real Online path, paid by the key's owner). DEBUG only, like everything in this file.
+nonisolated enum UIWalkOwnKey {
+    static let argument = "--ui-walk-own-key-from-env"
+    static let variable = "KALS_WALK_OWN_KEY"
+    private static let cache = OSAllocatedUnfairLock<String??>(initialState: nil)
+
+    /// The key for this process, or nil (no argument, no `--acceptance-case`, no or empty variable).
+    static var key: String? {
+        cache.withLock { slot in
+            if let known = slot { return known }
+            let args = CommandLine.arguments
+            var found: String?
+            if args.contains(argument) && args.contains(UIWalkSimulatedPlan.acceptanceArgument) {
+                let raw = ProcessInfo.processInfo.environment[variable]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                found = raw.isEmpty ? nil : raw
+            }
+            slot = .some(found)
+            return found
+        }
+    }
+}
+
 nonisolated enum UIWalkSimulatedPlan {
     static let argumentPrefix = "--ui-walk-simulated-plan="
     /// The disposable-ledger argument it must accompany (AcceptanceCaseGUIFixture.launchArgument).
@@ -88,8 +114,14 @@ nonisolated enum UIWalkSimulatedPlan {
     /// The case permissions the sheet stores while the simulation runs (memory only, never the defaults).
     static let permissions = OSAllocatedUnfairLock<[UUID: CaseReadPermission]>(initialState: [:])
 
-    /// The refusal a send gets at the dispatch boundary (nil = no simulation).
-    static func dispatchRefusal() -> NothingSent? { isActive ? NothingSent() : nil }
+    /// The refusal a send gets at the dispatch boundary (nil = no simulation). A live evaluation (UIWalkOwnKey, the
+    /// person's own key from the launch environment) really sends: the simulated plan then only unlocks the Workbench
+    /// features (adding documents, asking) on the disposable ledger; the relay credential stays invalid, so only the own key
+    /// can carry a request.
+    static func dispatchRefusal() -> NothingSent? {
+        if UIWalkOwnKey.key != nil { return nil }
+        return isActive ? NothingSent() : nil
+    }
 
     // MARK: The simulated plan and receipt
 

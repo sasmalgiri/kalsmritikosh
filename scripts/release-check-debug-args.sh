@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 DEBUG_ARGS_ROOT="${1:-Kalsmritikosh}" python3 - <<'PY'
 import os, re, sys
 patterns = ["--acceptance-case", "AcceptanceCaseFixture", "AcceptanceCaseGUIFixture", "--ui-walk-dummy-relay", "--ui-walk-seed-notebook",
-            "--ui-walk-simulated-plan", "UIWalkSimulatedPlan"]
+            "--ui-walk-simulated-plan", "UIWalkSimulatedPlan", "--ui-walk-own-key-from-env", "UIWalkOwnKey"]
 problems = []
 for root, _, files in os.walk(os.environ["DEBUG_ARGS_ROOT"]):
     if "Tests" in root: continue

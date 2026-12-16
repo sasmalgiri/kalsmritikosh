@@ -110,6 +110,10 @@ public nonisolated enum OnlineSettings {
         // (JWS) stands in for it — the relay verifies Apple's signature; a bare number is refused there.
         // Pay as you go (2026-11-15): with no AI plan, a credited pack's signed transaction (AIIncludedAccess.relayCredential).
         if kind == .included { return AIIncludedRelay.isConfigured ? AIIncludedAccess.relayCredential : nil }
+        #if DEBUG
+        // A live evaluation on the disposable ledger: the key from the launch environment, in memory only (UIWalkOwnKey).
+        if kind == .anthropic, let walkKey = UIWalkOwnKey.key { return walkKey }
+        #endif
         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
                                     kSecAttrService as String: keychainService,
                                     kSecAttrAccount as String: kind.rawValue,
