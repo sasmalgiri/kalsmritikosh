@@ -21,10 +21,13 @@ is in `ci/ios-viewer-tests.sh` and waits for CI), **partial**, **open**.
 
 ## The flag
 
-`spatialMapEnabled` (UserDefaults, per user on this device; `SyncCore/SpatialMapUI/SpatialMapFeature.swift`), **off by
-default**. Turn on for a test run: `defaults write <bundle id> spatialMapEnabled -bool YES` or launch argument
-`-spatialMapEnabled YES`. The chosen mode (`spatialMapMode`: `2d` / `3d`) is also a local preference. No database row,
-migration, sync event or custody entry for the flag, the mode or the camera.
+`spatialMapEnabled` (UserDefaults, per user on this device; `SyncCore/SpatialMapUI/SpatialMapFeature.swift`). Off by
+default in stages 1–6; **on by default since stage 7 (2026-12-16, `ebe9c375`) for the release** (owner 2026-12-15: the
+release ships with the 3D map). The map still opens in 2D until the person chooses 3D Orbit. The person's switch: Mac
+Settings ▸ Modules ▸ 3D map; iPhone/iPad Start ▸ 3D map. Turn off for a run: `defaults write <bundle id>
+spatialMapEnabled -bool NO` or launch argument `-spatialMapEnabled NO`. The chosen mode (`spatialMapMode`: `2d` / `3d`)
+is also a local preference. No database row, migration, sync event or custody entry for the flag, the mode or the
+camera. Rollback: `docs/3d/ROLLBACK.md`.
 
 - Mac: with the flag on, a 2D / 3D Orbit switch appears inside the existing map presentation
   (`Kalsmritikosh/UI/MacSpatialAdapter.swift`, branched in `CaseMapWorkspaceView` only for `.map`); the list, table,
@@ -43,8 +46,8 @@ migration, sync event or custody entry for the flag, the mode or the camera.
 | 3 · Interaction | picking, inspection, gestures, Fit, trace, motion, keyboard/list | **done on the Mac (unit + GPU tests, fixture)**; iOS compiles, iOS run on CI; live pointer/touch, VoiceOver and Dynamic Type checks by a person open (stage 7) |
 | 4 · Live Mac map | displayed projection + filtered result, selection, inspector, history | **done (unit level, Mac)**; not yet walked in the running app with the flag on |
 | 5 · Live mobile map | typed board links, full-screen route, permission-checked deep links | **done (logic tested on the Mac host; iOS on CI)**; the screens compile for iOS; no device, simulator run, person or recording yet |
-| 6 · Evidence rules | shared financial interpretation in all consumers, source checks, invalidation, export gates | **done for the map consumers (automated, Mac host; iOS on CI)**; phone R-19 → P-42 link needs a typed original-transaction reference (not recorded on the phone yet); the forensic tracing schedule keeps its own explicit `reversalOf` rule (FAReversalRule) — not yet folded into CaseSettlementRule |
-| 7 · Qualification | devices, accessibility, localisation, offline, scale, rollback, review packet | **open** |
+| 6 · Evidence rules | shared financial interpretation in all consumers, source checks, invalidation, export gates | **done (automated, Mac host; iOS on CI)**, including gap 1 (the phone records the original a credit names — case store v5 — so R-19 → P-42 is confirmed on the phone, `96c115e2`) and gap 2 (the tracing schedule reads CaseSettlementRule, `b43e0411`) |
+| 7 · Qualification | devices, accessibility, localisation, offline, scale, rollback, review packet | **agent side done** (performance on this Mac with a focused subset, recovery, no network, Release Metal library, rollback, review packet, default on); **owner-side open**: device recordings, VoiceOver person check, native review, visual sign-off — `REVIEW_PACKET.md` |
 
 ## Shared core (§3, §4.3, §4.4) — `SyncCore/CaseDomain/SpatialMap/`
 
@@ -236,25 +239,58 @@ Available (an unavailable item says so) and Enduring (versions kept in the flag)
 Attributable (who recorded a disputed link), Legible (original passage at its locator on screen), Contemporaneous (event /
 capture / review times on the map) — not automated by this work; they rely on the existing records and screens.
 
-Differences found and left as they are (honest limits, not hidden):
-- The phone records no original-transaction reference on a chronology line, so on the phone R-19 → P-42 is never
-  drawn as supported; the credit says why. Closing this needs a typed field (a phone schema version, with old-reader,
-  backup and restore tests) — not done here.
-- The forensic accountant's tracing schedule (`fa.tracing-schedule`, phone job report) uses `FAReversalRule` with its own
-  explicit `reversalOf` — a second rule of the same intent (an explicit original is required) that is not yet the
-  shared `CaseSettlementRule`.
+Differences found at stage 6 and closed afterwards (gaps 1 and 2, below): the phone's missing original-transaction
+reference and the tracing schedule's separate `FAReversalRule`.
 
 Builds on 2026-12-16 after stage 6: Mac build-for-testing; iOS build-for-testing (generic iOS Simulator); iOS Debug build
 for a generic device (unsigned). Guards clean; l10n check 0; model-name grep 25.
 
 Not verified here: any of this on screen (no recorded run of the journey on the Mac or a device); iOS test runs (CI).
 
+## Gaps 1 and 2 — `b43e0411`, `96c115e2` (2026-12-16)
+
+| Gap | What | Tests |
+|---|---|---|
+| 1 · phone original reference (owner-approved) | Case store **schema v5** (`KalsmritikoshViewer/CaseStoreSchemaV5.swift`): `chronology.account`, `transaction_id`, `original_transaction_id` added in place (rollback copy, one transaction, savepoint). Only a credit may name an original, never itself. The board turns a recorded original into a `CaseOriginalClaim` from the citation of the line that names it (version, authorised for this person, current) — the ID alone links nothing; `CaseSettlementRule` decides. Chronology screen: account / transaction ID / original + passage picker. | `ChronologyOriginalTests` 4/4 (migration v4 → v5 with rollback copy, older reader's column list, interrupted migration leaves v4 and the next open completes; links only through an authorised, versioned, current citation naming it; restricted for a viewer; S7: package, backup, restore; an older package without the fields applies; a newer package is refused by an older store, nothing applied). `ViewerSpatialJourneyTests.journey`: R-19 → P-42 **supported** on receipt (established, directed, never P-41, the board settles once), **withdrawn** when altered. |
+| 2 · one settlement rule | `FAReversalRule` now forwards to `CaseSettlementRule.scheduleProblems / scheduleReversals / scheduleOutstanding`, sharing the source path's checks (`sameAccount`, `fits`, `magnitude`); the phone's tracing schedule, duplicate-payment and funds-tracing rules and job report call it directly; new shared refusal: a reversal on another account (`otherAccount`). | `ProfessionalPilotTests.forensicPilot`, `FormStandardsATests.a3`, `PersonaSlice(Screen)Tests` forensic, `ProfessionalExpansionTests` forensic, `SettlementRule*` — 132/132 with gap 1's suites (Mac host). |
+
+## Stage 7 — qualification, agent side — `ebe9c375` and the docs commit after it (2026-12-16)
+
+| Item | Result |
+|---|---|
+| (a) Performance | `docs/3d/PERFORMANCE.md`. On this Mac (Apple M4, offscreen): 100/200 p95 frame **17.5 ms** (30 s orbit), first usable frame **52 ms**, selection **8 ms** — budgets met. Before the changes 213 ms / 173 ms / 126 ms (the CPU label layout was the limit, the GPU never). Fixes: label layout without per-candidate copies (identical placements), ≤ 120 labels tried per frame, memoised text widths, grid collision pass (identical result, 2,000/4,000 placement 4.5 s → 0.15 s), focused subset above 150 records with explicit counts, Show more and List (`SpatialMapBudget`), auto-orbit off under Low Power Mode / thermal pressure. 500/1,000 and 2,000/4,000 (150 drawn): p95 25.9 / 24.5 ms. 20 enter/exit cycles: no growth. |
+| (b) Recovery | `SpatialRecoveryTests` (Mac GPU) 3/3: no device / no or empty library / pipelines refused → typed failure, reported once, the 2D map or list with Retry, Retry draws. `SpatialRecoveryModelTests` (both platforms) 6/6: presentation, late scene after a scope change never published, a map read racing a role revoke, auto-orbit power policy (`SpatialMotionPolicy`, committed after `ebe9c375`), feature off by the person, focused subset. |
+| (c) Network and logs | a full fixture pass with a recording URLProtocol: 0 requests; shipped 3D code: no network API and no logging call (test); `ci/guards/no-network-evidence-layers.sh` covers the 3D map. |
+| (d) Release Metal library | `scripts/3d/check-release-metallib.sh` — Release, unsigned, throwaway derived data, both apps, run 2026-12-16: **passed**. Mac `Kalsmritikosh.app` default.metallib 38,780 bytes, all 7 3D functions present, loaded by Metal on the Apple M4 and all 7 functions made; iPhone/iPad `KalsmritikoshViewer.app` (generic iOS device) default.metallib 38,716 bytes, all 7 functions present (not loadable on this Mac — no device). |
+| (e) On-screen frame sequence | **recorded 2026-12-16** (the screen was locked in the first session, unlocked in the second): `scripts/3d/mac-orbit-walk.sh` on the Debug build, throwaway acceptance ledger — 57/57 checks; frames in `docs/3d/evidence/mac-live/` (0°/90°/180°/270°/360° at 100 % and 165 % depth, 0 % flat, from behind and below, 2D before and after, the disabled path) and the log. The walk found three defects, fixed the same day (next section). |
+| (f) Rollback | `docs/3d/ROLLBACK.md` (per person, per device, release default, previous candidate incl. phone schema v5). |
+| (g) Review packet | `docs/3d/REVIEW_PACKET.md` — owner-only items marked. |
+| Release default | `spatialMapEnabled` on by default; 2D opens first; switch in Settings (both apps). |
+
+## Stage 7 — the on-screen Mac walk and what it found (2026-12-16, after `ebe9c375`)
+
+`scripts/3d/mac-orbit-walk.sh` (System Events + the `gui-walk/axq` accessibility helper, no XCTest Automation Mode):
+investigator → Read all folders → New case from the question → the 2D / 3D switch is there and the map is 2D → 3D Orbit
+→ Add documents WHILE 3D is open → the stage redraws on its own → Fit → five yaw frames by real 224.4-pt drags
+(= π/2 each at −0.007 rad/pt) at 100 % depth, from behind and below (three down-arrow steps), five more at 165 %, one at
+0 % → back to 2D → a second launch with `-spatialMapEnabled NO` (no switch, no surface, the 2D map). Every orbit frame
+is checked to differ from its neighbour and to show drawn records (the stage region of the screenshot compresses to
+~260 KB empty, ~420 KB drawn). Result: **57/57**. Frames: `docs/3d/evidence/mac-live/`.
+
+Defects the walk found (none visible to the unit, GPU or fixture tests), each fixed and re-walked the same day:
+
+| # | Seen on screen | Cause | Fix | Proof |
+|---|---|---|---|---|
+| 1 | The Depth slider, Labels, Auto orbit, Fit, zoom and List were absent from the accessibility tree; the stage's accessibility frame was a 110 × 14 pt rectangle on the slider, so scripted drags and arrow keys moved the Depth slider instead of the camera | `.accessibilityChildren` (the record rows VoiceOver reads) was applied to the whole stage, replacing the overlay controls as children | the drawing alone carries the synthetic children; the controls stay real elements (`SpatialMapView.stage`) | AX dump after: `AXSlider||Depth|1|`, Fit / Zoom / Labels / Auto orbit present; stage frame 855 × 387 pt; the walk's drags orbit |
+| 2 | Documents added while 3D Orbit was open: the stage stayed an empty grid (the records were in the list and in 2D) until the depth changed or 3D was re-entered | the update that brings the new scope starts the layout task before the scope-change handler runs; that handler (a changed read scope = `.clear`) bumps the generation and clears the stage, so the finished layout is rejected as stale and nothing requests another | a `clearEpoch` counter is part of the scene request: every clear re-requests the layout (`SpatialMapView`) | trace (temporary, removed): `build g=2 … scopeChanged clear … dropped g=2` before; the walk's "documents added while 3D Orbit is open: the stage redraws" check after |
+| 3 | `-spatialMapEnabled NO` did not turn the feature off (the switch stayed) | the argument domain hands a String "NO"; `object(forKey:) as? Bool` is nil → the default (on) | `SpatialMapFeature.isEnabled` reads a non-Bool value with `bool(forKey:)` | `SpatialMapFeatureTests.launchArgumentString` (NO / false / 0 off; YES / true / 1 on); the walk's disabled path |
+
+Honest limits of the walk: the first-use opening sweep and the labels are judged by eye on the frames, not measured;
+the frames are of this Mac's Debug build at 1440 × 846 pt; whether the live 3D view matches the HTML reference pose for
+pose is the owner's visual sign-off (the native capture of the 15 reference poses is separate evidence).
+
 ## Next
 
-Stage 7 (qualification): physical devices (iPhone, iPad, older Mac; portrait/landscape, split view, pointer + touch),
-accessibility by a person (VoiceOver, Dynamic Type, Increase Contrast, RTL where supported), native review of the ten
-machine translations, offline/airplane-mode and diagnostics checks, recovery (rotate, background, revoke mid-load,
-missing Metal device), scale 100/200 … 2,000/4,000 with frame-time and memory measurements, archived builds loading the
-default Metal library on both platforms, the disabled path verified on the same build, rollback procedure, the review
-packet with three platform recordings, and the owner's visual sign-off against the HTML. Also from stages 5–6: the
-phone's typed original-transaction reference and folding FAReversalRule into the shared rule.
+Owner-side (cannot be done by the agent here): iPhone, iPad and older-Mac recordings and measurements, VoiceOver /
+Dynamic Type / Increase Contrast by a person, native review of the ten machine translations, the visual sign-off against
+the HTML reference — see `REVIEW_PACKET.md`. Then re-freeze the candidate with a full green parallel CI run.

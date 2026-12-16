@@ -1,0 +1,59 @@
+PASS first launch: the profession chooser
+PASS Evidence ▸ Read all folders pressed
+PASS documents read: "Ready" shown
+PASS case created from the question (title: Was the supplier paid twice, and who approved it)
+PASS the case opens on its map
+PASS the 2D / 3D switch is in the map (flag on by default)
+PASS the map is 2D until the person chooses 3D Orbit
+PASS 3D Orbit chosen
+PASS the 3D surface is on screen
+PASS the question-only case is drawn in 3D (stage crop 367753 bytes)
+PASS Add documents… opens
+PASS documents added to the case
+PASS documents added while 3D Orbit is open: the stage redraws with the new records on its own (stage crop 422286 bytes)
+PASS still in 3D after the documents
+PASS depth 100 % at the start
+PASS frame 10-normal-000 — 0°, normal depth
+PASS frame 11-normal-090 — 90°, normal depth
+PASS frame 12-normal-180 — 180° (from behind), normal depth
+PASS frame 13-normal-180-low — 180°, from behind and below
+PASS frame 14-normal-270 — 270°, normal depth
+PASS frame 15-normal-360 — 360°, normal depth
+PASS Depth set to the maximum (165 %)
+PASS frame 20-max-000 — 0° (one turn later), maximum depth
+PASS frame 21-max-090 — 90°, maximum depth
+PASS frame 22-max-180 — 180° (from behind), maximum depth
+PASS frame 23-max-270 — 270°, maximum depth
+PASS frame 24-max-360 — 360°, maximum depth
+PASS Depth set to 0 % (flat)
+PASS frame 30-flat-000 — 0°, flat (0 %)
+PASS records drawn in frame 10-normal-000 (stage crop 422286 bytes)
+PASS records drawn in frame 11-normal-090 (stage crop 426813 bytes)
+PASS frame 11-normal-090 differs from 10-normal-000
+PASS records drawn in frame 12-normal-180 (stage crop 424507 bytes)
+PASS frame 12-normal-180 differs from 11-normal-090
+PASS records drawn in frame 14-normal-270 (stage crop 418001 bytes)
+PASS frame 14-normal-270 differs from 12-normal-180
+PASS records drawn in frame 15-normal-360 (stage crop 444263 bytes)
+PASS frame 15-normal-360 differs from 14-normal-270
+PASS records drawn in frame 20-max-000 (stage crop 421707 bytes)
+PASS frame 20-max-000 differs from 15-normal-360
+PASS records drawn in frame 21-max-090 (stage crop 447136 bytes)
+PASS frame 21-max-090 differs from 20-max-000
+PASS records drawn in frame 22-max-180 (stage crop 442296 bytes)
+PASS frame 22-max-180 differs from 21-max-090
+PASS records drawn in frame 23-max-270 (stage crop 443749 bytes)
+PASS frame 23-max-270 differs from 22-max-180
+PASS records drawn in frame 24-max-360 (stage crop 421875 bytes)
+PASS frame 24-max-360 differs from 23-max-270
+PASS back to 2D
+PASS 2D again: the 3D surface is gone
+PASS the 2D map is back with its toolbar
+PASS first launch: the profession chooser
+PASS case created from the question (title: Was the supplier paid twice, and who approved it)
+PASS the case opens on its map
+PASS disabled (-spatialMapEnabled NO): no 2D / 3D switch
+PASS disabled: no 3D surface
+PASS disabled: the 2D map with its toolbar
+screenshots: /tmp/orbit-walk-3
+ALL PASSED (57 passed)

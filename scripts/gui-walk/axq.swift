@@ -276,6 +276,28 @@ case "drag":
     usleep(150_000)
     post(.leftMouseUp, b)
     print("dragged")
+case "setval", "value":
+    // axq setval <id|label> <number> → sets a slider's value through accessibility (the 3D map's Depth slider);
+    // axq value <id|label>           → prints the slider's value
+    guard args.count > 2 else { exit(2) }
+    var slider: AXUIElement?
+    for w in windows where slider == nil {
+        _ = walk(w) { e in
+            guard str(e, kAXRoleAttribute) == "AXSlider" else { return false }
+            if str(e, kAXIdentifierAttribute) == args[2] || str(e, kAXTitleAttribute) == args[2] || str(e, kAXDescriptionAttribute) == args[2] {
+                slider = e; return true
+            }
+            return false
+        }
+    }
+    guard let slider else { print("not found"); exit(1) }
+    if args[1] == "setval" {
+        guard args.count > 3, let v = Double(args[3]) else { exit(2) }
+        let r = AXUIElementSetAttributeValue(slider, kAXValueAttribute as CFString, NSNumber(value: v))
+        print(r == .success ? "set" : "refused \(r.rawValue)")
+    } else {
+        print(str(slider, kAXValueAttribute))
+    }
 case "items":
     _ = walk(root) { m in if str(m, kAXRoleAttribute) == "AXMenuItem" && !str(m, kAXTitleAttribute).isEmpty { print(str(m, kAXTitleAttribute)) }; return false }
 default:
