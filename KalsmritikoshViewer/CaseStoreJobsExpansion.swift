@@ -93,7 +93,7 @@ extension CaseStore {
         guard let outID = CaseJobRules.ids(v["outRow"]).first.flatMap(UUID.init(uuidString:)),
               let out = lines.first(where: { $0.id == outID }), let ov = out.value else { return [] }
         if ov >= 0 { return [CaseJobProblem("outRow", "fa.outRowNotDebit")] }
-        let left = FAReversalRule.outstanding(outID, lines) ?? ov
+        let left = CaseSettlementRule.scheduleOutstanding(outID, lines) ?? ov
         if left == 0 { return [CaseJobProblem("outRow", "fa.tracedRowReversed")] }
         let others = try jobRecordRows(db, caseID, jobID: "fa.funds-tracing", restrictedVisible: true).filter { $0.id != revising }
         if others.contains(where: { CaseJobRules.ids($0.fields["outRow"]).contains(outID.uuidString) }) { return [CaseJobProblem("outRow", "fa.rowAlreadyTraced")] }
@@ -101,7 +101,7 @@ extension CaseStore {
               let inLine = lines.first(where: { $0.id == inID }), let iv = inLine.value else { return [] }
         if iv <= 0 { return [CaseJobProblem("inRow", "fa.inRowNotCredit")] }
         if inLine.currency != out.currency { return [CaseJobProblem("inRow", "fa.currencyMismatch")] }
-        return iv > FAReversalRule.magnitude(left) ? [CaseJobProblem("inRow", "fa.inExceedsOut")] : []
+        return iv > CaseSettlementRule.magnitude(left) ? [CaseJobProblem("inRow", "fa.inExceedsOut")] : []
     }
 
     /// The version of an evidence item current at a moment (the newest source version made by then).
@@ -162,12 +162,12 @@ extension CaseStore {
             let lines = try tracingLines(db, caseID, replacing: nil, with: nil)
             let outID = CaseJobRules.ids(r.fields["outRow"]).first.flatMap(UUID.init(uuidString:))
             let inID = CaseJobRules.ids(r.fields["inRow"]).first.flatMap(UUID.init(uuidString:))
-            if let o = lines.first(where: { $0.id == outID }), let left = outID.flatMap({ FAReversalRule.outstanding($0, lines) }) {
+            if let o = lines.first(where: { $0.id == outID }), let left = outID.flatMap({ CaseSettlementRule.scheduleOutstanding($0, lines) }) {
                 let traced = lines.first(where: { $0.id == inID })?.value ?? 0
                 let cur = o.currency
                 out.append(.init(style: .body, text: ViewerText.format("report.fa.traced", "Traced into %1$@: %2$@; not yet traced: %3$@", language: lang,
                                                                      r.fields["toAccount"] ?? "", cur + " " + FAMoney.format(traced, currency: cur),
-                                                                     cur + " " + FAMoney.format(FAReversalRule.magnitude(left) - traced, currency: cur))))
+                                                                     cur + " " + FAMoney.format(CaseSettlementRule.magnitude(left) - traced, currency: cur))))
             }
         case "fa.recovery-review", "siu.action-review", "ind.fix-review":
             if let got = CaseJobRules.money(r.fields["amountReceived"] ?? ""), let a = try linked(db, r.fields, "actionReviewed").first,

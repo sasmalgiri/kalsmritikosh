@@ -183,7 +183,7 @@ extension CaseStore {
                                                                      r.fields["day"] ?? "", b.1 + " " + FAMoney.format(b.0, currency: b.1))))
             }
             if let o = f.outstanding {
-                let mag = FAReversalRule.magnitude(o.0)
+                let mag = CaseSettlementRule.magnitude(o.0)
                 let line = mag == 0 ? ViewerText.text("report.fa.fullyReversed", "Fully reversed by later rows.", language: lang)
                     : ViewerText.format("report.fa.unresolved", "Unresolved difference after the rows that reverse it: %1$@", language: lang,
                                         o.1 + " " + FAMoney.format(mag, currency: o.1))

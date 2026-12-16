@@ -109,10 +109,12 @@ public nonisolated enum WIAllegationOutcome: String, Codable, Sendable, CaseIter
 /// Why a line cannot reverse the line it names.
 public nonisolated enum FAReversalProblem: String, Codable, Sendable, Equatable {
     case selfReference, originalMissing, reversalNotReadable, originalNotEligible, chained, alsoPaired, crossCurrency, sameDirection, exceedsOutstanding
+    /// Both lines state their account and the accounts differ (a return lands on the account it left).
+    case otherAccount
 }
 
 /// A schedule line as the reversal rule reads it: its exact signed value (nil: not readable), stated currency, the line
-/// it reverses, the line it is paired with, and a recorded treatment of a currency difference.
+/// it reverses, the line it is paired with, a recorded treatment of a currency difference and its account ("" not stated).
 public nonisolated struct FAReversalLine: Sendable, Equatable {
     public let id: UUID
     public let value: Decimal?
@@ -120,57 +122,23 @@ public nonisolated struct FAReversalLine: Sendable, Equatable {
     public let reversalOf: UUID?
     public let pairedWith: UUID?
     public let treatment: String?
-    public init(id: UUID, value: Decimal?, currency: String, reversalOf: UUID?, pairedWith: UUID?, treatment: String?) {
+    public let account: String
+    public init(id: UUID, value: Decimal?, currency: String, reversalOf: UUID?, pairedWith: UUID?, treatment: String?, account: String = "") {
         self.id = id; self.value = value; self.currency = currency; self.reversalOf = reversalOf; self.pairedWith = pairedWith; self.treatment = treatment
+        self.account = account
     }
 }
 
+/// The schedule reading of the ONE settlement rule (3D kit §6.2, gap 2, 2026-12-16): the implementation lives in
+/// CaseSettlementRule (SyncCore/CaseDomain/CaseSettlementRule.swift, "Recorded schedule links"); these names stay so the
+/// Mac's persona slice keeps its call sites.
 public nonisolated enum FAReversalRule {
-
-    /// Why each line's `reversalOf` does not reconcile (absent: it does, or the line reverses nothing). A full or partial
-    /// reversal must name a distinct, readable original in a stated currency that is not itself a reversal; run in the
-    /// opposite direction; stay within what earlier valid reversals (in schedule order) left outstanding; never also be
-    /// paired; and be in the same currency unless a treatment of the difference is recorded.
-    public static func problems(_ lines: [FAReversalLine]) -> [UUID: FAReversalProblem] {
-        var out: [UUID: FAReversalProblem] = [:]
-        var used: [UUID: Decimal] = [:]
-        for l in lines {
-            guard let oid = l.reversalOf else { continue }
-            if let p = problem(l, original: oid, used: used[oid] ?? 0, lines) { out[l.id] = p; continue }
-            if let o = lines.first(where: { $0.id == oid }), o.currency == l.currency, let r = l.value { used[oid, default: 0] += magnitude(r) }
-        }
-        return out
-    }
-
-    static func problem(_ l: FAReversalLine, original oid: UUID, used: Decimal, _ lines: [FAReversalLine]) -> FAReversalProblem? {
-        if oid == l.id { return .selfReference }
-        guard let o = lines.first(where: { $0.id == oid }) else { return .originalMissing }
-        guard let r = l.value, !l.currency.isEmpty else { return .reversalNotReadable }
-        guard let v = o.value, !o.currency.isEmpty, v != 0 else { return .originalNotEligible }
-        if o.reversalOf != nil || lines.contains(where: { $0.reversalOf == l.id }) { return .chained }
-        if l.pairedWith != nil { return .alsoPaired }
-        if o.currency != l.currency {
-            let treatment = l.treatment?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            return treatment.isEmpty ? .crossCurrency : nil
-        }
-        if r == 0 || (r < 0) == (v < 0) { return .sameDirection }
-        if used + magnitude(r) > magnitude(v) { return .exceedsOutstanding }
-        return nil
-    }
-
-    public static func magnitude(_ d: Decimal) -> Decimal { d < 0 ? -d : d }
-
-    /// The valid same-currency reversals of a line (each nets against it).
+    public static func problems(_ lines: [FAReversalLine]) -> [UUID: FAReversalProblem] { CaseSettlementRule.scheduleProblems(lines) }
+    public static func magnitude(_ d: Decimal) -> Decimal { CaseSettlementRule.magnitude(d) }
     public static func validReversals(of id: UUID, _ lines: [FAReversalLine], problems: [UUID: FAReversalProblem]) -> [FAReversalLine] {
-        guard let o = lines.first(where: { $0.id == id }) else { return [] }
-        return lines.filter { $0.reversalOf == id && problems[$0.id] == nil && $0.currency == o.currency }
+        CaseSettlementRule.scheduleReversals(of: id, lines, problems: problems)
     }
-
-    /// What remains of a movement after its valid reversals (signed, in its currency); nil when it is not readable.
-    public static func outstanding(_ id: UUID, _ lines: [FAReversalLine]) -> Decimal? {
-        guard let v = lines.first(where: { $0.id == id })?.value else { return nil }
-        return validReversals(of: id, lines, problems: problems(lines)).reduce(v) { $0 + ($1.value ?? 0) }
-    }
+    public static func outstanding(_ id: UUID, _ lines: [FAReversalLine]) -> Decimal? { CaseSettlementRule.scheduleOutstanding(id, lines) }
 }
 
 // MARK: - Insurance SIU (from SIUReferral.swift, SIUReferralRecord.swift)

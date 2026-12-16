@@ -502,6 +502,10 @@ struct ProfessionalPilotTests {
         credit["amount"] = "500000.00 EUR"; credit["direction"] = "debit"
         #expect(await store.saveJobRecord("fa.tracing-schedule", fields: credit, citing: bankRow2, in: c.id, as: f.worker).unavailable?.intended == "reversalOf:fa.reversal.sameDirection")
         credit["direction"] = "credit"
+        // The shared settlement rule (schedule reading): a return lands on the account it left.
+        credit["account"] = "Kappa Ltd 7781"
+        #expect(await store.saveJobRecord("fa.tracing-schedule", fields: credit, citing: bankRow2, in: c.id, as: f.worker).unavailable?.intended == "reversalOf:fa.reversal.otherAccount")
+        credit["account"] = "Operating 0042"
         #expect(await store.saveJobRecord("fa.tracing-schedule", fields: credit, in: c.id, as: f.worker).unavailable?.intended == "passages:required", "a row rests on its bank row")
         let r2 = try #require(await store.saveJobRecord("fa.tracing-schedule", fields: credit, citing: bankRow2, in: c.id, as: f.worker).value)
         let r3 = try #require(await store.saveJobRecord("fa.tracing-schedule", fields: [

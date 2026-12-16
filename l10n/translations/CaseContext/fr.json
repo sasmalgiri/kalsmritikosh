@@ -1950,5 +1950,6 @@
  "companion.disclosure.history": "Historique des communications",
  "companion.disclosure.recipientWithheld": "Destinataire masqué",
  "companion.disclosure.markSent": "Enregistrer comme envoyé",
- "companion.disclosure.markReceived": "Enregistrer comme reçu"
+ "companion.disclosure.markReceived": "Enregistrer comme reçu",
+ "slice.fa.rev.account": "L’extourne porte sur un autre compte que le mouvement qu’elle annule"
 }

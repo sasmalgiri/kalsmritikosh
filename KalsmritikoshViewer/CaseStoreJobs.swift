@@ -323,10 +323,10 @@ extension CaseStore {
     func crossRecordProblems(_ db: CaseSQL, _ d: CaseJobDefinition, _ v: [String: String], _ caseID: UUID, revising: UUID? = nil) throws -> [CaseJobProblem] {
         switch d.id {
         case "fa.tracing-schedule":
-            // The Mac's reversal rule over the whole schedule with this row in its place.
+            // The shared settlement rule's schedule reading over the whole schedule with this row in its place.
             let me = revising ?? UUID()
             let lines = try tracingLines(db, caseID, replacing: me, with: v)
-            if let p = FAReversalRule.problems(lines)[me] { return [CaseJobProblem("reversalOf", "fa.reversal." + p.rawValue)] }
+            if let p = CaseSettlementRule.scheduleProblems(lines)[me] { return [CaseJobProblem("reversalOf", "fa.reversal." + p.rawValue)] }
             return []
         case "siu.referral-report":
             // A similar name stays a tentative identity until a reviewer has decided the two people are the same.
@@ -351,7 +351,7 @@ extension CaseStore {
             let lines = try tracingLines(db, caseID, replacing: nil, with: nil)
             let debits = CaseJobRules.ids(v["rows"]).compactMap(UUID.init(uuidString:)).filter { id in
                 guard let l = lines.first(where: { $0.id == id }), let val = l.value, val < 0 else { return false }
-                return FAReversalRule.outstanding(id, lines) != 0
+                return CaseSettlementRule.scheduleOutstanding(id, lines) != 0
             }
             return debits.count < 2 ? [CaseJobProblem("rows", "fa.duplicatePaymentNeedsTwoDebits")] : []
         case "law.production":
@@ -368,7 +368,7 @@ extension CaseStore {
         }
     }
 
-    // MARK: Tracing schedule arithmetic (exact, local; the Mac's reversal rule)
+    // MARK: Tracing schedule arithmetic (exact, local; the shared settlement rule — CaseSettlementRule.schedule*)
 
     /// The schedule's rows in schedule order (day, then entry), optionally with one row's values in place of its saved ones.
     func tracingRows(_ db: CaseSQL, _ caseID: UUID, replacing id: UUID?, with v: [String: String]?) throws -> [(id: UUID, fields: [String: String])] {
@@ -387,7 +387,8 @@ extension CaseStore {
         try tracingRows(db, caseID, replacing: id, with: v).map { r in
             let signed = CaseProfessionRules.signedAmount(r.fields)
             let rev = CaseJobRules.ids(r.fields["reversalOf"]).first.flatMap(UUID.init(uuidString:))
-            return FAReversalLine(id: r.id, value: signed?.value, currency: signed?.currency ?? "", reversalOf: rev, pairedWith: nil, treatment: r.fields["treatment"])
+            return FAReversalLine(id: r.id, value: signed?.value, currency: signed?.currency ?? "", reversalOf: rev, pairedWith: nil,
+                                  treatment: r.fields["treatment"], account: r.fields["account"] ?? "")
         }
     }
 
@@ -409,7 +410,7 @@ extension CaseStore {
             balance = (total, mine.currency)
         }
         let reversed = lines.contains { $0.reversalOf == row }
-        let left = reversed ? FAReversalRule.outstanding(row, lines).map { ($0, mine.currency) } : nil
+        let left = reversed ? CaseSettlementRule.scheduleOutstanding(row, lines).map { ($0, mine.currency) } : nil
         return (balance, left, reversed)
     }
 }

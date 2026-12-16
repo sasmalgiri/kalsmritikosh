@@ -1950,5 +1950,6 @@
  "companion.disclosure.history": "प्रकटीकरण इतिहास",
  "companion.disclosure.recipientWithheld": "प्राप्तकर्ता छिपा हुआ",
  "companion.disclosure.markSent": "भेजा गया दर्ज करें",
- "companion.disclosure.markReceived": "प्राप्त दर्ज करें"
+ "companion.disclosure.markReceived": "प्राप्त दर्ज करें",
+ "slice.fa.rev.account": "रिवर्सल उस लेन-देन से अलग खाते में है जिसे वह उलटता है"
 }

@@ -323,7 +323,7 @@ public nonisolated enum CaseSettlementRule {
             return answer(l, .unresolved, .amountUnreadable)
         }
         let used = allocated[o.id] ?? 0
-        guard used + r <= v else { return answer(l, .unresolved, .exceedsOriginal, original: nil) }
+        guard fits(r, used: used, within: v) else { return answer(l, .unresolved, .exceedsOriginal, original: nil) }
         allocated[o.id] = used + r
         if c.kind == .refund { return answer(l, .refund, .explicitOriginal, original: o) }
         let full = used == 0 && r == v
@@ -352,7 +352,7 @@ public nonisolated enum CaseSettlementRule {
                          debits: [Line]) -> (CaseLedgerObservation?, CaseCreditReason?) {
         guard !c.account.isEmpty else { return (nil, .accountNotStated) }
         let named = debits.map(\.kept).filter { $0.transactionID == claim.transactionID }
-        let mine = named.filter { $0.account == c.account }
+        let mine = named.filter { sameAccount($0.account, c.account) }
         if mine.count > 1 { return (nil, .duplicateOriginalID) }
         if let o = mine.first { return (o, nil) }
         return (nil, named.isEmpty ? .originalNotFound : .originalInOtherAccount)
@@ -365,6 +365,69 @@ public nonisolated enum CaseSettlementRule {
         var scaled = d * pow(10, digits), rounded = Decimal()
         NSDecimalRound(&rounded, &scaled, 0, .plain)
         return rounded == scaled
+    }
+
+    // MARK: Shared checks (the source-claim path above and the recorded schedule links below)
+
+    /// A return lands on the account it left. "" is "not stated": the source-claim path refuses it before asking
+    /// (accountNotStated); a schedule line without an account is not compared.
+    static func sameAccount(_ a: String, _ b: String) -> Bool {
+        a.trimmingCharacters(in: .whitespaces).caseInsensitiveCompare(b.trimmingCharacters(in: .whitespaces)) == .orderedSame
+    }
+
+    /// A credit fits an original only within what earlier allocations left of it (magnitudes; never allocated twice).
+    static func fits(_ amount: Decimal, used: Decimal, within original: Decimal) -> Bool {
+        used + magnitude(amount) <= magnitude(original)
+    }
+
+    public static func magnitude(_ d: Decimal) -> Decimal { d < 0 ? -d : d }
+
+    // MARK: Recorded schedule links (a forensic tracing schedule's "reverses row …")
+
+    /// Why each schedule line's recorded `reversalOf` does not reconcile (absent: it does, or the line reverses nothing).
+    /// The link is a person's recorded, reviewable assertion on the schedule (not a source's statement); the rule applies
+    /// the same checks as for a source-named original: a distinct, readable original in a stated currency that is not
+    /// itself a reversal; the opposite direction; the same account when both state one; within what earlier valid
+    /// reversals (in schedule order) left outstanding; never also paired; the same currency unless a treatment of the
+    /// difference is recorded (then it cancels nothing).
+    public static func scheduleProblems(_ lines: [FAReversalLine]) -> [UUID: FAReversalProblem] {
+        var out: [UUID: FAReversalProblem] = [:]
+        var used: [UUID: Decimal] = [:]
+        for l in lines {
+            guard let oid = l.reversalOf else { continue }
+            if let p = scheduleProblem(l, original: oid, used: used[oid] ?? 0, lines) { out[l.id] = p; continue }
+            if let o = lines.first(where: { $0.id == oid }), o.currency == l.currency, let r = l.value { used[oid, default: 0] += magnitude(r) }
+        }
+        return out
+    }
+
+    static func scheduleProblem(_ l: FAReversalLine, original oid: UUID, used: Decimal, _ lines: [FAReversalLine]) -> FAReversalProblem? {
+        if oid == l.id { return .selfReference }
+        guard let o = lines.first(where: { $0.id == oid }) else { return .originalMissing }
+        guard let r = l.value, !l.currency.isEmpty else { return .reversalNotReadable }
+        guard let v = o.value, !o.currency.isEmpty, v != 0 else { return .originalNotEligible }
+        if o.reversalOf != nil || lines.contains(where: { $0.reversalOf == l.id }) { return .chained }
+        if l.pairedWith != nil { return .alsoPaired }
+        if !l.account.isEmpty, !o.account.isEmpty, !sameAccount(l.account, o.account) { return .otherAccount }
+        if o.currency != l.currency {
+            let treatment = l.treatment?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return treatment.isEmpty ? .crossCurrency : nil
+        }
+        if r == 0 || (r < 0) == (v < 0) { return .sameDirection }
+        if !fits(r, used: used, within: v) { return .exceedsOutstanding }
+        return nil
+    }
+
+    /// The valid same-currency reversals of a line (each nets against it).
+    public static func scheduleReversals(of id: UUID, _ lines: [FAReversalLine], problems: [UUID: FAReversalProblem]) -> [FAReversalLine] {
+        guard let o = lines.first(where: { $0.id == id }) else { return [] }
+        return lines.filter { $0.reversalOf == id && problems[$0.id] == nil && $0.currency == o.currency }
+    }
+
+    /// What remains of a movement after its valid reversals (signed, in its currency); nil when it is not readable.
+    public static func scheduleOutstanding(_ id: UUID, _ lines: [FAReversalLine]) -> Decimal? {
+        guard let v = lines.first(where: { $0.id == id })?.value else { return nil }
+        return scheduleReversals(of: id, lines, problems: scheduleProblems(lines)).reduce(v) { $0 + ($1.value ?? 0) }
     }
 
     // MARK: Movements (independent of settlement)

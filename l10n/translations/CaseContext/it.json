@@ -1950,5 +1950,6 @@
  "companion.disclosure.history": "Cronologia delle divulgazioni",
  "companion.disclosure.recipientWithheld": "Destinatario nascosto",
  "companion.disclosure.markSent": "Registra come inviato",
- "companion.disclosure.markReceived": "Registra come ricevuto"
+ "companion.disclosure.markReceived": "Registra come ricevuto",
+ "slice.fa.rev.account": "Lo storno è su un conto diverso da quello del movimento che storna"
 }

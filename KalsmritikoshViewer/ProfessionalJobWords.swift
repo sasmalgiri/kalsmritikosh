@@ -479,6 +479,7 @@ nonisolated enum ProfessionalJobWords {
         case "fa.reversal.crossCurrency": return ViewerText.text("jobrule.fa.reversal.crossCurrency", "The reversal is in another currency — record how the difference is treated first.", language: l)
         case "fa.reversal.sameDirection": return ViewerText.text("jobrule.fa.reversal.sameDirection", "The reversal must run in the opposite direction to the movement it reverses.", language: l)
         case "fa.reversal.exceedsOutstanding": return ViewerText.text("jobrule.fa.reversal.exceedsOutstanding", "The reversal is larger than what remains of the movement it reverses.", language: l)
+        case "fa.reversal.otherAccount": return ViewerText.text("jobrule.fa.reversal.otherAccount", "The reversal is on another account than the movement it reverses.", language: l)
         case "siu.exactNeedsDay": return ViewerText.text("jobrule.siu.exactNeedsDay", "An exact time needs its date.", language: l)
         case "siu.authorityRequired": return ViewerText.text("jobrule.siu.authorityRequired", "An external search needs the authority it is made under.", language: l)
         case "siu.identityNotDecided": return ViewerText.text("jobrule.siu.identityNotDecided", "No reviewer has decided that these are the same person; keep the identity tentative.", language: l)

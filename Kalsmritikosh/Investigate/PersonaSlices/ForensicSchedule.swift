@@ -81,7 +81,7 @@ public nonisolated enum FAScheduleException: Equatable, Sendable {
 }
 
 /// Form standards §A3 — why a line cannot reverse the line it names.
-// The cases and the rule are shared (SyncCore/CaseDomain/CaseProfessionRules.swift, FAReversalRule); the words stay here.
+// The cases and the rule are shared (SyncCore: FAReversalRule forwards to CaseSettlementRule's schedule reading); the words stay here.
 public extension FAReversalProblem {
     var label: String {
         switch self {
@@ -94,6 +94,7 @@ public extension FAReversalProblem {
         case .crossCurrency: return CaseContextText.text("slice.fa.rev.currency", "The reversal is in another currency — record how the difference is treated before it can cancel anything")
         case .sameDirection: return CaseContextText.text("slice.fa.rev.direction", "The reversal must run in the opposite direction (opposite sign) to the movement it reverses")
         case .exceedsOutstanding: return CaseContextText.text("slice.fa.rev.exceeds", "The reversal is larger than what remains of the movement it reverses")
+        case .otherAccount: return CaseContextText.text("slice.fa.rev.account", "The reversal is on another account than the movement it reverses")
         }
     }
 }

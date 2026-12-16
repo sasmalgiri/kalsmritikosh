@@ -100009,6 +100009,78 @@
         }
       }
     },
+    "slice.fa.rev.account" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Stornierung liegt auf einem anderen Konto als die Bewegung, die sie storniert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The reversal is on another account than the movement it reverses"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La reversión está en otra cuenta distinta de la del movimiento que revierte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’extourne porte sur un autre compte que le mouvement qu’elle annule"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "रिवर्सल उस लेन-देन से अलग खाते में है जिसे वह उलटता है"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo storno è su un conto diverso da quello del movimento che storna"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取消が、取り消す対象の取引とは別の口座にあります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "취소 거래가 취소 대상 거래와 다른 계좌에 있습니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O estorno está em uma conta diferente da do movimento que ele estorna"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "冲销所在账户与其冲销的款项不同"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "沖銷所在帳戶與其沖銷的款項不同"
+          }
+        }
+      }
+    },
     "slice.fa.rev.already" : {
       "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",

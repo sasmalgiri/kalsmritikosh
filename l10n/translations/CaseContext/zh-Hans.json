@@ -1950,5 +1950,6 @@
  "companion.disclosure.history": "披露记录",
  "companion.disclosure.recipientWithheld": "收件人已隐藏",
  "companion.disclosure.markSent": "记录为已发送",
- "companion.disclosure.markReceived": "记录为已收到"
+ "companion.disclosure.markReceived": "记录为已收到",
+ "slice.fa.rev.account": "冲销所在账户与其冲销的款项不同"
 }

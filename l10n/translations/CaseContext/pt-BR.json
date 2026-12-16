@@ -1950,5 +1950,6 @@
  "companion.disclosure.history": "Histórico de divulgações",
  "companion.disclosure.recipientWithheld": "Destinatário oculto",
  "companion.disclosure.markSent": "Registrar como enviado",
- "companion.disclosure.markReceived": "Registrar como recebido"
+ "companion.disclosure.markReceived": "Registrar como recebido",
+ "slice.fa.rev.account": "O estorno está em uma conta diferente da do movimento que ele estorna"
 }

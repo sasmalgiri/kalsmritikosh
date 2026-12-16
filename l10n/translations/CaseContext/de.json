@@ -1950,5 +1950,6 @@
  "companion.disclosure.history": "Offenlegungsverlauf",
  "companion.disclosure.recipientWithheld": "Empfänger verborgen",
  "companion.disclosure.markSent": "Als gesendet erfassen",
- "companion.disclosure.markReceived": "Als erhalten erfassen"
+ "companion.disclosure.markReceived": "Als erhalten erfassen",
+ "slice.fa.rev.account": "Die Stornierung liegt auf einem anderen Konto als die Bewegung, die sie storniert"
 }

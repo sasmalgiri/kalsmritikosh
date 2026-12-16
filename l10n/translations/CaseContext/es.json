@@ -1950,5 +1950,6 @@
  "companion.disclosure.history": "Historial de divulgaciones",
  "companion.disclosure.recipientWithheld": "Destinatario oculto",
  "companion.disclosure.markSent": "Registrar como enviado",
- "companion.disclosure.markReceived": "Registrar como recibido"
+ "companion.disclosure.markReceived": "Registrar como recibido",
+ "slice.fa.rev.account": "La reversión está en otra cuenta distinta de la del movimiento que revierte"
 }
