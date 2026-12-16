@@ -83,6 +83,15 @@ struct SpatialRecoveryModelTests {
         }
     }
 
+    @Test("Auto-orbit stops under Low Power Mode or serious / critical thermal pressure; nominal and fair allow it")
+    func motionPolicy() {
+        #expect(SpatialMotionPolicy.allowsAutoOrbit(lowPower: false, thermal: .nominal))
+        #expect(SpatialMotionPolicy.allowsAutoOrbit(lowPower: false, thermal: .fair))
+        #expect(!SpatialMotionPolicy.allowsAutoOrbit(lowPower: true, thermal: .nominal))
+        #expect(!SpatialMotionPolicy.allowsAutoOrbit(lowPower: false, thermal: .serious))
+        #expect(!SpatialMotionPolicy.allowsAutoOrbit(lowPower: false, thermal: .critical))
+    }
+
     @Test("Turned off by the person: 2D only, whatever mode was remembered")
     func disabledByPerson() {
         let name = "spatial-off-\(UUID().uuidString)"

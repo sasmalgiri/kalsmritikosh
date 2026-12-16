@@ -487,6 +487,11 @@ public struct SpatialMapView<Fallback: View>: View {
         lastTick = Self.now()
         while state.isMoving && !Task.isCancelled {
             try? await Task.sleep(for: .milliseconds(16))
+            // §7 performance: automatic movement stops under Low Power Mode or serious thermal pressure.
+            let info = ProcessInfo.processInfo
+            if state.autoOrbit && !SpatialMotionPolicy.allowsAutoOrbit(lowPower: info.isLowPowerModeEnabled, thermal: info.thermalState) {
+                state.setAutoOrbit(false)
+            }
             let now = Self.now()
             state.tick(now: now, dt: now - lastTick)
             lastTick = now
@@ -517,6 +522,14 @@ public struct SpatialMapView<Fallback: View>: View {
 nonisolated enum SpatialScenePublication {
     static func accepts(cancelled: Bool, built: Int, current: Int, requested: SpatialSnapshot?, shown: SpatialSnapshot?) -> Bool {
         !cancelled && built == current && requested == shown
+    }
+}
+
+/// Automatic movement (auto-orbit) only when the device is not saving power or under serious thermal pressure; the person's
+/// own gestures are never limited.
+nonisolated enum SpatialMotionPolicy {
+    static func allowsAutoOrbit(lowPower: Bool, thermal: ProcessInfo.ThermalState) -> Bool {
+        !lowPower && thermal != .serious && thermal != .critical
     }
 }
 
