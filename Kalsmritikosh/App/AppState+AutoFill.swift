@@ -61,6 +61,10 @@ public nonisolated struct CaseAutoFillReceipt: Sendable, Equatable {
         if issueLinks > 0 { s += " " + String(localized: "\(issueLinks) passages linked to your issues (supporting or contrary), not reviewed.", bundle: b) }
         if conflicts > 0 { s += " " + String(localized: "\(conflicts) possible contradictions wait for your decision in Contradictions.", bundle: b) }
         if classified > 0 { s += " " + String(localized: "\(classified) amounts given a kind by the AI.", bundle: b) }
+        if money > 0 {
+            s += " " + String(localized: "Amounts found outside bank statements stay out of the money figures until you accept them.", bundle: b,
+                              comment: "Auto-fill notice: auto-filled money records are listed but not counted until reviewed")
+        }
         if roles > 0 { s += " " + String(localized: "\(roles) roles from the documents added to people.", bundle: b) }
         if let aiNote { s += " " + aiNote }
         if !skipped.isEmpty {

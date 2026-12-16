@@ -434,6 +434,11 @@ public nonisolated struct CaseMoneyLedger: Sendable, Equatable {
     public var approvals: [CaseApproval] = []
     /// The page (or other place) of each approval's quoted passage, in words ("p. 4"), keyed by the passage.
     public var approvalPlaces: [UUID: String] = [:]
+    /// Investigator's run 2026-12-16: records Auto-fill added outside bank statements (an amount the AI or a rule found in a
+    /// narrative, an AI-given kind) that no person has accepted yet. They are listed, never in a figure: an 18,000 from a
+    /// closed earlier case was counted as a payment of the case and the exported net outflow was wrong. Statement rows
+    /// (column-exact bank data) count as before. Filled by `moneyLedger(caseID:)` from the Auto-fill run log.
+    public var awaitingReview: Set<UUID> = []
     public init(caseID: UUID) { self.caseID = caseID }
 
     static let dayFormatter: DateFormatter = {
@@ -464,6 +469,10 @@ public nonisolated struct CaseMoneyLedger: Sendable, Equatable {
         let replaced = amended
         return records.filter { $0.isActive && !replaced.contains($0.id) }
     }
+    /// The records that enter the figures: `current` less those auto-filled and awaiting review.
+    public var counted: [CaseMoneyRecord] { awaitingReview.isEmpty ? current : current.filter { !awaitingReview.contains($0.id) } }
+    /// The auto-filled records awaiting review (shown apart from the figures).
+    public var awaitingReviewRecords: [CaseMoneyRecord] { current.filter { awaitingReview.contains($0.id) } }
     public var unclassified: [CaseMoneyRecord] { current.filter { $0.kind == .unclassified } }
     public var mentions: [CaseMoneyRecord] { current.filter { !$0.kind.isMovement && $0.kind != .unclassified } }
     public var unreadable: [CaseMoneyRecord] { current.filter { $0.kind.isMovement && $0.amount == nil } }
@@ -529,7 +538,7 @@ public nonisolated struct CaseMoneyLedger: Sendable, Equatable {
 
     /// Movements grouped into transactions; the candidate pairs no rule or person has settled.
     public func transactions() -> (transactions: [CaseMoneyTransaction], candidates: [(UUID, UUID)]) {
-        let movements = current.filter { $0.kind.isMovement && $0.amount != nil }
+        let movements = counted.filter { $0.kind.isMovement && $0.amount != nil }
         struct Key: Hashable { let kind: String; let currency: String; let amount: Decimal; let payer: Set<String>; let payee: Set<String> }
         func key(_ r: CaseMoneyRecord) -> Key {
             Key(kind: r.kind.rawValue, currency: r.currency, amount: r.amount?.magnitude ?? 0,
@@ -667,7 +676,7 @@ public nonisolated struct CaseMoneyLedger: Sendable, Equatable {
         if returnsLinked > 0 {
             warnings.append(String(localized: "\(returnsLinked) refunds or reversals are linked to an invoice or claim. They do not settle it, and the payment they return is not identified, so they are not subtracted — check them.", bundle: L10n.bundle, comment: "Money warning; the argument is a number of records"))
         }
-        for r in current where r.kind.isReceivable {
+        for r in counted where r.kind.isReceivable {
             guard let v = r.amount?.magnitude else { continue }
             let paid = (settling[r.id] ?? []).filter { $0.currency == r.currency }.reduce(Decimal(0)) { $0 + $1.amount }
             if paid > v {
@@ -1015,6 +1024,14 @@ public nonisolated enum CaseMoneyReport {
         }
         if byCurrency.count > 1 { out += "_" + CaseReportText.text("report.money.perCurrency", "Each currency is totalled on its own; nothing is converted unless a conversion with its rate is shown below.") + "_\n\n" }
         for c in l.conversions where c.isActive { out += "- " + CaseReportText.format("report.money.rate", "Recorded rate: %@", c.line) + "\n" }
+        // Investigator's run 2026-12-16: what Auto-fill added outside bank statements and no person has accepted is listed
+        // here, out of every figure above, whatever the figures hold (also when nothing counts yet).
+        let waiting = l.awaitingReviewRecords
+        if !waiting.isEmpty {
+            out += "\n_" + CaseReportText.format("report.money.awaitingReview",
+                "Auto-filled, awaiting your review — not in the figures above until you accept them: %@ record(s).", String(waiting.count)) + "_\n"
+            for r in waiting { out += "- \(r.display) — \(r.kind.label) — \(r.provenance)\n" }
+        }
         out += "\n### " + CaseReportText.text("report.money.transactions", "Transactions") + "\n\n"
         let txCols = [CaseReportText.text("report.money.day", "Day"), CaseReportText.text("report.money.kind", "Kind"), CaseReportText.text("report.money.amount", "Amount"),
                       CaseReportText.text("report.money.reference", "Reference"), CaseReportText.text("report.money.identity", "Identity"), CaseReportText.text("report.money.records", "Records")]
@@ -2053,6 +2070,15 @@ extension CaseFileRepository {
                                    settlesRecordID: r.uuid(14), statementID: r.uuid(15), statementRow: r.int(16).map { Int($0) }, amendsRecordID: r.uuid(17),
                                    amendReason: r.string(18), sourceVersionID: r.uuid(19), blockID: r.uuid(20), quote: r.string(21), sourceName: r.string(22),
                                    disputedBy: r.string(23), disputedAt: r.date(24), disputeNote: r.string(25), recordedBy: by, recordedAt: at, withdrawnAt: r.date(28))
+        }
+        // Auto-filled records outside bank statements that no person has accepted yet stay out of the figures (see `awaitingReview`).
+        do {
+            let pending = try await CaseAutoFillRepository(database: database).pendingRecords(caseID: caseID)
+            if !pending.isEmpty {
+                l.awaitingReview = Set(l.records.filter { $0.statementID == nil && pending.contains($0.id) }.map(\.id))
+            }
+        } catch {
+            KalsmritikoshLog.app.error("Money: the Auto-fill review state could not be read; every record counts: \(String(describing: error), privacy: .public)")
         }
         l.decisions = try await database.query("""
             SELECT id, record_a, record_b, decision, reason, decided_by, decided_at FROM case_money_identity_decisions WHERE case_id = ? ORDER BY decided_at, rowid;

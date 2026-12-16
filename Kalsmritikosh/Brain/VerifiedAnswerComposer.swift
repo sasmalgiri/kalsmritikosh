@@ -792,10 +792,19 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         guard !found.isEmpty else { return (text, nil) }
         var out = text as NSString
         var extra: [String]?
+        func known(_ token: String, masked: Bool) -> Bool {
+            if sources.contains(where: { containsIdentifier(token, in: $0, masked: masked) }) { return true }
+            if extra == nil { extra = more() }
+            return (extra ?? []).contains(where: { containsIdentifier(token, in: $0, masked: masked) })
+        }
         for f in found.sorted(by: { $0.range.location > $1.range.location }) {
-            if !sources.contains(where: { containsIdentifier(f.token, in: $0, masked: f.masked) }) {
-                if extra == nil { extra = more() }
-                guard (extra ?? []).contains(where: { containsIdentifier(f.token, in: $0, masked: f.masked) }) else { return (text, f.token) }
+            if !known(f.token, masked: f.masked) {
+                // Investigator's run 2026-12-16: "PO-561/INV-109" — two identifiers the AI joined with a slash — was read as one
+                // unknown code although a checked quote held both. A slash-joined token is allowed when every part that is a
+                // code (letters and digits) is in a checked quote; "IP/13/1208"-style codes whose parts are bare numbers are not split.
+                let parts = f.token.split(separator: "/").map(String.init)
+                let codes = parts.filter { $0.contains(where: \.isNumber) && $0.contains(where: \.isLetter) }
+                guard parts.count >= 2, codes.count == parts.count, codes.allSatisfy({ known($0, masked: false) }) else { return (text, f.token) }
             }
             out = out.replacingCharacters(in: f.range, with: String(repeating: " ", count: f.range.length)) as NSString
         }

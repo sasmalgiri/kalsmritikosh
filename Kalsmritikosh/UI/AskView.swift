@@ -714,7 +714,7 @@ public struct AskView: View {
                                     revealSource(objectID: objectID, quote: quote)
                                 }
                             )
-                            AnswerTrustPanel(answer: verified) { objectID, quote in
+                            AnswerTrustPanel(answer: verified, caseID: caseScope?.caseID) { objectID, quote in
                                 revealSource(objectID: objectID, quote: quote)
                             }
                         }

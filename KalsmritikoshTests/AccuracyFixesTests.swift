@@ -119,6 +119,15 @@ struct AccuracyF5Tests {
                          passages: [invoice]) == "the identifier FR-12 not in the quote")
     }
 
+    @Test("Investigator's run 2026-12-16: two identifiers the AI joined with a slash are allowed when a checked quote holds each; one unknown part refuses the pair")
+    func slashJoinedIdentifiers() {
+        let quote = "The second debit (reference KS-77985) settles purchase order PO-561, a separate delivery of 40 seal kits invoiced as INV-109."
+        #expect(C.strippingIdentifiers("Amendment A cannot be checked until PO-561/INV-109 are examined.", allowedIn: [quote]).unknown == nil)
+        #expect(C.strippingIdentifiers("Amendment A cannot be checked until PO-561/INV-110 are examined.", allowedIn: [quote]).unknown == "PO-561/INV-110")
+        // A code whose slash-parts are bare numbers ("IP/13/1208") is still one token: not in the quote, refused whole.
+        #expect(C.strippingIdentifiers("See IP/13/1208.", allowedIn: [quote]).unknown == "IP/13/1208")
+    }
+
     @Test("F5: an identifier in ANY verified quote is accepted (another document); an account number is one token")
     func identifierInVerifiedQuote() {
         let bank = C.Passage(objectID: UUID(), text: "03/09/2026 To Ardmore Project Services Ltd ref VQ-REL-01 600,000.00", fileName: "bank.txt")

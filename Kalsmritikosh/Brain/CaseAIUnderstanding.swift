@@ -887,6 +887,30 @@ public nonisolated enum CaseAIUnderstanding {
     /// The AI's classification for a money record of the case's money ledger: the AI money record citing the same document
     /// with the same amount (exactly, as the app reads it). nil: the AI recorded no such amount there (the record stays
     /// unclassified — a candidate — until the AI or a person classifies it).
+    /// The AI's kind for one bank-statement row. A statement's rows share amounts (two debits and a credit of 50,000), so the
+    /// amount alone never decides: a row with a reference matches only an AI money record of the same document whose quote or
+    /// text names that reference (its last word, "KS-78410" of "UTR KS-78410"); a row without one matches by its day, or by its
+    /// amount only when the document holds exactly one AI money record of that amount. Investigator's run 2026-12-16.
+    public static func classification(statementRowReference reference: String?, date: String?, amount: String, document: UUID?,
+                                      in records: [CaseAIRecord]) -> String? {
+        guard let a = CaseAgent.amount(amount) else { return nil }
+        let money = records.filter { r in
+            guard r.kind == .fact, r.entityType == CaseAIRecord.moneyType, document == nil || r.document == document,
+                  let b = r.relation.flatMap(CaseAgent.amount) else { return false }
+            return b.value == a.value && (a.currency == nil || b.currency == nil || a.currency == b.currency)
+        }
+        guard !money.isEmpty else { return nil }
+        func names(_ r: CaseAIRecord, _ needle: String) -> Bool {
+            ((r.quote ?? "") + " " + r.text + " " + (r.quoteB ?? "")).localizedCaseInsensitiveContains(needle)
+        }
+        if let reference = reference?.trimmingCharacters(in: .whitespacesAndNewlines), !reference.isEmpty {
+            let token = reference.split(whereSeparator: { $0 == " " }).last.map(String.init) ?? reference
+            return money.first { names($0, token) }?.role
+        }
+        if let date, !date.isEmpty, let hit = money.first(where: { names($0, date) || ($0.dateText ?? "").contains(date) }) { return hit.role }
+        return money.count == 1 ? money[0].role : nil
+    }
+
     public static func classification(amount: String, document: UUID?, in records: [CaseAIRecord]) -> String? {
         guard let a = CaseAgent.amount(amount) else { return nil }
         return records.first { r in

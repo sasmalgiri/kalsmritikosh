@@ -36,10 +36,19 @@ extension AppState {
             return 0
         }
         let open = ledger.records.filter { $0.kind == .unclassified }
-        guard !open.isEmpty else { return 0 }
+        // Investigator's run 2026-12-16: a statement credit whose description said "Refund" stayed a receipt — its kind came
+        // from the column alone (AI-48 leaves the words to the AI) and only unclassified records were offered to the AI — so
+        // the money report showed nothing returned and a wrong net. Statement rows whose description hints at a fee, refund
+        // or reversal are offered too, matched by their reference, and amended to the AI's kind (the original stays inspectable).
+        let hintWords = try? NSRegularExpression(pattern: #"\b(fee|charges?|commission|refund|revers)"#, options: .caseInsensitive)
+        let hinted = ledger.current.filter { r in
+            guard r.statementID != nil, r.kind == .receipt || r.kind == .payment, let d = r.description, let re = hintWords else { return false }
+            return re.firstMatch(in: d, range: NSRange(location: 0, length: (d as NSString).length)) != nil
+        }
+        guard !open.isEmpty || !hinted.isEmpty else { return 0 }
         var objectOf: [UUID: UUID] = [:]
         if let objects {
-            let versions = Set(open.compactMap(\.sourceVersionID))
+            let versions = Set((open + hinted).compactMap(\.sourceVersionID))
             do {
                 for (object, vs) in try await objects.sourceVersionsByObject(inSourceVersionIDs: versions) { for v in vs { objectOf[v] = object } }
             } catch {
@@ -55,6 +64,21 @@ extension AppState {
                 done += 1
             } catch {
                 KalsmritikoshLog.app.error("AI money: not classified: \(String(describing: error), privacy: .public)")
+            }
+        }
+        for r in hinted {
+            guard let raw = CaseAIUnderstanding.classification(statementRowReference: r.reference, date: r.date, amount: r.amountText,
+                                                               document: r.sourceVersionID.flatMap { objectOf[$0] }, in: records),
+                  let kind = CaseMoneyKind(rawValue: raw), kind != r.kind else { continue }
+            // Only the word-judgements the column leaves open: a credit as a refund or reversal, a debit as a fee.
+            let allowed: Bool = r.kind == .receipt ? (kind == .refund || kind == .reversal) : (kind == .fee)
+            guard allowed else { continue }
+            do {
+                _ = try await files.file.reclassifyMoney(caseID: caseID, id: r.id, kind: kind,
+                                                        reason: "the AI read the statement's description as \(kind.label) (quote checked)", actor: Self.aiActor)
+                done += 1
+            } catch {
+                KalsmritikoshLog.app.error("AI money: statement row not reclassified: \(String(describing: error), privacy: .public)")
             }
         }
         return done

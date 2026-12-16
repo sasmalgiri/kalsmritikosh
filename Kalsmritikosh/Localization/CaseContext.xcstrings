@@ -80425,6 +80425,78 @@
         }
       }
     },
+    "report.money.awaitingReview" : {
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automatisch ausgefüllt, wartet auf Ihre Prüfung — nicht in den obigen Zahlen, bis Sie es annehmen: %@ Datensatz/Datensätze."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-filled, awaiting your review — not in the figures above until you accept them: %@ record(s)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rellenado automáticamente, pendiente de su revisión — no entra en las cifras anteriores hasta que lo acepte: %@ registro(s)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rempli automatiquement, en attente de votre vérification — hors des chiffres ci-dessus tant que vous ne l’acceptez pas : %@ enregistrement(s)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "स्वतः भरा गया, आपकी समीक्षा की प्रतीक्षा में — जब तक आप स्वीकार न करें, ऊपर के आँकड़ों में शामिल नहीं: %@ रिकॉर्ड।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compilato automaticamente, in attesa della sua revisione — escluso dalle cifre sopra finché non lo accetta: %@ record."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "自動入力済み、ご確認待ち — 承認されるまで上の数字には含まれません: %@ 件。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "자동 입력됨, 검토 대기 중 — 수락하기 전까지 위 수치에 포함되지 않음: %@건."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Preenchido automaticamente, aguardando sua revisão — fora dos valores acima até você aceitar: %@ registro(s)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "自动填充，等待您的审核 — 在您接受之前不计入上述数字：%@ 条记录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "自動填入，等待您的審核 — 在您接受之前不計入上述數字：%@ 筆記錄。"
+          }
+        }
+      }
+    },
     "report.money.day" : {
       "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
       "extractionState" : "manual",

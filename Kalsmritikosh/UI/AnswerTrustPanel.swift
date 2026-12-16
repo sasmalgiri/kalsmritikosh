@@ -15,6 +15,8 @@ import SwiftUI
 
 struct AnswerTrustPanel: View {
     let answer: VerifiedAnswer
+    /// The case the answer was made in, if any: its contradiction search stays inside that case's documents.
+    var caseID: UUID? = nil
     var onOpenSource: (UUID, String?) -> Void
 
     @Environment(AppState.self) private var appState
@@ -78,7 +80,7 @@ struct AnswerTrustPanel: View {
             missing = await appState.gaps(relevantTo: answer)
             if ProductModuleFlags.isEnabled(.devilsAdvocate) && !answer.refused {
                 checking = true
-                disconfirmation = await appState.disconfirmation(for: answer)
+                disconfirmation = await appState.disconfirmation(for: answer, caseID: caseID)
                 checking = false
             }
         }
