@@ -2296,5 +2296,9 @@
  "chronology.original.footer": "Lié à ce débit uniquement si un passage cité de cette ligne le nomme, dans le même compte et la même devise.",
  "chronology.line.account": "Compte %1$@",
  "chronology.line.original": "rembourse %1$@",
- "map3d.reason.originalUnmatched": "Sa source nomme la transaction qu’il rembourse, mais aucun débit unique portant cet identifiant n’est enregistré ici dans le même compte et la même devise ; le débit remboursé reste donc non résolu."
+ "map3d.reason.originalUnmatched": "Sa source nomme la transaction qu’il rembourse, mais aucun débit unique portant cet identifiant n’est enregistré ici dans le même compte et la même devise ; le débit remboursé reste donc non résolu.",
+ "map3d.subset": "%1$@ éléments sur %2$@ et %3$@ connexions sur %4$@ affichés",
+ "map3d.showMore": "Afficher plus",
+ "map3d.setting.toggle": "Carte 3D",
+ "map3d.setting.note.touch": "Affiche « Ouvrir la carte 3D » sous le résumé de carte d’un dossier. Désactivez-la pour retirer la carte 3D de cet appareil ; le résumé et sa liste restent."
 }

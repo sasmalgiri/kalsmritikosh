@@ -1573,5 +1573,9 @@
  "map3d.state.restricted": "Restreint",
  "map3d.state.unresolved": "Non résolu",
  "map3d.state.failed": "Vérification échouée",
- "map3d.traceScope": "Trace de %1$@ — éléments : %2$@, liaisons : %3$@"
+ "map3d.traceScope": "Trace de %1$@ — éléments : %2$@, liaisons : %3$@",
+ "map3d.subset": "%1$@ éléments sur %2$@ et %3$@ connexions sur %4$@ affichés",
+ "map3d.showMore": "Afficher plus",
+ "map3d.setting.toggle": "Carte 3D",
+ "map3d.setting.note.mac": "Ajoute un sélecteur 2D / 3D à la carte du dossier. La carte 2D reste la vue par défaut et toujours disponible. Désactivez cette option pour retirer la carte 3D de ce Mac."
 }

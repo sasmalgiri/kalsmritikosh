@@ -63,6 +63,11 @@ public struct SpatialMapView<Fallback: View>: View {
     @State private var link = SpatialSurfaceLink()
     @State private var labelCache = SpatialLabelCache()
     @State private var lastTick = 0.0
+    /// Stage 7 (performance): at most `limit` records are drawn, around `subsetFocus` (SpatialMapBudget); the List keeps
+    /// every record. Show more raises the limit; a record chosen outside the drawn subset becomes its new centre.
+    @State private var limit = SpatialMapBudget.initialLimit
+    @State private var subsetFocus: SpatialID?
+    @State private var budgetCache = SpatialBudgetCache()
     @FocusState private var focused: Bool
     @AppStorage(SpatialMapFeature.previewShownKey) private var previewShown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -80,12 +85,22 @@ public struct SpatialMapView<Fallback: View>: View {
         self.onIntent = onIntent; self.fallback = fallback()
     }
 
-    /// What is drawn: the host's snapshot, or only the isolated trace's permitted records within it.
-    var shown: SpatialSnapshot? {
+    /// What may be shown: the host's snapshot, or only the isolated trace's permitted records within it (the List).
+    var visible: SpatialSnapshot? {
         guard let snapshot else { return nil }
         guard let iso = state.isolation else { return snapshot }
         return snapshot.restricted(to: iso.ids)
     }
+
+    /// What is drawn: `visible`, as a focused subset when it is over the budget (SpatialMapBudget).
+    var budgeted: SpatialMapBudget.Shown? {
+        guard let v = visible else { return nil }
+        let key = SpatialBudgetCache.Key(scope: v.scope, nodes: v.nodes.count, links: v.links.count, selected: v.selected,
+                                         focus: subsetFocus, limit: limit, isolated: state.isolation?.root)
+        return budgetCache.value(key) { SpatialMapBudget.shown(v, focus: subsetFocus, limit: limit) }
+    }
+
+    var shown: SpatialSnapshot? { budgeted?.snapshot }
 
     struct SceneRequest: Equatable {
         let snapshot: SpatialSnapshot?
@@ -94,7 +109,8 @@ public struct SpatialMapView<Fallback: View>: View {
     }
 
     public var body: some View {
-        if failure != nil {
+        switch SpatialMapPresentation.of(failure: failure, showList: showList) {
+        case .fallbackWithRetry:
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
                     Text(strings.unavailable).font(.callout).foregroundStyle(.secondary)
@@ -103,12 +119,12 @@ public struct SpatialMapView<Fallback: View>: View {
                 .padding(.horizontal, 10).padding(.top, 6)
                 fallback
             }
-        } else if showList {
+        case .list:
             VStack(spacing: 0) {
                 listBar
-                SpatialMapList(strings: strings, snapshot: shown, scopeLine: scopeLine, onIntent: intent, onFocus: nil)
+                SpatialMapList(strings: strings, snapshot: visible, scopeLine: scopeLine, onIntent: intent, onFocus: nil)
             }
-        } else {
+        case .stage:
             stage
         }
     }
@@ -136,13 +152,14 @@ public struct SpatialMapView<Fallback: View>: View {
             .accessibilityElement(children: .contain)
             .accessibilityLabel(strings.surfaceLabel)
             .accessibilityValue(scopeLine ?? "")
-            .accessibilityChildren { SpatialMapList.accessibilityRows(strings: strings, snapshot: shown, onIntent: intent, onFocus: focus) }
-            .onAppear { size = geo.size; state.reduceMotion = reduceMotion }
+            .accessibilityChildren { SpatialMapList.accessibilityRows(strings: strings, snapshot: visible, onIntent: intent, onFocus: focus) }
+            .onAppear { size = geo.size; state.reduceMotion = reduceMotion; if subsetFocus == nil { subsetFocus = visible?.selected } }
             .onChange(of: geo.size) { _, s in size = s }
             .task(id: request) { await build(request) }
             .task(id: state.isMoving) { await runClock() }
             .onChange(of: reduceMotion) { _, r in state.reduceMotion = r }
             .onChange(of: snapshot?.scope) { old, new in scopeChanged(old, new) }
+            .onChange(of: visible?.selected) { _, sel in recentre(sel) }
             .onChange(of: command) { _, c in perform(c) }
             .onChange(of: scenePhase) { _, p in if p != .active { state.setAutoOrbit(false) } }
             #if os(macOS)
@@ -179,6 +196,7 @@ public struct SpatialMapView<Fallback: View>: View {
             Spacer(minLength: 0)
         }
         .padding(8)
+        if let b = budgeted, b.isPartial { subsetBanner(b) }
         if !candidates.isEmpty, let s = shown {
             SpatialCandidateList(strings: strings, snapshot: s, ids: candidates,
                                  choose: { id in candidates = []; select(id) }, cancel: { candidates = [] })
@@ -239,6 +257,7 @@ public struct SpatialMapView<Fallback: View>: View {
                 .padding(8)
                 .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
             }
+            if let b = budgeted, b.isPartial { subsetBanner(b) }
             Spacer(minLength: 0)
             HStack(alignment: .bottom, spacing: 8) {
                 if let sel = shown?.selected, let s = shown {
@@ -307,9 +326,27 @@ public struct SpatialMapView<Fallback: View>: View {
             .accessibilityLabel(title)
     }
 
+    /// A focused subset is drawn: the counts, Show more (the next step) and the List (every record).
+    private func subsetBanner(_ b: SpatialMapBudget.Shown) -> some View {
+        HStack(spacing: 8) {
+            Label(strings.subsetScope(b.snapshot.nodes.count, b.totalNodes, b.snapshot.links.count, b.totalLinks),
+                  systemImage: "circle.grid.3x3").font(.callout)
+            Button(strings.showMore) { limit += SpatialMapBudget.step }.frame(minHeight: chrome == .touch ? 44 : nil)
+            Button(strings.list) { showList = true }.frame(minHeight: chrome == .touch ? 44 : nil)
+        }
+        .padding(8)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
+    }
+
+    /// A record selected outside the drawn subset (from the List, a host panel or VoiceOver) becomes the subset's centre.
+    private func recentre(_ sel: SpatialID?) {
+        guard let sel, let b = budgeted, b.isPartial else { return }
+        if b.snapshot.node(sel) == nil && b.snapshot.link(sel) == nil { subsetFocus = sel }
+    }
+
     /// The active scope while a trace is isolated (nil: the full map).
     var scopeLine: String? {
-        guard let iso = state.isolation, let s = shown else { return nil }
+        guard let iso = state.isolation, let s = visible else { return nil }
         let title = snapshot?.node(iso.root)?.title ?? snapshot?.link(iso.root)?.relation ?? ""
         return strings.traceScope(title, s.nodes.count, s.links.count)
     }
@@ -437,7 +474,8 @@ public struct SpatialMapView<Fallback: View>: View {
         let built = await Task.detached(priority: .userInitiated) {
             SpatialScene.build(snap, compact: request.compact, spread: request.spread, generation: g)
         }.value
-        guard !Task.isCancelled, g == generation, shown == request.snapshot else { return }
+        guard SpatialScenePublication.accepts(cancelled: Task.isCancelled, built: g, current: generation,
+                                              requested: request.snapshot, shown: shown) else { return }
         scene = built
         if !previewShown && !reduceMotion {
             previewShown = true
@@ -462,9 +500,51 @@ public struct SpatialMapView<Fallback: View>: View {
         generation = SpatialSceneCounter.nextGeneration()
         scene = nil
         labelCache.clear()
+        SpatialTextWidths.shared.clear()
         candidates = []
-        // Nothing of the earlier case's view carries over (its trace, its Back stack, its framing).
+        // Nothing of the earlier case's view carries over (its trace, its Back stack, its framing, its subset).
+        limit = SpatialMapBudget.initialLimit
+        subsetFocus = nil
+        budgetCache.clear()
         if change == .reset { state.reset() } else { state.clearIsolation() }
     }
 
+}
+
+/// Whether a scene laid out off the main actor may still be shown: not when its task was cancelled, a newer layout or a
+/// scope change (another case, a lost permission) came after it (`built` ≠ `current`), or what is shown now is no
+/// longer what it was laid out from. A result arriving after access was revoked is therefore dropped, never drawn.
+nonisolated enum SpatialScenePublication {
+    static func accepts(cancelled: Bool, built: Int, current: Int, requested: SpatialSnapshot?, shown: SpatialSnapshot?) -> Bool {
+        !cancelled && built == current && requested == shown
+    }
+}
+
+/// Which face of the map is shown: the 3D stage, the List the person chose, or — when the graphics device, shader library
+/// or pipeline could not be made — the host's 2D map or list with the reason and Retry (never a blank).
+nonisolated enum SpatialMapPresentation: Equatable {
+    case stage, list, fallbackWithRetry
+    static func of(failure: SpatialRenderFailure?, showList: Bool) -> SpatialMapPresentation {
+        if failure != nil { return .fallbackWithRetry }
+        return showList ? .list : .stage
+    }
+}
+
+/// The last focused subset, so the body (evaluated on every camera step) does not recompute it.
+final nonisolated class SpatialBudgetCache: @unchecked Sendable {
+    struct Key: Equatable {
+        let scope: ScopeToken; let nodes: Int; let links: Int; let selected: SpatialID?
+        let focus: SpatialID?; let limit: Int; let isolated: SpatialID?
+    }
+    private let lock = NSLock()
+    private var stored: (Key, SpatialMapBudget.Shown)?
+    func value(_ key: Key, make: () -> SpatialMapBudget.Shown) -> SpatialMapBudget.Shown {
+        lock.lock()
+        if let (k, v) = stored, k == key { lock.unlock(); return v }
+        lock.unlock()
+        let v = make()
+        lock.lock(); stored = (key, v); lock.unlock()
+        return v
+    }
+    func clear() { lock.lock(); stored = nil; lock.unlock() }
 }

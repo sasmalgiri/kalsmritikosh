@@ -3,6 +3,7 @@
   "defaultMinutes": 0.15,
   "minutes": {
     "KalsmritikoshTests/PersonaWalkCaseTests": 36,
-    "KalsmritikoshTests/MigrationMatrixTests": 2
+    "KalsmritikoshTests/MigrationMatrixTests": 2,
+    "KalsmritikoshTests/SpatialPerformanceTests": 2
   }
 }

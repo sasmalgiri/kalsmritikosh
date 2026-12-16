@@ -2296,5 +2296,9 @@
  "chronology.original.footer": "この行の引用箇所がその取引を明記し、口座と通貨が同じ場合にのみ、その引き落としに結び付けます。",
  "chronology.line.account": "口座 %1$@",
  "chronology.line.original": "%1$@ を戻す",
- "map3d.reason.originalUnmatched": "出典は戻す対象の取引を示していますが、同じ口座・通貨でそのIDを持つ引き落としがここに一件だけ記録されてはいないため、どの引き落としを戻すものかは未解決です。"
+ "map3d.reason.originalUnmatched": "出典は戻す対象の取引を示していますが、同じ口座・通貨でそのIDを持つ引き落としがここに一件だけ記録されてはいないため、どの引き落としを戻すものかは未解決です。",
+ "map3d.subset": "%2$@ 件中 %1$@ 件の記録と、%4$@ 件中 %3$@ 件のつながりを表示中",
+ "map3d.showMore": "さらに表示",
+ "map3d.setting.toggle": "3D マップ",
+ "map3d.setting.note.touch": "ケースのマップ概要の下に「3D マップを開く」を表示します。オフにすると、この端末から 3D マップが取り除かれます。概要とその一覧は残ります。"
 }

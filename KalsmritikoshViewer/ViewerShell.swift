@@ -209,6 +209,8 @@ nonisolated enum ViewerLinks {
 struct StartView: View {
     @Environment(PrivacyGuard.self) private var guardian
     @AppStorage(ViewerSample.removedKey) private var sampleRemoved = false
+    /// 3D kit stage 7: the 3D map is on for the release; this person may turn it off on this device.
+    @AppStorage(SpatialMapFeature.enabledKey) private var map3D = SpatialMapFeature.defaultEnabled
 
     var body: some View {
         NavigationStack {
@@ -247,6 +249,11 @@ struct StartView: View {
                             text: ViewerText.text("help.offline", "What is already on this device still opens. Files not yet downloaded say so; your changes are kept here until the folder can be reached."))
                     HelpRow(title: ViewerText.text("help.passphrase.title", "Wrong passphrase"),
                             text: ViewerText.text("help.passphrase", "Use the sync passphrase set on your Mac (or the snapshot passphrase given by the sender) — not this device's passcode. A forgotten passphrase cannot be recovered."))
+                }
+                Section(ViewerText.text("map3d.title", "3D map")) {
+                    Toggle(ViewerText.text("map3d.setting.toggle", "3D map"), isOn: $map3D)
+                    Text(ViewerText.text("map3d.setting.note.touch", "Shows “Open 3D map” under a case's map summary. Turn it off to remove the 3D map from this device; the summary and its list stay."))
+                        .font(.caption).foregroundStyle(.secondary)
                 }
                 Section(ViewerText.text("start.privacy", "Privacy")) {
                     // P0-03 — locking cannot be turned off from a locked session.
@@ -291,6 +298,8 @@ struct HelpRow: View {
 /// C10 — the fictional sample: search it, choose an occurrence to quote (the same rule as real documents), remove it.
 struct SampleView: View {
     @AppStorage(ViewerSample.removedKey) private var sampleRemoved = false
+    /// 3D kit stage 7: the 3D map is on for the release; this person may turn it off on this device.
+    @AppStorage(SpatialMapFeature.enabledKey) private var map3D = SpatialMapFeature.defaultEnabled
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var hits: [ViewerSample.Hit] = []

@@ -2296,5 +2296,9 @@
  "chronology.original.footer": "僅當此行的引用段落寫明該交易且帳戶和幣別相同時,才與該扣款連結。",
  "chronology.line.account": "帳戶 %1$@",
  "chronology.line.original": "退回 %1$@",
- "map3d.reason.originalUnmatched": "其來源寫明了所退回的交易,但此處沒有在同一帳戶和幣別中記錄唯一一筆該編號的扣款,因此退回的是哪筆扣款尚未確定。"
+ "map3d.reason.originalUnmatched": "其來源寫明了所退回的交易,但此處沒有在同一帳戶和幣別中記錄唯一一筆該編號的扣款,因此退回的是哪筆扣款尚未確定。",
+ "map3d.subset": "正在顯示 %2$@ 筆記錄中的 %1$@ 筆、%4$@ 個關聯中的 %3$@ 個",
+ "map3d.showMore": "顯示更多",
+ "map3d.setting.toggle": "3D 地圖",
+ "map3d.setting.note.touch": "在案件地圖摘要下方顯示「打開 3D 地圖」。關閉後會從此裝置移除 3D 地圖;摘要及其列表保留。"
 }

@@ -1524,6 +1524,8 @@ public struct SettingsView: View {
         // bump re-evaluates the body and every toggle re-reads its flag.
         let _ = moduleFlagsVersion
         VStack(alignment: .leading, spacing: 16) {
+            // 3D kit stage 7 (2026-12-16): the 3D map is on for the release; this person may turn it off on this Mac.
+            Map3DSettingToggle()
             // The SINGLE AI posture control (owner request 2026-09-21) — supersedes
             // the old "Fully private" privacy toggle + guided/unconstrained picker.
             // One choice, three options, with a full explanation of each. Changing it

@@ -39,6 +39,16 @@ nonisolated struct SpatialGridVertex {
     var x, y, z, alpha: Float
 }
 
+/// Where the renderer gets its graphics device and shader library: the system default device and the app's default
+/// Metal library. A recovery check replaces them for the duration of a task (no device, no library, a library whose
+/// pipelines cannot be built) to prove the map falls back to its 2D map or list with Retry.
+nonisolated struct SpatialRenderEnvironment: Sendable {
+    var device: @Sendable () -> MTLDevice?
+    var library: @Sendable (MTLDevice) -> MTLLibrary?
+    static let system = SpatialRenderEnvironment(device: { MTLCreateSystemDefaultDevice() }, library: { $0.makeDefaultLibrary() })
+    @TaskLocal static var current = SpatialRenderEnvironment.system
+}
+
 @MainActor
 final class SpatialRenderer {
     static let sampleCount = 4
@@ -78,11 +88,13 @@ final class SpatialRenderer {
         self.grid = grid; self.gridCount = gridCount
     }
 
-    /// Make the renderer (and configure `view` when given). Every failure is typed; nothing is half-made.
+    /// Make the renderer (and configure `view` when given). Every failure is typed; nothing is half-made. The device and
+    /// the shader library come from `SpatialRenderEnvironment.current` (the system's by default).
     static func make(for view: MTKView? = nil, device given: MTLDevice? = nil) -> Result<SpatialRenderer, SpatialRenderFailure> {
-        guard let device = given ?? MTLCreateSystemDefaultDevice() else { return .failure(.noDevice) }
+        let env = SpatialRenderEnvironment.current
+        guard let device = given ?? env.device() else { return .failure(.noDevice) }
         guard let queue = device.makeCommandQueue() else { return .failure(.noQueue) }
-        guard let library = device.makeDefaultLibrary(),
+        guard let library = env.library(device),
               let vertex = library.makeFunction(name: "spatial_vertex"),
               let fragment = library.makeFunction(name: "spatial_fragment"),
               let pickFragment = library.makeFunction(name: "spatial_pick_fragment"),
@@ -301,6 +313,43 @@ final class SpatialRenderer {
         let info = CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
         return CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4, space: space,
                        bitmapInfo: info, provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)
+    }
+
+    /// Kept offscreen targets for `renderFrame` (one size at a time).
+    private var frameTargets: (w: Int, h: Int, msaa: MTLTexture, resolve: MTLTexture, depth: MTLTexture)?
+
+    /// Render one frame offscreen into kept targets — the same encoding as an on-screen frame, without a drawable or a
+    /// read-back — and return the GPU time in milliseconds (nil when it could not be drawn). Used to measure what a frame
+    /// of a scene costs at a size (3D kit §7 stage 7, performance).
+    func renderFrame(scene: SpatialScene?, camera: OrbitCamera, viewport vp: SpatialViewport, scale: Double = 2) -> Double? {
+        guard vp.isUsable else { return nil }
+        let w = Int((vp.width * scale).rounded()), h = Int((vp.height * scale).rounded())
+        if frameTargets?.w != w || frameTargets?.h != h {
+            guard let msaa = texture(Self.colorFormat, w, h, samples: Self.sampleCount, usage: .renderTarget),
+                  let resolve = texture(Self.colorFormat, w, h, samples: 1, usage: .renderTarget),
+                  let depth = texture(Self.depthFormat, w, h, samples: Self.sampleCount, usage: .renderTarget) else { return nil }
+            frameTargets = (w, h, msaa, resolve, depth)
+        }
+        guard let t = frameTargets, let buffer = queue.makeCommandBuffer() else { return nil }
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = t.msaa
+        pass.colorAttachments[0].resolveTexture = t.resolve
+        pass.colorAttachments[0].loadAction = .clear
+        pass.colorAttachments[0].clearColor = Self.clear
+        pass.colorAttachments[0].storeAction = .multisampleResolve
+        pass.depthAttachment.texture = t.depth
+        pass.depthAttachment.clearDepth = 1
+        pass.depthAttachment.loadAction = .clear
+        pass.depthAttachment.storeAction = .dontCare
+        guard let e = buffer.makeRenderCommandEncoder(descriptor: pass) else { return nil }
+        if let scene { prepare(scene) }
+        var u = Self.uniforms(camera, vp, pixels: CGSize(width: w, height: h))
+        encodeFrame(e, scene, uniforms: &u)
+        e.endEncoding()
+        buffer.commit()
+        buffer.waitUntilCompleted()
+        guard buffer.status == .completed else { return nil }
+        return (buffer.gpuEndTime - buffer.gpuStartTime) * 1000
     }
 
     /// The frame-local pick number of the nearest visible surface at `point` (viewport points), 0 when nothing is there.

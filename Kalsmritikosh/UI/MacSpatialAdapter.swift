@@ -357,7 +357,16 @@ enum MacSpatialText {
             basis: t("map3d.basis", "Basis"), sourceVersion: t("map3d.sourceVersion", "Source version"),
             noVersion: t("map3d.notRecorded", "Not recorded"), status: t("map3d.status", "Status"), reason: t("map3d.reason", "Reason"),
             records: t("map3d.records", "Records"), connections: t("map3d.connections", "Connections"),
-            nodeState: nodeState, linkState: linkState, traceScope: traceScope)
+            nodeState: nodeState, linkState: linkState, traceScope: traceScope, subsetScope: subsetScope,
+            showMore: t("map3d.showMore", "Show more"))
+    }
+
+    static func subsetScope(_ records: Int, _ total: Int, _ links: Int, _ totalLinks: Int) -> String {
+        t("map3d.subset", "Showing %1$@ of %2$@ records and %3$@ of %4$@ connections")
+            .replacingOccurrences(of: "%1$@", with: records.formatted())
+            .replacingOccurrences(of: "%2$@", with: total.formatted())
+            .replacingOccurrences(of: "%3$@", with: links.formatted())
+            .replacingOccurrences(of: "%4$@", with: totalLinks.formatted())
     }
 
     static func nodeState(_ s: SpatialNodeState) -> String {
@@ -383,5 +392,23 @@ enum MacSpatialText {
             .replacingOccurrences(of: "%1$@", with: title)
             .replacingOccurrences(of: "%2$@", with: records.formatted())
             .replacingOccurrences(of: "%3$@", with: links.formatted())
+    }
+}
+
+/// Settings ▸ Modules: the 3D map switch (on for the release; off removes the 2D / 3D switch and the 3D map from this Mac,
+/// leaving the 2D map exactly as before).
+struct Map3DSettingToggle: View {
+    @AppStorage(SpatialMapFeature.enabledKey) private var enabled = SpatialMapFeature.defaultEnabled
+
+    var body: some View {
+        Toggle(isOn: $enabled) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(MacSpatialText.t("map3d.setting.toggle", "3D map")).font(.callout.weight(.medium))
+                Text(MacSpatialText.t("map3d.setting.note.mac", "Adds a 2D / 3D switch to the case map. The 2D map stays the default view and is always available. Turn this off to remove the 3D map from this Mac."))
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .toggleStyle(.switch)
     }
 }

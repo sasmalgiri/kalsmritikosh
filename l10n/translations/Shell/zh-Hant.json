@@ -1484,5 +1484,9 @@
  "map3d.state.restricted": "受限",
  "map3d.state.unresolved": "未解決",
  "map3d.state.failed": "核查未通過",
- "map3d.traceScope": "%1$@ 的追蹤 — 記錄：%2$@，關聯：%3$@"
+ "map3d.traceScope": "%1$@ 的追蹤 — 記錄：%2$@，關聯：%3$@",
+ "map3d.subset": "正在顯示 %2$@ 筆記錄中的 %1$@ 筆、%4$@ 個關聯中的 %3$@ 個",
+ "map3d.showMore": "顯示更多",
+ "map3d.setting.toggle": "3D 地圖",
+ "map3d.setting.note.mac": "在案件地圖上加入 2D / 3D 切換。2D 地圖仍是預設檢視,並隨時可用。關閉此項即可從這台 Mac 移除 3D 地圖。"
 }

@@ -2296,5 +2296,9 @@
  "chronology.original.footer": "仅当此行的引用段落写明该交易且账户和币种相同时,才与该借记关联。",
  "chronology.line.account": "账户 %1$@",
  "chronology.line.original": "退回 %1$@",
- "map3d.reason.originalUnmatched": "其来源写明了所退回的交易,但此处没有在同一账户和币种中记录唯一一笔该编号的借记,因此退回的是哪笔借记尚未确定。"
+ "map3d.reason.originalUnmatched": "其来源写明了所退回的交易,但此处没有在同一账户和币种中记录唯一一笔该编号的借记,因此退回的是哪笔借记尚未确定。",
+ "map3d.subset": "正在显示 %2$@ 条记录中的 %1$@ 条、%4$@ 个关联中的 %3$@ 个",
+ "map3d.showMore": "显示更多",
+ "map3d.setting.toggle": "3D 地图",
+ "map3d.setting.note.touch": "在案件地图摘要下方显示“打开 3D 地图”。关闭后将从此设备移除 3D 地图;摘要及其列表保留。"
 }

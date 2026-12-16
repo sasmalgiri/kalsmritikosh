@@ -2296,5 +2296,9 @@
  "chronology.original.footer": "이 줄의 인용 구절이 그 거래를 명시하고 계좌와 통화가 같을 때만 해당 출금에 연결됩니다.",
  "chronology.line.account": "계좌 %1$@",
  "chronology.line.original": "%1$@ 되돌림",
- "map3d.reason.originalUnmatched": "출처가 되돌리는 거래를 명시하지만, 같은 계좌와 통화에서 그 ID를 가진 출금이 여기에 하나만 기록되어 있지 않으므로 어떤 출금을 되돌리는지는 미해결입니다."
+ "map3d.reason.originalUnmatched": "출처가 되돌리는 거래를 명시하지만, 같은 계좌와 통화에서 그 ID를 가진 출금이 여기에 하나만 기록되어 있지 않으므로 어떤 출금을 되돌리는지는 미해결입니다.",
+ "map3d.subset": "기록 %2$@개 중 %1$@개, 연결 %4$@개 중 %3$@개 표시 중",
+ "map3d.showMore": "더 보기",
+ "map3d.setting.toggle": "3D 지도",
+ "map3d.setting.note.touch": "사건 지도 요약 아래에 ‘3D 지도 열기’를 표시합니다. 끄면 이 기기에서 3D 지도가 제거되며, 요약과 목록은 그대로 남습니다."
 }

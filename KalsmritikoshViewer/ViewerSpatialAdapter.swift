@@ -756,8 +756,14 @@ struct ViewerSpatialMapScreen: View {
             sourceVersion: ViewerText.text("map3d.sourceVersion", "Source version"), noVersion: ViewerText.text("map3d.notRecorded", "Not recorded"),
             status: ViewerText.text("map3d.status", "Status"), reason: ViewerText.text("map3d.reason", "Reason"),
             records: ViewerText.text("map3d.records", "Records"), connections: ViewerText.text("map3d.connections", "Connections"),
-            nodeState: nodeState, linkState: linkState, traceScope: traceScope,
+            nodeState: nodeState, linkState: linkState, traceScope: traceScope, subsetScope: subsetScope,
+            showMore: ViewerText.text("map3d.showMore", "Show more"),
             viewMenu: ViewerText.text("map3d.viewMenu", "View options"))
+    }
+
+    static func subsetScope(_ records: Int, _ total: Int, _ links: Int, _ totalLinks: Int) -> String {
+        ViewerText.format("map3d.subset", "Showing %1$@ of %2$@ records and %3$@ of %4$@ connections",
+                          records.formatted(), total.formatted(), links.formatted(), totalLinks.formatted())
     }
 
     static func nodeState(_ s: SpatialNodeState) -> String {

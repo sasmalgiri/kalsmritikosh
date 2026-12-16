@@ -2,13 +2,18 @@
 //  SpatialMapFeature.swift
 //  SyncCore (shared by the Mac app and the iPhone/iPad app)
 //
-//  Owner instructions 2026-12-15, 3D kit §2 and §7 stage 1 — the local release flag for 3D Orbit (`spatialMapEnabled`,
-//  off by default) and the person's chosen map mode, both kept per user on this device (UserDefaults). Neither is case
-//  data: no database row, migration, sync event or custody entry. With the flag off nothing changes — the existing map,
-//  list, table and timeline, their routes and saved views are exactly as before.
+//  Owner instructions 2026-12-15, 3D kit §2 and §7 stage 1 — the local release flag for 3D Orbit (`spatialMapEnabled`)
+//  and the person's chosen map mode, both kept per user on this device (UserDefaults). Neither is case data: no database
+//  row, migration, sync event or custody entry. With the flag off nothing changes — the existing map, list, table and
+//  timeline, their routes and saved views are exactly as before.
 //
-//  Turning it on for a test run: `defaults write <bundle id> spatialMapEnabled -bool YES`, or the launch argument
-//  `-spatialMapEnabled YES` (the argument domain), e.g. from a walk script.
+//  Release default (owner 2026-12-15, "the release ships with the 3D map"; stage 7, 2026-12-16): ON unless this person
+//  turned it off on this device. The 2D map stays available through the 2D / 3D switch and opens by default (the mode
+//  stays 2D until the person chooses 3D Orbit); a graphics failure falls back to the 2D map or the list with Retry; the
+//  setting (Mac: Settings; iPhone/iPad: Settings ▸ 3D map) turns the whole feature off. Rollback: docs/3d/ROLLBACK.md.
+//
+//  Turning it off for a run: `defaults write <bundle id> spatialMapEnabled -bool NO`, or the launch argument
+//  `-spatialMapEnabled NO` (the argument domain).
 //
 
 import Foundation
@@ -27,8 +32,13 @@ public nonisolated enum SpatialMapFeature {
         public var id: String { rawValue }
     }
 
-    /// The feature flag (off unless set on this device for this user).
-    public static func isEnabled(_ defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: enabledKey) }
+    /// The release default when this person has not set the flag on this device.
+    public static let defaultEnabled = true
+
+    /// The feature flag: on unless this person turned it off on this device.
+    public static func isEnabled(_ defaults: UserDefaults = .standard) -> Bool {
+        (defaults.object(forKey: enabledKey) as? Bool) ?? defaultEnabled
+    }
 
     /// The remembered mode; 2D unless the person chose 3D Orbit (and always 2D with the feature off).
     public static func mode(_ defaults: UserDefaults = .standard) -> Mode {

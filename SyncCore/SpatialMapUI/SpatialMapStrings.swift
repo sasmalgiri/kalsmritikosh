@@ -56,6 +56,10 @@ public struct SpatialMapStrings {
     public let traceScope: (_ title: String, _ records: Int, _ connections: Int) -> String
     /// The touch View menu's spoken name (iPhone/iPad hosts; the Mac's standard chrome has no such menu).
     public var viewMenu: String?
+    /// "Showing 150 of 2,000 records and 290 of 4,000 connections" (a focused subset is drawn; stage 7).
+    public let subsetScope: (_ shownRecords: Int, _ totalRecords: Int, _ shownConnections: Int, _ totalConnections: Int) -> String
+    /// Draw the next step of records around the same centre.
+    public let showMore: String
 
     public init(surfaceLabel: String, unavailable: String, retry: String, fit: String, focus: String, back: String,
                 trace: String, showAll: String, zoomIn: String, zoomOut: String, labels: String, depth: String,
@@ -64,7 +68,8 @@ public struct SpatialMapStrings {
                 relationship: String, to: String, basis: String, sourceVersion: String, noVersion: String, status: String,
                 reason: String, records: String, connections: String,
                 nodeState: @escaping (SpatialNodeState) -> String, linkState: @escaping (SpatialLinkState) -> String,
-                traceScope: @escaping (String, Int, Int) -> String, viewMenu: String? = nil) {
+                traceScope: @escaping (String, Int, Int) -> String, subsetScope: @escaping (Int, Int, Int, Int) -> String,
+                showMore: String, viewMenu: String? = nil) {
         self.surfaceLabel = surfaceLabel; self.unavailable = unavailable; self.retry = retry
         self.fit = fit; self.focus = focus; self.back = back; self.trace = trace; self.showAll = showAll
         self.zoomIn = zoomIn; self.zoomOut = zoomOut; self.labels = labels; self.depth = depth
@@ -74,6 +79,7 @@ public struct SpatialMapStrings {
         self.to = to; self.basis = basis; self.sourceVersion = sourceVersion; self.noVersion = noVersion
         self.status = status; self.reason = reason; self.records = records; self.connections = connections
         self.nodeState = nodeState; self.linkState = linkState; self.traceScope = traceScope
+        self.subsetScope = subsetScope; self.showMore = showMore
         self.viewMenu = viewMenu
     }
 

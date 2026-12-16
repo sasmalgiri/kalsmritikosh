@@ -358,5 +358,9 @@
  "map.story.related.other": {
   "one": "The document states that one related to the other (%lld time). What a document states is not checked here.",
   "other": "The document states that one related to the other (%lld times). What a document states is not checked here."
- }
+ },
+ "map3d.subset": "Showing %1$@ of %2$@ records and %3$@ of %4$@ connections",
+ "map3d.showMore": "Show more",
+ "map3d.setting.toggle": "3D map",
+ "map3d.setting.note.mac": "Adds a 2D / 3D switch to the case map. The 2D map stays the default view and is always available. Turn this off to remove the 3D map from this Mac."
 }

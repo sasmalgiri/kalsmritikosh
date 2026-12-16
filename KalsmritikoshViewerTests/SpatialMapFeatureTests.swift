@@ -2,9 +2,10 @@
 //  SpatialMapFeatureTests.swift
 //  KalsmritikoshViewerTests (also compiled into KalsmritikoshTests, so these run on iOS and on the Mac)
 //
-//  3D kit (owner instructions 2026-12-15) §7 stage 1 — the local `spatialMapEnabled` flag is off unless set on this device,
-//  and with it off the map mode is always the existing 2D map, whatever was remembered. Mode and flag live in the person's
-//  preferences only (no case data).
+//  3D kit (owner instructions 2026-12-15) §7 stage 1, release default changed in stage 7 (2026-12-16) — the local
+//  `spatialMapEnabled` flag is ON unless this person turned it off on this device; with it off the map mode is always the
+//  existing 2D map, whatever was remembered; with it on the map still opens in 2D until the person chooses 3D Orbit. Mode
+//  and flag live in the person's preferences only (no case data).
 //
 
 import Foundation
@@ -25,12 +26,17 @@ struct SpatialMapFeatureTests {
         return d
     }
 
-    @Test("Off by default; the mode is 2D while off, even with 3D remembered")
-    func offByDefault() {
+    @Test("On by default for the release, opening in 2D; turned off by the person: 2D only, even with 3D remembered")
+    func onByDefaultOffBySetting() {
         let d = scratch()
+        #expect(SpatialMapFeature.defaultEnabled && SpatialMapFeature.isEnabled(d))
+        #expect(SpatialMapFeature.mode(d) == .flat, "the 2D map opens until the person chooses 3D Orbit")
+        d.set(false, forKey: SpatialMapFeature.enabledKey)
         #expect(SpatialMapFeature.isEnabled(d) == false)
         d.set(SpatialMapFeature.Mode.orbit.rawValue, forKey: SpatialMapFeature.modeKey)
         #expect(SpatialMapFeature.mode(d) == .flat)
+        d.set(true, forKey: SpatialMapFeature.enabledKey)
+        #expect(SpatialMapFeature.mode(d) == .orbit)
     }
 
     @Test("On: the remembered mode is used; an unknown value falls back to 2D")

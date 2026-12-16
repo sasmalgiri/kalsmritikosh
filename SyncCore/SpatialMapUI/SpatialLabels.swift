@@ -60,9 +60,14 @@ public nonisolated enum SpatialLabelLayout {
             seen.append(Seen(node: n, p: p, r: projectedRadius(n, depth: p.depth, camera: camera, vp: vp)))
         }
         // Hidden behind a nearer glyph: its centre falls inside a nearer glyph's disc (the selected callout excepted).
+        // Only glyphs whose disc can reach the centre are tested (a grid of the projected centres; same answer).
+        let reach = (seen.map(\.r).max() ?? 0) * 0.8
+        let gridBounds = CGRect(x: -64, y: -64, width: vp.width + 128, height: vp.height + 128)
+        let centres = RectGrid(seen.map { CGRect(x: $0.p.x, y: $0.p.y, width: 0, height: 0) }, bounds: gridBounds)
         let visible = seen.filter { s in
-            s.node.id == selected || !seen.contains { o in
-                o.node.id != s.node.id && o.p.depth < s.p.depth - 1 && hypot(o.p.x - s.p.x, o.p.y - s.p.y) < o.r * 0.8
+            s.node.id == selected || !centres.indices(near: CGRect(x: s.p.x - reach, y: s.p.y - reach, width: 2 * reach, height: 2 * reach)).contains { i in
+                let o = seen[i]
+                return o.node.id != s.node.id && o.p.depth < s.p.depth - 1 && hypot(o.p.x - s.p.x, o.p.y - s.p.y) < o.r * 0.8
             }
         }
         let neighbours: Set<SpatialID> = {
@@ -96,12 +101,29 @@ public nonisolated enum SpatialLabelLayout {
                 camera.project(c.point(at: Double(k) / 32), in: vp).map { CGPoint(x: $0.x, y: $0.y) }
             }
         }
+        // Stage 7 (performance): the same costs as before, computed without per-candidate copies — curve points counted
+        // through a coarse grid, and only rectangles that touch the candidate summed (in the same order, so every cost and
+        // therefore every placement is unchanged).
+        let crowding = CurvePointGrid(curvePoints)
+        let occupiedGrid = RectGrid(occupied, bounds: gridBounds)
         var placed: [CGRect] = []
+        var placedGrid = RectGrid([], bounds: gridBounds)
         var out: [SpatialLabel] = []
         let directions: [(Double, Double)] = [(0, 1), (0, -1), (1, 0), (-1, 0), (0.66, 1), (-0.66, 1), (0.66, -1), (-0.66, -1)]
+        func overlap(_ box: CGRect) -> Double {
+            var sum = 0.0
+            for i in occupiedGrid.indices(near: box) where occupied[i].intersects(box) { sum += area(occupied[i].intersection(box)) }
+            for i in placedGrid.indices(near: box) where placed[i].intersects(box) { sum += area(placed[i].intersection(box)) }
+            return sum
+        }
+        var attempts = 0
         for s in ordered {
             let hi = s.node.id == selected
             if !showAll && !hi { continue }
+            // Level of detail (stage 7): only the first `maxLabelAttempts` in priority order are tried — selection,
+            // warnings, neighbours, then nearest. A view this full could not show more without overlap anyway.
+            if !hi && attempts >= Self.maxLabelAttempts { continue }
+            attempts += 1
             var w = measure(s.node.title, true) + (vp.isCompact ? 14 : 21)
             if m.showsSubtitle { w = max(w, measure(s.node.subtitle, false) + 18) }
             let h = m.height
@@ -112,15 +134,19 @@ public nonisolated enum SpatialLabelLayout {
                     let x = min(max(s.p.x + dx * (r + w / 2) - w / 2, 5), vp.width - w - 5)
                     let y = min(max(s.p.y + dy * (r + h / 2) - h / 2, 4), vp.height - h - 4)
                     let box = CGRect(x: x, y: y, width: w, height: h)
-                    let crowd = Double(curvePoints.filter { box.contains($0) }.count) * 5
-                    let overlap = (occupied + placed).reduce(0.0) { $0 + area($1.intersection(box)) }
-                    let cost = crowd + overlap * 50 + rad + abs(dx) * 4 + (dy < 0 ? 2 : 0)
+                    // Crowding and overlap are never negative: a candidate whose fixed part already costs as much as
+                    // the best so far cannot win, so its counts are not taken (same choice, less work).
+                    let fixed = rad + abs(dx) * 4 + (dy < 0 ? 2 : 0)
+                    if fixed >= price { continue }
+                    let crowd = Double(crowding.count(in: box)) * 5
+                    let cost = crowd + overlap(box) * 50 + fixed
                     if cost < price { price = cost; best = box }
                 }
             }
             // Never draw a label over another label (the selected callout always shows).
-            if !hi && placed.contains(where: { area($0.intersection(best)) > 0 }) { continue }
+            if !hi && placedGrid.indices(near: best).contains(where: { area(placed[$0].intersection(best)) > 0 }) { continue }
             placed.append(best.insetBy(dx: -3, dy: -3))
+            placedGrid.insert(placed[placed.count - 1], index: placed.count - 1)
             let end = CGPoint(x: min(max(s.p.x, best.minX + 5), best.maxX - 5), y: min(max(s.p.y, best.minY + 5), best.maxY - 5))
             let len = hypot(end.x - s.p.x, end.y - s.p.y)
             var leader: [CGPoint] = []
@@ -134,7 +160,68 @@ public nonisolated enum SpatialLabelLayout {
         return out
     }
 
+    /// Labels tried per frame, in priority order (the selected record's callout always is).
+    public static let maxLabelAttempts = 120
+
     static func area(_ r: CGRect) -> Double { r.isNull || r.isEmpty ? 0 : Double(r.width * r.height) }
+
+    /// Rectangles (or points, as empty rectangles) bucketed by a coarse screen grid: `indices(near:)` gives, in ascending
+    /// order, every rectangle that can touch the box — so sums over them are taken in the original order.
+    /// Everything is clipped to `bounds` (the viewport with a margin: no label, centre or candidate lies outside it).
+    struct RectGrid {
+        private var cells: [Int64: [Int]] = [:]
+        let bounds: CGRect
+        init(_ rects: [CGRect], bounds: CGRect) {
+            self.bounds = bounds
+            for (i, r) in rects.enumerated() { insert(r, index: i) }
+        }
+        mutating func insert(_ rect: CGRect, index: Int) {
+            let r = rect.width == 0 && rect.height == 0 ? rect : rect.intersection(bounds)
+            guard !r.isNull, r.minX.isFinite, r.maxX.isFinite, r.minY.isFinite, r.maxY.isFinite else { return }
+            for i in CurvePointGrid.index(r.minX)...CurvePointGrid.index(r.maxX) {
+                for j in CurvePointGrid.index(r.minY)...CurvePointGrid.index(r.maxY) { cells[CurvePointGrid.key(i, j), default: []].append(index) }
+            }
+        }
+        func indices(near query: CGRect) -> [Int] {
+            let box = query.intersection(bounds)
+            guard !cells.isEmpty, !box.isNull, box.minX.isFinite, box.maxX.isFinite, box.minY.isFinite, box.maxY.isFinite else { return [] }
+            let i0 = CurvePointGrid.index(box.minX), i1 = CurvePointGrid.index(box.maxX)
+            let j0 = CurvePointGrid.index(box.minY), j1 = CurvePointGrid.index(box.maxY)
+            if i0 == i1 && j0 == j1 { return cells[CurvePointGrid.key(i0, j0)] ?? [] }
+            var found: [Int] = []
+            for i in i0...i1 {
+                for j in j0...j1 { found.append(contentsOf: cells[CurvePointGrid.key(i, j)] ?? []) }
+            }
+            found.sort()
+            var out: [Int] = []
+            out.reserveCapacity(found.count)
+            for v in found where out.last != v { out.append(v) }
+            return out
+        }
+    }
+
+    /// Projected curve points bucketed by a coarse screen grid, so a candidate rectangle counts only the points of the
+    /// cells it touches (the same count as testing every point).
+    struct CurvePointGrid {
+        static let cell = 48.0
+        private var cells: [Int64: [CGPoint]] = [:]
+        init(_ points: [CGPoint]) {
+            for p in points where p.x.isFinite && p.y.isFinite { cells[Self.key(Self.index(p.x), Self.index(p.y)), default: []].append(p) }
+        }
+        static func index(_ v: Double) -> Int { Int(min(max((v / cell).rounded(.down), -1_000_000), 1_000_000)) }
+        static func key(_ i: Int, _ j: Int) -> Int64 { Int64(i) << 32 | Int64(UInt32(bitPattern: Int32(j))) }
+        func count(in box: CGRect) -> Int {
+            guard !cells.isEmpty, box.minX.isFinite, box.maxX.isFinite, box.minY.isFinite, box.maxY.isFinite else { return 0 }
+            var n = 0
+            for i in Self.index(box.minX)...Self.index(box.maxX) {
+                for j in Self.index(box.minY)...Self.index(box.maxY) {
+                    guard let ps = cells[Self.key(i, j)] else { continue }
+                    for p in ps where box.contains(p) { n += 1 }
+                }
+            }
+            return n
+        }
+    }
 
     public struct CompassAxis: Sendable {
         public let label: String
@@ -164,6 +251,29 @@ extension SpatialColor {
 
 /// The labels last drawn (their rectangles, for label taps), with the scene identity and camera they were laid out for —
 /// a tap uses them only while both still match what is on screen (identity, not generation: never reused).
+/// Measured label widths by text, role and point size (stage 7: a frame re-measured every label's text before). Bounded:
+/// cleared when it grows past `limit` entries. Widths only — never case data beyond the titles already on screen, and
+/// nothing is kept on disk.
+final nonisolated class SpatialTextWidths: @unchecked Sendable {
+    static let shared = SpatialTextWidths()
+    static let limit = 20_000
+    private let lock = NSLock()
+    private var widths: [String: Double] = [:]
+    func width(_ text: String, title: Bool, size: Double, measure: () -> Double) -> Double {
+        let key = (title ? "t" : "s") + String(size) + "|" + text
+        lock.lock()
+        if let w = widths[key] { lock.unlock(); return w }
+        lock.unlock()
+        let w = measure()
+        lock.lock()
+        if widths.count >= Self.limit { widths.removeAll(keepingCapacity: true) }
+        widths[key] = w
+        lock.unlock()
+        return w
+    }
+    func clear() { lock.lock(); widths.removeAll(); lock.unlock() }
+}
+
 public final nonisolated class SpatialLabelCache: @unchecked Sendable {
     private let lock = NSLock()
     private var stored: (identity: UInt64, camera: OrbitCamera, hits: [SpatialLabelHit])?
@@ -244,7 +354,10 @@ struct SpatialOverlay: View {
         let edgeWidth: CGFloat = style.highContrast ? 2 : 1
         let labels = SpatialLabelLayout.layout(scene: scene, camera: camera, viewport: vp, selected: selected,
                                                showAll: showLabels, textScale: style.textScale) { text, title in
-            Double(resolvedContext.resolve(Text(text).font(title ? titleFont : subFont)).measure(in: CGSize(width: 2000, height: 100)).width)
+            let size = title ? metrics.titleSize : 11 * min(1.6, style.textScale)
+            return SpatialTextWidths.shared.width(text, title: title, size: size) {
+                Double(resolvedContext.resolve(Text(text).font(title ? titleFont : subFont)).measure(in: CGSize(width: 2000, height: 100)).width)
+            }
         }
         for l in labels {
             let tint = l.color.swiftUI

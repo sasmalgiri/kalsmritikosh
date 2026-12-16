@@ -2296,5 +2296,9 @@
  "chronology.original.footer": "Collegato a quell’addebito solo quando un passo citato di questa riga lo nomina, nello stesso conto e nella stessa valuta.",
  "chronology.line.account": "Conto %1$@",
  "chronology.line.original": "restituisce %1$@",
- "map3d.reason.originalUnmatched": "La sua fonte nomina la transazione che restituisce, ma qui non è registrato un unico addebito con quell’ID nello stesso conto e nella stessa valuta, quindi quale addebito restituisca resta irrisolto."
+ "map3d.reason.originalUnmatched": "La sua fonte nomina la transazione che restituisce, ma qui non è registrato un unico addebito con quell’ID nello stesso conto e nella stessa valuta, quindi quale addebito restituisca resta irrisolto.",
+ "map3d.subset": "Visualizzati %1$@ di %2$@ elementi e %3$@ di %4$@ collegamenti",
+ "map3d.showMore": "Mostra altro",
+ "map3d.setting.toggle": "Mappa 3D",
+ "map3d.setting.note.touch": "Mostra «Apri mappa 3D» sotto il riepilogo della mappa di un caso. Disattivala per rimuovere la mappa 3D da questo dispositivo; il riepilogo e il suo elenco restano."
 }

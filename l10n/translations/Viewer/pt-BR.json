@@ -2296,5 +2296,9 @@
  "chronology.original.footer": "Vinculada a esse débito somente quando um trecho citado desta linha o nomeia, na mesma conta e moeda.",
  "chronology.line.account": "Conta %1$@",
  "chronology.line.original": "devolve %1$@",
- "map3d.reason.originalUnmatched": "A fonte nomeia a transação que ela devolve, mas não há aqui um único débito com esse ID na mesma conta e moeda, então não está resolvido qual débito ela devolve."
+ "map3d.reason.originalUnmatched": "A fonte nomeia a transação que ela devolve, mas não há aqui um único débito com esse ID na mesma conta e moeda, então não está resolvido qual débito ela devolve.",
+ "map3d.subset": "Mostrando %1$@ de %2$@ registros e %3$@ de %4$@ conexões",
+ "map3d.showMore": "Mostrar mais",
+ "map3d.setting.toggle": "Mapa 3D",
+ "map3d.setting.note.touch": "Mostra “Abrir mapa 3D” abaixo do resumo do mapa de um caso. Desative para remover o mapa 3D deste dispositivo; o resumo e sua lista permanecem."
 }

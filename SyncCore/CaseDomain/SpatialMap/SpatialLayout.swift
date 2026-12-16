@@ -130,8 +130,60 @@ public nonisolated enum SpatialLayout {
 
     /// Bounded, deterministic collision pass on the home plane: in stable ID order, a node closer than the two radii plus
     /// `gap` to an earlier one is pushed away along the line between them (or along +u when they coincide).
+    /// Stage 7 (performance): the same pairs in the same order, but only pairs that can be closer than the largest
+    /// possible separation are examined (a grid of the current positions, cell = that separation; a pushed node moves to
+    /// its new cell at once) — the result is identical to testing every pair (SpatialPerformanceTests compares them).
     public static func separate(_ positions: [SpatialID: SIMD2<Double>], radii: [SpatialID: Double], gap: Double = 12,
                                 passes: Int = 8) -> [SpatialID: SIMD2<Double>] {
+        let ids = positions.keys.sorted()
+        guard ids.count > 1 else { return positions }
+        var pos = ids.map { positions[$0] ?? .zero }
+        let rad = ids.map { radii[$0] ?? 30 }
+        let reach = 2 * (rad.max() ?? 30) + gap
+        guard reach.isFinite, reach > 0, pos.allSatisfy({ $0.x.isFinite && $0.y.isFinite }) else {
+            return separatePairwise(positions, radii: radii, gap: gap, passes: passes)
+        }
+        func cell(_ v: SIMD2<Double>) -> SIMD2<Int64> {
+            SIMD2(Int64((v.x / reach).rounded(.down)), Int64((v.y / reach).rounded(.down)))
+        }
+        var grid: [SIMD2<Int64>: [Int]] = [:]
+        var at = pos.map(cell)
+        for (i, c) in at.enumerated() { grid[c, default: []].append(i) }
+        for _ in 0..<passes {
+            var moved = false
+            for i in 0..<ids.count {
+                let pa = pos[i], ca = cell(pa)
+                var near: [Int] = []
+                for dx in -1...1 {
+                    for dy in -1...1 { near.append(contentsOf: (grid[SIMD2(ca.x + Int64(dx), ca.y + Int64(dy))] ?? []).filter { $0 > i }) }
+                }
+                near.sort()
+                for j in near {
+                    let need = rad[i] + rad[j] + gap
+                    let d = pos[j] - pa
+                    let len = simd_length(d)
+                    guard len < need else { continue }
+                    let dir = len > 1e-9 ? d / len : SIMD2<Double>(1, 0)
+                    pos[j] = pa + dir * need
+                    let c = cell(pos[j])
+                    if c != at[j] {
+                        grid[at[j]]?.removeAll { $0 == j }
+                        grid[c, default: []].append(j)
+                        at[j] = c
+                    }
+                    moved = true
+                }
+            }
+            if !moved { break }
+        }
+        var out: [SpatialID: SIMD2<Double>] = [:]
+        for (k, id) in ids.enumerated() { out[id] = pos[k] }
+        return out
+    }
+
+    /// Every pair in ID order (the definition `separate` follows; used when positions are not finite).
+    static func separatePairwise(_ positions: [SpatialID: SIMD2<Double>], radii: [SpatialID: Double], gap: Double = 12,
+                                 passes: Int = 8) -> [SpatialID: SIMD2<Double>] {
         var p = positions
         let ids = positions.keys.sorted()
         for _ in 0..<passes {

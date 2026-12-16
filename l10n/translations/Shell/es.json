@@ -1573,5 +1573,9 @@
  "map3d.state.restricted": "Restringido",
  "map3d.state.unresolved": "Sin resolver",
  "map3d.state.failed": "Comprobación fallida",
- "map3d.traceScope": "Rastro de %1$@ — registros: %2$@, conexiones: %3$@"
+ "map3d.traceScope": "Rastro de %1$@ — registros: %2$@, conexiones: %3$@",
+ "map3d.subset": "Se muestran %1$@ de %2$@ registros y %3$@ de %4$@ conexiones",
+ "map3d.showMore": "Mostrar más",
+ "map3d.setting.toggle": "Mapa 3D",
+ "map3d.setting.note.mac": "Añade un selector 2D / 3D al mapa del caso. El mapa 2D sigue siendo la vista predeterminada y siempre está disponible. Desactívalo para quitar el mapa 3D de este Mac."
 }

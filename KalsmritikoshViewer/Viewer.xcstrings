@@ -129961,6 +129961,150 @@
         }
       }
     },
+    "map3d.setting.note.touch" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zeigt „3D-Karte öffnen“ unter der Kartenübersicht eines Falls. Ausschalten entfernt die 3D-Karte von diesem Gerät; Übersicht und Liste bleiben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows “Open 3D map” under a case's map summary. Turn it off to remove the 3D map from this device; the summary and its list stay."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Muestra «Abrir mapa 3D» bajo el resumen del mapa de un caso. Desactívalo para quitar el mapa 3D de este dispositivo; el resumen y su lista se mantienen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Affiche « Ouvrir la carte 3D » sous le résumé de carte d’un dossier. Désactivez-la pour retirer la carte 3D de cet appareil ; le résumé et sa liste restent."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "किसी केस के मानचित्र सारांश के नीचे “3D मानचित्र खोलें” दिखाता है। इस डिवाइस से 3D मानचित्र हटाने के लिए इसे बंद करें; सारांश और उसकी सूची बनी रहती है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostra «Apri mappa 3D» sotto il riepilogo della mappa di un caso. Disattivala per rimuovere la mappa 3D da questo dispositivo; il riepilogo e il suo elenco restano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ケースのマップ概要の下に「3D マップを開く」を表示します。オフにすると、この端末から 3D マップが取り除かれます。概要とその一覧は残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "사건 지도 요약 아래에 ‘3D 지도 열기’를 표시합니다. 끄면 이 기기에서 3D 지도가 제거되며, 요약과 목록은 그대로 남습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostra “Abrir mapa 3D” abaixo do resumo do mapa de um caso. Desative para remover o mapa 3D deste dispositivo; o resumo e sua lista permanecem."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在案件地图摘要下方显示“打开 3D 地图”。关闭后将从此设备移除 3D 地图;摘要及其列表保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在案件地圖摘要下方顯示「打開 3D 地圖」。關閉後會從此裝置移除 3D 地圖;摘要及其列表保留。"
+          }
+        }
+      }
+    },
+    "map3d.setting.toggle" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3D-Karte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D map"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mapa 3D"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Carte 3D"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3D मानचित्र"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mappa 3D"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3D マップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3D 지도"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mapa 3D"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3D 地图"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3D 地圖"
+          }
+        }
+      }
+    },
     "map3d.showAll" : {
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",
@@ -130029,6 +130173,78 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "顯示全部"
+          }
+        }
+      }
+    },
+    "map3d.showMore" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mehr anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show more"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrar más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Afficher plus"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "और दिखाएँ"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostra altro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "さらに表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "더 보기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrar mais"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "显示更多"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "顯示更多"
           }
         }
       }
@@ -130677,6 +130893,78 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "狀態"
+          }
+        }
+      }
+    },
+    "map3d.subset" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ von %2$@ Einträgen und %3$@ von %4$@ Verbindungen werden angezeigt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing %1$@ of %2$@ records and %3$@ of %4$@ connections"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se muestran %1$@ de %2$@ registros y %3$@ de %4$@ conexiones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ éléments sur %2$@ et %3$@ connexions sur %4$@ affichés"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@ में से %1$@ रिकॉर्ड और %4$@ में से %3$@ कनेक्शन दिखाए जा रहे हैं"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Visualizzati %1$@ di %2$@ elementi e %3$@ di %4$@ collegamenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@ 件中 %1$@ 件の記録と、%4$@ 件中 %3$@ 件のつながりを表示中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "기록 %2$@개 중 %1$@개, 연결 %4$@개 중 %3$@개 표시 중"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrando %1$@ de %2$@ registros e %3$@ de %4$@ conexões"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在显示 %2$@ 条记录中的 %1$@ 条、%4$@ 个关联中的 %3$@ 个"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在顯示 %2$@ 筆記錄中的 %1$@ 筆、%4$@ 個關聯中的 %3$@ 個"
           }
         }
       }

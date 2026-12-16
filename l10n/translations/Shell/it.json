@@ -1573,5 +1573,9 @@
  "map3d.state.restricted": "Riservato",
  "map3d.state.unresolved": "Non risolto",
  "map3d.state.failed": "Verifica non riuscita",
- "map3d.traceScope": "Traccia di %1$@ — elementi: %2$@, collegamenti: %3$@"
+ "map3d.traceScope": "Traccia di %1$@ — elementi: %2$@, collegamenti: %3$@",
+ "map3d.subset": "Visualizzati %1$@ di %2$@ elementi e %3$@ di %4$@ collegamenti",
+ "map3d.showMore": "Mostra altro",
+ "map3d.setting.toggle": "Mappa 3D",
+ "map3d.setting.note.mac": "Aggiunge un selettore 2D / 3D alla mappa del caso. La mappa 2D resta la vista predefinita ed è sempre disponibile. Disattiva questa opzione per rimuovere la mappa 3D da questo Mac."
 }

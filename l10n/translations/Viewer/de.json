@@ -2296,5 +2296,9 @@
  "chronology.original.footer": "Nur dann mit dieser Belastung verknüpft, wenn eine zitierte Passage dieser Zeile sie nennt, im selben Konto und in derselben Währung.",
  "chronology.line.account": "Konto %1$@",
  "chronology.line.original": "führt %1$@ zurück",
- "map3d.reason.originalUnmatched": "Ihre Quelle nennt die Transaktion, die sie zurückführt, aber hier ist keine einzelne Belastung mit dieser ID im selben Konto und in derselben Währung erfasst; daher ist ungeklärt, welche Belastung sie zurückführt."
+ "map3d.reason.originalUnmatched": "Ihre Quelle nennt die Transaktion, die sie zurückführt, aber hier ist keine einzelne Belastung mit dieser ID im selben Konto und in derselben Währung erfasst; daher ist ungeklärt, welche Belastung sie zurückführt.",
+ "map3d.subset": "%1$@ von %2$@ Einträgen und %3$@ von %4$@ Verbindungen werden angezeigt",
+ "map3d.showMore": "Mehr anzeigen",
+ "map3d.setting.toggle": "3D-Karte",
+ "map3d.setting.note.touch": "Zeigt „3D-Karte öffnen“ unter der Kartenübersicht eines Falls. Ausschalten entfernt die 3D-Karte von diesem Gerät; Übersicht und Liste bleiben."
 }

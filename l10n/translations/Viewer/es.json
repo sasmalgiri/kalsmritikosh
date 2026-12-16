@@ -2296,5 +2296,9 @@
  "chronology.original.footer": "Se vincula a ese cargo solo cuando un pasaje citado de esta línea lo nombra, en la misma cuenta y moneda.",
  "chronology.line.account": "Cuenta %1$@",
  "chronology.line.original": "devuelve %1$@",
- "map3d.reason.originalUnmatched": "Su fuente nombra la transacción que devuelve, pero aquí no hay registrado un único cargo con ese ID en la misma cuenta y moneda, así que no está resuelto qué cargo devuelve."
+ "map3d.reason.originalUnmatched": "Su fuente nombra la transacción que devuelve, pero aquí no hay registrado un único cargo con ese ID en la misma cuenta y moneda, así que no está resuelto qué cargo devuelve.",
+ "map3d.subset": "Se muestran %1$@ de %2$@ registros y %3$@ de %4$@ conexiones",
+ "map3d.showMore": "Mostrar más",
+ "map3d.setting.toggle": "Mapa 3D",
+ "map3d.setting.note.touch": "Muestra «Abrir mapa 3D» bajo el resumen del mapa de un caso. Desactívalo para quitar el mapa 3D de este dispositivo; el resumen y su lista se mantienen."
 }
