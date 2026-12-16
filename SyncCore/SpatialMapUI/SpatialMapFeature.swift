@@ -37,7 +37,11 @@ public nonisolated enum SpatialMapFeature {
 
     /// The feature flag: on unless this person turned it off on this device.
     public static func isEnabled(_ defaults: UserDefaults = .standard) -> Bool {
-        (defaults.object(forKey: enabledKey) as? Bool) ?? defaultEnabled
+        guard let value = defaults.object(forKey: enabledKey) else { return defaultEnabled }
+        if let b = value as? Bool { return b }
+        // The launch argument `-spatialMapEnabled NO` arrives as the string "NO" (the argument domain), not a Bool;
+        // UserDefaults reads YES/NO, true/false and 1/0 strings as booleans (on-screen check 2026-12-16).
+        return defaults.bool(forKey: enabledKey)
     }
 
     /// The remembered mode; 2D unless the person chose 3D Orbit (and always 2D with the feature off).

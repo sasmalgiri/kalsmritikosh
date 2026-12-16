@@ -39,6 +39,22 @@ struct SpatialMapFeatureTests {
         #expect(SpatialMapFeature.mode(d) == .orbit)
     }
 
+    @Test("The launch argument's string (-spatialMapEnabled NO / YES / 0 / 1) turns the feature off and on like a Bool")
+    func launchArgumentString() {
+        let d = scratch()
+        // The argument domain hands UserDefaults a string, not a Bool (on-screen walk 2026-12-16: "NO" read as on).
+        for off in ["NO", "false", "0"] {
+            d.set(off, forKey: SpatialMapFeature.enabledKey)
+            #expect(SpatialMapFeature.isEnabled(d) == false, "\(off) turns it off")
+            d.set(SpatialMapFeature.Mode.orbit.rawValue, forKey: SpatialMapFeature.modeKey)
+            #expect(SpatialMapFeature.mode(d) == .flat, "off: 2D only, whatever mode was remembered")
+        }
+        for on in ["YES", "true", "1"] {
+            d.set(on, forKey: SpatialMapFeature.enabledKey)
+            #expect(SpatialMapFeature.isEnabled(d), "\(on) turns it on")
+        }
+    }
+
     @Test("On: the remembered mode is used; an unknown value falls back to 2D")
     func onUsesRememberedMode() {
         let d = scratch()

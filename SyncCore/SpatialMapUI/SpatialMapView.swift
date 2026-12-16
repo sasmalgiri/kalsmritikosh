@@ -68,6 +68,11 @@ public struct SpatialMapView<Fallback: View>: View {
     @State private var limit = SpatialMapBudget.initialLimit
     @State private var subsetFocus: SpatialID?
     @State private var budgetCache = SpatialBudgetCache()
+    /// Counts the scope clears (another case, a changed read scope, no snapshot). Part of the scene request, so a clear
+    /// always asks for the layout again: the update that brings a new scope starts its build BEFORE the scope-change
+    /// handler runs, and that handler's generation bump would otherwise drop the finished build with nothing to follow it
+    /// (found on screen 2026-12-16: documents added while 3D Orbit was open left the stage empty until the depth changed).
+    @State private var clearEpoch = 0
     @FocusState private var focused: Bool
     @AppStorage(SpatialMapFeature.previewShownKey) private var previewShown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -106,6 +111,7 @@ public struct SpatialMapView<Fallback: View>: View {
         let snapshot: SpatialSnapshot?
         let compact: Bool
         let spread: Double
+        let clearEpoch: Int
     }
 
     public var body: some View {
@@ -132,14 +138,25 @@ public struct SpatialMapView<Fallback: View>: View {
     private var stage: some View {
         GeometryReader { geo in
             let compact = geo.size.width < 620
-            let request = SceneRequest(snapshot: shown, compact: compact, spread: state.camera.spread)
+            let request = SceneRequest(snapshot: shown, compact: compact, spread: state.camera.spread, clearEpoch: clearEpoch)
             ZStack(alignment: .topLeading) {
-                OrbitSurface(content: OrbitSurfaceContent(scene: scene, camera: state.camera), link: link,
-                             onFailure: { f in failure = f }, onEvent: { e in handle(e) })
-                    .id(attempt)
-                SpatialOverlay(scene: scene, camera: state.camera, selected: shown?.selected, showLabels: state.showLabels,
-                               cache: labelCache)
-                    .allowsHitTesting(false)
+                // The drawing alone is the accessibility element whose children are the record rows (synthetic children
+                // replace an element's real ones): the controls below stay real, reachable elements with the frames they
+                // are drawn at. Stage 7 on-screen walk, 2026-12-16: with the rows on the whole stage, the Depth slider,
+                // Labels, Auto orbit, Fit, zoom and List were absent from the accessibility tree and the stage's frame
+                // was reported as the slider's.
+                ZStack(alignment: .topLeading) {
+                    OrbitSurface(content: OrbitSurfaceContent(scene: scene, camera: state.camera), link: link,
+                                 onFailure: { f in failure = f }, onEvent: { e in handle(e) })
+                        .id(attempt)
+                    SpatialOverlay(scene: scene, camera: state.camera, selected: shown?.selected, showLabels: state.showLabels,
+                                   cache: labelCache)
+                        .allowsHitTesting(false)
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(strings.surfaceLabel)
+                .accessibilityValue(scopeLine ?? "")
+                .accessibilityChildren { SpatialMapList.accessibilityRows(strings: strings, snapshot: visible, onIntent: intent, onFocus: focus) }
                 overlays(compact: compact)
             }
             .focusable()
@@ -149,10 +166,6 @@ public struct SpatialMapView<Fallback: View>: View {
             .onKeyPress(characters: .init(charactersIn: "+=-[]lfhbto"), phases: .down) { press in key(press.characters) }
             .onKeyPress(.return) { openSource(); return .handled }
             .onKeyPress(.escape) { escape() }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(strings.surfaceLabel)
-            .accessibilityValue(scopeLine ?? "")
-            .accessibilityChildren { SpatialMapList.accessibilityRows(strings: strings, snapshot: visible, onIntent: intent, onFocus: focus) }
             .onAppear { size = geo.size; state.reduceMotion = reduceMotion; if subsetFocus == nil { subsetFocus = visible?.selected } }
             .onChange(of: geo.size) { _, s in size = s }
             .task(id: request) { await build(request) }
@@ -503,6 +516,7 @@ public struct SpatialMapView<Fallback: View>: View {
         let change = SpatialScopeChange.of(old, new)
         guard change == .clear || change == .reset else { return }
         generation = SpatialSceneCounter.nextGeneration()
+        clearEpoch += 1
         scene = nil
         labelCache.clear()
         SpatialTextWidths.shared.clear()
