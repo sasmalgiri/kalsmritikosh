@@ -16,7 +16,13 @@
 set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 KEY_FILE="${KEY_FILE:-$HOME/CaseBench/.eval-key}"
-[ -s "$KEY_FILE" ] || { echo "FAIL no key file at $KEY_FILE — the live run needs the owner's own Anthropic key there"; exit 2; }
+# The owner's evaluation key: the keychain item `kalsmritikosh.eval-key` (account `eval`, kept permanently — owner
+# 2026-12-17), else the key file. Read into a variable only; never echoed, never written anywhere.
+read_key() {
+  if [ -s "$KEY_FILE" ]; then tr -d '[:space:]' < "$KEY_FILE"; return; fi
+  security find-generic-password -a eval -s kalsmritikosh.eval-key -w 2>/dev/null | tr -d '[:space:]'
+}
+[ -n "$(read_key)" ] || { echo "FAIL no evaluation key: neither the keychain item kalsmritikosh.eval-key nor $KEY_FILE"; exit 2; }
 export OUT="${OUT:-/tmp/five-cases-run-$(date +%Y%m%d-%H%M%S)}"
 . "$ROOT/scripts/gui-walk/lib.sh"
 [ -n "$APP" ] && [ -d "$APP" ] || { echo "FAIL no Debug build found — build the Kalsmritikosh scheme first (or set APP=)"; exit 2; }
@@ -27,7 +33,7 @@ Q=/tmp/five-cases/questions.json
 
 launch_live() {
   quit_app
-  local k; k=$(tr -d '[:space:]' < "$KEY_FILE")
+  local k; k=$(read_key)
   open -n --env KALS_WALK_OWN_KEY="$k" "$APP" --args --ui-test --acceptance-case --ui-walk-simulated-plan=aiIncluded --ui-walk-own-key-from-env
   local i; for i in $(seq 1 30); do [ "$(windows)" -ge 1 ] 2>/dev/null && break; sleep 1; done; sleep 6
 }
