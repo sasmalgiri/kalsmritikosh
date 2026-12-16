@@ -21,7 +21,7 @@ sign-off therefore remains an open owner item, disclosed here.
 | Item | Record |
 |---|---|
 | Branch | `investigations-next` |
-| 3D work | `ad83bc4b` … `ebe9c375` (stages 1–7, §6.2 resolver, gaps 1–2), docs after it; the frozen candidate commit is in `docs/RELEASE_CANDIDATE.md` |
+| 3D work | `ad83bc4b` … `ebe9c375` (stages 1–7, §6.2 resolver, gaps 1–2), then `bb152322` (auto-orbit power policy), `9106a559` (the three defects the on-screen walk found), `2cd9b862` (the walk, its evidence, these documents); the frozen candidate commit is in `docs/RELEASE_CANDIDATE.md` |
 | Schemes | `Kalsmritikosh` (macOS app; tests `KalsmritikoshTests`), `KalsmritikoshViewer` (iPhone/iPad app; tests `KalsmritikoshViewerTests`, `KalsmritikoshViewerUITests`) |
 | Shared code | `SyncCore/CaseDomain/SpatialMap/` (snapshot, camera, curves, layout, evidence rules, budget), `SyncCore/SpatialMapUI/` (Metal renderer, shaders, surface, shell, labels, list, strings) — in both apps |
 | Hosts | `Kalsmritikosh/UI/MacSpatialAdapter.swift`, `KalsmritikoshViewer/ViewerSpatialAdapter.swift` |
