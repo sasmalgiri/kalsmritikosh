@@ -46,6 +46,11 @@ online_on() {   # Settings ▸ Online: the own key, the terms, Turn on AI (idemp
   texts | grep -q "Online mode is off" && { echo "FAIL Online mode is still off"; return 1; }
   return 0
 }
+answer_lines() {   # the sheet's text after the question <q> (its answer and evidence lines), one per line
+  sheet_texts | grep -v "^AXGroup|||\|^AXImage|||\|^AXScrollBar\|^AXValueIndicator\|^AXButton||Help for" \
+    | awk -v q="$1" 'index($0, "AXStaticText|||" q)==1 {p=1} p' \
+    | grep "^AXStaticText\|^AXButton||Source" | cut -d'|' -f3,4 | sed 's/^|//' | awk '!seen[$0]++' | grep -vxF "$1"
+}
 sheet_busy() { sheet_texts | grep -q "Reconstructing from your archive\|^AXBusyIndicator"; }
 ask_one() {   # ask_one <id> <question> <file>: type into the open Ask sheet, wait for the answer (up to 12 min), append it
   local id="$1" q="$2" file="$3" before t=0
@@ -58,19 +63,23 @@ ask_one() {   # ask_one <id> <question> <file>: type into the open Ask sheet, wa
   front; osascript -e 'tell application "System Events" to keystroke "a" using command down' >/dev/null 2>&1; keycode 51 0.3
   typed "$q"; keycode 36 2
   sleep 2; "$AXQ" dump 2>/dev/null | grep "^AXTextField" | grep "ask.question" | grep -qF "$q" && { echo "    (resending $id)"; keycode 36 2; }
+  # The sheet keeps only the latest answers in the accessibility tree (a lazy list), so a count of answers stops rising
+  # and every question waited for the cap (the 540 s / 720 s of runs 1–3 were the harness, not the app). Done = this
+  # question's text is in the sheet with an answer line after it and nothing busy; then up to 3 min more for the second
+  # AI check to finish, so the captured text is final.
   t=0
   while [ "$t" -lt 720 ]; do
-    [ "$(sheet_texts | grep -c 'ask.answer.copy')" -gt "$before" ] && ! sheet_busy && break
+    answer_lines "$q" | grep -qE "^(AI's conclusion|Investigations Made Easy can't|Search results|\(The AI's conclusion|No statement)" && ! sheet_busy && break
     sleep 5; t=$((t+5))
   done
+  local w=0
+  while answer_lines "$q" | grep -q "^Second AI check: .*under way" && [ "$w" -lt 180 ]; do sleep 5; w=$((w+5)); done
   sleep 3
   {
     echo; echo "### $id — $q"; echo; echo "_answered in about ${t}s_"; echo
-    sheet_texts | grep -v "^AXGroup|||\|^AXImage|||\|^AXScrollBar\|^AXValueIndicator\|^AXButton||Help for" \
-      | awk -v q="$q" 'index($0, "AXStaticText|||" q)==1 {p=1} p' \
-      | grep "^AXStaticText\|^AXButton||Source" | cut -d'|' -f3,4 | sed 's/^|//' | awk '!seen[$0]++' \
-      | grep -v "^$q$" | grep -E "^(AI's conclusion|Investigations Made Easy can't|Search results|Confidence:|Answer status|Source [0-9]+:|[0-9]+ documents cited|[0-9]+ passages may contradict|Second AI check|\(The AI's conclusion)" \
+    answer_lines "$q" | grep -E "^(AI's conclusion|Investigations Made Easy can't|Search results|No statement|Confidence:|Answer status|Source [0-9]+:|[0-9]+ documents cited|[0-9]+ passages may contradict|Second AI check|\(The AI's conclusion)" \
       | head -24 | sed 's/^/> /'
+    [ "$t" -ge 720 ] && echo "> (harness: no answer line within 720 s)"
   } >> "$file"
 }
 
@@ -109,9 +118,11 @@ for cid in "${CASES[@]}"; do
   echo "- intake: $(texts | grep -o '[0-9]* document(s) added to the case[^|]*' | head -1)" >> "$file"
   # Auto-fill with the once-per-case permission; wait until the progress line is gone
   click_id case.autoFill && sleep 4 && press "Allow for this case" && echo "auto-fill allowed"
-  for i in $(seq 1 40); do sleep 10; texts | grep "^AXProgressIndicator" | grep -q "Auto-filling\|AI reading" || break; done
+  # Wait for Auto-fill's own result line (runs 1–3 read it while "Auto-filling the case… 0/4" was still showing).
+  for i in $(seq 1 60); do sleep 10; texts | grep -q "Auto-filled\|Auto-fill found nothing\|Auto-fill stopped" && break; done
+  echo "  auto-fill waited $((i*10))s"
   sleep 3; shot "$cid-02-autofill"
-  echo "- auto-fill: $(texts | grep -o 'Auto-filled[^|]*' | head -1)" >> "$file"
+  echo "- auto-fill: $(texts | grep -oE 'Auto-fill(ed| found)[^|]*' | head -1)" >> "$file"
   echo >> "$file"; echo "## Questions" >> "$file"
   click_id case.ask.open || { echo "FAIL $cid: Ask"; quit_app; continue; }
   sleep 2
