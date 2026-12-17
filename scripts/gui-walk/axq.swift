@@ -276,6 +276,53 @@ case "drag":
     usleep(150_000)
     post(.leftMouseUp, b)
     print("dragged")
+case "rightclickat":
+    // axq rightclickat <x> <y> → a real secondary click at that screen point (the 3D map's record menu)
+    guard args.count > 3, let x = Double(args[2]), let y = Double(args[3]) else { exit(2) }
+    let p = CGPoint(x: x, y: y)
+    let src = CGEventSource(stateID: .hidSystemState)
+    CGEvent(mouseEventSource: src, mouseType: .mouseMoved, mouseCursorPosition: p, mouseButton: .right)?.post(tap: .cghidEventTap)
+    usleep(150_000)
+    for t in [CGEventType.rightMouseDown, .rightMouseUp] {
+        let e = CGEvent(mouseEventSource: src, mouseType: t, mouseCursorPosition: p, mouseButton: .right)
+        e?.setIntegerValueField(.mouseEventClickState, value: 1)
+        e?.post(tap: .cghidEventTap)
+        usleep(80_000)
+    }
+    print("clicked")
+case "holddrag":
+    // axq holddrag <x1> <y1> <x2> <y2> [holdMs] → press, stay still for holdMs (default 800), then drag and release: the 3D
+    // map's pick-up-and-carry (owner 2026-12-17). With x2 = x1 and y2 = y1 it is a long press released in place.
+    guard args.count > 5, let x1 = Double(args[2]), let y1 = Double(args[3]), let x2 = Double(args[4]), let y2 = Double(args[5]) else { exit(2) }
+    let hold = args.count > 6 ? (UInt32(args[6]) ?? 800) : 800
+    let a = CGPoint(x: x1, y: y1), b = CGPoint(x: x2, y: y2)
+    let src = CGEventSource(stateID: .hidSystemState)
+    func post(_ type: CGEventType, _ p: CGPoint, from last: CGPoint? = nil) {
+        guard let e = CGEvent(mouseEventSource: src, mouseType: type, mouseCursorPosition: p, mouseButton: .left) else { return }
+        if type != .mouseMoved { e.setIntegerValueField(.mouseEventClickState, value: 1) }
+        if let last {
+            e.setIntegerValueField(.mouseEventDeltaX, value: Int64((p.x - last.x).rounded()))
+            e.setIntegerValueField(.mouseEventDeltaY, value: Int64((p.y - last.y).rounded()))
+        }
+        e.post(tap: .cghidEventTap)
+    }
+    post(.mouseMoved, a)
+    usleep(300_000)
+    post(.leftMouseDown, a)
+    usleep(hold * 1000)
+    var last = a
+    if a != b {
+        for k in 1...24 {
+            let t = Double(k) / 24
+            let q = CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
+            post(.leftMouseDragged, q, from: last)
+            last = q
+            usleep(35_000)
+        }
+        usleep(250_000)
+    }
+    post(.leftMouseUp, b)
+    print("dragged")
 case "setval", "value":
     // axq setval <id|label> <number> → sets a slider's value through accessibility (the 3D map's Depth slider);
     // axq value <id|label>           → prints the slider's value
