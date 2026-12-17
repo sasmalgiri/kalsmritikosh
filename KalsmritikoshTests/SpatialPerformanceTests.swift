@@ -44,18 +44,24 @@ struct SpatialPerformanceTests {
     /// `n` records and `m` connections: a spanning chain plus deterministic cross links (no self-links, no duplicates),
     /// placed as the phone places a board (radial from the first record, separation pass, depth lanes per source family).
     static func graph(_ n: Int, _ m: Int) throws -> (SpatialSnapshot, placeSeconds: Double) {
-        let nodes = (0..<n).map { i in
-            SpatialNode(id: id(i), kind: kinds[i % kinds.count], title: "Record \(i)", subtitle: "Source \(i % 17)",
-                        state: i % 23 == 0 ? .missing : .established, origins: [OriginKey(type: "record", recordID: "r\(i)")],
-                        placement: SpatialPlacement(u: 0, v: 0, depth: 0), radius: 30 + Double(i % 5) * 2,
-                        sourceGroup: "family\(i % 12)")
+        // Built in typed steps: the one-expression closure timed out the type checker on hosted CI (run 49828082009).
+        func node(_ i: Int) -> SpatialNode {
+            let state: SpatialNodeState = i % 23 == 0 ? .missing : .established
+            let origin = OriginKey(type: "record", recordID: "r\(i)")
+            let radius: Double = 30 + Double(i % 5) * 2
+            return SpatialNode(id: id(i), kind: kinds[i % kinds.count], title: "Record \(i)", subtitle: "Source \(i % 17)",
+                               state: state, origins: [origin], placement: SpatialPlacement(u: 0, v: 0, depth: 0),
+                               radius: radius, sourceGroup: "family\(i % 12)")
         }
+        let nodes: [SpatialNode] = (0..<n).map(node)
         var pairs = Set<[Int]>(), links: [SpatialLink] = []
         func add(_ a: Int, _ b: Int) {
             guard a != b, links.count < m, pairs.insert([a, b]).inserted else { return }
-            links.append(SpatialLink(id: SpatialID(caseID: "perf", originType: "link", recordID: "l\(links.count)"), from: id(a), to: id(b),
-                                     relation: "Records", directed: true, state: links.count % 19 == 0 ? .unresolved : .established,
-                                     basis: [OriginKey(type: "citation", recordID: "c\(links.count)")]))
+            let k = links.count
+            let state: SpatialLinkState = k % 19 == 0 ? .unresolved : .established
+            let linkID = SpatialID(caseID: "perf", originType: "link", recordID: "l\(k)")
+            let basis = OriginKey(type: "citation", recordID: "c\(k)")
+            links.append(SpatialLink(id: linkID, from: id(a), to: id(b), relation: "Records", directed: true, state: state, basis: [basis]))
         }
         for i in 1..<max(n, 1) { add((i - 1) / 2, i) }
         // Cross links: each round joins every record to the one `d` places on (d = 2, 3, …), so pairs never repeat.

@@ -488,8 +488,16 @@ public nonisolated enum CaseSettlementRule {
     static func check(_ key: (String, String, Decimal), invoices: [(reference: String, amount: Decimal, currency: String)],
                       lines all: [Line], result: CaseSettlementResult, statementComplete: Bool) -> CaseDuplicatePaymentCheck {
         let (ref, cur, amount) = key
-        let copies = invoices.filter { $0.reference == ref && $0.currency == cur && $0.amount == amount }.count
-        let debits = all.map(\.kept).filter { $0.direction == .debit && $0.reference == ref && $0.currency == cur && $0.amount == amount }
+        // Typed predicate: the one-line form took > 1 s to type-check (hosted CI fails such expressions).
+        let sameInvoice: ((reference: String, amount: Decimal, currency: String)) -> Bool = { i in
+            guard i.reference == ref, i.currency == cur else { return false }
+            return i.amount == amount
+        }
+        let copies = invoices.filter(sameInvoice).count
+        let debits = all.map(\.kept).filter { o in
+            guard o.direction == .debit, o.reference == ref, o.currency == cur else { return false }
+            return o.amount == amount
+        }
         let debitIDs = debits.map(\.id)
         let full = result.credits.filter { $0.state == .fullReversal }
         let reversed = debitIDs.filter { id in full.contains { $0.originalObservationID == id } }
