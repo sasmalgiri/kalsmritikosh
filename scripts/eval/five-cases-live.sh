@@ -46,13 +46,21 @@ online_on() {   # Settings ▸ Online: the own key, the terms, Turn on AI (idemp
   texts | grep -q "Online mode is off" && { echo "FAIL Online mode is still off"; return 1; }
   return 0
 }
-ask_one() {   # ask_one <id> <question> <file>: type into the open Ask sheet, wait for the answer (up to 9 min), append it
+sheet_busy() { sheet_texts | grep -q "Reconstructing from your archive\|^AXBusyIndicator"; }
+ask_one() {   # ask_one <id> <question> <file>: type into the open Ask sheet, wait for the answer (up to 12 min), append it
   local id="$1" q="$2" file="$3" before t=0
+  # Run 3 of 2026-12-17: a question typed while the previous answer was still being written was not sent (Return is
+  # ignored while the app is busy) and the next question was appended to it. So: wait until the sheet is idle, clear the
+  # field, type, and press Return again if the field still holds the question.
+  while sheet_busy && [ "$t" -lt 720 ]; do sleep 5; t=$((t+5)); done
   before=$(sheet_texts | grep -c "ask.answer.copy")
   focus_id ask.question || true
+  front; osascript -e 'tell application "System Events" to keystroke "a" using command down' >/dev/null 2>&1; keycode 51 0.3
   typed "$q"; keycode 36 2
-  while [ "$t" -lt 540 ]; do
-    [ "$(sheet_texts | grep -c 'ask.answer.copy')" -gt "$before" ] && break
+  sleep 2; "$AXQ" dump 2>/dev/null | grep "^AXTextField" | grep "ask.question" | grep -qF "$q" && { echo "    (resending $id)"; keycode 36 2; }
+  t=0
+  while [ "$t" -lt 720 ]; do
+    [ "$(sheet_texts | grep -c 'ask.answer.copy')" -gt "$before" ] && ! sheet_busy && break
     sleep 5; t=$((t+5))
   done
   sleep 3
@@ -84,8 +92,20 @@ for cid in "${CASES[@]}"; do
   for _ in $(seq 1 10); do [ "$(windows)" -ge 2 ] 2>/dev/null && break; sleep 1; done
   front; osascript -e 'tell application "System Events" to keystroke "g" using {command down, shift down}' >/dev/null; sleep 1.5
   typed "$dir/"; keycode 36 2; key a 1; keycode 36 2
-  wait_text "added to the case" 90 && echo "documents added" || echo "WARN $cid: no 'added to the case' line"
-  sleep 20; shot "$cid-01-case"
+  # Files from outside the library: the import asks once whether the AI may label passages and write summary cards
+  # (the investigator's AI path says yes; about $0.08 for 30 KB). The INV-104 run never saw this sheet — its documents
+  # were already read from the library folder.
+  for _ in $(seq 1 20); do
+    if sheet_texts | grep -q "Use AI while importing"; then press "Use AI for this import" && echo "import with AI allowed"; break; fi
+    texts | grep -q "added to the case" && break
+    sleep 1
+  done
+  if wait_text "added to the case" 180; then echo "documents added"; else
+    echo "FAIL $cid: the documents were not added (no 'added to the case' line) — case skipped"; shot "$cid-00-add-failed"; quit_app; continue
+  fi
+  # the import's reading (and the AI's labelling) finishes before Auto-fill is asked
+  for _ in $(seq 1 30); do texts | grep -q "not read\|Reading your files" && sleep 5 || break; done
+  sleep 10; shot "$cid-01-case"
   echo "- intake: $(texts | grep -o '[0-9]* document(s) added to the case[^|]*' | head -1)" >> "$file"
   # Auto-fill with the once-per-case permission; wait until the progress line is gone
   click_id case.autoFill && sleep 4 && press "Allow for this case" && echo "auto-fill allowed"
@@ -103,6 +123,8 @@ for cid in "${CASES[@]}"; do
     ask_one "$qid" "$qt" "$file"
     shot "$cid-q-$qid"
   done
+  # the whole conversation as the sheet holds it, so every answer can be read back whatever the moment of capture
+  sheet_texts > "$OUT/$cid/sheet-dump.txt" 2>/dev/null
   click_id case.ask.done || keycode 53 1; sleep 1
   # the money report, when the case has money figures (the rule export; AI not involved)
   mkdir -p "$OUT/$cid/exports"
