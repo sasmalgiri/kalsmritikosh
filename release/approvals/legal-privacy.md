@@ -4,7 +4,17 @@ Decision: ACCEPTED
 By: Owner (publisher) — decision of 2026-12-12, given in writing to the agent and recorded in `SHIP_DECISIONS.md`; this file was written by the agent (Claude) from that decision, not signed by the owner in it
 Role: owner
 Date: 2026-12-12
-Commit: b58b8755049014b5ec36616cb1c9772920887b45
+Commit: 6245396cd2befe13cbd9e5f59096d3909ccf0e89
+
+Re-pointed by the agent (Claude), 2026-12-17, to 6245396c (= 8d53f136 plus two test files), which replaces b58b8755. What changed since, as it bears on
+privacy: (1) the 3D Orbit map (owner 2026-12-15) draws the case's already-authorised records on this device's GPU — no
+network API and no logging in the shipped 3D code (SpatialRecoveryTests.noNetworkNoLogging), camera state never written
+to the ledger, only IDs and labels on the GPU; (2) the "may contradict this answer" search of an answer made in a case now
+reads only that case's authorised documents (it could quote another case's documents — a privacy improvement); (3) money
+records Auto-fill added stay out of the figures until a person accepts them; (4) a DEBUG-only launch option for live
+evaluations (`--ui-walk-own-key-from-env`, compiled out of Release — `#if DEBUG`, gate no-debug-boot-args-in-release);
+(5) wording fixes. No change to what is sent, to whom, the permission sheets, their wording, the relay, the privacy
+copy, the encryption or the erasure. The note below for b58b8755 applies unchanged.
 
 Re-pointed by the agent (Claude), 2026-12-15, to b58b8755, which replaces 5964fbd6 (withdrawn the same day): it adds only
 the consent fix in `Kalsmritikosh/UI/ConsentSheets.swift` (which copy of the AI permission sheet is shown and which may

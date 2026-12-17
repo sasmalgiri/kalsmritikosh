@@ -1,6 +1,26 @@
 # Evidence — output routes retested in the GUI (gate `output-routes`) — AGENT walk, partial
 
-Candidate: b58b8755049014b5ec36616cb1c9772920887b45
+Candidate: 6245396cd2befe13cbd9e5f59096d3909ccf0e89
+Walked by: AGENT (Claude), not a person, 2026-12-17, Debug build made by Xcode from the committed tree at 8d53f136
+(no local changes) (walked on 8d53f136; the candidate 6245396c differs from it only in two test files — SettlementRuleTests and CaseWorkspacePackageATests — so the app, extension, viewer and relay code walked are the candidate's), throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.
+Scripts: `scripts/gui-walk-l1.sh` and `scripts/gui-walk-routes.sh` (full), 10:40–11:10 IST, window 1440 × 846. Evidence:
+`docs/evidence/gui-walk-2026-12-17/routes/routes-output.txt`, SHA-256 of every export in `routes-exports-sha256.txt`.
+
+**Status on 8d53f136: INCOMPLETE — routes walk 80 passed, 4 failed; the same four as on b58b8755; four routes not walked.**
+
+| # | Result on 8d53f136 |
+|---|---|
+| 1–4, 19, 42–47, 49, 50, 53, 54 | PASS (L1 walk) |
+| 5–17, 20–23, 26–39, 48, 51, 52 | PASS (routes walk) |
+| 40 | FAIL in the walk's own check, environment: DEVONthink is not installed; the app saved the note in its container and said where |
+| 18, 24, 25, 41 | not walked (as before) |
+
+Map story pointer checks stay open and unclassified: the hover card, Space Quick look and the drag-to-link editor did not
+respond to the walk's synthetic pointer (as on b58b8755); a person's pointer check is the remaining evidence.
+
+## Record on b58b8755 (previous candidate, kept)
+
+Earlier candidate line: b58b8755049014b5ec36616cb1c9772920887b45
 Walked by: AGENT (Claude), not a person — `scripts/gui-walk-l1.sh` and `scripts/gui-walk-routes.sh` (full, then the
 subsets `mapstory-hover,mapstory-link,jobs,datalab` and `datalab`), 2026-12-15 15:30–16:55 IST, Debug build from the
 working tree at b58b8755 (the two walk-script fixes below uncommitted at the time, committed with this record; no app

@@ -1,6 +1,32 @@
 # Evidence — hosted CI on the candidate (gate `ci`)
 
-Candidate: b58b8755049014b5ec36616cb1c9772920887b45
+Candidate: 6245396cd2befe13cbd9e5f59096d3909ccf0e89
+Recorded by: agent (Claude), 2026-12-17, from `gh run view 49999230092` and the build-and-test, ios-viewer-tests and
+release-build job logs (read from GitHub through `gh api`, not from console text).
+
+**Status: PASS** — every job of the full run on the candidate commit itself concluded success; two jobs on their second
+attempt (failed jobs re-run in the same run), as below.
+
+### Full run on 6245396c — run 49999230092
+
+Run: https://github.com/sasmalgiri/kalsmritikosh/actions/runs/49999230092 — workflow "Build + Guards", head SHA
+6245396cd2befe13cbd9e5f59096d3909ccf0e89, full mode, 2026-12-17 07:16 → 12:17 UTC (attempt 2), concluded **success**.
+
+| Job | Conclusion |
+|---|---|
+| ci-mode, architecture-guards, build-for-testing | success (attempt 1) |
+| test-batch (1) … test-batch (10) | success, all ten (attempt 1, 08:05–09:15) |
+| build-and-test | success (attempt 1) — "result=Passed total=7674 executed=7625 passed=7620 failed=0 skipped=49 (floor=3836)" |
+| ios-app-build, migration-matrix, parser-fixtures, report-receipt-integrity, sensitive-export | success (attempt 1) |
+| ios-viewer-tests | attempt 1 **failure**: 122 of 123 — `ViewerUITests.testLeavingAndReturningKeepsTheAppUsable` waited 10 s for `.runningBackground` after Home; the simulator can go straight to background-suspended. Viewer code unchanged since the two runs before, where it passed. Attempt 2: **success**, "total=123 passed=123 failed=0" |
+| release-build | attempt 1 **cancelled** at its 150-minute limit inside the whole-module optimizer (RELEASE-WATCH sample at 1 h: `SILPassManager::runFunctionPasses` → `BottomUpFunctionOrder::DFS`, a slow optimise, not a known hang). Attempt 2: **success** in 2 h 27 min (09:49–12:17) — earlier Release builds 1 h 57 (f52bd9bc) and 2 h 05 (b58b8755); the margin under the limit is thin |
+
+Follow-ups committed after the candidate (CI and test only, no app code): the UI test accepts either background state;
+the release-build limit raised so a slow runner does not cancel a good build.
+
+## Record on b58b8755 (previous candidate, kept)
+
+Earlier candidate line: b58b8755049014b5ec36616cb1c9772920887b45
 Recorded by: agent (Claude), 2026-12-15, from `gh run view 49512679592` and the build-and-test job log (read from GitHub
 through `gh api`, not from console text).
 

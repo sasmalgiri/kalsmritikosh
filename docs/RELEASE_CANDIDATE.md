@@ -5,9 +5,64 @@ Unsigned digests identify compiled code and are supporting evidence only; the su
 build, whose identifiers the *owner* records in `release/approvals/distribution-archive.md`. Release status is the output of
 `bash scripts/release-check.sh` — currently **BLOCKED**.
 
-## Current candidate (2026-12-15, evening; combined macOS + iOS, schema v236) — agent-frozen; unit, simulator, CI and agent GUI-walk tested
+## Current candidate (2026-12-17; combined macOS + iOS with the 3D map, schema v236) — agent-frozen; unit, simulator, CI, agent GUI-walk and live-AI tested
 
-Candidate: b58b8755049014b5ec36616cb1c9772920887b45
+Candidate: 6245396cd2befe13cbd9e5f59096d3909ccf0e89
+
+Supersedes b58b8755 (below). Everything in that section and the ones it refers to (bundle identifiers, versions,
+toolchain, models, relay, owner decisions) carries over unless stated here.
+
+| Field | Value |
+|---|---|
+| Commit | `6245396c` on `investigations-next` (PR #169), pushed 2026-12-17 |
+| Schema | **v236** (unchanged) |
+| Apps | as b58b8755: Mac `ecosanskritiinnovation.Kalsmritikosh` 1.0 (1), iPhone/iPad `ecosanskritiinnovation.KalsmritikoshViewer` 1.0 (1). Project file and relay unchanged since b58b8755; the CI workflow gained the Metal toolchain step (3D shaders) |
+| Local changes not in the candidate | none at freeze (the release records below are committed after it) |
+
+### What 6245396c adds since b58b8755 (32 commits)
+
+- **3D Orbit map** (owner 2026-12-15: "with 3d we will release it"): stages 1–7 of the 3D kit — Metal renderer in both
+  apps (MetalKit, shared `SyncCore/SpatialMapUI`), interaction, live Mac and iPhone/iPad maps from the authorised
+  projection/board, one shared settlement rule (§6.2) for the phone board and the Mac, recovery to 2D/List, auto-orbit off
+  under Low Power Mode or heat, flag on by default (the map opens in 2D until the person picks 3D Orbit). Record:
+  `docs/3d/STATUS.md`, `docs/3d/REVIEW_PACKET.md`; on-screen Mac walk 57/57 (`docs/3d/evidence/mac-live/`).
+- **Investigator runs with the AI** (owner's key): INV-104 7/7 (`docs/evidence/investigator-run-2026-12-16/`), then five
+  solved cases in five subjects — **38 of 40 correct, none confidently wrong**
+  (`docs/evidence/five-cases-2026-12-17/README.md`). Fixes from them: auto-filled money stays out of the figures until
+  accepted; AI kinds for hinted statement rows by reference; slash-joined identifiers; the "may contradict" search kept
+  inside the case; no time estimate from a coarse job's first step (dee10e04); quote-checked answers no longer say their
+  confidence details are missing; follow-up questions not wrapped in questions (830da72c).
+- **CI repairs**: the test target's type-check timeout (b6d546cf), the "(s)" plural and a missing English plural
+  (3f3badd1), the paravirtual-GPU recovery test (8d53f136), two tests (6245396c: the English singular; a UUID-flaky check).
+
+### Verification on this commit
+
+| What | Result |
+|---|---|
+| Hosted CI, full run on `6245396c` (run 49999230092) | attempt 1: guards, build-for-testing, **test-batch 1–10 and build-and-test success (7,674 tests, 7,625 executed, 0 failed, 49 skipped, floor 3,836)**, ios-app-build, migration-matrix, parser-fixtures, report-receipt-integrity, sensitive-export success; ios-viewer-tests failed one UI test (`testLeavingAndReturningKeepsTheAppUsable`: the app reached the background suspended state, not `.runningBackground`, within 10 s — viewer code unchanged since it passed on the two runs before); release-build cancelled at its 150-minute limit inside the whole-module optimizer (`BottomUpFunctionOrder`, RELEASE-WATCH sample at 1 h; earlier Release builds 1 h 57 – 2 h 05). Attempt 2 (failed jobs re-run): ios-viewer-tests **success** (123 tests); release-build **success** in 2 h 27 min (`release/approvals/ci.md`) |
+| Agent GUI walks on a Debug build of 8d53f136 (= the candidate's app code; 6245396c adds two test files) — `docs/evidence/gui-walk-2026-12-17/` | consent walk **8/8**; L1 acceptance walk **47 passed, 0 failed**, 2 stated limits; routes walk **80 passed, 4 failed** — the same four as on b58b8755 (route 40: DEVONthink not installed; the map story's hover card, Space Quick look and drag-to-link did not respond to the synthetic pointer) |
+| Live AI (owner's evaluation key, Opus 5.5) | five solved cases, 40 questions: 38 correct, 1 partly, 1 correct conclusion withheld, 0 wrong; 5–65 s per question (`docs/evidence/five-cases-2026-12-17/README.md`) |
+| Simulation journeys | all six plan journeys pass on 8d53f136; the known StoreKit test-environment failure `billingRetryWithGrace…`; relay unchanged (58/58 as recorded on b58b8755) |
+| Touching suites (Mac host) | SettlementRule (3 suites), SpatialPerformance, ViewerSpatialJourney, SpatialEvidenceJourney, ChronologyOriginal 38/38; AnswerPresentation + UnifiedPathNewFeature 15/15; LocalizationCatalogue + LocalizationConcept + MoneyAwaitingReview 13/13; SpatialRecovery 3/3; SettlementRule + MoneyAwaitingReview 21/21; CaseWorkspace 7/7 |
+| Guards, l10n | `bash ci/guards/run-all.sh` clean; `scripts/l10n/l10n.py check` 0 problems |
+| Release check (2026-12-17, after these records) | `bash scripts/release-check.sh --candidate 6245396c…`: **BLOCKED**, 11 PASS, 0 FAIL, 7 OPEN, exit 1. PASS: guards, claims, schema-pin, fair-eval, no-debug-boot-args-in-release, ci, candidate-packet, acceptance-case-ui, simulation-journeys, relay-host-configured, legal-privacy. OPEN: ui-consent-and-plans (SHIP-13, owner, TestFlight), output-routes (routes 18, 24, 25, 41 not walked; 40 container limit; the map pointer checks), persona-journeys-distribution, distribution-archive, testflight, storekit (signed builds), publisher-decision (owner) |
+
+### Not done on this commit — owner steps before release
+
+As for b58b8755 (items 1–7 of 6985bbe0: device runs D01–D08, signing/archive/upload/TestFlight for both apps, the
+encryption questionnaire, publishing the privacy and support pages, the App Privacy answer, App Store Connect products,
+the relay sandbox check), SHIP-13, routes 18, 24, 25 and 41 and the map story pointer checks by a person, the owner's
+binding decision to submit (`release/approvals/publisher-decision.md`), and for the 3D map: iPhone/iPad and older-Mac
+recordings, the Release Metal library in a signed archive for each platform, and the visual sign-off against the HTML
+reference (waived checks stay disclosed as not done — owner 2026-12-12).
+
+Open findings recorded, not changed (product decisions): the case-wide "Conflicts: N" under every answer; "may
+contradict" counts saturating at 5; duplicate rule/AI money records awaiting review; one correct date conclusion withheld
+by the verifier (`docs/evidence/five-cases-2026-12-17/README.md`).
+
+## Previous candidate (2026-12-15, evening; combined macOS + iOS, schema v236) — agent-frozen; unit, simulator, CI and agent GUI-walk tested (history)
+
+Candidate line at the time: b58b8755049014b5ec36616cb1c9772920887b45
 
 Supersedes 5964fbd6 (below, withdrawn the same day) and 6985bbe0. Everything in those sections (bundle identifiers,
 versions, toolchain, models, relay, owner decisions) carries over unless stated here.

@@ -1,6 +1,17 @@
 # Evidence — the acceptance case walked through the UI (gate `acceptance-case-ui`) — AGENT walk
 
-Candidate: b58b8755049014b5ec36616cb1c9772920887b45
+Candidate: 6245396cd2befe13cbd9e5f59096d3909ccf0e89
+Walked by: AGENT (Claude), not a person, 2026-12-17, Debug build made by Xcode from the committed tree at 8d53f136
+(no local changes) (walked on 8d53f136; the candidate 6245396c differs from it only in two test files — SettlementRuleTests and CaseWorkspacePackageATests — so the app, extension, viewer and relay code walked are the candidate's), throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.
+Script: `scripts/gui-walk-l1.sh`, 10:30–10:40 IST, window 1440 × 846. Evidence: `docs/evidence/gui-walk-2026-12-17/l1/l1-output.txt`.
+
+**Result on 8d53f136: 47 passed, 0 failed, 2 stated limits** — the same steps and the same two limits as on b58b8755
+(money without AI keeps the found amount "not yet classified"; the rules find no contradiction pair and say that this does
+not prove the documents agree). Routes 1–4, 19, 42–47, 49, 50, 53 and 54 passed in the same walk.
+
+## Record on b58b8755 (previous candidate, kept)
+
+Earlier candidate line: b58b8755049014b5ec36616cb1c9772920887b45
 Walked by: AGENT (Claude), not a person — `scripts/gui-walk-l1.sh`, 2026-12-15 15:55–16:15 IST. Build: Debug, made by
 Xcode from the working tree at b58b8755 (only the two walk-script fixes of `scripts/gui-walk-routes.sh` uncommitted; no
 app code differs), launched by the script with `--ui-test --acceptance-case --ui-walk-simulated-plan=aiIncluded`

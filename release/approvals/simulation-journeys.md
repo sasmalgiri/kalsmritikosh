@@ -1,6 +1,17 @@
 # Evidence — simulated end-to-end journeys per plan (gate `simulation-journeys`)
 
-Candidate: b58b8755049014b5ec36616cb1c9772920887b45
+Candidate: 6245396cd2befe13cbd9e5f59096d3909ccf0e89
+Re-run on the candidate: agent (Claude), 2026-12-17 11:19 IST, on 8d53f136 (committed tree, no local changes) (walked on 8d53f136; the candidate 6245396c differs from it only in two test files — SettlementRuleTests and CaseWorkspacePackageATests — so the app, extension, viewer and relay code walked are the candidate's), Xcode MCP
+`RunSomeTests`, Debug test host, no network, StoreKit through the local SKTestSession: `PurchaseStoreKitTests` (with the
+nested `PlanJourneySimulationTests`) + `CaseReadBudgetTests` — 26 tests, 25 passed, 1 failed. **All six plan journeys
+pass** and all eight CaseReadBudgetTests pass; the one failure is the StoreKit test-environment failure
+`billingRetryWithGraceKeepsAccessUntilGraceEnds` ("expected grace, got .subscribed"), as on every candidate since it was
+recorded. No billing, metering or relay code changed since b58b8755 (`git diff b58b8755 8d53f136 -- relay` empty); relay
+`npm test` 58/58 as recorded there.
+
+## Record on b58b8755 (previous candidate, kept)
+
+Earlier candidate line: b58b8755049014b5ec36616cb1c9772920887b45
 Re-run on the candidate: agent (Claude), 2026-12-15 17:02 IST, on b58b8755 (committed tree; Xcode MCP `RunSomeTests`, Debug test host, no network, StoreKit through the local SKTestSession): `PurchaseStoreKitTests` (with the nested `PlanJourneySimulationTests`) + `CaseReadBudgetTests` — 26 tests, 25 passed, 1 failed. **All six plan journeys pass** and all eight CaseReadBudgetTests pass; the one failure is again the StoreKit test-environment failure `billingRetryWithGraceKeepsAccessUntilGraceEnds` ("expected grace, got .subscribed"). b58b8755 changes, since the run on 4b2a20a5 below, only which permission-sheet copy may decline on dismiss (ConsentSheets.swift) — no billing, metering or relay code. Relay unchanged since that run (`npm test` 58/58 at 08:17 IST).
 
 ## Record on 5964fbd6 (candidate withdrawn 2026-12-15, kept)
