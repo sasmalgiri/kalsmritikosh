@@ -4,7 +4,14 @@ Decision: ACCEPTED
 By: Owner (publisher) — decision of 2026-12-12, given in writing to the agent and recorded in `SHIP_DECISIONS.md`; this file was written by the agent (Claude) from that decision, not signed by the owner in it
 Role: owner
 Date: 2026-12-12
-Commit: 6245396cd2befe13cbd9e5f59096d3909ccf0e89
+Commit: 7113960262da87d6b9ac84d0d0d3bc88c6b0b3c7
+
+Re-pointed by the agent (Claude), 2026-12-18, to 71139602, which replaces 6245396c. What changed, as it bears on privacy: the
+3D map's record menu, carrying, full screen and the phone's long-press menu (owner 2026-12-17) — on-device only, no network
+API, no logging in the 3D code (SpatialRecoveryTests.noNetworkNoLogging); a note or dispute about a map record is an ordinary
+case note in the ledger (its reference names the record), erased and exported like every case note; the phone's case screens
+now keep their own navigation stack and the touched 3D surface answers the tap. No change to what is sent, to whom, the
+permission sheets, the relay, the privacy copy, encryption or erasure. The note below for 6245396c applies unchanged.
 
 Re-pointed by the agent (Claude), 2026-12-17, to 6245396c (= 8d53f136 plus two test files), which replaces b58b8755. What changed since, as it bears on
 privacy: (1) the 3D Orbit map (owner 2026-12-15) draws the case's already-authorised records on this device's GPU — no

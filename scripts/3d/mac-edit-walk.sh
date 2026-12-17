@@ -190,6 +190,8 @@ keycode 53 2; sleep 2
 [ "$(windows)" -le "$w0" ] 2>/dev/null && pass "Esc leaves full screen (the window closes)" || { fail "Esc leaves full screen"; click_id map3d.fullScreen.exit; sleep 2; }
 texts | grep -q "|$SURFACE|" && pass "the case window has its 3D map back" || fail "the case window has its 3D map back"
 shot 70-back
+# Leave the map as a person finds it: the 2D / 3D choice is remembered on this Mac (other walks expect 2D).
+press "2D" >/dev/null 2>&1; sleep 1
 quit_app
 echo "screenshots: $OUT"
 echo "$([ $fails -eq 0 ] && echo ALL PASSED || echo "$fails FAILED") ($passes passed)"

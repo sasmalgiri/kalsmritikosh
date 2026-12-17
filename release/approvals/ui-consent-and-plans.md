@@ -1,6 +1,18 @@
 # Evidence — permission sheet, plan picker, credit meter, offline search results walked in the GUI (gate `ui-consent-and-plans`)
 
-Candidate: 6245396cd2befe13cbd9e5f59096d3909ccf0e89
+Candidate: 7113960262da87d6b9ac84d0d0d3bc88c6b0b3c7
+Walked by: AGENT (Claude), not a person, 2026-12-17/18, Debug build made by Xcode from the committed tree at 71139602 (the
+working tree held only evidence files), throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing
+sent or bought.
+Script: `docs/evidence/gui-walk-2026-12-15/walk-consent.sh` (`SKIP_PLANS=1`). Evidence: `docs/evidence/gui-walk-2026-12-17b/consent/walk-output.txt`.
+
+**Agent part on 71139602: 8 passed, 0 failed.**
+
+**Status: INCOMPLETE** until the owner step SHIP-13 (the credit meter on a real AI plan in TestFlight).
+
+## Record on 6245396c (previous candidate, kept)
+
+Earlier candidate line: 6245396cd2befe13cbd9e5f59096d3909ccf0e89
 Walked by: AGENT (Claude), not a person, 2026-12-17, Debug build made by Xcode from the committed tree at 8d53f136
 (no local changes) (walked on 8d53f136; the candidate 6245396c differs from it only in two test files — SettlementRuleTests and CaseWorkspacePackageATests — so the app, extension, viewer and relay code walked are the candidate's), throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.
 Script: `docs/evidence/gui-walk-2026-12-15/walk-consent.sh` (`SKIP_PLANS=1`), 10:28 IST. Evidence:

@@ -1,6 +1,18 @@
 # Evidence — the acceptance case walked through the UI (gate `acceptance-case-ui`) — AGENT walk
 
-Candidate: 6245396cd2befe13cbd9e5f59096d3909ccf0e89
+Candidate: 7113960262da87d6b9ac84d0d0d3bc88c6b0b3c7
+Walked by: AGENT (Claude), not a person, 2026-12-17/18, Debug build made by Xcode from the committed tree at 71139602 (the
+working tree held only evidence files), throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing
+sent or bought.
+Script: `scripts/gui-walk-l1.sh`. Evidence: `docs/evidence/gui-walk-2026-12-17b/l1/l1-output.txt` (and `l1-output-run1.txt`).
+
+**Result on 71139602: 48 passed, 0 failed, 1 stated limit** (money without AI keeps the found amount "not yet classified").
+A first run passed 46 with route 46 (print the relationship table: no PDF saved from the print preview) failing; the re-run
+passed it — the print panel's timing, no change to printing in this candidate.
+
+## Record on 6245396c (previous candidate, kept)
+
+Earlier candidate line: 6245396cd2befe13cbd9e5f59096d3909ccf0e89
 Walked by: AGENT (Claude), not a person, 2026-12-17, Debug build made by Xcode from the committed tree at 8d53f136
 (no local changes) (walked on 8d53f136; the candidate 6245396c differs from it only in two test files — SettlementRuleTests and CaseWorkspacePackageATests — so the app, extension, viewer and relay code walked are the candidate's), throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.
 Script: `scripts/gui-walk-l1.sh`, 10:30–10:40 IST, window 1440 × 846. Evidence: `docs/evidence/gui-walk-2026-12-17/l1/l1-output.txt`.

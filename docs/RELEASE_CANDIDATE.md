@@ -5,9 +5,54 @@ Unsigned digests identify compiled code and are supporting evidence only; the su
 build, whose identifiers the *owner* records in `release/approvals/distribution-archive.md`. Release status is the output of
 `bash scripts/release-check.sh` — currently **BLOCKED**.
 
-## Current candidate (2026-12-17; combined macOS + iOS with the 3D map, schema v236) — agent-frozen; unit, simulator, CI, agent GUI-walk and live-AI tested
+## Current candidate (2026-12-18; combined macOS + iOS, the 3D map with its record menu, carrying and full screen, schema v236) — agent-frozen; unit, simulator, CI and agent GUI-walk tested
 
-Candidate: 6245396cd2befe13cbd9e5f59096d3909ccf0e89
+Candidate: 7113960262da87d6b9ac84d0d0d3bc88c6b0b3c7
+
+Supersedes 6245396c (below), whose sections carry over unless stated here.
+
+| Field | Value |
+|---|---|
+| Commit | `71139602` on `investigations-next` (PR #169), pushed 2026-12-17 |
+| Schema | **v236** (unchanged — no migration) |
+| Apps | as 6245396c; project file and relay unchanged |
+| Local changes not in the candidate | none at freeze (the release records are committed after it) |
+
+### What 71139602 adds since 6245396c
+
+- **3D map editing and full screen** (owner 2026-12-17, "before release"): Mac — own full-screen window (Esc), the record
+  menu (right-click, Control-click or hold: Focus, Trace, Open source, Pin, Hide from this view, Add note…, Mark disputed…,
+  Link to…), hold-and-drag to move (the 2D map moves too; Undo), drop on another to open the link editor; notes and
+  disputes as case notes naming the record, a hand-drawn line revised to doubtful; refusals in a recorded state or a closed
+  case. iPhone/iPad — full screen (iPad with Done; the iPhone page hides the tab bar), long-press menu with Focus, Trace,
+  Open source, Open record; the map opens framed on every record. Evidence: `docs/evidence/3d-editing-2026-12-17/`.
+- **iPhone fixes found on the simulator** (older than this work): Back inside a case skipped the case (each case now has its
+  own navigation stack); a tap on a record's picture never selected it (the touched 3D surface now answers the pick).
+- CI: the release-build limit 150 → 210 minutes; the iOS background-state UI test accepts either background state (573e0dba).
+
+### Verification on this commit
+
+| What | Result |
+|---|---|
+| Hosted CI, full run on `71139602` (run 50113275021) | **success, every job, first attempt** (`release/approvals/ci.md`) |
+| Touching suites (Mac host) | the 91 suites touching the changed types 638 passed, 0 failed; the 3D suites 61/61; new SpatialArrange 7, MacSpatialEditing 4, SpatialGlyphPick 2 (also on the iOS 27 simulator) |
+| Agent GUI walks on a Debug build of 71139602 (`docs/evidence/gui-walk-2026-12-17b/`) | consent **8/8**; L1 acceptance **48 passed, 0 failed**, 1 stated limit; routes **82 passed, 2 failed** (route 40: DEVONthink not installed; the 2D map's drag-to-link under the synthetic pointer) — the hover card and Space Quick look now pass |
+| 3D editing walks | Mac `scripts/3d/mac-edit-walk.sh` 23 passed, 1 walk-check artefact explained; iPhone 18 Pro and iPad Pro 13 simulators (iOS 27): every check passed (`docs/evidence/3d-editing-2026-12-17/README.md`) |
+| Simulation journeys | all six plan journeys pass; the known StoreKit test-environment failure `billingRetryWithGrace…` |
+| Guards, l10n | `bash ci/guards/run-all.sh` clean; `scripts/l10n/l10n.py check` 0 problems |
+| Release check (2026-12-18, after these records) | `bash scripts/release-check.sh --candidate 71139602…`: **BLOCKED**, 11 PASS, 0 FAIL, 7 OPEN — the same seven owner and person gates as 6245396c |
+
+### Not done on this commit — owner steps before release
+
+As for 6245396c (devices D01–D08, signing/archive/TestFlight, encryption questionnaire, privacy pages, App Privacy, App Store
+Connect products, relay sandbox check, SHIP-13, routes 18/24/25/41 and the 2D drag-to-link by a person, the binding decision
+to submit), plus real iPhone/iPad/Mac checks of the 3D editing. The owner's adaptive high-detail 3D assignment of
+2026-12-17 (`Kalsmritikosh_Adaptive_3D_Agent.md`) is NOT in this candidate: it asks for its own feature branch with the
+enhanced path off for release, and its asset kit is not yet available here.
+
+## Previous candidate (2026-12-17; combined macOS + iOS with the 3D map, schema v236) — agent-frozen; unit, simulator, CI, agent GUI-walk and live-AI tested (history)
+
+Candidate line at the time: 6245396cd2befe13cbd9e5f59096d3909ccf0e89
 
 Supersedes b58b8755 (below). Everything in that section and the ones it refers to (bundle identifiers, versions,
 toolchain, models, relay, owner decisions) carries over unless stated here.

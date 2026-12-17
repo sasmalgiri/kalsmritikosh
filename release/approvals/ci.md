@@ -1,6 +1,20 @@
 # Evidence — hosted CI on the candidate (gate `ci`)
 
-Candidate: 6245396cd2befe13cbd9e5f59096d3909ccf0e89
+Candidate: 7113960262da87d6b9ac84d0d0d3bc88c6b0b3c7
+Recorded by: agent (Claude), 2026-12-18, from `gh run view 50113275021` (read from GitHub through `gh api`).
+
+**Status: PASS** — every job of the full run on the candidate commit itself concluded success, all on the first attempt.
+
+### Full run on 71139602 — run 50113275021
+
+Run: https://github.com/sasmalgiri/kalsmritikosh/actions/runs/50113275021 — workflow "Build + Guards", head SHA 7113960262da87d6b9ac84d0d0d3bc88c6b0b3c7,
+full mode, concluded **success**: architecture-guards, ci-mode, build-for-testing, test-batch (1) … (10), build-and-test,
+ios-app-build, ios-viewer-tests, release-build (within the 210-minute limit set in 573e0dba), migration-matrix,
+parser-fixtures, report-receipt-integrity, sensitive-export.
+
+## Record on 6245396c (previous candidate, kept)
+
+Earlier candidate line: 6245396cd2befe13cbd9e5f59096d3909ccf0e89
 Recorded by: agent (Claude), 2026-12-17, from `gh run view 49999230092` and the build-and-test, ios-viewer-tests and
 release-build job logs (read from GitHub through `gh api`, not from console text).
 

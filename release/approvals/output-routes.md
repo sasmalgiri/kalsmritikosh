@@ -1,6 +1,29 @@
 # Evidence — output routes retested in the GUI (gate `output-routes`) — AGENT walk, partial
 
-Candidate: 6245396cd2befe13cbd9e5f59096d3909ccf0e89
+Candidate: 7113960262da87d6b9ac84d0d0d3bc88c6b0b3c7
+Walked by: AGENT (Claude), not a person, 2026-12-17/18, Debug build made by Xcode from the committed tree at 71139602 (the
+working tree held only evidence files), throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing
+sent or bought.
+Scripts: `scripts/gui-walk-l1.sh` and `scripts/gui-walk-routes.sh`. Evidence: `docs/evidence/gui-walk-2026-12-17b/routes/routes-output.txt`,
+SHA-256 of every export in `routes-exports-sha256.txt`.
+
+**Status on 71139602: INCOMPLETE — routes walk 82 passed, 2 failed; four routes not walked.**
+
+| # | Result on 71139602 |
+|---|---|
+| 1–4, 19, 42–47, 49, 50, 53, 54 | PASS (L1 walk) |
+| 5–17, 20–23, 26–39, 48, 51, 52 | PASS (routes walk) |
+| 40 | FAIL in the walk's own check, environment: DEVONthink is not installed; the app saved the note in its container and said where |
+| 18, 24, 25, 41 | not walked (as before) |
+
+Map story pointer checks: the hover card and Space Quick look now PASS; the 2D drag-to-link editor did not open for the
+synthetic pointer (open, unclassified; the 3D map's drop-to-link opened its editor in `docs/evidence/3d-editing-2026-12-17`).
+A first routes run failed 12 because an earlier editing walk had left the map on 3D Orbit (the 2D / 3D choice is remembered
+on this Mac): `routes-output-run1-map-left-in-3d.txt`; the editing walk now puts it back to 2D.
+
+## Record on 6245396c (previous candidate, kept)
+
+Earlier candidate line: 6245396cd2befe13cbd9e5f59096d3909ccf0e89
 Walked by: AGENT (Claude), not a person, 2026-12-17, Debug build made by Xcode from the committed tree at 8d53f136
 (no local changes) (walked on 8d53f136; the candidate 6245396c differs from it only in two test files — SettlementRuleTests and CaseWorkspacePackageATests — so the app, extension, viewer and relay code walked are the candidate's), throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.
 Scripts: `scripts/gui-walk-l1.sh` and `scripts/gui-walk-routes.sh` (full), 10:40–11:10 IST, window 1440 × 846. Evidence:
