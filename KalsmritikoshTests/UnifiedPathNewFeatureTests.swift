@@ -111,6 +111,14 @@ struct UnifiedPathNewFeatureTests {
         var asked = FollowUpSuggester.Input(question: "What else do the documents say about Asha Rao?")
         asked.people = ["Asha Rao"]
         #expect(!FollowUpSuggester.suggestions(asked).contains("What else do the documents say about Asha Rao?"))
+        // Five-case run 2026-12-17: a missing-evidence item that is a question is offered as itself, cut at a word.
+        var gap = FollowUpSuggester.Input(question: "Who sponsored the visas?")
+        gap.missingEvidence = ["What was the name of Prasad's company, and how much did he charge the workers for each visa?"]
+        let offered = FollowUpSuggester.suggestions(gap)
+        #expect(offered == ["What was the name of Prasad's company, and how much did he charge the workers for each…?"], "\(offered)")
+        var plain = FollowUpSuggester.Input(question: "Who paid?")
+        plain.missingEvidence = ["the payer"]
+        #expect(FollowUpSuggester.suggestions(plain) == ["What evidence is still missing about the payer?"])
         let dir = try Self.scratch("follow")
         defer { try? FileManager.default.removeItem(at: dir) }
         let state = await Self.booted(dir)

@@ -148,6 +148,12 @@ public enum AnswerPresentation {
         if answer.citations.isEmpty && answer.answerState != .notFound {
             return .failed(reason: "No supporting sources were attached to this answer. The answer text is shown unchanged.")
         }
+        // Five-case run 2026-12-17: the AI's quote-checked answer carries no expert ConfidenceReport — every statement was
+        // checked against its quote instead — so "The full confidence details were not produced" stood beside its
+        // "Confidence: strong" on every case answer. Its quote check is its evidence.
+        if answer.intentKind == VerifiedAnswerComposer.verifiedKind, !answer.citations.isEmpty {
+            return .complete
+        }
         if case .none = answer.report, !answer.citations.isEmpty {
             return .partial(reason: "The full confidence details were not produced for this answer.")
         }

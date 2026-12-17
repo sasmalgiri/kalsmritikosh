@@ -144,6 +144,21 @@ struct AnswerPresentationTests {
         #expect(AnswerPresentation.badge(for: makeAnswer(body: "b", answerText: "b", state: .unverified)) == .unverified)
     }
 
+    // — Five-case run 2026-12-17: the AI's quote-checked answer has no expert report; its quote check is its evidence —
+
+    @Test func quoteCheckedAnswerIsNotPartial() {
+        let checked = VerifiedAnswer(body: "AI's conclusion: x", answerText: "x", intentKind: VerifiedAnswerComposer.verifiedKind,
+                                     citations: [.init(objectID: UUID(), snippet: "x")], confidence: Confidence(0.7), source: .experts)
+        guard case .complete = AnswerPresentation.evidenceState(for: checked) else {
+            Issue.record("a quote-checked AI answer is shown as missing its confidence details"); return
+        }
+        // Any other answer without a report still says so.
+        let other = VerifiedAnswer(body: "x", answerText: "x", citations: [.init(objectID: UUID(), snippet: "x")], confidence: Confidence(0.7))
+        guard case .partial = AnswerPresentation.evidenceState(for: other) else {
+            Issue.record("an answer without its report must still say the details were not produced"); return
+        }
+    }
+
     // — GUI walk 2026-12-09 (2): the AI-off search results Ask and Ask about this case show carry no trace from the
     //   search; the composer marks them as its own, so the honest badge applies —
 
