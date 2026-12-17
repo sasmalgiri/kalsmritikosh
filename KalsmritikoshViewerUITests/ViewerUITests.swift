@@ -35,7 +35,12 @@ final class ViewerUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 20))
         XCUIDevice.shared.press(.home)
-        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10))
+        // The simulator may go straight to "background suspended" (CI run 49999230092): either background state counts.
+        let backgrounded = NSPredicate { _, _ in
+            app.state == .runningBackground || app.state == .runningBackgroundSuspended
+        }
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: backgrounded, object: nil)], timeout: 10), .completed,
+                       "the app went to the background (state \(app.state.rawValue))")
         app.activate()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
         // No saved archive and no case: nothing protected, so the archive tab shows setup (not content, not a stuck cover).

@@ -661,7 +661,9 @@ jobs:
     # app target, no hang) and 90 cancelled one in its CompileSwift step; 120.
     # 2026-12-11 (run 48731897063): the whole-module CompileSwift ran past 120 with no output (locally, Xcode 27: 14 min);
     # 150, and a compile watch samples the compiler from minute 60 so the log shows where it is.
-    timeout-minutes: 150
+    # 2026-12-17 (run 49999230092): with the 3D map, successful builds took 117–147 minutes and 150 cancelled one still in
+    # the optimiser (BottomUpFunctionOrder, not a hang); 210.
+    timeout-minutes: 210
     steps:
       - name: Checkout
         uses: actions/checkout@v5
