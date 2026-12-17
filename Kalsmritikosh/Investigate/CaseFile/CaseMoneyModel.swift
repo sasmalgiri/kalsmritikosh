@@ -1029,7 +1029,7 @@ public nonisolated enum CaseMoneyReport {
         let waiting = l.awaitingReviewRecords
         if !waiting.isEmpty {
             out += "\n_" + CaseReportText.format("report.money.awaitingReview",
-                "Auto-filled, awaiting your review — not in the figures above until you accept them: %@ record(s).", String(waiting.count)) + "_\n"
+                "Auto-filled, awaiting your review — not in the figures above until you accept them: %@.", String(waiting.count)) + "_\n"
             for r in waiting { out += "- \(r.display) — \(r.kind.label) — \(r.provenance)\n" }
         }
         out += "\n### " + CaseReportText.text("report.money.transactions", "Transactions") + "\n\n"

@@ -1952,5 +1952,5 @@
   "companion.disclosure.markSent": "記錄為已傳送",
   "companion.disclosure.markReceived": "記錄為已收到",
   "slice.fa.rev.account": "沖銷所在帳戶與其沖銷的款項不同",
-  "report.money.awaitingReview": "自動填入，等待您的審核 — 在您接受之前不計入上述數字：%@ 筆記錄。"
+  "report.money.awaitingReview": "自動填入，等待您的審核 — 在您接受之前不計入上述數字：%@。"
 }

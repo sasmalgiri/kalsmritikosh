@@ -1952,5 +1952,5 @@
   "companion.disclosure.markSent": "Enregistrer comme envoyé",
   "companion.disclosure.markReceived": "Enregistrer comme reçu",
   "slice.fa.rev.account": "L’extourne porte sur un autre compte que le mouvement qu’elle annule",
-  "report.money.awaitingReview": "Rempli automatiquement, en attente de votre vérification — hors des chiffres ci-dessus tant que vous ne l’acceptez pas : %@ enregistrement(s)."
+  "report.money.awaitingReview": "Rempli automatiquement, en attente de votre vérification — hors des chiffres ci-dessus tant que vous ne l’acceptez pas : %@."
 }

@@ -1952,5 +1952,5 @@
   "companion.disclosure.markSent": "Registrar como enviado",
   "companion.disclosure.markReceived": "Registrar como recebido",
   "slice.fa.rev.account": "O estorno está em uma conta diferente da do movimento que ele estorna",
-  "report.money.awaitingReview": "Preenchido automaticamente, aguardando sua revisão — fora dos valores acima até você aceitar: %@ registro(s)."
+  "report.money.awaitingReview": "Preenchido automaticamente, aguardando sua revisão — fora dos valores acima até você aceitar: %@."
 }

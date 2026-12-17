@@ -51008,6 +51008,24 @@
             }
           }
         },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld refund or reversal is linked to an invoice or claim. It does not settle it, and the payment it returns is not identified, so it is not subtracted — check it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld refunds or reversals are linked to an invoice or claim. They do not settle it, and the payment they return is not identified, so they are not subtracted — check them."
+                }
+              }
+            }
+          }
+        },
         "es" : {
           "variations" : {
             "plural" : {

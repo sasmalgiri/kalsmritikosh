@@ -1382,5 +1382,9 @@
  "Compared %lld documents on this Mac: %lld found by the rules.": {
   "one": "Compared %1$lld document on this Mac: %2$lld found by the rules.",
   "other": "Compared %1$lld documents on this Mac: %2$lld found by the rules."
+ },
+ "%lld refunds or reversals are linked to an invoice or claim. They do not settle it, and the payment they return is not identified, so they are not subtracted — check them.": {
+  "one": "%lld refund or reversal is linked to an invoice or claim. It does not settle it, and the payment it returns is not identified, so it is not subtracted — check it.",
+  "other": "%lld refunds or reversals are linked to an invoice or claim. They do not settle it, and the payment they return is not identified, so they are not subtracted — check them."
  }
 }

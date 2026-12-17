@@ -1952,5 +1952,5 @@
   "companion.disclosure.markSent": "Registrar como enviado",
   "companion.disclosure.markReceived": "Registrar como recibido",
   "slice.fa.rev.account": "La reversión está en otra cuenta distinta de la del movimiento que revierte",
-  "report.money.awaitingReview": "Rellenado automáticamente, pendiente de su revisión — no entra en las cifras anteriores hasta que lo acepte: %@ registro(s)."
+  "report.money.awaitingReview": "Rellenado automáticamente, pendiente de su revisión — no entra en las cifras anteriores hasta que lo acepte: %@."
 }

@@ -1952,5 +1952,5 @@
   "companion.disclosure.markSent": "발송으로 기록",
   "companion.disclosure.markReceived": "수신으로 기록",
   "slice.fa.rev.account": "취소 거래가 취소 대상 거래와 다른 계좌에 있습니다",
-  "report.money.awaitingReview": "자동 입력됨, 검토 대기 중 — 수락하기 전까지 위 수치에 포함되지 않음: %@건."
+  "report.money.awaitingReview": "자동 입력됨, 검토 대기 중 — 수락하기 전까지 위 수치에 포함되지 않음: %@."
 }

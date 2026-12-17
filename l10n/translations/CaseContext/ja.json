@@ -1952,5 +1952,5 @@
   "companion.disclosure.markSent": "送付済みとして記録",
   "companion.disclosure.markReceived": "受領済みとして記録",
   "slice.fa.rev.account": "取消が、取り消す対象の取引とは別の口座にあります",
-  "report.money.awaitingReview": "自動入力済み、ご確認待ち — 承認されるまで上の数字には含まれません: %@ 件。"
+  "report.money.awaitingReview": "自動入力済み、ご確認待ち — 承認されるまで上の数字には含まれません: %@。"
 }
