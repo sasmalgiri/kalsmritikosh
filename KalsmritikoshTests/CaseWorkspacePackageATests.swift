@@ -303,7 +303,10 @@ struct CaseWorkspaceTests {
         var state = CaseWorkspaceState()
         state.lastSource = CaseSourcePosition(objectID: rig.b.object, origin: .contradiction(id: rig.id, side: .b), revision: rig.b.version)
         CaseWorkspaceStore.save(state, caseID: rig.f.caseID, defaults: defaults)
-        let raw = String(decoding: try #require(defaults.data(forKey: CaseWorkspaceStore.key(rig.f.caseID))), as: UTF8.self)
+        let stored = String(decoding: try #require(defaults.data(forKey: CaseWorkspaceStore.key(rig.f.caseID))), as: UTF8.self)
+        // The identifiers are random UUIDs, and one can hold "650" by chance (CI run 49979688693): look past them.
+        let raw = stored.replacingOccurrences(of: #"[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}"#,
+                                              with: "<id>", options: .regularExpression)
         #expect(!raw.contains("650") && !raw.contains("invoice") && !raw.contains("quote") && !raw.contains("label"), "\(raw)")
         // The passage comes back from the ledger's contradiction, at the version it was opened at.
         let back = try #require(CaseWorkspaceStore.load(caseID: rig.f.caseID, defaults: defaults).lastSource)

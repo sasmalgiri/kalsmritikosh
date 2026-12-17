@@ -298,7 +298,8 @@ struct SettlementRuleConsumerTests {
         _ = try await f.file.recordMoney(caseID: f.caseID, input(.refund, "USD 300", "2026-01-12", "RF-1", settles: invoice), actor: "Ada")
         var (by, warnings) = try await f.file.moneyLedger(caseID: f.caseID).outcomes()
         #expect(by["USD"]?.outstanding.amount == 400, "the refund is not a payment of the invoice")
-        #expect(warnings.contains { $0.contains("refunds or reversals are linked to an invoice") })
+        // One refund: the English singular form (3f3badd1 added the plural forms the other ten languages had).
+        #expect(warnings.contains { $0.contains("1 refund or reversal is linked to an invoice") }, "\(warnings)")
         _ = try await f.file.recordMoney(caseID: f.caseID, input(.payment, "USD 600", "2026-01-20", "W-2", settles: invoice), actor: "Ada")
         (by, warnings) = try await f.file.moneyLedger(caseID: f.caseID).outcomes()
         #expect((by["USD"]?.outstanding.amount ?? 0) == 0)
