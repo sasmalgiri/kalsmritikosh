@@ -102,7 +102,7 @@ public nonisolated struct CaseEvidenceVerifier: Sendable {
     /// Verify one reference (as the case file stores it) with its passage, in `caseID`.
     public func verify(reference raw: String, passage: StudioEvidenceRef?, caseID: UUID) async -> CaseEvidenceVerification {
         switch CaseEvidenceReference.parse(raw) {
-        case .investigatorNote:
+        case .investigatorNote, .mapRecord:
             return CaseEvidenceVerification(support: .note, passage: nil)
         case .unresolved:
             return CaseEvidenceVerification(support: .unverified("the reference names no source version, exhibit or investigator note"), passage: passage)

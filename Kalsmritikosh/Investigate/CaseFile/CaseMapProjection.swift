@@ -960,12 +960,14 @@ public nonisolated enum CaseMapProjector {
             switch ref {
             case .sourceVersion(let v): fromNode = docNode(version: v, object: e.objectID)
             case .exhibit(let n): fromNode = exhibitByNumber[n].map { id(.exhibit, $0) }
-            case .investigatorNote, .unresolved: fromNode = nil
+            case .investigatorNote, .mapRecord, .unresolved: fromNode = nil
             }
             if fromNode == nil {
                 // A note or a reference that no longer resolves: its own node, labelled as what it is.
                 let nid = id(.allegationEvidence, e.id)
-                let isNote: Bool = { if case .investigatorNote = ref { return true }; return false }()
+                let isNote: Bool = {
+                    switch ref { case .investigatorNote, .mapRecord: return true; default: return false }
+                }()
                 add(CaseMapNode(id: nid, revision: nil, kind: isNote ? .note : .evidence,
                                 title: e.label ?? (isNote ? "Note on \(e.allegationID.uuidString.prefix(4))" : e.evidenceRef),
                                 wording: e.note ?? e.quote,
@@ -1115,11 +1117,13 @@ public nonisolated enum CaseMapProjector {
                     return nil } .map { [$0] } ?? [])
                 : e.citations
             let isNote = e.kind == .note
+            let disputes: Bool = { if isNote, case .mapRecord(_, true)? = e.evidenceRef.map(CaseEvidenceReference.parse) { return true }; return false }()
             var st = isNote ? CaseMapStatus(.unsupported, "Investigator's note — not documentary support")
                             : (refs.isEmpty ? CaseMapStatus(.unsupported, "An entry with no cited source") : status(of: e.support, version: refs.first?.sourceVersionID))
             if superseded { st = CaseMapStatus(.stale, "Carried from a result revision that is no longer the current one") }
             var node = CaseMapNode(id: nid, revision: e.originDigest, kind: isNote ? .note : .event,
-                            title: isNote ? "Note — \(String(e.text.prefix(60)))" : String(e.text.prefix(80)), wording: e.text,
+                            title: disputes ? "Disputed — \(String(e.text.prefix(56)))" : isNote ? "Note — \(String(e.text.prefix(60)))" : String(e.text.prefix(80)),
+                            wording: e.text,
                             status: st, review: carried(e.reviewState), sources: refs.map(source), author: .investigator(e.author),
                             recordedAt: e.createdAt, eventDate: isNote ? nil : e.eventDate,
                             history: attest.map { "\($0.state.rawValue.capitalized) by \($0.attestedBy) on \($0.attestedAt.formatted(date: .abbreviated, time: .omitted))" },
@@ -1596,6 +1600,20 @@ public nonisolated enum CaseMapProjector {
                 if let label = l.label?.trimmingCharacters(in: .whitespacesAndNewlines), !label.isEmpty { made.verb = label }
                 links[made.id] = made
             }
+        }
+
+        // Owner 2026-12-17 (3D editing): a note about one record is drawn beside it — "mentions", or "challenges" for a note
+        // saying the record is disputed. Every record exists by now; a note about a record no longer on the map links nothing.
+        for e in s.journal where e.kind == .note {
+            guard case .mapRecord(let key, let disputed)? = e.evidenceRef.map(CaseEvidenceReference.parse),
+                  let target = CaseMapNodeID(caseID: caseID, key: key), nodes[target] != nil else { continue }
+            let nid = id(.journal, e.id)
+            guard nodes[nid] != nil else { continue }
+            link(disputed ? .challenges : .mentions, nid, target, origins: [CaseMapOrigin(.journal, e.id.uuidString, revision: e.originDigest)],
+                 sources: [], by: .investigator(e.author), review: .notApplicable,
+                 status: CaseMapStatus(.unsupported, disputed ? "Disputed by \(e.author) — the investigator's note, not documentary support"
+                                                              : "Investigator's note — not documentary support"),
+                 basis: disputed ? "The note records that this item is disputed." : "The note is about this item.")
         }
 
         // Map story P5 — the AI's link proposals still waiting for a person, drawn as suggestions (violet, dashed, a sparkle):

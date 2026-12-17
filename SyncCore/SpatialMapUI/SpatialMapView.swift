@@ -19,6 +19,12 @@
 //  equivalent list (SpatialMapList) shows the same selection, direction, evidence, status, scope and actions, and is
 //  what VoiceOver reads for the surface.
 //
+//  Owner 2026-12-17 (3D editing): a record or connection's MENU opens on a secondary click (right or Control-click), a
+//  press held in place and let go, or M (keyboard) — Focus, Trace and Open source from the shell, then the host's own
+//  entries (`menuItems`). With `arranging` on, a held record can be CARRIED: a marker follows the pointer, saying "Move
+//  here" or "Link to …" for the record under it; letting go sends `.move` (its own depth lane) or `.link`. The host
+//  decides and writes through its audited paths; the shell never changes the case.
+//
 //  The scene is laid out off the main actor; a result whose request no longer matches (another scope, filter, width
 //  class or depth) is dropped. On a case switch or loss of authorisation (another case or permission epoch, or no
 //  snapshot) the frame, labels, pick table, candidates and the isolated trace are cleared at once.
@@ -50,6 +56,10 @@ public struct SpatialMapView<Fallback: View>: View {
     let fallback: Fallback
     var chrome: SpatialMapChrome = .standard
     @Binding var command: SpatialMapCommand?
+    /// The host's menu entries for a record or connection (nil: the shell's own Focus, Trace and Open source only).
+    let menuItems: ((SpatialID) -> [SpatialMenuItem])?
+    /// Whether a held record may be carried (moved or dropped on another to link). Off: holding only opens the menu.
+    let arranging: Bool
 
     @State private var failure: SpatialRenderFailure?
     @State private var attempt = 0
@@ -73,6 +83,11 @@ public struct SpatialMapView<Fallback: View>: View {
     /// handler runs, and that handler's generation bump would otherwise drop the finished build with nothing to follow it
     /// (found on screen 2026-12-16: documents added while 3D Orbit was open left the stage empty until the depth changed).
     @State private var clearEpoch = 0
+    /// The record or connection whose menu is open, and where.
+    @State private var menuTarget: SpatialID?
+    @State private var menuPoint = CGPoint.zero
+    /// The record being held or carried.
+    @State private var carry: SpatialCarry?
     @FocusState private var focused: Bool
     @AppStorage(SpatialMapFeature.previewShownKey) private var previewShown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -83,10 +98,11 @@ public struct SpatialMapView<Fallback: View>: View {
 
     public init(strings: SpatialMapStrings, snapshot: SpatialSnapshot?, state: Binding<SpatialViewState>,
                 trace: ((SpatialID) -> Set<SpatialID>)? = nil, chrome: SpatialMapChrome = .standard,
-                command: Binding<SpatialMapCommand?> = .constant(nil), onIntent: @escaping (SpatialIntent) -> Void,
+                command: Binding<SpatialMapCommand?> = .constant(nil), menuItems: ((SpatialID) -> [SpatialMenuItem])? = nil,
+                arranging: Bool = false, onIntent: @escaping (SpatialIntent) -> Void,
                 @ViewBuilder fallback: () -> Fallback) {
         self.strings = strings; self.snapshot = snapshot; self._state = state; self.trace = trace
-        self.chrome = chrome; self._command = command
+        self.chrome = chrome; self._command = command; self.menuItems = menuItems; self.arranging = arranging
         self.onIntent = onIntent; self.fallback = fallback()
     }
 
@@ -128,7 +144,7 @@ public struct SpatialMapView<Fallback: View>: View {
         case .list:
             VStack(spacing: 0) {
                 listBar
-                SpatialMapList(strings: strings, snapshot: visible, scopeLine: scopeLine, onIntent: intent, onFocus: nil)
+                SpatialMapList(strings: strings, snapshot: visible, scopeLine: scopeLine, onIntent: intent, onFocus: nil, menuItems: menuItems)
             }
         case .stage:
             stage
@@ -152,18 +168,21 @@ public struct SpatialMapView<Fallback: View>: View {
                     SpatialOverlay(scene: scene, camera: state.camera, selected: shown?.selected, showLabels: state.showLabels,
                                    cache: labelCache)
                         .allowsHitTesting(false)
+                    if let c = carry, c.moved { carryMarker(c) }
                 }
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(strings.surfaceLabel)
                 .accessibilityValue(scopeLine ?? "")
-                .accessibilityChildren { SpatialMapList.accessibilityRows(strings: strings, snapshot: visible, onIntent: intent, onFocus: focus) }
+                .accessibilityChildren { SpatialMapList.accessibilityRows(strings: strings, snapshot: visible, onIntent: intent, onFocus: focus,
+                                                                          menuItems: menuItems) }
                 overlays(compact: compact)
+                if let id = menuTarget, let s = shown, s.node(id) != nil || s.link(id) != nil { recordMenu(id, in: s) }
             }
             .focusable()
             .focused($focused)
             .focusEffectDisabled()
             .onKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow]) { press in arrow(press.key) }
-            .onKeyPress(characters: .init(charactersIn: "+=-[]lfhbto"), phases: .down) { press in key(press.characters) }
+            .onKeyPress(characters: .init(charactersIn: "+=-[]lfhbtom"), phases: .down) { press in key(press.characters) }
             .onKeyPress(.return) { openSource(); return .handled }
             .onKeyPress(.escape) { escape() }
             .onAppear { size = geo.size; state.reduceMotion = reduceMotion; if subsetFocus == nil { subsetFocus = visible?.selected } }
@@ -282,7 +301,8 @@ public struct SpatialMapView<Fallback: View>: View {
                 controls
             }
             if !compact {
-                Text(strings.hint + " · " + strings.depthNote).font(.caption).foregroundStyle(.secondary)
+                Text([strings.hint, menuItems == nil ? nil : strings.arrange.hint, strings.depthNote].compactMap { $0 }.joined(separator: " · "))
+                    .font(.caption).foregroundStyle(.secondary)
                     .padding(.horizontal, 6).padding(.vertical, 3)
                     .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 5))
                     .help(strings.keyboardHelp)
@@ -372,22 +392,167 @@ public struct SpatialMapView<Fallback: View>: View {
 
     private func handle(_ e: SpatialGestureEvent) {
         for a in machine.handle(e) {
-            if case .began = a { focused = true; candidates = [] }
-            if case .tap(let x, let y) = a { tap(x, y); continue }
-            state.apply(a, viewport: viewport())
+            switch a {
+            case .began: focused = true; candidates = []; menuTarget = nil; state.apply(a, viewport: viewport())
+            case .tap(let x, let y): tap(x, y)
+            case .hold(let x, let y): pickUp(x, y)
+            case .carry(let x, let y): carryTo(x, y)
+            case .release(let x, let y, let moved): release(x, y, moved: moved)
+            case .context(let x, let y): context(x, y)
+            case .carryCancelled: carry = nil
+            default: state.apply(a, viewport: viewport())
+            }
         }
     }
 
     private func tap(_ x: Double, _ y: Double) {
-        guard let scene else { return }
-        let hits = labelCache.hits(identity: scene.identity, camera: state.camera)
-        if let id = SpatialPicking.label(at: x, y, in: hits) { select(id); return }
-        guard let patch = link.pickPatch(at: CGPoint(x: x, y: y)) else { return }
-        switch SpatialPicking.resolve(patch, sceneGeneration: scene.generation, sceneIdentity: scene.identity, idForPick: scene.id(forPick:)) {
+        switch pick(x, y) {
         case .nothing: break
         case .hit(let id): select(id)
         case .choose(let ids): candidates = ids; candidatePoint = CGPoint(x: x, y: y)
         }
+    }
+
+    /// What is drawn at a point: a label first, then the depth-tested pick patch of the frame on screen.
+    private func pick(_ x: Double, _ y: Double) -> SpatialPickOutcome {
+        guard let scene else { return .nothing }
+        let hits = labelCache.hits(identity: scene.identity, camera: state.camera)
+        if let id = SpatialPicking.label(at: x, y, in: hits) { return .hit(id) }
+        guard let patch = link.pickPatch(at: CGPoint(x: x, y: y)) else { return .nothing }
+        return SpatialPicking.resolve(patch, sceneGeneration: scene.generation, sceneIdentity: scene.identity, idForPick: scene.id(forPick:))
+    }
+
+    /// One item at a point for a hold or a menu: the hit, or the first of several (the menu names it).
+    private func item(at x: Double, _ y: Double) -> SpatialID? {
+        switch pick(x, y) {
+        case .nothing: return nil
+        case .hit(let id): return id
+        case .choose(let ids): return ids.first
+        }
+    }
+
+    // MARK: Menu and carrying (owner 2026-12-17)
+
+    /// A press held in place picks up the record (or connection) under it and selects it; a connection is never carried.
+    private func pickUp(_ x: Double, _ y: Double) {
+        guard let id = item(at: x, y), let s = shown else { return }
+        select(id)
+        let start = scene?.centres[id].flatMap { state.camera.project($0, in: viewport()) }.map { CGPoint(x: $0.x, y: $0.y) }
+        carry = SpatialCarry(id: id, title: s.node(id)?.title ?? s.link(id)?.relation ?? "", isRecord: s.node(id) != nil,
+                             start: start ?? CGPoint(x: x, y: y), point: CGPoint(x: x, y: y))
+    }
+
+    private func carryTo(_ x: Double, _ y: Double) {
+        guard var c = carry, arranging, c.isRecord, let scene else { return }
+        c.moved = true
+        c.point = CGPoint(x: x, y: y)
+        let radii = Dictionary(uniqueKeysWithValues: (shown?.nodes ?? []).map { ($0.id, $0.radius) })
+        c.target = SpatialArrange.dropTarget(x: x, y: y, carried: c.id, centres: scene.centres, radii: radii,
+                                             camera: state.camera, in: viewport())
+        c.targetTitle = c.target.flatMap { shown?.node($0)?.title }
+        carry = c
+    }
+
+    /// Let go: in place, the menu; carried onto a record, the link editor; carried elsewhere, a move on its own depth lane.
+    private func release(_ x: Double, _ y: Double, moved: Bool) {
+        guard let c = carry else { return }
+        carry = nil
+        guard moved else { openMenu(c.id, at: CGPoint(x: x, y: y)); return }
+        guard arranging, c.isRecord, let n = shown?.node(c.id) else { return }
+        if let t = c.target {
+            onIntent(.link(from: c.id, to: t))
+        } else if let p = SpatialArrange.placement(dropAt: x, y, depth: n.placement.depth, spread: state.camera.spread,
+                                                   camera: state.camera, in: viewport()) {
+            onIntent(.move(c.id, to: p))
+        }
+    }
+
+    /// A secondary click: select what is there and open its menu.
+    private func context(_ x: Double, _ y: Double) {
+        guard let id = item(at: x, y) else { return }
+        select(id)
+        openMenu(id, at: CGPoint(x: x, y: y))
+    }
+
+    private func openMenu(_ id: SpatialID, at p: CGPoint) {
+        candidates = []
+        menuTarget = id
+        menuPoint = p
+    }
+
+    /// The menu: the shell's Focus, Trace and Open source, then the host's entries.
+    private func recordMenu(_ id: SpatialID, in s: SpatialSnapshot) -> some View {
+        let source = s.node(id)?.origins.first ?? s.link(id)?.basis.first
+        let host = menuItems?(id) ?? []
+        let rowHeight: CGFloat = chrome == .touch ? 44 : 26
+        let width: CGFloat = 260
+        let height = CGFloat(3 + host.count) * rowHeight + 60
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(s.node(id)?.title ?? s.link(id)?.relation ?? strings.arrange.menu).font(.headline).lineLimit(2)
+                    .accessibilityIdentifier("map3d.menu.title")
+                Spacer(minLength: 4)
+                Button { menuTarget = nil } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                        .frame(minWidth: chrome == .touch ? 44 : 22, minHeight: chrome == .touch ? 44 : 22)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).accessibilityLabel(strings.arrange.close).accessibilityIdentifier("map3d.menu.close")
+            }
+            .padding(.bottom, 4)
+            menuRow(SpatialMenuItem(id: "shell.focus", title: strings.focus, systemImage: "scope")) { focus(id) }
+            menuRow(SpatialMenuItem(id: "shell.trace", title: strings.trace, systemImage: "point.3.connected.trianglepath.dotted")) { isolate(id) }
+            menuRow(SpatialMenuItem(id: "shell.openSource", title: strings.openSource, systemImage: "doc.text.magnifyingglass",
+                                    enabled: source != nil)) { if let source { onIntent(.inspectSource(source)) } }
+            if !host.isEmpty { Divider().padding(.vertical, 2) }
+            ForEach(host) { item in menuRow(item) { onIntent(.menu(id, item: item.id)) } }
+        }
+        .padding(10)
+        .frame(width: width, alignment: .leading)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+        .shadow(radius: 6)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(strings.arrange.menu)
+        .accessibilityIdentifier("map3d.menu")
+        .offset(x: min(max(8, menuPoint.x + 8), max(8, size.width - width - 8)),
+                y: min(max(8, menuPoint.y + 8), max(8, size.height - height - 8)))
+    }
+
+    private func menuRow(_ item: SpatialMenuItem, _ action: @escaping () -> Void) -> some View {
+        Button {
+            menuTarget = nil
+            action()
+        } label: {
+            VStack(alignment: .leading, spacing: 1) {
+                Label(item.title, systemImage: item.systemImage)
+                if let note = item.note { Text(note).font(.caption2).foregroundStyle(.secondary) }
+            }
+            .frame(maxWidth: .infinity, minHeight: chrome == .touch ? 44 : 24, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!item.enabled)
+        .accessibilityIdentifier("map3d.menu." + item.id)
+    }
+
+    /// The carried record's marker: a dashed line from where it was, a ring at the pointer and what letting go will do.
+    private func carryMarker(_ c: SpatialCarry) -> some View {
+        let words = c.targetTitle.map(strings.arrange.linkTo) ?? strings.arrange.moveHere
+        return ZStack(alignment: .topLeading) {
+            Path { p in p.move(to: c.start); p.addLine(to: c.point) }
+                .stroke(Color.white.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+            Circle()
+                .strokeBorder(c.target == nil ? Color.white : Color.orange, lineWidth: 3)
+                .frame(width: 34, height: 34)
+                .position(c.point)
+            Text(c.title + " — " + words)
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 6).padding(.vertical, 3)
+                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 5))
+                .position(x: c.point.x, y: max(12, c.point.y - 30))
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     private func intent(_ i: SpatialIntent) {
@@ -452,6 +617,7 @@ public struct SpatialMapView<Fallback: View>: View {
         case "b": state.goBack(now: Self.now())
         case "t": if state.isolation != nil { restore() } else if let id = s.selected { isolate(id) }
         case "o": openSource()
+        case "m": if let id = s.selected { openMenu(id, at: CGPoint(x: size.width / 2 - 130, y: size.height / 3)) }
         default: return .ignored
         }
         return .handled
@@ -471,6 +637,8 @@ public struct SpatialMapView<Fallback: View>: View {
     }
 
     private func escape() -> KeyPress.Result {
+        if carry != nil { carry = nil; machine = SpatialGestureMachine(); return .handled }
+        if menuTarget != nil { menuTarget = nil; return .handled }
         if !candidates.isEmpty { candidates = []; return .handled }
         if state.isolation != nil { restore(); return .handled }
         if shown?.selected != nil { onIntent(.clearSelection); return .handled }
@@ -521,6 +689,8 @@ public struct SpatialMapView<Fallback: View>: View {
         labelCache.clear()
         SpatialTextWidths.shared.clear()
         candidates = []
+        menuTarget = nil
+        carry = nil
         // Nothing of the earlier case's view carries over (its trace, its Back stack, its framing, its subset).
         limit = SpatialMapBudget.initialLimit
         subsetFocus = nil
@@ -574,4 +744,17 @@ final nonisolated class SpatialBudgetCache: @unchecked Sendable {
         return v
     }
     func clear() { lock.lock(); stored = nil; lock.unlock() }
+}
+
+/// A record (or connection) held by a press: where it was drawn, where the pointer is, and the record under the pointer.
+struct SpatialCarry: Equatable {
+    let id: SpatialID
+    let title: String
+    /// Only records are carried; a held connection only opens its menu.
+    let isRecord: Bool
+    let start: CGPoint
+    var point: CGPoint
+    var moved = false
+    var target: SpatialID?
+    var targetTitle: String?
 }

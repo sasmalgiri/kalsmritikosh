@@ -2300,5 +2300,8 @@
  "map3d.subset": "Visualizzati %1$@ di %2$@ elementi e %3$@ di %4$@ collegamenti",
  "map3d.showMore": "Mostra altro",
  "map3d.setting.toggle": "Mappa 3D",
- "map3d.setting.note.touch": "Mostra «Apri mappa 3D» sotto il riepilogo della mappa di un caso. Disattivala per rimuovere la mappa 3D da questo dispositivo; il riepilogo e il suo elenco restano."
+ "map3d.setting.note.touch": "Mostra «Apri mappa 3D» sotto il riepilogo della mappa di un caso. Disattivala per rimuovere la mappa 3D da questo dispositivo; il riepilogo e il suo elenco restano.",
+ "map3d.menu": "Azioni",
+ "map3d.close": "Chiudi",
+ "map3d.done": "Fine"
 }

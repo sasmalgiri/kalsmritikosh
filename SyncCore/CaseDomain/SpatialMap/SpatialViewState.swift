@@ -67,6 +67,9 @@ public nonisolated struct SpatialViewState: Hashable, Sendable {
     public private(set) var autoOrbit = false
     public var showLabels = true
     public var bounds: SpatialBounds
+    /// Where Home and Fit go: the standard Home unless the host frames its own case (owner 2026-12-17: the iPhone/iPad map
+    /// is framed on its records so they are all on screen; set by the host with `frame(_:)`).
+    public private(set) var home: OrbitCamera = .home
     /// Reduce Motion: travel lands at once, no sweep, no auto-orbit. Turning it on stops what moves.
     public var reduceMotion: Bool {
         didSet { if reduceMotion { finishTravel(); autoOrbit = false } }
@@ -77,6 +80,13 @@ public nonisolated struct SpatialViewState: Hashable, Sendable {
     }
 
     public var isMoving: Bool { travel != nil || autoOrbit }
+
+    /// The host's own Home (a framing of its case). The camera moves there at once while the person has not moved it yet.
+    public mutating func frame(_ h: OrbitCamera) {
+        let untouched = camera == home && travel == nil && back.isEmpty && isolation == nil
+        home = h
+        if untouched { camera = h }
+    }
 
     // MARK: Direct manipulation (every one is "the user takes control")
 
@@ -93,7 +103,8 @@ public nonisolated struct SpatialViewState: Hashable, Sendable {
         case .pan(let dx, let dy): takeControl(); camera.pan(dx: dx, dy: dy, in: vp, limit: bounds.targetLimit)
         case .pinch(let s): takeControl(); camera.pinch(scale: s, limits: bounds.distance)
         case .wheel(let d): takeControl(); camera.wheel(delta: d, limits: bounds.distance)
-        case .tap: break
+        // Picks, holds, carries and menus are the shell's (they change no camera).
+        case .tap, .hold, .carry, .release, .context, .carryCancelled: break
         }
     }
 
@@ -147,7 +158,10 @@ public nonisolated struct SpatialViewState: Hashable, Sendable {
     /// Fit / Home: the opening framing and 100 % depth, keeping whole turns already made. The case, filters, reviews and
     /// evidence are not touched (they are not here).
     public mutating func fit(now: Double) {
-        let goal = (travel?.to ?? camera).homed()
+        let base = travel?.to ?? camera
+        var goal = home
+        // Keep the whole turns already made (Fit never spins the scene round).
+        goal.yaw = base.yaw - atan2(sin(base.yaw), cos(base.yaw)) + home.yaw
         setSpread(1)
         go(to: goal, now: now)
     }
@@ -186,7 +200,7 @@ public nonisolated struct SpatialViewState: Hashable, Sendable {
 
     /// Another case in this window: start again from Home (labels and Reduce Motion are the person's settings and stay).
     public mutating func reset() {
-        camera = .home
+        camera = home
         travel = nil
         back = []
         isolation = nil

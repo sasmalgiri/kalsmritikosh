@@ -287,7 +287,10 @@ public actor CaseFileRepository {
     /// The state a link has when no verification was run: a typed note is a note; anything that
     /// names a source is unverified until the service checks it.
     static func defaultSupport(for reference: String) -> CaseEvidenceSupport {
-        if case .investigatorNote = CaseEvidenceReference.parse(reference) { return .note }
+        switch CaseEvidenceReference.parse(reference) {
+        case .investigatorNote, .mapRecord: return .note
+        default: break
+        }
         return .unverified("linked without verification — re-verify")
     }
 

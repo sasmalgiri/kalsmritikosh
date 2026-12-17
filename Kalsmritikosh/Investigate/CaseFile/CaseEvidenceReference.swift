@@ -18,7 +18,14 @@ public nonisolated enum CaseEvidenceReference: Equatable, Sendable {
     case sourceVersion(UUID)
     case exhibit(String)
     case investigatorNote(String)
+    /// Owner 2026-12-17 (3D editing): an investigator's note about ONE map record ("record:person:<id>"), or a note saying
+    /// that record is disputed ("disputed:person:<id>"). `key` is the record's map key (CaseMapNodeID.key). A note, never
+    /// documentary support.
+    case mapRecord(key: String, disputed: Bool)
     case unresolved(String)
+
+    /// The stored reference of a note about a map record (`disputed`: the note says the record is disputed).
+    public static func mapRecord(_ key: String, disputed: Bool) -> String { (disputed ? "disputed:" : "record:") + key }
 
     public static func parse(_ raw: String) -> CaseEvidenceReference {
         let ref = raw.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -26,6 +33,10 @@ public nonisolated enum CaseEvidenceReference: Equatable, Sendable {
         if ref.lowercased().hasPrefix("exhibit:") {
             let number = ref.dropFirst("exhibit:".count).trimmingCharacters(in: .whitespaces)
             return number.isEmpty ? .unresolved(ref) : .exhibit(number)
+        }
+        for (prefix, disputed) in [("record:", false), ("disputed:", true)] where ref.lowercased().hasPrefix(prefix) {
+            let key = ref.dropFirst(prefix.count).trimmingCharacters(in: .whitespaces)
+            return key.contains(":") ? .mapRecord(key: key, disputed: disputed) : .unresolved(ref)
         }
         if ref.lowercased().hasPrefix("note:") {
             let text = ref.dropFirst("note:".count).trimmingCharacters(in: .whitespaces)
@@ -57,6 +68,8 @@ public nonisolated enum CaseEvidenceReference: Equatable, Sendable {
             return live ? nil : "no exhibit \(number) is on this case's register"
         case .investigatorNote:
             return nil
+        case .mapRecord(let key, _):
+            return CaseMapNodeID(caseID: caseID, key: key) == nil ? "it names no record of this case's map" : nil
         case .unresolved:
             return "it names no source version, exhibit or investigator note"
         }

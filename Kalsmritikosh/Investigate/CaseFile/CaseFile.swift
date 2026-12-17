@@ -271,7 +271,7 @@ public nonisolated struct AllegationEvidence: Identifiable, Sendable, Equatable 
     public var namesASource: Bool {
         switch CaseEvidenceReference.parse(evidenceRef) {
         case .sourceVersion, .exhibit: return true
-        case .investigatorNote, .unresolved: return false
+        case .investigatorNote, .mapRecord, .unresolved: return false
         }
     }
     /// The passage can be opened directly (it names a document).

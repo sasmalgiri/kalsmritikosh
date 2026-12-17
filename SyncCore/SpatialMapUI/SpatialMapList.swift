@@ -60,6 +60,8 @@ struct SpatialMapList: View {
     let scopeLine: String?
     let onIntent: (SpatialIntent) -> Void
     let onFocus: ((SpatialID) -> Void)?
+    /// The host's menu entries for a row (owner 2026-12-17): the same choices as the 3D record menu.
+    var menuItems: ((SpatialID) -> [SpatialMenuItem])? = nil
 
     static func symbol(_ s: SpatialNodeState) -> String {
         switch s {
@@ -100,12 +102,23 @@ struct SpatialMapList: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .contextMenu {
+            ForEach(menuItems?(r.id) ?? []) { item in
+                Button { onIntent(.menu(r.id, item: item.id)) } label: { Label(item.title, systemImage: item.systemImage) }
+                    .disabled(!item.enabled)
+            }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(r.name)
         .accessibilityValue(r.value)
         .accessibilityAddTraits(r.selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction(named: strings.trace) { onIntent(.trace(r.id)) }
         .accessibilityAction(named: strings.openSource) { open(r.id) }
+        .accessibilityActions {
+            ForEach((menuItems?(r.id) ?? []).filter(\.enabled)) { item in
+                Button(item.title) { onIntent(.menu(r.id, item: item.id)) }
+            }
+        }
     }
 
     private func open(_ id: SpatialID) {
@@ -116,7 +129,8 @@ struct SpatialMapList: View {
     /// The same rows as VoiceOver children of the 3D surface.
     @ViewBuilder
     static func accessibilityRows(strings: SpatialMapStrings, snapshot: SpatialSnapshot?, onIntent: @escaping (SpatialIntent) -> Void,
-                                  onFocus: @escaping (SpatialID) -> Void) -> some View {
+                                  onFocus: @escaping (SpatialID) -> Void,
+                                  menuItems: ((SpatialID) -> [SpatialMenuItem])? = nil) -> some View {
         let rows = snapshot.map(strings.rows) ?? []
         ForEach(rows) { r in
             Rectangle()
@@ -129,6 +143,12 @@ struct SpatialMapList: View {
                 .accessibilityAction(named: strings.trace) { onIntent(.trace(r.id)) }
                 .accessibilityAction(named: strings.openSource) {
                     if let key = snapshot?.node(r.id)?.origins.first ?? snapshot?.link(r.id)?.basis.first { onIntent(.inspectSource(key)) }
+                }
+                // Owner 2026-12-17: every menu entry the host offers is also a named VoiceOver action of the row.
+                .accessibilityActions {
+                    ForEach((menuItems?(r.id) ?? []).filter(\.enabled)) { item in
+                        Button(item.title) { onIntent(.menu(r.id, item: item.id)) }
+                    }
                 }
         }
     }

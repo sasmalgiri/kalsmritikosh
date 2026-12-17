@@ -2300,5 +2300,8 @@
  "map3d.subset": "正在显示 %2$@ 条记录中的 %1$@ 条、%4$@ 个关联中的 %3$@ 个",
  "map3d.showMore": "显示更多",
  "map3d.setting.toggle": "3D 地图",
- "map3d.setting.note.touch": "在案件地图摘要下方显示“打开 3D 地图”。关闭后将从此设备移除 3D 地图;摘要及其列表保留。"
+ "map3d.setting.note.touch": "在案件地图摘要下方显示“打开 3D 地图”。关闭后将从此设备移除 3D 地图;摘要及其列表保留。",
+ "map3d.menu": "操作",
+ "map3d.close": "关闭",
+ "map3d.done": "完成"
 }

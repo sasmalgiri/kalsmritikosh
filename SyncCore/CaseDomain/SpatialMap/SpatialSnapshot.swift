@@ -185,6 +185,25 @@ public nonisolated enum SpatialIntent: Hashable, Sendable {
     case inspectSource(OriginKey)
     case clearSelection
     case restorePreviousView
+    /// Owner 2026-12-17 (3D editing): the person chose the host's menu item `item` for this record or connection.
+    case menu(SpatialID, item: String)
+    /// A record was carried and let go here (its own depth lane): the host moves it through its audited layout, or refuses.
+    case move(SpatialID, to: SpatialPlacement)
+    /// A record was carried onto another: the host opens its link editor (nothing is linked until the person saves).
+    case link(from: SpatialID, to: SpatialID)
+}
+
+/// One entry of a record's or connection's menu that the HOST supplies (the shell adds Focus, Trace and Open source itself).
+/// Choosing it sends `.menu(id, item: id)`; a disabled entry says why in `note`.
+public nonisolated struct SpatialMenuItem: Hashable, Sendable, Identifiable {
+    public let id: String
+    public let title: String
+    public let systemImage: String
+    public let enabled: Bool
+    public let note: String?
+    public init(id: String, title: String, systemImage: String, enabled: Bool = true, note: String? = nil) {
+        self.id = id; self.title = title; self.systemImage = systemImage; self.enabled = enabled; self.note = note
+    }
 }
 
 public nonisolated struct SpatialSnapshot: Sendable, Equatable {

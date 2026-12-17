@@ -79,6 +79,8 @@ final class CaseMapWorkspaceModel {
     /// 3D kit §3 step 5 — the 3D map's camera and view settings for this window and case, in memory only (never written to
     /// the case, the workspace preference, the ledger, a sync event or the custody log).
     var spatialView = SpatialViewState()
+    /// Owner 2026-12-17: the 3D map is open in its own full-screen window (that window then presents the link editor).
+    var spatialFullScreen = false
 
     init(caseID: UUID, workspace: CaseWorkspaceHolder) { self.caseID = caseID; self.workspace = workspace }
 
@@ -1238,7 +1240,8 @@ final class CaseMapWorkspaceModel {
 
     func move(_ id: CaseMapNodeID, to point: CaseMapPoint, repository: CaseMapRepository?) async {
         if refuseInHistory() { return }
-        guard var p = placements[id] else { return }
+        // The Story draws from its own places: a record it placed but the live layout has not stored yet moves from there.
+        guard var p = placements[id] ?? displayPlacements[id] else { return }
         undoStack.append(.placements([id: p]))
         p.point = point
         placements[id] = p
@@ -1249,7 +1252,7 @@ final class CaseMapWorkspaceModel {
 
     func togglePin(_ id: CaseMapNodeID, repository: CaseMapRepository?) async {
         if refuseInHistory() { return }
-        guard var p = placements[id] else { return }
+        guard var p = placements[id] ?? displayPlacements[id] else { return }
         undoStack.append(.placements([id: p]))
         p.pinned.toggle()
         placements[id] = p

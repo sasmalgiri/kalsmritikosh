@@ -212,7 +212,7 @@ public nonisolated struct CaseReportReferences: Sendable {
         switch CaseEvidenceReference.parse(raw) {
         case .sourceVersion(let v): return cite(version: v, object: object, block: block)
         case .exhibit(let n): return CaseReportText.format("report.refs.exhibit", "exhibit %@", n)
-        case .investigatorNote: return CaseReportText.text("report.refs.note", "investigator's note")
+        case .investigatorNote, .mapRecord: return CaseReportText.text("report.refs.note", "investigator's note")
         case .unresolved(let s):
             // An old free-text reference is kept as written, unless it is an identifier: then it goes to the appendix.
             if UUID(uuidString: s) != nil || s.range(of: #"[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-"#, options: .regularExpression) != nil {

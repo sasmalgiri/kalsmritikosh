@@ -596,11 +596,34 @@ struct ViewerSpatialMapLink: View {
     let workspace: CaseWorkspace
     let caseID: UUID
     let focus: UUID
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var fullScreen = false
 
     var body: some View {
         if SpatialMapFeature.isEnabled() {
-            NavigationLink(ViewerText.text("map3d.open", "Open 3D map")) {
-                ViewerSpatialMapScreen(workspace: workspace, caseID: caseID, focus: focus)
+            if sizeClass == .regular {
+                // Owner 2026-12-17: on iPad the 3D map opens full screen (the whole display, the inspector beside it); Done
+                // returns to the case.
+                Button(ViewerText.text("map3d.open", "Open 3D map")) { fullScreen = true }
+                    .accessibilityIdentifier("map3d.open")
+                    .fullScreenCover(isPresented: $fullScreen) {
+                        NavigationStack {
+                            ViewerSpatialMapScreen(workspace: workspace, caseID: caseID, focus: focus)
+                                .toolbar {
+                                    ToolbarItem(placement: .cancellationAction) {
+                                        Button(ViewerText.text("map3d.done", "Done")) { fullScreen = false }
+                                            .accessibilityIdentifier("map3d.done")
+                                    }
+                                }
+                        }
+                    }
+            } else {
+                NavigationLink(ViewerText.text("map3d.open", "Open 3D map")) {
+                    // iPhone: the pushed page takes the whole screen (no tab bar under the map).
+                    ViewerSpatialMapScreen(workspace: workspace, caseID: caseID, focus: focus)
+                        .toolbar(.hidden, for: .tabBar)
+                }
+                .accessibilityIdentifier("map3d.open")
             }
         }
     }
@@ -619,11 +642,17 @@ struct ViewerSpatialMapScreen: View {
     @State private var command: SpatialMapCommand?
     @State private var opened: CaseDeepLink?
     @State private var problem: String?
+    /// The scene's size (the screen less the inspector), for framing the case's records (owner 2026-12-17).
+    @State private var sceneSize = CGSize.zero
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
         GeometryReader { geo in
             let layout = ViewerSpatialLayout.of(width: Double(geo.size.width), regular: sizeClass == .regular)
+            let area = CGSize(width: geo.size.width - (layout == .inspector ? ViewerSpatialLayout.inspectorWidth : 0), height: geo.size.height)
+            Color.clear.frame(width: 0, height: 0)
+                .onAppear { sceneSize = area; frame() }
+                .onChange(of: area) { _, s in sceneSize = s; frame() }
             if layout == .inspector {
                 HStack(spacing: 0) {
                     scene
@@ -647,9 +676,11 @@ struct ViewerSpatialMapScreen: View {
         if let problem, mapping == nil {
             Text(problem).foregroundStyle(.orange).padding().frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
+            // Owner 2026-12-17: hold a record or connection for its menu (Focus, Trace, Open source, then what this person's
+            // role may open). The phone does not edit the map in this release, so nothing is carried.
             SpatialMapView(strings: Self.strings, snapshot: shown, state: $viewState, chrome: .touch, command: $command,
-                           onIntent: handle) {
-                SpatialMapList(strings: Self.strings, snapshot: shown, scopeLine: nil, onIntent: handle, onFocus: nil)
+                           menuItems: menuItems, arranging: false, onIntent: handle) {
+                SpatialMapList(strings: Self.strings, snapshot: shown, scopeLine: nil, onIntent: handle, onFocus: nil, menuItems: menuItems)
             }
         }
     }
@@ -696,11 +727,19 @@ struct ViewerSpatialMapScreen: View {
             shown = m.snapshot
             problem = nil
             viewState.bounds = .scene(radius: SpatialLayout.sceneRadius(m.snapshot.nodes, spread: 1))
+            frame()
         case .unavailable(let u):
             // Authorisation lost or the case is gone: nothing of the earlier map stays on screen.
             mapping = nil; shown = nil; session = ViewerSpatialSession()
             problem = CaseWords.reason(u.reason)
         }
+    }
+
+    /// Home (and Fit) frames every record of the case on this screen; the camera goes there until the person moves it.
+    private func frame() {
+        guard let m = mapping, sceneSize.width >= 1, sceneSize.height >= 1 else { return }
+        let vp = SpatialViewport(width: Double(sceneSize.width), height: Double(sceneSize.height))
+        viewState.frame(SpatialArrange.framing(m.snapshot.nodes, spread: 1, in: vp, limits: viewState.bounds.distance))
     }
 
     private func select(_ id: SpatialID?) {
@@ -716,6 +755,22 @@ struct ViewerSpatialMapScreen: View {
         case .clearSelection: select(nil)
         case .inspectSource: open(.openSource)
         case .trace, .restorePreviousView: break
+        case .menu(let id, let item):
+            // The menu's own record: selected, then opened through the same reauthorisation as the panel's actions.
+            select(id)
+            guard let kind = ViewerSpatialActionKind(rawValue: item),
+                  let a = mapping?.actions(for: id).first(where: { $0.kind == kind }) else { return }
+            authorise(a.link)
+        case .move, .link:
+            break   // the phone does not edit the map in this release (arranging is off)
+        }
+    }
+
+    /// The menu entries this person's role allows for an item (Open source is the shell's own entry).
+    private func menuItems(_ id: SpatialID) -> [SpatialMenuItem] {
+        (mapping?.actions(for: id) ?? []).filter { $0.kind != .openSource }.map { a in
+            SpatialMenuItem(id: a.kind.rawValue, title: ViewerSpatialWords.action(a.kind),
+                            systemImage: a.kind == .reviewChange ? "exclamationmark.triangle" : "arrow.up.forward.square")
         }
     }
 
@@ -736,7 +791,7 @@ struct ViewerSpatialMapScreen: View {
     }
 
     static var strings: SpatialMapStrings {
-        SpatialMapStrings(
+        var s = SpatialMapStrings(
             surfaceLabel: ViewerText.text("map3d.a11y", "3D map of the case"),
             unavailable: ViewerText.text("map3d.unavailable", "The 3D map could not start on this device, so the list is shown."),
             retry: ViewerText.text("map3d.retry", "Retry"),
@@ -759,6 +814,8 @@ struct ViewerSpatialMapScreen: View {
             nodeState: nodeState, linkState: linkState, traceScope: traceScope, subsetScope: subsetScope,
             showMore: ViewerText.text("map3d.showMore", "Show more"),
             viewMenu: ViewerText.text("map3d.viewMenu", "View options"))
+        s.arrange = SpatialArrangeStrings(menu: ViewerText.text("map3d.menu", "Actions"), close: ViewerText.text("map3d.close", "Close"))
+        return s
     }
 
     static func subsetScope(_ records: Int, _ total: Int, _ links: Int, _ totalLinks: Int) -> String {

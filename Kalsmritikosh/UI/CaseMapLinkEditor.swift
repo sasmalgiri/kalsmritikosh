@@ -303,6 +303,15 @@ extension CaseMapWorkspaceModel {
         return true
     }
 
+    /// Owner 2026-12-17: a record carried onto another in the 3D map — the same editor as the 2D drag, as a sheet.
+    @discardableResult
+    func startLinkFrom3D(from: CaseMapNodeID, to: CaseMapNodeID) -> Bool {
+        guard from != to, canStartLink(from: from) else { return false }
+        hideCard()
+        linkEditor = CaseMapLinkEditorRequest(draft: CaseMapLinkDraft(from: from, to: to), anchor: nil)
+        return true
+    }
+
     /// What the link editor saves: a new line by hand (or, map story P5, a corrected AI suggestion).
     func saveFromEditor(_ d: CaseMapLinkDraft, mode: CaseMapLinkEditorRequest.Mode, repository: CaseMapRepository?, actor: String) async {
         linkEditor = nil

@@ -2300,5 +2300,8 @@
  "map3d.subset": "%1$@ von %2$@ Einträgen und %3$@ von %4$@ Verbindungen werden angezeigt",
  "map3d.showMore": "Mehr anzeigen",
  "map3d.setting.toggle": "3D-Karte",
- "map3d.setting.note.touch": "Zeigt „3D-Karte öffnen“ unter der Kartenübersicht eines Falls. Ausschalten entfernt die 3D-Karte von diesem Gerät; Übersicht und Liste bleiben."
+ "map3d.setting.note.touch": "Zeigt „3D-Karte öffnen“ unter der Kartenübersicht eines Falls. Ausschalten entfernt die 3D-Karte von diesem Gerät; Übersicht und Liste bleiben.",
+ "map3d.menu": "Aktionen",
+ "map3d.close": "Schließen",
+ "map3d.done": "Fertig"
 }

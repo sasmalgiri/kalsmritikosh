@@ -60,6 +60,8 @@ public struct SpatialMapStrings {
     public let subsetScope: (_ shownRecords: Int, _ totalRecords: Int, _ shownConnections: Int, _ totalConnections: Int) -> String
     /// Draw the next step of records around the same centre.
     public let showMore: String
+    /// Owner 2026-12-17 (3D editing): the words of the record menu and of carrying a record. Hosts set their translations.
+    public var arrange = SpatialArrangeStrings()
 
     public init(surfaceLabel: String, unavailable: String, retry: String, fit: String, focus: String, back: String,
                 trace: String, showAll: String, zoomIn: String, zoomOut: String, labels: String, depth: String,
@@ -86,5 +88,25 @@ public struct SpatialMapStrings {
     /// A connection read aloud and listed: "P-42 → Reverses → R-19" (an undirected one with a two-way arrow).
     public func linkName(_ f: SpatialLinkFacts) -> String {
         "\(f.from) \(f.directed ? "→" : "↔") \(f.verb) \(f.directed ? "→" : "↔") \(f.to)"
+    }
+}
+
+/// The words of the record menu and of carrying a record in the 3D map (owner 2026-12-17). English defaults; each host
+/// passes its catalogue's translations.
+public struct SpatialArrangeStrings {
+    /// The menu's spoken name and title ("Actions").
+    public var menu: String
+    /// Shown while a carried record is over empty space ("Move here").
+    public var moveHere: String
+    /// Shown while a carried record is over another ("Link to P-42").
+    public var linkTo: (String) -> String
+    /// The hint for holding and carrying.
+    public var hint: String
+    /// Closes the menu.
+    public var close: String
+
+    public init(menu: String = "Actions", moveHere: String = "Move here", linkTo: @escaping (String) -> String = { "Link to \($0)" },
+                hint: String = "Hold a record to pick it up · drop it on another to link", close: String = "Close") {
+        self.menu = menu; self.moveHere = moveHere; self.linkTo = linkTo; self.hint = hint; self.close = close
     }
 }

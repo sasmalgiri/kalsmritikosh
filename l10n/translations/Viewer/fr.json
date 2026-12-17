@@ -2300,5 +2300,8 @@
  "map3d.subset": "%1$@ éléments sur %2$@ et %3$@ connexions sur %4$@ affichés",
  "map3d.showMore": "Afficher plus",
  "map3d.setting.toggle": "Carte 3D",
- "map3d.setting.note.touch": "Affiche « Ouvrir la carte 3D » sous le résumé de carte d’un dossier. Désactivez-la pour retirer la carte 3D de cet appareil ; le résumé et sa liste restent."
+ "map3d.setting.note.touch": "Affiche « Ouvrir la carte 3D » sous le résumé de carte d’un dossier. Désactivez-la pour retirer la carte 3D de cet appareil ; le résumé et sa liste restent.",
+ "map3d.menu": "Actions",
+ "map3d.close": "Fermer",
+ "map3d.done": "OK"
 }

@@ -202,7 +202,11 @@ struct CasesTab: View {
             }
         } detail: {
             if let id = selection, let c = workspace.cases.first(where: { $0.id == id }) {
-                CaseDetailView(workspace: workspace, standalone: c)
+                // The case keeps its own navigation stack (on iPhone the split view collapses into one): a page pushed from
+                // the case (requests, the 3D map, a record the map opens) returns to the case, not to the Cases list
+                // (simulator walk 2026-12-17: Back skipped the case and the map's Open record had nowhere to push).
+                NavigationStack { CaseDetailView(workspace: workspace, standalone: c) }
+                    .id(id)
             } else {
                 Text(ViewerText.text("case.choose", "Choose a case.")).foregroundStyle(.secondary)
             }

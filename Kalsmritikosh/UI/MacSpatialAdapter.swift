@@ -34,37 +34,69 @@ import simd
 
 struct MacSpatialMapRegion<Canvas: View>: View {
     @AppStorage(SpatialMapFeature.modeKey) private var mode: String = SpatialMapFeature.Mode.flat.rawValue
+    @Environment(AppState.self) private var appState
     let map: CaseMapWorkspaceModel
     let projection: CaseMapProjection
     let result: CaseMapViewResult
+    let repository: CaseMapRepository?
+    let actor: String
     /// The workspace's existing source navigation (the cited version, never a newer one).
     let openSource: (CaseMapSourceRef) -> Void
+    /// Reads the case again after a note, a dispute or a revised line (the workspace's own reload).
+    let reload: () async -> Void
+    /// Owner 2026-12-17: drawn in its own full-screen window (no 2D / 3D switch there; Esc leaves).
+    var fullScreen = false
     let canvas: Canvas
+    @State private var edit: MacSpatialEdit?
 
-    init(map: CaseMapWorkspaceModel, projection: CaseMapProjection, result: CaseMapViewResult,
-         openSource: @escaping (CaseMapSourceRef) -> Void, @ViewBuilder canvas: () -> Canvas) {
-        self.map = map; self.projection = projection; self.result = result; self.openSource = openSource
+    init(map: CaseMapWorkspaceModel, projection: CaseMapProjection, result: CaseMapViewResult, repository: CaseMapRepository?,
+         actor: String, openSource: @escaping (CaseMapSourceRef) -> Void, reload: @escaping () async -> Void,
+         fullScreen: Bool = false, @ViewBuilder canvas: () -> Canvas) {
+        self.map = map; self.projection = projection; self.result = result; self.repository = repository; self.actor = actor
+        self.openSource = openSource; self.reload = reload; self.fullScreen = fullScreen
         self.canvas = canvas()
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Picker(String(localized: "Map drawing", bundle: L10n.bundle, comment: "3D map: label of the 2D / 3D Orbit switch"),
-                       selection: $mode) {
-                    Text(String(localized: "2D", bundle: L10n.bundle, comment: "3D map: the flat map drawing")).tag(SpatialMapFeature.Mode.flat.rawValue)
-                    Text(String(localized: "3D Orbit", bundle: L10n.bundle, comment: "3D map: the perspective map drawing you can orbit"))
-                        .tag(SpatialMapFeature.Mode.orbit.rawValue)
+            if !fullScreen {
+                HStack {
+                    Picker(String(localized: "Map drawing", bundle: L10n.bundle, comment: "3D map: label of the 2D / 3D Orbit switch"),
+                           selection: $mode) {
+                        Text(String(localized: "2D", bundle: L10n.bundle, comment: "3D map: the flat map drawing")).tag(SpatialMapFeature.Mode.flat.rawValue)
+                        Text(String(localized: "3D Orbit", bundle: L10n.bundle, comment: "3D map: the perspective map drawing you can orbit"))
+                            .tag(SpatialMapFeature.Mode.orbit.rawValue)
+                    }
+                    .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 180)
+                    Spacer()
+                    if mode == SpatialMapFeature.Mode.orbit.rawValue {
+                        Button { openFullScreen() } label: {
+                            Label(MacSpatialText.t("map3d.fullScreen", "Full screen"), systemImage: "arrow.up.left.and.arrow.down.right")
+                        }
+                        .help(MacSpatialText.t("map3d.fullScreen.help", "Open the 3D map in its own full-screen window (Esc to leave)"))
+                        .accessibilityIdentifier("map3d.fullScreen")
+                        .disabled(map.spatialFullScreen)
+                    }
                 }
-                .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 180)
-                Spacer()
+                .padding(.horizontal, 8).padding(.vertical, 4)
             }
-            .padding(.horizontal, 8).padding(.vertical, 4)
-            if mode == SpatialMapFeature.Mode.orbit.rawValue {
-                orbit
+            if fullScreen || mode == SpatialMapFeature.Mode.orbit.rawValue {
+                if map.spatialFullScreen && !fullScreen {
+                    // The 3D map is in its own window: one live stage at a time; this pane offers the way back.
+                    VStack(spacing: 10) {
+                        Text(MacSpatialText.t("map3d.fullScreen.elsewhere", "The 3D map is open in full screen.")).foregroundStyle(.secondary)
+                        Button(MacSpatialText.t("map3d.fullScreen.exit", "Exit full screen")) { MacSpatialFullScreen.close(map) }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    orbit
+                }
             } else {
                 canvas
             }
+        }
+        .sheet(item: $edit) { e in
+            MacSpatialEditSheet(edit: e, save: { text in await save(e, text) }, cancel: { edit = nil })
         }
     }
 
@@ -72,7 +104,10 @@ struct MacSpatialMapRegion<Canvas: View>: View {
         // One model update: projection, result, placements and selection are read together, here, in this pass.
         let mapping = MacSpatialAdapter.mapping(MacSpatialAdapter.Input(map: map, projection: projection, result: result))
         let state = Binding(get: { map.spatialView }, set: { map.spatialView = $0 })
+        let arranging = MacSpatialMenu.readOnlyReason(map: map, projection: projection) == nil
         SpatialMapView(strings: Self.strings, snapshot: mapping?.snapshot, state: state,
+                       menuItems: { id in mapping.map { MacSpatialMenu.items(for: id, mapping: $0, map: map, projection: projection) } ?? [] },
+                       arranging: arranging,
                        onIntent: { intent in handle(intent, mapping) }) { canvas }
             .onChange(of: mapping?.snapshot.scope, initial: true) { _, _ in
                 // Live data: the camera's pan and zoom limits come from the shown scene's own bounds.
@@ -80,7 +115,7 @@ struct MacSpatialMapRegion<Canvas: View>: View {
             }
     }
 
-    /// Picks and actions go back through the model's own entry points (no new write path).
+    /// Picks and actions go back through the model's own entry points (the 2D map's audited paths).
     private func handle(_ intent: SpatialIntent, _ mapping: MacSpatialMapping?) {
         guard let mapping else { return }
         switch intent {
@@ -94,10 +129,123 @@ struct MacSpatialMapRegion<Canvas: View>: View {
             openSource(ref)
         case .trace, .restorePreviousView:
             break   // view state only (the shell isolates and restores; nothing in the case changes)
+        case .move(let id, let placement):
+            guard let nid = mapping.nodeOf[id], let point = MacSpatialAdapter.planarPoint(placement, mapping: mapping) else { return }
+            Task { await map.move(nid, to: point, repository: repository) }
+        case .link(let from, let to):
+            guard let a = mapping.nodeOf[from], let b = mapping.nodeOf[to] else { return }
+            if !map.startLinkFrom3D(from: a, to: b) {
+                map.notice = MacSpatialText.t("map3d.edit.linkRefused", "A line cannot be drawn between these two items here.")
+            }
+        case .menu(let id, let item):
+            menu(item, id, mapping)
+        }
+    }
+
+    private func menu(_ item: String, _ id: SpatialID, _ mapping: MacSpatialMapping) {
+        let title = mapping.snapshot.node(id)?.title ?? mapping.snapshot.link(id)?.relation ?? ""
+        if let nid = mapping.nodeOf[id] {
+            switch item {
+            case MacSpatialMenu.pin: Task { await map.togglePin(nid, repository: repository) }
+            case MacSpatialMenu.hide: Task { await map.hide(nid, repository: repository, actor: actor) }
+            case MacSpatialMenu.note: edit = MacSpatialEdit(kind: .note(nid), title: title)
+            case MacSpatialMenu.dispute: edit = MacSpatialEdit(kind: .disputeRecord(nid), title: title)
+            case MacSpatialMenu.link: map.startLinkFromCommand(nid)
+            default: break
+            }
+        } else if let lid = mapping.linkOf[id], item == MacSpatialMenu.dispute {
+            edit = MacSpatialEdit(kind: .disputeLine(lid), title: title)
+        }
+    }
+
+    /// Writes the note, the dispute note or the revised line; nil on success, else what went wrong (shown in the sheet).
+    private func save(_ e: MacSpatialEdit, _ text: String) async -> String? {
+        let caseID = projection.caseID
+        do {
+            switch e.kind {
+            case .note(let nid), .disputeRecord(let nid):
+                guard let file = appState.caseFiles?.file else {
+                    return String(localized: "The library isn't open yet.", bundle: L10n.bundle)
+                }
+                var disputed = false
+                if case .disputeRecord = e.kind { disputed = true }
+                _ = try await file.addJournal(caseID: caseID, kind: .note, text: text, eventDate: nil,
+                                              evidenceRef: CaseEvidenceReference.mapRecord(nid.key, disputed: disputed), actor: actor)
+            case .disputeLine(let lid):
+                guard let repository, let l = projection.link(lid), let o = l.origins.first, o.kind == .investigatorLink,
+                      let old = UUID(uuidString: o.recordID) else {
+                    return MacSpatialText.t("map3d.edit.disputeOwnOnly", "Only a line drawn by hand can be marked doubtful; add a note to a record instead")
+                }
+                let revision = try await repository.reviseLink(caseID: caseID, id: old, type: l.type, rationale: l.basis, certainty: .doubtful,
+                                                               validity: l.validity, reason: text, actor: actor)
+                map.noteLinkRevised(revision)
+            }
+        } catch {
+            KalsmritikoshLog.ui.error("3D map edit failed: \(String(describing: error), privacy: .public)")
+            return error.localizedDescription
+        }
+        edit = nil
+        await reload()
+        return nil
+    }
+
+    private func openFullScreen() {
+        let map = map, repository = repository, actor = actor, openSource = openSource, reload = reload, appState = appState
+        MacSpatialFullScreen.show(map: map, title: projection.title) {
+            MacSpatialFullScreenContent(map: map, repository: repository, actor: actor, openSource: openSource, reload: reload)
+                .environment(appState)
         }
     }
 
     static var strings: SpatialMapStrings { MacSpatialText.strings }
+}
+
+/// The full-screen window's content: the live projection and view result of the same case map, Exit, and the link editor
+/// (the main window does not present it while this window is open).
+struct MacSpatialFullScreenContent: View {
+    let map: CaseMapWorkspaceModel
+    let repository: CaseMapRepository?
+    let actor: String
+    let openSource: (CaseMapSourceRef) -> Void
+    let reload: () async -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(map.projection?.title ?? "").font(.headline).lineLimit(1)
+                Spacer()
+                Button { MacSpatialFullScreen.close(map) } label: {
+                    Label(MacSpatialText.t("map3d.fullScreen.exit", "Exit full screen"), systemImage: "arrow.down.right.and.arrow.up.left")
+                }
+                .keyboardShortcut(.cancelAction)
+                .accessibilityIdentifier("map3d.fullScreen.exit")
+            }
+            .padding(.horizontal, 12).padding(.vertical, 6)
+            if let p = map.projection, let r = map.result {
+                MacSpatialMapRegion(map: map, projection: p, result: r, repository: repository, actor: actor,
+                                    openSource: openSource, reload: reload, fullScreen: true) {
+                    Text(MacSpatialText.t("map3d.fullScreen.no3D", "The 3D map could not start here; use the case window's 2D map."))
+                        .foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            } else {
+                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            if let n = map.notice {
+                Text(n).font(.caption).foregroundStyle(.secondary).padding(6)
+            }
+        }
+        .sheet(item: Binding(get: { map.linkEditor }, set: { map.linkEditor = $0 })) { request in
+            if let p = map.projection {
+                CaseMapLinkEditor(projection: p, caseID: p.caseID, request: request) { draft in
+                    let mode = request.mode
+                    Task {
+                        await map.saveFromEditor(draft, mode: mode, repository: repository, actor: actor)
+                        await reload()
+                    }
+                } cancel: { map.linkEditor = nil }
+            }
+        }
+    }
 }
 
 /// The snapshot and its reverse lookup for one displayed state of the Mac map.
@@ -106,6 +254,8 @@ struct MacSpatialMapping: Sendable {
     let nodeOf: [SpatialID: CaseMapNodeID]
     let linkOf: [SpatialID: String]
     let groupOf: [SpatialID: String]
+    /// How the 2D positions were fitted into the home plane (its inverse places a record carried in 3D back in 2D).
+    var fit: SpatialLayout.PlanarFit? = nil
 
     /// The model's selection for a picked or listed 3D item (a collapsed group selects nothing).
     func selection(for id: SpatialID) -> CaseMapWorkspaceModel.Selection? {
@@ -240,12 +390,14 @@ nonisolated enum MacSpatialAdapter {
         var planar: [SpatialID: SIMD2<Double>] = [:]
         var unplaced: [SpatialID] = []
         var drafts: [SpatialNode] = []
+        let disputed = disputedRecords(p)
         for nid in r.shown {
             guard let n = p.node(nid) else { continue }
             let sid = id(nid)
             nodeOf[sid] = nid
             let k = kind(n)
             var reason = [n.status.text]
+            if disputed.contains(nid) { reason.insert(MacSpatialText.t("map3d.disputed", "Disputed"), at: 0) }
             if n.review.awaitingReview || n.review == .rejected || n.review == .withdrawn { reason.append(n.review.label) }
             if let w = n.changedSourceWarning { reason.append(w) }
             if let f = r.folds[nid] { reason.append(f.label) }
@@ -286,6 +438,7 @@ nonisolated enum MacSpatialAdapter {
                                      basisText: l.basis))
         }
         let placed = place(drafts, planar: planar, unplaced: unplaced, links: links)
+        let fit = SpatialLayout.planarFit(planar)
         let selected: SpatialID? = i.selectedNode.map(id) ?? i.selectedLink.map { id(link: $0, caseID: c) }
         let keep = selected.flatMap { s in nodeOf[s] != nil || linkOf[s] != nil ? s : nil }
         let dependency = SpatialEvidenceRules.dependencyDigest(nodes: placed, links: links)
@@ -293,7 +446,21 @@ nonisolated enum MacSpatialAdapter {
             KalsmritikoshLog.ui.error("3D map: the shown records did not form a valid snapshot; nothing is drawn")
             return nil
         }
-        return MacSpatialMapping(snapshot: snap, nodeOf: nodeOf, linkOf: linkOf, groupOf: groupOf)
+        return MacSpatialMapping(snapshot: snap, nodeOf: nodeOf, linkOf: linkOf, groupOf: groupOf, fit: fit)
+    }
+
+    /// Records a case note marks as disputed (owner 2026-12-17): the target of a "challenges" line from a note.
+    static func disputedRecords(_ p: CaseMapProjection) -> Set<CaseMapNodeID> {
+        Set(p.links.filter { $0.type == .challenges && $0.from.kind == .journal && p.node($0.from)?.kind == .note }.map(\.to))
+    }
+
+    /// A placement carried in 3D as the 2D position it means (the inverse of the fit the 3D map was drawn from), rounded
+    /// like a 2D drag. Nil when nothing was fitted.
+    static func planarPoint(_ placement: SpatialPlacement, mapping: MacSpatialMapping) -> CaseMapPoint? {
+        guard let fit = mapping.fit else { return nil }
+        let q = fit.planar(u: placement.u, v: placement.v)
+        guard q.x.isFinite, q.y.isFinite else { return nil }
+        return CaseMapPoint(x: q.x.rounded(), y: q.y.rounded())
     }
 
     /// Deterministic placement: the displayed 2D positions normalised into the home-plane rectangle; records without one
@@ -339,7 +506,7 @@ enum MacSpatialText {
     }
 
     static var strings: SpatialMapStrings {
-        SpatialMapStrings(
+        var s = SpatialMapStrings(
             surfaceLabel: String(localized: "3D map of the case", bundle: L10n.bundle, comment: "3D map: accessibility label of the 3D drawing"),
             unavailable: String(localized: "The 3D map could not start on this Mac, so the 2D map is shown.", bundle: L10n.bundle,
                                 comment: "3D map: shown above the 2D map when the graphics device or shaders are unavailable"),
@@ -359,6 +526,12 @@ enum MacSpatialText {
             records: t("map3d.records", "Records"), connections: t("map3d.connections", "Connections"),
             nodeState: nodeState, linkState: linkState, traceScope: traceScope, subsetScope: subsetScope,
             showMore: t("map3d.showMore", "Show more"))
+        s.arrange = SpatialArrangeStrings(
+            menu: t("map3d.menu", "Actions"), moveHere: t("map3d.moveHere", "Move here"),
+            linkTo: { t("map3d.linkTo", "Link to %@").replacingOccurrences(of: "%@", with: $0) },
+            hint: t("map3d.hint.arrange", "Right-click or hold a record for its menu · hold and drag to move it · drop it on another to link"),
+            close: t("map3d.close", "Close"))
+        return s
     }
 
     static func subsetScope(_ records: Int, _ total: Int, _ links: Int, _ totalLinks: Int) -> String {

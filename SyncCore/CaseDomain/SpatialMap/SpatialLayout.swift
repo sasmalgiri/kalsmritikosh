@@ -44,17 +44,36 @@ public nonisolated enum SpatialLayout {
     /// Normalise saved 2D positions (screen-style: y grows downwards) into the centred usable rectangle, keeping the
     /// aspect ratio and the arrangement the person chose. Depth comes from `depthLanes`.
     public static func fromPlanar(_ points: [SpatialID: SIMD2<Double>]) -> [SpatialID: SIMD2<Double>] {
-        guard !points.isEmpty else { return [:] }
+        guard let fit = planarFit(points) else { return [:] }
+        var out: [SpatialID: SIMD2<Double>] = [:]
+        for (id, p) in points { out[id] = fit.plane(p) }
+        return out
+    }
+
+    /// How saved 2D positions were fitted into the home plane: their centre and scale (0 when there is one position).
+    /// Owner 2026-12-17 (3D editing): its inverse turns a record carried in 3D back into a 2D position, so both maps move.
+    public struct PlanarFit: Equatable, Sendable {
+        public let centreX: Double
+        public let centreY: Double
+        public let scale: Double
+        /// A 2D position (y downwards) on the home plane.
+        public func plane(_ p: SIMD2<Double>) -> SIMD2<Double> { SIMD2((p.x - centreX) * scale, (centreY - p.y) * scale) }
+        /// A home-plane (u, v) as a 2D position. With one position (scale 0) the plane is read at scale 1 around it.
+        public func planar(u: Double, v: Double) -> SIMD2<Double> {
+            let s = scale > 1e-9 ? scale : 1
+            return SIMD2(u / s + centreX, centreY - v / s)
+        }
+    }
+
+    public static func planarFit(_ points: [SpatialID: SIMD2<Double>]) -> PlanarFit? {
+        guard !points.isEmpty else { return nil }
         let xs = points.values.map(\.x), ys = points.values.map(\.y)
         let minX = xs.min() ?? 0, maxX = xs.max() ?? 0, minY = ys.min() ?? 0, maxY = ys.max() ?? 0
         let w = max(maxX - minX, 1e-9), h = max(maxY - minY, 1e-9)
         let availW = planeWidth - 2 * planeMargin, availH = planeHeight - 2 * planeMargin
         let single = maxX - minX < 1e-9 && maxY - minY < 1e-9
         let s = single ? 0 : min(availW / w, availH / h, 1.5)
-        let cx = (minX + maxX) / 2, cy = (minY + maxY) / 2
-        var out: [SpatialID: SIMD2<Double>] = [:]
-        for (id, p) in points { out[id] = SIMD2((p.x - cx) * s, (cy - p.y) * s) }
-        return out
+        return PlanarFit(centreX: (minX + maxX) / 2, centreY: (minY + maxY) / 2, scale: s)
     }
 
     /// Placement without coordinates: each connected component around its anchor (the focus for its component, else the

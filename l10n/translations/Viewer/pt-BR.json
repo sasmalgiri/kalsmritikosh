@@ -2300,5 +2300,8 @@
  "map3d.subset": "Mostrando %1$@ de %2$@ registros e %3$@ de %4$@ conexões",
  "map3d.showMore": "Mostrar mais",
  "map3d.setting.toggle": "Mapa 3D",
- "map3d.setting.note.touch": "Mostra “Abrir mapa 3D” abaixo do resumo do mapa de um caso. Desative para remover o mapa 3D deste dispositivo; o resumo e sua lista permanecem."
+ "map3d.setting.note.touch": "Mostra “Abrir mapa 3D” abaixo do resumo do mapa de um caso. Desative para remover o mapa 3D deste dispositivo; o resumo e sua lista permanecem.",
+ "map3d.menu": "Ações",
+ "map3d.close": "Fechar",
+ "map3d.done": "OK"
 }

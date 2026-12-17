@@ -130,7 +130,8 @@ struct CaseMapWorkspaceView: View {
         }
         // Map story P4/P5 — the link editor when it is not opened from the map itself (correcting a suggestion from the details,
         // the list or the one-by-one review).
-        .sheet(item: Binding(get: { map.linkEditor?.anchor == nil ? map.linkEditor : nil }, set: { map.linkEditor = $0 })) { request in
+        .sheet(item: Binding(get: { map.linkEditor?.anchor == nil && !map.spatialFullScreen ? map.linkEditor : nil },
+                             set: { map.linkEditor = $0 })) { request in
             if let p = map.projection {
                 CaseMapLinkEditor(projection: p, caseID: model.caseID, request: request) { draft in
                     let mode = request.mode
@@ -727,7 +728,8 @@ struct CaseMapWorkspaceView: View {
                 CaseMapTimeline(map: map, projection: p, result: result)
             case .map:
                 if SpatialMapFeature.isEnabled() {
-                    MacSpatialMapRegion(map: map, projection: p, result: result, openSource: { open($0) }) {
+                    MacSpatialMapRegion(map: map, projection: p, result: result, repository: repository, actor: model.actor,
+                                        openSource: { open($0) }, reload: { await reload() }) {
                         CaseMapCanvas(map: map, projection: p, result: result, repository: repository, actor: model.actor,
                                       addFoundName: { id in addFoundName(id, in: p) }, reload: { await reload() })
                     }

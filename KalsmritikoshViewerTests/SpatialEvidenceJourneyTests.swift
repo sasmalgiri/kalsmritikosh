@@ -257,6 +257,11 @@ struct SpatialEvidenceJourneyTests {
         case .inspectSource: return "inspectSource"
         case .clearSelection: return "clear"
         case .restorePreviousView: return "restore"
+        // Owner 2026-12-17 (3D editing): the host's menu entry, a carried record's move, a record dropped on another — each
+        // decided and written by the host through its audited paths; still no export and no simulation.
+        case .menu: return "menu"
+        case .move: return "move"
+        case .link: return "link"
         }
     }
 

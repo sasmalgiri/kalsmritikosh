@@ -9,7 +9,10 @@
 //  pipeline is reported once through `onFailure` so the host shows its existing map or list with a retry.
 //  Stage 3: the platform gesture bridges. The MTKView subclass turns Mac mouse / right mouse / scroll wheel / trackpad
 //  magnify and iPhone/iPad one-finger pan, two-finger pan, pinch and tap into `SpatialGestureEvent`s for the ONE state
-//  machine (SpatialGesture.swift); the shell decides what they mean. `SpatialSurfaceLink` lets the shell ask the
+//  machine (SpatialGesture.swift); the shell decides what they mean. Owner 2026-12-17: a press held in place for
+//  `holdDelay` is reported as `.hold` (Mac: a timer on the mouse press, cancelled by moving beyond the slop or letting go;
+//  iPhone/iPad: a long-press recognizer, whose movement and release then carry and drop); a right or Control-click is a
+//  `.secondary` press (a click in place opens the menu, a drag pans). `SpatialSurfaceLink` lets the shell ask the
 //  coordinator for a pick patch of the frame it last drew (never another frame's).
 //
 
@@ -54,6 +57,10 @@ public final class OrbitSurfaceCoordinator: NSObject, MTKViewDelegate {
     var onEvent: (SpatialGestureEvent) -> Void
     private(set) var active = true
     private weak var view: OrbitMTKView?
+    /// The shell's pick handle. A touch or click claims it for THIS surface before the event goes on, so a pick is always
+    /// asked of the surface that was touched (simulator walk 2026-12-17: during a navigation push SwiftUI kept a second,
+    /// zero-sized copy of the surface whose update had taken the handle; every glyph tap on the iPhone then picked nothing).
+    weak var link: SpatialSurfaceLink?
 
     init(content: OrbitSurfaceContent, onFailure: @escaping (SpatialRenderFailure) -> Void,
          onEvent: @escaping (SpatialGestureEvent) -> Void) {
@@ -67,6 +74,7 @@ public final class OrbitSurfaceCoordinator: NSObject, MTKViewDelegate {
         self.view = view
         view.onEvent = { [weak self] e in
             guard let self, self.active else { return }
+            self.link?.coordinator = self
             self.onEvent(e)
         }
         #if os(iOS)
@@ -148,12 +156,14 @@ public struct OrbitSurface: NSViewRepresentable {
     }
     public func makeNSView(context: Context) -> MTKView {
         link?.coordinator = context.coordinator
+        context.coordinator.link = link
         return context.coordinator.makeView()
     }
     public func updateNSView(_ view: MTKView, context: Context) {
         context.coordinator.onFailure = onFailure
         context.coordinator.onEvent = onEvent
         link?.coordinator = context.coordinator
+        context.coordinator.link = link
         context.coordinator.update(view, content: content)
     }
     public static func dismantleNSView(_ view: MTKView, coordinator: OrbitSurfaceCoordinator) { coordinator.stop(view) }
@@ -174,12 +184,14 @@ public struct OrbitSurface: UIViewRepresentable {
     }
     public func makeUIView(context: Context) -> MTKView {
         link?.coordinator = context.coordinator
+        context.coordinator.link = link
         return context.coordinator.makeView()
     }
     public func updateUIView(_ view: MTKView, context: Context) {
         context.coordinator.onFailure = onFailure
         context.coordinator.onEvent = onEvent
         link?.coordinator = context.coordinator
+        context.coordinator.link = link
         context.coordinator.update(view, content: content)
     }
     public static func dismantleUIView(_ view: MTKView, coordinator: OrbitSurfaceCoordinator) { coordinator.stop(view) }
@@ -191,6 +203,8 @@ public struct OrbitSurface: UIViewRepresentable {
 /// The MTKView that reports pointer and touch input as `SpatialGestureEvent`s (viewport points, top left).
 final class OrbitMTKView: MTKView {
     var onEvent: ((SpatialGestureEvent) -> Void)?
+    /// How long a press must stay in place to pick up what is under it.
+    static let holdDelay: TimeInterval = 0.5
 
     #if os(macOS)
     // Keyboard goes to the SwiftUI shell's focus (arrow keys only while the map owns focus), not to this view.
@@ -201,13 +215,33 @@ final class OrbitMTKView: MTKView {
         let p = convert(e.locationInWindow, from: nil)
         return (Double(p.x), Double(bounds.height - p.y))
     }
+    private var holdTimer: Timer?
+    private var pressStart: (Double, Double)?
+
     override func mouseDown(with e: NSEvent) {
         let (x, y) = point(e)
-        onEvent?(.down(x: x, y: y, mode: e.modifierFlags.contains(.shift) ? .pan : .orbit))
+        if e.modifierFlags.contains(.control) { onEvent?(.down(x: x, y: y, mode: .secondary)); return }
+        let pan = e.modifierFlags.contains(.shift)
+        onEvent?(.down(x: x, y: y, mode: pan ? .pan : .orbit))
+        guard !pan else { return }
+        pressStart = (x, y)
+        holdTimer?.invalidate()
+        holdTimer = Timer.scheduledTimer(withTimeInterval: Self.holdDelay, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, let (sx, sy) = self.pressStart else { return }
+                self.pressStart = nil
+                self.onEvent?(.hold(x: sx, y: sy))
+            }
+        }
     }
-    override func mouseDragged(with e: NSEvent) { let (x, y) = point(e); onEvent?(.moved(x: x, y: y)) }
-    override func mouseUp(with e: NSEvent) { let (x, y) = point(e); onEvent?(.up(x: x, y: y)) }
-    override func rightMouseDown(with e: NSEvent) { let (x, y) = point(e); onEvent?(.down(x: x, y: y, mode: .pan)) }
+    override func mouseDragged(with e: NSEvent) {
+        let (x, y) = point(e)
+        if let (sx, sy) = pressStart, hypot(x - sx, y - sy) >= SpatialGestureMachine.tapSlop { cancelHold() }
+        onEvent?(.moved(x: x, y: y))
+    }
+    override func mouseUp(with e: NSEvent) { cancelHold(); let (x, y) = point(e); onEvent?(.up(x: x, y: y)) }
+    private func cancelHold() { holdTimer?.invalidate(); holdTimer = nil; pressStart = nil }
+    override func rightMouseDown(with e: NSEvent) { let (x, y) = point(e); onEvent?(.down(x: x, y: y, mode: .secondary)) }
     override func rightMouseDragged(with e: NSEvent) { let (x, y) = point(e); onEvent?(.moved(x: x, y: y)) }
     override func rightMouseUp(with e: NSEvent) { let (x, y) = point(e); onEvent?(.up(x: x, y: y)) }
     override func otherMouseDown(with e: NSEvent) { let (x, y) = point(e); onEvent?(.down(x: x, y: y, mode: .pan)) }
@@ -236,7 +270,22 @@ final class OrbitMTKView: MTKView {
         let pinch = UIPinchGestureRecognizer(target: self, action: #selector(pinch(_:)))
         let tap = UITapGestureRecognizer(target: self, action: #selector(tap(_:)))
         tap.require(toFail: one)
-        for g in [one, two, pinch, tap] as [UIGestureRecognizer] { g.delegate = self; addGestureRecognizer(g) }
+        // A finger held in place picks the record up; it then carries it (the one-finger orbit cannot start meanwhile:
+        // the recognizers are not simultaneous) and lifting the finger drops it — or opens the menu if it never moved.
+        let hold = UILongPressGestureRecognizer(target: self, action: #selector(hold(_:)))
+        hold.minimumPressDuration = Self.holdDelay
+        hold.allowableMovement = 8
+        for g in [one, two, pinch, tap, hold] as [UIGestureRecognizer] { g.delegate = self; addGestureRecognizer(g) }
+    }
+
+    @objc private func hold(_ g: UILongPressGestureRecognizer) {
+        let p = g.location(in: self)
+        switch g.state {
+        case .began: onEvent?(.hold(x: Double(p.x), y: Double(p.y)))
+        case .changed: onEvent?(.moved(x: Double(p.x), y: Double(p.y)))
+        case .ended: onEvent?(.up(x: Double(p.x), y: Double(p.y)))
+        default: onEvent?(.cancelled)
+        }
     }
 
     @objc private func onePan(_ g: UIPanGestureRecognizer) {

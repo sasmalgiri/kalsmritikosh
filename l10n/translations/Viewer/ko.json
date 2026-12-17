@@ -2300,5 +2300,8 @@
  "map3d.subset": "기록 %2$@개 중 %1$@개, 연결 %4$@개 중 %3$@개 표시 중",
  "map3d.showMore": "더 보기",
  "map3d.setting.toggle": "3D 지도",
- "map3d.setting.note.touch": "사건 지도 요약 아래에 ‘3D 지도 열기’를 표시합니다. 끄면 이 기기에서 3D 지도가 제거되며, 요약과 목록은 그대로 남습니다."
+ "map3d.setting.note.touch": "사건 지도 요약 아래에 ‘3D 지도 열기’를 표시합니다. 끄면 이 기기에서 3D 지도가 제거되며, 요약과 목록은 그대로 남습니다.",
+ "map3d.menu": "작업",
+ "map3d.close": "닫기",
+ "map3d.done": "완료"
 }
