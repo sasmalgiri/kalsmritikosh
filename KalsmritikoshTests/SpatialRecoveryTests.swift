@@ -66,7 +66,14 @@ struct SpatialRecoveryTests {
         let empty = try device.makeLibrary(source: "#include <metal_stdlib>\n", options: nil)
         #expect(Self.failure(SpatialRenderEnvironment(device: system.device, library: { _ in empty })) == .noLibrary)
         let mismatched = try device.makeLibrary(source: Self.mismatchedSource, options: nil)
-        #expect(Self.failure(SpatialRenderEnvironment(device: system.device, library: { _ in mismatched })) == .noPipeline)
+        let mismatch = Self.failure(SpatialRenderEnvironment(device: system.device, library: { _ in mismatched }))
+        if device.name.localizedCaseInsensitiveContains("paravirtual") {
+            // Hosted CI's paravirtual GPU links the unwritten stage input that a physical GPU rejects (run 49963395676):
+            // there the mismatch may build; when it does not, it must still be the typed failure.
+            #expect(mismatch == nil || mismatch == .noPipeline)
+        } else {
+            #expect(mismatch == .noPipeline)
+        }
         #expect(Self.failure(system) == nil, "the app's own device and default library build every pipeline")
     }
 
