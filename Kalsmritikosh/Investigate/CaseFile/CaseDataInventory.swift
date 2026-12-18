@@ -77,6 +77,24 @@ public nonisolated enum CaseDataInventory {
         // failed → sent → received, append-only; removed with the case.
         e("case_disclosure_events", "Governance and protection", "CompanionDisclosureLog (AppState.exportCompanionPackage)", .caseID,
           "not shown: the export sheet's disclosure history"),
+        // v237 (evidence reading W2, owner 2026-12-18) — a case's pages and time spans of transcribed sources, the reviewers'
+        // revisions, the append-only approve / hold / withdraw decisions and the rebuild work they require; removed with the
+        // case. The machine readings themselves and the legacy marks are not case data (a reading of the same bytes may be
+        // offered in several cases; it grants nothing): they go with their documents or a full erase.
+        e("transcription_occurrences", "Evidence and source occurrences", "TranscriptionReviewRepository", .caseID,
+          "not shown: the case's scan review (a page's approved text reaches the case only through ApprovedTextResolver)"),
+        e("transcription_revisions", "Evidence and source occurrences", "TranscriptionReviewRepository", .caseID,
+          "not shown: the case's scan review (drafts and corrections, reviewer-only)"),
+        e("transcription_decisions", "Evidence and source occurrences", "TranscriptionReviewRepository", .caseID,
+          "not shown: the case's scan review (approved, on hold, withdrawn)"),
+        e("transcription_rebuild_work", "Derived and operational records", "TranscriptionReviewRepository", .caseID,
+          "not shown: work an approval or withdrawal requires (Approved · indexing)"),
+        e("transcription_raw_readings", "Evidence and source occurrences", "TranscriptionReviewRepository",
+          .notCaseData("a machine reading of a document's page, kept with the document (erased with it); it grants no approval to any case"),
+          "not shown: offered to a case's reviewers as a draft"),
+        e("transcription_legacy_readings", "Evidence and source occurrences", "SchemaMigrations v237",
+          .notCaseData("marks of earlier readings without approval provenance (legacy unverified); no text"),
+          "not shown: the review queue's legacy label"),
         e("investigation_scope_artifacts", "Mother case and scope", "InvestigationCaseRepository", .caseID, "not shown: scope artifacts"),
         // v178 (IN-01 / IN-05 / IN-11) — the case-intake contract record of every item and the named trusted-source policies.
         e("case_intake_items", "Evidence and source occurrences", "CaseIntakeLedger (InvestigationWorkspaceIntake, CaseFileRepository.addJournal)", .caseID, "not shown: intake list (Review new documents)"),

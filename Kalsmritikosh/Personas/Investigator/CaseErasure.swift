@@ -704,6 +704,33 @@ public actor CaseEraser {
                 }
                 if !ids.isEmpty { counts["case_disclosure_events (recipient and purpose cleared)"] = ids.count }
             }
+            // v237 (evidence reading W2) — a transcription that names the person loses its text (its SHA-256 stays, so an
+            // approval of it no longer resolves: the resolver re-checks the digest); a decision's reason naming them is
+            // cleared. Machine readings carry no case: the strong terms only, like the AI page readings.
+            if tables.contains("transcription_revisions") {
+                let ids = try naming("transcription_revisions", ["text"], where: "text_erased_at IS NULL", strong: strongTerms)
+                for chunk in chunked(ids) {
+                    try db.exec("UPDATE transcription_revisions SET text = '', text_erased_at = ? WHERE id IN (\(chunk.map { _ in "?" }.joined(separator: ",")));",
+                                [.date(date)] + chunk.map { .text($0) })
+                }
+                if !ids.isEmpty { counts["transcription_revisions (text cleared)"] = ids.count }
+            }
+            if tables.contains("transcription_decisions") {
+                let ids = try naming("transcription_decisions", ["reason"], where: "reason_erased_at IS NULL", strong: strongTerms)
+                for chunk in chunked(ids) {
+                    try db.exec("UPDATE transcription_decisions SET reason = '(erased)', reason_erased_at = ? WHERE id IN (\(chunk.map { _ in "?" }.joined(separator: ",")));",
+                                [.date(date)] + chunk.map { .text($0) })
+                }
+                if !ids.isEmpty { counts["transcription_decisions (reason cleared)"] = ids.count }
+            }
+            if tables.contains("transcription_raw_readings") {
+                let ids = try matchingIDs(db, table: "transcription_raw_readings", columns: ["text"], where: "text_erased_at IS NULL", terms: strongTerms)
+                for chunk in chunked(ids) {
+                    try db.exec("UPDATE transcription_raw_readings SET text = '', text_erased_at = ? WHERE id IN (\(chunk.map { _ in "?" }.joined(separator: ",")));",
+                                [.date(date)] + chunk.map { .text($0) })
+                }
+                if !ids.isEmpty { counts["transcription_raw_readings (text cleared)"] = ids.count }
+            }
             try db.exec("DELETE FROM ledger_person_erase WHERE erasure_id = ?;", [.uuid(erasureID)])
         }
         // v171 / v172 — saved map views whose name or filters (the person's search words) name the person, and saved

@@ -14,35 +14,15 @@ import os
 extension AppState {
     func caseWholeReading(objects: KnowledgeObjectRepository, sensitiveScopes: SensitiveScopeRepository) -> CaseWholeReading {
         let readers = cloudReaderHolder
-        // Owner decision 2026-11-30 — the AI page readings (v224) sit beside each document's text.
-        let pageReadings = database.map { AIPageReadingRepository(database: $0) }
+        // Evidence reading W2 (owner 2026-12-18; Human Review brief §2 row 1) — the reader gets only text the case may use:
+        // born-digital text as before; a scanned / OCR / AI-read / transcribed page only through its current approval in
+        // THIS case (ApprovedTextResolver), never the latest AI page reading and never a draft unioned with approved text.
+        let resolver = database.map { ApprovedTextResolver(database: $0) }
+        let review = database.map { TranscriptionReviewRepository(database: $0) }
+        let drafts = database.map { TranscriptionDraftReader(database: $0) }
         var plan = CaseWholeReading(
             documents: { versions in
-                let byObject = try await objects.sourceVersionsByObject(inSourceVersionIDs: versions)
-                let ids = Set(byObject.keys)
-                let fileNames: [UUID: String]
-                do { fileNames = try await objects.sourceFilenames(for: ids) } catch {
-                    KalsmritikoshLog.brain.error("case reading: file names unreadable: \(String(describing: error), privacy: .public)")
-                    fileNames = [:]
-                }
-                var out: [CaseReader.Document] = []
-                for id in ids {
-                    let version = byObject[id]?.sorted { $0.uuidString < $1.uuidString }.first
-                    // Owner decision 2026-11-30 — the AI's reading of the document's page images, beside its own text.
-                    var readings: [Int: String] = [:]
-                    if let version, let pageReadings {
-                        do { readings = try await pageReadings.latest(sourceVersionID: version).mapValues(\.text) } catch {
-                            KalsmritikoshLog.brain.error("case reading: AI page readings unreadable: \(String(describing: error), privacy: .public)")
-                        }
-                    }
-                    // AI-19 — the reader's cleaned copy (v199); cleaned now when the ingest has not written it yet.
-                    let stored = try await objects.fetchReaderText(id: id)
-                    let own = stored.map { $0.clean ?? ReaderTextCleaner.clean($0.content) } ?? ""
-                    let text = AIPageReadingPlan.attaching(readings, to: own)
-                    guard !text.isEmpty else { continue }
-                    out.append(CaseReader.Document(objectID: id, sourceVersionID: version, fileName: fileNames[id], text: text))
-                }
-                return out
+                try await Self.caseReadableDocuments(caseID: nil, versions: versions, objects: objects, resolver: resolver, review: review)
             },
             gate: { CloudSourceGate(sensitiveScope: sensitiveScopes, objects: objects) },
             reader: { [weak self] in
@@ -64,13 +44,19 @@ extension AppState {
                                           maxOutputTokens: OnlineRequestBuilder.anthropicMaxTokens(OnlineRequestBuilder.caseReadReplyTokens),
                                           oneHourCache: true)
             })
+        plan.documentsForCase = { caseID, versions in
+            try await Self.caseReadableDocuments(caseID: caseID, versions: versions, objects: objects, resolver: resolver, review: review)
+        }
         plan.otherReadersAvailable = { [weak self] in await self?.aiReadsDocuments() ?? false }
         plan.offlineReason = { await MainActor.run { AISetupCenter.shared.noteOffline()?.note } }
         // Package B (P0-A display) — the permission sheet also lists what this Mac could not read, and the
         // plan's balance next to the estimate (P1-E).
         plan.notReadable = { [weak self] caseID in
-            guard let readout = await self?.caseCoverage(caseID: caseID) else { return [] }
-            return readout.entries.map { CaseReadConsentRequest.Item(name: $0.name, bytes: 0, reason: ($0.status == .notRead ? "not read: " : "partly read: ") + ($0.reason ?? "unknown")) }
+            // Evidence reading W7 — the scanned pages withheld until a person checks them are named too (the documents were
+            // just read for this case, which registered their readings for review).
+            let waiting = await Self.scanPagesAwaitingReview(caseID: caseID, drafts: drafts)
+            guard let readout = await self?.caseCoverage(caseID: caseID) else { return waiting }
+            return waiting + readout.entries.map { CaseReadConsentRequest.Item(name: $0.name, bytes: 0, reason: ($0.status == .notRead ? "not read: " : "partly read: ") + ($0.reason ?? "unknown")) }
         }
         // Unified path (AI-18) — the case briefing from the ledger, with the coverage gaps.
         if let db = database {
@@ -121,6 +107,65 @@ extension AppState {
             }
         }
         return plan
+    }
+
+    /// Evidence reading W7 — one line for the permission sheet's "not read" list when scanned / OCR / AI-read pages of the
+    /// case wait for a person's check (they are not read until approved). Empty when none wait or the queue is unreadable.
+    nonisolated static func scanPagesAwaitingReview(caseID: UUID, drafts: TranscriptionDraftReader?) async -> [CaseReadConsentRequest.Item] {
+        guard let drafts else { return [] }
+        do {
+            let n = try await drafts.queue(caseID: caseID, actor: InvestigatorProfile.name).filter { !$0.isApproved && $0.occurrence.generation == 0 }.count
+            guard n > 0 else { return [] }
+            return [CaseReadConsentRequest.Item(
+                name: String(localized: "Scan readings to check", bundle: L10n.bundle), bytes: 0,
+                reason: String(localized: "\(n) scanned pages are waiting for your check and were not read. Check them in the case file: Overview › Scan readings to check.", bundle: L10n.bundle))]
+        } catch {
+            KalsmritikoshLog.brain.error("case reading: review queue unreadable: \(String(describing: error), privacy: .public)")
+            return []
+        }
+    }
+
+    /// Evidence reading W2 — the case's documents as the case may read them. Born-digital text: the reader's cleaned copy
+    /// (AI-19, v199), unchanged. Transcribed text (OCR / vision / speech pages, AI page readings, AI rescue text, typed
+    /// substitutes): only the current approvals of this case (`caseID` nil = none); its machine readings are offered to the
+    /// case's reviewers as drafts (never read here). An imported AI transcription document is left out.
+    nonisolated static func caseReadableDocuments(caseID: UUID?, versions: Set<UUID>, objects: KnowledgeObjectRepository,
+                                                  resolver: ApprovedTextResolver?, review: TranscriptionReviewRepository?) async throws -> [CaseReader.Document] {
+        let byObject = try await objects.sourceVersionsByObject(inSourceVersionIDs: versions)
+        let ids = Set(byObject.keys)
+        let fileNames: [UUID: String]
+        do { fileNames = try await objects.sourceFilenames(for: ids) } catch {
+            KalsmritikoshLog.brain.error("case reading: file names unreadable: \(String(describing: error), privacy: .public)")
+            fileNames = [:]
+        }
+        var out: [CaseReader.Document] = []
+        for id in ids {
+            let version = byObject[id]?.sorted { $0.uuidString < $1.uuidString }.first
+            // AI-19 — the reader's cleaned copy (v199); cleaned now when the ingest has not written it yet.
+            let stored = try await objects.fetchReaderText(id: id)
+            if let stored, TranscriptionReviewPolicy.isMachineTranscriptDocument(stored.content) { continue }
+            let own = stored.map { $0.clean ?? ReaderTextCleaner.clean($0.content) } ?? ""
+            var text = own
+            if let resolver {
+                do {
+                    let resolved = try await resolver.caseText(caseID: caseID, objectID: id, sourceVersionID: version, ownText: own)
+                    text = resolved.text
+                    // The page's machine readings wait for the case's reviewers (drafts; never case text until approved).
+                    if resolved.reviewRequired, let caseID, let version, let review {
+                        do { try await review.registerPendingReadings(caseID: caseID, objectID: id, sourceVersionID: version) } catch {
+                            KalsmritikoshLog.brain.error("case reading: readings awaiting review not registered: \(String(describing: error), privacy: .public)")
+                        }
+                    }
+                } catch {
+                    // Fail closed: a document whose approved text cannot be resolved contributes nothing transcribed.
+                    KalsmritikoshLog.brain.error("case reading: approved text unavailable, document left out: \(String(describing: error), privacy: .public)")
+                    continue
+                }
+            }
+            guard !text.isEmpty else { continue }
+            out.append(CaseReader.Document(objectID: id, sourceVersionID: version, fileName: fileNames[id], text: text))
+        }
+        return out
     }
 
     /// Unified path (AI-20) — the ledger tools a case reader may ask for, answered on this Mac. Every

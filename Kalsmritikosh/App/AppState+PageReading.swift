@@ -7,8 +7,9 @@
 //  rendered from the document's exact bytes, sent in batches of four that run in parallel (a failed batch does not stop the
 //  others), each page stored in the encrypted ledger as soon as its batch returns (v224 ai_page_readings) — so a stopped
 //  reading resumes with the pages still missing, and nothing is kept outside the ledger. Progress (pages read of pages
-//  planned) is shown in the activity list. The next reading of the case gets each page's AI reading beside the document's
-//  own text (AIPageReadingPlan.attaching) and the case picture re-reads that document.
+//  planned) is shown in the activity list. Evidence reading W2 (owner 2026-12-18): each page's AI reading is a DRAFT for
+//  the case's reviewers (TranscriptionReviewRepository); the case reads it only once a person approved that exact
+//  transcription (ApprovedTextResolver) — it is no longer attached beside the document's text automatically.
 //
 //  Sent under the case's AI permission (the case's documents — their page images are the same documents) and the same
 //  provider eligibility checks as every document send (OnlineCloudProvider.readPageImages).
@@ -32,6 +33,7 @@ extension AppState {
         let permitted = CaseReadPermittedSet(caseID: caseID, versions: clearance.versions)
         guard CaseReadPermissionStore.live.isGranted(caseID: caseID, fingerprint: permitted.fingerprint) else { return 0 }
         let repo = AIPageReadingRepository(database: db)
+        let review = TranscriptionReviewRepository(database: db)
         let reports = SourcePageReadingService(database: db)
         let resolver = SourceVersionByteResolver(database: db, vault: evidenceVault)
         // The plan: each document version's pages still to read (image files only).
@@ -72,6 +74,11 @@ extension AppState {
                   let bytes = try? Data(contentsOf: resolved.snapshotURL, options: .mappedIfSafe) else { continue }
             // Rendering and hashing the pages is heavy: off the main actor.
             let pages = job.pages
+            let original: String?
+            do { original = try await review.originalSHA256(sourceVersionID: job.version) } catch {
+                KalsmritikoshLog.app.error("AI page reading: the original's digest is unreadable: \(String(describing: error), privacy: .public)")
+                original = nil
+            }
             let images = await Task.detached(priority: .utility) { ScanRescue.pageImages(bytes: bytes, isPDF: isPDF, pages: pages) }.value
             // The rendering does not see the cancel (detached): checked as soon as it returns.
             if Task.isCancelled { break }
@@ -93,9 +100,22 @@ extension AppState {
                         // so it is not sent again. Second review (2026-12-02): a page the reply does not mark at all (a
                         // cut-off or unmarked reply) is not stored and is retried next time, as is a failed request.
                         guard let text = byPage[item.page] else { continue }
-                        try await repo.record(objectID: job.object, sourceVersionID: job.version, page: item.page,
+                        let readingID = UUID()
+                        try await repo.record(id: readingID, objectID: job.object, sourceVersionID: job.version, page: item.page,
                                               text: text, model: model, imageSHA256: item.sha256, level: level)
                         stored.withLock { $0 += 1 }
+                        // Evidence reading W2 (owner 2026-12-18) — the row above is the retry marker. The reading itself is kept
+                        // verbatim as a raw reading (an empty reply as `empty`, never text) and offered to this case's reviewers
+                        // as a draft of the page; it is case text only once a person approves it (ApprovedTextResolver).
+                        guard let original else { continue }
+                        do {
+                            let raw = try await review.recordRawReading(id: readingID, sourceVersionID: job.version, objectID: job.object,
+                                                                        span: .page(item.page), method: .ai, engine: model, origin: .pageReading,
+                                                                        text: text, imageSHA256: item.sha256)
+                            try await review.suggest(caseID: caseID, raw: raw, originalSHA256: original)
+                        } catch {
+                            KalsmritikoshLog.app.error("AI page reading: draft for review not recorded (registered at the next case reading): \(String(describing: error), privacy: .public)")
+                        }
                     }
                     BackgroundActivity.update(activity, done: done.withLock { $0 += batch.count; return $0 })
                     return byPage.count

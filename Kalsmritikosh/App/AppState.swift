@@ -486,10 +486,11 @@ public final class AppState {
     }
 
     /// A4 — Sources ▸ Needs attention ▸ Read with AI: a scan the Mac could not read is sent, page images
-    /// in batches, to the Online provider (each batch previewed and consented), and the transcription is
-    /// added as its own clearly named document that cites the original. Returns what happened.
+    /// in batches, to the Online provider (each batch previewed and consented). Evidence reading W2 (owner 2026-12-18):
+    /// the transcription is kept as a draft reading of the original's pages for review (TranscriptionReviewRepository),
+    /// not added as a separate document. Returns what happened.
     public func readWithAI(_ url: URL) async -> String {
-        guard let ingest else { return "The ledger is not open yet." }
+        guard ingest != nil else { return "The ledger is not open yet." }
         guard PurchaseCenter.shared.allowPaidAction("read your folders", importing: true) else { return PaidUse.refusal("read your folders", importing: true)?.reason ?? "Reading documents needs a subscription." }
         guard OnlineSettings.cloudAllowed else {
             return AIRegion.current.explanation ?? "Read with AI needs Online mode: switch it on in Settings ▸ Modules and choose AI Included or your own provider."
@@ -506,6 +507,15 @@ public final class AppState {
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         do {
             let (images, total, originalSHA) = try ScanRescue.pageImages(of: url)   // Speed PERF-24 (owner 2026-11-23) — not tested yet: one read
+            // Evidence reading W2 (owner 2026-12-18) — the reading is attached to the original in the ledger, so the original
+            // must be there: checked before anything is sent.
+            guard let db = database else { return "The ledger is not open yet." }
+            let review = TranscriptionReviewRepository(database: db)
+            guard let target = try await review.versionForOriginal(sha256: originalSHA) else {
+                return String(localized: "readWithAI.notInLedger",
+                              defaultValue: "“\(url.lastPathComponent)” is not in the ledger yet, so its reading would have nowhere to go. Add the file first. Nothing was sent.",
+                              table: "Shell", bundle: L10n.bundle, comment: "Read with AI: the original file is not in the ledger; nothing was sent to the AI.")
+            }
             // Speed PERF-22 (owner 2026-11-23) — not tested yet. The page batches run under an AIMD limiter (start 2, capped
             // by the worker budget, halved on overload); each finished batch is checkpointed beside the rescue folder
             // (keyed by the original's SHA-256), so a retry after a failure sends only the batches still missing.
@@ -535,16 +545,30 @@ public final class AppState {
                     KalsmritikoshLog.app.error("Read with AI: checkpoint not removed: \(error.localizedDescription, privacy: .private)")
                 }
             }
-            let body = parts.joined(separator: "\n\n")
-            guard !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return ScanRescue.RescueError.nothingReturned.localizedDescription }
-            let s = OnlineSnapshot.current()
-            let text = ScanRescue.document(original: url, originalSHA256: originalSHA, provider: s.kind.displayName, model: s.model,
-                                           pagesRead: images.count, totalPages: total, at: Date(), body: body)
-            let out = try ScanRescue.folder().appendingPathComponent(ScanRescue.fileName(for: url))
-            try text.write(to: out, atomically: true, encoding: .utf8)
-            let r = try await ingest.ingest(fileAt: out, intent: .fullAvailable)
-            await runPostIngestChecksSinceLast()
-            return "Added “\(out.lastPathComponent)”: \(r.chunkCount) passage\(r.chunkCount == 1 ? "" : "s") from \(images.count) page\(images.count == 1 ? "" : "s"). It is marked as an AI transcription — check it against the original."
+            // Evidence reading W2 (owner 2026-12-18; Human Review brief §2 row 2) — each batch's reply is kept verbatim as a raw
+            // reading of the ORIGINAL's pages (split by page when the reply marks its pages), a draft for review. It is not
+            // imported as a separate document (no reimport, no double counting) and is case text only once a person approves it.
+            guard parts.contains(where: { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else {
+                return ScanRescue.RescueError.nothingReturned.localizedDescription
+            }
+            let model = OnlineSnapshot.current().model
+            var kept = 0
+            for (start, reply) in zip(starts, parts) {
+                let pages = Array((start + 1)...min(start + ScanRescue.pagesPerRequest, images.count))
+                let byPage = AIPageReadingPlan.split(reply, pages: pages)
+                let readings: [(TranscriptionSpan, String)] = byPage.isEmpty
+                    ? [(.pages(pages.first ?? 1, pages.last ?? 1), reply)]
+                    : byPage.sorted { $0.key < $1.key }.map { (.page($0.key), $0.value) }
+                for (span, text) in readings {
+                    try await review.recordRawReading(sourceVersionID: target.sourceVersionID, objectID: target.objectID, span: span, method: .ai,
+                                                      engine: model, origin: .scanRescue, text: text)
+                    kept += 1
+                }
+            }
+            return String(localized: "readWithAI.keptForReview",
+                          defaultValue: "Kept the AI reading of “\(url.lastPathComponent)” as a draft for review (pages read: \(images.count) of \(total); readings kept: \(kept)). It is not used in any case until a person compares it with the original and approves it.",
+                          table: "Shell", bundle: L10n.bundle,
+                          comment: "Read with AI: the reply was kept as a draft transcription of the original, awaiting review; pages read, pages in the file, file name, number of readings kept.")
         } catch is CancellationError {
             return "Stopped. Nothing was added."
         } catch {
@@ -5122,6 +5146,8 @@ public final class AppState {
         public var idle: Bool { !parsing && !embedding }
     }
 
+    /// Live ACTIVITY only (library objects, planned units and failures mixed — a bar, not an account). W5 (owner 2026-12-18):
+    /// what each import did, item by item, is its receipt (ImportReceipt, AppState+ImportReceipt), never this aggregate.
     public func ingestProgress() async -> IngestProgress {
         guard let db = database else { return IngestProgress() }
         let rows = (try? await db.query("""

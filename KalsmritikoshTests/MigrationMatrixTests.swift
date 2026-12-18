@@ -129,6 +129,11 @@ struct MigrationMatrixTests {
         #expect(try await MigrationFixtureBuilder.tableExists(db, "case_procedure_dates"), "v235 case_procedure_dates table missing")
         // v236 (iOS C03) — the case's disclosure history.
         #expect(try await MigrationFixtureBuilder.tableExists(db, "case_disclosure_events"), "v236 case_disclosure_events table missing")
+        // v237 (evidence reading W2) — approved transcriptions: raw readings, occurrences, revisions, decisions, rebuild work, legacy marks.
+        for t in ["transcription_raw_readings", "transcription_occurrences", "transcription_revisions", "transcription_decisions",
+                  "transcription_rebuild_work", "transcription_legacy_readings"] {
+            #expect(try await MigrationFixtureBuilder.tableExists(db, t), "v237 \(t) table missing")
+        }
         // v117 — the phase-artifact ledger is case-bound: revision + scope
         // fingerprint columns must exist after a full migrate.
         let cpaCols = try await db.query("PRAGMA table_info(case_phase_artifacts);", [])
@@ -154,7 +159,7 @@ struct MigrationMatrixTests {
     @Test("The migration list is gap-free and a fresh database reaches the latest schema")
     func freshDatabaseReachesLatest() async throws {
         #expect(SchemaMigrations.migrationListIsConsistent)     // 1...latestVersion, gap-free
-        #expect(SchemaMigrations.latestVersion == 236)          // v236 case_disclosure_events (iOS C03, 2026-12-13: a case package's disclosure history — prepared before it is made available, then exported or failed, sent, received; one stable issue id; append-only, sealed under caseAction) · v235 case_procedure_records + case_procedure_dates (CS4, 2026-12-10: procedure-pack records; supplied / calculated / confirmed dates kept apart)
+        #expect(SchemaMigrations.latestVersion == 237)          // v237 transcription review (evidence reading W2, 2026-12-18: raw readings, occurrences, immutable revisions, append-only decisions, current-approval pointer, rebuild work, legacy marks) · v236 case_disclosure_events (iOS C03, 2026-12-13: a case package's disclosure history — prepared before it is made available, then exported or failed, sent, received; one stable issue id; append-only, sealed under caseAction) · v235 case_procedure_records + case_procedure_dates (CS4, 2026-12-10: procedure-pack records; supplied / calculated / confirmed dates kept apart)
         let db = try await MigrationFixtureBuilder.database(atVersion: 0)   // unmigrated
         #expect(try await userVersion(db) == 0)
         try await SchemaMigrations.migrate(db)                  // full migrate

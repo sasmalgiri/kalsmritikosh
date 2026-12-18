@@ -69,6 +69,9 @@ public nonisolated final class CaseCallUsages: @unchecked Sendable {
 public nonisolated struct CaseWholeReading: Sendable {
     /// The documents of these source versions (ledger text, file name), read on this Mac.
     public var documents: @Sendable (Set<UUID>) async throws -> [CaseReader.Document]
+    /// Evidence reading W2 (owner 2026-12-18) — the documents as the case may read them: transcribed pages only through
+    /// their current approval in THIS case (ApprovedTextResolver). When set, `prepare` uses it instead of `documents`.
+    public var documentsForCase: (@Sendable (_ caseID: UUID, _ versions: Set<UUID>) async throws -> [CaseReader.Document])? = nil
     /// The cloud gate (the service binds it to the case's scope).
     public var gate: @Sendable () -> CloudSourceGate?
     /// The reader when the person's AI may read documents now (AI on, Online set up, provider eligible
@@ -181,7 +184,9 @@ public nonisolated struct CaseWholeReading: Sendable {
     public func prepare(caseID: UUID, versions: Set<UUID>, binding: CloudScopeBinding) async -> (prepared: Prepared?, excluded: [CaseReadConsentRequest.Item]) {
         guard let gate = gate()?.bound(to: binding) else { return (nil, []) }
         let all: [CaseReader.Document]
-        do { all = try await documents(versions) } catch {
+        do {
+            if let forCase = documentsForCase { all = try await forCase(caseID, versions) } else { all = try await documents(versions) }
+        } catch {
             KalsmritikoshLog.brain.error("case reading: documents unreadable: \(String(describing: error), privacy: .public)")
             return (nil, [])
         }

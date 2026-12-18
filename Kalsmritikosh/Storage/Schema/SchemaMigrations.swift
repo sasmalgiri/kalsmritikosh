@@ -29,7 +29,7 @@ typealias MigrationFaultHook = @Sendable (MigrationFaultPoint) async throws -> V
 
 public enum SchemaMigrations {
 
-    public static let latestVersion = 236   // iOS C03 (owner 2026-12-13): case_disclosure_events (a case package's disclosure history — one stable issue id per package; prepared before it is made available, then exported or failed, later sent or received as a person records it; UTC time, actor, recipient, purpose, the approved source versions and omissions, package format, approval revision, manifest digest and outcome; append-only, sealed under caseAction). v235: CS4 (owner 2026-12-10): case_procedure_records (a case's procedure-pack records — matter references such as a CNR, hearings, orders, enquiries, their dispositions and reopenings, the decision log, cross-border overlap decisions — append-only, each with the pack id and version it was recorded under) + case_procedure_dates (a SUPPLIED date, a CALCULATED reminder with its basis and a CONFIRMED deadline kept as three kinds; a correction of a calculated reminder is a new row with its reason; only a person confirms). v234: CS2 (owner 2026-12-10): case_context_revisions (each case's professional context — profession, assignment, country, jurisdictions, procedure pack and version, terminology — as append-only numbered revisions; the current context is the newest; written with the case in one transaction; removed only with the case or a full erase; the reason is cleared by a person erasure that names the person, its digest kept) + audit_chain rebuilt with caseContext. v233: CS1 (owner 2026-12-10): work_center_documents.def_revision/operation_id/case_id/case_context_revision/continues_run_id (runs pinned to a definition revision, steps known by operation id, optional case binding) + work_center_run_steps (the versioned sequence-to-operation mapping, append-only). v232: Case workflow (owner 2026-12-10): workflow_templates + workflow_template_states (the person's own templates, every version kept, withdrawn not deleted), case_workflow_template_uses (which template version a case used and what it added), case_task_order (the order of a case's tasks, every change kept), audit_chain rebuilt with workflowTemplate. v231: Map history (owner 2026-12-10): case_map_layout_events (every move, pin, arrangement, reset and restore of the map's cards, append-only), case_checkpoints.parent_id/trigger_json/version_digest/layout_mark (each version names the one before it and what made it), audit_chain rebuilt with mapVersion/mapLayout/mapLineDismissal/autofillRun and made append-only itself. v230: Map story P8 (2026-12-10): case_map_links rebuilt with parentOf and spouseOf (the family tree). v229: Map story P4 (2026-12-10): case_map_links rebuilt (source passage + label columns, the wider drawable link types) + case_map_link_dismissals. v228: Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
+    public static let latestVersion = 237   // Evidence reading W2 (owner 2026-12-18): transcription_raw_readings (each machine reading kept verbatim, empty and uncertain outcomes included, apart from retry markers), transcription_occurrences (one case's page or time span of one source version and part, with the original's digest, a generation and the current-approval pointer), transcription_revisions (immutable reading revisions: exact text + SHA-256, parent, method, edits), transcription_decisions (append-only approve / hold / withdraw, one per generation, idempotent by operation id), transcription_rebuild_work (what an approval or withdrawal must rebuild), transcription_legacy_readings (earlier AI page readings, OCR pages and AI transcription documents marked legacy unverified). v236: iOS C03 (owner 2026-12-13): case_disclosure_events (a case package's disclosure history — one stable issue id per package; prepared before it is made available, then exported or failed, later sent or received as a person records it; UTC time, actor, recipient, purpose, the approved source versions and omissions, package format, approval revision, manifest digest and outcome; append-only, sealed under caseAction). v235: CS4 (owner 2026-12-10): case_procedure_records (a case's procedure-pack records — matter references such as a CNR, hearings, orders, enquiries, their dispositions and reopenings, the decision log, cross-border overlap decisions — append-only, each with the pack id and version it was recorded under) + case_procedure_dates (a SUPPLIED date, a CALCULATED reminder with its basis and a CONFIRMED deadline kept as three kinds; a correction of a calculated reminder is a new row with its reason; only a person confirms). v234: CS2 (owner 2026-12-10): case_context_revisions (each case's professional context — profession, assignment, country, jurisdictions, procedure pack and version, terminology — as append-only numbered revisions; the current context is the newest; written with the case in one transaction; removed only with the case or a full erase; the reason is cleared by a person erasure that names the person, its digest kept) + audit_chain rebuilt with caseContext. v233: CS1 (owner 2026-12-10): work_center_documents.def_revision/operation_id/case_id/case_context_revision/continues_run_id (runs pinned to a definition revision, steps known by operation id, optional case binding) + work_center_run_steps (the versioned sequence-to-operation mapping, append-only). v232: Case workflow (owner 2026-12-10): workflow_templates + workflow_template_states (the person's own templates, every version kept, withdrawn not deleted), case_workflow_template_uses (which template version a case used and what it added), case_task_order (the order of a case's tasks, every change kept), audit_chain rebuilt with workflowTemplate. v231: Map history (owner 2026-12-10): case_map_layout_events (every move, pin, arrangement, reset and restore of the map's cards, append-only), case_checkpoints.parent_id/trigger_json/version_digest/layout_mark (each version names the one before it and what made it), audit_chain rebuilt with mapVersion/mapLayout/mapLineDismissal/autofillRun and made append-only itself. v230: Map story P8 (2026-12-10): case_map_links rebuilt with parentOf and spouseOf (the family tree). v229: Map story P4 (2026-12-10): case_map_links rebuilt (source passage + label columns, the wider drawable link types) + case_map_link_dismissals. v228: Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
 
     /// True when the registered migration list is internally consistent: a
     /// gap-free `1...latestVersion` sequence whose head equals `latestVersion`.
@@ -977,7 +977,8 @@ public enum SchemaMigrations {
         (233, v233),  // CS1 (owner 2026-12-10): Work Center runs pinned to a definition revision, steps known by operation id, optional case binding.
         (234, v234),  // CS2 (owner 2026-12-10): each case's professional context in the ledger (append-only revisions, sealed as 'caseContext').
         (235, v235),  // CS4 (owner 2026-12-10): procedure-pack records and the three kinds of date (supplied, calculated, confirmed), append-only.
-        (236, v236)   // iOS C03 (owner 2026-12-13): the case's disclosure history — what left the case, to whom, prepared → exported / failed → sent → received.
+        (236, v236),  // iOS C03 (owner 2026-12-13): the case's disclosure history — what left the case, to whom, prepared → exported / failed → sent → received.
+        (237, v237)   // Evidence reading W2 (owner 2026-12-18): scanned/transcribed text is case text only once a person approved that exact transcription.
     ]
 
     // MARK: - v1 — initial 11-table schema + FTS5
@@ -13635,4 +13636,223 @@ public enum SchemaMigrations {
         ('case_disclosure_events', 236, 'removed only by a full erase or the erasure of its case; a person erasure clears a recipient or purpose naming the person (their digests kept)');
 
     """ + auditSealTombstoneTrigger(table: "case_disclosure_events", source: "caseAction")
+
+    // MARK: - v237 — Evidence reading W2 (owner 2026-12-18; Human Review brief §1, §4 B–D, §4 F): approved transcriptions
+    //
+    // Scanned and transcribed text is case text only once a person approved that exact transcription.
+    // • `transcription_raw_readings`: each machine reading of a page or time span of one source version and part, verbatim —
+    //   an empty or uncertain outcome is kept as such (`outcome`), apart from the retry markers (ai_page_readings stays the
+    //   page-reading resume point). Not case data: a reading of the same bytes may be offered in several cases, and it never
+    //   grants approval to any of them. Fixed once written; a person erasure clears text naming the person (its digest kept).
+    // • `transcription_occurrences`: one case's page or time span of one source version and part — the original's digest,
+    //   the page image digest when known, optional region geometry — with its `generation` and the current-approval pointer
+    //   (`current_decision_id`, NULL = no approval). The pointer moves only with a decision of the next generation.
+    // • `transcription_revisions`: immutable reading revisions (exact text + SHA-256, parent revision, raw reading, language,
+    //   method and engine, reviewer edits with reasons, the page check and the unresolved count the reviewer saved, the base
+    //   generation). `legacyUnverified` = an earlier reading with no approval provenance.
+    // • `transcription_decisions`: append-only approve / hold / withdraw, one per generation of an occurrence; the id is the
+    //   operation id (a duplicate request finds it). An approval names the exact revision and its digest, the source digest,
+    //   the page confirmation and no unresolved marks.
+    // • `transcription_rebuild_work`: what a decision requires rebuilding (written in the decision's transaction).
+    // • `transcription_legacy_readings`: earlier AI page readings, OCR/vision/speech pages (a block with no page is page 1 —
+    //   a picture is one page) and AI transcription documents, marked legacy unverified — the originals stay where they are,
+    //   untouched; nothing is deleted.
+    // Case-bound tables carry case_id (CaseDataInventory .caseID); DELETE only in a full erase or the case's erasure.
+    private static let v237: String = """
+    CREATE TABLE IF NOT EXISTS transcription_raw_readings (
+        id                  TEXT PRIMARY KEY NOT NULL,
+        source_version_id   TEXT NOT NULL,
+        knowledge_object_id TEXT,
+        part_key            TEXT NOT NULL DEFAULT '',
+        span_kind           TEXT NOT NULL CHECK (span_kind IN ('page','time')),
+        span_start          REAL NOT NULL CHECK (span_start >= 0),
+        span_end            REAL NOT NULL,
+        method              TEXT NOT NULL CHECK (method IN ('ocr','vision','ai','asr','manual','embeddedLayer')),
+        engine              TEXT NOT NULL,
+        engine_version      TEXT NOT NULL DEFAULT '',
+        origin              TEXT NOT NULL CHECK (origin IN ('ingest','pageReading','scanRescue','retry','manual')),
+        outcome             TEXT NOT NULL CHECK (outcome IN ('text','empty','uncertain')),
+        text                TEXT NOT NULL,
+        text_sha256         TEXT NOT NULL CHECK (length(text_sha256) = 64),
+        image_sha256        TEXT,
+        created_at          REAL NOT NULL,
+        text_erased_at      REAL,
+        CHECK (span_end >= span_start)
+    );
+    CREATE INDEX IF NOT EXISTS idx_transcription_raw_version ON transcription_raw_readings(source_version_id, part_key, span_start);
+    CREATE TRIGGER IF NOT EXISTS transcription_raw_readings_fixed BEFORE UPDATE OF id, source_version_id, knowledge_object_id, part_key,
+        span_kind, span_start, span_end, method, engine, engine_version, origin, outcome, text_sha256, image_sha256, created_at ON transcription_raw_readings
+    BEGIN SELECT RAISE(ABORT, 'transcription_raw_readings: a machine reading is never edited (record a new one)'); END;
+    CREATE TRIGGER IF NOT EXISTS transcription_raw_readings_text BEFORE UPDATE OF text, text_erased_at ON transcription_raw_readings
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_person_erase)
+    BEGIN SELECT RAISE(ABORT, 'transcription_raw_readings: text is cleared only by a person erasure'); END;
+    CREATE TRIGGER IF NOT EXISTS transcription_raw_readings_kept BEFORE DELETE ON transcription_raw_readings
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_full_erase) AND NOT EXISTS (SELECT 1 FROM ledger_case_erase)
+    BEGIN SELECT RAISE(ABORT, 'transcription_raw_readings is append-only'); END;
+    CREATE TABLE IF NOT EXISTS transcription_occurrences (
+        id                  TEXT PRIMARY KEY NOT NULL,
+        case_id             TEXT NOT NULL,
+        source_version_id   TEXT NOT NULL,
+        knowledge_object_id TEXT,
+        part_key            TEXT NOT NULL DEFAULT '',
+        span_kind           TEXT NOT NULL CHECK (span_kind IN ('page','time')),
+        span_start          REAL NOT NULL CHECK (span_start >= 0),
+        span_end            REAL NOT NULL,
+        original_sha256     TEXT NOT NULL CHECK (length(original_sha256) = 64),
+        page_image_sha256   TEXT,
+        coordinate_space    TEXT,
+        rotation            INTEGER NOT NULL DEFAULT 0,
+        region_json         TEXT,
+        generation          INTEGER NOT NULL DEFAULT 0 CHECK (generation >= 0),
+        current_decision_id TEXT,
+        created_at          REAL NOT NULL,
+        CHECK (span_end >= span_start),
+        UNIQUE (case_id, source_version_id, part_key, span_kind, span_start, span_end)
+    );
+    CREATE INDEX IF NOT EXISTS idx_transcription_occurrences_case ON transcription_occurrences(case_id, source_version_id, part_key);
+    CREATE TRIGGER IF NOT EXISTS transcription_occurrences_case BEFORE INSERT ON transcription_occurrences
+    WHEN NOT EXISTS (SELECT 1 FROM investigation_cases WHERE id IN (NEW.case_id, upper(NEW.case_id), lower(NEW.case_id)))
+    BEGIN SELECT RAISE(ABORT, 'transcription_occurrences: the case does not exist'); END;
+    CREATE TRIGGER IF NOT EXISTS transcription_occurrences_new BEFORE INSERT ON transcription_occurrences
+    WHEN NEW.generation <> 0 OR NEW.current_decision_id IS NOT NULL
+    BEGIN SELECT RAISE(ABORT, 'transcription_occurrences: an occurrence starts with no approval'); END;
+    CREATE TRIGGER IF NOT EXISTS transcription_occurrences_fixed BEFORE UPDATE OF id, case_id, source_version_id, knowledge_object_id, part_key,
+        span_kind, span_start, span_end, original_sha256, page_image_sha256, coordinate_space, rotation, region_json, created_at ON transcription_occurrences
+    BEGIN SELECT RAISE(ABORT, 'transcription_occurrences: an occurrence is never edited'); END;
+    CREATE TRIGGER IF NOT EXISTS transcription_occurrences_pointer BEFORE UPDATE OF generation, current_decision_id ON transcription_occurrences
+    WHEN NEW.generation IS NOT OLD.generation + 1 OR NOT EXISTS (SELECT 1 FROM transcription_decisions d
+        WHERE d.occurrence_id = NEW.id AND d.generation = NEW.generation
+          AND ((d.action = 'approve' AND NEW.current_decision_id = d.id) OR (d.action <> 'approve' AND NEW.current_decision_id IS NULL)))
+    BEGIN SELECT RAISE(ABORT, 'transcription_occurrences: the pointer moves only with a decision of the next generation'); END;
+    CREATE TRIGGER IF NOT EXISTS transcription_occurrences_kept BEFORE DELETE ON transcription_occurrences
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_full_erase) AND NOT EXISTS (SELECT 1 FROM ledger_case_erase)
+    BEGIN SELECT RAISE(ABORT, 'transcription_occurrences: removed only with its case'); END;
+    CREATE TABLE IF NOT EXISTS transcription_revisions (
+        id                  TEXT PRIMARY KEY NOT NULL,
+        occurrence_id       TEXT NOT NULL,
+        case_id             TEXT NOT NULL,
+        raw_reading_id      TEXT,
+        parent_revision_id  TEXT,
+        text                TEXT NOT NULL,
+        text_sha256         TEXT NOT NULL CHECK (length(text_sha256) = 64),
+        language            TEXT,
+        method              TEXT NOT NULL CHECK (method IN ('ocr','vision','ai','asr','manual','embeddedLayer','reviewer')),
+        engine              TEXT NOT NULL DEFAULT '',
+        engine_version      TEXT NOT NULL DEFAULT '',
+        regions_json        TEXT NOT NULL DEFAULT '[]',
+        edits_json          TEXT NOT NULL DEFAULT '[]',
+        base_generation     INTEGER NOT NULL CHECK (base_generation >= 0),
+        page_checked        INTEGER NOT NULL DEFAULT 0 CHECK (page_checked IN (0,1)),
+        unresolved_count    INTEGER NOT NULL DEFAULT 0 CHECK (unresolved_count >= 0),
+        state               TEXT NOT NULL CHECK (state IN ('draft','legacyUnverified')),
+        actor               TEXT NOT NULL CHECK (length(trim(actor)) > 0),
+        saved_at            REAL NOT NULL,
+        text_erased_at      REAL
+    );
+    CREATE INDEX IF NOT EXISTS idx_transcription_revisions_occurrence ON transcription_revisions(occurrence_id, saved_at);
+    CREATE INDEX IF NOT EXISTS idx_transcription_revisions_case ON transcription_revisions(case_id);
+    CREATE TRIGGER IF NOT EXISTS transcription_revisions_occurrence BEFORE INSERT ON transcription_revisions
+    WHEN NOT EXISTS (SELECT 1 FROM transcription_occurrences o WHERE o.id = NEW.occurrence_id AND upper(o.case_id) = upper(NEW.case_id))
+      OR (NEW.parent_revision_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM transcription_revisions p
+          WHERE p.id = NEW.parent_revision_id AND p.occurrence_id = NEW.occurrence_id))
+      OR (NEW.raw_reading_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM transcription_raw_readings r WHERE r.id = NEW.raw_reading_id))
+    BEGIN SELECT RAISE(ABORT, 'transcription_revisions: a revision belongs to an occurrence of its case (and names a parent of the same occurrence)'); END;
+    CREATE TRIGGER IF NOT EXISTS transcription_revisions_fixed BEFORE UPDATE OF id, occurrence_id, case_id, raw_reading_id, parent_revision_id,
+        text_sha256, language, method, engine, engine_version, regions_json, edits_json, base_generation, page_checked, unresolved_count, state,
+        actor, saved_at ON transcription_revisions
+    BEGIN SELECT RAISE(ABORT, 'transcription_revisions: a saved revision is never edited (save a new one)'); END;
+    CREATE TRIGGER IF NOT EXISTS transcription_revisions_text BEFORE UPDATE OF text, text_erased_at ON transcription_revisions
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_person_erase)
+    BEGIN SELECT RAISE(ABORT, 'transcription_revisions: text is cleared only by a person erasure'); END;
+    CREATE TRIGGER IF NOT EXISTS transcription_revisions_kept BEFORE DELETE ON transcription_revisions
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_full_erase) AND NOT EXISTS (SELECT 1 FROM ledger_case_erase)
+    BEGIN SELECT RAISE(ABORT, 'transcription_revisions is append-only'); END;
+    CREATE TABLE IF NOT EXISTS transcription_decisions (
+        id                 TEXT PRIMARY KEY NOT NULL,
+        occurrence_id      TEXT NOT NULL,
+        case_id            TEXT NOT NULL,
+        action             TEXT NOT NULL CHECK (action IN ('approve','hold','withdraw')),
+        revision_id        TEXT,
+        revision_sha256    TEXT,
+        source_sha256      TEXT NOT NULL CHECK (length(source_sha256) = 64),
+        page_confirmed     INTEGER NOT NULL DEFAULT 0 CHECK (page_confirmed IN (0,1)),
+        region_checks_json TEXT NOT NULL DEFAULT '[]',
+        unresolved_json    TEXT NOT NULL DEFAULT '[]',
+        generation         INTEGER NOT NULL CHECK (generation >= 1),
+        actor              TEXT NOT NULL CHECK (length(trim(actor)) > 0),
+        role               TEXT NOT NULL CHECK (length(trim(role)) > 0),
+        reason             TEXT NOT NULL DEFAULT '',
+        reason_sha256      TEXT NOT NULL CHECK (length(reason_sha256) = 64),
+        reason_erased_at   REAL,
+        prior_decision_id  TEXT,
+        second_approver    TEXT,
+        decided_at         REAL NOT NULL,
+        UNIQUE (occurrence_id, generation),
+        CHECK (action <> 'approve' OR (revision_id IS NOT NULL AND length(coalesce(revision_sha256, '')) = 64
+                                        AND page_confirmed = 1 AND unresolved_json = '[]')),
+        CHECK (action = 'approve' OR length(trim(reason)) > 0)
+    );
+    CREATE INDEX IF NOT EXISTS idx_transcription_decisions_case ON transcription_decisions(case_id, occurrence_id, generation);
+    CREATE TRIGGER IF NOT EXISTS transcription_decisions_next BEFORE INSERT ON transcription_decisions
+    WHEN NEW.generation IS NOT (SELECT o.generation + 1 FROM transcription_occurrences o
+        WHERE o.id = NEW.occurrence_id AND upper(o.case_id) = upper(NEW.case_id))
+    BEGIN SELECT RAISE(ABORT, 'transcription_decisions: a decision follows the occurrence''s current generation by exactly one'); END;
+    CREATE TRIGGER IF NOT EXISTS transcription_decisions_revision BEFORE INSERT ON transcription_decisions
+    WHEN NEW.revision_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM transcription_revisions r
+        WHERE r.id = NEW.revision_id AND r.occurrence_id = NEW.occurrence_id AND r.text_sha256 = NEW.revision_sha256)
+    BEGIN SELECT RAISE(ABORT, 'transcription_decisions: a decision names a revision of the same occurrence with its exact digest'); END;
+    CREATE TRIGGER IF NOT EXISTS transcription_decisions_fixed BEFORE UPDATE OF id, occurrence_id, case_id, action, revision_id, revision_sha256,
+        source_sha256, page_confirmed, region_checks_json, unresolved_json, generation, actor, role, reason_sha256, prior_decision_id,
+        second_approver, decided_at ON transcription_decisions
+    BEGIN SELECT RAISE(ABORT, 'transcription_decisions: a decision is never edited (record the next one)'); END;
+    CREATE TRIGGER IF NOT EXISTS transcription_decisions_reason BEFORE UPDATE OF reason, reason_erased_at ON transcription_decisions
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_person_erase)
+    BEGIN SELECT RAISE(ABORT, 'transcription_decisions: a reason is cleared only by a person erasure'); END;
+    CREATE TRIGGER IF NOT EXISTS transcription_decisions_kept BEFORE DELETE ON transcription_decisions
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_full_erase) AND NOT EXISTS (SELECT 1 FROM ledger_case_erase)
+    BEGIN SELECT RAISE(ABORT, 'transcription_decisions is append-only'); END;
+    CREATE TABLE IF NOT EXISTS transcription_rebuild_work (
+        id            TEXT PRIMARY KEY NOT NULL,
+        case_id       TEXT NOT NULL,
+        occurrence_id TEXT NOT NULL,
+        generation    INTEGER NOT NULL CHECK (generation >= 1),
+        kind          TEXT NOT NULL CHECK (kind IN ('publish','withdraw')),
+        state         TEXT NOT NULL DEFAULT 'pending' CHECK (state IN ('pending','done','failed','superseded')),
+        detail        TEXT,
+        created_at    REAL NOT NULL,
+        updated_at    REAL NOT NULL,
+        UNIQUE (occurrence_id, generation)
+    );
+    CREATE INDEX IF NOT EXISTS idx_transcription_rebuild_work_state ON transcription_rebuild_work(state, created_at);
+    CREATE TABLE IF NOT EXISTS transcription_legacy_readings (
+        id                  TEXT PRIMARY KEY NOT NULL,
+        kind                TEXT NOT NULL CHECK (kind IN ('aiPageReading','ocrPage','aiTranscriptDocument')),
+        source_version_id   TEXT,
+        knowledge_object_id TEXT,
+        page                INTEGER NOT NULL DEFAULT 0,
+        marked_at           REAL NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_transcription_legacy_version ON transcription_legacy_readings(source_version_id, page);
+    CREATE INDEX IF NOT EXISTS idx_transcription_legacy_object ON transcription_legacy_readings(knowledge_object_id);
+    INSERT OR IGNORE INTO transcription_legacy_readings (id, kind, source_version_id, knowledge_object_id, page, marked_at)
+        SELECT 'ai:' || id, 'aiPageReading', source_version_id, knowledge_object_id, page, (julianday('now') - 2440587.5) * 86400.0
+        FROM ai_page_readings;
+    INSERT OR IGNORE INTO transcription_legacy_readings (id, kind, source_version_id, knowledge_object_id, page, marked_at)
+        SELECT 'ocr:' || x.source_version_id || ':' || COALESCE(x.knowledge_object_id, '') || ':' || x.page, 'ocrPage',
+               x.source_version_id, x.knowledge_object_id, x.page, (julianday('now') - 2440587.5) * 86400.0
+        FROM (SELECT DISTINCT b.source_version_id AS source_version_id, o.knowledge_object_id AS knowledge_object_id,
+                     COALESCE(CASE WHEN json_valid(b.locator) THEN CAST(json_extract(b.locator, '$.page') AS INTEGER) END, 1) AS page
+              FROM evidence_blocks b LEFT JOIN evidence_block_objects o ON o.evidence_block_id = b.id
+              WHERE b.extraction_method IN ('ocr','vision','asr') AND b.source_version_id IS NOT NULL AND b.superseded_by_run IS NULL) x;
+    INSERT OR IGNORE INTO transcription_legacy_readings (id, kind, source_version_id, knowledge_object_id, page, marked_at)
+        SELECT 'doc:' || k.id, 'aiTranscriptDocument',
+               (SELECT v.id FROM source_versions v WHERE v.logical_source_id = k.file_id ORDER BY v.is_current DESC, v.created_at DESC LIMIT 1),
+               k.id, 0, (julianday('now') - 2440587.5) * 86400.0
+        FROM knowledge_objects k
+        WHERE k.content LIKE 'AI TRANSCRIPTION — NOT THE ORIGINAL DOCUMENT%' OR k.content LIKE 'AI TRANSCRIPTION OF A RECORDING — NOT THE RECORDING%';
+    INSERT OR IGNORE INTO append_only_logs (table_name, since_version, exceptions) VALUES
+        ('transcription_raw_readings', 237, 'removed only by a full erase or the erasure of its documents; a person erasure clears text naming the person (its digest kept)'),
+        ('transcription_revisions', 237, 'removed only by a full erase or the erasure of its case; a person erasure clears text naming the person (its digest kept)'),
+        ('transcription_decisions', 237, 'removed only by a full erase or the erasure of its case; a person erasure clears a reason naming the person (its digest kept)');
+    """
 }

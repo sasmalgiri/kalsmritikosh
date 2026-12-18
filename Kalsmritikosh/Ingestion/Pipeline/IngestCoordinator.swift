@@ -908,6 +908,9 @@ public actor IngestCoordinator {
                 action: ready ? .satisfy : .partiallySatisfy, completedUnits: receipt.locatedSubstantiveBlockCount,
                 totalUnits: receipt.substantiveBlockCount, basis: runBasis))
         }
+        // Evidence reading W2 (owner 2026-12-18): `.ocr` ready = EXTRACTION done only. Whether a person checked the text
+        // (review) and whether it is case text (publication) are kept apart, per case, in the v237 transcription tables;
+        // case readers take OCR pages only through ApprovedTextResolver.
         if receipt.ocrBlockCount > 0 {
             updates.append(SourceReadinessDimensionUpdate(dimension: .ocr, state: .ready, action: .satisfy,
                 applicability: .conditional, completedUnits: receipt.ocrBlockCount, totalUnits: receipt.ocrBlockCount, basis: runBasis))
