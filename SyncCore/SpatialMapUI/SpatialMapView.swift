@@ -173,7 +173,7 @@ public struct SpatialMapView<Fallback: View>: View {
                                  onFailure: { f in failure = f }, onEvent: { e in handle(e) })
                         .id(attempt)
                     SpatialOverlay(scene: scene, camera: state.camera, selected: shown?.selected, showLabels: state.showLabels,
-                                   cache: labelCache)
+                                   cache: labelCache, compassDrop: chrome == .touch ? Self.touchCompassDrop : 0)
                         .allowsHitTesting(false)
                     if let c = carry, c.moved { carryMarker(c) }
                 }
@@ -264,6 +264,9 @@ public struct SpatialMapView<Fallback: View>: View {
     }
 
     /// The depth choices of the touch View menu (0–165 %).
+    /// The compass below the touch chrome's 44-point button row (8-point padding each side) with an 8-point gap.
+    static var touchCompassDrop: Double { 68 }
+
     static var depthStops: [Double] { SpatialMapChrome.depthStops }
     static func depthStop(_ v: Double) -> Double { depthStops.min { abs($0 - v) < abs($1 - v) } ?? 1 }
 
@@ -538,8 +541,35 @@ public struct SpatialMapView<Fallback: View>: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(strings.arrange.menu)
         .accessibilityIdentifier("map3d.menu")
-        .offset(x: min(max(8, menuPoint.x + 8), max(8, size.width - width - 8)),
-                y: min(max(8, menuPoint.y + 8), max(8, size.height - height - 8)))
+        .offset(menuOrigin(id, width: width, height: height))
+    }
+
+    /// Where the menu opens: beside the point, kept on screen and off the record's own label (iPhone walk 2026-12-17: the
+    /// open menu covered the label it was about).
+    private func menuOrigin(_ id: SpatialID, width: CGFloat, height: CGFloat) -> CGSize {
+        let avoid: CGRect? = scene.flatMap { sc in
+            labelCache.hits(identity: sc.identity, camera: state.camera).first { $0.id == id }
+                .map { CGRect(x: $0.x, y: $0.y, width: $0.width, height: $0.height) }
+        }
+        let o = Self.menuOrigin(point: menuPoint, menu: CGSize(width: width, height: height), in: size, avoiding: avoid)
+        return CGSize(width: o.x, height: o.y)
+    }
+
+    /// Pure placement: beside `point`, clamped 8 points inside `area`; if that covers `avoiding`, below it, else above it,
+    /// else beside it (right, then left) — the first that fits without covering it; the clamped spot when none does.
+    static func menuOrigin(point: CGPoint, menu: CGSize, in area: CGSize, avoiding label: CGRect?) -> CGPoint {
+        func clamp(_ p: CGPoint) -> CGPoint {
+            CGPoint(x: min(max(8, p.x), max(8, area.width - menu.width - 8)), y: min(max(8, p.y), max(8, area.height - menu.height - 8)))
+        }
+        let first = clamp(CGPoint(x: point.x + 8, y: point.y + 8))
+        guard let label, CGRect(origin: first, size: menu).intersects(label) else { return first }
+        let candidates = [CGPoint(x: first.x, y: label.maxY + 8), CGPoint(x: first.x, y: label.minY - menu.height - 8),
+                          CGPoint(x: label.maxX + 8, y: first.y), CGPoint(x: label.minX - menu.width - 8, y: first.y)]
+        for c in candidates {
+            let r = CGRect(origin: c, size: menu)
+            if r.minX >= 8, r.minY >= 8, r.maxX <= area.width - 8, r.maxY <= area.height - 8, !r.intersects(label) { return c }
+        }
+        return first
     }
 
     private func menuRow(_ item: SpatialMenuItem, _ action: @escaping () -> Void) -> some View {

@@ -297,6 +297,9 @@ struct SpatialOverlay: View {
     let selected: SpatialID?
     let showLabels: Bool
     var cache: SpatialLabelCache? = nil
+    /// Points the compass moves down (the touch chrome's Back / Fit / View buttons own the top-right corner; iPad walk
+    /// 2026-12-17: the badge sat partly under them).
+    var compassDrop: Double = 0
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -311,7 +314,7 @@ struct SpatialOverlay: View {
                                     height: Double($0.rect.height), highlighted: $0.highlighted)
                 })
             }
-            if !vp.isCompact && vp.isUsable { Self.drawCompass(&ctx, camera: camera, vp: vp) }
+            if !vp.isCompact && vp.isUsable { Self.drawCompass(&ctx, camera: camera, vp: vp, drop: compassDrop) }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -397,8 +400,8 @@ struct SpatialOverlay: View {
         return labels
     }
 
-    static func drawCompass(_ ctx: inout GraphicsContext, camera: OrbitCamera, vp: SpatialViewport) {
-        let centre = CGPoint(x: vp.width - 43, y: 44)
+    static func drawCompass(_ ctx: inout GraphicsContext, camera: OrbitCamera, vp: SpatialViewport, drop: Double = 0) {
+        let centre = CGPoint(x: vp.width - 43, y: 44 + drop)
         let disc = Path(ellipseIn: CGRect(x: centre.x - 39, y: centre.y - 39, width: 78, height: 78))
         ctx.fill(disc, with: .color(Color(.sRGB, red: 0.03, green: 0.075, blue: 0.13, opacity: 0.6)))
         ctx.stroke(disc, with: .color(Color(.sRGB, red: 0.145, green: 0.216, blue: 0.30)), lineWidth: 1)

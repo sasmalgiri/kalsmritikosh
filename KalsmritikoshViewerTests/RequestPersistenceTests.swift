@@ -54,5 +54,22 @@ struct RequestPersistenceTests {
         #expect(listed.isEmpty)
         let log = try #require(await s.log(c.id, as: f.worker).value)
         #expect(!log.contains { $0.action == "requestPrepared" })
+        // A recipient of spaces only is no recipient.
+        let spaces = await s.createRequest("Bank statements", items: ["Page 2"], recipient: "   ", owner: "", dueAt: nil, in: c.id, as: f.worker)
+        #expect(spaces.unavailable?.reason == .incomplete)
     }
+
+    #if os(iOS)
+    // The sheet is the phone's (KalsmritikoshViewer); the store contract above runs on both.
+    @Test("The request sheet names each empty field (gap 2026-12-18 §1A), and only those")
+    func sheetNamesMissingFields() {
+        #expect(RequestEditor.missing(description: "Statements", items: "Page 2", recipient: "Bank").isEmpty)
+        let none = RequestEditor.missing(description: " ", items: "\n  \n", recipient: "  ")
+        #expect(none.count == 3)
+        #expect(RequestEditor.missing(description: "Statements", items: "Page 2", recipient: "") ==
+                [ViewerText.text("request.missing.recipient", "Add who it is sent to.")])
+        #expect(RequestEditor.missing(description: "Statements", items: "", recipient: "Bank") ==
+                [ViewerText.text("request.missing.items", "Add at least one item.")])
+    }
+    #endif
 }

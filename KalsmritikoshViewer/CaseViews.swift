@@ -256,9 +256,15 @@ struct NewCaseSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section(ViewerText.text("case.new.question.header", "What do you need to find out?")) {
+                Section {
                     TextField(ViewerText.text("case.new.question", "The question"), text: $question, axis: .vertical)
                     TextField(ViewerText.text("case.new.title", "Short title (optional)"), text: $title)
+                } header: {
+                    Text(ViewerText.text("case.new.question.header", "What do you need to find out?"))
+                } footer: {
+                    if (question + title).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        Text(ViewerText.text("case.new.question.required", "Write the question or a short title to create the case."))
+                    }
                 }
                 Section(ViewerText.text("case.new.work.header", "Your work")) {
                     Picker(ViewerText.text("case.new.profession", "Profession"), selection: $persona) {
@@ -278,7 +284,16 @@ struct NewCaseSheet: View {
                 } header: {
                     Text(ViewerText.text("case.new.where.header", "Where"))
                 } footer: {
-                    Text(ViewerText.text("case.new.where.footer", "Choose the country yourself; the app never takes it from this device. Changing the app's language never changes it."))
+                    VStack(alignment: .leading, spacing: 4) {
+                        // Walk 2026-12-17: Create stayed disabled with no word why — the sheet now says what is still needed.
+                        if country == CaseCountry.unspecified {
+                            Label(ViewerText.text("case.new.country.required", "Choose a country (or International) to create the case."),
+                                  systemImage: "exclamationmark.circle")
+                                .foregroundStyle(.orange)
+                                .accessibilityIdentifier("case.new.country.required")
+                        }
+                        Text(ViewerText.text("case.new.where.footer", "Choose the country yourself; the app never takes it from this device. Changing the app's language never changes it."))
+                    }
                 }
                 Section {
                     if let template {

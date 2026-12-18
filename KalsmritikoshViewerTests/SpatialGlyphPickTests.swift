@@ -14,6 +14,7 @@ import UIKit
 #endif
 import Foundation
 import simd
+import SwiftUI
 import Testing
 #if os(iOS)
 @testable import KalsmritikoshViewer
@@ -51,6 +52,22 @@ struct SpatialGlyphPickTests {
             if got != .hit(n.id) { missed.append("\(n.title) at \(Int(p.x)),\(Int(p.y)): \(got); nonzero \(patch.values.filter { $0 != 0 }.count)") }
         }
         #expect(missed.isEmpty, "\(missed)")
+    }
+
+    @Test("The record menu opens beside the point, on screen, and never over the record's own label (iPhone walk 2026-12-17)")
+    func menuAvoidsLabel() {
+        typealias V = SpatialMapView<EmptyView>
+        let area = CGSize(width: 402, height: 760), menu = CGSize(width: 260, height: 240)
+        let free = V.menuOrigin(point: CGPoint(x: 100, y: 100), menu: menu, in: area, avoiding: nil)
+        #expect(free == CGPoint(x: 108, y: 108))
+        let label = CGRect(x: 90, y: 120, width: 160, height: 30)
+        let moved = V.menuOrigin(point: CGPoint(x: 100, y: 100), menu: menu, in: area, avoiding: label)
+        #expect(!CGRect(origin: moved, size: menu).intersects(label))
+        #expect(CGRect(origin: moved, size: menu).maxY <= area.height - 8 && moved.y >= 8)
+        // Near the bottom: the menu goes above the label instead.
+        let low = CGRect(x: 90, y: 600, width: 160, height: 30)
+        let up = V.menuOrigin(point: CGPoint(x: 100, y: 590), menu: menu, in: area, avoiding: low)
+        #expect(!CGRect(origin: up, size: menu).intersects(low) && up.y + menu.height <= low.minY)
     }
 
     #if os(iOS)

@@ -354,7 +354,7 @@ extension CaseStore {
         let made: CaseOutcome<UUID> = outcome(description) {
             let role = try require(.work, actor, caseID)
             let labels = items.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-            guard !description.trimmingCharacters(in: .whitespaces).isEmpty, !labels.isEmpty, !recipient.isEmpty else {
+            guard !description.trimmingCharacters(in: .whitespaces).isEmpty, !labels.isEmpty, !recipient.trimmingCharacters(in: .whitespaces).isEmpty else {
                 throw CaseUnavailable(reason: .incomplete, intended: "request")
             }
             let letter = Self.requestLetter(recipient: recipient, description: description, items: labels, due: dueAt, from: owner.isEmpty ? actor.name : owner)

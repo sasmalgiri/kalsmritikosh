@@ -823,9 +823,18 @@ struct CaseRequestsView: View {
     let caseID: UUID
     @State private var requests: [CaseRequestRecord] = []
     @State private var adding = false
+    /// Gap assessment 2026-12-18 §1A: a failed read says so — never an empty list that looks like "no requests".
+    @State private var readFailed = false
 
     var body: some View {
         List {
+            if readFailed {
+                Section {
+                    Text(ViewerText.text("request.readFailed", "The requests of this case could not be read. Nothing was changed; try again."))
+                        .foregroundStyle(.orange)
+                    Button(ViewerText.text("request.readAgain", "Read again")) { Task { await load() } }
+                }
+            }
             ForEach(requests) { r in
                 NavigationLink { CaseRequestView(workspace: workspace, caseID: caseID, requestID: r.id, focusItem: nil) } label: {
                     VStack(alignment: .leading) {
@@ -842,7 +851,10 @@ struct CaseRequestsView: View {
         .task { await load() }
     }
 
-    private func load() async { requests = await workspace.store.requests(in: caseID, as: workspace.actor).value ?? [] }
+    private func load() async {
+        let read = await workspace.store.requests(in: caseID, as: workspace.actor)
+        if let list = read.value { requests = list; readFailed = false } else { readFailed = true }
+    }
 }
 
 struct RequestEditor: View {
@@ -856,6 +868,8 @@ struct RequestEditor: View {
     @State private var hasDue = true
     @State private var due = Date().addingTimeInterval(7 * 86_400)
     @State private var problem: String?
+    /// A save is under way: Save is disabled until it answers (a slow write cannot be sent twice).
+    @State private var saving = false
 
     var body: some View {
         NavigationStack {
@@ -872,15 +886,35 @@ struct RequestEditor: View {
             .navigationTitle(ViewerText.text("request.new", "New request"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(ViewerText.text("common.cancel", "Cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(ViewerText.text("common.save", "Save")) { Task { await save() } } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(ViewerText.text("common.save", "Save")) { Task { await save() } }.disabled(saving)
+                }
             }
         }
     }
 
+    /// What is still empty, in the sheet's own words (gap assessment 2026-12-18 §1A: the message names the field).
+    static func missing(description: String, items: String, recipient: String) -> [String] {
+        func blank(_ s: String) -> Bool { s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        var out: [String] = []
+        if blank(description) { out.append(ViewerText.text("request.missing.description", "Add what is asked for.")) }
+        if items.split(separator: "\n").allSatisfy({ blank(String($0)) }) { out.append(ViewerText.text("request.missing.items", "Add at least one item.")) }
+        if blank(recipient) { out.append(ViewerText.text("request.missing.recipient", "Add who it is sent to.")) }
+        return out
+    }
+
     private func save() async {
+        guard !saving else { return }
+        let missing = Self.missing(description: description, items: items, recipient: recipient)
+        guard missing.isEmpty else {
+            problem = (missing + [ViewerText.text("request.missing.nothingSaved", "Nothing was saved.")]).joined(separator: " ")
+            return
+        }
+        saving = true
+        defer { saving = false }
         let list = items.split(separator: "\n").map(String.init)
-        let o = await workspace.store.createRequest(description, items: list, recipient: recipient, owner: owner, dueAt: hasDue ? due : nil,
-                                                    in: caseID, as: workspace.actor)
+        let o = await workspace.store.createRequest(description, items: list, recipient: recipient.trimmingCharacters(in: .whitespaces),
+                                                    owner: owner, dueAt: hasDue ? due : nil, in: caseID, as: workspace.actor)
         if let u = o.unavailable { problem = CaseWords.reason(u.reason) } else { dismiss() }
     }
 }
