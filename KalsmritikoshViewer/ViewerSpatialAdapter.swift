@@ -339,7 +339,8 @@ nonisolated enum ViewerSpatialAdapter {
                     annotate(credit, ViewerSpatialWords.credit(r))
                 }
             }
-            for m in result.movements {
+            // Only movements of money that has an amount and a currency (a dated entry without an amount moves nothing).
+            for m in result.movements where !m.currency.isEmpty && (m.grossDebit != 0 || m.credits != 0) {
                 let line = ViewerSpatialWords.movement(m)
                 for o in observations where o.currency == m.currency {
                     if let id = UUID(uuidString: o.id), let sid = nodeOf[id] { annotate(sid, line) }
@@ -532,9 +533,10 @@ nonisolated enum ViewerSpatialWords {
 
     static func movement(_ m: CaseMoneyMovement) -> String {
         let cur = m.currency
-        func amount(_ d: Decimal) -> String { cur + " " + FAMoney.format(d, currency: cur) }
+        // A movement without a currency shows the figure alone (was "Debits  0" with a double space).
+        func amount(_ d: Decimal) -> String { cur.isEmpty ? FAMoney.format(d, currency: cur) : cur + " " + FAMoney.format(d, currency: cur) }
         if let net = m.netDebit {
-            return ViewerText.format("map3d.money.net", "Net debit %1$@ over %2$@ line(s): debits %3$@, credits %4$@.",
+            return ViewerText.format("map3d.money.netLines", "Net debit %1$@ (lines: %2$@): debits %3$@, credits %4$@.",
                                      amount(net), String(m.population.count), amount(m.grossDebit), amount(m.credits))
         }
         let why = m.blockers.isEmpty ? ViewerText.text("map3d.money.block.incomplete", "the statements are incomplete") : blocker(m.blockers[0])
@@ -571,7 +573,8 @@ nonisolated enum ViewerSpatialWords {
 
     static func request(_ r: CaseRequestRecord) -> String {
         switch r.status {
-        case .outstanding: return ViewerText.format("map3d.request.outstanding", "Outstanding: %1$@ item(s) not received", String(r.outstandingItems.count))
+        // Release gaps 2026-12-18: a count after a colon reads right in every language (was "item(s)").
+        case .outstanding: return ViewerText.format("map3d.request.outstandingCount", "Not received yet: %1$@", String(r.outstandingItems.count))
         case .fulfilled: return ViewerText.text("map3d.request.fulfilled", "Fulfilled")
         case .withdrawn: return ViewerText.text("map3d.request.withdrawn", "Withdrawn")
         }

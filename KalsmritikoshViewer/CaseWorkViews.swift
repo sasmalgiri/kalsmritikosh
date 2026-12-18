@@ -468,6 +468,7 @@ struct CaseFindingsView: View {
     let caseID: UUID
     @State private var findings: [CaseFindingRecord] = []
     @State private var writing = false
+    @State private var loaded = false
 
     var body: some View {
         List {
@@ -480,6 +481,18 @@ struct CaseFindingsView: View {
                 }
             }
         }
+        .overlay {
+            // iPhone check 2026-12-18: an empty Findings page showed nothing at all.
+            if loaded && findings.isEmpty {
+                ContentUnavailableView {
+                    Label(ViewerText.text("finding.empty.title", "No findings yet"), systemImage: "checkmark.seal")
+                } description: {
+                    Text(ViewerText.text("finding.empty.detail", "A finding answers one question of the case from its cited passages."))
+                } actions: {
+                    Button(ViewerText.text("finding.new", "New finding")) { writing = true }
+                }
+            }
+        }
         .navigationTitle(ViewerText.text("work.findings.title", "Findings"))
         .toolbar { Button { writing = true } label: { Label(ViewerText.text("finding.new", "New finding"), systemImage: "plus") } }
         .sheet(isPresented: $writing, onDismiss: { Task { await load() } }) {
@@ -488,7 +501,10 @@ struct CaseFindingsView: View {
         .task { await load() }
     }
 
-    private func load() async { findings = await workspace.store.findings(in: caseID, as: workspace.actor).value ?? [] }
+    private func load() async {
+        findings = await workspace.store.findings(in: caseID, as: workspace.actor).value ?? []
+        loaded = true
+    }
 }
 
 enum CaseStatusWords {
@@ -1051,7 +1067,8 @@ struct CaseChronologyView: View {
                     Text(verbatim: "\(e.day) · \(e.what)").font(.callout)
                     if let a = e.amount { Text(verbatim: "\(e.currency) \(FAMoney.format(a, currency: e.currency, locale: workspace.conventions(caseID))) · \(e.reference)").font(.caption.monospaced()) }
                     if let id = Self.identityLine(e) { Text(id).font(.caption.monospaced()) }
-                    Text(verbatim: "\(e.citations.count)").font(.caption2).foregroundStyle(.secondary)
+                    // iPhone check 2026-12-18: a bare "0" under each entry — the count of cited passages, now named.
+                    Text(ViewerText.format("chronology.citedCount", "Passages cited: %1$@", String(e.citations.count))).font(.caption2).foregroundStyle(.secondary)
                 }
             }
             if !settlement.isEmpty {

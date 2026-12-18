@@ -124,8 +124,14 @@ public nonisolated enum SpatialLabelLayout {
             // warnings, neighbours, then nearest. A view this full could not show more without overlap anyway.
             if !hi && attempts >= Self.maxLabelAttempts { continue }
             attempts += 1
-            var w = measure(s.node.title, true) + (vp.isCompact ? 14 : 21)
-            if m.showsSubtitle { w = max(w, measure(s.node.subtitle, false) + 18) }
+            // iPhone check 2026-12-18: long titles ran off both screen edges on one line. A label is at most
+            // `maxTextWidth` wide (the selected callout may use the whole width) and is shortened with "…"; the full
+            // title is in the selection card, the inspector and the List.
+            let limit = Self.maxTextWidth(vp, selected: hi)
+            let title = Self.fit(s.node.title, limit: limit) { measure($0, true) }
+            let subtitle = m.showsSubtitle ? Self.fit(s.node.subtitle, limit: limit) { measure($0, false) } : s.node.subtitle
+            var w = measure(title, true) + (vp.isCompact ? 14 : 21)
+            if m.showsSubtitle { w = max(w, measure(subtitle, false) + 18) }
             let h = m.height
             var best = CGRect.zero, price = Double.infinity
             for rad in [0.0, 25, 50, 90, 130] {
@@ -153,7 +159,7 @@ public nonisolated enum SpatialLabelLayout {
             if len > s.r + 20 {
                 leader = [CGPoint(x: s.p.x + (end.x - s.p.x) * s.r / len, y: s.p.y + (end.y - s.p.y) * s.r / len), end]
             }
-            out.append(SpatialLabel(id: s.node.id, title: s.node.title, subtitle: s.node.subtitle, rect: best,
+            out.append(SpatialLabel(id: s.node.id, title: title, subtitle: subtitle, rect: best,
                                     anchor: CGPoint(x: s.p.x, y: s.p.y), leader: leader, highlighted: hi,
                                     color: SpatialPalette.node(s.node), radius: s.r))
         }
@@ -162,6 +168,25 @@ public nonisolated enum SpatialLabelLayout {
 
     /// Labels tried per frame, in priority order (the selected record's callout always is).
     public static let maxLabelAttempts = 120
+
+    /// The widest a label's text may be: a third of a wide view (at most 280 pt), a little over half a phone's; the
+    /// selected callout may use the view's width less its margins.
+    static func maxTextWidth(_ vp: SpatialViewport, selected: Bool) -> Double {
+        if selected { return max(80, vp.width - 40) }
+        return vp.isCompact ? max(80, min(200, vp.width * 0.55)) : max(120, min(280, vp.width / 3))
+    }
+
+    /// `text` shortened with a trailing "…" until `measure` says it fits `limit` (unchanged when it already fits).
+    static func fit(_ text: String, limit: Double, measure: (String) -> Double) -> String {
+        guard measure(text) > limit, text.count > 1 else { return text }
+        var lo = 0, hi = text.count - 1
+        while lo < hi {
+            let mid = (lo + hi + 1) / 2
+            let candidate = String(text.prefix(mid)).trimmingCharacters(in: .whitespaces) + "…"
+            if measure(candidate) <= limit { lo = mid } else { hi = mid - 1 }
+        }
+        return String(text.prefix(max(lo, 1))).trimmingCharacters(in: .whitespaces) + "…"
+    }
 
     static func area(_ r: CGRect) -> Double { r.isNull || r.isEmpty ? 0 : Double(r.width * r.height) }
 

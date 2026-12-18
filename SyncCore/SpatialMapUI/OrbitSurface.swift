@@ -147,8 +147,10 @@ public final class OrbitSurfaceCoordinator: NSObject, MTKViewDelegate {
         let scale = max(1, Double(view.drawableSize.width) / w)
         let camera = content.camera
         let patch = await renderer.pickPatchAsync(scene: scene, camera: camera, viewport: vp, at: point, scale: scale)
-        // Stale guards: the surface still shows the same scene from the same camera.
-        guard active, content.scene?.identity == scene.identity, content.camera == camera else { return nil }
+        // Stale guard: the surface still shows the same scene. The camera may have moved on meanwhile (an easing Fit, a
+        // focus travel, auto-orbit) — the patch was drawn from the camera the person saw when they tapped, so it is kept
+        // (iPhone check 2026-12-18: requiring the same camera dropped every tap on a shape while the view was easing).
+        guard active, content.scene?.identity == scene.identity else { return nil }
         return patch
     }
 
