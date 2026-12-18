@@ -94,6 +94,8 @@ public struct SpatialMapView<Fallback: View>: View {
     @AppStorage(SpatialMapFeature.enhancedKey) private var enhanced = SpatialMapFeature.defaultEnhanced
     /// Counts taps, so a slow pick answer for an earlier tap is dropped.
     @State private var tapGeneration = 0
+    /// The "?" popover: how to move around, the record menu and the keys.
+    @State private var showHowTo = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Owner 2026-12-18: the 3D map follows the app's Light/Dark appearance.
     @Environment(\.colorScheme) private var colorScheme
@@ -320,13 +322,8 @@ public struct SpatialMapView<Fallback: View>: View {
                 Spacer(minLength: 0)
                 controls
             }
-            if !compact {
-                Text([strings.hint, menuItems == nil ? nil : strings.arrange.hint, strings.depthNote].compactMap { $0 }.joined(separator: " · "))
-                    .font(.caption).foregroundStyle(.secondary)
-                    .padding(.horizontal, 6).padding(.vertical, 3)
-                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 5))
-                    .help(strings.keyboardHelp)
-            }
+            // Release gaps 2026-12-18: the how-to line no longer covers the map; it is the "?" button's popover in the
+            // controls (with the keyboard commands), as Apple's own canvases keep their help one click away.
         }
         .padding(10)
         if !candidates.isEmpty, let s = shown {
@@ -345,6 +342,20 @@ public struct SpatialMapView<Fallback: View>: View {
                 iconButton("viewfinder", strings.fit) { state.fit(now: Self.now()) }
                 iconButton("minus.magnifyingglass", strings.zoomOut) { state.zoom(closer: false) }
                 iconButton("plus.magnifyingglass", strings.zoomIn) { state.zoom(closer: true) }
+                Button { showHowTo.toggle() } label: { Image(systemName: "questionmark.circle").frame(minWidth: 22, minHeight: 22) }
+                    .help(strings.keyboardHelp)
+                    .accessibilityLabel(strings.keyboardHelp)
+                    .accessibilityIdentifier("map3d.howTo")
+                    .popover(isPresented: $showHowTo, arrowEdge: .top) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach([strings.hint, menuItems == nil ? nil : strings.arrange.hint, strings.depthNote, strings.keyboardHelp]
+                                .compactMap { $0 }, id: \.self) { line in
+                                Text(line).font(.callout).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .padding(14)
+                        .frame(width: 360, alignment: .leading)
+                    }
             }
             HStack(spacing: 6) {
                 Text(strings.depth).font(.caption)

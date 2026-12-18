@@ -673,7 +673,9 @@ struct CaseMapWorkspaceView: View {
                         HStack(spacing: 0) {
                             mainArea(p, result)
                                 .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity)
-                            if !drawer {
+                            // Release gaps 2026-12-18: the details column appears with a selection; with nothing selected
+                            // the map has the whole width (an empty inspector only said "Choose an item…").
+                            if !drawer && map.selection != nil {
                                 Divider()
                                 inspector(p).frame(width: CaseMapWorkspaceLayout.inspectorWidth)
                             }

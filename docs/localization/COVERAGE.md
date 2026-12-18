@@ -25,22 +25,22 @@ Valid source-language fallbacks are not counted as missing: keys marked do-not-t
 
 | Language | Translated | Translatable | Coverage |
 |---|---:|---:|---:|
-| Deutsch (de) | 18133 | 18137 | 100.0 % |
-| Español (es) | 18133 | 18137 | 100.0 % |
-| Français (fr) | 18133 | 18137 | 100.0 % |
-| हिन्दी (hi) | 18133 | 18137 | 100.0 % |
-| Italiano (it) | 18133 | 18137 | 100.0 % |
-| 日本語 (ja) | 18133 | 18137 | 100.0 % |
-| 한국어 (ko) | 18133 | 18137 | 100.0 % |
-| Português (Brasil) (pt-BR) | 18133 | 18137 | 100.0 % |
-| 简体中文 (zh-Hans) | 18133 | 18137 | 100.0 % |
-| 繁體中文 (zh-Hant) | 18133 | 18137 | 100.0 % |
+| Deutsch (de) | 18143 | 18147 | 100.0 % |
+| Español (es) | 18143 | 18147 | 100.0 % |
+| Français (fr) | 18143 | 18147 | 100.0 % |
+| हिन्दी (hi) | 18143 | 18147 | 100.0 % |
+| Italiano (it) | 18143 | 18147 | 100.0 % |
+| 日本語 (ja) | 18143 | 18147 | 100.0 % |
+| 한국어 (ko) | 18143 | 18147 | 100.0 % |
+| Português (Brasil) (pt-BR) | 18143 | 18147 | 100.0 % |
+| 简体中文 (zh-Hans) | 18143 | 18147 | 100.0 % |
+| 繁體中文 (zh-Hant) | 18143 | 18147 | 100.0 % |
 
 ## Per catalogue
 
 | Catalogue | Keys | Valid fallbacks | de | es | fr | hi | it | ja | ko | pt-BR | zh-Hans | zh-Hant |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Localizable (`Kalsmritikosh/Localizable.xcstrings`) | 6244 | 86 | 99.9 % | 99.9 % | 99.9 % | 99.9 % | 99.9 % | 99.9 % | 99.9 % | 99.9 % | 99.9 % | 99.9 % |
+| Localizable (`Kalsmritikosh/Localizable.xcstrings`) | 6254 | 86 | 99.9 % | 99.9 % | 99.9 % | 99.9 % | 99.9 % | 99.9 % | 99.9 % | 99.9 % | 99.9 % | 99.9 % |
 | Shell (`Kalsmritikosh/Localization/Shell.xcstrings`) | 1341 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | CaseContext (`Kalsmritikosh/Localization/CaseContext.xcstrings`) | 1956 | 3 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | WorkCenterJobs (`Kalsmritikosh/Localization/WorkCenterJobs.xcstrings`) | 4441 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |

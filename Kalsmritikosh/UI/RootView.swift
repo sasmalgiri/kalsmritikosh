@@ -809,8 +809,9 @@ public struct RootView: View {
                         .help("Forward  (⌘])")
                     }
                     ToolbarItem(placement: .primaryAction) {
-                        Button { showPalette = true } label: { Label("Search", systemImage: "magnifyingglass").labelStyle(.iconOnly) }
-                        .help("Jump to any screen or command  (⌘K)")
+                        // Release gaps 2026-12-18: the command palette, not a second search (its own symbol and name).
+                        Button { showPalette = true } label: { Label("Go to", systemImage: "command").labelStyle(.iconOnly) }
+                        .help("Go to any screen or run a command  (⌘K)")
                     }
                 }
             }
@@ -1377,11 +1378,8 @@ public struct RootView: View {
                 Button { headerSearch = "" } label: { Label("Clear", systemImage: "xmark.circle.fill").labelStyle(.iconOnly).foregroundStyle(.secondary) }
                 .buttonStyle(.borderless)
             }
-            Button { showPalette = true } label: {
-                Text("⌘K").font(.caption2.monospaced()).foregroundStyle(.tertiary)
-            }
-            .buttonStyle(.plain)
-            .help("Jump to any screen or command (⌘K)")
+            // Release gaps 2026-12-18: the "⌘K" chip made this content search look like the command palette; the
+            // palette is the toolbar's button and ⌘K.
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
@@ -1401,31 +1399,11 @@ public struct RootView: View {
 
     /// Visible ⌘K affordance (best practice: pair a visible trigger with the
     /// hidden shortcut so the feature is discoverable).
+    /// Release gaps 2026-12-18: the sidebar's "Jump to… ⌘K" field was a third search entry beside the toolbar's search
+    /// field and its magnifier. The palette stays on ⌘K and the toolbar button; this zero-height view only anchors the
+    /// sidebar's folder importer (two importers on one view collide on macOS).
     private var paletteButton: some View {
-        Button { showPalette = true } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .imageScale(.small)
-                    .foregroundStyle(.secondary)
-                Text("Jump to…")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Spacer(minLength: 4)
-                Text("⌘K")
-                    .font(.caption2.monospaced())
-                    .foregroundStyle(.tertiary)
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .stroke(Color.primary.opacity(0.08), lineWidth: 1)
-            )
-        }
-        .buttonStyle(.plain)
-        .padding(.horizontal, 8)
-        .help("Jump to any screen or run a command (⌘K)")
+        Color.clear.frame(height: 0).accessibilityHidden(true)
     }
 
     /// Zero-size, invisible buttons that carry the app's window-scoped
