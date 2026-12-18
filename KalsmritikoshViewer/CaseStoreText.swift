@@ -14,7 +14,10 @@
 //      with the words kept and never widens;
 //    • replacing or adding a page is a new source version; only the findings, contradictions and chronology entries
 //      that cite a passage no longer in the newest version are flagged for review, with the earlier passage kept;
-//    • every unread part has a manual route: type what it says (recorded as a manual text version).
+//    • every unread part has a manual route: type what it says at its real page or time range — a draft that becomes
+//      case text only when a person approves it (CaseStoreReading.swift, W1 2026-12-18);
+//    • text is found by case, evidence, version, part occurrence and page (never by a part's bytes, which another part
+//      may share); a partly read reading is partial in coverage and never current case text.
 //
 
 import Foundation
@@ -38,6 +41,8 @@ nonisolated struct CaseCoverageEntry: Sendable, Equatable, Identifiable {
     /// The parts (pages, recordings) still to read — each with the manual route.
     let unreadParts: [Int]
     let language: String
+    /// W1: parts with a transcription waiting for a person's approval (not case text yet).
+    var awaitingReview: [Int] = []
 }
 
 nonisolated struct CaseCoverage: Sendable, Equatable {
@@ -233,40 +238,78 @@ extension CaseStore {
 
     /// Read every part of the newest version that has no text yet in the source's evidence language (or whose last
     /// reading failed), on this device, with `reader`. Returns the source's coverage afterwards.
+    /// A part is read again only when it has never been read, its language changed, or its last reading failed (then only
+    /// its incomplete pages, when known); a partly read part waits for `retryIncompletePages`, and a part with a
+    /// transcription waiting for a person is left alone.
     func readEvidence(_ evidenceID: UUID, with reader: any CaseTextReader, as actor: CaseActor, at date: Date = Date()) async -> CaseOutcome<CaseCoverageEntry> {
-        let prepared: (caseID: UUID, kind: EvidenceKind, language: String, todo: [(part: Int, rowID: UUID, sha: String, object: String)], version: Int)
+        await runReading(evidenceID, with: reader, retry: false, part: nil, as: actor, at: date)
+    }
+
+    /// W1: read again, on this device, the pages of the newest version that are not fully read (all of a part whose
+    /// incomplete pages are not known) — of one part, or of every part. Earlier attempts stay; a page read from its
+    /// picture is a new draft for a person, never a replacement of an approved transcription.
+    func retryIncompletePages(_ evidenceID: UUID, part: Int? = nil, with reader: any CaseTextReader, as actor: CaseActor,
+                              at date: Date = Date()) async -> CaseOutcome<CaseCoverageEntry> {
+        await runReading(evidenceID, with: reader, retry: true, part: part, as: actor, at: date)
+    }
+
+    private func runReading(_ evidenceID: UUID, with reader: any CaseTextReader, retry: Bool, part only: Int?, as actor: CaseActor,
+                            at date: Date) async -> CaseOutcome<CaseCoverageEntry> {
+        typealias Part = (part: Int, rowID: UUID, sha: String, object: String)
+        let prepared: (caseID: UUID, role: CaseAccessRole, kind: EvidenceKind, language: String, todo: [(Part, [Int]?)], version: Int)
         do {
-            let (caseID, _) = try requireEvidence(evidenceID, .work, actor)
+            let (caseID, role) = try requireEvidence(evidenceID, .work, actor)
             let db = try ledger()
             let kind = EvidenceKind(rawValue: try db.query("SELECT kind FROM evidence WHERE id = ?;", [.text(evidenceID.uuidString)]).first?.s(0) ?? "") ?? .file
             let language = try evidenceLanguage(db, evidenceID)
             let newest = try newestParts(db, evidenceID)
-            var todo: [(part: Int, rowID: UUID, sha: String, object: String)] = []
-            for p in newest.parts {
-                let last = try db.query("SELECT language, status FROM text_versions WHERE evidence_id = ? AND part_sha = ? ORDER BY at DESC LIMIT 1;",
-                                        [.text(evidenceID.uuidString), .text(p.sha)]).first
-                if last == nil || last?.s(0) != language || last?.s(1) == "notRead" { todo.append(p) }
+            if let only, !newest.parts.contains(where: { $0.part == only }) { throw CaseUnavailable(reason: .recordMissing, intended: "part \(only)") }
+            var todo: [(Part, [Int]?)] = []
+            for p in newest.parts where only == nil || p.part == only {
+                let t = try partText(db, caseID, evidenceID, p)
+                let pages: [Int]? = t.incompletePages.isEmpty ? nil : t.incompletePages
+                if retry {
+                    if t.status != .read { todo.append((p, pages)) }
+                } else if t.pendingDrafts == 0 {
+                    if t.lastLanguage == nil || t.lastLanguage != language { todo.append((p, nil)) }
+                    else if t.lastStatus == .notRead { todo.append((p, pages)) }
+                }
             }
-            prepared = (caseID, kind, language, todo, newest.version)
+            prepared = (caseID, role, kind, language, todo, newest.version)
         } catch let u as CaseUnavailable { return .unavailable(u) } catch {
             return .unavailable(CaseUnavailable(reason: .storeUnreadable, intended: evidenceID.uuidString))
         }
         let temp = FileManager.default.temporaryDirectory.appendingPathComponent("case-read-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: temp) }
-        for p in prepared.todo {
-            let result: CaseReadResult
+        for (p, pages) in prepared.todo {
+            let results: [CaseReadResult]
             do {
                 try decryptObject(p.object, to: temp)
-                result = await reader.read(temp, kind: prepared.kind, language: prepared.language)
-            } catch { result = .notRead("plainText", .failed) }
+                results = await reader.readings(temp, kind: prepared.kind, language: prepared.language, pages: pages)
+            } catch { results = [.notRead("plainText", .failed)] }
             try? FileManager.default.removeItem(at: temp)
-            let stored = storeText(result, evidenceID: evidenceID, caseID: prepared.caseID, version: prepared.version, part: p,
-                                   language: prepared.language, actor: actor, at: date)
-            if let u = stored.unavailable { return .unavailable(u) }
+            for result in results {
+                let stored: CaseOutcome<Void>
+                if result.needsReview, !result.segments.isEmpty {
+                    stored = storeMachineDraft(result, evidenceID: evidenceID, caseID: prepared.caseID, version: prepared.version, part: p,
+                                               language: prepared.language, actor: actor, at: date)
+                } else {
+                    stored = storeText(result, evidenceID: evidenceID, caseID: prepared.caseID, version: prepared.version, part: p,
+                                       language: prepared.language, actor: actor, at: date)
+                    // A recognition unsure of some lines stays partial (never case text); a person may check it and approve it.
+                    if stored.value != nil, result.method == "ocr", result.status == .partlyRead, !result.segments.isEmpty {
+                        var copy = result
+                        copy.needsReview = true
+                        _ = storeMachineDraft(copy, evidenceID: evidenceID, caseID: prepared.caseID, version: prepared.version, part: p,
+                                              language: prepared.language, actor: actor, at: date)
+                    }
+                }
+                if let u = stored.unavailable { return .unavailable(u) }
+            }
         }
         return outcome(evidenceID.uuidString) {
             let db = try ledger()
-            try transaction(db) { try recordCoverage(db, prepared.caseID, cause: "read", at: date) }
+            try transaction(db) { try recordCoverage(db, prepared.caseID, cause: retry ? "retry" : "read", at: date) }
             guard let entry = try computeCoverage(db, prepared.caseID).first(where: { $0.evidenceID == evidenceID }) else {
                 throw CaseUnavailable(reason: .recordMissing, intended: evidenceID.uuidString)
             }
@@ -274,26 +317,24 @@ extension CaseStore {
         }
     }
 
-    /// The manual route: a person types what a part says (a page that could not be read, an interview in a language
-    /// the device cannot transcribe). Recorded as a manual text version of exactly that part, with its passages.
-    func addManualText(_ evidenceID: UUID, part: Int, text: String, language: String, locator: CaseLocatorKind = .page,
-                       as actor: CaseActor, at date: Date = Date()) -> CaseOutcome<Void> {
-        let segs = text.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        guard !segs.isEmpty else { return .unavailable(CaseUnavailable(reason: .incomplete, intended: "text")) }
-        let located = segs.map { CaseReadSegment(locator: locator, start: 1, end: 1, text: $0) }
-        let result = CaseReadResult(method: "manual", status: .read, reason: nil, segments: located)
-        let found: CaseOutcome<(UUID, Int, (part: Int, rowID: UUID, sha: String, object: String))> = outcome(evidenceID.uuidString) {
-            let (caseID, _) = try requireEvidence(evidenceID, .work, actor)
-            let newest = try newestParts(try ledger(), evidenceID)
-            guard let p = newest.parts.first(where: { $0.part == part }) else { throw CaseUnavailable(reason: .recordMissing, intended: "part \(part)") }
-            return (caseID, newest.version, p)
-        }
-        guard case .available(let (caseID, version, p)) = found else { return .unavailable(found.unavailable ?? CaseUnavailable(reason: .recordMissing, intended: nil)) }
-        let stored = storeText(result, evidenceID: evidenceID, caseID: caseID, version: version, part: p, language: language, actor: actor, at: date)
-        guard stored.value != nil else { return stored }
-        return outcome(evidenceID.uuidString) {
+    /// A machine transcription that needs a person (a page read from its picture): kept in the review area as a draft at
+    /// its original page, with the lines the reader was unsure of — never searched or cited until approved.
+    private func storeMachineDraft(_ result: CaseReadResult, evidenceID: UUID, caseID: UUID, version: Int, part: (part: Int, rowID: UUID, sha: String, object: String),
+                                   language: String, actor: CaseActor, at date: Date) -> CaseOutcome<Void> {
+        outcome(evidenceID.uuidString) {
+            let role = try require(.work, actor, caseID)
             let db = try ledger()
-            try transaction(db) { try recordCoverage(db, caseID, cause: "manualText", at: date) }
+            let locator = result.segments.first?.locator ?? .page
+            let starts = result.segments.map(\.start), ends = result.segments.map(\.end)
+            let span = (starts.min() ?? 1, ends.max() ?? 1)
+            let pages = result.pages ?? (locator == .page && result.partPages == 1 ? [1] : nil)
+            try transaction(db) {
+                try insertDraft(db, id: UUID(), caseID: caseID, evidenceID: evidenceID, version: version, part: part, parent: nil,
+                                method: result.method == "speech" ? "speech" : "ocr", language: language, locator: locator, pages: pages,
+                                partPages: result.partPages, span: span, segments: result.segments, uncertain: result.uncertain,
+                                status: result.status == .read ? .read : .partlyRead, reason: result.reason, incomplete: false,
+                                actor: actor, role: role, at: date)
+            }
         }
     }
 
@@ -316,12 +357,15 @@ extension CaseStore {
             try transaction(db) {
                 let tv = UUID()
                 try db.exec("""
-                    INSERT INTO text_versions (id, evidence_id, case_id, version, part, part_sha, method, language, status, reason, derivative_id, actor, at)
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?);
+                    INSERT INTO text_versions (id, evidence_id, case_id, version, part, part_sha, method, language, status, reason, derivative_id, actor, at,
+                        pages_json, unread_pages_json, part_pages, incomplete, review, text_digest)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,NULL,?);
                     """, [.text(tv.uuidString), .text(evidenceID.uuidString), .text(caseID.uuidString), .int(Int64(version)), .int(Int64(part.part)),
                           .text(part.sha), .text(result.method), .text(language), .text(result.status.rawValue),
                           result.reason.map { .text($0.rawValue) } ?? .null, derivativeID.map { .text($0.uuidString) } ?? .null,
-                          .text(actor.name), .real(date.timeIntervalSince1970)])
+                          .text(actor.name), .real(date.timeIntervalSince1970),
+                          result.pages.map { .text(Self.encode($0)) } ?? .null, .text(Self.encode(result.unreadPages)),
+                          result.partPages.map { .int(Int64($0)) } ?? .null, .text(Self.textDigest(result.segments))])
                 for (i, s) in result.segments.enumerated() {
                     try db.exec("""
                         INSERT INTO passages (id, text_version_id, evidence_id, case_id, part_sha, locator, start, end, ordinal, text, folded)
@@ -333,14 +377,6 @@ extension CaseStore {
                 try custody(db, evidenceID, caseID, action: "textRead", actor: actor.name, role: role.rawValue, detail: detail, at: date, tz: Self.zone())
             }
         }
-    }
-
-    /// The newest text version of each part of the newest version (nil where none).
-    func currentText(_ db: CaseSQL, _ evidenceID: UUID, _ sha: String) throws -> (id: UUID, status: CaseReadStatus, reason: String?, language: String, method: String)? {
-        guard let r = try db.query("""
-            SELECT id, status, reason, language, method FROM text_versions WHERE evidence_id = ? AND part_sha = ? ORDER BY at DESC, rowid DESC LIMIT 1;
-            """, [.text(evidenceID.uuidString), .text(sha)]).first, let id = r.s(0).flatMap(UUID.init(uuidString:)) else { return nil }
-        return (id, CaseReadStatus(rawValue: r.s(1) ?? "") ?? .notRead, r.s(2), r.s(3) ?? "und", r.s(4) ?? "")
     }
 
     /// Coverage now, computed from the case's sources (newest versions), their text and their scope.
@@ -358,20 +394,22 @@ extension CaseStore {
                 continue
             }
             var read = 0, partly = 0
-            var unread: [Int] = []
+            var unread: [Int] = [], awaiting: [Int] = []
             var reason: String?
             for p in newest.parts {
-                let t = try currentText(db, id, p.sha)
-                switch t?.status {
-                case .read?: read += 1
-                case .partlyRead?: partly += 1; unread.append(p.part); reason = reason ?? t?.reason
-                default: unread.append(p.part); reason = reason ?? (t?.reason ?? CaseReadReason.notYetRead.rawValue)
+                // By case, evidence, the part's own occurrence and page — never by bytes another part may share.
+                let t = try partText(db, caseID, id, p)
+                if t.pendingDrafts > 0 { awaiting.append(p.part) }
+                switch t.status {
+                case .read: read += 1
+                case .partlyRead: partly += 1; unread.append(p.part); reason = reason ?? t.reason
+                case .notRead: unread.append(p.part); reason = reason ?? (t.reason ?? CaseReadReason.notYetRead.rawValue)
                 }
             }
             let status: CaseCoverageStatus
             if read == newest.parts.count { status = .read } else if read + partly == 0 { status = .inaccessible } else { status = .partlyRead }
             out.append(CaseCoverageEntry(evidenceID: id, title: r.s(1) ?? "", version: newest.version, status: status, reason: status == .read ? nil : reason,
-                                         partsRead: read, partsTotal: newest.parts.count, unreadParts: unread, language: language))
+                                         partsRead: read, partsTotal: newest.parts.count, unreadParts: unread, language: language, awaitingReview: awaiting))
         }
         return out
     }
@@ -411,7 +449,8 @@ extension CaseStore {
         }
     }
 
-    /// The current passages of in-scope sources of ONE case (newest versions only).
+    /// The current passages of in-scope sources of ONE case (newest versions only): fully read or approved text that still
+    /// speaks for its page. A partly read reading is shown in coverage as partial — never here; a draft never is.
     /// `hiding`: restricted items the person asking may not open (uppercased ids) — never searched for them.
     func currentPassages(_ db: CaseSQL, _ caseID: UUID, matching words: String?, hiding: Set<String> = []) throws -> [CasePassageHit] {
         let items = try db.query("SELECT id, title, kind FROM evidence WHERE case_id = ? ORDER BY created_at, id;", [.text(caseID.uuidString)])
@@ -421,16 +460,11 @@ extension CaseStore {
             if try setting(db, id, "scope")?.value == "out" { continue }
             let newest = try newestParts(db, id)
             for p in newest.parts {
-                guard let t = try currentText(db, id, p.sha), t.status != .notRead else { continue }
-                var sql = "SELECT id, locator, start, end, text FROM passages WHERE text_version_id = ?"
-                var binds: [CaseSQL.Value] = [.text(t.id.uuidString)]
-                if let words { sql += " AND folded LIKE ? ESCAPE '\\'"; binds.append(.text(Self.likePattern(words))) }
-                for q in try db.query(sql + " ORDER BY ordinal;", binds) {
-                    guard let pid = q.s(0).flatMap(UUID.init(uuidString:)) else { continue }
-                    out.append(CasePassageHit(id: pid, evidenceID: id, title: r.s(1) ?? "", kind: EvidenceKind(rawValue: r.s(2) ?? "") ?? .file,
-                                              version: newest.version, part: p.part, partSHA: p.sha,
-                                              locator: CaseLocatorKind(rawValue: q.s(1) ?? "") ?? .page, start: q.d(2) ?? 0, end: q.d(3) ?? 0,
-                                              text: q.s(4) ?? "", language: t.language, method: t.method))
+                let t = try partText(db, caseID, id, p)
+                for q in try partPassages(db, t, matching: words) {
+                    out.append(CasePassageHit(id: q.id, evidenceID: id, title: r.s(1) ?? "", kind: EvidenceKind(rawValue: r.s(2) ?? "") ?? .file,
+                                              version: newest.version, part: p.part, partSHA: p.sha, locator: q.locator, start: q.start, end: q.end,
+                                              text: q.text, language: q.row.language, method: q.row.method))
                 }
             }
         }
@@ -512,7 +546,8 @@ extension CaseStore {
                 }
             }
             guard !rows.isEmpty else { throw CaseUnavailable(reason: .incomplete, intended: "parts") }
-            let keptSHAs = Set(rows.map(\.sha))
+            // A part is known by its stored object (a kept part keeps it), never by bytes another part may share.
+            let keptObjects = Set(rows.map(\.object))
             var flagged: [UUID] = []
             try transaction(db) {
                 for r in rows {
@@ -526,15 +561,17 @@ extension CaseStore {
                 try log(db, caseID, "sourceRevised", actor, role, "\(evidenceID.uuidString) v\(version)", date)
                 // Dependent work: citations whose passage's part is no longer in the newest version, not flagged yet.
                 let cites = try db.query("""
-                    SELECT c.id, c.owner_kind, c.owner_id, c.part_sha, c.quote, c.version FROM citations c
+                    SELECT c.id, c.owner_kind, c.owner_id, c.part_sha, c.quote, c.version,
+                           (SELECT s.object_file FROM source_versions s WHERE s.evidence_id = c.evidence_id AND s.version = c.version AND s.part = c.part)
+                    FROM citations c
                     WHERE c.evidence_id = ? AND NOT EXISTS (SELECT 1 FROM review_flags f WHERE f.citation_id = c.id
                         AND NOT EXISTS (SELECT 1 FROM review_flag_closures k WHERE k.flag_id = f.id))
                       AND (c.owner_kind <> 'finding' OR c.owner_revision = (SELECT MAX(r.revision) FROM finding_revisions r WHERE r.finding_id = c.owner_id))
                       AND (c.owner_kind <> 'jobRecord' OR c.owner_revision = (SELECT MAX(j.revision) FROM job_record_revisions j WHERE j.record_id = c.owner_id));
                     """, [.text(evidenceID.uuidString)])
                 // Only a passage that was in the version just replaced and is not in the new one makes its work depend on the change.
-                let previous = Set(old.parts.map(\.sha))
-                for c in cites where previous.contains(c.s(3) ?? "") && !keptSHAs.contains(c.s(3) ?? "") {
+                let previous = Set(old.parts.map(\.object))
+                for c in cites where previous.contains(c.s(6) ?? "") && !keptObjects.contains(c.s(6) ?? "") {
                     let flag = UUID()
                     try db.exec("""
                         INSERT INTO review_flags (id, case_id, owner_kind, owner_id, citation_id, evidence_id, old_version, new_version, old_text, raised_at)
@@ -577,18 +614,18 @@ extension CaseStore {
                       !hidden.contains(ev.uuidString.uppercased()) else { continue }
                 out.append(CaseReviewFlag(id: id, ownerKind: r.s(1) ?? "", ownerID: owner, citationID: cite, evidenceID: ev,
                                           oldVersion: r.i(5) ?? 0, newVersion: r.i(6) ?? 0, oldText: r.s(7) ?? "",
-                                          newText: try newText(db, ev, part: r.i(9) ?? 0), closed: closed))
+                                          newText: try newText(db, caseID, ev, part: r.i(9) ?? 0), closed: closed))
             }
             return out
         }
     }
 
-    /// The newest version's text at a part's place (nil: not read yet).
-    private func newText(_ db: CaseSQL, _ evidenceID: UUID, part: Int) throws -> String? {
+    /// The newest version's current text at a part's place (nil: no current text there yet).
+    private func newText(_ db: CaseSQL, _ caseID: UUID, _ evidenceID: UUID, part: Int) throws -> String? {
         let newest = try newestParts(db, evidenceID)
-        guard let p = newest.parts.first(where: { $0.part == part }), let t = try currentText(db, evidenceID, p.sha), t.status != .notRead else { return nil }
-        let rows = try db.query("SELECT text FROM passages WHERE text_version_id = ? ORDER BY ordinal;", [.text(t.id.uuidString)])
-        return rows.compactMap { $0.s(0) }.joined(separator: "\n")
+        guard let p = newest.parts.first(where: { $0.part == part }) else { return nil }
+        let passages = try partPassages(db, try partText(db, caseID, evidenceID, p), matching: nil)
+        return passages.isEmpty ? nil : passages.map(\.text).joined(separator: "\n")
     }
 
     /// A person reviews a flag: the work still holds, or it was changed (a revised finding, a new contradiction record).

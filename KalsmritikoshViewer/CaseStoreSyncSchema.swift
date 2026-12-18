@@ -122,6 +122,11 @@ nonisolated struct CaseSyncTable: Sendable {
         make("custody_events", inEvidence, .uuid("id", seq: ("seq", "evidence_id")), op(.contribute)),
         make("text_versions", inEvidence, .uuid("id", seq: nil), op(.contribute)),
         make("passages", inEvidence, .uuid("id", seq: nil), actor: nil, time: nil, { _ in nil }),
+        // v6 (W1): transcriptions waiting for a person and the decisions that made one case text — after the text versions
+        // a decision points at. Two devices deciding the same place while apart is a competing decision.
+        make("reading_revisions", inEvidence, .uuid("id", seq: nil), op(.work)),
+        make("reading_decisions", inEvidence, .uuid("id", seq: nil), op(.work),
+             subject: { r in t(r, "evidence_id") + "/v" + String(n(r, "version")) + "/p" + String(n(r, "part")) + "/" + t(r, "pages_key") }),
         make("evidence_settings", inEvidence, .sequenced("seq", scope: "evidence_id"), op(.work),
              subject: { r in t(r, "evidence_id") + "/" + t(r, "setting") }),
         make("coverage_index", "case_id = ?", .coverage, actor: nil, time: nil, { _ in nil }),

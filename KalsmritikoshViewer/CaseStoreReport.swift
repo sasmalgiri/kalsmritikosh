@@ -59,6 +59,8 @@ nonisolated enum CaseReportProblem: Sendable, Equatable {
     case findingNeedsReview(UUID)
     case recipientNotInCase(String)
     case referenceNotCurrent(UUID)
+    /// W1: a reference quotes text that a person's later approval corrected (the page itself unchanged).
+    case referenceTextChanged(UUID)
     case exhibitNotInCase(UUID)
     /// S7: decisions made on two devices while apart wait for a person's choice before anything is issued.
     case competingDecisions(Int)
@@ -199,8 +201,11 @@ extension CaseStore {
         ]
         var refs: [CaseReportReference] = []
         func ref(_ x: CaseCitation) throws -> String {
-            let newest = try newestParts(db, x.evidenceID)
-            if !newest.parts.contains(where: { $0.sha == x.partSHA }) { problems.append(.referenceNotCurrent(x.id)) }
+            // The cited part by its own occurrence (never another part with the same bytes); then — for a citation pinned to
+            // an approved text version — that text still current with the same digest (a correction of the text, the scan
+            // unchanged byte for byte, makes it stale).
+            if try newestPart(db, x.evidenceID, version: x.version, part: x.part) == nil { problems.append(.referenceNotCurrent(x.id)) }
+            else if try !citationTextIsCurrent(db, caseID, x) { problems.append(.referenceTextChanged(x.id)) }
             let title = try db.query("SELECT title FROM evidence WHERE id = ?;", [.text(x.evidenceID.uuidString)]).first?.s(0) ?? ""
             let label = "R\(refs.count + 1)"
             refs.append(CaseReportReference(label: label, evidenceID: x.evidenceID, title: title, version: x.version, part: x.part, sha256: x.partSHA,

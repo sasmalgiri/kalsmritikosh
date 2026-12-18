@@ -205,6 +205,7 @@ struct PreviewSections: View {
         case .findingNeedsReview: return ViewerText.text("problem.needsReview", "A chosen finding cites a source that changed; review it first.")
         case .recipientNotInCase: return ViewerText.text("problem.recipient", "The recipient is not one of the case's recipients.")
         case .referenceNotCurrent: return ViewerText.text("problem.reference", "A reference points at a page that is no longer in the newest version.")
+        case .referenceTextChanged: return ViewerText.text("problem.referenceTextChanged", "A reference quotes page text that was corrected after it was cited; review it first.")
         case .exhibitNotInCase: return ViewerText.text("problem.exhibit", "An exhibit is not in this case.")
         case .recordNotAccepted: return ViewerText.text("problem.recordNotAccepted", "A record is not accepted by a reviewer at its newest revision.")
         case .restrictedRecord: return ViewerText.text("problem.restrictedRecord", "A restricted record never leaves the case.")

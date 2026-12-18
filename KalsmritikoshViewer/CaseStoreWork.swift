@@ -40,6 +40,10 @@ nonisolated struct CaseCitation: Sendable, Equatable, Identifiable {
     let end: Double
     let quote: String
     let stance: CaseCitationStance
+    /// W1 (schema v6): the exact text version the quote came from and its digest — a correction of that text (the scan
+    /// unchanged) makes the citation stale. Nil for citations made before v6 (their place is still checked).
+    var textVersionID: UUID? = nil
+    var textDigest: String? = nil
 }
 
 nonisolated enum CaseFindingStatus: String, Sendable, Equatable { case draft, needsReview, approved, returned }
@@ -160,37 +164,51 @@ nonisolated struct CaseHolderRecord: Sendable, Equatable { let holder: String; l
 
 extension CaseStore {
 
-    /// Turn passage ids into citations of exact places (version, part, its SHA-256, page/time/row, the quote).
+    /// Turn passage ids into citations of exact places (version, part, its SHA-256, page/time/row, the quote), each pinned
+    /// to the text version it quotes and that text's digest. Only CURRENT case text can be cited: a passage of a part no
+    /// longer in the newest version, of text a correction replaced, or of a partly read reading is refused.
     func insertCitations(_ db: CaseSQL, _ caseID: UUID, owner kind: String, _ ownerID: UUID, revision: Int, _ inputs: [CaseCitationInput], _ date: Date) throws {
         for c in inputs {
-            guard let p = try db.query("SELECT evidence_id, part_sha, locator, start, end, text, case_id FROM passages WHERE id = ?;",
-                                       [.text(c.passageID.uuidString)]).first, p.s(6) == caseID.uuidString,
-                  let ev = p.s(0).flatMap(UUID.init(uuidString:)) else {
+            guard let p = try db.query("""
+                SELECT p.evidence_id, p.part_sha, p.locator, p.start, p.end, p.text, p.case_id, p.text_version_id, t.version, t.part
+                FROM passages p JOIN text_versions t ON t.id = p.text_version_id WHERE p.id = ?;
+                """, [.text(c.passageID.uuidString)]).first, p.s(6) == caseID.uuidString,
+                  let ev = p.s(0).flatMap(UUID.init(uuidString:)), let tv = p.s(7).flatMap(UUID.init(uuidString:)) else {
                 throw CaseUnavailable(reason: .recordMissing, intended: c.passageID.uuidString)    // never a passage of another case
             }
-            let sha = p.s(1) ?? ""
             let newest = try newestParts(db, ev)
-            guard let part = newest.parts.first(where: { $0.sha == sha }) else {
+            // The part the passage was read from, by its own occurrence (never another part with the same bytes).
+            guard let part = try newestPart(db, ev, version: p.i(8) ?? 0, part: p.i(9) ?? 0) else {
                 throw CaseUnavailable(reason: .recordMissing, intended: "passage no longer in the newest version")
             }
+            let locator = CaseLocatorKind(rawValue: p.s(2) ?? "") ?? .page
+            guard try partText(db, caseID, ev, part).admits(tv, locator: locator, start: p.d(3) ?? 0) else {
+                throw CaseUnavailable(reason: .recordMissing, intended: "passage is not current text")
+            }
             try db.exec("""
-                INSERT INTO citations (id, case_id, owner_kind, owner_id, owner_revision, evidence_id, version, part, part_sha, passage_id, locator, start, end, quote, stance, at)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
+                INSERT INTO citations (id, case_id, owner_kind, owner_id, owner_revision, evidence_id, version, part, part_sha, passage_id, locator, start, end,
+                    quote, stance, at, text_version_id, text_digest)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
                 """, [.text(UUID().uuidString), .text(caseID.uuidString), .text(kind), .text(ownerID.uuidString), .int(Int64(revision)), .text(ev.uuidString),
-                      .int(Int64(newest.version)), .int(Int64(part.part)), .text(sha), .text(c.passageID.uuidString), .text(p.s(2) ?? "page"),
-                      .real(p.d(3) ?? 0), .real(p.d(4) ?? 0), .text(p.s(5) ?? ""), .text(c.stance.rawValue), .real(date.timeIntervalSince1970)])
+                      .int(Int64(newest.version)), .int(Int64(part.part)), .text(part.sha), .text(c.passageID.uuidString), .text(p.s(2) ?? "page"),
+                      .real(p.d(3) ?? 0), .real(p.d(4) ?? 0), .text(p.s(5) ?? ""), .text(c.stance.rawValue), .real(date.timeIntervalSince1970),
+                      .text(tv.uuidString), .text(try textDigest(db, tv))])
         }
     }
 
     func citations(_ db: CaseSQL, owner kind: String, _ ownerID: UUID, revision: Int? = nil) throws -> [CaseCitation] {
-        var sql = "SELECT id, evidence_id, version, part, part_sha, passage_id, locator, start, end, quote, stance FROM citations WHERE owner_kind = ? AND owner_id = ?"
+        var sql = """
+            SELECT id, evidence_id, version, part, part_sha, passage_id, locator, start, end, quote, stance, text_version_id, text_digest
+            FROM citations WHERE owner_kind = ? AND owner_id = ?
+            """
         var binds: [CaseSQL.Value] = [.text(kind), .text(ownerID.uuidString)]
         if let revision { sql += " AND owner_revision = ?"; binds.append(.int(Int64(revision))) }
         return try db.query(sql + " ORDER BY at, rowid;", binds).compactMap { r -> CaseCitation? in
             guard let id = r.s(0).flatMap(UUID.init(uuidString:)), let ev = r.s(1).flatMap(UUID.init(uuidString:)) else { return nil }
             return CaseCitation(id: id, evidenceID: ev, version: r.i(2) ?? 1, part: r.i(3) ?? 1, partSHA: r.s(4) ?? "",
                                 passageID: r.s(5).flatMap(UUID.init(uuidString:)), locator: CaseLocatorKind(rawValue: r.s(6) ?? "") ?? .page,
-                                start: r.d(7) ?? 0, end: r.d(8) ?? 0, quote: r.s(9) ?? "", stance: CaseCitationStance(rawValue: r.s(10) ?? "") ?? .context)
+                                start: r.d(7) ?? 0, end: r.d(8) ?? 0, quote: r.s(9) ?? "", stance: CaseCitationStance(rawValue: r.s(10) ?? "") ?? .context,
+                                textVersionID: r.s(11).flatMap(UUID.init(uuidString:)), textDigest: r.s(12))
         }
     }
 

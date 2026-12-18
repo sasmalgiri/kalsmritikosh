@@ -16,6 +16,8 @@ import Foundation
 #if canImport(PDFKit)
 import PDFKit
 #endif
+import CoreGraphics
+import ImageIO
 #if canImport(Vision)
 import Vision
 #endif
@@ -30,10 +32,16 @@ nonisolated enum CaseReadStatus: String, Sendable, Codable, Equatable { case rea
 /// Why a part was partly or not read (stable codes; the screens choose the words).
 nonisolated enum CaseReadReason: String, Sendable, Codable, Equatable {
     case readerUnavailable, languageUnavailable, languageNotChosen, noTextFound, notPermitted, unsupportedType, failed, notYetRead, lowConfidence
+    /// W1: a locked (password-protected) PDF — nothing is rendered or read until an unlocked copy is received.
+    case locked
+    /// W1: a reading of this part waits for a person to check it against the page and approve it.
+    case awaitingReview
+    /// W1: a video is read on the Mac (its sound and the text in its frames); this device does not read it.
+    case needsMac
 }
 
 /// One passage as read: where it is (page, time or row) and its text.
-nonisolated struct CaseReadSegment: Sendable, Equatable {
+nonisolated struct CaseReadSegment: Sendable, Equatable, Codable {
     let locator: CaseLocatorKind
     let start: Double
     let end: Double
@@ -46,6 +54,16 @@ nonisolated struct CaseReadResult: Sendable, Equatable {
     let status: CaseReadStatus
     let reason: CaseReadReason?
     let segments: [CaseReadSegment]
+    /// W1: the pages of the part this result speaks for (nil: the whole part). A page read again speaks only for itself.
+    var pages: [Int]? = nil
+    /// W1: pages of the part this result did not read (no text, suspect text left to recognition, a page not rendered).
+    var unreadPages: [Int] = []
+    /// W1: the part's page count, when the reader knows it (a PDF's pages; 1 for a picture).
+    var partPages: Int? = nil
+    /// W1: the ordinals of segments the reader was unsure of (low recognition confidence).
+    var uncertain: [Int] = []
+    /// W1: a machine transcription that becomes case text only when a person approves it (a rendered PDF page read here).
+    var needsReview: Bool = false
 
     static func notRead(_ method: String, _ reason: CaseReadReason) -> CaseReadResult {
         CaseReadResult(method: method, status: .notRead, reason: reason, segments: [])
@@ -55,6 +73,15 @@ nonisolated struct CaseReadResult: Sendable, Equatable {
 nonisolated protocol CaseTextReader: Sendable {
     /// Read one received part (a decrypted private copy). `language` is the source's evidence language ("und": not chosen).
     func read(_ file: URL, kind: EvidenceKind, language: String) async -> CaseReadResult
+    /// W1: every reading of one part — its own text and, where the reader can, a reading of each page that has none —
+    /// optionally only `pages` (a retry of the pages still incomplete). The default is the one `read`.
+    func readings(_ file: URL, kind: EvidenceKind, language: String, pages: [Int]?) async -> [CaseReadResult]
+}
+
+nonisolated extension CaseTextReader {
+    func readings(_ file: URL, kind: EvidenceKind, language: String, pages: [Int]?) async -> [CaseReadResult] {
+        [await read(file, kind: kind, language: language)]
+    }
 }
 
 nonisolated protocol CasePageRecognizer: Sendable {
@@ -89,16 +116,118 @@ nonisolated struct CaseLocalReader: CaseTextReader {
             guard let speech else { return .notRead("speech", .readerUnavailable) }
             return await speech.transcribe(file, language: language)
         case .video:
-            return .notRead("speech", .readerUnavailable)
+            // Said plainly: a video is read on the Mac (W1); this device keeps it and offers typing what it says.
+            return .notRead("speech", .needsMac)
         default: break
         }
         if Self.isImage(data) {
             guard let pages else { return .notRead("ocr", .readerUnavailable) }
-            return await pages.recognize(file, language: language)
+            var r = await pages.recognize(file, language: language)
+            r.partPages = 1
+            return r
         }
         if !data.contains(0), let text = String(data: data, encoding: .utf8) { return Self.rows(text) }
         return .notRead("plainText", .unsupportedType)
     }
+
+    /// W1: a PDF gives its own text for the pages that have it; every page with no text or suspect text is rendered here
+    /// and read by on-device text recognition — a draft for a person to approve, at its original page number, with the
+    /// lines the recognizer was unsure of. A locked PDF is said to be locked before anything is rendered.
+    func readings(_ file: URL, kind: EvidenceKind, language: String, pages only: [Int]?) async -> [CaseReadResult] {
+        guard let data = try? Data(contentsOf: file, options: .mappedIfSafe) else { return [.notRead("plainText", .failed)] }
+        guard data.starts(with: Data("%PDF".utf8)) else { return [await read(file, kind: kind, language: language)] }
+        return await pdfReadings(data, language: language, only: only)
+    }
+
+    func pdfReadings(_ data: Data, language: String, only: [Int]?) async -> [CaseReadResult] {
+        #if canImport(PDFKit)
+        guard let doc = PDFDocument(data: data) else { return [.notRead("pdfText", .failed)] }
+        let count = doc.pageCount
+        if doc.isLocked {
+            var r = CaseReadResult.notRead("pdfText", .locked)
+            r.partPages = count
+            r.unreadPages = count > 0 ? Array(1...count) : []
+            return [r]
+        }
+        guard count > 0 else { return [.notRead("pdfText", .noTextFound)] }
+        let wanted = (only.map { $0.filter { (1...count).contains($0) } } ?? Array(1...count)).sorted()
+        guard !wanted.isEmpty else { return [] }
+        var native: [CaseReadSegment] = []
+        var missing: [Int] = []
+        for n in wanted {
+            let text = (doc.page(at: n - 1)?.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            // A page with no text, too little text to be the whole page (a heading over a scan) or garbled text is read
+            // from its picture instead — the whole page, so nothing on it is taken from two places.
+            if Self.suspect(text) { missing.append(n); continue }
+            for para in text.components(separatedBy: "\n") where !para.trimmingCharacters(in: .whitespaces).isEmpty {
+                native.append(CaseReadSegment(locator: .page, start: Double(n), end: Double(n), text: para))
+            }
+        }
+        var own = CaseReadResult(method: "pdfText", status: native.isEmpty ? .notRead : .read,
+                                 reason: missing.isEmpty ? nil : .noTextFound, segments: native)
+        own.pages = only == nil ? nil : wanted
+        own.unreadPages = missing
+        own.partPages = count
+        var out = [own]
+        guard let recognizer = pages else { return out }
+        for n in missing {
+            guard let page = doc.page(at: n - 1) else { continue }
+            let image = FileManager.default.temporaryDirectory.appendingPathComponent("case-page-\(UUID().uuidString).png")
+            defer { try? FileManager.default.removeItem(at: image) }
+            var r: CaseReadResult
+            if Self.render(page, to: image) {
+                let read = await recognizer.recognize(image, language: language)
+                r = CaseReadResult(method: "ocr", status: read.status, reason: read.reason,
+                                   segments: read.segments.map { CaseReadSegment(locator: .page, start: Double(n), end: Double(n), text: $0.text) })
+                r.uncertain = read.uncertain
+                r.needsReview = !r.segments.isEmpty
+            } else {
+                r = .notRead("ocr", .failed)
+            }
+            r.pages = [n]
+            r.partPages = count
+            if r.segments.isEmpty { r.unreadPages = [n] }
+            out.append(r)
+        }
+        return out
+        #else
+        return [.notRead("pdfText", .readerUnavailable)]
+        #endif
+    }
+
+    /// Text that cannot stand for a whole page: none, under 16 letters or digits, or more than a tenth unreadable characters.
+    static func suspect(_ text: String) -> Bool {
+        let scalars = text.unicodeScalars
+        guard !scalars.isEmpty else { return true }
+        let meaningful = scalars.filter { CharacterSet.alphanumerics.contains($0) }.count
+        let broken = scalars.filter { $0 == "\u{FFFD}" || (CharacterSet.controlCharacters.contains($0) && $0 != "\n" && $0 != "\t" && $0 != "\r") }.count
+        return meaningful < 16 || broken * 10 > scalars.count
+    }
+
+    #if canImport(PDFKit)
+    /// One PDF page as a PNG picture (about 2,000 pixels on the long side, white behind, the page's own rotation), for
+    /// recognition on this device. False when it cannot be drawn.
+    static func render(_ page: PDFPage, to url: URL, longSide: CGFloat = 2000) -> Bool {
+        let box = page.bounds(for: .mediaBox)
+        guard box.width > 0, box.height > 0 else { return false }
+        let turned = page.rotation % 180 != 0
+        let size = turned ? CGSize(width: box.height, height: box.width) : box.size
+        let scale = min(max(longSide / max(size.width, size.height), 1), 8)
+        let width = Int((size.width * scale).rounded()), height = Int((size.height * scale).rounded())
+        guard width > 0, height > 0,
+              let ctx = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+        ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+        ctx.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        ctx.scaleBy(x: scale, y: scale)
+        page.transform(ctx, for: .mediaBox)
+        page.draw(with: .mediaBox, to: ctx)
+        guard let image = ctx.makeImage(),
+              let dest = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil) else { return false }
+        CGImageDestinationAddImage(dest, image, nil)
+        return CGImageDestinationFinalize(dest)
+    }
+    #endif
 
     static func isImage(_ d: Data) -> Bool {
         let jpeg = d.starts(with: [0xFF, 0xD8, 0xFF])
@@ -162,15 +291,17 @@ nonisolated struct VisionPageRecognizer: CasePageRecognizer {
         }
         do { try VNImageRequestHandler(url: image).perform([request]) } catch { return .notRead("ocr", .failed) }
         var out: [CaseReadSegment] = []
-        var weak = 0
+        var weak: [Int] = []
         for obs in request.results ?? [] {
             guard let best = obs.topCandidates(1).first else { continue }
-            if best.confidence < 0.5 { weak += 1 }
+            if best.confidence < 0.5 { weak.append(out.count) }
             out.append(CaseReadSegment(locator: .page, start: 1, end: 1, text: best.string))
         }
         if out.isEmpty { return .notRead("ocr", .noTextFound) }
-        let partly = weak * 4 > out.count
-        return CaseReadResult(method: "ocr", status: partly ? .partlyRead : .read, reason: partly ? .lowConfidence : nil, segments: out)
+        let partly = weak.count * 4 > out.count
+        var r = CaseReadResult(method: "ocr", status: partly ? .partlyRead : .read, reason: partly ? .lowConfidence : nil, segments: out)
+        r.uncertain = weak
+        return r
     }
 }
 #endif

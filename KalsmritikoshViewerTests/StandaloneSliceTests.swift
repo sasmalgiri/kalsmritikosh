@@ -129,7 +129,12 @@ struct StandaloneSliceTests {
         #expect(await store.findPassages("INV-77", in: c.id, as: ravi).unavailable?.reason == .notPermitted)
 
         // Manual route (no reader, no AI): type the receipt.
-        #expect(await store.addManualText(photo.id, part: 1, text: "रसीद INV-77 ₹ 5,000", language: "hi", as: asha).value != nil)
+        // W1: typed at its real page, a draft until a person approves it.
+        #expect(await store.addManualText(photo.id, part: 1, place: nil, text: "रसीद INV-77 ₹ 5,000", language: "hi", as: asha).unavailable?.reason == .incomplete,
+                "the real page is required")
+        let typed = try #require(await store.addManualText(photo.id, part: 1, place: .page(1), text: "रसीद INV-77 ₹ 5,000", language: "hi", as: asha).value)
+        #expect(await store.findPassages("रसीद", in: c.id, as: asha).value?.hits.isEmpty == true, "a draft is never case text")
+        #expect(await store.approveReading(typed.id, digest: typed.digest, operation: UUID(), as: asha).value != nil)
         #expect(await store.findPassages("रसीद", in: c.id, as: asha).value?.hits.first?.method == "manual")
         #expect(await store.recordedCoverage(of: c.id, revision: revisionBeforeManual, as: asha).value?.contains(.inaccessible) == true, "the earlier coverage record stays")
 

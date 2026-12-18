@@ -149,6 +149,9 @@ enum CasePlaceWords {
         case .failed?: return ViewerText.text("reason.failed", "Reading failed.")
         case .notYetRead?: return ViewerText.text("reason.notYet", "Not read yet.")
         case .lowConfidence?: return ViewerText.text("reason.lowConfidence", "Some lines were hard to read; check them against the page.")
+        case .locked?: return ViewerText.text("reason.locked", "The PDF is locked with a password. Ask for an unlocked copy, or type what it says.")
+        case .awaitingReview?: return ViewerText.text("reason.awaitingReview", "A transcription waits for your check against the source; it is not case text until you approve it.")
+        case .needsMac?: return ViewerText.text("reason.needsMac", "A video is read on the Mac. On this device, type what it says with its time range.")
         case nil: return raw
         }
     }
@@ -271,6 +274,10 @@ struct CaseCoverageView: View {
                             Text(e.title).font(.callout)
                             Text(verbatim: "\(CasePlaceWords.coverage(e.status)) · \(e.partsRead)/\(e.partsTotal) · \(e.language)").font(.caption)
                             if let r = CasePlaceWords.reason(e.reason) { Text(r).font(.caption2).foregroundStyle(.secondary) }
+                            if !e.awaitingReview.isEmpty {
+                                Text(ViewerText.format("coverage.awaiting", "Waiting for a check: %1$@", e.awaitingReview.map(String.init).joined(separator: ", ")))
+                                    .font(.caption2).foregroundStyle(.secondary)
+                            }
                         }
                     }
                 }
@@ -299,6 +306,20 @@ struct EvidenceWorkSection: View {
     @State private var replacePart: Int?
     @State private var message: String?
     @State private var reading = false
+    // W1: the real page (or time range) of a typed transcription; drafts waiting for a person's check.
+    @State private var manualPage = 1
+    @State private var manualFrom = ""
+    @State private var manualTo = ""
+    @State private var revising: UUID?
+    @State private var saving = false
+    @State private var drafts: [CaseReadingDraft] = []
+    @State private var approving: CaseReadingDraft?
+    /// One operation per draft shown: a second tap or a retry after a failure sends the same request (one decision).
+    @State private var operations: [UUID: UUID] = [:]
+
+    private var timed: Bool { record.kind == .audio || record.kind == .video }
+    /// A scan or a photo has one page per part (the part IS the page); a file part may have many pages.
+    private var pagedFile: Bool { record.kind == .file }
 
     var body: some View {
         Section(ViewerText.text("evidence.text", "Text and language")) {
@@ -306,10 +327,56 @@ struct EvidenceWorkSection: View {
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                 .onSubmit { Task { await setLanguage() } }
             Button(ViewerText.text("evidence.read", "Read on this device")) { Task { await read() } }.disabled(reading)
+            Button(ViewerText.text("evidence.retry", "Read the unread pages again")) { Task { await retry() } }.disabled(reading)
             Text(ViewerText.text("evidence.read.note", "Text recognition and speech recognition run on this device; nothing is sent anywhere.")).font(.caption2)
-            Stepper(ViewerText.format("evidence.manual.part", "Part %1$@", String(manualPart)), value: $manualPart, in: 1...max(record.parts.count, 1))
+            if record.kind == .video {
+                Text(ViewerText.text("evidence.video.mac", "A video is read on the Mac (its sound and the text in its frames). On this device you can type what it says, with its time range.")).font(.caption2)
+            }
+            Stepper(record.kind == .scan || record.kind == .photo
+                        ? ViewerText.format("evidence.manual.page", "Page %1$@", String(manualPart))
+                        : ViewerText.format("evidence.manual.part", "Part %1$@", String(manualPart)),
+                    value: $manualPart, in: 1...max(record.parts.count, 1))
+            if pagedFile {
+                Stepper(ViewerText.format("evidence.manual.pageInPart", "Page %1$@ of this part", String(manualPage)), value: $manualPage, in: 1...9_999)
+            }
+            if timed {
+                TextField(ViewerText.text("evidence.manual.from", "From (m:ss)"), text: $manualFrom).keyboardType(.numbersAndPunctuation)
+                TextField(ViewerText.text("evidence.manual.to", "To (m:ss)"), text: $manualTo).keyboardType(.numbersAndPunctuation)
+            }
+            // Typed exactly as the source shows it: no spelling correction, capitals or smart punctuation.
             TextField(ViewerText.text("evidence.manual", "Type what this part says (when it cannot be read)"), text: $manualText, axis: .vertical)
-            Button(ViewerText.text("evidence.manual.save", "Save the typed text")) { Task { await manual() } }.disabled(manualText.isEmpty)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
+            Button(revising == nil ? ViewerText.text("evidence.manual.saveDraft", "Save as a draft to check")
+                                   : ViewerText.text("evidence.manual.saveCorrection", "Save the corrected draft")) { Task { await manual() } }
+                .disabled(manualText.isEmpty || saving)
+            Text(ViewerText.text("evidence.manual.note", "Typed text becomes case text only after you check it against the source and approve it.")).font(.caption2)
+        }
+        if !drafts.isEmpty {
+            Section(ViewerText.text("evidence.drafts", "Waiting for your check")) {
+                ForEach(drafts) { d in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(verbatim: "\(draftPlace(d)) · \(CaseMethodWords.method(d.method))").font(.caption)
+                        Text(verbatim: d.text).font(.callout).textSelection(.enabled)
+                        if !d.uncertain.isEmpty {
+                            Text(ViewerText.format("evidence.drafts.unsure", "Unsure lines: %1$@", d.uncertain.map { String($0 + 1) }.joined(separator: ", ")))
+                                .font(.caption2).foregroundStyle(.secondary)
+                        }
+                        HStack {
+                            Button(ViewerText.text("evidence.drafts.approve", "Approve…")) { approving = d }.buttonStyle(.bordered)
+                            Button(ViewerText.text("evidence.drafts.correct", "Correct")) { correct(d) }.buttonStyle(.borderless)
+                        }
+                    }
+                }
+            }
+            .confirmationDialog(ViewerText.text("evidence.drafts.confirm", "Approve this transcription?"),
+                                isPresented: Binding(get: { approving != nil }, set: { if !$0 { approving = nil } }), titleVisibility: .visible,
+                                presenting: approving) { d in
+                Button(ViewerText.text("evidence.drafts.confirmButton", "I checked it against the source — approve")) { Task { await approve(d) } }
+                Button(ViewerText.text("evidence.drafts.cancel", "Not yet"), role: .cancel) {}
+            } message: { d in
+                Text(verbatim: ViewerText.text("evidence.drafts.meaning", "Approval says this text matches the source. It says nothing about whether the document is true.")
+                     + "\n\n" + draftPlace(d))
+            }
         }
         Section(ViewerText.text("evidence.version", "Pages and versions")) {
             Text(ViewerText.format("evidence.version.now", "Version %1$@ · %2$@ part(s)", String(record.version), String(record.parts.count))).font(.caption)
@@ -346,6 +413,51 @@ struct EvidenceWorkSection: View {
     private func load() async {
         if let caseID = record.context.caseID { members = await store.members(of: caseID, as: workspace.actor).value ?? [] }
         holder = await store.holders(of: record.id, as: workspace.actor).value?.current ?? record.collector
+        drafts = await store.readingDrafts(of: record.id, as: workspace.actor).value ?? []
+    }
+
+    private func draftPlace(_ d: CaseReadingDraft) -> String {
+        CasePlaceWords.place(d.locator, part: d.part, start: d.start, end: d.end, kind: record.kind)
+    }
+
+    /// "m:ss", "h:mm:ss" or seconds.
+    private func seconds(_ s: String) -> Double? {
+        let bits = s.trimmingCharacters(in: .whitespaces).split(separator: ":").map { Double($0) }
+        guard !bits.isEmpty, bits.count <= 3, bits.allSatisfy({ $0 != nil }) else { return nil }
+        return bits.compactMap { $0 }.reduce(0) { $0 * 60 + $1 }
+    }
+
+    private func correct(_ d: CaseReadingDraft) {
+        manualText = d.text
+        manualPart = d.part
+        manualPage = d.pages?.first ?? 1
+        if d.locator == .time { manualFrom = CaseStore.clock(d.start); manualTo = CaseStore.clock(d.end) }
+        revising = d.id
+    }
+
+    private func retry() async {
+        reading = true; defer { reading = false }
+        switch await store.retryIncompletePages(record.id, with: CaseLocalReader.device(), as: workspace.actor) {
+        case .available(let e):
+            message = CasePlaceWords.coverage(e.status) + (CasePlaceWords.reason(e.reason).map { " " + $0 } ?? "")
+            await onChange(); await load()
+        case .unavailable(let u): message = CaseWords.reason(u.reason)
+        }
+    }
+
+    private func approve(_ d: CaseReadingDraft) async {
+        let op = operations[d.id] ?? UUID()
+        operations[d.id] = op
+        switch await store.approveReading(d.id, digest: d.digest, operation: op, as: workspace.actor) {
+        case .available(let a):
+            message = a.flagged.isEmpty ? ViewerText.format("evidence.drafts.approved", "Approved by %1$@.", a.actor)
+                : ViewerText.format("evidence.drafts.approvedFlagged", "Approved by %1$@. Work that quoted the earlier text is marked for review: %2$@.", a.actor, String(a.flagged.count))
+            approving = nil
+            await onChange(); await load()
+        case .unavailable(let u):
+            // Nothing was published; the draft stays, and the same request is sent again on the next tap.
+            message = ViewerText.text("evidence.drafts.notApproved", "Not approved — nothing changed. The draft is kept; try again.") + " " + CaseWords.reason(u.reason)
+        }
     }
 
     private func setLanguage() async {
@@ -363,16 +475,35 @@ struct EvidenceWorkSection: View {
         case .available(let e):
             let reason = CasePlaceWords.reason(e.reason).map { " " + $0 } ?? ""
             message = CasePlaceWords.coverage(e.status) + reason
-            await onChange()
+            await onChange(); await load()
         case .unavailable(let u): message = CaseWords.reason(u.reason)
         }
     }
 
+    /// Save the typed transcription as a draft at its real place. The field is cleared ONLY after the draft is saved;
+    /// on any failure everything typed stays.
     private func manual() async {
         let lang = language.isEmpty ? "und" : language
-        await say(await store.addManualText(record.id, part: manualPart, text: manualText, language: lang, as: workspace.actor),
-                  ok: ViewerText.text("evidence.manual.saved", "Typed text saved for this part."))
-        manualText = ""
+        let place: CaseReadingPlace?
+        if timed {
+            guard let from = seconds(manualFrom), let to = seconds(manualTo) else {
+                message = ViewerText.text("evidence.manual.needTime", "Give the time range it covers (from and to)."); return
+            }
+            place = .time(from, to)
+        } else {
+            place = .page(pagedFile ? manualPage : 1)
+        }
+        saving = true; defer { saving = false }
+        switch await store.addManualText(record.id, part: manualPart, place: place, text: manualText, language: lang, revising: revising, as: workspace.actor) {
+        case .available:
+            message = ViewerText.text("evidence.manual.draftSaved", "Draft saved. Check it against the source, then approve it.")
+            manualText = ""; manualFrom = ""; manualTo = ""; revising = nil
+            await load()
+        case .unavailable(let u):
+            message = (u.intended == "page" ? ViewerText.text("evidence.manual.needPage", "That page is not in this part.")
+                       : u.intended == "time" ? ViewerText.text("evidence.manual.needTime", "Give the time range it covers (from and to).")
+                       : CaseWords.reason(u.reason)) + " " + ViewerText.text("evidence.manual.kept", "What you typed is kept.")
+        }
     }
 
     private func scope(_ inScope: Bool) async {

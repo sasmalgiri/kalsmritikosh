@@ -60,7 +60,7 @@ struct ChronologyOriginalTests {
         let store = CaseStore(root: root, keyring: MemoryCaseKeyring(key))
         #expect(await store.open() == .ready)
         let copy = try #require(await store.lastRollbackCopy)
-        #expect(copy.lastPathComponent == CaseStore.databaseName + ".before-v5")
+        #expect(copy.lastPathComponent == CaseStore.databaseName + ".before-v\(CaseStoreSchema.latest)")
         let db = try #require(await store.database)
         #expect(try db.query("PRAGMA user_version;").first?.i(0) == CaseStoreSchema.latest)
         let cols = try db.query("PRAGMA table_info(chronology);").compactMap { $0.s(1) }

@@ -176,7 +176,9 @@ nonisolated struct CaseStoreRecoveryKit: Codable, Sendable, Equatable {
 nonisolated struct CaseStoreFaults: Sendable {
     enum Point: Sendable, Hashable { case migrationStep, afterStaging, afterObjectCommit, lowStorage, reportWrite
         /// S7: a transfer stopped after its originals were stored and before its rows; a key rotation stopped part-way.
-        case transferAfterObjects, rotationAfterObjects, rotationAfterRekey, rotationAfterKeySaved }
+        case transferAfterObjects, rotationAfterObjects, rotationAfterRekey, rotationAfterKeySaved
+        /// W1: a reading draft's save, or an approval, stopped before its commit (out of space, a crash).
+        case draftWrite, approvalWrite }
     let points: Set<Point>
     init(_ p: Point...) { points = Set(p) }
     @TaskLocal static var current: CaseStoreFaults?
@@ -284,7 +286,7 @@ nonisolated extension Array where Element == CaseSQL.Value {
 // MARK: - Schema (versioned; each version in one transaction after a rollback copy)
 
 nonisolated enum CaseStoreSchema {
-    static let migrations: [(Int, String)] = [(1, v1), (2, v2), (3, v3), (4, v4), (5, v5)]
+    static let migrations: [(Int, String)] = [(1, v1), (2, v2), (3, v3), (4, v4), (5, v5), (6, v6)]
     static var latest: Int { migrations.last?.0 ?? 0 }
 
     static let v1 = """
