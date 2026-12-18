@@ -122,6 +122,34 @@ class ReleaseCheckTests(unittest.TestCase):
         self.f.write("docs/packet.md", f"Candidate: {self.f.sha[:8]}\n")
         self.assertEqual(self.f.run()[0], 1)
 
+    # --- gap assessment 2026-12-18 §1C ------------------------------------------------------------------
+    def test_explicit_current_failure_blocks(self):
+        self.f.manifest({"gates": [gate("walk", "evidence", evidence="release/approvals/walk.md")]})
+        self.f.write("release/approvals/walk.md", f"# Walk\n\nCandidate: {self.f.sha}\n\n**Status: FAIL** — 2 failures.\n")
+        code, out = self.f.run()
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL", out)
+        self.f.write("release/approvals/walk.md", f"# Walk\n\nCandidate: {self.f.sha}\n\n**Status on {self.f.sha[:8]}: FAILED** — 2 failures.\n")
+        self.assertEqual(self.f.run()[0], 1)
+
+    def test_history_words_do_not_block_a_passing_current_record(self):
+        self.f.manifest({"gates": [gate("walk", "evidence", evidence="release/approvals/walk.md")]})
+        self.f.write("release/approvals/walk.md",
+                     f"# Walk\n\nCandidate: {self.f.sha}\n\n**Status: PASS** — 8 passed.\n\n"
+                     "## Record on 1234abcd (previous candidate, kept)\n\nEarlier candidate line: " + "1" * 40 +
+                     "\n\n**Status: INCOMPLETE** — not walked. TODO later. **Status: FAIL**\n")
+        code, out = self.f.run()
+        self.assertEqual(code, 0, out)
+
+    def test_current_incomplete_stays_open_whatever_the_history(self):
+        self.f.manifest({"gates": [gate("walk", "evidence", evidence="release/approvals/walk.md")]})
+        self.f.write("release/approvals/walk.md",
+                     f"# Walk\n\nCandidate: {self.f.sha}\n\n**Status: INCOMPLETE** — four routes not walked.\n\n"
+                     "## Record on 1234abcd (previous candidate, kept)\n\n**Status: PASS**\n")
+        code, out = self.f.run()
+        self.assertEqual(code, 1)
+        self.assertIn("OPEN", out)
+
     def test_human_record_for_another_commit_is_open(self):
         self.f.manifest({"gates": [gate("review", "human")]})
         self.f.human("review", commit="0" * 40)

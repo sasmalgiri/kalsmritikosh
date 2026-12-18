@@ -8,8 +8,12 @@ subprocess launch — is a failure, never a silent success.
 
 Gate kinds
   command   `run` is executed with bash from the repository root; exit 0 is PASS.
-  evidence  `evidence` names a file with a line `Candidate: <full 40-hex commit>` equal to the candidate and no
-            placeholder ("[owner:", TODO, TBD).
+  evidence  `evidence` names a file whose CURRENT section has a line `Candidate: <full 40-hex commit>` equal to the
+            candidate, no placeholder ("[owner:", TODO, TBD, INCOMPLETE, NOT RUN) and no failing status line
+            ("Status: FAIL", "Status on <x>: FAILED", "Status: BLOCKED"), which is a FAIL. The current section is
+            everything before the first level-2 heading that opens a history ("## Record on …", "## Previous …",
+            "## Earlier …", "## Withdrawn …", "## History …"): history keeps its old words without blocking or
+            passing today's candidate (gap assessment 2026-12-18 §1C).
   artifact  release/artifacts/<id>.json: {"gate", "candidate" (full commit), "result": "pass", "artifacts":
             [{"path", "sha256"}], optional "external_ids"}. Every listed file must exist and match its digest.
             For results an automated run produces (archive, TestFlight install, StoreKit run): the record binds
@@ -115,14 +119,26 @@ def field_values(text, field):
     return [m.group(1).strip() for m in re.finditer(r"(?im)^\**" + re.escape(field) + r"\**\s*:\s*(.*)$", text)]
 
 
+HISTORY_HEADING_RE = re.compile(r"(?im)^##\s+(record on|previous|earlier|withdrawn|history)\b")
+FAILED_STATUS_RE = re.compile(r"(?im)^\**\s*status(?:\s+on\s+[^:\n]+)?\s*:\s*\**\s*(fail(?:ed|s)?|blocked)\b")
+
+
+def current_section(text):
+    """The record's current part: everything before the first heading that opens its history."""
+    m = HISTORY_HEADING_RE.search(text)
+    return text[:m.start()] if m else text
+
+
 def check_evidence(root, g, sha):
     path = os.path.join(root, g["evidence"])
     if not os.path.isfile(path):
         return "OPEN", f"missing: {g['evidence']}"
     try:
-        text = read_text(path)
+        text = current_section(read_text(path))
     except (OSError, UnicodeDecodeError) as e:
         return "FAIL", f"{g['evidence']} unreadable: {e}"
+    if FAILED_STATUS_RE.search(text):
+        return "FAIL", f"{g['evidence']} records a failing status for the current candidate"
     if PLACEHOLDER_RE.search(text):
         return "OPEN", f"{g['evidence']} has placeholders"
     cands = field_values(text, "Candidate")
