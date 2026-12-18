@@ -55,6 +55,8 @@ public nonisolated struct SpatialScene: Sendable {
     public let studio: [SpatialStudioItem]
     /// The checked studio meshes the items refer to (nil with the switch off).
     public let library: SpatialStudioLibrary?
+    /// The app appearance the colours were made for (owner 2026-12-18).
+    public var appearance: SpatialAppearance = .dark
 
     public var meshScale: Double { compact ? 0.78 : 1 }
 
@@ -67,7 +69,7 @@ public nonisolated struct SpatialScene: Sendable {
     }
 
     public static func build(_ snapshot: SpatialSnapshot, compact: Bool, spread: Double, generation: Int,
-                             studio library: SpatialStudioLibrary? = nil) -> SpatialScene {
+                             studio library: SpatialStudioLibrary? = nil, appearance: SpatialAppearance = .dark) -> SpatialScene {
         let meshScale = compact ? 0.78 : 1.0
         let pickIDs = snapshot.nodes.map(\.id) + snapshot.links.map(\.id)
         var pickOf: [SpatialID: UInt32] = [:]
@@ -82,17 +84,19 @@ public nonisolated struct SpatialScene: Sendable {
             let pick = pickOf[n.id] ?? 0
             if let library {
                 if let asset = SpatialStudioAsset.of(n), let item = SpatialStudioItem.make(asset, node: n, centre: c, pick: pick,
-                                                                                            meshScale: meshScale, library: library) {
+                                                                                            meshScale: meshScale, library: library,
+                                                                                            appearance: appearance) {
                     studio.append(item)
                 } else {
-                    appendGlyph(n, centre: c, pick: pick, meshScale: meshScale, to: &parts)
+                    appendGlyph(n, centre: c, pick: pick, meshScale: meshScale, appearance: appearance, to: &parts)
                 }
                 if SpatialStudioAsset.needsCaution(n),
-                   let marker = SpatialStudioItem.caution(node: n, centre: c, pick: pick, meshScale: meshScale, library: library) {
+                   let marker = SpatialStudioItem.caution(node: n, centre: c, pick: pick, meshScale: meshScale, library: library,
+                                                          appearance: appearance) {
                     studio.append(marker)
                 }
             } else {
-                appendGlyph(n, centre: c, pick: pick, meshScale: meshScale, to: &parts)
+                appendGlyph(n, centre: c, pick: pick, meshScale: meshScale, appearance: appearance, to: &parts)
             }
         }
 
@@ -108,7 +112,8 @@ public nonisolated struct SpatialScene: Sendable {
                                           fromMargin: SpatialCurve.margin(radius: a.radius, kind: a.kind, meshScale: meshScale),
                                           toMargin: SpatialCurve.margin(radius: b.radius, kind: b.kind, meshScale: meshScale))
             curves[l.id] = curve
-            let color = SpatialPalette.link(l, from: a.kind, to: b.kind)
+            let base = SpatialPalette.link(l, from: a.kind, to: b.kind)
+            let color = SpatialBrand.tone(base, like: base, appearance: appearance)
             let pick = pickOf[l.id] ?? 0
             if l.state == .established {
                 SpatialMeshes.appendTube(curve, radius: SpatialCurve.tubeRadius(featured: l.featured),
@@ -143,15 +148,19 @@ public nonisolated struct SpatialScene: Sendable {
         return SpatialScene(generation: generation, identity: SpatialSceneCounter.next(), snapshot: snapshot, compact: compact, spread: spread,
                             centres: centres, curves: curves, instances: instances, batches: batches,
                             tubes: tubes, tubeBase: ordered.count, pickIDs: pickIDs, studio: studio,
-                            library: studio.isEmpty ? nil : library)
+                            library: studio.isEmpty ? nil : library, appearance: appearance)
     }
 
     /// The existing glyph of a record: every part an instance of a canonical mesh.
     static func appendGlyph(_ n: SpatialNode, centre c: SIMD3<Double>, pick: UInt32, meshScale: Double,
+                            appearance: SpatialAppearance = .dark,
                             to parts: inout [(key: SpatialMeshKey, instance: SpatialInstance)]) {
         let base = SpatialTransform.translate(c) * SpatialGlyphs.groupRotation(n) * SpatialTransform.scale(SIMD3(repeating: meshScale))
+        let record = SpatialPalette.node(n)
         for p in SpatialGlyphs.parts(n) {
-            parts.append((p.mesh, SpatialInstance(model: base * p.transform, color: p.color, unlit: p.unlit, pick: pick)))
+            // Owner 2026-12-18: every part in the record's shade of the app's family, keeping its own lightness.
+            let color = SpatialBrand.tone(p.color, like: record, appearance: appearance)
+            parts.append((p.mesh, SpatialInstance(model: base * p.transform, color: color, unlit: p.unlit, pick: pick)))
         }
     }
 }
@@ -171,27 +180,30 @@ public nonisolated struct SpatialStudioItem: Sendable {
     public let instances: [Int: SpatialInstance]
 
     static func make(_ asset: SpatialStudioAsset, node n: SpatialNode, centre: SIMD3<Double>, pick: UInt32, meshScale: Double,
-                     library: SpatialStudioLibrary) -> SpatialStudioItem? {
+                     library: SpatialStudioLibrary, appearance: SpatialAppearance = .dark) -> SpatialStudioItem? {
         guard let l0 = library.level(asset, 0) else { return nil }
         let m = SpatialStudioPose.model(asset, centre: centre, radius: n.radius, boundingRadius: l0.boundingRadius, meshScale: meshScale)
         return SpatialStudioItem(id: n.id, asset: asset, marker: false, centre: centre, worldRadius: n.radius * meshScale, pick: pick,
-                                 instances: instances(l0, model: m, pick: pick))
+                                 instances: instances(l0, model: m, pick: pick, like: SpatialPalette.node(n), appearance: appearance))
     }
 
     static func caution(node n: SpatialNode, centre: SIMD3<Double>, pick: UInt32, meshScale: Double,
-                        library: SpatialStudioLibrary) -> SpatialStudioItem? {
+                        library: SpatialStudioLibrary, appearance: SpatialAppearance = .dark) -> SpatialStudioItem? {
         guard let l0 = library.level(.reviewRequired, 0) else { return nil }
         let m = SpatialStudioPose.caution(centre: centre, radius: n.radius, boundingRadius: l0.boundingRadius, meshScale: meshScale)
         let at = centre + SpatialStudioPose.cautionOffset(radius: n.radius * meshScale)
         return SpatialStudioItem(id: n.id, asset: .reviewRequired, marker: true, centre: at,
                                  worldRadius: n.radius * SpatialStudioPose.cautionScale * meshScale, pick: pick,
-                                 instances: instances(l0, model: m, pick: pick))
+                                 instances: instances(l0, model: m, pick: pick, like: SpatialBrand.attentionPink, appearance: appearance))
     }
 
-    static func instances(_ level: SpatialStudioLevel, model: simd_double4x4, pick: UInt32) -> [Int: SpatialInstance] {
+    /// One material instance per group, each material in the record's shade of the app's family (owner 2026-12-18).
+    static func instances(_ level: SpatialStudioLevel, model: simd_double4x4, pick: UInt32, like record: SpatialColor,
+                          appearance: SpatialAppearance) -> [Int: SpatialInstance] {
         var out: [Int: SpatialInstance] = [:]
         for g in level.groups {
-            out[g.group] = SpatialInstance(model: model, linear: g.color, metallic: g.metallic, roughness: g.roughness, pick: pick)
+            let color = SpatialBrand.toneLinear(g.color, like: record, appearance: appearance)
+            out[g.group] = SpatialInstance(model: model, linear: color, metallic: g.metallic, roughness: g.roughness, pick: pick)
         }
         return out
     }

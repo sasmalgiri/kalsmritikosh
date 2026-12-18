@@ -50,6 +50,9 @@ struct SpatialUniforms {
     float4 specular;   // rgb linear, w = shininess
     float4 viewport;   // drawable width, height (pixels), emissive factor, unused
     float4 glow;       // centre x, y (pixels), radius (pixels), strength
+    float4 stageBase;  // the stage's base colour (sRGB, mixed in sRGB like the reference's canvas) — per appearance
+    float4 stageGlow;  // the stage's glow colour (sRGB)
+    float4 gridColor;  // the floor grid's colour (linear) and alpha multiplier in w
 };
 
 struct SpatialOut {
@@ -156,11 +159,9 @@ static float3 srgbToLinear(float3 c) {
 
 fragment float4 spatial_background_fragment(BackgroundOut in [[stage_in]], constant SpatialUniforms &u [[buffer(2)]]) {
     // Mixed in sRGB like the reference's 2D canvas gradient, then written linear.
-    const float3 base = float3(8.0, 15.0, 30.0) / 255.0;
-    const float3 glow = float3(25.0, 52.0, 88.0) / 255.0;
     float d = distance(in.position.xy, u.glow.xy) / max(u.glow.z, 1.0);
     float a = u.glow.w * saturate(1.0 - d);
-    return float4(srgbToLinear(mix(base, glow, a)), 1.0);
+    return float4(srgbToLinear(mix(u.stageBase.rgb, u.stageGlow.rgb, a)), 1.0);
 }
 
 // MARK: Floor grid
@@ -184,7 +185,7 @@ vertex GridOut spatial_grid_vertex(uint vid [[vertex_id]],
     return out;
 }
 
-fragment float4 spatial_grid_fragment(GridOut in [[stage_in]]) {
-    // rgba(82, 154, 212, alpha) of the reference, in linear light.
-    return float4(srgbToLinear(float3(82.0, 154.0, 212.0) / 255.0), in.alpha);
+fragment float4 spatial_grid_fragment(GridOut in [[stage_in]], constant SpatialUniforms &u [[buffer(2)]]) {
+    // Dark: rgba(82, 154, 212, alpha) of the reference; Light: the app's violet, a little fainter (owner 2026-12-18).
+    return float4(u.gridColor.rgb, in.alpha * u.gridColor.w);
 }

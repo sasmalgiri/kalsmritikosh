@@ -24,7 +24,7 @@ struct SpatialSceneTests {
     func layouts() {
         #expect(MemoryLayout<SpatialVertex>.stride == 28)
         #expect(MemoryLayout<SpatialInstance>.stride == 144)
-        #expect(MemoryLayout<SpatialUniforms>.stride == 256)
+        #expect(MemoryLayout<SpatialUniforms>.stride == 304)   // 256 + stage base, glow and grid colour (owner 2026-12-18)
         #expect(MemoryLayout<SpatialGridVertex>.stride == 16)
     }
 

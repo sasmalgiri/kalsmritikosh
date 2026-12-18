@@ -95,6 +95,8 @@ public struct SpatialMapView<Fallback: View>: View {
     /// Counts taps, so a slow pick answer for an earlier tap is dropped.
     @State private var tapGeneration = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Owner 2026-12-18: the 3D map follows the app's Light/Dark appearance.
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
     #if os(macOS)
     @Environment(\.controlActiveState) private var controlActive
@@ -133,7 +135,10 @@ public struct SpatialMapView<Fallback: View>: View {
         let spread: Double
         let clearEpoch: Int
         let enhanced: Bool
+        let appearance: SpatialAppearance
     }
+
+    private var appearance: SpatialAppearance { colorScheme == .dark ? .dark : .light }
 
     public var body: some View {
         switch SpatialMapPresentation.of(failure: failure, showList: showList) {
@@ -160,7 +165,7 @@ public struct SpatialMapView<Fallback: View>: View {
         GeometryReader { geo in
             let compact = geo.size.width < 620
             let request = SceneRequest(snapshot: shown, compact: compact, spread: state.camera.spread, clearEpoch: clearEpoch,
-                                       enhanced: enhanced)
+                                       enhanced: enhanced, appearance: appearance)
             ZStack(alignment: .topLeading) {
                 // The drawing alone is the accessibility element whose children are the record rows (synthetic children
                 // replace an element's real ones): the controls below stay real, reachable elements with the frames they
@@ -169,7 +174,8 @@ public struct SpatialMapView<Fallback: View>: View {
                 // was reported as the slider's.
                 ZStack(alignment: .topLeading) {
                     OrbitSurface(content: OrbitSurfaceContent(scene: scene, camera: state.camera, focus: shown?.selected,
-                                                              moving: state.isMoving || machine.isDragging), link: link,
+                                                              moving: state.isMoving || machine.isDragging,
+                                                              appearance: appearance), link: link,
                                  onFailure: { f in failure = f }, onEvent: { e in handle(e) })
                         .id(attempt)
                     SpatialOverlay(scene: scene, camera: state.camera, selected: shown?.selected, showLabels: state.showLabels,
@@ -182,13 +188,10 @@ public struct SpatialMapView<Fallback: View>: View {
                 .accessibilityValue(scopeLine ?? "")
                 .accessibilityChildren { SpatialMapList.accessibilityRows(strings: strings, snapshot: visible, onIntent: intent, onFocus: focus,
                                                                           menuItems: menuItems) }
-                // UI review 2026-12-18 (M2): the stage is always midnight navy, so its controls, cards and menus use the dark
-                // appearance whatever the app's — light materials over the dark scene read as disabled (~1.5:1).
-                Group {
-                    overlays(compact: compact)
-                    if let id = menuTarget, let s = shown, s.node(id) != nil || s.link(id) != nil { recordMenu(id, in: s) }
-                }
-                .environment(\.colorScheme, .dark)
+                // Owner 2026-12-18: the stage follows the app's appearance, so its controls, cards and menus do too (the
+                // earlier fix forced them dark over an always-dark stage).
+                overlays(compact: compact)
+                if let id = menuTarget, let s = shown, s.node(id) != nil || s.link(id) != nil { recordMenu(id, in: s) }
             }
             .focusable()
             .focused($focused)
@@ -719,7 +722,7 @@ public struct SpatialMapView<Fallback: View>: View {
         let g = generation
         let built = await Task.detached(priority: .userInitiated) {
             SpatialScene.build(snap, compact: request.compact, spread: request.spread, generation: g,
-                               studio: request.enhanced ? SpatialStudioLibrary.bundled() : nil)
+                               studio: request.enhanced ? SpatialStudioLibrary.bundled() : nil, appearance: request.appearance)
         }.value
         guard SpatialScenePublication.accepts(cancelled: Task.isCancelled, built: g, current: generation,
                                               requested: request.snapshot, shown: shown) else { return }

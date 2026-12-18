@@ -52,11 +52,15 @@ public struct OrbitSurfaceContent: Equatable {
     /// The record in focus and whether the camera is moving (the high-detail path's level choice; unused without it).
     public var focus: SpatialID?
     public var moving: Bool
-    public init(scene: SpatialScene? = nil, camera: OrbitCamera = .home, focus: SpatialID? = nil, moving: Bool = false) {
-        self.scene = scene; self.camera = camera; self.focus = focus; self.moving = moving
+    /// The app's appearance (the stage of an empty map; a scene carries its own).
+    public var appearance: SpatialAppearance
+    public init(scene: SpatialScene? = nil, camera: OrbitCamera = .home, focus: SpatialID? = nil, moving: Bool = false,
+                appearance: SpatialAppearance = .dark) {
+        self.scene = scene; self.camera = camera; self.focus = focus; self.moving = moving; self.appearance = appearance
     }
     public static func == (a: OrbitSurfaceContent, b: OrbitSurfaceContent) -> Bool {
         a.scene?.identity == b.scene?.identity && a.camera == b.camera && a.focus == b.focus && a.moving == b.moving
+            && a.appearance == b.appearance
     }
 }
 
@@ -193,6 +197,7 @@ public final class OrbitSurfaceCoordinator: NSObject, MTKViewDelegate {
             guard active, let renderer else { return }
             renderer.focus = content.focus
             renderer.moving = content.moving
+            renderer.appearance = content.appearance
             let scaleBefore = renderer.renderScale
             renderer.draw(in: view, scene: content.scene, camera: content.camera)
             if renderer.renderScale != scaleBefore || (renderer.renderScale < 1) != !view.autoResizeDrawable {

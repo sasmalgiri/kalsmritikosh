@@ -441,13 +441,15 @@ struct SpatialStudioSceneTests {
             let snap = try SpatialFixture.snapshot(file, compact: false, state: state, typed: true)
             let cam = SpatialArrange.framing(snap.nodes, spread: 1, in: vp)
             for (name, library) in [("glyphs", nil), ("high-detail", lib)] as [(String, SpatialStudioLibrary?)] {
-                let scene = SpatialScene.build(snap, compact: false, spread: 1, generation: 900, studio: library)
+              for appearance in [SpatialAppearance.dark, .light] {
+                let scene = SpatialScene.build(snap, compact: false, spread: 1, generation: 900, studio: library, appearance: appearance)
                 let image = try #require(r.image(scene: scene, camera: cam, viewport: vp, scale: 2))
-                let url = FileManager.default.temporaryDirectory.appendingPathComponent("inv2041-\(state)-\(name).png")
+                let url = FileManager.default.temporaryDirectory.appendingPathComponent("inv2041-\(state)-\(name)-\(appearance).png")
                 let dest = try #require(CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil))
                 CGImageDestinationAddImage(dest, image, nil)
                 #expect(CGImageDestinationFinalize(dest))
                 print("STUDIO-PICTURE \(url.path)")
+              }
             }
         }
     }

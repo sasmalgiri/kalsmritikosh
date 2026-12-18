@@ -314,7 +314,9 @@ struct SpatialOverlay: View {
                                     height: Double($0.rect.height), highlighted: $0.highlighted)
                 })
             }
-            if !vp.isCompact && vp.isUsable { Self.drawCompass(&ctx, camera: camera, vp: vp, drop: compassDrop) }
+            if !vp.isCompact && vp.isUsable {
+                Self.drawCompass(&ctx, camera: camera, vp: vp, drop: compassDrop, appearance: scene?.appearance ?? .dark)
+            }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -339,10 +341,32 @@ struct SpatialOverlay: View {
         }
     }
 
-    static let calloutFill = Color(.sRGB, red: 0.11, green: 0.18, blue: 0.26)
-    static let labelFill = Color(.sRGB, red: 0.035, green: 0.078, blue: 0.14, opacity: 0.92)
-    static let labelEdge = Color(.sRGB, red: 0.17, green: 0.25, blue: 0.35)
-    static let labelInk = Color(.sRGB, red: 0.88, green: 0.94, blue: 1)
+    /// Label colours per appearance (owner 2026-12-18: the map follows the app's Light/Dark). Dark: the reference's
+    /// navy capsules with pale ink; Light: white capsules with the app's deep ink and violet edges.
+    struct Ink {
+        let calloutFill, labelFill, labelEdge, labelInk: Color
+        /// A record's tint as text on these capsules (darkened in Light mode so it stays readable).
+        let tint: (SpatialColor) -> Color
+        static func of(_ a: SpatialAppearance) -> Ink {
+            switch a {
+            case .dark:
+                return Ink(calloutFill: Color(.sRGB, red: 0.11, green: 0.18, blue: 0.26),
+                           labelFill: Color(.sRGB, red: 0.035, green: 0.078, blue: 0.14, opacity: 0.92),
+                           labelEdge: Color(.sRGB, red: 0.17, green: 0.25, blue: 0.35),
+                           labelInk: Color(.sRGB, red: 0.88, green: 0.94, blue: 1),
+                           tint: { $0.swiftUI })
+            case .light:
+                return Ink(calloutFill: Color(.sRGB, red: 0.95, green: 0.93, blue: 1),
+                           labelFill: Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.94),
+                           labelEdge: Color(.sRGB, red: 0.80, green: 0.77, blue: 0.95),
+                           labelInk: Color(.sRGB, red: 0.13, green: 0.11, blue: 0.24),
+                           tint: { c in
+                               var h = SpatialBrand.hsl(c.srgb); h.z = min(h.z, 0.42)
+                               return SpatialColor(srgb: SpatialBrand.rgb(h)).swiftUI
+                           })
+            }
+        }
+    }
 
     static func titleFont(_ vp: SpatialViewport, textScale: Double = 1) -> Font {
         .system(size: SpatialLabelLayout.Metrics.for(vp, textScale: textScale).titleSize, weight: .semibold)
@@ -354,6 +378,7 @@ struct SpatialOverlay: View {
         let metrics = SpatialLabelLayout.Metrics.for(vp, textScale: style.textScale)
         let titleFont = Self.titleFont(vp, textScale: style.textScale), subFont = Font.system(size: 11 * min(1.6, style.textScale))
         let resolvedContext = ctx
+        let ink = Ink.of(scene.appearance)
         let edgeWidth: CGFloat = style.highContrast ? 2 : 1
         let labels = SpatialLabelLayout.layout(scene: scene, camera: camera, viewport: vp, selected: selected,
                                                showAll: showLabels, textScale: style.textScale) { text, title in
@@ -363,7 +388,7 @@ struct SpatialOverlay: View {
             }
         }
         for l in labels {
-            let tint = l.color.swiftUI
+            let tint = ink.tint(l.color)
             if l.leader.count == 2 {
                 var p = Path(); p.move(to: l.leader[0]); p.addLine(to: l.leader[1])
                 ctx.stroke(p, with: .color(tint.opacity(0.52)), lineWidth: 1)
@@ -374,37 +399,39 @@ struct SpatialOverlay: View {
                 ctx.stroke(ring, with: .color(tint), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
             }
             let capsule = Path(roundedRect: l.rect, cornerRadius: 6)
-            let fill: Color = l.highlighted ? Self.calloutFill : (style.highContrast ? Self.calloutFill.opacity(1) : Self.labelFill)
-            let edge: Color = l.highlighted ? tint : (style.highContrast ? Self.labelInk : Self.labelEdge)
-            let ink: Color = l.highlighted && !style.highContrast ? tint : Self.labelInk
+            let fill: Color = l.highlighted ? ink.calloutFill : (style.highContrast ? ink.calloutFill.opacity(1) : ink.labelFill)
+            let edge: Color = l.highlighted ? tint : (style.highContrast ? ink.labelInk : ink.labelEdge)
+            let textInk: Color = l.highlighted && !style.highContrast ? tint : ink.labelInk
             ctx.fill(capsule, with: .color(fill))
             ctx.stroke(capsule, with: .color(edge), lineWidth: l.highlighted ? edgeWidth + 0.5 : edgeWidth)
             let titleY = metrics.showsSubtitle ? l.rect.minY + l.rect.height * 0.32 : l.rect.midY
-            ctx.draw(Text(l.title).font(titleFont).foregroundColor(ink), at: CGPoint(x: l.rect.midX, y: titleY))
+            ctx.draw(Text(l.title).font(titleFont).foregroundColor(textInk), at: CGPoint(x: l.rect.midX, y: titleY))
             if metrics.showsSubtitle {
-                ctx.draw(Text(l.subtitle).font(subFont).foregroundColor(style.highContrast ? Self.labelInk : tint),
+                ctx.draw(Text(l.subtitle).font(subFont).foregroundColor(style.highContrast ? ink.labelInk : tint),
                          at: CGPoint(x: l.rect.midX, y: l.rect.minY + l.rect.height * 0.73))
             }
         }
         // The selected link's verb at its curve's midpoint.
         if let s = selected, let link = scene.snapshot.link(s), let c = scene.curves[s], let p = camera.project(c.midpoint, in: vp) {
             let a = scene.snapshot.node(link.from)?.kind ?? .unknown, b = scene.snapshot.node(link.to)?.kind ?? .unknown
-            let tint = SpatialPalette.link(link, from: a, to: b).swiftUI
+            let tint = ink.tint(SpatialPalette.link(link, from: a, to: b))
             let text = ctx.resolve(Text(link.relation).font(.system(size: 12, weight: .bold)).foregroundColor(tint))
             let w = text.measure(in: CGSize(width: 1000, height: 100)).width + 16
             let box = Path(roundedRect: CGRect(x: p.x - w / 2, y: p.y - 12, width: w, height: 24), cornerRadius: 7)
-            ctx.fill(box, with: .color(Color(.sRGB, red: 0.05, green: 0.086, blue: 0.15)))
+            ctx.fill(box, with: .color(scene.appearance == .dark ? Color(.sRGB, red: 0.05, green: 0.086, blue: 0.15) : ink.labelFill))
             ctx.stroke(box, with: .color(tint), lineWidth: edgeWidth)
             ctx.draw(text, at: CGPoint(x: p.x, y: p.y))
         }
         return labels
     }
 
-    static func drawCompass(_ ctx: inout GraphicsContext, camera: OrbitCamera, vp: SpatialViewport, drop: Double = 0) {
+    static func drawCompass(_ ctx: inout GraphicsContext, camera: OrbitCamera, vp: SpatialViewport, drop: Double = 0,
+                            appearance: SpatialAppearance = .dark) {
         let centre = CGPoint(x: vp.width - 43, y: 44 + drop)
         let disc = Path(ellipseIn: CGRect(x: centre.x - 39, y: centre.y - 39, width: 78, height: 78))
-        ctx.fill(disc, with: .color(Color(.sRGB, red: 0.03, green: 0.075, blue: 0.13, opacity: 0.6)))
-        ctx.stroke(disc, with: .color(Color(.sRGB, red: 0.145, green: 0.216, blue: 0.30)), lineWidth: 1)
+        let ink = Ink.of(appearance)
+        ctx.fill(disc, with: .color(appearance == .dark ? Color(.sRGB, red: 0.03, green: 0.075, blue: 0.13, opacity: 0.6) : ink.labelFill))
+        ctx.stroke(disc, with: .color(ink.labelEdge), lineWidth: 1)
         for axis in SpatialLabelLayout.compass(camera) {
             let tip = CGPoint(x: centre.x + axis.dx * 27, y: centre.y - axis.dy * 27)
             var line = Path(); line.move(to: centre); line.addLine(to: tip)

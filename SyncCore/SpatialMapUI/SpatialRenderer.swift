@@ -32,6 +32,9 @@ nonisolated struct SpatialUniforms {
     var specular: SIMD4<Float>
     var viewport: SIMD4<Float>
     var glow: SIMD4<Float>
+    var stageBase: SIMD4<Float>
+    var stageGlow: SIMD4<Float>
+    var gridColor: SIMD4<Float>
 }
 
 /// Must match `SpatialGridVertex` in SpatialShaders.metal (16 bytes).
@@ -97,10 +100,16 @@ final class SpatialRenderer {
     private(set) var lastStudioDraws = 0
 
     /// Midnight navy #080F1E (sRGB), as a linear clear colour for the sRGB attachment.
-    static let clear: MTLClearColor = {
-        let l = SpatialColor(hex: 0x080f1e).linear
+    static let clear: MTLClearColor = clear(.dark)
+
+    /// The stage's base colour for an appearance, as a linear clear colour.
+    static func clear(_ a: SpatialAppearance) -> MTLClearColor {
+        let l = SpatialColor(srgb: SpatialBrand.stage(a).base).linear
         return MTLClearColor(red: l.x, green: l.y, blue: l.z, alpha: 1)
-    }()
+    }
+
+    /// The appearance of an empty stage (a scene carries its own).
+    var appearance: SpatialAppearance = .dark
 
     private init(device: MTLDevice, queue: MTLCommandQueue, pipelines: [MTLRenderPipelineState],
                  depth: [MTLDepthStencilState], grid: MTLBuffer, gridCount: Int) {
@@ -212,7 +221,8 @@ final class SpatialRenderer {
 
     // MARK: Uniforms
 
-    static func uniforms(_ camera: OrbitCamera, _ vp: SpatialViewport, pixels: CGSize) -> SpatialUniforms {
+    static func uniforms(_ camera: OrbitCamera, _ vp: SpatialViewport, pixels: CGSize,
+                         appearance: SpatialAppearance = .dark) -> SpatialUniforms {
         func lin(_ hex: UInt32, _ intensity: Double) -> SIMD4<Float> {
             let l = SpatialColor(hex: hex).linear * intensity
             return SIMD4(Float(l.x), Float(l.y), Float(l.z), 0)
@@ -225,6 +235,8 @@ final class SpatialRenderer {
         var spec = lin(0x657896, 1)
         spec.w = 42
         let scale = vp.width > 0 ? Double(pixels.width) / vp.width : 1
+        let stage = SpatialBrand.stage(appearance), grid = SpatialBrand.grid(appearance)
+        let gridLinear = SpatialColor(srgb: grid.color).linear
         return SpatialUniforms(
             viewProjection: camera.clipMatrix(vp),
             eye: SIMD4(Float(eye.x), Float(eye.y), Float(eye.z), 1),
@@ -233,7 +245,10 @@ final class SpatialRenderer {
             sky: lin(0xe6f6ff, 1.45), ground: lin(0x687cca, 1.45), specular: spec,
             viewport: SIMD4(Float(pixels.width), Float(pixels.height), 0.06, 0),
             glow: SIMD4(Float(vp.width * 0.49 * scale), Float(vp.height * 0.5 * scale),
-                        Float(max(vp.width, vp.height) * 0.59 * scale), 0.66))
+                        Float(max(vp.width, vp.height) * 0.59 * scale), 0.66),
+            stageBase: SIMD4(Float(stage.base.x), Float(stage.base.y), Float(stage.base.z), 1),
+            stageGlow: SIMD4(Float(stage.glow.x), Float(stage.glow.y), Float(stage.glow.z), 1),
+            gridColor: SIMD4(Float(gridLinear.x), Float(gridLinear.y), Float(gridLinear.z), Float(grid.alpha)))
     }
 
     // MARK: Encoding
@@ -343,12 +358,14 @@ final class SpatialRenderer {
         e.setDepthStencilState(depthTestOnly)
         e.setVertexBuffer(grid, offset: 0, index: 0)
         e.setVertexBytes(&uniforms, length: MemoryLayout<SpatialUniforms>.stride, index: 2)
+        e.setFragmentBytes(&uniforms, length: MemoryLayout<SpatialUniforms>.stride, index: 2)
         e.drawPrimitives(type: .line, vertexStart: 0, vertexCount: gridCount)
     }
 
     /// Draw into the view's drawable. The viewport is the view's bounds in points.
     func draw(in view: MTKView, scene: SpatialScene?, camera: OrbitCamera) {
         let vp = SpatialViewport(width: Double(view.bounds.width), height: Double(view.bounds.height))
+        view.clearColor = Self.clear(scene?.appearance ?? appearance)
         guard vp.isUsable, view.drawableSize.width >= 1, view.drawableSize.height >= 1,
               let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable,
               let buffer = queue.makeCommandBuffer(), let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
@@ -363,7 +380,7 @@ final class SpatialRenderer {
                 }
             }
         }
-        var u = Self.uniforms(camera, vp, pixels: view.drawableSize)
+        var u = Self.uniforms(camera, vp, pixels: view.drawableSize, appearance: scene?.appearance ?? appearance)
         encodeFrame(encoder, scene, uniforms: &u)
         encoder.endEncoding()
         buffer.present(drawable)
@@ -394,7 +411,7 @@ final class SpatialRenderer {
         pass.colorAttachments[0].texture = msaa
         pass.colorAttachments[0].resolveTexture = resolve
         pass.colorAttachments[0].loadAction = .clear
-        pass.colorAttachments[0].clearColor = Self.clear
+        pass.colorAttachments[0].clearColor = Self.clear(scene?.appearance ?? appearance)
         pass.colorAttachments[0].storeAction = .multisampleResolve
         pass.depthAttachment.texture = depth
         pass.depthAttachment.clearDepth = 1
@@ -402,7 +419,7 @@ final class SpatialRenderer {
         pass.depthAttachment.storeAction = .dontCare
         guard let e = buffer.makeRenderCommandEncoder(descriptor: pass) else { return nil }
         if let scene { prepare(scene); updateStudio(scene, camera: camera, viewport: vp, pixelScale: scale) }
-        var u = Self.uniforms(camera, vp, pixels: CGSize(width: w, height: h))
+        var u = Self.uniforms(camera, vp, pixels: CGSize(width: w, height: h), appearance: scene?.appearance ?? appearance)
         encodeFrame(e, scene, uniforms: &u)
         e.endEncoding()
         guard let blit = buffer.makeBlitCommandEncoder() else { return nil }
@@ -440,7 +457,7 @@ final class SpatialRenderer {
         pass.colorAttachments[0].texture = t.msaa
         pass.colorAttachments[0].resolveTexture = t.resolve
         pass.colorAttachments[0].loadAction = .clear
-        pass.colorAttachments[0].clearColor = Self.clear
+        pass.colorAttachments[0].clearColor = Self.clear(scene?.appearance ?? appearance)
         pass.colorAttachments[0].storeAction = .multisampleResolve
         pass.depthAttachment.texture = t.depth
         pass.depthAttachment.clearDepth = 1
@@ -448,7 +465,7 @@ final class SpatialRenderer {
         pass.depthAttachment.storeAction = .dontCare
         guard let e = buffer.makeRenderCommandEncoder(descriptor: pass) else { return nil }
         if let scene { prepare(scene); updateStudio(scene, camera: camera, viewport: vp, pixelScale: scale) }
-        var u = Self.uniforms(camera, vp, pixels: CGSize(width: w, height: h))
+        var u = Self.uniforms(camera, vp, pixels: CGSize(width: w, height: h), appearance: scene?.appearance ?? appearance)
         encodeFrame(e, scene, uniforms: &u)
         e.endEncoding()
         buffer.commit()

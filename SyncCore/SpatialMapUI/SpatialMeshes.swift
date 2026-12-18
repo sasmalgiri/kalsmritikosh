@@ -75,6 +75,7 @@ public nonisolated struct SpatialColor: Hashable, Sendable {
     public init(hex: UInt32) {
         srgb = SIMD3(Double((hex >> 16) & 0xff), Double((hex >> 8) & 0xff), Double(hex & 0xff)) / 255
     }
+    public init(srgb: SIMD3<Double>) { self.srgb = simd_clamp(srgb, SIMD3(repeating: 0), SIMD3(repeating: 1)) }
     public var linear: SIMD3<Double> {
         func f(_ c: Double) -> Double { c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
         return SIMD3(f(srgb.x), f(srgb.y), f(srgb.z))
@@ -280,15 +281,17 @@ public nonisolated struct SpatialGlyphPart: Sendable {
     public let unlit: Bool
 }
 
+/// Owner 2026-12-18: the app's violet/blue family (SpatialBrand); the names keep their roles (account, money, reference,
+/// evidence, attention …), not their former hues.
 public nonisolated enum SpatialPalette {
-    public static let blue = SpatialColor(hex: 0x6ab6ff)
-    public static let violet = SpatialColor(hex: 0xc5a3ff)
-    public static let gold = SpatialColor(hex: 0xffc579)
-    public static let mint = SpatialColor(hex: 0x6bedd3)
-    public static let coral = SpatialColor(hex: 0xff8f7b)
-    public static let pale = SpatialColor(hex: 0xb1c5e2)
-    public static let rose = SpatialColor(hex: 0xf2b8d8)
-    public static let amber = SpatialColor(hex: 0xffd479)
+    public static let blue = SpatialBrand.accountBlue
+    public static let violet = SpatialBrand.referenceLilac
+    public static let gold = SpatialBrand.moneyViolet
+    public static let mint = SpatialBrand.evidencePeriwinkle
+    public static let coral = SpatialBrand.attentionPink
+    public static let pale = SpatialBrand.neutralLilac
+    public static let rose = SpatialBrand.personIris
+    public static let amber = SpatialBrand.eventViolet
 
     /// The kind's identifying colour (labels, glows, legend). Shape and text always carry the kind too.
     public static func node(_ n: SpatialNode) -> SpatialColor {
@@ -300,9 +303,9 @@ public nonisolated enum SpatialPalette {
         case .evidencePart, .sourceSet, .credit, .document: return mint
         case .gap, .question: return coral
         case .person: return rose
-        case .organisation: return SpatialColor(hex: 0xa6b8ff)
+        case .organisation: return SpatialBrand.organisationIndigo
         case .event: return amber
-        case .location: return SpatialColor(hex: 0xff9fb2)
+        case .location: return SpatialBrand.placeBlue
         case .unknown: return pale
         }
     }
