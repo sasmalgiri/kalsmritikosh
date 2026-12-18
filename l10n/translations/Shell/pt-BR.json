@@ -1610,5 +1610,21 @@
  "map3d.moveHere": "Mover para cá",
  "map3d.linkTo": "Vincular a %@",
  "map3d.hint.arrange": "Clique com o botão direito ou mantenha pressionado para o menu · mantenha e arraste para mover · solte sobre outro para vincular",
- "map3d.close": "Fechar"
+ "map3d.close": "Fechar",
+ "readWithAI.keptForReview": "A leitura com AI de “%1$@” foi mantida como rascunho para revisão (páginas lidas: %2$lld de %3$lld; leituras mantidas: %4$lld). Ela não é usada em nenhum caso até que uma pessoa a compare com o original e a aprove.",
+ "readWithAI.notInLedger": "“%@” ainda não está no registro, então a leitura não teria para onde ir. Adicione o arquivo primeiro. Nada foi enviado.",
+ "transcription.error.empty": "Não há texto para aprovar. Em vez disso, registre a página como sem texto legível.",
+ "transcription.error.notConfirmed": "Confirme que você comparou a página inteira com o original.",
+ "transcription.error.nothingToWithdraw": "Esta página não tem uma leitura aprovada para retirar.",
+ "transcription.error.notSaved": "Não foi possível salvar a decisão. Nada foi publicado; tente novamente.",
+ "transcription.error.occurrenceNotFound": "Esta página não faz parte da revisão do caso.",
+ "transcription.error.operationReused": "Esta solicitação já foi usada para outra decisão. Nada foi alterado.",
+ "transcription.error.pageNotChecked": "Verifique a página inteira, incluindo o que a leitura deixou de fora, antes de aprovar.",
+ "transcription.error.reasonRequired": "Informe um motivo.",
+ "transcription.error.revisionDigest": "A leitura mudou desde que você a revisou. Nada foi aprovado.",
+ "transcription.error.revisionNotFound": "A leitura que você revisou não foi encontrada para esta página.",
+ "transcription.error.sourceChanged": "O original mudou desde que você o comparou. Compare a leitura com o original atual novamente.",
+ "transcription.error.sourceMissing": "O original não está mais no registro, então a leitura não pode ser aprovada.",
+ "transcription.error.stale": "Alguém decidiu sobre esta página desde que você a abriu. Revise a leitura atual novamente.",
+ "transcription.error.unresolved": "Resolva primeiro as marcas deixadas nesta página (%lld)."
 }

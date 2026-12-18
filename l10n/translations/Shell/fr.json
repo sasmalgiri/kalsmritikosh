@@ -1610,5 +1610,21 @@
  "map3d.moveHere": "Déplacer ici",
  "map3d.linkTo": "Lier à %@",
  "map3d.hint.arrange": "Clic droit ou maintien pour le menu · maintenir et faire glisser pour déplacer · déposer sur un autre pour lier",
- "map3d.close": "Fermer"
+ "map3d.close": "Fermer",
+ "readWithAI.keptForReview": "La lecture par l’AI de « %1$@ » a été conservée comme brouillon à vérifier (pages lues : %2$lld sur %3$lld ; lectures conservées : %4$lld). Elle n’est utilisée dans aucune affaire tant qu’une personne ne l’a pas comparée à l’original et approuvée.",
+ "readWithAI.notInLedger": "« %@ » n’est pas encore dans le registre ; sa lecture n’aurait donc nulle part où aller. Ajoutez d’abord le fichier. Rien n’a été envoyé.",
+ "transcription.error.empty": "Il n’y a aucun texte à approuver. Enregistrez plutôt la page comme ne contenant aucun texte lisible.",
+ "transcription.error.notConfirmed": "Confirmez que vous avez comparé toute la page avec l’original.",
+ "transcription.error.nothingToWithdraw": "Cette page n’a aucune lecture approuvée à retirer.",
+ "transcription.error.notSaved": "La décision n’a pas pu être enregistrée. Rien n’a été publié ; réessayez.",
+ "transcription.error.occurrenceNotFound": "Cette page ne fait pas partie de la vérification de l’affaire.",
+ "transcription.error.operationReused": "Cette demande a déjà servi pour une autre décision. Rien n’a été modifié.",
+ "transcription.error.pageNotChecked": "Vérifiez toute la page, y compris ce que la lecture a omis, avant d’approuver.",
+ "transcription.error.reasonRequired": "Indiquez une raison.",
+ "transcription.error.revisionDigest": "La lecture a changé depuis votre vérification. Rien n’a été approuvé.",
+ "transcription.error.revisionNotFound": "La lecture que vous avez vérifiée est introuvable pour cette page.",
+ "transcription.error.sourceChanged": "L’original a changé depuis votre comparaison. Comparez à nouveau la lecture avec l’original actuel.",
+ "transcription.error.sourceMissing": "L’original n’est plus dans le registre ; la lecture ne peut donc pas être approuvée.",
+ "transcription.error.stale": "Quelqu’un a statué sur cette page depuis que vous l’avez ouverte. Vérifiez à nouveau la lecture actuelle.",
+ "transcription.error.unresolved": "Résolvez d’abord les marques restées sur cette page (%lld)."
 }

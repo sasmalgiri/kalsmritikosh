@@ -1386,5 +1386,21 @@
  "%lld refunds or reversals are linked to an invoice or claim. They do not settle it, and the payment they return is not identified, so they are not subtracted — check them.": {
   "one": "%lld refund or reversal is linked to an invoice or claim. It does not settle it, and the payment it returns is not identified, so it is not subtracted — check it.",
   "other": "%lld refunds or reversals are linked to an invoice or claim. They do not settle it, and the payment they return is not identified, so they are not subtracted — check them."
+ },
+ "%lld pages waiting for your check — not used in the case until you approve them.": {
+  "one": "%lld page waiting for your check — not used in the case until you approve it.",
+  "other": "%lld pages waiting for your check — not used in the case until you approve them."
+ },
+ "%lld scanned pages are waiting for your check and were not read. Check them in the case file: Overview › Scan readings to check.": {
+  "one": "%lld scanned page is waiting for your check and was not read. Check it in the case file: Overview › Scan readings to check.",
+  "other": "%lld scanned pages are waiting for your check and were not read. Check them in the case file: Overview › Scan readings to check."
+ },
+ "%lld waiting": {
+  "one": "%lld waiting",
+  "other": "%lld waiting"
+ },
+ "and %lld more — open Review next to go through them all.": {
+  "one": "and %lld more — open Review next to go through them all.",
+  "other": "and %lld more — open Review next to go through them all."
  }
 }

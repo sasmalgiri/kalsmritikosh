@@ -1610,5 +1610,21 @@
  "map3d.moveHere": "Hierher verschieben",
  "map3d.linkTo": "Verknüpfen mit %@",
  "map3d.hint.arrange": "Rechtsklick oder Halten für das Menü · halten und ziehen zum Verschieben · auf ein anderes Element ziehen zum Verknüpfen",
- "map3d.close": "Schließen"
+ "map3d.close": "Schließen",
+ "readWithAI.keptForReview": "Die AI-Lesung von „%1$@“ wurde als Entwurf zur Prüfung behalten (gelesene Seiten: %2$lld von %3$lld; behaltene Lesungen: %4$lld). Sie wird in keinem Fall verwendet, bis eine Person sie mit dem Original verglichen und genehmigt hat.",
+ "readWithAI.notInLedger": "„%@“ ist noch nicht im Register, daher hätte die Lesung keinen Ort, an dem sie abgelegt werden könnte. Fügen Sie die Datei zuerst hinzu. Es wurde nichts gesendet.",
+ "transcription.error.empty": "Es gibt keinen Text zum Genehmigen. Erfassen Sie die Seite stattdessen als Seite ohne lesbaren Text.",
+ "transcription.error.notConfirmed": "Bestätigen Sie, dass Sie die ganze Seite mit dem Original verglichen haben.",
+ "transcription.error.nothingToWithdraw": "Diese Seite hat keine genehmigte Lesung, die zurückgezogen werden könnte.",
+ "transcription.error.notSaved": "Die Entscheidung konnte nicht gespeichert werden. Es wurde nichts veröffentlicht; versuchen Sie es erneut.",
+ "transcription.error.occurrenceNotFound": "Diese Seite gehört nicht zur Prüfung des Falls.",
+ "transcription.error.operationReused": "Diese Anfrage wurde bereits für eine andere Entscheidung verwendet. Es wurde nichts geändert.",
+ "transcription.error.pageNotChecked": "Prüfen Sie vor dem Genehmigen die ganze Seite, einschließlich allem, was die Lesung ausgelassen hat.",
+ "transcription.error.reasonRequired": "Geben Sie einen Grund an.",
+ "transcription.error.revisionDigest": "Die Lesung hat sich geändert, seit Sie sie geprüft haben. Es wurde nichts genehmigt.",
+ "transcription.error.revisionNotFound": "Die von Ihnen geprüfte Lesung wurde für diese Seite nicht gefunden.",
+ "transcription.error.sourceChanged": "Das Original hat sich geändert, seit Sie es verglichen haben. Vergleichen Sie die Lesung erneut mit dem aktuellen Original.",
+ "transcription.error.sourceMissing": "Das Original ist nicht mehr im Register, daher kann die Lesung nicht genehmigt werden.",
+ "transcription.error.stale": "Jemand hat über diese Seite entschieden, seit Sie sie geöffnet haben. Prüfen Sie die aktuelle Lesung erneut.",
+ "transcription.error.unresolved": "Klären Sie zuerst die auf dieser Seite verbliebenen Markierungen (%lld)."
 }

@@ -1521,5 +1521,21 @@
  "map3d.moveHere": "移到此處",
  "map3d.linkTo": "連結到 %@",
  "map3d.hint.arrange": "按右鍵或按住以開啟選單 · 按住並拖移以移動 · 放到另一項目上以連結",
- "map3d.close": "關閉"
+ "map3d.close": "關閉",
+ "readWithAI.keptForReview": "已將「%1$@」的 AI 讀取結果保留為待審閱草稿（已讀頁數：%2$lld/%3$lld；保留的讀取結果：%4$lld）。在有人將其與原件比對並核准之前，它不會用於任何案件。",
+ "readWithAI.notInLedger": "「%@」尚未在紀錄庫中，因此讀取結果無處存放。請先加入該檔案。未傳送任何內容。",
+ "transcription.error.empty": "沒有可核准的文字。請改為將此頁記錄為無可讀文字。",
+ "transcription.error.notConfirmed": "請確認您已將整頁與原件比對。",
+ "transcription.error.nothingToWithdraw": "此頁沒有可撤回的已核准讀取結果。",
+ "transcription.error.notSaved": "無法儲存該決定。未發布任何內容；請再試一次。",
+ "transcription.error.occurrenceNotFound": "此頁不屬於該案件的審閱範圍。",
+ "transcription.error.operationReused": "此要求已用於另一項決定。未做任何變更。",
+ "transcription.error.pageNotChecked": "核准前請檢查整頁，包括讀取結果遺漏的任何內容。",
+ "transcription.error.reasonRequired": "請說明理由。",
+ "transcription.error.revisionDigest": "您審閱後讀取結果已變更。未核准任何內容。",
+ "transcription.error.revisionNotFound": "找不到您為此頁審閱的讀取結果。",
+ "transcription.error.sourceChanged": "您比對後原件已變更。請將讀取結果與目前原件重新比對。",
+ "transcription.error.sourceMissing": "原件已不在紀錄庫中，因此無法核准該讀取結果。",
+ "transcription.error.stale": "自您開啟此頁後，已有人對其作出決定。請重新審閱目前的讀取結果。",
+ "transcription.error.unresolved": "請先處理此頁上遺留的標記（%lld）。"
 }

@@ -1610,5 +1610,21 @@
  "map3d.moveHere": "Sposta qui",
  "map3d.linkTo": "Collega a %@",
  "map3d.hint.arrange": "Clic destro o tieni premuto per il menu · tieni premuto e trascina per spostare · rilascia su un altro per collegare",
- "map3d.close": "Chiudi"
+ "map3d.close": "Chiudi",
+ "readWithAI.keptForReview": "La lettura con l’AI di “%1$@” è stata conservata come bozza da rivedere (pagine lette: %2$lld di %3$lld; letture conservate: %4$lld). Non viene usata in alcun caso finché una persona non la confronta con l’originale e la approva.",
+ "readWithAI.notInLedger": "“%@” non è ancora nel registro, quindi la sua lettura non avrebbe dove andare. Aggiungi prima il file. Non è stato inviato nulla.",
+ "transcription.error.empty": "Non c’è testo da approvare. Registra invece la pagina come priva di testo leggibile.",
+ "transcription.error.notConfirmed": "Conferma di aver confrontato l’intera pagina con l’originale.",
+ "transcription.error.nothingToWithdraw": "Questa pagina non ha una lettura approvata da ritirare.",
+ "transcription.error.notSaved": "Non è stato possibile salvare la decisione. Non è stato pubblicato nulla; riprova.",
+ "transcription.error.occurrenceNotFound": "Questa pagina non fa parte della revisione del caso.",
+ "transcription.error.operationReused": "Questa richiesta è già stata usata per una decisione diversa. Non è stato modificato nulla.",
+ "transcription.error.pageNotChecked": "Controlla l’intera pagina, compreso ciò che la lettura ha tralasciato, prima di approvare.",
+ "transcription.error.reasonRequired": "Indica un motivo.",
+ "transcription.error.revisionDigest": "La lettura è cambiata da quando l’hai rivista. Non è stato approvato nulla.",
+ "transcription.error.revisionNotFound": "La lettura che hai rivisto non è stata trovata per questa pagina.",
+ "transcription.error.sourceChanged": "L’originale è cambiato da quando l’hai confrontato. Confronta di nuovo la lettura con l’originale attuale.",
+ "transcription.error.sourceMissing": "L’originale non è più nel registro, quindi la lettura non può essere approvata.",
+ "transcription.error.stale": "Qualcuno ha deciso su questa pagina da quando l’hai aperta. Rivedi di nuovo la lettura attuale.",
+ "transcription.error.unresolved": "Risolvi prima i segni rimasti su questa pagina (%lld)."
 }

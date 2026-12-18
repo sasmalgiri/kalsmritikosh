@@ -1521,5 +1521,21 @@
  "map3d.moveHere": "ここに移動",
  "map3d.linkTo": "%@ にリンク",
  "map3d.hint.arrange": "右クリックまたは長押しでメニュー · 長押ししてドラッグで移動 · 別の項目にドロップでリンク",
- "map3d.close": "閉じる"
+ "map3d.close": "閉じる",
+ "readWithAI.keptForReview": "「%1$@」のAI読み取りをレビュー用の下書きとして保存しました（読み取ったページ：%3$lld中%2$lld、保存した読み取り：%4$lld）。担当者が原本と照合して承認するまで、どのケースでも使用されません。",
+ "readWithAI.notInLedger": "「%@」はまだ台帳にないため、読み取り結果の保存先がありません。先にファイルを追加してください。何も送信されていません。",
+ "transcription.error.empty": "承認するテキストがありません。代わりに、このページを読み取れるテキストのないページとして記録してください。",
+ "transcription.error.notConfirmed": "ページ全体を原本と照合したことを確認してください。",
+ "transcription.error.nothingToWithdraw": "このページには取り消せる承認済みの読み取りがありません。",
+ "transcription.error.notSaved": "判断を保存できませんでした。何も公開されていません。もう一度お試しください。",
+ "transcription.error.occurrenceNotFound": "このページはケースのレビュー対象に含まれていません。",
+ "transcription.error.operationReused": "この要求はすでに別の判断に使われています。何も変更されていません。",
+ "transcription.error.pageNotChecked": "承認する前に、読み取りで抜け落ちた部分も含めてページ全体を確認してください。",
+ "transcription.error.reasonRequired": "理由を入力してください。",
+ "transcription.error.revisionDigest": "レビュー後に読み取りが変更されました。何も承認されていません。",
+ "transcription.error.revisionNotFound": "レビューした読み取りがこのページに見つかりませんでした。",
+ "transcription.error.sourceChanged": "照合後に原本が変更されました。読み取りを現在の原本ともう一度照合してください。",
+ "transcription.error.sourceMissing": "原本が台帳にもうないため、読み取りを承認できません。",
+ "transcription.error.stale": "このページを開いた後、別の人が判断しました。現在の読み取りをもう一度レビューしてください。",
+ "transcription.error.unresolved": "先にこのページに残っているマークを解決してください（%lld）。"
 }

@@ -1521,5 +1521,21 @@
  "map3d.moveHere": "移到此处",
  "map3d.linkTo": "链接到 %@",
  "map3d.hint.arrange": "右键点按或按住以打开菜单 · 按住并拖移以移动 · 放到另一项目上以链接",
- "map3d.close": "关闭"
+ "map3d.close": "关闭",
+ "readWithAI.keptForReview": "已将“%1$@”的 AI 读取结果保留为待审阅草稿（已读页数：%2$lld/%3$lld；保留的读取结果：%4$lld）。在有人将其与原件比对并批准之前，它不会用于任何案件。",
+ "readWithAI.notInLedger": "“%@”尚未在记录库中，因此读取结果无处存放。请先添加该文件。未发送任何内容。",
+ "transcription.error.empty": "没有可批准的文本。请改为将此页记录为无可读文本。",
+ "transcription.error.notConfirmed": "请确认您已将整页与原件比对。",
+ "transcription.error.nothingToWithdraw": "此页没有可撤回的已批准读取结果。",
+ "transcription.error.notSaved": "无法保存该决定。未发布任何内容；请重试。",
+ "transcription.error.occurrenceNotFound": "此页不属于该案件的审阅范围。",
+ "transcription.error.operationReused": "此请求已用于另一项决定。未做任何更改。",
+ "transcription.error.pageNotChecked": "批准前请检查整页，包括读取结果遗漏的任何内容。",
+ "transcription.error.reasonRequired": "请说明理由。",
+ "transcription.error.revisionDigest": "您审阅后读取结果已更改。未批准任何内容。",
+ "transcription.error.revisionNotFound": "未找到您为此页审阅的读取结果。",
+ "transcription.error.sourceChanged": "您比对后原件已更改。请将读取结果与当前原件重新比对。",
+ "transcription.error.sourceMissing": "原件已不在记录库中，因此无法批准该读取结果。",
+ "transcription.error.stale": "自您打开此页后，已有人对其作出决定。请重新审阅当前的读取结果。",
+ "transcription.error.unresolved": "请先处理此页上遗留的标记（%lld）。"
 }
