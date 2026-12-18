@@ -58,6 +58,9 @@ struct LiveActivityPanel: View {
                 .buttonStyle(.plain)
                 .help("What the app is doing — tap for details")
             if showControls { controls }
+            // W5 (owner 2026-12-18): the last import's receipt, read from the durable run record — it does not disappear
+            // when the stage above changes, and stays until dismissed.
+            ImportReceiptCard()
             if let sug = appState.pendingModelSuggestion { modelBanner(sug) }
         }
         .padding(.horizontal, 10)

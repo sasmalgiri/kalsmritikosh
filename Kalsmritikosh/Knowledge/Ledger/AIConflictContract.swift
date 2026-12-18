@@ -101,8 +101,13 @@ public nonisolated enum AIConflictContract {
 
     /// The reply budget of one whole-case conflict read.
     public static let wholeCaseReplyTokens = 6_000
-    /// The most conflicts one reply is read for (the rest are dropped with a reason).
+    /// The most conflicts one reply is read for. W4 (owner 2026-12-18): the rest are not dropped silently — the whole-case
+    /// look asks for them in a continuation (at most `maxContinuations` more calls); what is still beyond the limit after that
+    /// is dropped with the reason and makes the comparison partial.
     public static let maxConflicts = 60
+    /// W4 — how many continuation calls one look may make after its first reply (a list longer than one reply, or a reply
+    /// that says it is not complete).
+    public static let maxContinuations = 2
 
     static var kindList: String {
         var lines = ConflictKind.known.map { "  \($0.code): \($0.meaning)" }
@@ -129,6 +134,28 @@ public nonisolated enum AIConflictContract {
     /// The task after the whole case's cached prefix ([Document N] is "document" N).
     public static func wholeCaseTask() -> String {
         "Task: list the conflicts, contradictions and inconsistencies among the case's documents above.\n" + contractRules(unit: "document")
+    }
+
+    /// W4 — whether a whole-case reply asks to be continued: it is readable and either lists more than `limit` conflicts
+    /// (the rest were not read) or says it is not complete. An unreadable reply is not continued (nothing to continue from).
+    public static func continuationNeeded(_ reply: String, limit: Int = maxConflicts) -> Bool {
+        guard case .success(let parsed) = parse(reply) else { return false }
+        return parsed.list.count > limit || !parsed.complete
+    }
+
+    /// W4 — the task of a continuation call: the conflicts already READ from the earlier replies (each reply's first `limit`
+    /// items — an item beyond the limit was not read, so it is asked for again), and the request for the others only.
+    public static func continuationTask(after replies: [String], limit: Int = maxConflicts) -> String {
+        var listed: [String] = []
+        for r in replies {
+            guard case .success(let parsed) = parse(r) else { continue }
+            listed += parsed.list.prefix(limit).map(label)
+        }
+        var t = "Task: continue the list of conflicts, contradictions and inconsistencies among the case's documents above. "
+        t += "Your earlier reply was cut short or listed more than \(limit) conflicts. List only conflicts that are NOT in this list "
+        t += "(at most \(limit)); set \"complete\" to true when none remain.\nAlready listed:\n"
+        t += listed.prefix(400).enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n")
+        return t + "\n" + contractRules(unit: "document")
     }
 
     /// The prompt for one batch of passages (the case is too large to read whole): [Passage N] is "document" N.
@@ -188,10 +215,70 @@ public nonisolated enum AIConflictContract {
         public var verified: [Verified] = []
         public var dropped: [String] = []
         public var unreadable: String?
+        /// W4 — how many conflicts the reply(ies) proposed (every listed item, read or not).
+        public var proposed = 0
+        /// W4 — what the items beyond the per-reply limit proposed (not read; asked for again in a continuation).
+        public var overflow: [String] = []
+        /// W4 — the reply said it is not complete (the items it listed are still checked one by one).
+        public var incomplete = false
+        /// W4 — replies that could not be read at all, and items verified in more than one reply (counted once).
+        public var unreadableReplies = 0
+        public var repeated = 0
+
+        public init() {}
+
+        /// Whether a continuation would read more: a readable reply with items beyond the limit, or one not complete.
+        public var needsContinuation: Bool { unreadable == nil && (incomplete || !overflow.isEmpty) }
+
+        /// The rejections by reason (the words before " — "), so a rejection keeps its reason AND its count.
+        public var rejectionCounts: [String: Int] {
+            var out: [String: Int] = [:]
+            for d in dropped { out[AIConflictContract.reasonKey(d), default: 0] += 1 }
+            return out
+        }
+
+        /// No more continuation: the items still beyond the limit are dropped with the reason (as before W4).
+        public func finalized(limit: Int = AIConflictContract.maxConflicts) -> Verification {
+            var v = self
+            v.dropped += overflow.map { "more than \(limit) conflicts in one reply — " + $0 }
+            v.overflow = []
+            return v
+        }
     }
 
-    /// The reply as JSON objects (fenced or bare), or why it cannot be read.
-    static func parse(_ reply: String) -> Result<[[String: Any]], Dropped> {
+    /// The reason part of a drop line ("quote not found word for word in document 2 — (kind) …" → the words before " — ").
+    public static func reasonKey(_ dropped: String) -> String {
+        dropped.components(separatedBy: " — ").first ?? dropped
+    }
+
+    /// W4 — cross-batch (and cross-continuation) reconciliation: one finding verified in two replies is kept once (its
+    /// stable id), every rejection keeps its reason, the counts add up. `continued[i]` true: reply i was followed by a
+    /// continuation that asked again for what it left out, so its overflow and incompleteness are answered there.
+    public static func reconcile(_ rounds: [Verification], continued: [Bool] = []) -> Verification {
+        var out = Verification()
+        for (i, v) in rounds.enumerated() {
+            out.proposed += v.proposed
+            for x in v.verified {
+                if out.verified.contains(where: { $0.stableID == x.stableID }) { out.repeated += 1 } else { out.verified.append(x) }
+            }
+            out.dropped += v.dropped
+            if let why = v.unreadable {
+                out.dropped.append(why)
+                out.unreadableReplies += 1
+                if out.unreadable == nil { out.unreadable = why }
+            }
+            let wasContinued = i < continued.count && continued[i]
+            if !wasContinued {
+                out.overflow += v.overflow
+                out.incomplete = out.incomplete || v.incomplete
+            }
+        }
+        return out
+    }
+
+    /// The reply as JSON objects (fenced or bare) with its "complete" flag, or why it cannot be read. W4: a reply that says it
+    /// is not complete is read (each item is still verified) and flagged, not thrown away.
+    static func parse(_ reply: String) -> Result<(list: [[String: Any]], complete: Bool), Dropped> {
         var t = reply.trimmingCharacters(in: .whitespacesAndNewlines)
         if t.hasPrefix("```") {
             t = t.split(separator: "\n", omittingEmptySubsequences: false).dropFirst().joined(separator: "\n")
@@ -201,9 +288,8 @@ public nonisolated enum AIConflictContract {
         guard let data = t.data(using: .utf8), let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
             return .failure(Dropped(reason: "the reply could not be read (it is not the JSON the app asked for)"))
         }
-        if root["complete"] as? Bool == false { return .failure(Dropped(reason: "the reply says it is not complete")) }
         guard let list = root["conflicts"] as? [[String: Any]] else { return .failure(Dropped(reason: "the reply has no list of conflicts")) }
-        return .success(list)
+        return .success((list, root["complete"] as? Bool != false))
     }
 
     struct Dropped: Error { let reason: String }
@@ -248,18 +334,22 @@ public nonisolated enum AIConflictContract {
     }
 
     /// The deterministic check of the AI's reply against exactly what it was sent (`batch`: passage N is document N).
-    public static func verify(reply: String, batch: CaseContradictionFinder.Batch, allDocuments: [CaseContradictionFinder.Document]) -> Verification {
+    /// `limit`: the items read from this reply (a whole case read in parts merges its parts' lists, so it passes the limit
+    /// times the parts). Items beyond it go to `overflow` — continued or, through `finalized`, dropped with the reason.
+    public static func verify(reply: String, batch: CaseContradictionFinder.Batch, allDocuments: [CaseContradictionFinder.Document],
+                              limit: Int = maxConflicts) -> Verification {
         var out = Verification()
         let list: [[String: Any]]
         switch parse(reply) {
         case .failure(let why): out.unreadable = why.reason; return out
-        case .success(let l): list = l
+        case .success(let parsed): list = parsed.list; out.incomplete = !parsed.complete
         }
+        out.proposed = list.count
         let docIndex: [UUID: Int] = Dictionary(allDocuments.enumerated().map { ($0.element.objectID, $0.offset) }, uniquingKeysWith: { a, _ in a })
         // The case's people, read once per reply (the wrong-person check).
         let names = batch.subject != nil || list.contains { $0["about"] != nil } ? CaseContradictionFinder.Names(documents: allDocuments) : nil
         for (i, raw) in list.enumerated() {
-            if i >= maxConflicts { out.dropped.append("more than \(maxConflicts) conflicts in one reply — " + label(raw)); continue }
+            if i >= limit { out.overflow.append(label(raw)); continue }
             switch check(raw, batch: batch, documents: allDocuments, docIndex: docIndex, names: names) {
             case .success(let v):
                 if !out.verified.contains(where: { $0.stableID == v.stableID }) { out.verified.append(v) }
@@ -517,6 +607,10 @@ public nonisolated enum AIConflictContract {
                 dropped.append("rests on a document that was not sent (privileged and withheld documents are never sent) — \(v.kind.code): \(v.description)")
             } else if !objects.isSubset(of: inScope) {
                 dropped.append("rests on a document that is no longer in the case — \(v.kind.code): \(v.description)")
+            } else if v.sides.contains(where: { $0.sourceVersionID == nil }) {
+                // W4 (owner 2026-12-18): every stored side carries the exact source version its words were read from — the
+                // place "Open source" jumps to. A side with none cannot be checked against its original.
+                dropped.append("a side without its source version (no exact place to open it) — \(v.kind.code): \(v.description)")
             } else {
                 kept.append(v)
             }

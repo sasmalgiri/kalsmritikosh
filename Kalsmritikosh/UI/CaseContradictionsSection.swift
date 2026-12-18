@@ -69,8 +69,128 @@ final class CaseContradictionReviewModel {
     /// What the last AI look did, and what it checked.
     var aiRunText: String?
     var aiCoverage: String?
+    /// W4 (owner 2026-12-18) — where the case's automatic comparison stands, and the receipt of the last check (restored
+    /// from the case log when the case is opened). Only a completed comparison may state a negative result.
+    private(set) var checkState: AIConflictCheckState?
+    private(set) var checkRecord: AIConflictCheckRecord?
+    /// A check outcome waiting to be written to the case log (taken once by the view, which owns the log).
+    private var pendingCheckRecord: AIConflictCheckRecord?
+    /// Whether the last "Find contradictions" ran the (retired) rules — only then is it a comparison by the rules.
+    private(set) var rulesRan = false
 
     init(caseID: UUID, workspace: CaseWorkspaceHolder) { self.caseID = caseID; self.workspace = workspace }
+
+    // MARK: W4 — the comparison's states
+
+    func apply(_ event: AIConflictCheckState.Event) { checkState = AIConflictCheckState.next(checkState, event) }
+
+    /// The check outcome to log, once.
+    func takePendingCheckRecord() -> AIConflictCheckRecord? {
+        defer { pendingCheckRecord = nil }
+        return pendingCheckRecord
+    }
+
+    private func settle(_ record: AIConflictCheckRecord) {
+        checkRecord = record
+        pendingCheckRecord = record
+    }
+
+    /// The sheet was closed without "Run the look": declined, recorded as such (never as a check made).
+    func declineAILook(at date: Date = Date()) {
+        guard checkState == .awaitingConsent else { return }
+        apply(.declined)
+        settle(AIConflictCheckRecord(state: .declined, outcome: AIConflictScanRun.Outcome.declined.rawValue, at: date,
+                                     reason: String(localized: "You closed the look without running it. Nothing was sent.", bundle: L10n.bundle),
+                                     documentsInCase: aiPreview?.documentsInCase))
+    }
+
+    /// The case log's last check, then whether the case's documents still are the set it compared.
+    func restoreCheck(from actions: [CaseAction]) {
+        guard checkState != .running, let record = AIConflictCheckRecord.latest(in: actions) else { return }
+        checkRecord = record
+        checkState = record.state
+        markStaleIfDocumentsChanged()
+    }
+
+    /// A completed or partial comparison over another document set than the case's now is out of date.
+    func markStaleIfDocumentsChanged() {
+        guard let record = checkRecord, record.state == .completed || record.state == .partial,
+              let now = aiPreview?.fingerprint, let then = record.fingerprint, now != then else { return }
+        checkRecord = record.markedStale()
+        apply(.documentsChanged)
+    }
+
+    /// What the empty list says: a negative result only after a real, complete comparison; otherwise that none ran.
+    var emptyListText: String {
+        if rulesRan, checkState?.compared != true {
+            return String(localized: "No contradictions found by the checks run. That does not prove the documents agree.", bundle: L10n.bundle)
+        }
+        switch checkState {
+        case .completed?:
+            return String(localized: "No conflict identified in the reviewed material.", bundle: L10n.bundle,
+                          comment: "After a completed automatic comparison found nothing; the scope (what was and was not compared) follows.")
+        case .partial?:
+            return String(localized: "No conflict identified in the part that was compared — the comparison did not finish, so this is not a result for the whole case.", bundle: L10n.bundle)
+        case .stale?:
+            return String(localized: "No automatic comparison covers the documents as they are now: they changed after the last comparison.", bundle: L10n.bundle)
+        default:
+            return String(localized: "No automatic comparison ran.", bundle: L10n.bundle,
+                          comment: "The case's documents have not been compared for conflicts (AI unavailable, declined, failed or not run yet).")
+        }
+    }
+
+    /// One line naming where the comparison stands (nil before anything happened).
+    var checkStateLine: String? {
+        guard let state = checkState else { return nil }
+        let why = checkRecord?.state == state ? checkRecord?.reason : nil
+        let head: String
+        switch state {
+        case .unavailable: head = String(localized: "Automatic comparison: not available — nothing was sent.", bundle: L10n.bundle)
+        case .awaitingConsent: head = String(localized: "Automatic comparison: waiting for you to check what would be sent and choose “Run the look”.", bundle: L10n.bundle)
+        case .declined: head = String(localized: "Automatic comparison: declined — nothing was sent.", bundle: L10n.bundle)
+        case .running: head = String(localized: "Automatic comparison: running…", bundle: L10n.bundle)
+        case .interrupted: head = String(localized: "Automatic comparison: stopped before it finished — what came back is kept; the next look continues.", bundle: L10n.bundle)
+        case .failed:
+            head = checkRecord?.outcome == AIConflictScanRun.Outcome.refused.rawValue
+                ? String(localized: "Automatic comparison: blocked — nothing from the AI was stored.", bundle: L10n.bundle)
+                : String(localized: "Automatic comparison: failed — nothing from the AI was stored.", bundle: L10n.bundle)
+        case .partial: head = String(localized: "Automatic comparison: incomplete — not every part was compared.", bundle: L10n.bundle)
+        case .completed: head = String(localized: "Automatic comparison: completed.", bundle: L10n.bundle)
+        case .stale: head = String(localized: "Automatic comparison: out of date — the case's documents changed since.", bundle: L10n.bundle)
+        }
+        guard state != .completed, let why, !why.isEmpty else { return head }
+        return Self.sentences(head, why)
+    }
+
+    /// The comparison's scope: what was compared and what was not, by name (empty when nothing was compared).
+    var scopeLines: [String] {
+        guard let r = checkRecord, r.state.compared else { return [] }
+        var lines: [String] = []
+        let total = r.documentsInCase.map(String.init) ?? "?"
+        lines.append(String(localized: "Documents compared: \(r.compared.count) of \(total) — \(Self.names(r.compared)).", bundle: L10n.bundle,
+                            comment: "Scope of a conflict comparison: documents compared, the case's document count, their names."))
+        if !r.withheld.isEmpty {
+            lines.append(String(localized: "Not compared (withheld, never sent): \(Self.excluded(r.withheld)).", bundle: L10n.bundle))
+        }
+        if !r.notReadable.isEmpty {
+            lines.append(String(localized: "Not compared (not readable on this Mac, or pages with no text): \(Self.excluded(r.notReadable)).", bundle: L10n.bundle))
+        }
+        if r.rejected > 0 {
+            let reasons = r.rejectionReasons.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }
+                .prefix(4).map { "\($0.key) (\($0.value))" }.joined(separator: "; ")
+            lines.append(String(localized: "AI proposals: \(r.proposed); kept with their quotes located: \(r.stored); not kept: \(r.rejected) — \(reasons).", bundle: L10n.bundle,
+                                comment: "Counts of the AI's proposals, then the reasons the rejected ones were not kept, each with its count."))
+        }
+        return lines
+    }
+
+    nonisolated static func names(_ list: [String]) -> String {
+        list.isEmpty ? "—" : list.prefix(8).joined(separator: ", ") + (list.count > 8 ? " …" : "")
+    }
+
+    nonisolated static func excluded(_ list: [AIConflictCheckRecord.Excluded]) -> String {
+        list.prefix(8).map { "\($0.name) — \($0.reason)" }.joined(separator: "; ") + (list.count > 8 ? " …" : "")
+    }
 
     var selectedID: UUID? {
         get { workspace.state.selectedContradictionID }
@@ -128,6 +248,11 @@ final class CaseContradictionReviewModel {
     /// An AI finding not yet confirmed is a proposal, never a finding of fact.
     func isAIProposal(_ item: CaseContradictionReviewItem) -> Bool {
         InvestigationContradictionGapService.foundBy(item.contradiction, detail: details[item.id]) == .ai && item.status.current != .confirmed
+    }
+    /// W4 — how far the item has been checked (nil: a rule hint, which is not an AI conflict).
+    func evidenceLevel(_ item: CaseContradictionReviewItem) -> ConflictEvidenceLevel? {
+        ConflictEvidenceLevel.of(foundBy: InvestigationContradictionGapService.foundBy(item.contradiction, detail: details[item.id]),
+                                 confirmed: item.status.current == .confirmed)
     }
     var awaitingCount: Int { items.filter { $0.status.awaitingReview }.count }
     var reopenedCount: Int { items.filter { $0.status.isReopened }.count }
@@ -237,8 +362,10 @@ final class CaseContradictionReviewModel {
         do {
             let run = try await desk.findContradictions(caseID: caseID, startingAt: startingAt)
             lastRun = Self.rulesRunText(run)
+            // W4: with the rule finder switched off (the default) nothing was compared here — no rules receipt is kept.
+            rulesRan = run.available && !run.rulesSwitchedOff
             lastRulesRun = run
-            lastReceipt = CaseContradictionReceipt(run, at: Date())
+            lastReceipt = rulesRan ? CaseContradictionReceipt(run, at: Date()) : nil
             continuation = run.continuation
             lastCheckFailed = false
             error = nil
@@ -248,6 +375,7 @@ final class CaseContradictionReviewModel {
             lastRulesRun = nil
             lastReceipt = nil
             lastCheckFailed = true
+            rulesRan = false
             await load(desk: desk, objects: objects)
             return false
         }
@@ -258,18 +386,34 @@ final class CaseContradictionReviewModel {
             let after = String(localized: "The AI look could not be prepared — nothing was sent (\(failure))", bundle: L10n.bundle,
                                comment: "After the rules ran; the argument is why the AI look could not be prepared.")
             lastRun = Self.sentences(before, after)
+            noteUnavailable(after)
             return false
         }
         guard let preview = aiPreview, preview.aiAvailable else {
             let off = aiPreview?.offReason ?? String(localized: "AI is off or not set up.", bundle: L10n.bundle)
-            let after = String(localized: "AI is off — nothing was sent (\(off)). The rules compare only labelled values; a conflict written in sentences needs AI.", bundle: L10n.bundle,
-                               comment: "After the rules ran; the argument is why AI is off.")
+            let after = rulesRan
+                ? String(localized: "AI is off — nothing was sent (\(off)). The rules compare only labelled values; a conflict written in sentences needs AI.", bundle: L10n.bundle,
+                         comment: "After the rules ran; the argument is why AI is off.")
+                : String(localized: "AI is off — nothing was sent (\(off)). No automatic comparison ran.", bundle: L10n.bundle,
+                         comment: "The rule finder is switched off and AI is off; the argument is why AI is off.")
             lastRun = Self.sentences(before, after)
+            noteUnavailable(after)
             return false
         }
         let after = String(localized: "To look for conflicts of any kind with AI, check what would be sent and the estimate, then choose “Run the look”.", bundle: L10n.bundle)
         lastRun = Self.sentences(before, after)
+        apply(.consentRequested)
         return true
+    }
+
+    /// W4 — AI cannot read the case now: recorded as "not available", never as a check made.
+    private func noteUnavailable(_ why: String, at date: Date = Date()) {
+        let before = checkState
+        apply(.aiUnavailable)
+        // A completed or partial comparison still stands; only a fresh "not available" is recorded.
+        guard checkState == .unavailable, before != .unavailable || checkRecord?.reason != why else { return }
+        settle(AIConflictCheckRecord(state: .unavailable, outcome: AIConflictScanRun.Outcome.aiOff.rawValue, at: date, reason: why,
+                                     documentsInCase: aiPreview?.documentsInCase))
     }
 
     /// Complete sentences, one after another (each already in the interface language).
@@ -325,6 +469,7 @@ final class CaseContradictionReviewModel {
         do {
             aiPreview = try await desk.aiConflictPreview(caseID: caseID)
             aiPreviewFailure = nil
+            markStaleIfDocumentsChanged()
         } catch {
             KalsmritikoshLog.ui.error("AI conflict preview failed: \(String(describing: error), privacy: .public)")
             aiPreview = nil
@@ -338,14 +483,22 @@ final class CaseContradictionReviewModel {
         busy = true; defer { busy = false }
         let rulesRun = lastRulesRun
         lastRulesRun = nil
+        apply(.started)
         do {
             let run = try await desk.lookForConflictsWithAI(caseID: caseID, preview: preview, rulesRun: rulesRun)
             aiRunText = run.message
             aiCoverage = run.coverage.isEmpty ? nil : run.coverage
             error = nil
+            // W4: the run's own outcome decides the state; only a complete comparison is "completed".
+            let record = AIConflictCheckRecord(run: run, documentsInCase: preview.documentsInCase, at: Date())
+            apply(.finished(record.state))
+            settle(record)
         } catch {
             KalsmritikoshLog.ui.error("AI conflict look failed: \(String(describing: error), privacy: .public)")
             aiRunText = String(localized: "The look could not run: \(error.localizedDescription)", bundle: L10n.bundle)
+            apply(.finished(.failed))
+            settle(AIConflictCheckRecord(state: .failed, outcome: AIConflictScanRun.Outcome.failed.rawValue, at: Date(),
+                                         reason: aiRunText, documentsInCase: preview.documentsInCase))
         }
         await load(desk: desk, objects: objects)
         await loadAIPreview(desk: desk)
@@ -409,8 +562,14 @@ struct CaseContradictionsSection: View {
             if let e = model.error { Text(e).font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
             else if let n = model.notice { Text(n).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
             if model.items.isEmpty {
-                Text(model.lastRun == nil ? "Not checked yet." : "No contradictions found by the checks run. That does not prove the documents agree.")
-                    .font(.callout).foregroundStyle(.secondary)
+                // W4: a negative result only after a real, complete comparison, with its scope; otherwise "No automatic
+                // comparison ran".
+                Text(model.emptyListText)
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("case.contradictions.empty")
+                ForEach(model.scopeLines, id: \.self) { line in
+                    Text(line).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
             } else if model.visible.isEmpty {
                 Text(model.filter == .awaiting ? "Nothing is waiting for a decision. Choose “All” to see the decided items." : "No contradiction matches.")
                     .font(.callout).foregroundStyle(.secondary)
@@ -432,7 +591,12 @@ struct CaseContradictionsSection: View {
         .focusedSceneValue(\.caseReview, CaseReviewCommandTarget { key in Task { await perform(key) } })
         .task(id: caseID) { await reload() }
         .sheet(isPresented: $showingAILook, onDismiss: {
-            guard runAILookAfterSheet else { return }
+            guard runAILookAfterSheet else {
+                // W4: closed without "Run the look" — declined, recorded as such (never as a check made).
+                model.declineAILook()
+                Task { await logCheckOutcome() }
+                return
+            }
             runAILookAfterSheet = false
             Task { await runAILook() }
         }) { aiLookSheet }
@@ -453,6 +617,11 @@ struct CaseContradictionsSection: View {
 
     /// What the rules compare; with AI off it says so first ("AI is off; rules checked: …").
     private var rulesCoverageText: String {
+        // W4: with the retired rule finder off (the default) the rules compare nothing — the caption never says they do.
+        guard RetiredPaths.isOn(.ruleContradictions) else {
+            if let p = model.aiPreview, p.aiOff { return p.coverageLine }
+            return String(localized: "The rule finder is switched off: conflicts are proposed only by “Look for conflicts with AI…”, and every quote it gives is checked against its document.", bundle: L10n.bundle)
+        }
         guard let p = model.aiPreview, p.aiOff else { return CaseContradictionFinder.ruleCoverage }
         return p.coverageLine
     }
@@ -463,6 +632,7 @@ struct CaseContradictionsSection: View {
                 guard let desk = appState.investigationContradictionGap else { return }
                 await model.loadAIPreview(desk: desk)
                 showingAILook = model.aiPreview?.aiAvailable == true
+                if showingAILook { model.apply(.consentRequested) }
             }
         } label: {
             Label("Look for conflicts with AI…", systemImage: "sparkle.magnifyingglass")
@@ -493,6 +663,10 @@ struct CaseContradictionsSection: View {
     }
 
     @ViewBuilder private var aiStatusLines: some View {
+        if let line = model.checkStateLine {
+            Text(line).font(.caption.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("case.contradictions.ai.state")
+        }
         if let p = model.aiPreview, !p.aiAvailable, let why = p.offReason {
             Text(why).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("case.contradictions.ai.off")
@@ -509,12 +683,20 @@ struct CaseContradictionsSection: View {
     private func runAILook() async {
         guard let desk = appState.investigationContradictionGap else { return }
         await model.runAILook(desk: desk, objects: appState.objects)
-        do {
-            try await appState.caseFiles?.file.logAction(caseID: caseID, action: "conflicts looked for with AI", detail: model.aiRunText, actor: InvestigatorProfile.name)
-        } catch {
-            KalsmritikoshLog.ui.error("AI conflict look log failed: \(error.localizedDescription, privacy: .public)")
-        }
+        // W4: the look's own outcome is logged — "contradictions checked" (the completion receipt) only for a complete
+        // comparison; declined, blocked, failed, interrupted and incomplete looks each under their own action.
+        await logCheckOutcome()
         await caseModel.refreshGlance(appState)
+    }
+
+    /// Write the check outcome waiting in the model (if any) to the case log, with its receipt as the detail.
+    private func logCheckOutcome() async {
+        guard let record = model.takePendingCheckRecord(), let action = record.logAction else { return }
+        do {
+            try await appState.caseFiles?.file.logAction(caseID: caseID, action: action, detail: record.json, actor: InvestigatorProfile.name)
+        } catch {
+            KalsmritikoshLog.ui.error("Conflict check log failed: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     private var list: some View {
@@ -574,6 +756,12 @@ struct CaseContradictionsSection: View {
                     .font(.caption).foregroundStyle(.orange)
                     .accessibilityIdentifier("case.contradictions.proposal")
             }
+            if let level = model.evidenceLevel(item) {
+                // W4 — how far it has been checked: quotes located in the extracted text is not a check against the original.
+                Label(Self.levelText(level), systemImage: level == .confirmedByInvestigator ? "checkmark.seal" : "text.magnifyingglass")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("case.contradictions.level")
+            }
             Text(Self.summary(c)).font(.callout.weight(.medium)).textSelection(.enabled)
             HStack(alignment: .top, spacing: 10) {
                 side("A", quote: c.claimA, object: c.evidenceA, item: item, which: .a)
@@ -604,7 +792,7 @@ struct CaseContradictionsSection: View {
                 .accessibilityIdentifier("case.contradictions.note")
             HStack(spacing: 8) {
                 decisionButton(.confirmed, ActionWords.confirmFinding,
-                               hint: String(localized: "Records that these two statements conflict in this case. Key: ⌥⌘Y.", bundle: L10n.bundle))
+                               hint: String(localized: "Records that these two statements conflict in this case — check both against their originals first. Key: ⌥⌘Y.", bundle: L10n.bundle))
                 decisionButton(.dismissed, ActionWords.dismissFinding,   // "Dismiss" — the control name Help quotes
                                hint: String(localized: "Sets it aside for this case with the reason chosen. Neither document is changed. Key: ⌥⌘N.", bundle: L10n.bundle))
                 decisionButton(.deferred, ActionWords.deferFinding,
@@ -690,6 +878,17 @@ struct CaseContradictionsSection: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    nonisolated static func levelText(_ level: ConflictEvidenceLevel) -> String {
+        switch level {
+        case .aiProposal:
+            return String(localized: "As the AI proposed it — not checked.", bundle: L10n.bundle)
+        case .quoteLocatedInExtractedText:
+            return String(localized: "Each quote was found word for word in the text read from its document — not yet checked against the original page. The text read may itself be a misreading: open each source to compare.", bundle: L10n.bundle)
+        case .confirmedByInvestigator:
+            return String(localized: "Confirmed by the investigator in review.", bundle: L10n.bundle)
+        }
+    }
+
     /// The description without the check's provenance marker (shown separately).
     nonisolated static func summary(_ c: Contradiction) -> String { JobResultHandoff.reviewText(c) }
 
@@ -712,6 +911,12 @@ struct CaseContradictionsSection: View {
         guard let desk = appState.investigationContradictionGap else { return }
         await model.load(desk: desk, objects: appState.objects)
         await model.loadAIPreview(desk: desk)
+        // W4: the last check's receipt from the case log (and whether the documents changed since).
+        do {
+            if let actions = try await appState.caseFiles?.file.actions(caseID: caseID) { model.restoreCheck(from: actions) }
+        } catch {
+            KalsmritikoshLog.ui.error("Conflict check state not read: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     private func find(startingAt: Int = 0) async {
@@ -720,16 +925,21 @@ struct CaseContradictionsSection: View {
         defer { running = false }
         let showAI = await model.findContradictions(desk: desk, objects: appState.objects, startingAt: startingAt)
         // A check that could not run is recorded as such, never as "contradictions checked" (which tells the overview the
-        // case's documents were compared).
-        let action = model.lastCheckFailed ? "contradiction check failed" : "contradictions checked"
+        // case's documents were compared). W4 (owner 2026-12-18): with the rule finder switched off (the default) "Find
+        // contradictions" compares nothing itself, so it writes no completion line — only the AI look's outcome is logged.
         do {
-            try await appState.caseFiles?.file.logAction(caseID: caseID, action: action, detail: model.lastRun, actor: InvestigatorProfile.name)
+            if model.lastCheckFailed {
+                try await appState.caseFiles?.file.logAction(caseID: caseID, action: "contradiction check failed", detail: model.lastRun, actor: InvestigatorProfile.name)
+            } else if model.rulesRan {
+                try await appState.caseFiles?.file.logAction(caseID: caseID, action: "contradictions checked", detail: model.lastRun, actor: InvestigatorProfile.name)
+            }
             // SEARCH-13: the run's structured receipt beside its line (what was compared, in which order, which versions).
             if let receipt = model.lastReceipt {
                 try await appState.caseFiles?.file.logAction(caseID: caseID, action: CaseContradictionReceipt.action, detail: receipt.json, actor: InvestigatorProfile.name)
             }
         }
         catch { KalsmritikoshLog.ui.error("Contradiction check log failed: \(error.localizedDescription, privacy: .public)") }
+        await logCheckOutcome()
         await caseModel.refreshGlance(appState)
         if showAI { showingAILook = true }
     }

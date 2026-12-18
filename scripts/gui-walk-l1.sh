@@ -216,8 +216,11 @@ if click_id case.contradictions.find; then
   shot a-03-contradictions
   if [ "$n" -ge 1 ]; then pass "ACCEPT Find contradictions lists $n pair(s), both sides with their sources"
   else
-    why=$(texts | grep -oE "No contradiction[^|]*|Nothing[^|]*contradict[^|]*|found no[^|]*" | head -1)
+    # W4 (2026-12-18): with the rule finder off and no AI look run, the list says "No automatic comparison ran." (never a
+    # negative result); the state line says why (not available / declined / …).
+    why=$(texts | grep -oE "No automatic comparison[^|]*|Automatic comparison:[^|]*|No conflict identified[^|]*|No contradiction[^|]*|Nothing[^|]*contradict[^|]*|found no[^|]*" | head -2 | tr '\n' ' ')
     if echo "$why" | grep -q "does not prove"; then limit "ACCEPT contradictions without AI: the rules found no pair (the witnesses disagree in sentences, which the rules do not compare); the app said: $why"
+    elif echo "$why" | grep -q "No automatic comparison"; then limit "ACCEPT contradictions without AI: no automatic comparison ran (AI not available or not run in this walk); the app said: $why"
     else fail "ACCEPT Find contradictions lists the witnesses' disagreement (0 pairs; the app said: ${why:-nothing})"; fi
   fi
 else fail "ACCEPT Find contradictions can be pressed (case.contradictions.find)"; fi

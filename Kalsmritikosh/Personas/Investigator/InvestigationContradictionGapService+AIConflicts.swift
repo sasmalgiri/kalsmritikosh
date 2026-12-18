@@ -3,14 +3,16 @@
 //  Kalsmritikosh
 //
 //  Owner request 2026-11-16: "Look for conflicts with AI…" — the gating and the run around the person's AI, reusing what
-//  the case check already has: the rules (they always run, and never depend on the AI), the whole-case reading with its
+//  the case check already has: the rules (retired as a finder since AI-43 — they run only when that path is switched back
+//  on, and never depend on the AI), the whole-case reading with its
 //  once-per-case permission and document fingerprint (CaseWholeReading), the cloud gate (privileged and withheld
 //  documents are never sent; the AI is told nothing about them), the provider's own meter and its refusals, the case's
 //  review decisions and the claim links that carry a confirmed conflict into the report. New here: the structured output
 //  contract and its verification (AIConflictContract), the store-time re-check, the merge with the rules (one item for a
 //  pair found by both), and the ARCH-09 apply-time check inside the one write that stores the result.
 //
-//  Gating, in order: AI off or not set up → nothing is sent, the rules run, and the screen says what they checked. The
+//  Gating, in order: AI off or not set up → nothing is sent; the retired rules run only when switched back on, and the screen
+//  says what was checked — or, by default, that no automatic comparison ran (W4, owner 2026-12-18). The
 //  estimate is shown before anything runs, for exactly the documents that would be sent; a run whose documents changed
 //  since then sends nothing. The case's permission is asked once (CaseWholeReading.permitted). The case is read whole when
 //  it fits; otherwise passages are read under the stored permission. A failure, a refusal or a cancel changes nothing.
@@ -47,10 +49,18 @@ public nonisolated struct AIConflictScanPreview: Sendable, Equatable {
     /// The document set the estimate is for.
     public var fingerprint: String?
 
-    /// What would be checked: documents sent, withheld and too large, in plain words.
-    public var coverageLine: String {
-        if aiOff { return "AI is off; rules checked: " + CaseContradictionFinder.ruleCoverage }
-        guard aiAvailable else { return (offReason ?? "Nothing of this case may be sent to the AI.") + " The rules still run." }
+    /// What would be checked: documents sent, withheld and too large, in plain words. W4 (owner 2026-12-18): with the retired
+    /// rule finder off (the default) nothing compares the documents while AI is off — the line says so, never "rules checked".
+    public var coverageLine: String { coverageLine(rulesOn: RetiredPaths.isOn(.ruleContradictions)) }
+
+    public func coverageLine(rulesOn: Bool) -> String {
+        if aiOff {
+            return rulesOn ? "AI is off; rules checked: " + CaseContradictionFinder.ruleCoverage
+                : "AI is off — no automatic comparison runs. The rule finder is switched off, so nothing compares this case's documents until AI is set up and allowed for this case."
+        }
+        guard aiAvailable else {
+            return (offReason ?? "Nothing of this case may be sent to the AI.") + (rulesOn ? " The rules still run." : " No automatic comparison runs.")
+        }
         var s = "Documents to send: \(toSend.count) of \(documentsInCase)"
         if !withheld.isEmpty { s += " · withheld: \(withheld.count) (never sent: " + withheld.map { "\($0.name) — \($0.reason ?? "withheld")" }.joined(separator: "; ") + ")" }
         if !notReadable.isEmpty { s += " · not readable on this Mac: \(notReadable.count)" }
@@ -97,7 +107,39 @@ public nonisolated struct AIConflictScanRun: Sendable {
     public var coverage = ""
     /// The stored items of this run (AI-only and found-by-both).
     public var storedIDs: [UUID] = []
+    // W4 (owner 2026-12-18) — what the comparison's receipt needs: its scope, the proposal counts and its completeness.
+    /// The documents actually sent and compared (names), and the case's documents left out, each with why.
+    public var sentDocuments: [String] = []
+    public var excludedDocuments: [CaseReadConsentRequest.Item] = []
+    /// The case's documents (or pages) this Mac could not read — never sent, so never compared.
+    public var notReadable: [CaseReadConsentRequest.Item] = []
+    /// Conflicts the AI proposed (every listed item), and how many continuation calls followed the first reply.
+    public var proposed = 0
+    public var continuations = 0
+    /// Replies that said they were not complete (after the last continuation), and replies that could not be read.
+    public var incompleteReplies = 0
+    public var unreadableReplies = 0
+    /// Items beyond the per-reply limit that no continuation read (dropped with the reason).
+    public var overflowUnread = 0
+    /// Nothing was sent because the case's documents changed since the estimate was shown.
+    public var documentsChanged = false
+    /// The document set compared (the case permission's fingerprint).
+    public var fingerprint: String?
     public init() {}
+
+    /// The rejected proposals by reason, with counts (the reason is kept with every rejection in `dropped`).
+    public var rejectionCounts: [String: Int] {
+        var out: [String: Int] = [:]
+        for d in dropped { out[AIConflictContract.reasonKey(d), default: 0] += 1 }
+        return out
+    }
+
+    /// Whether every sent document was compared to the end: no call failed or was stopped, no reply was cut short or
+    /// unreadable, nothing was left out by a limit.
+    public var comparedCompletely: Bool {
+        failedCalls == 0 && !stopped && incompleteReplies == 0 && unreadableReplies == 0 && overflowUnread == 0
+            && passagesLeftOut == 0 && subjectsLeftOut.isEmpty && tooLarge == 0
+    }
 }
 
 extension InvestigationContradictionGapService {
@@ -197,19 +239,23 @@ extension InvestigationContradictionGapService {
         // 2. Gating: AI on and set up, something may be sent, the estimate shown was for these documents.
         guard let plan = pass.caseReading, let binding = pass.caseBinding?(caseID), let reader = await plan.reader() else {
             run.outcome = .aiOff
-            run.coverage = "AI is off; rules checked: " + CaseContradictionFinder.ruleCoverage
+            run.coverage = rulesOff ? "AI is off — no automatic comparison ran." : "AI is off; rules checked: " + CaseContradictionFinder.ruleCoverage
             run.message = "AI is off — nothing was sent. " + rulesLine
             return run
         }
         let (preparedOrNil, excluded) = await plan.prepare(caseID: caseID, versions: authorized, binding: binding)
         run.withheld = excluded.count
+        run.excludedDocuments = excluded
+        run.notReadable = await plan.notReadable(caseID)
         guard let prepared = preparedOrNil else {
             run.outcome = .notSent
             run.message = "Nothing was sent: no document of this case may be sent to the AI. " + rulesLine
             return run
         }
+        run.fingerprint = prepared.fingerprint
         guard preview.aiAvailable, preview.fingerprint == prepared.fingerprint else {
             run.outcome = .notSent
+            run.documentsChanged = preview.aiAvailable
             run.message = "Nothing was sent: the case's documents changed since the estimate was shown. Choose “Look for conflicts with AI…” again to see the new estimate. " + rulesLine
             return run
         }
@@ -221,19 +267,49 @@ extension InvestigationContradictionGapService {
         }
 
         // 4. The read: the whole case in one call when it fits, else passages under the stored permission.
-        var replies: [(reply: String, batch: CaseContradictionFinder.Batch)] = []
+        var replies: [ConflictReply] = []
         var sentObjects = Set<UUID>()
+        // A whole case read in parts merges its parts' lists into one reply: the per-reply limit applies per part.
+        let replyLimit = AIConflictContract.maxConflicts * max(1, prepared.parts.count)
         do {
             // Unified path AI-23 (owner 2026-11-22) — not tested yet: the briefing + every part on the one path;
             // the passage branch below is kept only for a prepared case with no parts (never produced).
             if !prepared.parts.isEmpty {
                 run.readWholeCase = true
-                let reply = try await plan.readForAnalysis(reader, prepared, caseID: caseID, task: AIConflictContract.wholeCaseTask(),
+                let batch = CaseContradictionFinder.wholeCaseBatch(prepared.documents)
+                let first = try await plan.readForAnalysis(reader, prepared, caseID: caseID, task: AIConflictContract.wholeCaseTask(),
                                                            replyTokens: AIConflictContract.wholeCaseReplyTokens, purpose: Self.aiConflictPurpose,
                                                            background: true)   // Unified path AI-24 (owner 2026-11-22): batch
                 run.calls += 1
-                replies.append((reply.text, CaseContradictionFinder.wholeCaseBatch(prepared.documents)))
                 sentObjects = Set(prepared.documents.map(\.objectID))
+                // W4 (owner 2026-12-18) — a list longer than one reply, or a reply that says it is not complete, is continued
+                // (at most maxContinuations more calls), each asking only for conflicts not already read. A continuation that
+                // fails or is stopped keeps what came back; the comparison is then partial, never complete.
+                var texts = [first.text]
+                while AIConflictContract.continuationNeeded(texts[texts.count - 1], limit: replyLimit),
+                      run.continuations < AIConflictContract.maxContinuations {
+                    run.continuations += 1
+                    do {
+                        let more = try await plan.readForAnalysis(reader, prepared, caseID: caseID,
+                                                                  task: AIConflictContract.continuationTask(after: texts, limit: replyLimit),
+                                                                  replyTokens: AIConflictContract.wholeCaseReplyTokens, purpose: Self.aiConflictPurpose,
+                                                                  background: true)
+                        run.calls += 1
+                        texts.append(more.text)
+                    } catch is CancellationError {
+                        run.stopped = true
+                        break
+                    } catch {
+                        KalsmritikoshLog.knowledge.error("AI conflict look: a continuation call failed: \(String(describing: error), privacy: .public)")
+                        run.failedCalls += 1
+                        run.failures.append("conflict call (continuation \(run.continuations)): " + VerifiedRoleReader.reason(error))
+                        break
+                    }
+                }
+                for (i, text) in texts.enumerated() {
+                    // A reply followed by a continuation had its overflow and incompleteness asked for again there.
+                    replies.append(ConflictReply(reply: text, batch: batch, continued: i < texts.count - 1))
+                }
             } else {
                 guard let passageReader = pass.reader() else {
                     run.outcome = .notSent
@@ -282,7 +358,7 @@ extension InvestigationContradictionGapService {
                         continue
                     }
                     run.calls += 1
-                    replies.append((text, batch))
+                    replies.append(ConflictReply(reply: text, batch: batch, continued: false))
                     sentObjects.formUnion(batch.passages.map(\.objectID))
                 }
                 run.tooLarge = cleared.filter { !sentObjects.contains($0.objectID) }.count
@@ -295,7 +371,7 @@ extension InvestigationContradictionGapService {
                 if replies.isEmpty, let first = run.failures.first {
                     run.outcome = .failed
                     run.message = "The AI did not answer (\(run.failedCalls) call(s) failed — \(first)). Nothing from the AI was stored; the case is unchanged. " + rulesLine
-                    run.coverage = Self.coverage(sent: 0, of: inCase, withheld: excluded.count, tooLarge: 0, rulesChecked: docs.count)
+                    run.coverage = Self.coverage(sent: 0, of: inCase, withheld: excluded.count, tooLarge: 0, rulesChecked: rulesOff ? nil : docs.count, rulesRan: !rulesOff)
                     return run
                 }
             }
@@ -308,11 +384,17 @@ extension InvestigationContradictionGapService {
             KalsmritikoshLog.knowledge.info("AI conflict look did not come back: \(outcome.rawValue, privacy: .public)")
             run.outcome = outcome
             run.message = why + " Nothing from the AI was stored; the case is unchanged. " + rulesLine
-            run.coverage = Self.coverage(sent: 0, of: inCase, withheld: excluded.count, tooLarge: 0, rulesChecked: docs.count)
+            run.coverage = Self.coverage(sent: 0, of: inCase, withheld: excluded.count, tooLarge: 0, rulesChecked: rulesOff ? nil : docs.count, rulesRan: !rulesOff)
             return run
         }
         run.documentsSent = sentObjects.count
-        run.coverage = Self.coverage(sent: sentObjects.count, of: inCase, withheld: excluded.count, tooLarge: run.tooLarge, rulesChecked: docs.count)
+        // W4 — the comparison's scope by name: the documents actually sent (and so compared).
+        var sentNames: [UUID: String] = [:]
+        for d in prepared.documents where sentObjects.contains(d.objectID) { sentNames[d.objectID] = d.fileName ?? "a document" }
+        for d in aiDocs where sentObjects.contains(d.objectID) && sentNames[d.objectID] == nil { sentNames[d.objectID] = d.fileName ?? "a document" }
+        run.sentDocuments = sentNames.values.sorted()
+        run.coverage = Self.coverage(sent: sentObjects.count, of: inCase, withheld: excluded.count, tooLarge: run.tooLarge,
+                                     rulesChecked: rulesOff ? nil : docs.count, rulesRan: !rulesOff)
             + Self.leftOutLine(subjects: run.subjectsLeftOut, passages: run.passagesLeftOut)
         let kept: AIConflictScanRun
         if run.stopped {
@@ -352,22 +434,34 @@ extension InvestigationContradictionGapService {
         CaseFileHash.sha256((b.subject ?? "events") + "|" + b.passages.map { $0.objectID.uuidString.lowercased() }.sorted().joined(separator: ","))
     }
 
+    /// One reply of a look: the batch it answers and whether a continuation followed it (W4).
+    struct ConflictReply: Sendable {
+        let reply: String
+        let batch: CaseContradictionFinder.Batch
+        /// A continuation asked again for what this reply left out (its overflow and incompleteness are answered there).
+        let continued: Bool
+    }
+
     /// Steps 5–7: verify every reply against what was sent, re-check at store time and store with the rules merged.
-    private func keep(_ runIn: AIConflictScanRun, replies: [(reply: String, batch: CaseContradictionFinder.Batch)], sentObjects: Set<UUID>,
+    private func keep(_ runIn: AIConflictScanRun, replies: [ConflictReply], sentObjects: Set<UUID>,
                       docs: [CaseContradictionFinder.Document], aiDocs: [CaseContradictionFinder.Document], rules: [CaseContradictionFinder.Finding],
                       rulesLine: String, prepared: CaseWholeReading.Prepared, plan: CaseWholeReading, binding: CloudScopeBinding,
                       caseID: UUID, date: Date) async -> AIConflictScanRun {
         var run = runIn
         guard let pass else { run.outcome = .notSent; run.message = "The case check is not available."; return run }
 
-        // 5. Verify every finding against exactly what was sent.
-        var verified: [AIConflictContract.Verified] = []
-        for r in replies {
-            let check = AIConflictContract.verify(reply: r.reply, batch: r.batch, allDocuments: aiDocs)
-            if let why = check.unreadable { run.dropped.append(why); continue }
-            run.dropped += check.dropped
-            for v in check.verified where !verified.contains(where: { $0.stableID == v.stableID }) { verified.append(v) }
-        }
+        // 5. Verify every finding against exactly what was sent. W4: every reply (each part, each continuation) is verified
+        //    on its own, then reconciled — one finding verified twice is kept once, every rejection keeps its reason, and
+        //    what is still beyond the per-reply limit after the last continuation is dropped with the reason.
+        let replyLimit = AIConflictContract.maxConflicts * (run.readWholeCase ? max(1, prepared.parts.count) : 1)
+        let rounds = replies.map { AIConflictContract.verify(reply: $0.reply, batch: $0.batch, allDocuments: aiDocs, limit: replyLimit) }
+        let reconciled = AIConflictContract.reconcile(rounds, continued: replies.map(\.continued))
+        run.proposed = reconciled.proposed
+        run.unreadableReplies = reconciled.unreadableReplies
+        run.overflowUnread = reconciled.overflow.count
+        run.incompleteReplies = zip(rounds, replies).filter { $0.0.incomplete && !$0.1.continued }.count
+        run.dropped += reconciled.finalized(limit: replyLimit).dropped
+        let verified = reconciled.verified
 
         // 6. Again at store time: the permission still covers the documents, every side's document is still in the case,
         //    and the cloud gate still clears it (one made privileged or restricted meanwhile drops the finding).
@@ -435,6 +529,12 @@ extension InvestigationContradictionGapService {
         m += ". Every quote was checked word for word against its document"
         if !run.dropped.isEmpty { m += "; \(run.dropped.count) proposal(s) did not check out and are not shown" }
         if !run.failures.isEmpty { m += "; \(run.failedCalls) call(s) failed — " + run.failures.prefix(3).joined(separator: "; ") }
+        // W4 — a list longer than one reply was continued; a reply cut short, unreadable or still over the limit leaves the
+        // comparison incomplete, and the message says so (the receipt records it as partial, never as complete).
+        if run.continuations > 0 { m += "; the AI's list ran past one reply, so \(run.continuations) more call(s) continued it" }
+        if run.incompleteReplies + run.unreadableReplies + run.overflowUnread > 0 {
+            m += "; a reply was cut short, could not be read or listed more than the app reads, so the comparison is incomplete"
+        }
         run.message = m + ". The AI's items are proposals until you confirm them."
         KalsmritikoshLog.knowledge.info("AI conflict look: \(rules.count, privacy: .public) rules, \(merged.aiOnly.count, privacy: .public) AI, \(merged.both.count, privacy: .public) both, \(run.dropped.count, privacy: .public) dropped, \(run.calls, privacy: .public) call(s)")
         return run
@@ -450,10 +550,12 @@ extension InvestigationContradictionGapService {
 
     /// `total`: the case's documents; `rulesChecked`: how many of them the rules compared (fewer when the per-run limit
     /// applied — then the line says so, never "every document").
-    static func coverage(sent: Int, of total: Int, withheld: Int, tooLarge: Int, rulesChecked: Int? = nil) -> String {
+    /// `rulesRan` false (W4: the retired rule finder is off, the default): no sentence about the rules at all.
+    static func coverage(sent: Int, of total: Int, withheld: Int, tooLarge: Int, rulesChecked: Int? = nil, rulesRan: Bool = true) -> String {
         var s = "Checked by the AI: \(sent) of \(total) document\(total == 1 ? "" : "s") sent"
         if withheld > 0 { s += "; \(withheld) withheld (privileged or restricted — never sent)" }
         if tooLarge > 0 { s += "; \(tooLarge) not sent because the case is too large to read whole (only passages were)" }
+        guard rulesRan else { return s + "." }
         if let rulesChecked, rulesChecked < total {
             return s + ". The rules checked \(rulesChecked) of the \(total) documents; the other \(total - rulesChecked) were not compared in this run."
         }
