@@ -57,6 +57,13 @@ final class CaseWorkspace {
     var actor: CaseActor { CaseActor(name: actorName.trimmingCharacters(in: .whitespacesAndNewlines)) }
     var activeCase: StandaloneCase? { cases.first { $0.id == activeCaseID } }
 
+    /// Owner 2026-12-18 — the locale a case's dates, numbers and money are shown in: the interface language with the case's
+    /// own country (CaseConventions); a case with no country, or one not loaded, keeps this device's locale.
+    func conventions(_ caseID: UUID?) -> Locale {
+        CaseConventions.locale(language: Bundle.main.preferredLocalizations.first ?? "en",
+                               country: caseID.flatMap { id in cases.first { $0.id == id }?.setup.country })
+    }
+
     func load() async {
         let current = await store.state
         state = current == .ready ? .ready : await store.open()
@@ -223,7 +230,7 @@ struct CaseRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(c.setup.title).font(.headline)
-            Text(verbatim: "\(ViewerCaseWords.profession(c.setup.personaID)) · \(CaseWords.country(c.setup.country))")
+            Text(verbatim: "\(ViewerTerms.profession(c.setup.personaID, country: c.setup.country)) · \(CaseWords.country(c.setup.country))")
                 .font(.caption).foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
@@ -430,9 +437,13 @@ struct CaseDetailView: View {
             if let problem { Section { Text(problem).foregroundStyle(.red) } }
             CaseWorkSections(workspace: workspace, standalone: standalone, board: board)
             Section(ViewerText.text("case.context", "Context")) {
-                LabeledContent(ViewerText.text("case.new.profession", "Profession"), value: ViewerCaseWords.profession(standalone.setup.personaID))
+                LabeledContent(ViewerText.text("case.new.profession", "Profession"), value: ViewerTerms.profession(standalone.setup.personaID, country: standalone.setup.country))
                 LabeledContent(ViewerText.text("case.new.assignment", "Assignment"), value: ViewerCaseWords.assignment(standalone.setup.assignmentID))
                 LabeledContent(ViewerText.text("case.new.country", "Country"), value: CaseWords.country(standalone.setup.country))
+                // Owner 2026-12-18: the case's local terms are a machine draft (CaseTerminology.status) — said, not hidden.
+                if ViewerTerms.covers(country: standalone.setup.country) {
+                    LabeledContent(ViewerTerms.statusLabel, value: ViewerTerms.statusValue).accessibilityIdentifier("case.termsStatus")
+                }
                 ForEach(standalone.setup.jurisdictions, id: \.id) { j in Text(j.display) }
                 if let t = standalone.setup.templateID { LabeledContent(ViewerText.text("case.workflow", "Workflow"), value: ProfessionalJobWords.workflow(t)) }
                 LabeledContent(ViewerText.text("case.owner", "Owner"), value: standalone.setup.owner)
@@ -450,7 +461,7 @@ struct CaseDetailView: View {
             }
             Section(ViewerText.text("case.evidence", "Evidence")) {
                 ForEach(evidence) { e in
-                    NavigationLink { EvidenceDetailView(workspace: workspace, evidenceID: e.id) } label: { EvidenceRow(e: e) }
+                    NavigationLink { EvidenceDetailView(workspace: workspace, evidenceID: e.id) } label: { EvidenceRow(e: e, locale: workspace.conventions(standalone.id)) }
                 }
                 if evidence.isEmpty {
                     Text(ViewerText.text("case.evidence.none", "No evidence in this case yet.")).foregroundStyle(.secondary)
@@ -458,7 +469,7 @@ struct CaseDetailView: View {
             }
             Section(ViewerText.text("case.log", "Case log")) {
                 ForEach(log, id: \.seq) { l in
-                    Text(verbatim: "\(l.at.formatted(date: .abbreviated, time: .shortened)) (\(l.timeZone)) · \(l.actor) · \(CaseWords.action(l.action))").font(.caption)
+                    Text(verbatim: "\(CaseConventions.date(l.at, time: .shortened, locale: workspace.conventions(standalone.id))) (\(l.timeZone)) · \(l.actor) · \(CaseWords.action(l.action))").font(.caption)
                 }
             }
         }
@@ -487,10 +498,12 @@ struct CaseDetailView: View {
 
 struct EvidenceRow: View {
     let e: EvidenceRecord
+    /// The case's conventions (CaseWorkspace.conventions); the device's where the row is not inside a case.
+    var locale: Locale = .autoupdatingCurrent
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(e.title).font(.callout)
-            Text(verbatim: "\(e.acquiredAt.formatted(date: .abbreviated, time: .shortened)) (\(e.acquiredTimeZone)) · \(e.collector)")
+            Text(verbatim: "\(CaseConventions.date(e.acquiredAt, time: .shortened, locale: locale)) (\(e.acquiredTimeZone)) · \(e.collector)")
                 .font(.caption2).foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
@@ -559,7 +572,7 @@ struct EvidenceDetailView: View {
             if let r = record {
                 Section {
                     if let thumb { Image(uiImage: thumb).resizable().scaledToFit().frame(maxHeight: 180).accessibilityHidden(true) }
-                    LabeledContent(ViewerText.text("evidence.acquired", "Acquired"), value: "\(r.acquiredAt.formatted(date: .abbreviated, time: .standard)) (\(r.acquiredTimeZone))")
+                    LabeledContent(ViewerText.text("evidence.acquired", "Acquired"), value: "\(CaseConventions.date(r.acquiredAt, time: .standard, locale: workspace.conventions(r.context.caseID))) (\(r.acquiredTimeZone))")
                     LabeledContent(ViewerText.text("evidence.collector", "Collected by"), value: r.collector)
                     LabeledContent(ViewerText.text("evidence.origin", "Origin"), value: r.origin)
                     Text(r.captureNote).font(.caption)
@@ -582,7 +595,7 @@ struct EvidenceDetailView: View {
                 }
                 Section(ViewerText.text("evidence.custody", "Handling record")) {
                     ForEach(r.custody, id: \.seq) { c in
-                        Text(verbatim: "\(c.at.formatted(date: .abbreviated, time: .shortened)) (\(c.timeZone)) · \(c.actor) · \(CaseWords.action(c.action)) — \(c.detail)").font(.caption)
+                        Text(verbatim: "\(CaseConventions.date(c.at, time: .shortened, locale: workspace.conventions(r.context.caseID))) (\(c.timeZone)) · \(c.actor) · \(CaseWords.action(c.action)) — \(c.detail)").font(.caption)
                     }
                 }
                 if r.context.caseID != nil {

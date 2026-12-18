@@ -272,11 +272,13 @@ public nonisolated struct CaseMapValidity: Hashable, Sendable {
     public let text: String?
     public init(from: Date?, to: Date?, text: String?) { self.from = from; self.to = to; self.text = text }
     public var isRecorded: Bool { from != nil || to != nil || !(text ?? "").trimmingCharacters(in: .whitespaces).isEmpty }
-    public var label: String {
+    public var label: String { label(locale: .autoupdatingCurrent) }
+    /// Owner 2026-12-18 — the period in a case's conventions (CaseConventions.locale(caseID:)); `label` keeps the device's.
+    public func label(locale: Locale) -> String {
         guard isRecorded else { return "When it holds: not recorded" }
         var parts: [String] = []
         if from != nil || to != nil {
-            parts.append((from.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? "…") + " – " + (to.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? "…"))
+            parts.append((from.map { CaseConventions.date($0, locale: locale) } ?? "…") + " – " + (to.map { CaseConventions.date($0, locale: locale) } ?? "…"))
         }
         if let t = text?.trimmingCharacters(in: .whitespaces), !t.isEmpty { parts.append("“\(t)”") }
         return "When it holds: " + parts.joined(separator: " ")
@@ -293,6 +295,12 @@ public nonisolated struct CaseMapMoney: Hashable, Sendable {
     public var display: String {
         if currency == FundsMoney.unstated { return FAMoney.format(amount, currency: "") + " (currency not stated)" }
         return ExportDateStyle.money(amount, currency: currency)   // ALCOA ALC-19 — always with its ISO code
+    }
+    /// Owner 2026-12-18 — the same, in a case's number conventions (still with its own ISO code; never converted).
+    public func display(locale: Locale) -> String {
+        if currency == FundsMoney.unstated { return FAMoney.format(amount, currency: "", locale: locale) + " (currency not stated)" }
+        if currency.isEmpty || currency == FAMoney.ambiguousDollar { return display }
+        return "\(currency) \(FAMoney.format(amount, currency: currency, locale: locale))"
     }
 }
 
@@ -472,7 +480,10 @@ public nonisolated struct CaseMapNode: Identifiable, Hashable, Sendable {
     public var workBlocked: Bool = false
 
     /// The recorded date as it may be shown, at its own precision, with the source's wording.
-    public var dateLabel: String? {
+    public var dateLabel: String? { dateLabel(locale: nil) }
+
+    /// Owner 2026-12-18 — the same in a case's date conventions (nil: the device's, as `dateLabel`).
+    public func dateLabel(locale: Locale?) -> String? {
         guard let d = eventDate else {
             // S12 (HELP-11) — a date kept only as written is shown as written, never converted.
             if let t = dateText?.trimmingCharacters(in: .whitespacesAndNewlines), !t.isEmpty { return "“\(t)” (as written; not placed in order)" }
@@ -481,11 +492,13 @@ public nonisolated struct CaseMapNode: Identifiable, Hashable, Sendable {
         if dateEnd != nil || (dateQualifier != nil && dateQualifier != .stated) || dateTimeZone != nil { return timeValue?.label() }
         let p = datePrecision ?? .unknown
         var out: String
+        let loc = locale ?? .autoupdatingCurrent
+        let style = Date.FormatStyle(locale: loc, calendar: locale?.calendar ?? .autoupdatingCurrent)
         switch p {
-        case .decade, .year: out = d.formatted(.dateTime.year())
-        case .quarter, .month: out = d.formatted(.dateTime.year().month(.wide))
-        case .minute, .instant: out = d.formatted(date: .abbreviated, time: .shortened)
-        case .day, .unknown: out = d.formatted(date: .abbreviated, time: .omitted)
+        case .decade, .year: out = d.formatted(style.year())
+        case .quarter, .month: out = d.formatted(style.year().month(.wide))
+        case .minute, .instant: out = CaseConventions.date(d, date: .abbreviated, time: .shortened, locale: loc)
+        case .day, .unknown: out = CaseConventions.date(d, date: .abbreviated, time: .omitted, locale: loc)
         }
         if p == .unknown { out += " (precision not recorded)" }
         if let t = dateText?.trimmingCharacters(in: .whitespacesAndNewlines), !t.isEmpty { out += " — “\(t)”" }

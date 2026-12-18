@@ -1953,5 +1953,10 @@
   "companion.disclosure.markSent": "भेजा गया दर्ज करें",
   "companion.disclosure.markReceived": "प्राप्त दर्ज करें",
   "slice.fa.rev.account": "रिवर्सल उस लेन-देन से अलग खाते में है जिसे वह उलटता है",
-  "report.money.awaitingReview": "स्वतः भरा गया, आपकी समीक्षा की प्रतीक्षा में — जब तक आप स्वीकार न करें, ऊपर के आँकड़ों में शामिल नहीं: %@।"
+  "report.money.awaitingReview": "स्वतः भरा गया, आपकी समीक्षा की प्रतीक्षा में — जब तक आप स्वीकार न करें, ऊपर के आँकड़ों में शामिल नहीं: %@।",
+  "terms.withOfficial": "%1$@ (%2$@)",
+  "terms.status.short": "स्थानीय शब्द: मशीनी मसौदा",
+  "terms.status.help": "%1$@ के लिए दिखाए गए स्थानीय पेशेवर शब्द मशीन द्वारा तैयार मसौदा हैं और किसी स्थानीय पेशेवर ने इनकी समीक्षा नहीं की है।",
+  "terms.generic.identifier": "पहचान संख्या",
+  "terms.generic.accountNumber": "खाता संख्या"
 }

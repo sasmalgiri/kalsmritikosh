@@ -61,7 +61,7 @@ struct CaseStatementImportSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Import bank statement").font(.title3.weight(.semibold))
+            Text(CaseTermText.label(.bankStatement, generic: String(localized: "Import bank statement", bundle: L10n.bundle), caseID: caseID)).font(.title3.weight(.semibold))
             Text(sourceLine).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             statementFields
             Divider()

@@ -257,14 +257,14 @@ struct JobRecordView: View {
             Section {
                 ForEach(d.fields.filter { r.fields[$0.id] != nil }, id: \.id) { f in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(ProfessionalJobWords.field(f.id)).font(.caption).foregroundStyle(.secondary)
+                        Text(ViewerTerms.field(f.id, country: standalone.setup.country)).font(.caption).foregroundStyle(.secondary)
                         Text(value(f, r.fields[f.id] ?? "")).textSelection(.enabled)
                     }
                 }
             } header: {
                 Text(JobStatusWords.status(r.status))
             } footer: {
-                Text(verbatim: "r\(r.revision) · \(r.author) (\(r.role)) · \(r.at.formatted(date: .abbreviated, time: .shortened)) \(r.timeZone)")
+                Text(verbatim: "r\(r.revision) · \(r.author) (\(r.role)) · \(CaseConventions.date(r.at, time: .shortened, locale: workspace.conventions(standalone.id))) \(r.timeZone)")
             }
             if revisions > 1 {
                 Section(ViewerText.text("jobs.revisions", "Earlier revisions")) {
@@ -302,8 +302,8 @@ struct JobRecordView: View {
 
     private func value(_ f: CaseJobField, _ raw: String) -> String {
         switch f.type {
-        case .choice, .yesNo: return ProfessionalJobWords.choice(raw)
-        case .money: return CaseJobRules.money(raw).map { $0.currency + " " + FAMoney.format($0.value, currency: $0.currency) } ?? raw
+        case .choice, .yesNo: return ViewerTerms.choice(raw, country: standalone.setup.country)
+        case .money: return CaseJobRules.money(raw).map { $0.currency + " " + FAMoney.format($0.value, currency: $0.currency, locale: workspace.conventions(standalone.id)) } ?? raw
         default: return raw
         }
     }
@@ -360,7 +360,7 @@ struct JobRecordEditor: View {
                             Text(ProfessionalJobWords.rule(p.rule)).font(.caption).foregroundStyle(.orange)
                         }
                     } header: {
-                        Text(ProfessionalJobWords.field(f.id) + (f.required ? " *" : ""))
+                        Text(ViewerTerms.field(f.id, country: standalone.setup.country) + (f.required ? " *" : ""))
                     }
                 }
                 if definition.citations != .none {
@@ -502,7 +502,7 @@ struct JobCloseView: View {
     var body: some View {
         Form {
             ForEach(definition.fields, id: \.id) { f in
-                Section(ProfessionalJobWords.field(f.id) + (f.required ? " *" : "")) {
+                Section(ViewerTerms.field(f.id, country: standalone.setup.country) + (f.required ? " *" : "")) {
                     JobFieldControl(field: f, definition: definition, country: standalone.setup.country, values: $values,
                                     members: members, evidence: evidence, records: records)
                 }
@@ -550,14 +550,14 @@ struct JobFieldControl: View {
 
     var body: some View {
         switch field.type {
-        case .text: TextField(ProfessionalJobWords.field(field.id), text: text)
-        case .longText: TextField(ProfessionalJobWords.field(field.id), text: text, axis: .vertical)
+        case .text: TextField(ViewerTerms.field(field.id, country: country), text: text)
+        case .longText: TextField(ViewerTerms.field(field.id, country: country), text: text, axis: .vertical)
         case .day: TextField(ViewerText.text("jobs.dayFormat", "YYYY-MM-DD"), text: text).keyboardType(.numbersAndPunctuation)
         case .money: TextField(ViewerText.text("jobs.moneyFormat", "Amount and currency, e.g. 600000.00 EUR"), text: text)
         case .choice, .yesNo:
-            Picker(ProfessionalJobWords.field(field.id), selection: text) {
+            Picker(ViewerTerms.field(field.id, country: country), selection: text) {
                 Text(verbatim: "—").tag("")
-                ForEach(choices, id: \.self) { Text(ProfessionalJobWords.choice($0)).tag($0) }
+                ForEach(choices, id: \.self) { Text(ViewerTerms.choice($0, country: country)).tag($0) }
             }
         case .member:
             Picker(ProfessionalJobWords.field(field.id), selection: text) {

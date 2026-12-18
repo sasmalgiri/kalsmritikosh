@@ -188,7 +188,9 @@ public nonisolated struct CaseContextProposal: Sendable, Equatable {
         if !primary.isEmpty { place += ", " + primary.joined(separator: ", ") }
         let secondary = jurisdictions.filter(\.secondary).map(\.display)
         if !secondary.isEmpty { place += " " + CaseContextText.text("context.secondary.also", "(also: %@)").replacingOccurrences(of: "%@", with: secondary.joined(separator: ", ")) }
-        let who = persona?.title ?? personaID ?? CaseContextText.text("context.persona.none", "Profession not stated")
+        var who = persona?.title ?? personaID ?? CaseContextText.text("context.persona.none", "Profession not stated")
+        // Owner 2026-12-18: the profession in the country's own word ("Advocate or litigation support" in an Indian case).
+        if persona == .lawyer { who = CaseTermText.label(.lawyer, generic: who, country: country) }
         return [who, CaseAssignmentCatalog.label(assignmentID), place, packText].joined(separator: " · ")
     }
 
@@ -285,6 +287,85 @@ public nonisolated struct CaseExportContextHook: Sendable, Equatable {
     public var language: String?
     public var paper: String?
     public var templateVersion: String?
+}
+
+// MARK: - The case's display conventions (owner 2026-12-18)
+
+/// The Mac's way to the shared CaseConventions: the case's recorded country (from the ledger, through CaseContextBook) with
+/// the language the text is shown in. A case with no recorded country keeps today's behaviour (`L10n.locale`).
+nonisolated extension CaseConventions {
+    /// The case's recorded country, when its context has been resolved (nil: legacy, not yet loaded, or none).
+    public static func country(caseID: UUID?) -> String? {
+        caseID.flatMap { CaseContextBook.shared.resolution(for: $0)?.context?.country }
+    }
+
+    /// The locale a screen formats a case's dates, numbers and money in: the interface language with the case's country.
+    public static func locale(caseID: UUID?) -> Locale {
+        locale(language: (L10n.overrideLanguage ?? InterfaceLanguage.running).rawValue, country: country(caseID: caseID), device: L10n.locale)
+    }
+
+    /// For an export rendered in its own language (CaseReportText.language): the case's conventions, or nil when the case
+    /// names no country (the export's fixed form is kept).
+    public static func exportLocale(caseID: UUID?, language: AppLanguage) -> Locale? {
+        caseLocale(language: language.rawValue, country: country(caseID: caseID))
+    }
+}
+
+// MARK: - The case's local professional terms (owner 2026-12-18)
+
+/// The Mac's way to the shared CaseTerminology glossary: a label in the interface language with the case's local official
+/// term ("Attorney or litigation support" in a US case; "Avocat ou soutien au contentieux (advocate)" in French on an
+/// Indian case). A case with no recorded country, or one the glossary does not cover, keeps the neutral label.
+public nonisolated enum CaseTermText {
+    /// The interface language the words are shown in (a render's or test's override first).
+    public static var language: String { (L10n.overrideLanguage ?? InterfaceLanguage.running).rawValue }
+
+    /// "%1$@ (%2$@)": the translated word, then the official term (full-width brackets in Chinese and Japanese).
+    public static var pattern: String { CaseContextText.text("terms.withOfficial", "%1$@ (%2$@)") }
+
+    public static func label(_ concept: CaseTerminology.Concept, generic: String, country: String?) -> String {
+        CaseTerminology.label(concept, generic: generic, country: country, language: language, pattern: pattern)
+    }
+
+    public static func label(_ concept: CaseTerminology.Concept, generic: String, caseID: UUID?) -> String {
+        label(concept, generic: generic, country: CaseConventions.country(caseID: caseID))
+    }
+
+    /// Whether the case's country has local terms in the glossary (the disclosure is shown only then).
+    public static func covers(country: String?) -> Bool {
+        guard let country, CaseCountry.isISOCode(country) else { return false }
+        return CaseTerminology.countries.contains(country)
+    }
+
+    /// The disclosure beside the case's context: the terms are a machine draft (CaseTerminology.status), never hidden.
+    public static var statusShort: String {
+        CaseContextText.text("terms.status.short", "Local terms: machine draft")
+    }
+
+    public static func statusHelp(country: String) -> String {
+        String(format: CaseContextText.text("terms.status.help",
+                                            "The local professional terms shown for %1$@ are machine-drafted and have not been reviewed by a local professional."),
+               CaseCountry.label(country))
+    }
+
+    /// Generic words the converted screens show that had no translation before (their English is the enum's label).
+    public static var identifierWord: String { CaseContextText.text("terms.generic.identifier", "Identifier") }
+    public static var accountNumberWord: String { CaseContextText.text("terms.generic.accountNumber", "Account number") }
+
+    /// Work Center job fields that name a glossary concept, by persona job id, step key and field key.
+    static let workCenterFields: [String: CaseTerminology.Concept] = [
+        "fa.payee-workup.registration#registration": .companyNumber,
+        "inv.identity-resolution.gather#identifiers": .personalID,
+        "siu.identity.gather#identifiers": .personalID,
+    ]
+
+    /// A Work Center field's label with the case's local term (the label unchanged for any other field or no case).
+    /// `defID` is the run's definition id ("job.fa.payee-workup").
+    public static func workCenterField(_ label: String, defID: String?, stepKey: String, fieldKey: String, caseID: UUID?) -> String {
+        guard let job = defID.flatMap(WCJobWorkflowFactory.jobID(forDefID:)),
+              let concept = workCenterFields["\(job).\(stepKey)#\(fieldKey)"] else { return label }
+        return Self.label(concept, generic: label, caseID: caseID)
+    }
 }
 
 // MARK: - The person's own preferences (pre-fill only)

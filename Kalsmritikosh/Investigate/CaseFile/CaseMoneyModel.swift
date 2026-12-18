@@ -218,9 +218,11 @@ public nonisolated struct CaseMoneyRecord: Identifiable, Sendable, Equatable, Ha
     public let withdrawnAt: Date?
     public var isActive: Bool { withdrawnAt == nil }
     public var isDisputed: Bool { disputedAt != nil }
-    public var display: String {
+    public var display: String { display(locale: nil) }
+    /// Owner 2026-12-18 — the amount in a case's number conventions (nil: the fixed form); its own currency, never converted.
+    public func display(locale: Locale?) -> String {
         guard let amount else { return "\(amountText) (amount not readable)" }
-        return "\(FAMoney.label(currency)) \(FAMoney.format(amount, currency: currency))"
+        return "\(FAMoney.label(currency)) \(FAMoney.format(amount, currency: currency, locale: locale))"
     }
     /// Where it comes from, always stated.
     public var provenance: String {
@@ -907,7 +909,9 @@ public nonisolated struct CaseMoneyFigureLine: Hashable, Sendable {
     public let amount: Decimal
     /// How many transactions it counts (nil for the net, which is derived from the others).
     public let transactions: Int?
-    public var text: String { "\(FAMoney.label(currency)) \(FAMoney.format(amount, currency: currency))" }
+    public var text: String { text(locale: nil) }
+    /// Owner 2026-12-18 — the figure in a case's number conventions (nil: the fixed form, as `text`).
+    public func text(locale: Locale?) -> String { "\(FAMoney.label(currency)) \(FAMoney.format(amount, currency: currency, locale: locale))" }
 }
 
 public extension CaseMoneyLedger {
@@ -1003,20 +1007,23 @@ public nonisolated enum CaseMoneyReport {
     }
 
     private static func reportMarkdown(_ l: CaseMoneyLedger) -> String {
+        // Owner 2026-12-18 — amounts in the case country's grouping and decimal mark (in the report's language); a case
+        // with no country keeps the fixed form. Each amount keeps its own currency code.
+        let loc = CaseConventions.exportLocale(caseID: l.caseID, language: CaseReportText.language)
         var out = "## " + CaseReportText.text("report.money.heading", "Money") + "\n\n"
         let (byCurrency, warnings) = l.outcomes()
         let (txs, candidates) = l.transactions()
         let figures = l.figures()
         if byCurrency.isEmpty { out += "_" + CaseReportText.text("report.money.none", "No classified money movement is recorded in this case.") + "_\n" }
         for (cur, o) in byCurrency.sorted(by: { $0.key < $1.key }) {
-            let m = { (d: Decimal) in "\(FAMoney.label(cur)) \(FAMoney.format(d, currency: cur))" }
+            let m = { (d: Decimal) in "\(FAMoney.label(cur)) \(FAMoney.format(d, currency: cur, locale: loc))" }
             out += "### \(FAMoney.label(cur))\n\n"
             let cols = [CaseReportText.text("report.money.figure", "Figure"), CaseReportText.text("report.money.amount", "Amount"), CaseReportText.text("report.money.records", "Records")]
             out += "| " + cols.joined(separator: " | ") + " |\n|---|---|---|\n"
             for f in figures where f.currency == cur && f.figure != .net {
-                out += "| \(f.figure.label) | \(f.text) | \(f.transactions ?? 0) |\n"
+                out += "| \(f.figure.label) | \(f.text(locale: loc)) | \(f.transactions ?? 0) |\n"
             }
-            if let net = figures.first(where: { $0.currency == cur && $0.figure == .net }) { out += "\n**\(net.figure.label)** \(net.text)\n" }
+            if let net = figures.first(where: { $0.currency == cur && $0.figure == .net }) { out += "\n**\(net.figure.label)** \(net.text(locale: loc))\n" }
             if o.ifCandidatesSeparate != 0 {
                 out += "\n_" + CaseReportText.format("report.money.lookAlike", "If the unresolved look-alike records are separate payments, the figures above are low by %@ in total.", m(o.ifCandidatesSeparate)) + "_\n"
             }
@@ -1030,14 +1037,14 @@ public nonisolated enum CaseMoneyReport {
         if !waiting.isEmpty {
             out += "\n_" + CaseReportText.format("report.money.awaitingReview",
                 "Auto-filled, awaiting your review — not in the figures above until you accept them: %@.", String(waiting.count)) + "_\n"
-            for r in waiting { out += "- \(r.display) — \(r.kind.label) — \(r.provenance)\n" }
+            for r in waiting { out += "- \(r.display(locale: loc)) — \(r.kind.label) — \(r.provenance)\n" }
         }
         out += "\n### " + CaseReportText.text("report.money.transactions", "Transactions") + "\n\n"
         let txCols = [CaseReportText.text("report.money.day", "Day"), CaseReportText.text("report.money.kind", "Kind"), CaseReportText.text("report.money.amount", "Amount"),
                       CaseReportText.text("report.money.reference", "Reference"), CaseReportText.text("report.money.identity", "Identity"), CaseReportText.text("report.money.records", "Records")]
         out += "| " + txCols.joined(separator: " | ") + " |\n|---|---|---|---|---|---|\n"
         for t in txs {
-            out += "| \(t.date ?? "—") | \(t.kind.label) | \(t.primary.display) | \(t.primary.reference ?? "—") | \(t.basis.label) | \(t.records.map(\.provenance).joined(separator: "; ")) |\n"
+            out += "| \(t.date ?? "—") | \(t.kind.label) | \(t.primary.display(locale: loc)) | \(t.primary.reference ?? "—") | \(t.basis.label) | \(t.records.map(\.provenance).joined(separator: "; ")) |\n"
         }
         if !candidates.isEmpty {
             out += "\n_" + CaseReportText.format("report.money.pairs", "Pairs of records that may be one payment or two: %@ — they are counted once until a person confirms or splits them.", String(candidates.count)) + "_\n"

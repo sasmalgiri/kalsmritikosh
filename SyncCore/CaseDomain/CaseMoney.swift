@@ -317,6 +317,13 @@ public nonisolated enum FAMoney {
         return (d < 0 ? "-" : "") + body
     }
 
+    /// Owner 2026-12-18 — the same exact amount in a case's conventions (CaseConventions.number: `locale`'s grouping and
+    /// decimal mark, "1,00,000.00" in an Indian case, "1.000,00" in a German one). nil: the fixed form above, unchanged.
+    public static func format(_ d: Decimal, currency: String, locale: Locale?) -> String {
+        guard let locale else { return format(d, currency: currency) }
+        return CaseConventions.number(d, currency: currency, locale: locale)
+    }
+
     /// "1,000.00" — kept for callers with no currency; a currency's own precision: `format(_:currency:)`.
     public static func format(_ d: Decimal) -> String { format(d, currency: "USD") }
 

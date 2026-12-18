@@ -41,8 +41,9 @@ public nonisolated enum CaseReportPaper: String, Sendable, CaseIterable {
     public var size: CGSize { self == .letter ? CGSize(width: 612, height: 792) : CGSize(width: 595.28, height: 841.89) }
     /// Twentieths of a point (Word).
     var twips: (w: Int, h: Int) { self == .letter ? (12240, 15840) : (11906, 16838) }
+    /// The paper of a country: the one shared list (CaseConventions.letterPaperCountries, also read by the phone).
     public static func forRegion(_ code: String?) -> CaseReportPaper {
-        ["US", "CA", "MX", "PH", "CL", "CO", "VE", "GT", "CR", "PA", "PR", "SV", "DO", "NI"].contains(code ?? "") ? .letter : .a4
+        CaseConventions.paper(country: code) == .letter ? .letter : .a4
     }
     // CS5 §7 — there is no "current" paper: the Mac's region never chooses it. The paper is resolved from the deliverable and
     // the case (CaseIssuanceDefaults) and passed into the renderers as a frozen value.

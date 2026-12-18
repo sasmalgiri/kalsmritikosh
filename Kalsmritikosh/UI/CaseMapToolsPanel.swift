@@ -608,7 +608,8 @@ struct CaseMoneyTool: View {
                 .disabled(reason: recordBlocked)
             Divider()
             HStack {
-                Button("Import bank statement…") { choosingFile = true }
+                // Owner 2026-12-18: the case's country's own word ("Import bank statement or passbook…" in an Indian case).
+                Button(CaseTermText.label(.bankStatement, generic: String(localized: "Import bank statement…", bundle: L10n.bundle), caseID: caseID)) { choosingFile = true }
                     .caseMapControlHelp("Import bank statement…")
                 // A11 (owner 2026-12-06): a statement already in the case (PDF, scan, Word) is imported from the text read.
                 Menu("From a case document…") {

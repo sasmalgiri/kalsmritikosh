@@ -1953,5 +1953,10 @@
   "companion.disclosure.markSent": "Registrar como enviado",
   "companion.disclosure.markReceived": "Registrar como recebido",
   "slice.fa.rev.account": "O estorno está em uma conta diferente da do movimento que ele estorna",
-  "report.money.awaitingReview": "Preenchido automaticamente, aguardando sua revisão — fora dos valores acima até você aceitar: %@."
+  "report.money.awaitingReview": "Preenchido automaticamente, aguardando sua revisão — fora dos valores acima até você aceitar: %@.",
+  "terms.withOfficial": "%1$@ (%2$@)",
+  "terms.status.short": "Termos locais: rascunho automático",
+  "terms.status.help": "Os termos profissionais locais mostrados para %1$@ são um rascunho automático e não foram revisados por um profissional local.",
+  "terms.generic.identifier": "Número de identificação",
+  "terms.generic.accountNumber": "Número da conta"
 }

@@ -1953,5 +1953,10 @@
   "companion.disclosure.markSent": "발송으로 기록",
   "companion.disclosure.markReceived": "수신으로 기록",
   "slice.fa.rev.account": "취소 거래가 취소 대상 거래와 다른 계좌에 있습니다",
-  "report.money.awaitingReview": "자동 입력됨, 검토 대기 중 — 수락하기 전까지 위 수치에 포함되지 않음: %@."
+  "report.money.awaitingReview": "자동 입력됨, 검토 대기 중 — 수락하기 전까지 위 수치에 포함되지 않음: %@.",
+  "terms.withOfficial": "%1$@ (%2$@)",
+  "terms.status.short": "현지 용어: 기계 초안",
+  "terms.status.help": "%1$@에 대해 표시되는 현지 전문 용어는 기계 초안이며 현지 전문가의 검토를 받지 않았습니다.",
+  "terms.generic.identifier": "식별 번호",
+  "terms.generic.accountNumber": "계좌 번호"
 }

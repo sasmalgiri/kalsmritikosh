@@ -705,8 +705,10 @@ struct CaseConflictView: View {
                     ForEach(c.accounts) { a in Text(CaseStanceWords.citation(a)).font(.callout) }
                 }
                 ForEach(flags) { f in FlagCompare(workspace: workspace, flag: f) { await load() } }
-                Section(ViewerText.text("conflict.enquiries", "Lines of enquiry")) {
-                    ForEach(c.enquiries) { e in EnquiryRow(workspace: workspace, enquiry: e, disposition: $disposition) { await load() } }
+                // Owner 2026-12-18: the case's country's own term ("Investigative leads" in a US case).
+                Section(ViewerTerms.label(.lineOfEnquiry, generic: ViewerText.text("conflict.enquiries", "Lines of enquiry"),
+                                          country: workspace.cases.first { $0.id == caseID }?.setup.country)) {
+                    ForEach(c.enquiries) { e in EnquiryRow(workspace: workspace, enquiry: e, disposition: $disposition, locale: workspace.conventions(caseID)) { await load() } }
                     TextField(ViewerText.text("enquiry.action", "Next action (request the original, interview the witness …)"), text: $action)
                     Picker(ViewerText.text("enquiry.owner", "Owner"), selection: $owner) {
                         Text(verbatim: "—").tag("")
@@ -753,11 +755,13 @@ struct EnquiryRow: View {
     let workspace: CaseWorkspace
     let enquiry: CaseEnquiryRecord
     @Binding var disposition: String
+    /// The case's conventions (CaseWorkspace.conventions).
+    var locale: Locale = .autoupdatingCurrent
     let onChange: () async -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: "\(enquiry.action) — \(enquiry.owner)" + (enquiry.dueAt.map { " · " + $0.formatted(date: .abbreviated, time: .omitted) } ?? "")).font(.callout)
+            Text(verbatim: "\(enquiry.action) — \(enquiry.owner)" + (enquiry.dueAt.map { " · " + CaseConventions.date($0, locale: locale) } ?? "")).font(.callout)
             if let d = enquiry.disposition { Text(d).font(.caption).foregroundStyle(.secondary) }
             if enquiry.status == .open {
                 TextField(ViewerText.text("enquiry.disposition", "What was found (or why it stopped)"), text: $disposition)
@@ -841,7 +845,7 @@ struct CaseRequestsView: View {
                 NavigationLink { CaseRequestView(workspace: workspace, caseID: caseID, requestID: r.id, focusItem: nil) } label: {
                     VStack(alignment: .leading) {
                         Text(r.description).font(.callout)
-                        Text(verbatim: "\(r.recipient) · \(r.owner)" + (r.dueAt.map { " · " + $0.formatted(date: .abbreviated, time: .omitted) } ?? "")
+                        Text(verbatim: "\(r.recipient) · \(r.owner)" + (r.dueAt.map { " · " + CaseConventions.date($0, locale: workspace.conventions(caseID)) } ?? "")
                              + " · \(r.outstandingItems.count)/\(r.items.count)").font(.caption).foregroundStyle(.secondary)
                     }
                 }
@@ -963,7 +967,7 @@ struct CaseRequestView: View {
                 if let r {
                     Section {
                         Text(r.description).font(.headline)
-                        Text(verbatim: "\(r.recipient) · \(r.owner)" + (r.dueAt.map { " · " + $0.formatted(date: .abbreviated, time: .omitted) } ?? "")).font(.caption)
+                        Text(verbatim: "\(r.recipient) · \(r.owner)" + (r.dueAt.map { " · " + CaseConventions.date($0, locale: workspace.conventions(caseID)) } ?? "")).font(.caption)
                     }
                     Section(ViewerText.text("request.itemsHeader", "Items")) {
                         ForEach(r.items) { item in itemRow(item).id(item.id).listRowBackground(item.id == focusItem ? Color.accentColor.opacity(0.15) : nil) }
@@ -1045,7 +1049,7 @@ struct CaseChronologyView: View {
             ForEach(entries) { e in
                 VStack(alignment: .leading) {
                     Text(verbatim: "\(e.day) · \(e.what)").font(.callout)
-                    if let a = e.amount { Text(verbatim: "\(e.currency) \(FAMoney.format(a, currency: e.currency)) · \(e.reference)").font(.caption.monospaced()) }
+                    if let a = e.amount { Text(verbatim: "\(e.currency) \(FAMoney.format(a, currency: e.currency, locale: workspace.conventions(caseID))) · \(e.reference)").font(.caption.monospaced()) }
                     if let id = Self.identityLine(e) { Text(id).font(.caption.monospaced()) }
                     Text(verbatim: "\(e.citations.count)").font(.caption2).foregroundStyle(.secondary)
                 }
@@ -1297,7 +1301,7 @@ struct CaseClosureView: View {
             Section(ViewerText.text("closure.history", "History")) {
                 ForEach(Array(history.enumerated()), id: \.offset) { _, h in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: "\(h.closed ? ViewerText.text("case.action.closed", "Case closed") : ViewerText.text("case.action.reopened", "Case reopened")) · \(h.actor) · \(h.at.formatted(date: .abbreviated, time: .shortened))").font(.callout)
+                        Text(verbatim: "\(h.closed ? ViewerText.text("case.action.closed", "Case closed") : ViewerText.text("case.action.reopened", "Case reopened")) · \(h.actor) · \(CaseConventions.date(h.at, time: .shortened, locale: workspace.conventions(caseID)))").font(.callout)
                         Text(h.reason).font(.caption)
                         ForEach(h.unresolved, id: \.self) { Text(verbatim: "• " + $0).font(.caption2) }
                         if !h.reopenConditions.isEmpty { Text(ViewerText.text("closure.conditions", "Reopen when") + ": " + h.reopenConditions).font(.caption2) }

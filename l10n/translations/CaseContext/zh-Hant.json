@@ -1953,5 +1953,10 @@
   "companion.disclosure.markSent": "記錄為已傳送",
   "companion.disclosure.markReceived": "記錄為已收到",
   "slice.fa.rev.account": "沖銷所在帳戶與其沖銷的款項不同",
-  "report.money.awaitingReview": "自動填入，等待您的審核 — 在您接受之前不計入上述數字：%@。"
+  "report.money.awaitingReview": "自動填入，等待您的審核 — 在您接受之前不計入上述數字：%@。",
+  "terms.withOfficial": "%1$@（%2$@）",
+  "terms.status.short": "在地術語：機器草稿",
+  "terms.status.help": "為%1$@顯示的在地專業術語是機器草稿，未經當地專業人士審閱。",
+  "terms.generic.identifier": "識別號碼",
+  "terms.generic.accountNumber": "帳號"
 }

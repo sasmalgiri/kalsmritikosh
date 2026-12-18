@@ -128,10 +128,15 @@ struct CasePeopleInCaseTool: View {
         }
     }
 
+    /// Owner 2026-12-18: an identifier line names the case's country's personal ID ("Identifier (Aadhaar / PAN)").
+    private func attributeKindLabel(_ k: CasePersonAttributeKind) -> String {
+        k == .identifier ? CaseTermText.label(.personalID, generic: CaseTermText.identifierWord, caseID: caseID) : k.label
+    }
+
     @ViewBuilder private var attributeForm: some View {
         Text("Add a profile line").font(.subheadline.weight(.semibold))
         HStack {
-            Picker("Kind", selection: $attrKind) { ForEach(CasePersonAttributeKind.allCases, id: \.self) { Text($0.label).tag($0) } }.frame(maxWidth: 240)
+            Picker("Kind", selection: $attrKind) { ForEach(CasePersonAttributeKind.allCases, id: \.self) { Text(attributeKindLabel($0)).tag($0) } }.frame(maxWidth: 240)
             TextField("Value", text: $attrValue).textFieldStyle(.roundedBorder)
         }
         HStack {

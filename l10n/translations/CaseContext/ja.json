@@ -1953,5 +1953,10 @@
   "companion.disclosure.markSent": "送付済みとして記録",
   "companion.disclosure.markReceived": "受領済みとして記録",
   "slice.fa.rev.account": "取消が、取り消す対象の取引とは別の口座にあります",
-  "report.money.awaitingReview": "自動入力済み、ご確認待ち — 承認されるまで上の数字には含まれません: %@。"
+  "report.money.awaitingReview": "自動入力済み、ご確認待ち — 承認されるまで上の数字には含まれません: %@。",
+  "terms.withOfficial": "%1$@（%2$@）",
+  "terms.status.short": "現地の用語：機械による下書き",
+  "terms.status.help": "%1$@ について表示される現地の専門用語は機械による下書きで、現地の専門家による確認は受けていません。",
+  "terms.generic.identifier": "識別番号",
+  "terms.generic.accountNumber": "口座番号"
 }

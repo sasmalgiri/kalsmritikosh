@@ -1953,5 +1953,10 @@
   "companion.disclosure.markSent": "记录为已发送",
   "companion.disclosure.markReceived": "记录为已收到",
   "slice.fa.rev.account": "冲销所在账户与其冲销的款项不同",
-  "report.money.awaitingReview": "自动填充，等待您的审核 — 在您接受之前不计入上述数字：%@。"
+  "report.money.awaitingReview": "自动填充，等待您的审核 — 在您接受之前不计入上述数字：%@。",
+  "terms.withOfficial": "%1$@（%2$@）",
+  "terms.status.short": "本地术语：机器草稿",
+  "terms.status.help": "为%1$@显示的本地专业术语是机器草稿，未经当地专业人士审核。",
+  "terms.generic.identifier": "识别号码",
+  "terms.generic.accountNumber": "账号"
 }

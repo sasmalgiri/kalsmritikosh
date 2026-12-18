@@ -733,8 +733,11 @@ struct ForensicSliceEditor: View {
         return ""
     }
 
+    /// Owner 2026-12-18 — the case's number conventions (its country's grouping and decimal mark); currencies as recorded.
+    private var caseLocale: Locale { CaseConventions.locale(caseID: act.caseID) }
+
     private func value(_ l: FAScheduleLine) -> String {
-        if let r = l.reading, !l.currency.isEmpty { return "\(l.currency) " + ForensicScheduleRecord.format(r.value, currency: l.currency, locale: L10n.locale) }
+        if let r = l.reading, !l.currency.isEmpty { return "\(l.currency) " + ForensicScheduleRecord.format(r.value, currency: l.currency, locale: caseLocale) }
         return "—"
     }
 
@@ -822,14 +825,14 @@ struct ForensicSliceEditor: View {
             let t = record.totals.sorted { $0.key < $1.key }
             if t.isEmpty { Text(CaseContextText.text("slice.ui.fa.noTotals", "No amount can be totalled yet: each needs a readable value and a stated currency.")).font(.caption).foregroundStyle(.secondary) }
             ForEach(t, id: \.key) { c, v in
-                HStack { Text(c).font(.callout.monospaced()); Text(ForensicScheduleRecord.format(v, currency: c, locale: L10n.locale)).font(.callout.monospacedDigit()) }
+                HStack { Text(c).font(.callout.monospaced()); Text(ForensicScheduleRecord.format(v, currency: c, locale: caseLocale)).font(.callout.monospacedDigit()) }
                     .accessibilityElement(children: .combine)
             }
             let unresolved = record.unresolvedTotals.sorted { $0.key < $1.key }
             if !unresolved.isEmpty {
                 Text(CaseContextText.text("slice.fa.unresolvedTotals", "Unresolved subtotal (not in the selected totals)")).font(.caption.weight(.semibold))
                 ForEach(unresolved, id: \.key) { c, v in
-                    HStack { Text(c).font(.callout.monospaced()); Text(ForensicScheduleRecord.format(v, currency: c, locale: L10n.locale)).font(.callout.monospacedDigit()) }
+                    HStack { Text(c).font(.callout.monospaced()); Text(ForensicScheduleRecord.format(v, currency: c, locale: caseLocale)).font(.callout.monospacedDigit()) }
                         .foregroundStyle(.orange)
                         .accessibilityElement(children: .combine)
                 }

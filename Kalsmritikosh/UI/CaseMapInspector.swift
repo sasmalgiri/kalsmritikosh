@@ -50,6 +50,8 @@ struct CaseMapInspector: View {
     private var closed: Bool { s.caseHeader.status == .closed }
     /// The profession's word for the case (the map story's recorded sentences are shown in it).
     private var caseWord: String { WorkProfile.persona(forCase: model.caseID, AppDefaults.store)?.caseWord ?? "case" }
+    /// Owner 2026-12-18 — the case's date and number conventions (its country's); the stored values are unchanged.
+    private var caseLocale: Locale { CaseConventions.locale(caseID: model.caseID) }
 
     var body: some View {
         // CS6 (Deep Engineering §8.3) — the details are anchored to the height they are given: the body scrolls, and the
@@ -230,9 +232,9 @@ struct CaseMapInspector: View {
         section("Recorded") {
             VStack(alignment: .leading, spacing: 2) {
                 if let a = n.author { Text(a.label).font(.caption).fixedSize(horizontal: false, vertical: true) }
-                if let at = n.recordedAt { Text("Recorded \(at.formatted(date: .abbreviated, time: .shortened))").font(.caption) }
-                if let d = n.dateLabel { Text("Date recorded for it: \(d)").font(.caption).fixedSize(horizontal: false, vertical: true) }
-                if let m = n.money { Text("Amount as the documents state it: \(m.display) — not a verified payment").font(.caption).fixedSize(horizontal: false, vertical: true) }
+                if let at = n.recordedAt { Text("Recorded \(CaseConventions.date(at, time: .shortened, locale: caseLocale))").font(.caption) }
+                if let d = n.dateLabel(locale: caseLocale) { Text("Date recorded for it: \(d)").font(.caption).fixedSize(horizontal: false, vertical: true) }
+                if let m = n.money { Text("Amount as the documents state it: \(m.display(locale: caseLocale)) — not a verified payment").font(.caption).fixedSize(horizontal: false, vertical: true) }
                 Text(Self.recordLine(n))
                     .font(.caption2).foregroundStyle(.secondary)
             }
@@ -347,8 +349,8 @@ struct CaseMapInspector: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Relationship: \(l.type.family.rawValue)" + (l.directed ? ", directed" : ", either way")).font(.caption)
                 Text(l.certainty.label).font(.caption).fixedSize(horizontal: false, vertical: true)
-                Text(l.validity?.label ?? "When it holds: not recorded").font(.caption)
-                if let at = l.recordedAt { Text("Recorded \(at.formatted(date: .abbreviated, time: .shortened))").font(.caption) }
+                Text(l.validity?.label(locale: caseLocale) ?? "When it holds: not recorded").font(.caption)
+                if let at = l.recordedAt { Text("Recorded \(CaseConventions.date(at, time: .shortened, locale: caseLocale))").font(.caption) }
                 Text("A link records a stated connection. It does not show that one thing caused another, or that anyone did wrong.")
                     .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }

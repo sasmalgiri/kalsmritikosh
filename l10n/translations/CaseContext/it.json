@@ -1953,5 +1953,10 @@
   "companion.disclosure.markSent": "Registra come inviato",
   "companion.disclosure.markReceived": "Registra come ricevuto",
   "slice.fa.rev.account": "Lo storno è su un conto diverso da quello del movimento che storna",
-  "report.money.awaitingReview": "Compilato automaticamente, in attesa della sua revisione — escluso dalle cifre sopra finché non lo accetta: %@."
+  "report.money.awaitingReview": "Compilato automaticamente, in attesa della sua revisione — escluso dalle cifre sopra finché non lo accetta: %@.",
+  "terms.withOfficial": "%1$@ (%2$@)",
+  "terms.status.short": "Termini locali: bozza automatica",
+  "terms.status.help": "I termini professionali locali mostrati per %1$@ sono una bozza automatica e nessun professionista locale li ha rivisti.",
+  "terms.generic.identifier": "Numero identificativo",
+  "terms.generic.accountNumber": "Numero di conto"
 }

@@ -1953,5 +1953,10 @@
   "companion.disclosure.markSent": "Als gesendet erfassen",
   "companion.disclosure.markReceived": "Als erhalten erfassen",
   "slice.fa.rev.account": "Die Stornierung liegt auf einem anderen Konto als die Bewegung, die sie storniert",
-  "report.money.awaitingReview": "Automatisch ausgefüllt, wartet auf Ihre Prüfung — nicht in den obigen Zahlen, bis Sie es annehmen: %@."
+  "report.money.awaitingReview": "Automatisch ausgefüllt, wartet auf Ihre Prüfung — nicht in den obigen Zahlen, bis Sie es annehmen: %@.",
+  "terms.withOfficial": "%1$@ (%2$@)",
+  "terms.status.short": "Lokale Fachbegriffe: maschineller Entwurf",
+  "terms.status.help": "Die für %1$@ angezeigten lokalen Fachbegriffe sind maschinell entworfen und wurden von keiner Fachperson vor Ort geprüft.",
+  "terms.generic.identifier": "Kennnummer",
+  "terms.generic.accountNumber": "Kontonummer"
 }

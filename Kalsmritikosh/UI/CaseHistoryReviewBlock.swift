@@ -264,7 +264,7 @@ struct CaseOverlapIdentifiersBlock: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Identifiers to look for in other cases").font(.headline)
             HStack {
-                Picker("Kind", selection: $kind) { ForEach(CaseOverlapIdentifierKind.allCases, id: \.self) { Text($0.label).tag($0) } }.frame(maxWidth: 260)
+                Picker("Kind", selection: $kind) { ForEach(CaseOverlapIdentifierKind.allCases, id: \.self) { Text(kindLabel($0)).tag($0) } }.frame(maxWidth: 260)
                 TextField(kind == .pattern ? "Pattern, # for a digit (e.g. INV-####)" : "Value exactly as written", text: $value).textFieldStyle(.roundedBorder)
                 Button("Look for this identifier") { Task { await choose() } }.caseMapControlHelp("Look for this identifier")
                     .disabled(reason: value.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Type the identifier.", bundle: L10n.bundle) : nil)
@@ -273,10 +273,15 @@ struct CaseOverlapIdentifiersBlock: View {
             if chosen.isEmpty { Text("None chosen.").font(.caption).foregroundStyle(.secondary) }
             ForEach(overlaps) { o in Text(o.summary).font(.caption).fixedSize(horizontal: false, vertical: true) }
             ForEach(chosen.filter { c in !overlaps.contains { $0.identifier.id == c.id } }) { c in
-                Text("\(c.kind.label) “\(c.value)” — not read yet").font(.caption).foregroundStyle(.secondary)
+                Text("\(kindLabel(c.kind)) “\(c.value)” — not read yet").font(.caption).foregroundStyle(.secondary)
             }
         }
         .task { await load() }
+    }
+
+    /// Owner 2026-12-18: an account number in the case's country's own form ("Account number and sort code" in a UK case).
+    private func kindLabel(_ k: CaseOverlapIdentifierKind) -> String {
+        k == .accountNumber ? CaseTermText.label(.bankAccount, generic: CaseTermText.accountNumberWord, caseID: caseID) : k.label
     }
 
     private func load() async {

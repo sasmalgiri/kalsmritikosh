@@ -127,6 +127,12 @@ struct CaseContextStrip: View {
                     .help(r.summary)
                 if let c = r.context {
                     Text("change \(c.revision)").font(.caption2).foregroundStyle(.secondary)
+                    // Owner 2026-12-18: the case's local terms are a machine draft (CaseTerminology.status) — said, not hidden.
+                    if CaseTermText.covers(country: c.country) {
+                        Text(CaseTermText.statusShort).font(.caption2).foregroundStyle(.secondary)
+                            .help(CaseTermText.statusHelp(country: c.country))
+                            .accessibilityIdentifier("caseContext.termsStatus")
+                    }
                 }
                 Button(r.isLegacy ? "Confirm…" : "Change…") { changing = true }
                     .buttonStyle(.link).font(.caption)

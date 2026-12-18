@@ -1953,5 +1953,10 @@
   "companion.disclosure.markSent": "Registrar como enviado",
   "companion.disclosure.markReceived": "Registrar como recibido",
   "slice.fa.rev.account": "La reversión está en otra cuenta distinta de la del movimiento que revierte",
-  "report.money.awaitingReview": "Rellenado automáticamente, pendiente de su revisión — no entra en las cifras anteriores hasta que lo acepte: %@."
+  "report.money.awaitingReview": "Rellenado automáticamente, pendiente de su revisión — no entra en las cifras anteriores hasta que lo acepte: %@.",
+  "terms.withOfficial": "%1$@ (%2$@)",
+  "terms.status.short": "Términos locales: borrador automático",
+  "terms.status.help": "Los términos profesionales locales que se muestran para %1$@ son un borrador automático y ningún profesional local los ha revisado.",
+  "terms.generic.identifier": "Número de identificación",
+  "terms.generic.accountNumber": "Número de cuenta"
 }

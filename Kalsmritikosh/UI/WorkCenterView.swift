@@ -448,7 +448,8 @@ public struct WorkCenterView: View {
                         .padding(.top, 2)
                 }
                 ForEach(op.fields.filter { !(vals[$0.key] ?? "").isEmpty }) { field in
-                    detailLine(field.label, field.displayValue(vals[field.key] ?? ""))
+                    detailLine(CaseTermText.workCenterField(field.label, defID: doc.defID, stepKey: op.key, fieldKey: field.key, caseID: doc.caseID),
+                               field.displayValue(vals[field.key] ?? ""))
                 }
                 ForEach(WCStepRef.decodeList(vals[WCReservedKey.refs])) { ref in
                     detailLine("Evidence", ref.detail.isEmpty ? ref.title : "\(ref.title) — \(ref.detail)")
@@ -977,7 +978,9 @@ public struct WorkCenterView: View {
     private func fieldInput(_ field: WCField, run: WCDocument, op: WCOperation, disabled: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
-                Text(field.label).font(.callout.weight(.medium))
+                // Owner 2026-12-18: a field naming a local identifier carries the case's own term ("Registration (CIN)").
+                Text(CaseTermText.workCenterField(field.label, defID: run.defID, stepKey: op.key, fieldKey: field.key, caseID: run.caseID))
+                    .font(.callout.weight(.medium))
                 if field.required {
                     Text("required")
                         .font(.caption2.weight(.semibold))

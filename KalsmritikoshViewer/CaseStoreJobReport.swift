@@ -70,9 +70,9 @@ extension CaseStore {
 
     /// A field's value as written in an output (and on the screens): choices in words, amounts at the currency's
     /// precision with the currency, evidence and records by their titles.
-    func displayValue(_ db: CaseSQL, _ f: CaseJobField, _ raw: String, _ lang: String) throws -> String {
+    func displayValue(_ db: CaseSQL, _ f: CaseJobField, _ raw: String, _ lang: String, country: String? = nil) throws -> String {
         switch f.type {
-        case .choice, .yesNo: return ProfessionalJobWords.choice(raw, language: lang)
+        case .choice, .yesNo: return ViewerTerms.choice(raw, country: country, language: lang)
         case .money:
             guard let m = CaseJobRules.money(raw) else { return raw }
             return m.currency + " " + FAMoney.format(m.value, currency: m.currency)
@@ -93,6 +93,8 @@ extension CaseStore {
         -> (lines: [CaseReportLine], problems: [CaseReportProblem], refs: [CaseReportFindingRef]) {
         let db = try ledger()
         var lines: [CaseReportLine] = [], problems: [CaseReportProblem] = [], refs: [CaseReportFindingRef] = []
+        // Owner 2026-12-18: field labels with the case's local terms, in the report's own language.
+        let country = try caseCountry(db, caseID)
         for id in d.jobRecordIDs {
             guard let r = try jobRecordRow(db, id, revision: nil, restrictedVisible: true), r.caseID == caseID, let def = r.definition else {
                 problems.append(.recordNotAccepted(id)); continue
@@ -115,9 +117,9 @@ extension CaseStore {
                         if let u = UUID(uuidString: e) { problems.append(.restrictedEvidence(u)) }
                     }
                 }
-                let shown = try displayValue(db, f, raw, lang)
+                let shown = try displayValue(db, f, raw, lang, country: country)
                 if shown.isEmpty { continue }
-                lines.append(.init(style: .body, text: ProfessionalJobWords.field(f.id, language: lang) + ": " + shown))
+                lines.append(.init(style: .body, text: ViewerTerms.field(f.id, country: country, language: lang) + ": " + shown))
             }
             for x in r.citations {
                 if hidingEvidence.contains(x.evidenceID.uuidString.uppercased()) { problems.append(.restrictedEvidence(x.evidenceID)); continue }
