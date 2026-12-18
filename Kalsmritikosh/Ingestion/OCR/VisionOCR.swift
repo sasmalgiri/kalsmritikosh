@@ -36,6 +36,17 @@ public protocol OCREngine: Sendable {
     func recognizePrinted(at url: URL) async -> [String]
     func recognizeHandwritten(at url: URL) async -> [String]
     func recognizeTable(at url: URL) async -> [[String]]
+    /// W3 (2026-12-18) — one region image read with its lines' boxes, each line in the orientation it reads best (an
+    /// upright page with a rotated stamp keeps both). Engines without boxes use the default (printed lines, no boxes).
+    func recognizeRegion(at url: URL) async -> OCRRegionReading
+}
+
+extension OCREngine {
+    /// Default for engines that report no boxes: the printed lines, compared with native text by their words alone.
+    public nonisolated func recognizeRegion(at url: URL) async -> OCRRegionReading {
+        let lines = await recognizePrinted(at: url).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        return OCRRegionReading(lines: lines.map { OCRLine(text: $0, confidence: -1, boundingBox: .zero) }, boxesKnown: false)
+    }
 }
 
 public actor VisionOCR: OCREngine {
@@ -290,6 +301,73 @@ public actor VisionOCR: OCREngine {
         #endif
     }
 
+    /// W3 (2026-12-18) — a line read in another orientation than the region's main one is kept only at or above this
+    /// recogniser score and with at least three letters or digits (a wrong orientation reads noise at low scores).
+    nonisolated static let secondaryOrientationMinimum: Float = 0.8
+
+    /// W3 (2026-12-18) — the region read per orientation: the main orientation as `recognizeLinesNow` picks it, then the
+    /// other orientations add lines in places the main reading left empty (a rotated stamp on an upright page). An
+    /// orientation not read in full is first probed with the fast recogniser, so an upright page costs little more.
+    @concurrent
+    public nonisolated func recognizeRegion(at url: URL) async -> OCRRegionReading {
+        let cache = ContentResults.current
+        let digest = cache == nil ? nil : ContentFingerprint.file(url)
+        if let cache, let digest,
+           let hit = await cache.lookup(digest: digest, kind: .ocr, producer: producerKey("regions"), origin: ContentResults.origin),
+           let lines = Self.decodeLines(hit) {
+            return OCRRegionReading(lines: lines, boxesKnown: true)
+        }
+        let reading = await PipelineStages.withPermit(.ocr) { recognizeRegionNow(at: url) }
+        if let cache, let digest, !reading.lines.isEmpty {
+            await cache.store(digest: digest, kind: .ocr, producer: producerKey("regions"), payload: Self.encodeLines(reading.lines),
+                              origin: ContentResults.origin)
+        }
+        return reading
+    }
+
+    private nonisolated func recognizeRegionNow(at url: URL) -> OCRRegionReading {
+        #if canImport(Vision) && canImport(AppKit)
+        guard let image = NSImage(contentsOf: url),
+              let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+        else { return .empty }
+        let orientations: [CGImagePropertyOrientation] = [.up, .right, .down, .left]
+        var passes: [CGImagePropertyOrientation: [OCRLine]] = [:]
+        var main: (orientation: CGImagePropertyOrientation, confidence: Float) = (.up, -1)
+        for orientation in orientations {
+            let lines = recognizeObservations(cgImage: cgImage, orientation: orientation, correct: true)
+            passes[orientation] = lines
+            let mean = lines.isEmpty ? 0 : lines.map(\.confidence).reduce(0, +) / Float(lines.count)
+            if mean > main.confidence { main = (orientation, mean) }
+            if orientation == .up, Self.readsUpright(lines: lines.count, confidence: mean) { break }
+        }
+        var kept: [OCRLine] = (passes[main.orientation] ?? []).map {
+            OCRLine(text: $0.text, confidence: $0.confidence, boundingBox: OrientedBox.storedFrame($0.boundingBox, orientation: main.orientation))
+        }
+        var names = Array(repeating: OrientedBox.name(main.orientation), count: kept.count)
+        func usable(_ l: OCRLine) -> Bool {
+            l.confidence >= Self.secondaryOrientationMinimum && l.text.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) }.count >= 3
+        }
+        func free(_ box: CGRect) -> Bool { !kept.contains { OrientedBox.sharedFraction($0.boundingBox, box) >= 0.3 } }
+        for orientation in orientations where orientation != main.orientation {
+            var lines = passes[orientation]
+            if lines == nil {
+                let probe = recognizeObservations(cgImage: cgImage, orientation: orientation, correct: false, level: .fast)
+                guard probe.contains(where: { usable($0) && free(OrientedBox.storedFrame($0.boundingBox, orientation: orientation)) }) else { continue }
+                lines = recognizeObservations(cgImage: cgImage, orientation: orientation, correct: true)
+            }
+            for l in lines ?? [] where usable(l) {
+                let box = OrientedBox.storedFrame(l.boundingBox, orientation: orientation)
+                guard free(box) else { continue }
+                kept.append(OCRLine(text: l.text, confidence: l.confidence, boundingBox: box))
+                names.append(OrientedBox.name(orientation))
+            }
+        }
+        return OCRRegionReading(lines: kept, boxesKnown: true, orientations: names)
+        #else
+        return .empty
+        #endif
+    }
+
     #if canImport(Vision)
     private nonisolated func overlap(_ a: CGRect, _ b: CGRect) -> CGFloat {
         let i = a.intersection(b)
@@ -303,10 +381,11 @@ public actor VisionOCR: OCREngine {
     private nonisolated func recognizeObservations(
         cgImage: CGImage,
         orientation: CGImagePropertyOrientation,
-        correct: Bool
+        correct: Bool,
+        level: VNRequestTextRecognitionLevel = .accurate
     ) -> [OCRLine] {
         let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .accurate
+        request.recognitionLevel = level
         request.recognitionLanguages = recognitionLanguages
         request.usesLanguageCorrection = correct
         if !customWords.isEmpty { request.customWords = customWords }

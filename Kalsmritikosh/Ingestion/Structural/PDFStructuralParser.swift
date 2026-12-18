@@ -12,6 +12,13 @@
 //  (PDFKit + Vision), no placeholder; word-level bboxes are a later refinement
 //  (the OCREngine boundary currently yields lines, not boxes).
 //
+//  W3 (owner 2026-12-18, OCR brief §2 rows 3–4) — a page with plausible native text is no longer taken as fully read
+//  before its pictures are examined: picture areas the text does not cover (and, for sparse text, drawn content outside
+//  it) are recognised region by region (PDFPageInspector); a recognised line repeating the native words in the same
+//  place is suppressed, a line where the native words differ is kept as a separate conflicting reading. Every page gets
+//  an explicit outcome (PageReadingOutcome, recorded as "pageOutcomes" metadata), reconciled against the page count;
+//  zero recognised words is "no text detected", never a blank page unless blankness is established.
+//
 
 import Foundation
 import os
@@ -30,7 +37,8 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
     /// instead of 144 dpi. The version change lets the existing re-processing path re-read each
     /// scanned PDF exactly once (bytes re-verified; changed output activated only if not worse).
     // Unified path IN-15 (owner 2026-11-22, round 2) — not tested yet. Bumped (logistics rows on scanned tables) so older PDFs refresh.
-    public nonisolated var parserVersion: String { ProductModuleFlags.isEnabled(.ocrUpgrade) ? "3" : "2" }
+    // W3 (2026-12-18) — bumped again: picture areas under native text are read and pages carry outcomes.
+    public nonisolated var parserVersion: String { ProductModuleFlags.isEnabled(.ocrUpgrade) ? "5" : "4" }
 
     private let ocr: any OCREngine
 
@@ -65,9 +73,12 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
         }
 
         var blocks: [EvidenceBlock] = []
-        var warnings: [ParserWarning] = []
         var ordinal = 0
         var ocrPages = 0
+        // W3 (2026-12-18) — every expected page gets an explicit outcome; a page whose object never came back is
+        // reconciled as "page missing", never skipped silently.
+        var recorded: [Int: PageOutcomeRecord] = [:]
+        let fixed = ReadingConfidenceBasis.fixedAttribute
 
         // Unified path PERF-19 (owner 2026-11-22, round 2) — not tested yet: pages are read in concurrent page
         // ranges (each range on its own PDFDocument over the same bytes), OCR per page bounded by the OCR
@@ -80,6 +91,7 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
             guard let read = reads[index] else { continue }
             let pageNumber = index + 1
             let native = read.native
+            recorded[pageNumber] = PageOutcomeRecord(page: pageNumber, outcome: read.outcome, methods: read.methods, detail: read.detail)
 
             if let paragraphs = read.nativeParagraphs {
                 for (p, np) in paragraphs.enumerated() {
@@ -93,6 +105,25 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
                     ))
                     ordinal += 1
                 }
+                // W3 — text recognised in a picture area of the same page, one block per line with its place on the
+                // page. A line repeating the native text in the same place was suppressed (never concatenated); a line
+                // whose place holds DIFFERENT native words is kept as a separate, conflicting reading for review.
+                if !read.regionLines.isEmpty { ocrPages += 1 }
+                for (i, line) in read.regionLines.enumerated() {
+                    var attrs = fixed
+                    attrs["readingRole"] = AnyCodable(.string(line.nativeText == nil ? "recognizedRegion" : "conflictingReading"))
+                    if let n = line.nativeText { attrs["nativeReading"] = AnyCodable(.string(n)) }
+                    if let o = line.orientation { attrs["orientation"] = AnyCodable(.string(o)) }
+                    blocks.append(EvidenceBlock(
+                        documentID: documentID, sourceVersionID: sourceVersionID, ordinal: ordinal,
+                        kind: .paragraph, rawText: line.text,
+                        locator: SourceLocator(page: pageNumber, boundingBox: line.rect.map { PDFBoxMath.array($0) },
+                                               paragraphIndex: paragraphs.count + i),
+                        extractionMethod: .ocr, extractionConfidence: ReadingConfidenceBasis.pdfRecognizedPage,
+                        attributes: attrs
+                    ))
+                    ordinal += 1
+                }
                 continue
             }
 
@@ -100,7 +131,6 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
             #if canImport(AppKit)
             let ocrText = read.ocrText
             let ocrGrid = read.ocrGrid
-            let recognitionFailed = read.recognitionFailed
             if !ocrText.isEmpty || !ocrGrid.isEmpty {
                 ocrPages += 1
                 for (p, para) in Self.paragraphize(ocrText).enumerated() {
@@ -108,7 +138,8 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
                         documentID: documentID, sourceVersionID: sourceVersionID, ordinal: ordinal,
                         kind: .paragraph, rawText: para,
                         locator: SourceLocator(page: pageNumber, paragraphIndex: p),
-                        extractionMethod: .ocr, extractionConfidence: 0.6
+                        extractionMethod: .ocr, extractionConfidence: ReadingConfidenceBasis.pdfRecognizedPage,
+                        attributes: fixed
                     ))
                     ordinal += 1
                 }
@@ -119,6 +150,7 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
                     let columnCount = ocrGrid.map(\.count).max() ?? 0
                     var tableAttributes: [String: AnyCodable] = ["rowCount": AnyCodable(.int(Int64(ocrGrid.count))),
                                                                  "columnCount": AnyCodable(.int(Int64(columnCount)))]
+                    tableAttributes.merge(fixed) { a, _ in a }
                     // Unified path IN-15 (owner 2026-11-22, round 2) — not tested yet. Logistics forms (Type-1 / Type-2) in
                     // scanned PDF pages carry their labelled, merged-column-filled rows too, as images already do.
                     if let mapped = LogisticsTableMapper.map(ocrGrid) {
@@ -131,22 +163,24 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
                         kind: .table,
                         rawText: "Table: \(ocrGrid.count) rows × \(columnCount) columns",
                         locator: SourceLocator(page: pageNumber),
-                        extractionMethod: .ocr, extractionConfidence: 0.7,
+                        extractionMethod: .ocr, extractionConfidence: ReadingConfidenceBasis.recognizedLineOrTable,
                         attributes: tableAttributes
                     )
                     blocks.append(tableBlock)
                     ordinal += 1
                     for (r, row) in ocrGrid.enumerated() {
                         let padded = row + Array(repeating: "", count: max(0, columnCount - row.count))
+                        var rowAttributes: [String: AnyCodable] = ["row": AnyCodable(.int(Int64(r))),
+                                                                   "cells": AnyCodable(.array(padded.map { .string($0) }))]
+                        rowAttributes.merge(fixed) { a, _ in a }
                         blocks.append(EvidenceBlock(
                             documentID: documentID, sourceVersionID: sourceVersionID,
                             parentBlockID: tableBlock.id,
                             ordinal: ordinal, kind: .tableRow,
                             rawText: padded.joined(separator: " | "),
                             locator: SourceLocator(page: pageNumber, row: r),
-                            extractionMethod: .ocr, extractionConfidence: 0.7,
-                            attributes: ["row": AnyCodable(.int(Int64(r))),
-                                         "cells": AnyCodable(.array(padded.map { .string($0) }))]
+                            extractionMethod: .ocr, extractionConfidence: ReadingConfidenceBasis.recognizedLineOrTable,
+                            attributes: rowAttributes
                         ))
                         ordinal += 1
                     }
@@ -154,50 +188,36 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
             } else if !native.isEmpty {
                 // OCR failed too — keep the (garbled) native text so the page is
                 // at least tracked and never silently dropped, flagged low.
-                warnings.append(ParserWarning(severity: .warning, code: "pdf.mojibake_kept",
-                                              message: "Page \(pageNumber): native text looks garbled and OCR yielded nothing; kept as low-confidence."))
                 blocks.append(EvidenceBlock(
                     documentID: documentID, sourceVersionID: sourceVersionID, ordinal: ordinal,
                     kind: .paragraph, rawText: native,
                     locator: SourceLocator(page: pageNumber, paragraphIndex: 0),
-                    extractionMethod: .native, extractionConfidence: 0.2
+                    extractionMethod: .native, extractionConfidence: ReadingConfidenceBasis.garbledTextKept,
+                    attributes: fixed
                 ))
                 ordinal += 1
-            } else if recognitionFailed {
-                // Case bench 2026-10-20: text recognition itself failed (a full disk, a busy
-                // Neural Engine) and the page was recorded as blank — a scanned decision
-                // came out with no text and nothing said so. A failed read is lost content.
-                warnings.append(ParserWarning(severity: .error, code: "pdf.ocr_failed",
-                                              message: "Page \(pageNumber): text recognition failed; re-extract this document to read it."))
-            } else {
-                // A page with no native text and nothing from OCR is (almost
-                // always) genuinely blank — an informational note, NOT lost
-                // content. Recorded for provenance but must not downgrade a
-                // document whose other pages extracted faithfully.
-                warnings.append(ParserWarning(severity: .info, code: "pdf.empty_page",
-                                              message: "Page \(pageNumber): no extractable text."))
             }
+            // Otherwise nothing was read: the page's outcome (render failed, recognition failed, no text detected, or
+            // an established blank page) is recorded above and becomes its warning below.
             #endif
         }
 
-        // Only genuine content degradation/loss (.warning/.error — e.g. a page
-        // kept as low-confidence mojibake) downgrades to .partial. Informational
-        // notes such as a blank page (.info) do NOT: the pages we extracted are
-        // faithful, and flagging the whole document "partial" would make the
-        // confidence layer under-trust a complete extraction.
-        let degraded = warnings.contains { $0.severity == .warning || $0.severity == .error }
-        let ocrFailed = warnings.contains { $0.code == "pdf.ocr_failed" }
-        let status: ExtractionStatus = blocks.isEmpty
-            ? (ocrFailed ? .failed : .empty)
-            : (degraded ? .partial : .complete)
+        // W3 — expected pages reconciled against what came back; each page that needs review carries its warning.
+        // Only an established blank page is informational; "no text detected", a picture that gave no text, a skipped,
+        // failed or missing page all keep the document from being "complete" (the pages that were read stay faithful).
+        let records = PageOutcomeLedger.reconcile(expectedPages: document.pageCount, recorded: recorded)
+        let warnings = records.compactMap { PageOutcomeLedger.warning(prefix: "pdf", $0) }
+        let status = PageOutcomeLedger.status(hasContent: !blocks.isEmpty, records: records)
+        var metadata: [String: AnyCodable] = [
+            "pageCount": AnyCodable(.int(Int64(document.pageCount))),
+            "ocrPagesUsed": AnyCodable(.int(Int64(ocrPages)))
+        ]
+        metadata.merge(PageOutcomeLedger.metadata(records)) { a, _ in a }
         return ParsedDocument(
             id: documentID, logicalSourceID: logicalSourceID, sourceVersionID: sourceVersionID,
             filename: filename, detectedType: .pdf, mimeType: "application/pdf",
             contentHash: hash,
-            metadata: [
-                "pageCount": AnyCodable(.int(Int64(document.pageCount))),
-                "ocrPagesUsed": AnyCodable(.int(Int64(ocrPages)))
-            ],
+            metadata: metadata,
             blocks: blocks, warnings: warnings, extractionStatus: status
         )
         #else
@@ -209,6 +229,14 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
 
     /// One page's reading (PERF-19: computed inside a page-range task).
     struct NativeParagraph: Sendable { let text: String; let box: [Double]? }
+    /// W3 — a line recognised in a picture area of a page that has native text (page space box when known).
+    struct RegionLine: Sendable, Equatable {
+        let text: String
+        let rect: CGRect?
+        /// The native words in the same place when they differ (a conflicting reading); nil for new text.
+        let nativeText: String?
+        let orientation: String?
+    }
     struct PageRead: Sendable {
         var native: String
         /// The page's paragraphs with their boxes when the native layer is used; nil when it was OCR'd.
@@ -216,12 +244,19 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
         var ocrText: String = ""
         var ocrGrid: [[String]] = []
         var recognitionFailed = false
+        /// W3 — recognised lines from picture areas not covered by the native text (native pages only).
+        var regionLines: [RegionLine] = []
+        /// W3 — what was established about the page.
+        var outcome: PageReadingOutcome = .nativeText
+        var methods: [String] = ["native"]
+        var detail: String?
     }
 
     #if canImport(PDFKit)
     static func readPage(_ page: PDFPage, ocr: any OCREngine) async -> PageRead {
         let native = page.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        if !native.isEmpty && !PDFLoader.looksLikeMojibake(native) {
+        // W3 — the plausibility check applies to short text too (a heading of a few words can be garbled).
+        if !native.isEmpty && !PDFPageInspector.looksImplausible(native) {
             // PAR-004 — resolve each paragraph's page-region box for exact-highlight
             // citations. Best-effort: a nil box just omits the region (page still cited).
             let pageString = page.string ?? native
@@ -230,19 +265,109 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
             for para in paragraphize(native) {
                 out.append(NativeParagraph(text: para, box: paragraphBox(para, in: pageString, from: &searchStart, page: page)))
             }
-            return PageRead(native: native, nativeParagraphs: out)
+            var read = PageRead(native: native, nativeParagraphs: out)
+            #if canImport(AppKit)
+            await readUncoveredRegions(page, native: native, ocr: ocr, into: &read)
+            #endif
+            return read
         }
-        var read = PageRead(native: native, nativeParagraphs: nil)
+        var read = PageRead(native: native, nativeParagraphs: nil, methods: [])
         #if canImport(AppKit)
         // N8 — this page's own recognitions, not the process-wide count.
         let pageTally = VisionPerform.Tally()
-        let (text, grid) = await VisionPerform.tallying(pageTally) { await renderAndOCR(page: page, ocr: ocr) }
-        read.ocrText = text
-        read.ocrGrid = grid
+        let result = await VisionPerform.tallying(pageTally) { await renderAndOCR(page: page, ocr: ocr) }
+        read.ocrText = result.text
+        read.ocrGrid = result.grid
         read.recognitionFailed = pageTally.failed > 0
+        if !result.text.isEmpty || !result.grid.isEmpty {
+            read.outcome = .recognized
+            read.methods = ["ocr"]
+        } else if !native.isEmpty {
+            read.outcome = .garbledUnresolved
+            read.methods = ["native"]
+            read.detail = !result.rendered ? "renderFailed" : (read.recognitionFailed ? "recognitionFailed" : nil)
+        } else if !result.rendered {
+            read.outcome = .renderFailed
+        } else if read.recognitionFailed {
+            read.outcome = .recognitionFailed
+        } else {
+            // A page is called empty only when that is established: no picture on it and nothing drawn. Zero words from
+            // the recogniser alone is "no text detected" (a grey box, a photograph, faint handwriting).
+            let blank = PDFPageInspector.rasterRegions(of: page).isEmpty
+                && (PDFPageInspector.inkFraction(page: page, excluding: []) ?? 1) <= 0.0002
+            read.outcome = blank ? .emptyPage : .noTextDetected
+        }
+        #else
+        read.outcome = native.isEmpty ? .recognitionSkipped : .garbledUnresolved
+        read.detail = native.isEmpty ? "noRecognizerOnThisPlatform" : nil
         #endif
         return read
     }
+
+    #if canImport(AppKit)
+    /// W3 — a page with plausible native text: find picture areas the text does not cover (or, for sparse text, drawn
+    /// content outside it), recognise each area with its own orientation search, and keep only what the native text
+    /// does not already hold in the same place.
+    static func readUncoveredRegions(_ page: PDFPage, native: String, ocr: any OCREngine, into read: inout PageRead) async {
+        let lines = PDFPageInspector.nativeLines(of: page)
+        let pageBox = page.bounds(for: .mediaBox)
+        var regions = PDFPageInspector.uncoveredRasterRegions(raster: PDFPageInspector.rasterRegions(of: page),
+                                                              nativeRects: lines.map(\.rect), pageBox: pageBox)
+        var sparseInk = false
+        if regions.isEmpty, native.count < PDFPageInspector.sparseTextBelow,
+           let ink = PDFPageInspector.inkFraction(page: page, excluding: lines.map(\.rect)),
+           ink >= PDFPageInspector.inkFractionForRecognition {
+            regions = [pageBox]
+            sparseInk = true
+        }
+        guard !regions.isEmpty else { return }
+        let dpi: CGFloat = ProductModuleFlags.isEnabled(.ocrUpgrade) ? 300 : 144
+        let tally = VisionPerform.Tally()
+        var renderFailed = false, unreadPicture = false
+        var kept: [RegionLine] = []
+        for region in regions {
+            guard let png = PDFPageInspector.renderRegionPNG(page: page, region: region, dpi: dpi) else {
+                renderFailed = true
+                continue
+            }
+            defer { SecureStaging.remove(png.directory) }
+            let reading = await VisionPerform.tallying(tally) { await ocr.recognizeRegion(at: png.url) }
+            var regionHadText = false
+            for (i, line) in reading.lines.enumerated() {
+                let text = line.text.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !text.isEmpty else { continue }
+                regionHadText = true
+                let rect = reading.boxesKnown ? PDFPageInspector.pageRect(normalized: line.boundingBox, in: region) : nil
+                let orientation = i < reading.orientations.count ? reading.orientations[i] : nil
+                // Overlapping regions can read the same line twice: kept once.
+                let mine = PDFPageInspector.comparable(text)
+                if kept.contains(where: { PDFPageInspector.comparable($0.text) == mine
+                    && ($0.rect == nil || rect == nil || OrientedBox.sharedFraction($0.rect ?? .zero, rect ?? .zero) >= 0.3) }) { continue }
+                switch PDFPageInspector.classify(text, rect: rect, nativeLines: lines, nativeText: native) {
+                case .duplicate: continue
+                case .new: kept.append(RegionLine(text: text, rect: rect, nativeText: nil, orientation: orientation))
+                case .conflict(let nativeText):
+                    kept.append(RegionLine(text: text, rect: rect, nativeText: nativeText, orientation: orientation))
+                }
+            }
+            if !regionHadText, !sparseInk, PDFPageInspector.isSubstantial(region, pageBox: pageBox) { unreadPicture = true }
+        }
+        read.regionLines = kept
+        read.recognitionFailed = tally.failed > 0
+        if !kept.isEmpty { read.methods = ["native", "ocr"] }
+        if tally.failed > 0 {
+            read.outcome = .recognitionFailed
+            read.detail = "pictureArea"
+        } else if renderFailed {
+            read.outcome = .renderFailed
+            read.detail = "pictureArea"
+        } else if unreadPicture {
+            read.outcome = .visualOnly
+        } else {
+            read.outcome = kept.isEmpty ? .nativeText : .nativeAndRecognized
+        }
+    }
+    #endif
     #endif
 
     private static func empty(_ id: UUID, _ logical: UUID, _ version: UUID, _ filename: String,
@@ -290,20 +415,32 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
     /// Render a page upright (PDFKit's own rasterizer honors /Rotate) and OCR it.
     /// Mirrors the legacy PDFLoader render path; a tabular grid is appended when
     /// the page is genuinely a table.
-    private static func renderAndOCR(page: PDFPage, ocr: any OCREngine) async -> (text: String, grid: [[String]]) {
+    /// W3: `rendered` is false when the page could not be rendered or staged (a render failure, not a blank page).
+    private static func renderAndOCR(page: PDFPage, ocr: any OCREngine) async -> (text: String, grid: [[String]], rendered: Bool) {
         let bounds = page.bounds(for: .mediaBox)
         let scale: CGFloat = ProductModuleFlags.isEnabled(.ocrUpgrade) ? 300.0 / 72.0 : 2.0
         let size = NSSize(width: bounds.width * scale, height: bounds.height * scale)
-        guard size.width > 1, size.height > 1 else { return ("", []) }
+        guard size.width > 1, size.height > 1 else { return ("", [], false) }
         let image = page.thumbnail(of: size, for: .mediaBox)
 
-        let tmp = FileManager.default.temporaryDirectory
-            .appendingPathComponent("kalsmritikosh-pdfstruct-\(UUID().uuidString).png")
         guard let tiff = image.tiffRepresentation,
               let rep = NSBitmapImageRep(data: tiff),
-              let png = rep.representation(using: .png, properties: [:]) else { return ("", []) }
-        do { try png.write(to: tmp) } catch { return ("", []) }
-        defer { try? FileManager.default.removeItem(at: tmp) }
+              let png = rep.representation(using: .png, properties: [:]) else {
+            KalsmritikoshLog.ingestion.error("PDF page not rendered for recognition")
+            return ("", [], false)
+        }
+        // ALCOA ALC-15 (as the PDF loader) — the page image is staged owner-only and removed after recognition.
+        let stage: URL
+        do { stage = try SecureStaging.makeDirectory("ocrpage-") } catch {
+            KalsmritikoshLog.ingestion.error("OCR page image not staged: \(error.localizedDescription, privacy: .private)")
+            return ("", [], false)
+        }
+        defer { SecureStaging.remove(stage) }
+        let tmp = stage.appendingPathComponent("page.png")
+        do { try SecureStaging.write(png, to: tmp) } catch {
+            KalsmritikoshLog.ingestion.error("OCR page image not written: \(error.localizedDescription, privacy: .private)")
+            return ("", [], false)
+        }
 
         // C-6b — the grid returns STRUCTURED, not flattened to TSV prose:
         // the caller emits .table/.tableRow blocks (the same shape the image
@@ -312,8 +449,8 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
         let printed = (await ocr.recognizePrinted(at: tmp)).joined(separator: "\n")
         let grid = await ocr.recognizeTable(at: tmp)
         let columnCount = grid.map(\.count).max() ?? 0
-        guard grid.count >= 2, columnCount >= 2 else { return (printed, []) }
-        return (printed, grid)
+        guard grid.count >= 2, columnCount >= 2 else { return (printed, [], true) }
+        return (printed, grid, true)
     }
     #endif
 }

@@ -86,6 +86,95 @@ nonisolated enum ScanRescue {
         return [(1, OutboundImage(mediaType: "image/jpeg", data: jpeg, label: "page 1"), sha256(jpeg))]
     }
 
+    // MARK: - W3 (owner 2026-12-18): a chosen page range, exact omissions, counts kept apart
+
+    /// The pages one rescue sends: the chosen range (default: from page 1) less pages already read, at most `maxPages`;
+    /// every other page is listed with why it is left out, and `continuesAt` names where the next request starts. A
+    /// request for page 41 sends page 41 only — never pages 1–40 again.
+    struct RescuePlan: Equatable, Sendable {
+        let totalPages: Int
+        let pages: [Int]
+        let omitted: [AIPageReadingPlan.Omission]
+        let continuesAt: Int?
+    }
+
+    static func plan(totalPages: Int, range: ClosedRange<Int>? = nil, alreadyRead: Set<Int> = [], limit: Int = maxPages) -> RescuePlan {
+        guard totalPages > 0 else { return RescuePlan(totalPages: 0, pages: [], omitted: [], continuesAt: nil) }
+        var pages: [Int] = []
+        var omitted: [AIPageReadingPlan.Omission] = []
+        var continuesAt: Int?
+        for page in 1...totalPages {
+            if let range, !range.contains(page) { omitted.append(.init(page: page, reason: .outsideRange)); continue }
+            if alreadyRead.contains(page) { omitted.append(.init(page: page, reason: .alreadyRead)); continue }
+            if pages.count >= limit {
+                omitted.append(.init(page: page, reason: .nextPass))
+                if continuesAt == nil { continuesAt = page }
+                continue
+            }
+            pages.append(page)
+        }
+        return RescuePlan(totalPages: totalPages, pages: pages, omitted: omitted, continuesAt: continuesAt)
+    }
+
+    /// How many pages a file has (an image is one page), from its bytes.
+    static func pageCount(bytes: Data, isPDF: Bool) -> Int {
+        isPDF ? (PDFDocument(data: bytes)?.pageCount ?? 0) : (NSImage(data: bytes) == nil ? 0 : 1)
+    }
+
+    /// What one rescue run produced: each returned page's text, the counts kept apart, and the pages a failed request
+    /// left unread (retried by asking for them again — the pages that came back are not resent).
+    struct RescueRun: Sendable, Equatable {
+        var texts: [Int: String] = [:]
+        var counts = AIPageReadingPlan.ReadingCounts()
+        var failedPages: [Int] = []
+    }
+
+    /// Send the planned page images in batches of `pagesPerRequest` through `send` (the provider; tests pass a mock) and
+    /// split each reply by its "=== page N ===" markers. Only the planned pages are ever sent.
+    static func run(images: [(page: Int, image: OutboundImage)],
+                    send: @Sendable ([OutboundImage]) async throws -> String) async -> RescueRun {
+        var run = RescueRun()
+        var sent: [Int] = []
+        for start in stride(from: 0, to: images.count, by: pagesPerRequest) {
+            if Task.isCancelled { break }
+            let batch = Array(images[start..<min(start + pagesPerRequest, images.count)])
+            let pages = batch.map(\.page)
+            sent += pages
+            do {
+                let reply = try await send(batch.map(\.image))
+                for (page, text) in AIPageReadingPlan.split(reply, pages: pages) { run.texts[page] = text }
+                run.failedPages += pages.filter { run.texts[$0] == nil }
+            } catch {
+                KalsmritikoshLog.app.error("Read with AI: a batch failed (its pages can be asked for again): \(OnlineFailure.scrubbed(String(describing: error)), privacy: .public)")
+                run.failedPages += pages
+            }
+        }
+        run.counts = .of(sent: sent, replies: run.texts)
+        return run
+    }
+
+    /// The transcription text for a page-range rescue: the header names exactly which pages were read, which were left
+    /// out and why, and the counts; then each returned page under its own marker.
+    static func document(original: URL, originalSHA256: String, provider: String, model: String,
+                         plan: RescuePlan, run: RescueRun, at date: Date) -> String {
+        let df = ISO8601DateFormatter()
+        var head = """
+        AI TRANSCRIPTION — NOT THE ORIGINAL DOCUMENT
+        Original file: \(original.lastPathComponent)
+        Original SHA-256: \(originalSHA256)
+        Read by: \(provider), model \(model), on \(df.string(from: date))
+        Pages sent: \(plan.pages.isEmpty ? "none" : AIPageReadingPlan.rangeText(plan.pages)) of \(plan.totalPages)
+        Counts: \(run.counts.summary)
+        """
+        let byReason = AIPageReadingPlan.Selection(pages: plan.pages, omitted: plan.omitted, continuesAt: plan.continuesAt).omissionSummary
+        for line in byReason { head += "\nNot sent — \(line)" }
+        if !run.failedPages.isEmpty { head += "\nNo usable reply for \(AIPageReadingPlan.rangeText(run.failedPages)); ask for those pages again." }
+        if let next = plan.continuesAt { head += "\nThe next request continues at page \(next)." }
+        head += "\nThis text was produced by an AI model from page images; check every quotation, name, number and date against the original before relying on it. [illegible] and [uncertain: …] mark what the model could not read with confidence.\n\n"
+        let body = run.texts.keys.sorted().map { "=== page \($0) ===\n\(run.texts[$0] ?? "")" }.joined(separator: "\n\n")
+        return head + body + "\n"
+    }
+
     static func jpeg(_ image: NSImage, fit: CGFloat? = nil) -> Data? {
         guard var cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
         if let fit, CGFloat(max(cg.width, cg.height)) > fit {

@@ -199,7 +199,11 @@ public nonisolated struct ExtractionProvenance: Sendable, Hashable {
         if let extractedAt { out.append("Extracted \(extractedAt.formatted(date: .abbreviated, time: .shortened))") }
         if let sourceVersionID { out.append("Source version \(sourceVersionID.uuidString.prefix(8))") }
         if let language { out.append("Language: \(language)") }
-        if let confidence, kind != .original, method != nil { out.append("Recognition confidence: \(Int((confidence * 100).rounded())) %") }
+        // W3 (owner 2026-12-18) — the stored value for recognised text is a fixed working value the reader sets (0.6 for a
+        // scanned page, 0.7 for an image line), not a measured accuracy: it is never shown as a percentage.
+        if confidence != nil, kind != .original, method != nil {
+            out.append("Recognition accuracy: not measured — check the words against the original")
+        }
         if let coverage { out.append("Coverage: \(coverage)") }
         return out
     }

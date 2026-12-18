@@ -112,7 +112,9 @@ struct ExactSourceExtractionTests {
         let r = try #require(try await repo.provenance(blockID: scanned.id))
         #expect(r.kind == .recognized && !r.isOriginalWording && r.method == .ocr)
         #expect(r.engine?.hasPrefix("Apple Vision text recognition, revision") == true, "\(r.engine ?? "-")")
-        #expect(r.confidence == 0.6 && r.lines.contains { $0.contains("Recognition confidence: 60") })
+        // W3 (2026-12-18): the fixed 0.6 is kept for ranking but never shown as a measured accuracy.
+        #expect(r.confidence == 0.6 && r.lines.contains { $0.contains("Recognition accuracy: not measured") })
+        #expect(!r.lines.contains { $0.contains("60 %") || $0.contains("60%") })
         #expect(r.kind.badge != o.kind.badge, "the badge text differs for original and recognised words")
 
         // A citation that names only the version and the words resolves to the passage holding them.

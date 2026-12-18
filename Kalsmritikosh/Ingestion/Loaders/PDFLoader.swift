@@ -223,8 +223,31 @@ public nonisolated struct PDFLoader: Ingestor {
         // looks like mojibake (PDFs with reversed font encoding or
         // broken CMaps return non-empty but unreadable strings like
         // "JADIGUL ОЙ АІДИІ" / "qтБ32-9" — observed on Final POA.pdf).
-        if !nativeText.isEmpty && !looksLikeMojibake(nativeText) {
+        // W3 (owner 2026-12-18) — the garbling check covers short text too (`looksLikeMojibake` alone passes anything
+        // under 40 characters), and plausible native text no longer ends the page: picture areas it does not cover (a
+        // scanned body under a typed heading, a stamp) are recognised, and only lines the native text does not already
+        // hold in the same place are added — never a duplicate amount; a different reading of the same place is kept,
+        // labelled, beside the native text for review.
+        if !nativeText.isEmpty && !PDFPageInspector.looksImplausible(nativeText) {
+            #if canImport(AppKit)
+            var probe = PDFStructuralParser.PageRead(native: nativeText, nativeParagraphs: [])
+            await PDFStructuralParser.readUncoveredRegions(page, native: nativeText, ocr: ocr, into: &probe)
+            let failed = probe.recognitionFailed ? 1 : 0
+            guard !probe.regionLines.isEmpty else {
+                return PageRead(text: nativeText, ocrUsed: false, failedRecognitions: failed)
+            }
+            var text = nativeText
+            for line in probe.regionLines {
+                if let differing = line.nativeText {
+                    text += "\n[Recognised in a picture on this page; the page text there reads “\(differing)”] \(line.text)"
+                } else {
+                    text += "\n" + line.text
+                }
+            }
+            return PageRead(text: text, ocrUsed: true, failedRecognitions: failed)
+            #else
             return PageRead(text: nativeText, ocrUsed: false, failedRecognitions: 0)
+            #endif
         }
         #if canImport(AppKit)
         // OCR output with no letter or digit (a table pass that returned separators only, a

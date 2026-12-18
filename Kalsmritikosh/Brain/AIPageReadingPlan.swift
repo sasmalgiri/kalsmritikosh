@@ -21,15 +21,121 @@ public nonisolated enum AIPageReadingPlan {
 
     /// The pages (1-based) to read from images, in order, leaving out pages already read.
     public static func pages(report: SourceReadingReport, level: PrecisionChecks.Level, alreadyRead: Set<Int>) -> [Int] {
-        let candidates: [Int]
-        switch level {
-        case .full:
-            let count = max(report.pageCount ?? 0, report.pages.map(\.page).max() ?? 0)
-            candidates = count > 0 ? Array(1...count) : []
-        case .standard:
-            candidates = report.pages.filter { $0.state != .read }.map(\.page)
+        select(report: report, level: level, alreadyRead: alreadyRead).pages
+    }
+
+    // MARK: - W3 (owner 2026-12-18): a chosen page range, exact omissions, continuation
+
+    /// Why a page of the document is not in this pass.
+    public enum OmissionReason: String, Sendable, Equatable, CaseIterable {
+        /// Outside the page range the person chose.
+        case outsideRange
+        /// Already read from its image (not sent and paid for again).
+        case alreadyRead
+        /// Read well from the document's own text (Standard reads only the pages the Mac read poorly).
+        case readWell
+        /// Sent too often in this launch without coming back marked (L4).
+        case sentTooOften
+        /// Over the per-pass limit: the next pass starts here.
+        case nextPass
+
+        public var label: String {
+            switch self {
+            case .outsideRange: return "outside the chosen pages"
+            case .alreadyRead: return "already read by the AI"
+            case .readWell: return "read well from the document's own text"
+            case .sentTooOften: return "sent twice already in this session — waits until the app is next opened"
+            case .nextPass: return "over the limit for one pass — read in the next pass"
+            }
         }
-        return Array(candidates.filter { $0 >= 1 && !alreadyRead.contains($0) }.sorted().prefix(maxPagesPerDocument))
+    }
+
+    public struct Omission: Sendable, Equatable {
+        public let page: Int
+        public let reason: OmissionReason
+        public init(page: Int, reason: OmissionReason) { self.page = page; self.reason = reason }
+    }
+
+    /// One pass: the pages to send, every other page of the document with the reason it is left out, and where the next
+    /// pass continues (nil when nothing is left).
+    public struct Selection: Sendable, Equatable {
+        public let pages: [Int]
+        public let omitted: [Omission]
+        public let continuesAt: Int?
+
+        /// The omissions as page ranges per reason, e.g. "pages 1–40: outside the chosen pages".
+        public var omissionSummary: [String] {
+            OmissionReason.allCases.compactMap { reason in
+                let list = omitted.filter { $0.reason == reason }.map(\.page)
+                guard !list.isEmpty else { return nil }
+                return "\(AIPageReadingPlan.rangeText(list)): \(reason.label)"
+            }
+        }
+    }
+
+    /// The pass for a document: the candidates of the level (Standard: pages that may hold unread material; Highest
+    /// Precision: every page), only inside `range` when one is chosen, leaving out pages already read and pages sent too
+    /// often, at most `limit` pages. A request for page 41 sends page 41 only — never pages 1–40 again.
+    public static func select(report: SourceReadingReport, level: PrecisionChecks.Level, alreadyRead: Set<Int>,
+                              range: ClosedRange<Int>? = nil, exhausted: Set<Int> = [],
+                              limit: Int = maxPagesPerDocument) -> Selection {
+        let count = max(report.pageCount ?? 0, report.pages.map(\.page).max() ?? 0)
+        guard count > 0 else { return Selection(pages: [], omitted: [], continuesAt: nil) }
+        let poorlyRead = Set(report.pages.filter(\.mayHoldUnreadMaterial).map(\.page))
+        var pages: [Int] = []
+        var omitted: [Omission] = []
+        var continuesAt: Int?
+        for page in 1...count {
+            if let range, !range.contains(page) { omitted.append(Omission(page: page, reason: .outsideRange)); continue }
+            if alreadyRead.contains(page) { omitted.append(Omission(page: page, reason: .alreadyRead)); continue }
+            if level == .standard, !poorlyRead.contains(page) { omitted.append(Omission(page: page, reason: .readWell)); continue }
+            if exhausted.contains(page) { omitted.append(Omission(page: page, reason: .sentTooOften)); continue }
+            if pages.count >= limit {
+                omitted.append(Omission(page: page, reason: .nextPass))
+                if continuesAt == nil { continuesAt = page }
+                continue
+            }
+            pages.append(page)
+        }
+        return Selection(pages: pages, omitted: omitted, continuesAt: continuesAt)
+    }
+
+    /// Pages kept apart from what came back: sent, returned (the reply marked them), usable (with text) and reviewed
+    /// (a person approved the reading — never counted here; the review records it).
+    public struct ReadingCounts: Sendable, Equatable {
+        public var sent: Int
+        public var returned: Int
+        public var usable: Int
+        public var reviewed: Int
+        public init(sent: Int = 0, returned: Int = 0, usable: Int = 0, reviewed: Int = 0) {
+            self.sent = sent; self.returned = returned; self.usable = usable; self.reviewed = reviewed
+        }
+
+        public static func of(sent: [Int], replies: [Int: String], reviewed: Set<Int> = []) -> ReadingCounts {
+            let sentSet = Set(sent)
+            let returned = replies.keys.filter(sentSet.contains)
+            let usable = returned.filter { !(replies[$0] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            return ReadingCounts(sent: sentSet.count, returned: returned.count, usable: usable.count,
+                                 reviewed: reviewed.intersection(usable).count)
+        }
+
+        public var summary: String {
+            "\(sent) page\(sent == 1 ? "" : "s") sent · \(returned) returned · \(usable) usable · \(reviewed) reviewed"
+        }
+    }
+
+    /// "page 4", "pages 1–40", "pages 1–3, 7, 9–12".
+    public static func rangeText(_ pages: [Int]) -> String {
+        let sorted = Array(Set(pages)).sorted()
+        guard !sorted.isEmpty else { return "no pages" }
+        var parts: [String] = []
+        var start = sorted[0], previous = sorted[0]
+        for p in sorted.dropFirst() + [Int.max] {
+            if p == previous + 1 { previous = p; continue }
+            parts.append(start == previous ? "\(start)" : "\(start)–\(previous)")
+            start = p; previous = p
+        }
+        return (sorted.count == 1 ? "page " : "pages ") + parts.joined(separator: ", ")
     }
 
     // MARK: - L4: the page re-send loop

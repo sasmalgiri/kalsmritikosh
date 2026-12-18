@@ -41,9 +41,23 @@ public nonisolated struct PageReadingStatus: Sendable, Equatable, Identifiable {
     public let page: Int
     public let state: PageReadingState
     public let blockCount: Int
-    /// The lowest extraction confidence among the page's blocks (nil when it has none).
+    /// The lowest extraction confidence among the page's blocks (nil when it has none). A fixed working value for
+    /// recognised text — never shown as a measured accuracy (ReadingConfidenceBasis).
     public let lowestConfidence: Double?
+    /// W3 (2026-12-18) — what the reader established about the page, when it recorded it (nil for older readings).
+    public var outcome: PageReadingOutcome? = nil
     public var id: Int { page }
+
+    /// Whether the page may hold material the text does not show: its text state, or a recorded outcome that needs
+    /// review (a picture that gave no text, a failed render or recognition, a skipped or missing page). An established
+    /// blank page does not.
+    public var mayHoldUnreadMaterial: Bool {
+        if let outcome {
+            if outcome == .emptyPage, state == .noTextFound { return false }
+            if outcome.needsReview { return true }
+        }
+        return state.mayHoldUnreadMaterial
+    }
 }
 
 /// Why a version has no page-level account at all.
@@ -66,7 +80,7 @@ public nonisolated struct SourceReadingReport: Sendable, Equatable {
     public let structuralState: String?
 
     /// The pages that may hold unread material.
-    public var uncertainOrUnread: [PageReadingStatus] { pages.filter(\.state.mayHoldUnreadMaterial) }
+    public var uncertainOrUnread: [PageReadingStatus] { pages.filter(\.mayHoldUnreadMaterial) }
 
     /// Whether the investigator should re-read or inspect the original.
     public var needsAttention: Bool { limit != nil || !uncertainOrUnread.isEmpty }
@@ -76,12 +90,22 @@ public nonisolated struct SourceReadingReport: Sendable, Equatable {
         if limit == .notRead {
             return "\(filename) was not read (\(structuralState ?? "no text recorded")). Its contents are unknown — finding nothing in it proves nothing. Re-read it or open the original."
         }
-        let none = pages.filter { $0.state == .noTextFound }.map(\.page)
-        let unsure = pages.filter { $0.state == .recognizedUncertain || $0.state == .garbledText }.map(\.page)
+        // W3 — pages whose recorded outcome is specific (a failed render or recognition, a skip, a missing page, a picture
+        // that gave no text, an established blank page) are named with that outcome, not folded into "no text found".
+        let specific: Set<PageReadingOutcome> = [.renderFailed, .recognitionFailed, .recognitionSkipped, .pageMissing, .visualOnly, .emptyPage]
+        let named = pages.filter { $0.outcome.map(specific.contains) == true }
+        let none = pages.filter { $0.state == .noTextFound && !named.map(\.page).contains($0.page) }.map(\.page)
+        let unsure = pages.filter { ($0.state == .recognizedUncertain || $0.state == .garbledText) && !named.map(\.page).contains($0.page) }.map(\.page)
         var parts: [String] = []
         if !none.isEmpty { parts.append("no text was found on \(Self.pageList(none))") }
         if !unsure.isEmpty { parts.append("\(Self.pageList(unsure)) \(unsure.count == 1 ? "was" : "were") read with low certainty (recognised from an image, or garbled) and may contain misread words") }
+        for outcome in PageReadingOutcome.allCases where specific.contains(outcome) && outcome != .emptyPage {
+            let list = named.filter { $0.outcome == outcome }.map(\.page)
+            if !list.isEmpty { parts.append("\(Self.pageList(list)): \(outcome.label.prefix(1).lowercased() + outcome.label.dropFirst())") }
+        }
         if parts.isEmpty {
+            let blank = named.filter { $0.outcome == .emptyPage }.map(\.page)
+            if !blank.isEmpty, limit == nil { return "\(filename): \(Self.pageList(blank)) \(blank.count == 1 ? "is" : "are") blank (nothing drawn on the page)." }
             return limit == .pageCountUnknown
                 ? "\(filename): the reader did not record its page count, so a page with no text would not be listed. Open the original to be sure."
                 : nil
@@ -118,6 +142,8 @@ public nonisolated struct SourcePageReadingService: Sendable {
         let type = SourceType(rawValue: v.string(1) ?? "") ?? .unknown
         let structural = v.string(3)
         var pageCount = Self.pageCount(fromMetadata: v.string(2))
+        // W3 — the outcomes the reader recorded per page (none for older readings).
+        let outcomes = Dictionary(PageOutcomeLedger.records(fromMetadataJSON: v.string(2)).map { ($0.page, $0.outcome) }) { a, _ in a }
         if pageCount == nil, type.category == .image { pageCount = 1 }   // an image is one page
 
         let rows = try await database.query("""
@@ -126,7 +152,7 @@ public nonisolated struct SourcePageReadingService: Sendable {
             """, [.uuid(sourceVersionID)])
         guard !rows.isEmpty else {
             return SourceReadingReport(sourceVersionID: sourceVersionID, filename: filename, pageCount: pageCount,
-                                       pages: pageCount.map { n in (1...max(1, n)).map { PageReadingStatus(page: $0, state: .noTextFound, blockCount: 0, lowestConfidence: nil) } } ?? [],
+                                       pages: pageCount.map { n in (1...max(1, n)).map { PageReadingStatus(page: $0, state: .noTextFound, blockCount: 0, lowestConfidence: nil, outcome: outcomes[$0]) } } ?? [],
                                        limit: .notRead, structuralState: structural)
         }
         // Per page: block count, whether any block is native-and-confident, OCR, or garbled.
@@ -157,9 +183,9 @@ public nonisolated struct SourcePageReadingService: Sendable {
         }
         let lastPage = max(pageCount ?? 0, byPage.keys.max() ?? 0)
         let pages: [PageReadingStatus] = (1...max(1, lastPage)).map { p in
-            guard let t = byPage[p] else { return PageReadingStatus(page: p, state: .noTextFound, blockCount: 0, lowestConfidence: nil) }
+            guard let t = byPage[p] else { return PageReadingStatus(page: p, state: .noTextFound, blockCount: 0, lowestConfidence: nil, outcome: outcomes[p]) }
             let state: PageReadingState = t.ocr > 0 ? .recognizedUncertain : (t.garbled > 0 ? .garbledText : .read)
-            return PageReadingStatus(page: p, state: state, blockCount: t.count, lowestConfidence: t.lowest)
+            return PageReadingStatus(page: p, state: state, blockCount: t.count, lowestConfidence: t.lowest, outcome: outcomes[p])
         }
         return SourceReadingReport(sourceVersionID: sourceVersionID, filename: filename, pageCount: pageCount, pages: pages,
                                    limit: pageCount == nil ? .pageCountUnknown : nil, structuralState: structural)
