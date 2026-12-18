@@ -329,6 +329,8 @@
  "issue.siu.title": "Warnsignale",
  "Language": "Sprache",
  "language.system": "Wie dieser Mac (%@)",
+ "map3d.highDetail": "Hohe Detailtreue",
+ "map3d.highDetail.help": "Detaillierte Modelle für Konten, Rupien-Abbuchungen, Kontoauszugsseiten, Referenzen und belegte Stornierungen, mit einem Warnzeichen neben fehlenden, zurückgehaltenen oder bestrittenen Einträgen",
  "map3d.setting.enhanced": "Detaillierte 3D-Modelle",
  "map3d.setting.enhanced.note": "Zeigt Konten, Rupien-Abbuchungen, Kontoauszugsseiten, Referenzen und belegte Stornierungen als detaillierte Modelle, mit einem Warnzeichen neben fehlenden, zurückgehaltenen oder bestrittenen Einträgen. Standardmäßig aus, bis es auf jedem unterstützten Gerät gemessen wurde.",
  "merged.attention": "Handlungsbedarf",

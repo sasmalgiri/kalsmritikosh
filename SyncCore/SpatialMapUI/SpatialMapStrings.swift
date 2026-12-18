@@ -62,6 +62,10 @@ public struct SpatialMapStrings {
     public let showMore: String
     /// Owner 2026-12-17 (3D editing): the words of the record menu and of carrying a record. Hosts set their translations.
     public var arrange = SpatialArrangeStrings()
+    /// Owner 2026-12-18: the map's own switch for the high-detail models ("High detail") and its tooltip. Hosts set their
+    /// translations; the switch is the same local preference as Settings (off by default).
+    public var highDetail = "High detail"
+    public var highDetailHelp = "Detailed models for accounts, rupee debits, statement pages, references and supported reversals, with a caution marker beside missing, held or disputed records"
 
     public init(surfaceLabel: String, unavailable: String, retry: String, fit: String, focus: String, back: String,
                 trace: String, showAll: String, zoomIn: String, zoomOut: String, labels: String, depth: String,

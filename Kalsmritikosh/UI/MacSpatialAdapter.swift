@@ -531,6 +531,8 @@ enum MacSpatialText {
             linkTo: { t("map3d.linkTo", "Link to %@").replacingOccurrences(of: "%@", with: $0) },
             hint: t("map3d.hint.arrange", "Right-click or hold a record for its menu · hold and drag to move it · drop it on another to link"),
             close: t("map3d.close", "Close"))
+        s.highDetail = t("map3d.highDetail", "High detail")
+        s.highDetailHelp = t("map3d.highDetail.help", "Detailed models for accounts, rupee debits, statement pages, references and supported reversals, with a caution marker beside missing, held or disputed records")
         return s
     }
 

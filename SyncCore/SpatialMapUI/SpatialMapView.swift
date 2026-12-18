@@ -249,6 +249,8 @@ public struct SpatialMapView<Fallback: View>: View {
             Button(strings.zoomIn) { state.zoom(closer: true) }
             Button(strings.zoomOut) { state.zoom(closer: false) }
             Toggle(strings.labels, isOn: $state.showLabels)
+            Toggle(isOn: $enhanced) { Label(strings.highDetail, systemImage: "sparkles") }
+                .accessibilityIdentifier("map3d.highDetail")
             Picker(strings.depth, selection: Binding(get: { Self.depthStop(state.camera.spread) }, set: { state.setSpread($0) })) {
                 ForEach(Self.depthStops, id: \.self) { v in Text("\(Int((v * 100).rounded())) %").tag(v) }
             }
@@ -343,6 +345,10 @@ public struct SpatialMapView<Fallback: View>: View {
                     .accessibilityLabel(strings.depth)
                     .accessibilityValue(Text("\(Int((state.camera.spread * 100).rounded())) %"))
                 Toggle(strings.labels, isOn: $state.showLabels).toggleStyle(.button).font(.caption)
+                Toggle(isOn: $enhanced) { Label(strings.highDetail, systemImage: "sparkles") }
+                    .toggleStyle(.button).font(.caption)
+                    .help(strings.highDetailHelp)
+                    .accessibilityIdentifier("map3d.highDetail")
                 if !reduceMotion {
                     Button(state.autoOrbit ? strings.pauseOrbit : strings.autoOrbit) { state.setAutoOrbit(!state.autoOrbit) }
                         .font(.caption)

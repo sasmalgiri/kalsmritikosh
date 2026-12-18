@@ -8,8 +8,10 @@ JSON are **not** in either app bundle; only the generated mesh files below are.
 ## Switch
 
 `spatialMapEnhanced` — **off by default** (`SpatialMapFeature.defaultEnhanced = false`). The instruction holds the rollout
-until device coverage exists; only this Mac's rows of `Device_results.csv` are filled. Mac: Settings ▸ Modules ▸ 3D map ▸
-High-detail 3D models; iPhone/iPad: Settings ▸ 3D map; for a run: `-spatialMapEnhanced YES`. Off = exactly the existing
+until device coverage exists; only this Mac's rows of `Device_results.csv` are filled. In the map itself (owner 2026-12-18): the **High detail** switch
+(sparkles) in the Mac map's control panel beside Labels, and in the iPhone/iPad View menu; also Mac: Settings ▸ Modules ▸ 3D
+map ▸ High-detail 3D models; iPhone/iPad: Settings ▸ 3D map; for a run: `-spatialMapEnhanced YES`. On-screen check:
+`docs/evidence/adaptive-3d-2026-12-18/mac-in-map/` (11/11: offered, on changes the stage, off again). Off = exactly the existing
 scene (`SpatialStudioSceneTests.offIdentical`: same instances, batches, tubes, no studio items). Rollback: `ROLLBACK.md`.
 
 ## Item by item

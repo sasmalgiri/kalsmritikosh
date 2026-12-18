@@ -329,6 +329,8 @@
  "issue.siu.title": "不正兆候",
  "Language": "言語",
  "language.system": "このMacと同じ（%@）",
+ "map3d.highDetail": "高精細",
+ "map3d.highDetail.help": "口座、ルピーの引き落とし、明細書のページ、参照、裏付けのある取消の詳細モデル。欠落・保留・異議のある記録の横に注意マーク",
  "map3d.setting.enhanced": "高精細な3Dモデル",
  "map3d.setting.enhanced.note": "口座、ルピーの引き落とし、明細書のページ、参照、裏付けのある取消を詳細なモデルで表示し、欠落・保留・異議のある記録の横に注意マークを付けます。対応するすべてのデバイスで計測されるまで、既定ではオフです。",
  "merged.attention": "要対応",

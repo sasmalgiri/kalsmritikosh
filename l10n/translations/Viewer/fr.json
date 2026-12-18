@@ -103,6 +103,8 @@
  "lock.toggle": "Verrouiller quand je quitte l'application",
  "lock.unavailable": "Face ID, Touch ID et le code ne sont pas disponibles sur cet appareil, l'archive reste donc verrouillée. Définissez un code pour l'appareil dans Réglages, ou déverrouillez avec votre phrase secrète de synchronisation.",
  "lock.unlock": "Déverrouiller",
+ "map3d.highDetail": "Haute définition",
+ "map3d.highDetail.help": "Modèles détaillés des comptes, débits en roupies, pages de relevé, références et annulations étayées, avec un repère d'avertissement à côté des éléments manquants, en attente ou contestés",
  "map3d.setting.enhanced": "Modèles 3D très détaillés",
  "map3d.setting.enhanced.note": "Affiche les comptes, les débits en roupies, les pages de relevé, les références et les annulations étayées sous forme de modèles détaillés, avec un repère d'avertissement à côté des éléments manquants, en attente ou contestés. Désactivé par défaut jusqu'à sa mesure sur chaque appareil pris en charge.",
  "needsMac.1": "Poser des questions sur vos documents, le travail de dossier, les rapports et la lecture de nouveaux fichiers se font tous sur le Mac. Les originaux qui se trouvent sur le Mac s'ouvrent là-bas ; cet appareil affiche leurs repères et étiquettes.",

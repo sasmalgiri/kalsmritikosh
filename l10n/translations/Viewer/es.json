@@ -103,6 +103,8 @@
  "lock.toggle": "Bloquear al salir de la aplicación",
  "lock.unavailable": "Face ID, Touch ID y el código no están disponibles en este dispositivo, así que el archivo sigue bloqueado. Configure un código del dispositivo en Ajustes, o desbloquee con su frase de contraseña de sincronización.",
  "lock.unlock": "Desbloquear",
+ "map3d.highDetail": "Alto detalle",
+ "map3d.highDetail.help": "Modelos detallados de cuentas, cargos en rupias, páginas de extractos, referencias y anulaciones respaldadas, con un indicador de precaución junto a los registros que faltan, están retenidos o en disputa",
  "map3d.setting.enhanced": "Modelos 3D de alto detalle",
  "map3d.setting.enhanced.note": "Dibuja cuentas, cargos en rupias, páginas de extractos, referencias y anulaciones respaldadas como modelos detallados, con un indicador de precaución junto a los registros que faltan, están retenidos o en disputa. Desactivado de forma predeterminada hasta que se haya medido en cada dispositivo compatible.",
  "needsMac.1": "Hacer preguntas sobre sus documentos, trabajos de caso, informes y la lectura de archivos nuevos ocurre en el Mac. Los originales que están en el Mac se abren allí; este dispositivo muestra sus marcas y etiquetas.",

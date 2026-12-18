@@ -329,6 +329,8 @@
  "issue.siu.title": "警訊",
  "Language": "語言",
  "language.system": "與此 Mac 相同（%@）",
+ "map3d.highDetail": "高細節",
+ "map3d.highDetail.help": "帳戶、盧比借記、對帳單頁面、參考編號和有依據的沖銷的精細模型，並在缺失、暫緩或有爭議的記錄旁顯示警示標記",
  "map3d.setting.enhanced": "高細節 3D 模型",
  "map3d.setting.enhanced.note": "以精細模型顯示帳戶、盧比借記、對帳單頁面、參考編號和有依據的沖銷，並在缺失、暫緩或有爭議的記錄旁顯示警示標記。在所有支援的裝置上完成量測之前預設關閉。",
  "merged.attention": "需要處理",

@@ -329,6 +329,8 @@
  "issue.siu.title": "风险信号",
  "Language": "语言",
  "language.system": "与这台 Mac 相同（%@）",
+ "map3d.highDetail": "高细节",
+ "map3d.highDetail.help": "账户、卢比借记、对账单页面、参考编号和有依据的冲销的精细模型，并在缺失、暂缓或有争议的记录旁显示警示标记",
  "map3d.setting.enhanced": "高细节 3D 模型",
  "map3d.setting.enhanced.note": "以精细模型显示账户、卢比借记、对账单页面、参考编号和有依据的冲销，并在缺失、暂缓或有争议的记录旁显示警示标记。在所有受支持设备上完成测量之前默认关闭。",
  "merged.attention": "需要处理",

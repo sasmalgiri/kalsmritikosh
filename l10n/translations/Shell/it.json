@@ -329,6 +329,8 @@
  "issue.siu.title": "Segnali d'allarme",
  "Language": "Lingua",
  "language.system": "Come questo Mac (%@)",
+ "map3d.highDetail": "Alto dettaglio",
+ "map3d.highDetail.help": "Modelli dettagliati di conti, addebiti in rupie, pagine di estratto conto, riferimenti e storni documentati, con un segnale di attenzione accanto ai record mancanti, sospesi o contestati",
  "map3d.setting.enhanced": "Modelli 3D ad alto dettaglio",
  "map3d.setting.enhanced.note": "Mostra conti, addebiti in rupie, pagine di estratto conto, riferimenti e storni documentati come modelli dettagliati, con un segnale di attenzione accanto ai record mancanti, sospesi o contestati. Disattivato per impostazione predefinita finché non è stato misurato su ogni dispositivo supportato.",
  "merged.attention": "Richiede attenzione",

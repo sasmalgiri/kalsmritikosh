@@ -125929,6 +125929,150 @@
         }
       }
     },
+    "map3d.highDetail" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hohe Detailtreue"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High detail"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alto detalle"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Haute définition"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "उच्च विवरण"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alto dettaglio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "高精細"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "고해상도"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alto detalhe"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "高细节"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "高細節"
+          }
+        }
+      }
+    },
+    "map3d.highDetail.help" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Detaillierte Modelle für Konten, Rupien-Abbuchungen, Kontoauszugsseiten, Referenzen und belegte Stornierungen, mit einem Warnzeichen neben fehlenden, zurückgehaltenen oder bestrittenen Einträgen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detailed models for accounts, rupee debits, statement pages, references and supported reversals, with a caution marker beside missing, held or disputed records"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modelos detallados de cuentas, cargos en rupias, páginas de extractos, referencias y anulaciones respaldadas, con un indicador de precaución junto a los registros que faltan, están retenidos o en disputa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modèles détaillés des comptes, débits en roupies, pages de relevé, références et annulations étayées, avec un repère d'avertissement à côté des éléments manquants, en attente ou contestés"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "खातों, रुपये के डेबिट, विवरण-पृष्ठों, संदर्भों और समर्थित रिवर्सल के विस्तृत मॉडल; अनुपस्थित, रोके गए या विवादित रिकॉर्ड के पास सावधानी-चिह्न"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modelli dettagliati di conti, addebiti in rupie, pagine di estratto conto, riferimenti e storni documentati, con un segnale di attenzione accanto ai record mancanti, sospesi o contestati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "口座、ルピーの引き落とし、明細書のページ、参照、裏付けのある取消の詳細モデル。欠落・保留・異議のある記録の横に注意マーク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "계좌, 루피 출금, 명세서 페이지, 참조 및 근거가 있는 취소의 상세 모델과 누락·보류·이의 제기된 기록 옆의 주의 표시"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modelos detalhados de contas, débitos em rúpias, páginas de extrato, referências e estornos comprovados, com um sinal de atenção ao lado de registros ausentes, retidos ou contestados"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "账户、卢比借记、对账单页面、参考编号和有依据的冲销的精细模型，并在缺失、暂缓或有争议的记录旁显示警示标记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "帳戶、盧比借記、對帳單頁面、參考編號和有依據的沖銷的精細模型，並在缺失、暫緩或有爭議的記錄旁顯示警示標記"
+          }
+        }
+      }
+    },
     "map3d.hint.touch" : {
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",

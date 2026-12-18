@@ -329,6 +329,8 @@
  "issue.siu.title": "Sinais de alerta",
  "Language": "Idioma",
  "language.system": "Igual a este Mac (%@)",
+ "map3d.highDetail": "Alto detalhe",
+ "map3d.highDetail.help": "Modelos detalhados de contas, débitos em rúpias, páginas de extrato, referências e estornos comprovados, com um sinal de atenção ao lado de registros ausentes, retidos ou contestados",
  "map3d.setting.enhanced": "Modelos 3D de alto detalhe",
  "map3d.setting.enhanced.note": "Mostra contas, débitos em rúpias, páginas de extrato, referências e estornos comprovados como modelos detalhados, com um sinal de atenção ao lado de registros ausentes, retidos ou contestados. Desativado por padrão até ser medido em todos os dispositivos compatíveis.",
  "merged.attention": "Requer atenção",

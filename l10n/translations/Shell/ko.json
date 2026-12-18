@@ -329,6 +329,8 @@
  "issue.siu.title": "위험 신호",
  "Language": "언어",
  "language.system": "이 Mac과 동일(%@)",
+ "map3d.highDetail": "고해상도",
+ "map3d.highDetail.help": "계좌, 루피 출금, 명세서 페이지, 참조 및 근거가 있는 취소의 상세 모델과 누락·보류·이의 제기된 기록 옆의 주의 표시",
  "map3d.setting.enhanced": "고해상도 3D 모델",
  "map3d.setting.enhanced.note": "계좌, 루피 출금, 명세서 페이지, 참조 및 근거가 있는 취소를 상세한 모델로 표시하고, 누락·보류·이의 제기된 기록 옆에 주의 표시를 둡니다. 지원되는 모든 기기에서 측정될 때까지 기본적으로 꺼져 있습니다.",
  "merged.attention": "확인 필요",

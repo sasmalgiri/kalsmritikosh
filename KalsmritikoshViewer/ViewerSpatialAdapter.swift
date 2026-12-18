@@ -825,6 +825,8 @@ struct ViewerSpatialMapScreen: View {
             showMore: ViewerText.text("map3d.showMore", "Show more"),
             viewMenu: ViewerText.text("map3d.viewMenu", "View options"))
         s.arrange = SpatialArrangeStrings(menu: ViewerText.text("map3d.menu", "Actions"), close: ViewerText.text("map3d.close", "Close"))
+        s.highDetail = ViewerText.text("map3d.highDetail", "High detail")
+        s.highDetailHelp = ViewerText.text("map3d.highDetail.help", "Detailed models for accounts, rupee debits, statement pages, references and supported reversals, with a caution marker beside missing, held or disputed records")
         return s
     }
 
