@@ -772,6 +772,7 @@
   "slice.ui.untitled": "未命名",
   "slice.ui.workTitle": "此工作的標題",
   "workspace.added.count": "已向案件加入 %lld 份文件",
+  "workspace.added.count.one": "已向案件加入 %lld 份文件",
   "workspace.added.notRead": "%lld 份未讀取",
   "workspace.added.notTakenIn": "%lld 份未納入",
   "workspace.added.alreadyDecided": "%lld 份先前已為本案件作出決定",

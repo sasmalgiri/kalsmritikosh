@@ -138602,31 +138602,30 @@
       }
     },
     "workspace.added.count" : {
-      "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld Dokument(e) zum Fall hinzugefügt"
+            "value" : "%lld Dokumente zum Fall hinzugefügt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld document(s) added to the case"
+            "value" : "%lld documents added to the case"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld documento(s) añadido(s) al caso"
+            "value" : "%lld documentos añadidos al caso"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld document(s) ajouté(s) à l’affaire"
+            "value" : "%lld documents ajoutés au dossier"
           }
         },
         "hi" : {
@@ -138638,31 +138637,102 @@
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld documento/i aggiunto/i al caso"
+            "value" : "%lld documenti aggiunti al caso"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 件の文書を案件に追加"
+            "value" : "%lld 件の文書をケースに追加しました"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "사건에 문서 %lld개 추가됨"
+            "value" : "사건에 문서 %lld건 추가됨"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld documento(s) adicionado(s) ao caso"
+            "value" : "%lld documentos adicionados ao caso"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已向案件添加 %lld 份文档"
+            "value" : "已向案件添加 %lld 份文件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已向案件加入 %lld 份文件"
+          }
+        }
+      }
+    },
+    "workspace.added.count.one" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld Dokument zum Fall hinzugefügt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld document added to the case"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld documento añadido al caso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld document ajouté au dossier"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld दस्तावेज़ केस में जोड़ा गया"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld documento aggiunto al caso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 件の文書をケースに追加しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "사건에 문서 %lld건 추가됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld documento adicionado ao caso"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已向案件添加 %lld 份文件"
           }
         },
         "zh-Hant" : {

@@ -404,10 +404,10 @@ public nonisolated enum CaseMapViewExplanation {
         for l in p.links where l.status.kind == .restricted && result.links.contains(l.id) { restricted += 1 }
         var out: [String] = []
         if restricted > 0 {
-            out.append("Access: \(restricted) item(s) or link(s) rest on sources in this case that the current access policy does not let this view read. They are shown as restricted, not as missing; their words are not shown or exported.")
+            out.append("Access: \(restricted) \(restricted == 1 ? "item or link rests" : "items or links rest") on sources in this case that the current access policy does not let this view read. They are shown as restricted, not as missing; their words are not shown or exported.")
         }
-        if failed > 0 { out.append("Processing: \(failed) item(s) rest on sources that could not be read (damaged, protected or unsupported). Sources ▸ Needs attention says why for each.") }
-        if unavailable > 0 { out.append("Unavailable: \(unavailable) item(s) cite sources no longer in this case. They are kept, labelled, and not counted as support.") }
+        if failed > 0 { out.append("Processing: \(failed) \(failed == 1 ? "item rests" : "items rest") on sources that could not be read (damaged, protected or unsupported). Sources ▸ Needs attention says why for each.") }
+        if unavailable > 0 { out.append("Unavailable: \(unavailable) \(unavailable == 1 ? "item cites a source" : "items cite sources") no longer in this case. They are kept, labelled, and not counted as support.") }
         return out
     }
 }

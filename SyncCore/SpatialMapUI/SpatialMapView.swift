@@ -182,8 +182,13 @@ public struct SpatialMapView<Fallback: View>: View {
                 .accessibilityValue(scopeLine ?? "")
                 .accessibilityChildren { SpatialMapList.accessibilityRows(strings: strings, snapshot: visible, onIntent: intent, onFocus: focus,
                                                                           menuItems: menuItems) }
-                overlays(compact: compact)
-                if let id = menuTarget, let s = shown, s.node(id) != nil || s.link(id) != nil { recordMenu(id, in: s) }
+                // UI review 2026-12-18 (M2): the stage is always midnight navy, so its controls, cards and menus use the dark
+                // appearance whatever the app's — light materials over the dark scene read as disabled (~1.5:1).
+                Group {
+                    overlays(compact: compact)
+                    if let id = menuTarget, let s = shown, s.node(id) != nil || s.link(id) != nil { recordMenu(id, in: s) }
+                }
+                .environment(\.colorScheme, .dark)
             }
             .focusable()
             .focused($focused)

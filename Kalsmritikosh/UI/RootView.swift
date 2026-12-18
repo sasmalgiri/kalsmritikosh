@@ -670,7 +670,10 @@ public struct RootView: View {
 
     private var main: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
+            // UI review 2026-12-18 (M5): the wordmark at the sidebar's top was drawn under the title bar (clipped) — the
+            // sidebar starts where AppKit's content layout starts, like the detail stack.
             sidebar
+                .modifier(BelowWindowToolbar())
         } detail: {
             // FLOATING-SIDEBAR FIX — below ~1040pt the split view FLOATS the
             // sidebar as an overlay whose invisible scrim swallows clicks on the
@@ -691,7 +694,6 @@ public struct RootView: View {
         }
         .navigationSplitViewStyle(.balanced)
         .tint(Theme.brand)
-        .preferredColorScheme(.light)
         .frame(minWidth: 1040, minHeight: 640)
         .background(WindowFrameClamp())   // UI journey 2026-10-30, D1: a launch frame taller than the screen is fitted to it
         .background(shortcutButtons)
@@ -1735,7 +1737,6 @@ private struct SidebarRow: View {
                     Text(hint)
                         .font(.caption2.monospaced())
                         .foregroundStyle(isSelected ? .secondary : .tertiary)
-                        .opacity(hovering || isSelected ? 1 : 0.5)
                 }
             }
             .padding(.horizontal, 8)

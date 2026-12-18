@@ -281,12 +281,11 @@ public struct AskView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text("Ask")
                     .font(Theme.display(24, .bold))
-                Text("Answers come only from your documents — every statement shows its source")
+                // UI review 2026-12-18 (M4): the empty state already says where answers come from; the header keeps the
+                // required caution once, in secondary text (it was orange beside a line saying the opposite).
+                Text(LegalNotice.askEntry)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text(LegalNotice.askEntry)
-                    .font(.caption2)
-                    .foregroundStyle(.orange.opacity(0.9))
                     .fixedSize(horizontal: false, vertical: true)
             }
             InfoPopoverButton(
@@ -358,7 +357,7 @@ public struct AskView: View {
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 440)
                 // GUI walk 2026-11-18: the chip said "Private · on-device" in Online mode too; it follows the mode.
-                Label(ConnectivityMode.current == .online ? "Online · AI only for cases you allow · every statement checked against its quote" : "Private · on this Mac · every statement checked against its quote",
+                Label(ConnectivityMode.current == .online ? "Online · AI only for cases you allow" : "Private · on this Mac",
                       systemImage: ConnectivityMode.current == .online ? "cloud" : "lock.shield")
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(.secondary)

@@ -48,7 +48,7 @@ click_id case.addDocuments && pass "Add documents… opens" || fail "Add documen
 for _ in $(seq 1 10); do [ "$(windows)" -ge 2 ] 2>/dev/null && break; sleep 1; done
 front; osascript -e 'tell application "System Events" to keystroke "g" using {command down, shift down}' >/dev/null; sleep 1.5
 typed "$CASEDOCS/"; keycode 36 2; key a 1; keycode 36 2
-wait_text "document\(s\) added to the case" 60 && pass "documents added to the case" || fail "documents added to the case"
+wait_text "added to the case" 60 && pass "documents added to the case" || fail "documents added to the case"
 sleep 15
 texts | grep -q "|$SURFACE|" && { press "2D"; sleep 2; }
 press "3D Orbit" && pass "3D Orbit chosen" || fail "3D Orbit chosen"

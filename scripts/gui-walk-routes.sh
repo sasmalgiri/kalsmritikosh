@@ -69,7 +69,7 @@ click_id case.addDocuments
 for _ in $(seq 1 10); do [ "$(windows)" -ge 2 ] 2>/dev/null && break; sleep 1; done
 front; osascript -e 'tell application "System Events" to keystroke "g" using {command down, shift down}' >/dev/null; sleep 1.5
 typed "$CASEDOCS/"; keycode 36 2; key a 1; keycode 36 2
-wait_text "document\(s\) added to the case" 60 && pass "case made and its documents added" || fail "case made and its documents added"
+wait_text "added to the case" 60 && pass "case made and its documents added" || fail "case made and its documents added"
 
 # ---------- Map story P9 (docs/MAP_STORY_DESIGN_2026-12-09.md): hover, drag-to-link, Draw the story, Replay ----------
 # On the case just made, in the Story it opens on. Each card's accessibility element has the card's own frame (CaseMapCanvas),

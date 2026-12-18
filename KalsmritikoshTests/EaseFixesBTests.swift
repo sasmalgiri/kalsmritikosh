@@ -215,7 +215,7 @@ struct EaseFixesBTests {
         #expect(receipt.added == ["statement.pdf"], "\(receipt)")
         #expect(receipt.notRead.map(\.name) == ["scan.pdf"] && receipt.notRead.first?.reason.isEmpty == false)
         #expect(receipt.notTakenIn.map(\.name) == ["never.pdf"] && receipt.notTakenIn.first?.reason == "the file could not be opened")
-        #expect(receipt.included == 2 && receipt.summary.hasPrefix("2 document(s) added to the case"))
+        #expect(receipt.included == 2 && receipt.summary.hasPrefix("2 documents added to the case"))
         // The case's scope holds both held files; each has an intake record decided by the person, channel "file picker".
         let inScope = try await f.db.query("SELECT COUNT(*) FROM investigation_case_sources WHERE case_id = ? AND in_scope = 1;", [.uuid(f.caseID)]).first?.int(0)
         #expect(inScope == 2)

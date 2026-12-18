@@ -772,6 +772,7 @@
   "slice.ui.untitled": "शीर्षकहीन",
   "slice.ui.workTitle": "इस कार्य का शीर्षक",
   "workspace.added.count": "%lld दस्तावेज़ केस में जोड़े गए",
+  "workspace.added.count.one": "%lld दस्तावेज़ केस में जोड़ा गया",
   "workspace.added.notRead": "%lld पढ़े नहीं गए",
   "workspace.added.notTakenIn": "%lld लिए नहीं गए",
   "workspace.added.alreadyDecided": "%lld इस केस के लिए पहले से तय",

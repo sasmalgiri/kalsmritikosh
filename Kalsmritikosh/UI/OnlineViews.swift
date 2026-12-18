@@ -76,7 +76,9 @@ struct OnlineStatusBar: View {
         let _ = version
         VStack(spacing: 0) {
             // UB1 — the last answer was search results: name the missing step, with its one action.
-            if let cause = setup.lastOfflineCause { AISetupPrompt(cause: cause) }
+            // UI review 2026-12-18 (M4): the remembered cause is shown only while it still holds — after Online was turned on
+            // the old "Online mode is off" prompt sat above the "Online — answers may use …" bar, contradicting it.
+            if let cause = setup.lastOfflineCause, AISetup.currentCause() == cause { AISetupPrompt(cause: cause) }
             if ConnectivityMode.current == .online {
                 HStack(spacing: 8) {
                     Label("Online — answers may use \(OnlineSettings.kind.displayName)", systemImage: "icloud")

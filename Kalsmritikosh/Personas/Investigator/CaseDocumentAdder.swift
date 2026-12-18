@@ -45,7 +45,8 @@ public nonisolated struct CaseDocumentsAddReceipt: Sendable, Equatable {
     public var runID: UUID?
 
     public var summary: String {
-        var parts = ["\(added.count + notRead.count) document(s) added to the case (\(included) item(s) included, attachments and archive members counted)"]
+        let total = added.count + notRead.count
+        var parts = ["\(total) \(total == 1 ? "document" : "documents") added to the case (\(included) \(included == 1 ? "item" : "items") included, attachments and archive members counted)"]
         if !notRead.isEmpty { parts.append("\(notRead.count) not read: " + notRead.map { "\($0.name) (\($0.reason))" }.joined(separator: "; ")) }
         if !notTakenIn.isEmpty { parts.append("\(notTakenIn.count) not taken in: " + notTakenIn.map { "\($0.name) (\($0.reason))" }.joined(separator: "; ")) }
         if !alreadyDecided.isEmpty { parts.append("\(alreadyDecided.count) already decided for this case and left as they are: " + alreadyDecided.joined(separator: ", ")) }
@@ -56,7 +57,10 @@ public nonisolated struct CaseDocumentsAddReceipt: Sendable, Equatable {
     /// one long line over the map. The names and reasons are one accessible action away ("Which files, and why…").
     public var shortSummary: String {
         func n(_ format: String, _ count: Int) -> String { format.replacingOccurrences(of: "%lld", with: String(count)) }
-        var parts = [n(CaseContextText.text("workspace.added.count", "%lld document(s) added to the case"), added.count + notRead.count)]
+        // UI review 2026-12-18 (M3): a real singular and plural, never "document(s)".
+        let total = added.count + notRead.count
+        var parts = [n(total == 1 ? CaseContextText.text("workspace.added.count.one", "%lld document added to the case")
+                                  : CaseContextText.text("workspace.added.count", "%lld documents added to the case"), total)]
         if !notRead.isEmpty { parts.append(n(CaseContextText.text("workspace.added.notRead", "%lld not read"), notRead.count)) }
         if !notTakenIn.isEmpty { parts.append(n(CaseContextText.text("workspace.added.notTakenIn", "%lld not taken in"), notTakenIn.count)) }
         if !alreadyDecided.isEmpty { parts.append(n(CaseContextText.text("workspace.added.alreadyDecided", "%lld already decided for this case"), alreadyDecided.count)) }

@@ -279,7 +279,7 @@ public struct ReviewView: View {
             let note = Self.emptyNote(documentsRead: documentsRead)
             Text(note.text)
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 420)
             if note.offersAddFiles {

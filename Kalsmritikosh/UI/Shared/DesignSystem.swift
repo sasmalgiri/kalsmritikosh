@@ -12,6 +12,11 @@
 //
 
 import SwiftUI
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 // MARK: - Theme tokens
 
@@ -34,10 +39,15 @@ public enum Theme {
     // The user-bubble gradient uses `bubbleGradient` (both stops ≥4.5:1
     // with white). `brandPink` is decorative (aurora only) and exempt.
 
-    /// Primary brand hue — deep violet (AA-safe against white both ways).
-    public static let brand = Color(red: 0.40, green: 0.30, blue: 0.92)
-    /// Secondary brand hue — deep blue.
-    public static let brandAlt = Color(red: 0.23, green: 0.42, blue: 0.90)
+    // UI review 2026-12-18 (Dark mode): the app follows the system appearance now. In Dark mode the deep violet reached
+    // only ~2.4:1 as link and button text on the dark window (#2B292C), so brand and brandAlt switch to lighter variants
+    // there: brand #9584FF ≈ 4.7:1 as text on the dark window (white on it ≈ 3:1, like the system's own dark accent
+    // fills); brandAlt #7FA6FF ≈ 6.5:1. Light mode is unchanged.
+
+    /// Primary brand hue — deep violet in Light mode, a lighter violet in Dark mode (AA as text on each).
+    public static let brand = Color.adaptive(light: (0.40, 0.30, 0.92), dark: (0.584, 0.518, 1.0))
+    /// Secondary brand hue — deep blue (lighter in Dark mode).
+    public static let brandAlt = Color.adaptive(light: (0.23, 0.42, 0.90), dark: (0.50, 0.65, 1.0))
     /// Tertiary accent for aurora depth — magenta/pink (decorative).
     public static let brandPink = Color(red: 0.82, green: 0.42, blue: 0.86)
     /// Deep indigo used as the far end of the bubble gradient so white
@@ -356,5 +366,25 @@ public extension AnyTransition {
                 .combined(with: .move(edge: .bottom)),
             removal: .opacity
         )
+    }
+}
+
+// MARK: - Appearance-dependent colours
+
+extension Color {
+    /// A colour with one sRGB value for Light mode and another for Dark mode (resolved by the system per appearance).
+    static func adaptive(light: (Double, Double, Double), dark: (Double, Double, Double)) -> Color {
+        #if os(macOS)
+        return Color(nsColor: NSColor(name: nil) { appearance in
+            let isDark = appearance.bestMatch(from: [.aqua, .darkAqua, .vibrantLight, .vibrantDark]).map { $0 == .darkAqua || $0 == .vibrantDark } ?? false
+            let c = isDark ? dark : light
+            return NSColor(srgbRed: c.0, green: c.1, blue: c.2, alpha: 1)
+        })
+        #else
+        return Color(uiColor: UIColor { traits in
+            let c = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: c.0, green: c.1, blue: c.2, alpha: 1)
+        })
+        #endif
     }
 }

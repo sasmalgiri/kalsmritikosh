@@ -80,7 +80,7 @@ struct KalsmritikoshApp: App {
                                      set: { AISetupCenter.shared.offer = $0 })) { kind in
                     AISetupSheet(kind: kind).environment(appState)
                 }
-                .preferredColorScheme(.light)   // light UI across all phases
+                // UI review 2026-12-18 (M1): the app follows the system appearance (Light or Dark), like Apple's own apps.
                 .purchaseGate()                 // subscription with a 14-day introductory trial; legacy unlock honoured (Purchase.swift)
                 .appLockOverlay()               // W2-7 — Touch ID / password lock
                 // W1-5 — kalsmritikosh:// links (scheme registered in the target's URL Types).
@@ -153,6 +153,12 @@ struct KalsmritikoshApp: App {
                 Button("People and Connections") { postPaletteEntry("go.\(Destination.connections.rawValue)") }
                 Button("Report and Sign-Off") { postPaletteEntry("go.\(Destination.handoff.rawValue)") }
                 Button("Tables and Figures") { postPaletteEntry("go.\(Destination.dataLab.rawValue)") }
+            }
+            // UI review 2026-12-18 (M6): the app menu's standard "Settings…" item with ⌘, (Apple's convention), opening the
+            // Settings page through the same palette route as the sidebar.
+            CommandGroup(replacing: .appSettings) {
+                Button("Settings…") { postPaletteEntry("go.\(Destination.settings.rawValue)") }
+                    .keyboardShortcut(",", modifiers: .command)
             }
             CommandGroup(after: .appSettings) {
                 // Navigation only: opens Settings anchored at "Your data".

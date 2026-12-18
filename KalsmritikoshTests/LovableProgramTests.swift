@@ -811,7 +811,8 @@ extension LovableProgramTests {
                 "the Online bar sits above every screen, Ask included")
         #expect(app.contains("AISetupSheet(kind: kind).environment(appState)"))
         let online = try Self.source("Kalsmritikosh/UI/OnlineViews.swift")
-        #expect(online.contains("if let cause = setup.lastOfflineCause { AISetupPrompt(cause: cause) }"))
+        // UI review 2026-12-18: shown only while the remembered cause still holds (never under "Online — …").
+        #expect(online.contains("if let cause = setup.lastOfflineCause, AISetup.currentCause() == cause { AISetupPrompt(cause: cause) }"))
         let setup = try Self.source("Kalsmritikosh/UI/AISetupViews.swift")
         #expect(setup.contains("center.offer = AISetup.target(AISetup.snapshot()) ?? .included"), "the prompt's button opens that sheet")
         // No other screen builds its own AI setup sheet (Settings ▸ Online presents the same one).

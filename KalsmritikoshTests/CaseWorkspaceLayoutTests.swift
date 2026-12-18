@@ -63,7 +63,7 @@ struct CaseWorkspaceChromeTests {
         r.notRead = [.init(name: "scan-receipt-unreadable.pdf", reason: "reading failed (no text could be read from it)")]
         r.included = 10
         let short = L10n.withLanguage(.en) { r.shortSummary }
-        #expect(short == "10 document(s) added to the case · 1 not read")
+        #expect(short == "10 documents added to the case · 1 not read")
         #expect(!short.contains("scan-receipt-unreadable.pdf"), "the file name is behind the action, not in the line")
         #expect(r.hasDetails)
         let groups = L10n.withLanguage(.en) { CaseAddNoticeDetails.groups(r) }

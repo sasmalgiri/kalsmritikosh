@@ -79,13 +79,13 @@ click_id case.addDocuments && pass "Add documents… opens" || fail "Add documen
 for _ in $(seq 1 10); do [ "$(windows)" -ge 2 ] 2>/dev/null && break; sleep 1; done
 front; osascript -e 'tell application "System Events" to keystroke "g" using {command down, shift down}' >/dev/null; sleep 1.5
 typed "$CASEDOCS/"; keycode 36 2; key a 1; keycode 36 2
-if wait_text "document\(s\) added to the case" 60; then
-  pass "documents added to the case: $(texts | grep -o '[0-9]* document(s) added to the case' | head -1)"
+if wait_text "added to the case" 60; then
+  pass "documents added to the case: $(texts | grep -oE '[0-9]+ documents? added to the case' | head -1)"
 else fail "documents added to the case"; fi
 # The map header (2026-12-11 on) says "N document(s) added to the case · M not read"; the sections view says
 # "Read: … · Partly read: … · Not read: …" (checked again with exact numbers after the later document, below).
 wait_text "Read: [1-9]|added to the case · [0-9]+ not read" 30 \
-  && pass "the case counts them: $(texts | grep -oE 'Read: [0-9]+ · Partly read: [0-9]+ · Not read: [0-9]+|[0-9]+ document\(s\) added to the case · [0-9]+ not read' | head -1)" \
+  && pass "the case counts them: $(texts | grep -oE 'Read: [0-9]+ · Partly read: [0-9]+ · Not read: [0-9]+|[0-9]+ documents? added to the case · [0-9]+ not read' | head -1)" \
   || fail "the case counts its read documents"
 shot l1-02-case-with-documents
 
@@ -226,7 +226,7 @@ click_id case.addDocuments
 for _ in $(seq 1 10); do [ "$(windows)" -ge 2 ] 2>/dev/null && break; sleep 1; done
 front; osascript -e 'tell application "System Events" to keystroke "g" using {command down, shift down}' >/dev/null; sleep 1.5
 typed "$HOME/Library/Containers/$BID/Data/tmp/acceptance-case-later/"; keycode 36 2; key a 1; keycode 36 3
-wait_text "1 document\(s\) added to the case" 60 && pass "ACCEPT the later document (Vikram Rao's note) is added to the case" || fail "ACCEPT the later document is added to the case"
+wait_text "1 document added to the case" 60 && pass "ACCEPT the later document (Vikram Rao's note) is added to the case" || fail "ACCEPT the later document is added to the case"
 wait_text "Read: 10 · Partly read: 0 · Not read: 1" 30 && pass "ACCEPT the case now reads 10, not read 1" || fail "ACCEPT the case now reads 10, not read 1 ($(texts | grep -o 'Read: [0-9]* · Partly read: [0-9]* · Not read: [0-9]*' | head -1))"
 shot a-04-later-document
 ask_case "Was the second copy of invoice INV-2041 a second bill?" "note-innocent-explanation.md|email-invoice-resend" a-05-ask-later
