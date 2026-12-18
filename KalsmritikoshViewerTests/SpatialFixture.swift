@@ -61,7 +61,10 @@ nonisolated enum SpatialFixture {
     }
 
     /// The fixture as a production snapshot, placed for the given width class (fixture coordinates: tests only).
-    static func snapshot(_ file: File, compact: Bool, state: CaseState = .missing, selected: String? = "b") throws -> SpatialSnapshot {
+    /// `typed`: the host's typed distinctions of the high-detail path (owner 2026-12-17) — pages 1–3 are bank-statement
+    /// pages, "book" the statement set, and R-19 (received) the settlement rule's supported full reversal of P-42.
+    static func snapshot(_ file: File, compact: Bool, state: CaseState = .missing, selected: String? = "b",
+                         typed: Bool = false) throws -> SpatialSnapshot {
         let unresolved: Set<String> = state == .received ? [] : ["e8", "e9", "e10"]
         let nodes = file.nodes.map { n -> SpatialNode in
             let t = compact ? n.phone : n.desk
@@ -76,7 +79,8 @@ nonisolated enum SpatialFixture {
                                origins: [OriginKey(type: "fixture", recordID: n.id)],
                                placement: SpatialLayout.reference(x: t[0], y: t[1], depth: t[2], compact: compact),
                                radius: n.radius, sourceGroup: ["s1", "s2", "s3", "book"].contains(n.id) ? "B-01" : nil,
-                               currency: ["a", "b", "r"].contains(n.id) ? "INR" : nil)
+                               currency: ["a", "b", "r"].contains(n.id) ? "INR" : nil,
+                               detail: typed ? detail(n.id, state) : nil)
         }
         let verbs: [CaseState: [String: String]] = [.missing: ["e8": "Missing", "e9": "Check needed", "e10": "Unresolved"],
                                                     .altered: ["e8": "On hold", "e9": "Check failed", "e10": "Unresolved"]]
@@ -86,6 +90,16 @@ nonisolated enum SpatialFixture {
                         basis: [OriginKey(type: "fixture", recordID: l.id)], featured: l.id == "e10", bend: l.bend)
         }
         return try SpatialSnapshot(scope: scope, nodes: nodes, links: links, selected: selected.map(id))
+    }
+
+    static func detail(_ id: String, _ state: CaseState) -> SpatialNodeDetail? {
+        switch id {
+        case "s1", "s2": return .statementPage
+        case "s3": return state == .received ? .statementPage : nil
+        case "book": return .statementSet
+        case "r": return state == .received ? .supportedReversal : nil
+        default: return nil
+        }
     }
 
     static func camera(_ p: Pose) -> OrbitCamera {

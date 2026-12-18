@@ -334,6 +334,7 @@ nonisolated enum ViewerSpatialAdapter {
                                            state: .established, basis: basis, featured: true,
                                            basisText: ViewerSpatialWords.ruleBasis(r.ruleVersion))
                     addLink(link, record: ViewerSpatialTarget(kind: .chronology, recordID: id), source: nil)
+                    if verb == .reverses { markReversal(credit) }
                 } else {
                     annotate(credit, ViewerSpatialWords.credit(r))
                 }
@@ -375,7 +376,16 @@ nonisolated enum ViewerSpatialAdapter {
             let reason = n.reason.isEmpty ? words : n.reason + " · " + words
             nodes[i] = SpatialNode(id: n.id, kind: n.kind, title: n.title, subtitle: n.subtitle, state: n.state, origins: n.origins,
                                    placement: n.placement, radius: n.radius, sourceGroup: n.sourceGroup, parent: n.parent,
-                                   currency: n.currency, reason: reason)
+                                   currency: n.currency, reason: reason, detail: n.detail, disputed: n.disputed)
+        }
+
+        /// The shared settlement rule found this credit to be an explicitly supported full reversal (its model only).
+        mutating func markReversal(_ id: SpatialID) {
+            guard let i = nodes.firstIndex(where: { $0.id == id }) else { return }
+            let n = nodes[i]
+            nodes[i] = SpatialNode(id: n.id, kind: n.kind, title: n.title, subtitle: n.subtitle, state: n.state, origins: n.origins,
+                                   placement: n.placement, radius: n.radius, sourceGroup: n.sourceGroup, parent: n.parent,
+                                   currency: n.currency, reason: n.reason, detail: .supportedReversal, disputed: n.disputed)
         }
     }
 }

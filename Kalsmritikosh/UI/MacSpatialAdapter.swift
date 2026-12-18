@@ -407,7 +407,7 @@ nonisolated enum MacSpatialAdapter {
             drafts.append(SpatialNode(id: sid, kind: k, title: n.title, subtitle: subtitle.joined(separator: " · "), state: state(n.status),
                                       origins: origins(n.sources), placement: SpatialPlacement(u: 0, v: 0, depth: 0), radius: radius(k),
                                       sourceGroup: n.sources.first?.objectID?.uuidString, currency: n.money?.currency,
-                                      reason: reason.filter { !$0.isEmpty }.joined(separator: " · ")))
+                                      reason: reason.filter { !$0.isEmpty }.joined(separator: " · "), disputed: disputed.contains(nid)))
             if let pt = i.placements[nid]?.point { planar[sid] = SIMD2(pt.x, pt.y) } else { unplaced.append(sid) }
         }
         // Collapsed groups: one group glyph each, where 2D puts its card.
@@ -572,6 +572,7 @@ enum MacSpatialText {
 /// leaving the 2D map exactly as before).
 struct Map3DSettingToggle: View {
     @AppStorage(SpatialMapFeature.enabledKey) private var enabled = SpatialMapFeature.defaultEnabled
+    @AppStorage(SpatialMapFeature.enhancedKey) private var enhanced = SpatialMapFeature.defaultEnhanced
 
     var body: some View {
         Toggle(isOn: $enabled) {
@@ -583,5 +584,16 @@ struct Map3DSettingToggle: View {
             }
         }
         .toggleStyle(.switch)
+        if enabled {
+            Toggle(isOn: $enhanced) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(MacSpatialText.t("map3d.setting.enhanced", "High-detail 3D models")).font(.callout.weight(.medium))
+                    Text(MacSpatialText.t("map3d.setting.enhanced.note", "Draws accounts, rupee debits, statement pages, references and supported reversals as detailed models, with a caution marker beside missing, held or disputed records. Off by default until it has been measured on every supported device."))
+                        .font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .toggleStyle(.switch)
+        }
     }
 }

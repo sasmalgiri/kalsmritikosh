@@ -101,6 +101,8 @@
  "lock.toggle": "Verrouiller quand je quitte l'application",
  "lock.unavailable": "Face ID, Touch ID et le code ne sont pas disponibles sur cet appareil, l'archive reste donc verrouillée. Définissez un code pour l'appareil dans Réglages, ou déverrouillez avec votre phrase secrète de synchronisation.",
  "lock.unlock": "Déverrouiller",
+ "map3d.setting.enhanced": "Modèles 3D très détaillés",
+ "map3d.setting.enhanced.note": "Affiche les comptes, les débits en roupies, les pages de relevé, les références et les annulations étayées sous forme de modèles détaillés, avec un repère d'avertissement à côté des éléments manquants, en attente ou contestés. Désactivé par défaut jusqu'à sa mesure sur chaque appareil pris en charge.",
  "needsMac.1": "Poser des questions sur vos documents, le travail de dossier, les rapports et la lecture de nouveaux fichiers se font tous sur le Mac. Les originaux qui se trouvent sur le Mac s'ouvrent là-bas ; cet appareil affiche leurs repères et étiquettes.",
  "note.conflict": "Cette note a été modifiée sur deux appareils en même temps. Les deux versions sont conservées. Choisissez laquelle garder, ou gardez les deux comme notes séparées.",
  "note.conflict.changed": "Une autre modification est arrivée. Rien n'a été modifié ; examinez de nouveau les versions et choisissez.",

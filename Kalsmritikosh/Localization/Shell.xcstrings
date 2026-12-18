@@ -65038,6 +65038,148 @@
         }
       }
     },
+    "map3d.setting.enhanced" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Detaillierte 3D-Modelle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High-detail 3D models"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modelos 3D de alto detalle"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modèles 3D très détaillés"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "उच्च-विवरण 3D मॉडल"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modelli 3D ad alto dettaglio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "高精細な3Dモデル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "고해상도 3D 모델"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modelos 3D de alto detalhe"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "高细节 3D 模型"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "高細節 3D 模型"
+          }
+        }
+      }
+    },
+    "map3d.setting.enhanced.note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zeigt Konten, Rupien-Abbuchungen, Kontoauszugsseiten, Referenzen und belegte Stornierungen als detaillierte Modelle, mit einem Warnzeichen neben fehlenden, zurückgehaltenen oder bestrittenen Einträgen. Standardmäßig aus, bis es auf jedem unterstützten Gerät gemessen wurde."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws accounts, rupee debits, statement pages, references and supported reversals as detailed models, with a caution marker beside missing, held or disputed records. Off by default until it has been measured on every supported device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dibuja cuentas, cargos en rupias, páginas de extractos, referencias y anulaciones respaldadas como modelos detallados, con un indicador de precaución junto a los registros que faltan, están retenidos o en disputa. Desactivado de forma predeterminada hasta que se haya medido en cada dispositivo compatible."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Affiche les comptes, les débits en roupies, les pages de relevé, les références et les annulations étayées sous forme de modèles détaillés, avec un repère d'avertissement à côté des éléments manquants, en attente ou contestés. Désactivé par défaut jusqu'à sa mesure sur chaque appareil pris en charge."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "खातों, रुपये के डेबिट, विवरण-पृष्ठों, संदर्भों और समर्थित रिवर्सल को विस्तृत मॉडल के रूप में दिखाता है; अनुपस्थित, रोके गए या विवादित रिकॉर्ड के पास सावधानी-चिह्न रहता है। हर समर्थित डिवाइस पर मापे जाने तक डिफ़ॉल्ट रूप से बंद।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostra conti, addebiti in rupie, pagine di estratto conto, riferimenti e storni documentati come modelli dettagliati, con un segnale di attenzione accanto ai record mancanti, sospesi o contestati. Disattivato per impostazione predefinita finché non è stato misurato su ogni dispositivo supportato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "口座、ルピーの引き落とし、明細書のページ、参照、裏付けのある取消を詳細なモデルで表示し、欠落・保留・異議のある記録の横に注意マークを付けます。対応するすべてのデバイスで計測されるまで、既定ではオフです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "계좌, 루피 출금, 명세서 페이지, 참조 및 근거가 있는 취소를 상세한 모델로 표시하고, 누락·보류·이의 제기된 기록 옆에 주의 표시를 둡니다. 지원되는 모든 기기에서 측정될 때까지 기본적으로 꺼져 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostra contas, débitos em rúpias, páginas de extrato, referências e estornos comprovados como modelos detalhados, com um sinal de atenção ao lado de registros ausentes, retidos ou contestados. Desativado por padrão até ser medido em todos os dispositivos compatíveis."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "以精细模型显示账户、卢比借记、对账单页面、参考编号和有依据的冲销，并在缺失、暂缓或有争议的记录旁显示警示标记。在所有受支持设备上完成测量之前默认关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "以精細模型顯示帳戶、盧比借記、對帳單頁面、參考編號和有依據的沖銷，並在缺失、暫緩或有爭議的記錄旁顯示警示標記。在所有支援的裝置上完成量測之前預設關閉。"
+          }
+        }
+      }
+    },
     "map3d.setting.note.mac" : {
       "comment" : "3D map: explanation under the Mac setting",
       "extractionState" : "manual",

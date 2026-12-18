@@ -134,6 +134,8 @@ struct ViewerSpatialJourneyTests {
         #expect(m.snapshot.node(gapID) == nil, "the gap is gone once the page is in the case")
         let r = try #require(m.snapshot.node(Self.node(j, .chronology, r19)))
         #expect(r.kind == .credit && r.state == .established)
+        // The high-detail path's typed hint comes only from the rule's full reversal (owner 2026-12-17).
+        #expect(r.detail == .supportedReversal && SpatialStudioAsset.of(r) == .reversal)
         let records = try #require(m.snapshot.links.first { $0.from == r.id && $0.to == Self.node(j, .evidence, j.statement.id) })
         #expect(records.state == .established && records.basis.first?.version == "v2" && records.basis.first?.locator == "part 3")
         #expect(m.snapshot.links.contains { $0.id.rawValue.contains("requestReceived") && $0.state == .established })
@@ -165,6 +167,8 @@ struct ViewerSpatialJourneyTests {
             let a = try #require(await store.spatialMap(j.c.id, as: j.f.owner, focus: j.debits[1]).value)
             let held = try #require(a.snapshot.node(Self.node(j, .chronology, r19)))
             #expect(held.state == .held && held.reason.contains(ViewerSpatialWords.sourceChanged))
+            #expect(held.detail == nil && SpatialStudioAsset.of(held) == nil && SpatialStudioAsset.needsCaution(held),
+                    "no reversal model once reliance is withdrawn; the caution marker instead")
             let link = try #require(a.snapshot.links.first { $0.from == held.id && $0.id.rawValue.contains("chronologyCites") })
             #expect(link.state == .unresolved && !arrows(a.snapshot).contains(SpatialScene.build(a.snapshot, compact: true, spread: 1, generation: 1).pick(for: link.id) ?? 0))
             let p41 = Self.node(j, .chronology, j.debits[0])

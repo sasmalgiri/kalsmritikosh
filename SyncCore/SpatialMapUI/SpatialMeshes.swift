@@ -57,6 +57,16 @@ public nonisolated struct SpatialInstance: Equatable, Sendable {
         flags = unlit ? 1 : 0
         self.pick = pick
     }
+
+    /// A studio material part (owner 2026-12-17, the high-detail path): flags bit 1; the linear colour as given by the
+    /// model's manifest; metallic and roughness carried in the two spare words (Float bit patterns).
+    init(model m: simd_double4x4, linear: SIMD3<Double>, metallic: Double, roughness: Double, pick: UInt32) {
+        self.init(model: m, color: SpatialColor(hex: 0), unlit: false, pick: pick)
+        color = SIMD4(Float(linear.x), Float(linear.y), Float(linear.z), 1)
+        flags = 2
+        pad0 = Float(metallic).bitPattern
+        pad1 = Float(roughness).bitPattern
+    }
 }
 
 /// A colour given as sRGB hex, used linear on the GPU.

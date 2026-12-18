@@ -8,6 +8,7 @@
 //      directional lights, Blinn-Phong highlight with shininess 42 and specular #657896, emissive = colour × 0.06.
 //      Unlit "trim" parts (rings, tubes, arrows, dashes) are their colour. Double-sided: back faces flip the normal.
 //      Output is linear; the sRGB colour attachment encodes it.
+//    • Studio parts (flags bit 1, owner 2026-12-17): metallic/roughness materials of the high-detail models.
 //    • spatial_pick_fragment: the same geometry and depth, writing the frame-local pick number into an r32Uint attachment.
 //    • spatial_background_*: the reference's midnight navy (#080F1E) with its soft radial glow (#193458).
 //    • spatial_grid_*: the restrained floor grid (world level −305), depth-tested, never written to depth.
@@ -29,7 +30,7 @@ struct SpatialInstance {
     float4 normal1;
     float4 normal2;
     float4 color;      // linear RGB, a = 1
-    uint flags;        // bit 0: unlit
+    uint flags;        // bit 0: unlit; bit 1: studio material (pad0/pad1 = metallic/roughness as float bits)
     uint pick;         // frame-local pick number (0 = nothing)
     uint pad0;
     uint pad1;
@@ -58,6 +59,7 @@ struct SpatialOut {
     float4 color;
     uint flags [[flat]];
     uint pick [[flat]];
+    float2 material [[flat]];   // metallic, roughness (studio parts only)
 };
 
 vertex SpatialOut spatial_vertex(uint vid [[vertex_id]],
@@ -76,6 +78,7 @@ vertex SpatialOut spatial_vertex(uint vid [[vertex_id]],
     out.color = inst.color;
     out.flags = inst.flags;
     out.pick = inst.pick;
+    out.material = float2(as_type<float>(inst.pad0), as_type<float>(inst.pad1));
     return out;
 }
 
@@ -100,6 +103,26 @@ fragment float4 spatial_fragment(SpatialOut in [[stage_in]], bool front [[front_
     float3 n = normalize(in.normal);
     if (!front) { n = -n; }
     float3 viewDir = normalize(u.eye.xyz - in.world);
+    if ((in.flags & 2u) != 0u) {
+        // Studio material (owner 2026-12-17): metallic/roughness in linear light, the same lights as the glyphs. Metals
+        // take their colour into the highlight and lose diffuse; roughness widens the highlight; a soft sky/ground
+        // reflection keeps polished metal readable from behind. Output linear (the sRGB attachment encodes it once).
+        float metallic = saturate(in.material.x);
+        float rough = clamp(in.material.y, 0.04, 1.0);
+        float3 base = in.color.rgb;
+        float3 diffuse = base * (1.0 - metallic);
+        float4 spec = float4(mix(float3(0.04), base, metallic), clamp(2.0 / (rough * rough * rough * rough) - 2.0, 2.0, 512.0));
+        float hemi = 0.5 * n.y + 0.5;
+        float3 color = mix(u.ground.rgb, u.sky.rgb, hemi) * (diffuse * invPi);
+        color += blinnPhong(u.lightDirection0.xyz, u.lightColor0.rgb, n, viewDir, diffuse, spec);
+        color += blinnPhong(u.lightDirection1.xyz, u.lightColor1.rgb, n, viewDir, diffuse, spec);
+        color += blinnPhong(u.lightDirection2.xyz, u.lightColor2.rgb, n, viewDir, diffuse, spec);
+        float3 r = reflect(-viewDir, n);
+        float3 env = mix(u.ground.rgb, u.sky.rgb, 0.5 * r.y + 0.5) * invPi;
+        color += env * spec.rgb * (1.0 - rough) * metallic;
+        color += base * u.viewport.z;
+        return float4(color, 1.0);
+    }
     float3 diffuse = in.color.rgb;
     float hemiWeight = 0.5 * n.y + 0.5;
     float3 color = mix(u.ground.rgb, u.sky.rgb, hemiWeight) * (diffuse * invPi);

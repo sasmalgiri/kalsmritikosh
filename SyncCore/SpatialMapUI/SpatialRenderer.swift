@@ -74,6 +74,28 @@ final class SpatialRenderer {
     /// The identity of the scene whose buffers are uploaded (identity, not generation: a reused generation re-uploads).
     private(set) var preparedIdentity: UInt64?
 
+    // MARK: The high-detail path (owner 2026-12-17; unused with the switch off — the scene then has no studio items)
+
+    private struct StudioKey: Hashable { let asset: SpatialStudioAsset; let lod: Int }
+    /// One GPU mesh per studio model and level, uploaded once and reused across scenes and cases.
+    private var studioMeshes: [StudioKey: GPUMesh] = [:]
+    /// The draw list of the levels last chosen, for the scene it was chosen for. A new list gets a new buffer (the
+    /// previous one stays alive while a command buffer still uses it).
+    private var studioPlan: (identity: UInt64, plan: SpatialStudioPlan, buffer: MTLBuffer?)?
+    private var selector = SpatialLODSelector()
+    /// Adaptive quality (two-second windows of GPU frame time while the camera moves).
+    private(set) var quality = SpatialQualityController()
+    /// The record in focus (its level changes at once and it is first for full detail) and whether the camera moves.
+    var focus: SpatialID?
+    var moving = false
+    /// The clock (seconds); injected by tests.
+    var clock: () -> Double = { CACurrentMediaTime() }
+    /// A level change is waiting for the camera to settle: the surface draws once more after `SpatialLODSelector.stability`.
+    private(set) var needsFollowUp = false
+    /// The studio triangles and draws of the last frame (performance reports).
+    private(set) var lastStudioTriangles = 0
+    private(set) var lastStudioDraws = 0
+
     /// Midnight navy #080F1E (sRGB), as a linear clear colour for the sRGB attachment.
     static let clear: MTLClearColor = {
         let l = SpatialColor(hex: 0x080f1e).linear
@@ -236,7 +258,80 @@ final class SpatialRenderer {
             e.drawIndexedPrimitives(type: .triangle, indexCount: tubes.count, indexType: .uint32, indexBuffer: tubes.indices,
                                     indexBufferOffset: 0, instanceCount: 1, baseVertex: 0, baseInstance: scene.tubeBase)
         }
+        // Studio models: the same pipeline (picking writes the record's own pick number), their own instance buffer.
+        if let sp = studioPlan, sp.identity == scene.identity, let buffer = sp.buffer {
+            e.setVertexBuffer(buffer, offset: 0, index: 1)
+            for d in sp.plan.draws {
+                guard let m = studioMeshes[StudioKey(asset: d.asset, lod: d.lod)], !d.range.isEmpty else { continue }
+                e.setVertexBuffer(m.vertices, offset: 0, index: 0)
+                e.drawIndexedPrimitives(type: .triangle, indexCount: d.indexCount, indexType: .uint32, indexBuffer: m.indices,
+                                        indexBufferOffset: d.firstIndex * 4, instanceCount: d.range.count, baseVertex: 0,
+                                        baseInstance: d.range.lowerBound)
+            }
+        }
     }
+
+    // MARK: Studio detail levels (per frame, from the camera)
+
+    /// A key for the caution marker beside a record (its own level entry; never a pick identity).
+    static func selectorKey(_ item: SpatialStudioItem) -> SpatialID {
+        item.marker ? SpatialID(item.id.rawValue + "#caution") : item.id
+    }
+
+    /// Choose each studio item's level for this camera (culling what is off screen) and, when the choice changed, make the
+    /// new draw list. `advance` false (a pick) reuses the list of the frame on screen when there is one.
+    func updateStudio(_ scene: SpatialScene, camera: OrbitCamera, viewport vp: SpatialViewport, pixelScale: Double, advance: Bool = true) {
+        guard let library = scene.library, !scene.studio.isEmpty else { studioPlan = nil; needsFollowUp = false; return }
+        if !advance, studioPlan?.identity == scene.identity { return }
+        let f = camera.focal(vp)
+        var diameters: [SpatialID: Double] = [:]
+        var index: [SpatialID: Int] = [:]
+        for (i, item) in scene.studio.enumerated() {
+            guard let p = camera.project(item.centre, in: vp) else { continue }
+            let rPts = item.worldRadius * f / p.depth
+            // Culled when wholly outside the viewport (links are drawn whatever the culling; they are separate meshes).
+            guard p.x + rPts >= 0, p.x - rPts <= vp.width, p.y + rPts >= 0, p.y - rPts <= vp.height else { continue }
+            let key = Self.selectorKey(item)
+            diameters[key] = SpatialLODSelector.diameter(worldRadius: item.worldRadius, focalPoints: f, pixelScale: pixelScale, depth: p.depth)
+            index[key] = i
+        }
+        selector.heroCap = quality.heroCap
+        selector.bias = quality.detailBias
+        let chosen = selector.update(diameters: diameters, now: clock(), moving: moving, focus: focus) { key, lod in
+            guard let i = index[key] else { return 0 }
+            return library.level(scene.studio[i].asset, min(lod, 3))?.triangles ?? 0
+        }
+        needsFollowUp = selector.hasPending
+        var levels: [Int: Int] = [:]
+        for (key, lod) in chosen { if let i = index[key] { levels[i] = lod } }
+        // A marker is never finer than its record's level would be at its size; the selector already sized it.
+        if let sp = studioPlan, sp.identity == scene.identity, sp.plan.levels == levels { return }
+        let plan = SpatialStudioPlan.make(scene.studio, levels: levels, library: library)
+        for d in plan.draws where studioMeshes[StudioKey(asset: d.asset, lod: d.lod)] == nil {
+            if let level = library.level(d.asset, d.lod), let m = upload(level.mesh) { studioMeshes[StudioKey(asset: d.asset, lod: d.lod)] = m }
+        }
+        let buffer = plan.instances.isEmpty ? nil : plan.instances.withUnsafeBytes { raw in
+            raw.baseAddress.flatMap { device.makeBuffer(bytes: $0, length: raw.count) }
+        }
+        studioPlan = (scene.identity, plan, buffer)
+        lastStudioTriangles = plan.triangles
+        lastStudioDraws = plan.draws.count
+    }
+
+    /// Low Power Mode and heat (read each frame; cheap).
+    func observeConditions() {
+        let info = ProcessInfo.processInfo
+        quality.conditions(lowPower: info.isLowPowerModeEnabled, thermal: info.thermalState, now: clock())
+    }
+
+    /// One measured frame (GPU milliseconds). Only frames drawn while the camera moves count.
+    func recordFrame(ms: Double) {
+        guard moving else { return }
+        quality.frame(ms: ms, now: clock())
+    }
+
+    /// The render scale the quality controller asks for (1 with the switch off: nothing is measured then).
+    var renderScale: Double { quality.renderScale }
 
     private func encodeFrame(_ e: MTLRenderCommandEncoder, _ scene: SpatialScene?, uniforms: inout SpatialUniforms) {
         e.setRenderPipelineState(backgroundPipeline)
@@ -257,7 +352,17 @@ final class SpatialRenderer {
         guard vp.isUsable, view.drawableSize.width >= 1, view.drawableSize.height >= 1,
               let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable,
               let buffer = queue.makeCommandBuffer(), let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
-        if let scene { prepare(scene) }
+        if let scene {
+            prepare(scene)
+            if !scene.studio.isEmpty {
+                observeConditions()
+                updateStudio(scene, camera: camera, viewport: vp, pixelScale: Double(view.drawableSize.width) / vp.width)
+                buffer.addCompletedHandler { [weak self] b in
+                    let ms = (b.gpuEndTime - b.gpuStartTime) * 1000
+                    Task { @MainActor in self?.recordFrame(ms: ms) }
+                }
+            }
+        }
         var u = Self.uniforms(camera, vp, pixels: view.drawableSize)
         encodeFrame(encoder, scene, uniforms: &u)
         encoder.endEncoding()
@@ -296,7 +401,7 @@ final class SpatialRenderer {
         pass.depthAttachment.loadAction = .clear
         pass.depthAttachment.storeAction = .dontCare
         guard let e = buffer.makeRenderCommandEncoder(descriptor: pass) else { return nil }
-        if let scene { prepare(scene) }
+        if let scene { prepare(scene); updateStudio(scene, camera: camera, viewport: vp, pixelScale: scale) }
         var u = Self.uniforms(camera, vp, pixels: CGSize(width: w, height: h))
         encodeFrame(e, scene, uniforms: &u)
         e.endEncoding()
@@ -342,7 +447,7 @@ final class SpatialRenderer {
         pass.depthAttachment.loadAction = .clear
         pass.depthAttachment.storeAction = .dontCare
         guard let e = buffer.makeRenderCommandEncoder(descriptor: pass) else { return nil }
-        if let scene { prepare(scene) }
+        if let scene { prepare(scene); updateStudio(scene, camera: camera, viewport: vp, pixelScale: scale) }
         var u = Self.uniforms(camera, vp, pixels: CGSize(width: w, height: h))
         encodeFrame(e, scene, uniforms: &u)
         e.endEncoding()
@@ -361,8 +466,58 @@ final class SpatialRenderer {
 
     /// The pick numbers in a (2r+1)² pixel patch around `point` (r = `radius` points × scale, clipped to the viewport), with
     /// the scene generation they were drawn for — resolved by `SpatialPicking.resolve` in the matching scene only.
+    /// Owner 2026-12-17 (§5 picking): only the patch is rendered — the same instances, transforms and depth, through a
+    /// projection that maps the patch's pixels exactly onto a patch-sized target (kept and reused) — so a tap no longer
+    /// allocates and draws two full-screen targets.
     func pickPatch(scene: SpatialScene, camera: OrbitCamera, viewport vp: SpatialViewport, at point: CGPoint,
                    radius: Double = SpatialPicking.neighbourhood, scale: Double = 2) -> SpatialPickPatch? {
+        guard let job = encodePick(scene: scene, camera: camera, viewport: vp, at: point, radius: radius, scale: scale) else { return nil }
+        job.buffer.commit()
+        job.buffer.waitUntilCompleted()
+        return job.finish()
+    }
+
+    /// The same patch without blocking the main thread: the GPU work is committed and the result arrives when it completes.
+    /// The caller checks the patch's scene identity and its own camera before using it (a stale patch is dropped).
+    func pickPatchAsync(scene: SpatialScene, camera: OrbitCamera, viewport vp: SpatialViewport, at point: CGPoint,
+                        radius: Double = SpatialPicking.neighbourhood, scale: Double = 2) async -> SpatialPickPatch? {
+        guard let job = encodePick(scene: scene, camera: camera, viewport: vp, at: point, radius: radius, scale: scale) else { return nil }
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+            job.buffer.addCompletedHandler { _ in c.resume() }
+            job.buffer.commit()
+        }
+        return job.finish()
+    }
+
+    /// Kept pick targets (one patch size at a time; a patch is at most (2r+1)² pixels).
+    private var pickTargets: (w: Int, h: Int, ids: MTLTexture, depth: MTLTexture)?
+
+    private struct PickJob {
+        let buffer: MTLCommandBuffer
+        let out: MTLBuffer
+        let width: Int, height: Int, centreX: Int, centreY: Int
+        let generation: Int, identity: UInt64, scale: Double
+        func finish() -> SpatialPickPatch? {
+            guard buffer.status == .completed else { return nil }
+            let raw = out.contents().bindMemory(to: UInt32.self, capacity: width * height)
+            let values = Array(UnsafeBufferPointer(start: raw, count: width * height))
+            return SpatialPickPatch(generation: generation, width: width, height: height, centreX: centreX, centreY: centreY,
+                                    values: values, scale: scale, sceneIdentity: identity)
+        }
+    }
+
+    /// The projection that maps the full-frame pixels x0..<x0+pw, y0..<y0+ph exactly onto a pw × ph target.
+    static func patchMatrix(fullWidth w: Int, fullHeight h: Int, x0: Int, y0: Int, width pw: Int, height ph: Int) -> simd_float4x4 {
+        let W = Double(w), H = Double(h), PW = Double(pw), PH = Double(ph)
+        let cx = Double(x0) + PW / 2, cy = Double(y0) + PH / 2
+        return simd_float4x4(rows: [SIMD4<Float>(Float(W / PW), 0, 0, Float((W - 2 * cx) / PW)),
+                                    SIMD4<Float>(0, Float(H / PH), 0, Float((2 * cy - H) / PH)),
+                                    SIMD4<Float>(0, 0, 1, 0),
+                                    SIMD4<Float>(0, 0, 0, 1)])
+    }
+
+    private func encodePick(scene: SpatialScene, camera: OrbitCamera, viewport vp: SpatialViewport, at point: CGPoint,
+                            radius: Double, scale: Double) -> PickJob? {
         guard vp.isUsable, scale > 0 else { return nil }
         let w = Int((vp.width * scale).rounded()), h = Int((vp.height * scale).rounded())
         let px = Int((Double(point.x) * scale).rounded(.down)), py = Int((Double(point.y) * scale).rounded(.down))
@@ -370,35 +525,36 @@ final class SpatialRenderer {
         let r = Int((radius * scale).rounded())
         let x0 = max(0, px - r), y0 = max(0, py - r), x1 = min(w - 1, px + r), y1 = min(h - 1, py + r)
         let pw = x1 - x0 + 1, ph = y1 - y0 + 1
-        guard let ids = texture(.r32Uint, w, h, samples: 1, usage: .renderTarget),
-              let depth = texture(Self.depthFormat, w, h, samples: 1, usage: .renderTarget),
+        if pickTargets?.w != pw || pickTargets?.h != ph {
+            guard let ids = texture(.r32Uint, pw, ph, samples: 1, usage: .renderTarget),
+                  let depth = texture(Self.depthFormat, pw, ph, samples: 1, usage: .renderTarget) else { return nil }
+            pickTargets = (pw, ph, ids, depth)
+        }
+        guard let t = pickTargets,
               let out = device.makeBuffer(length: pw * ph * 4, options: .storageModeShared),
               let buffer = queue.makeCommandBuffer() else { return nil }
         let pass = MTLRenderPassDescriptor()
-        pass.colorAttachments[0].texture = ids
+        pass.colorAttachments[0].texture = t.ids
         pass.colorAttachments[0].loadAction = .clear
         pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         pass.colorAttachments[0].storeAction = .store
-        pass.depthAttachment.texture = depth
+        pass.depthAttachment.texture = t.depth
         pass.depthAttachment.clearDepth = 1
         pass.depthAttachment.loadAction = .clear
         pass.depthAttachment.storeAction = .dontCare
         guard let e = buffer.makeRenderCommandEncoder(descriptor: pass) else { return nil }
         prepare(scene)
+        updateStudio(scene, camera: camera, viewport: vp, pixelScale: scale, advance: false)
         var u = Self.uniforms(camera, vp, pixels: CGSize(width: w, height: h))
+        u.viewProjection = Self.patchMatrix(fullWidth: w, fullHeight: h, x0: x0, y0: y0, width: pw, height: ph) * u.viewProjection
         encodeScene(e, scene, uniforms: &u, pick: true)
         e.endEncoding()
         guard let blit = buffer.makeBlitCommandEncoder() else { return nil }
-        blit.copy(from: ids, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: x0, y: y0, z: 0),
+        blit.copy(from: t.ids, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0),
                   sourceSize: MTLSize(width: pw, height: ph, depth: 1), to: out, destinationOffset: 0,
                   destinationBytesPerRow: pw * 4, destinationBytesPerImage: pw * ph * 4)
         blit.endEncoding()
-        buffer.commit()
-        buffer.waitUntilCompleted()
-        guard buffer.status == .completed else { return nil }
-        let raw = out.contents().bindMemory(to: UInt32.self, capacity: pw * ph)
-        let values = Array(UnsafeBufferPointer(start: raw, count: pw * ph))
-        return SpatialPickPatch(generation: scene.generation, width: pw, height: ph, centreX: px - x0, centreY: py - y0,
-                                values: values, scale: scale, sceneIdentity: scene.identity)
+        return PickJob(buffer: buffer, out: out, width: pw, height: ph, centreX: px - x0, centreY: py - y0,
+                       generation: scene.generation, identity: scene.identity, scale: scale)
     }
 }

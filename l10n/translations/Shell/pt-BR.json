@@ -329,6 +329,8 @@
  "issue.siu.title": "Sinais de alerta",
  "Language": "Idioma",
  "language.system": "Igual a este Mac (%@)",
+ "map3d.setting.enhanced": "Modelos 3D de alto detalhe",
+ "map3d.setting.enhanced.note": "Mostra contas, débitos em rúpias, páginas de extrato, referências e estornos comprovados como modelos detalhados, com um sinal de atenção ao lado de registros ausentes, retidos ou contestados. Desativado por padrão até ser medido em todos os dispositivos compatíveis.",
  "merged.attention": "Requer atenção",
  "merged.blurb.attention": "O que resolver, lacunas e padrões, o que mudou desde sua última consulta, fatos por situação e as afirmações encontradas — uma lista do que precisa de você",
  "merged.blurb.people": "Uma pessoa ou empresa e o que cada documento diz sobre ela, o mapa de quem se conecta a quem e a cadeia que liga dois nomes",

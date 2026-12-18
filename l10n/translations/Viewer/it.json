@@ -101,6 +101,8 @@
  "lock.toggle": "Blocca quando esco dall'app",
  "lock.unavailable": "Face ID, Touch ID e il codice non sono disponibili su questo dispositivo, quindi l'archivio resta bloccato. Imposti un codice del dispositivo in Impostazioni, oppure sblocchi con la Sua passphrase di sincronizzazione.",
  "lock.unlock": "Sblocca",
+ "map3d.setting.enhanced": "Modelli 3D ad alto dettaglio",
+ "map3d.setting.enhanced.note": "Mostra conti, addebiti in rupie, pagine di estratto conto, riferimenti e storni documentati come modelli dettagliati, con un segnale di attenzione accanto ai record mancanti, sospesi o contestati. Disattivato per impostazione predefinita finché non è stato misurato su ogni dispositivo supportato.",
  "needsMac.1": "Porre domande sui Suoi documenti, il lavoro sui casi, i rapporti e la lettura di nuovi file avvengono tutti sul Mac. Gli originali che si trovano sul Mac si aprono lì; questo dispositivo mostra i relativi contrassegni ed etichette.",
  "note.conflict": "Questa nota è stata modificata su due dispositivi nello stesso momento. Entrambe le versioni sono state conservate. Scelga quale mantenere, oppure le mantenga entrambe come note separate.",
  "note.conflict.changed": "È arrivata un'altra modifica. Non è stato modificato nulla; riesamini le versioni e scelga.",

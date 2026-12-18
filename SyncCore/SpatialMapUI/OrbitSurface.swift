@@ -36,6 +36,12 @@ public final class SpatialSurfaceLink {
     public func pickPatch(at point: CGPoint) -> SpatialPickPatch? {
         coordinator?.pickPatch(at: point)
     }
+
+    /// The same, without blocking: nil when nothing is drawn or when the camera or scene changed before the GPU answered
+    /// (a stale patch is never returned).
+    public func pickPatchAsync(at point: CGPoint) async -> SpatialPickPatch? {
+        await coordinator?.pickPatchAsync(at: point)
+    }
 }
 
 /// What the surface draws: the scene (uploaded only when its unique identity changes) and the camera (uniforms only).
@@ -43,9 +49,14 @@ public final class SpatialSurfaceLink {
 public struct OrbitSurfaceContent: Equatable {
     public var scene: SpatialScene?
     public var camera: OrbitCamera
-    public init(scene: SpatialScene? = nil, camera: OrbitCamera = .home) { self.scene = scene; self.camera = camera }
+    /// The record in focus and whether the camera is moving (the high-detail path's level choice; unused without it).
+    public var focus: SpatialID?
+    public var moving: Bool
+    public init(scene: SpatialScene? = nil, camera: OrbitCamera = .home, focus: SpatialID? = nil, moving: Bool = false) {
+        self.scene = scene; self.camera = camera; self.focus = focus; self.moving = moving
+    }
     public static func == (a: OrbitSurfaceContent, b: OrbitSurfaceContent) -> Bool {
-        a.scene?.identity == b.scene?.identity && a.camera == b.camera
+        a.scene?.identity == b.scene?.identity && a.camera == b.camera && a.focus == b.focus && a.moving == b.moving
     }
 }
 
@@ -72,6 +83,10 @@ public final class OrbitSurfaceCoordinator: NSObject, MTKViewDelegate {
     func makeView() -> MTKView {
         let view = OrbitMTKView(frame: .zero)
         self.view = view
+        view.onLayout = { [weak self, weak view] in
+            guard let self, let view, self.active else { return }
+            self.applyRenderScale(view)
+        }
         view.onEvent = { [weak self] e in
             guard let self, self.active else { return }
             self.link?.coordinator = self
@@ -120,6 +135,47 @@ public final class OrbitSurfaceCoordinator: NSObject, MTKViewDelegate {
         return renderer.pickPatch(scene: scene, camera: content.camera, viewport: vp, at: point, scale: scale)
     }
 
+    func pickPatchAsync(at point: CGPoint) async -> SpatialPickPatch? {
+        guard active, let renderer, let scene = content.scene, let view else { return nil }
+        let w = Double(view.bounds.width)
+        guard w >= 1 else { return nil }
+        let vp = SpatialViewport(width: w, height: Double(view.bounds.height))
+        let scale = max(1, Double(view.drawableSize.width) / w)
+        let camera = content.camera
+        let patch = await renderer.pickPatchAsync(scene: scene, camera: camera, viewport: vp, at: point, scale: scale)
+        // Stale guards: the surface still shows the same scene from the same camera.
+        guard active, content.scene?.identity == scene.identity, content.camera == camera else { return nil }
+        return patch
+    }
+
+    /// The point-to-pixel scale of the screen the view is on.
+    private func nativeScale(_ view: MTKView) -> Double {
+        #if os(macOS)
+        return Double(view.window?.backingScaleFactor ?? 2)
+        #else
+        return Double(view.traitCollection.displayScale > 0 ? view.traitCollection.displayScale : 2)
+        #endif
+    }
+
+    /// The adaptive render scale (high-detail path only): below 1 the drawable is set explicitly to the reduced size;
+    /// at 1 the view sizes its drawable itself again, exactly as without the path.
+    func applyRenderScale(_ view: MTKView) {
+        guard let renderer else { return }
+        let r = renderer.renderScale
+        if r >= 1 {
+            if !view.autoResizeDrawable {
+                view.autoResizeDrawable = true
+                let s = nativeScale(view)
+                view.drawableSize = CGSize(width: view.bounds.width * s, height: view.bounds.height * s)
+            }
+            return
+        }
+        let s = nativeScale(view) * r
+        let want = CGSize(width: max(1, (view.bounds.width * s).rounded()), height: max(1, (view.bounds.height * s).rounded()))
+        view.autoResizeDrawable = false
+        if view.drawableSize != want { view.drawableSize = want }
+    }
+
     func stop(_ view: MTKView) {
         (view as? OrbitMTKView)?.onEvent = nil
         active = false
@@ -135,7 +191,22 @@ public final class OrbitSurfaceCoordinator: NSObject, MTKViewDelegate {
     public nonisolated func draw(in view: MTKView) {
         MainActor.assumeIsolated {
             guard active, let renderer else { return }
+            renderer.focus = content.focus
+            renderer.moving = content.moving
+            let scaleBefore = renderer.renderScale
             renderer.draw(in: view, scene: content.scene, camera: content.camera)
+            if renderer.renderScale != scaleBefore || (renderer.renderScale < 1) != !view.autoResizeDrawable {
+                applyRenderScale(view)
+                redraw(view)
+            }
+            // A level change waits for the camera to settle: draw once more after the stability period.
+            if renderer.needsFollowUp {
+                Task { @MainActor [weak self, weak view] in
+                    try? await Task.sleep(for: .milliseconds(Int(SpatialLODSelector.stability * 1000) + 20))
+                    guard let self, let view, self.active else { return }
+                    self.redraw(view)
+                }
+            }
         }
     }
 }
@@ -203,6 +274,13 @@ public struct OrbitSurface: UIViewRepresentable {
 /// The MTKView that reports pointer and touch input as `SpatialGestureEvent`s (viewport points, top left).
 final class OrbitMTKView: MTKView {
     var onEvent: ((SpatialGestureEvent) -> Void)?
+    /// Called after the view is laid out (the reduced render scale keeps its drawable in step with the bounds).
+    var onLayout: (() -> Void)?
+    #if os(macOS)
+    override func layout() { super.layout(); onLayout?() }
+    #else
+    override func layoutSubviews() { super.layoutSubviews(); onLayout?() }
+    #endif
     /// How long a press must stay in place to pick up what is under it.
     static let holdDelay: TimeInterval = 0.5
 

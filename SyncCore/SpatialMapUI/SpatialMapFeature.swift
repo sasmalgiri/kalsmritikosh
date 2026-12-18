@@ -44,6 +44,18 @@ public nonisolated enum SpatialMapFeature {
         return defaults.bool(forKey: enabledKey)
     }
 
+    /// Owner 2026-12-17 (Kalsmritikosh_Adaptive_3D_Agent.md): the high-detail path — studio models with detail levels,
+    /// studio materials and adaptive quality. OFF by default until the device rows of docs/3d/Device_results.csv are
+    /// measured on real devices (the instruction holds the rollout until then); turning it off gives exactly the existing
+    /// glyphs. Mac: Settings; iPhone/iPad: Settings ▸ 3D map; for a run: `-spatialMapEnhanced YES`.
+    public static let enhancedKey = "spatialMapEnhanced"
+    public static let defaultEnhanced = false
+
+    public static func isEnhanced(_ defaults: UserDefaults = .standard) -> Bool {
+        guard defaults.object(forKey: enhancedKey) != nil else { return defaultEnhanced }
+        return defaults.bool(forKey: enhancedKey)
+    }
+
     /// The remembered mode; 2D unless the person chose 3D Orbit (and always 2D with the feature off).
     public static func mode(_ defaults: UserDefaults = .standard) -> Mode {
         guard isEnabled(defaults) else { return .flat }

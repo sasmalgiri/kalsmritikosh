@@ -134,13 +134,20 @@ public nonisolated struct SpatialNode: Hashable, Sendable, Identifiable {
     public let currency: String?
     /// The host's words for the state (why it is missing, held or open; a fold's contents) — text, never colour alone.
     public let reason: String
+    /// A typed distinction the host knows (a statement page, a supported reversal …) — chooses a high-detail model only;
+    /// nil keeps the kind's own glyph. Never inferred by the map.
+    public let detail: SpatialNodeDetail?
+    /// The host records the item as disputed (a case note challenges it) — the caution marker shows beside its glyph.
+    public let disputed: Bool
 
     public init(id: SpatialID, kind: SpatialKind, title: String, subtitle: String, state: SpatialNodeState,
                 origins: [OriginKey], placement: SpatialPlacement, radius: Double,
-                sourceGroup: String? = nil, parent: SpatialID? = nil, currency: String? = nil, reason: String = "") {
+                sourceGroup: String? = nil, parent: SpatialID? = nil, currency: String? = nil, reason: String = "",
+                detail: SpatialNodeDetail? = nil, disputed: Bool = false) {
         self.id = id; self.kind = kind; self.title = title; self.subtitle = subtitle; self.state = state
         self.origins = origins; self.placement = placement; self.radius = radius
         self.sourceGroup = sourceGroup; self.parent = parent; self.currency = currency; self.reason = reason
+        self.detail = detail; self.disputed = disputed
     }
 }
 

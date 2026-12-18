@@ -50,6 +50,11 @@ public nonisolated struct SpatialScene: Sendable {
     public let tubeBase: Int
     /// pickIDs[n − 1] is the ID drawn with pick number n.
     public let pickIDs: [SpatialID]
+    /// The high-detail path (owner 2026-12-17; empty with the switch off): records drawn with a studio model instead of
+    /// their glyph, and caution markers beside glyphs. Their detail level is chosen per frame by the renderer.
+    public let studio: [SpatialStudioItem]
+    /// The checked studio meshes the items refer to (nil with the switch off).
+    public let library: SpatialStudioLibrary?
 
     public var meshScale: Double { compact ? 0.78 : 1 }
 
@@ -61,7 +66,8 @@ public nonisolated struct SpatialScene: Sendable {
         pickIDs.firstIndex(of: id).map { UInt32($0 + 1) }
     }
 
-    public static func build(_ snapshot: SpatialSnapshot, compact: Bool, spread: Double, generation: Int) -> SpatialScene {
+    public static func build(_ snapshot: SpatialSnapshot, compact: Bool, spread: Double, generation: Int,
+                             studio library: SpatialStudioLibrary? = nil) -> SpatialScene {
         let meshScale = compact ? 0.78 : 1.0
         let pickIDs = snapshot.nodes.map(\.id) + snapshot.links.map(\.id)
         var pickOf: [SpatialID: UInt32] = [:]
@@ -69,14 +75,24 @@ public nonisolated struct SpatialScene: Sendable {
 
         var parts: [(key: SpatialMeshKey, instance: SpatialInstance)] = []
         var centres: [SpatialID: SIMD3<Double>] = [:]
+        var studio: [SpatialStudioItem] = []
         for n in snapshot.nodes {
             let c = SpatialLayout.world(n.placement, spread: spread)
             centres[n.id] = c
-            let base = SpatialTransform.translate(c) * SpatialGlyphs.groupRotation(n)
-                * SpatialTransform.scale(SIMD3(repeating: meshScale))
             let pick = pickOf[n.id] ?? 0
-            for p in SpatialGlyphs.parts(n) {
-                parts.append((p.mesh, SpatialInstance(model: base * p.transform, color: p.color, unlit: p.unlit, pick: pick)))
+            if let library {
+                if let asset = SpatialStudioAsset.of(n), let item = SpatialStudioItem.make(asset, node: n, centre: c, pick: pick,
+                                                                                            meshScale: meshScale, library: library) {
+                    studio.append(item)
+                } else {
+                    appendGlyph(n, centre: c, pick: pick, meshScale: meshScale, to: &parts)
+                }
+                if SpatialStudioAsset.needsCaution(n),
+                   let marker = SpatialStudioItem.caution(node: n, centre: c, pick: pick, meshScale: meshScale, library: library) {
+                    studio.append(marker)
+                }
+            } else {
+                appendGlyph(n, centre: c, pick: pick, meshScale: meshScale, to: &parts)
             }
         }
 
@@ -126,6 +142,101 @@ public nonisolated struct SpatialScene: Sendable {
         let instances = ordered.map(\.instance) + tubeInstances
         return SpatialScene(generation: generation, identity: SpatialSceneCounter.next(), snapshot: snapshot, compact: compact, spread: spread,
                             centres: centres, curves: curves, instances: instances, batches: batches,
-                            tubes: tubes, tubeBase: ordered.count, pickIDs: pickIDs)
+                            tubes: tubes, tubeBase: ordered.count, pickIDs: pickIDs, studio: studio,
+                            library: studio.isEmpty ? nil : library)
+    }
+
+    /// The existing glyph of a record: every part an instance of a canonical mesh.
+    static func appendGlyph(_ n: SpatialNode, centre c: SIMD3<Double>, pick: UInt32, meshScale: Double,
+                            to parts: inout [(key: SpatialMeshKey, instance: SpatialInstance)]) {
+        let base = SpatialTransform.translate(c) * SpatialGlyphs.groupRotation(n) * SpatialTransform.scale(SIMD3(repeating: meshScale))
+        for p in SpatialGlyphs.parts(n) {
+            parts.append((p.mesh, SpatialInstance(model: base * p.transform, color: p.color, unlit: p.unlit, pick: pick)))
+        }
+    }
+}
+
+/// One studio model in a scene: the record it stands for (its pick number), its model matrix, its world centre and
+/// radius (for the detail level and culling) and one material instance per material group of LOD0 (every lower level
+/// uses a subset of the same groups).
+public nonisolated struct SpatialStudioItem: Sendable {
+    public let id: SpatialID
+    public let asset: SpatialStudioAsset
+    /// True for the caution marker beside a record (its level follows the record's, one coarser).
+    public let marker: Bool
+    public let centre: SIMD3<Double>
+    public let worldRadius: Double
+    public let pick: UInt32
+    /// Material group number → the instance drawn for it.
+    public let instances: [Int: SpatialInstance]
+
+    static func make(_ asset: SpatialStudioAsset, node n: SpatialNode, centre: SIMD3<Double>, pick: UInt32, meshScale: Double,
+                     library: SpatialStudioLibrary) -> SpatialStudioItem? {
+        guard let l0 = library.level(asset, 0) else { return nil }
+        let m = SpatialStudioPose.model(asset, centre: centre, radius: n.radius, boundingRadius: l0.boundingRadius, meshScale: meshScale)
+        return SpatialStudioItem(id: n.id, asset: asset, marker: false, centre: centre, worldRadius: n.radius * meshScale, pick: pick,
+                                 instances: instances(l0, model: m, pick: pick))
+    }
+
+    static func caution(node n: SpatialNode, centre: SIMD3<Double>, pick: UInt32, meshScale: Double,
+                        library: SpatialStudioLibrary) -> SpatialStudioItem? {
+        guard let l0 = library.level(.reviewRequired, 0) else { return nil }
+        let m = SpatialStudioPose.caution(centre: centre, radius: n.radius, boundingRadius: l0.boundingRadius, meshScale: meshScale)
+        let at = centre + SpatialStudioPose.cautionOffset(radius: n.radius * meshScale)
+        return SpatialStudioItem(id: n.id, asset: .reviewRequired, marker: true, centre: at,
+                                 worldRadius: n.radius * SpatialStudioPose.cautionScale * meshScale, pick: pick,
+                                 instances: instances(l0, model: m, pick: pick))
+    }
+
+    static func instances(_ level: SpatialStudioLevel, model: simd_double4x4, pick: UInt32) -> [Int: SpatialInstance] {
+        var out: [Int: SpatialInstance] = [:]
+        for g in level.groups {
+            out[g.group] = SpatialInstance(model: model, linear: g.color, metallic: g.metallic, roughness: g.roughness, pick: pick)
+        }
+        return out
+    }
+}
+
+/// One frame's studio draw list (pure): for each (asset, level, material group) a contiguous run of instances, so each
+/// run is one instanced draw. Built only when the chosen levels change.
+public nonisolated struct SpatialStudioPlan: Sendable {
+    public struct Draw: Sendable, Equatable {
+        public let asset: SpatialStudioAsset
+        public let lod: Int
+        public let firstIndex: Int
+        public let indexCount: Int
+        public let range: Range<Int>
+    }
+    public let instances: [SpatialInstance]
+    public let draws: [Draw]
+    /// Item index → the level it is drawn at (items culled this frame are absent).
+    public let levels: [Int: Int]
+    public var triangles: Int { draws.reduce(0) { $0 + $1.indexCount / 3 * $1.range.count } }
+
+    public static func make(_ items: [SpatialStudioItem], levels: [Int: Int], library: SpatialStudioLibrary) -> SpatialStudioPlan {
+        struct Key: Hashable, Comparable {
+            let asset: SpatialStudioAsset, lod: Int, group: Int
+            static func < (a: Key, b: Key) -> Bool { (a.asset, a.lod, a.group) < (b.asset, b.lod, b.group) }
+        }
+        var runs: [Key: [SpatialInstance]] = [:]
+        var spans: [Key: (Int, Int)] = [:]
+        for (i, item) in items.enumerated() {
+            guard let lod = levels[i], let level = library.level(item.asset, lod) else { continue }
+            for g in level.groups {
+                guard let inst = item.instances[g.group] else { continue }
+                let k = Key(asset: item.asset, lod: lod, group: g.group)
+                runs[k, default: []].append(inst)
+                spans[k] = (g.firstIndex, g.indexCount)
+            }
+        }
+        var instances: [SpatialInstance] = []
+        var draws: [Draw] = []
+        for k in runs.keys.sorted() {
+            guard let run = runs[k], let span = spans[k] else { continue }
+            let start = instances.count
+            instances += run
+            draws.append(Draw(asset: k.asset, lod: k.lod, firstIndex: span.0, indexCount: span.1, range: start..<instances.count))
+        }
+        return SpatialStudioPlan(instances: instances, draws: draws, levels: levels)
     }
 }

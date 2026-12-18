@@ -329,6 +329,8 @@
  "issue.siu.title": "Señales de alerta",
  "Language": "Idioma",
  "language.system": "Igual que este Mac (%@)",
+ "map3d.setting.enhanced": "Modelos 3D de alto detalle",
+ "map3d.setting.enhanced.note": "Dibuja cuentas, cargos en rupias, páginas de extractos, referencias y anulaciones respaldadas como modelos detallados, con un indicador de precaución junto a los registros que faltan, están retenidos o en disputa. Desactivado de forma predeterminada hasta que se haya medido en cada dispositivo compatible.",
  "merged.attention": "Requiere atención",
  "merged.blurb.attention": "Lo que hay que resolver, lagunas y patrones, lo que ha cambiado desde tu última consulta, hechos según su estado y las afirmaciones encontradas — una sola lista de lo que te necesita",
  "merged.blurb.people": "Una persona o empresa y lo que dice de ella cada documento, el mapa de quién se conecta con quién y la cadena que une dos nombres",

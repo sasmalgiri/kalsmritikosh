@@ -329,6 +329,8 @@
  "issue.siu.title": "Signaux d’alerte",
  "Language": "Langue",
  "language.system": "Identique à ce Mac (%@)",
+ "map3d.setting.enhanced": "Modèles 3D très détaillés",
+ "map3d.setting.enhanced.note": "Affiche les comptes, les débits en roupies, les pages de relevé, les références et les annulations étayées sous forme de modèles détaillés, avec un repère d'avertissement à côté des éléments manquants, en attente ou contestés. Désactivé par défaut jusqu'à sa mesure sur chaque appareil pris en charge.",
  "merged.attention": "À traiter",
  "merged.blurb.attention": "Ce qui est à résoudre, lacunes et tendances, ce qui a changé depuis votre dernière visite, faits par statut et affirmations trouvées — une seule liste de ce qui vous attend",
  "merged.blurb.people": "Une personne ou une société et ce que chaque document en dit, la carte des liens entre personnes, et la chaîne reliant deux noms",

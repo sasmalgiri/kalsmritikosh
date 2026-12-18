@@ -211,6 +211,7 @@ struct StartView: View {
     @AppStorage(ViewerSample.removedKey) private var sampleRemoved = false
     /// 3D kit stage 7: the 3D map is on for the release; this person may turn it off on this device.
     @AppStorage(SpatialMapFeature.enabledKey) private var map3D = SpatialMapFeature.defaultEnabled
+    @AppStorage(SpatialMapFeature.enhancedKey) private var map3DEnhanced = SpatialMapFeature.defaultEnhanced
 
     var body: some View {
         NavigationStack {
@@ -254,6 +255,11 @@ struct StartView: View {
                     Toggle(ViewerText.text("map3d.setting.toggle", "3D map"), isOn: $map3D)
                     Text(ViewerText.text("map3d.setting.note.touch", "Shows “Open 3D map” under a case's map summary. Turn it off to remove the 3D map from this device; the summary and its list stay."))
                         .font(.caption).foregroundStyle(.secondary)
+                    if map3D {
+                        Toggle(ViewerText.text("map3d.setting.enhanced", "High-detail 3D models"), isOn: $map3DEnhanced)
+                        Text(ViewerText.text("map3d.setting.enhanced.note", "Draws accounts, rupee debits, statement pages, references and supported reversals as detailed models, with a caution marker beside missing, held or disputed records. Off by default until it has been measured on every supported device."))
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                 }
                 Section(ViewerText.text("start.privacy", "Privacy")) {
                     // P0-03 — locking cannot be turned off from a locked session.

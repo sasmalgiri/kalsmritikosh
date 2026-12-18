@@ -1,0 +1,804 @@
+{
+  "assets": [
+    {
+      "boundingRadius": 48.096072,
+      "groups": [
+        {
+          "firstIndex": 0,
+          "firstVertex": 0,
+          "group": 0,
+          "indexCount": 9672,
+          "linearRGBA": [
+            0.007499619142656244,
+            0.1195424906570525,
+            0.4620827074208872,
+            1
+          ],
+          "material": "enamel_1561b5",
+          "metallic": 0.06,
+          "roughness": 0.33,
+          "vertexCount": 1614
+        },
+        {
+          "firstIndex": 9672,
+          "firstVertex": 1614,
+          "group": 1,
+          "indexCount": 24192,
+          "linearRGBA": [
+            0.18782579773102276,
+            0.5906238170950739,
+            0.9911022388446094,
+            1
+          ],
+          "material": "alloy_78cafe",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 4032
+        },
+        {
+          "firstIndex": 33864,
+          "firstVertex": 5646,
+          "group": 2,
+          "indexCount": 32256,
+          "linearRGBA": [
+            0.25818844659417894,
+            0.6866894422059673,
+            0.9999999999999998,
+            1
+          ],
+          "material": "alloy_8bd8ff",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 5364
+        },
+        {
+          "firstIndex": 66120,
+          "firstVertex": 11010,
+          "group": 3,
+          "indexCount": 8064,
+          "linearRGBA": [
+            0.07421665667259775,
+            0.4019836413880777,
+            0.7379139971739821,
+            1
+          ],
+          "material": "alloy_4daadf",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 1344
+        },
+        {
+          "firstIndex": 74184,
+          "firstVertex": 12354,
+          "group": 4,
+          "indexCount": 9672,
+          "linearRGBA": [
+            0.6307617871417079,
+            0.92158306043076,
+            0.9999999999999998,
+            1
+          ],
+          "material": "alloy_d0f6ff",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 1614
+        }
+      ],
+      "id": "Account",
+      "indexSHA256": "da272dba90c331f2ca9af0478eb4c81ecf3e9e3170839e4d77a1c40a626f2441",
+      "indices": 83856,
+      "lod": 0,
+      "sourceSHA256": "83c5ad515d0f776fd6d5b4d3759a9bbd4965ee1cc05151605efd8f8de749cdec",
+      "triangles": 27952,
+      "vertexSHA256": "1a2c32b9dae991507a5678defdfcf44ccf73f72deb0b4655549c21fce7d4f719",
+      "vertices": 13968
+    },
+    {
+      "boundingRadius": 38.129112,
+      "groups": [
+        {
+          "firstIndex": 0,
+          "firstVertex": 0,
+          "group": 0,
+          "indexCount": 32256,
+          "linearRGBA": [
+            0.4019836413880777,
+            0.09759098057558341,
+            0.007499619142656244,
+            1
+          ],
+          "material": "alloy_aa5815",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 5382
+        },
+        {
+          "firstIndex": 32256,
+          "firstVertex": 5382,
+          "group": 1,
+          "indexCount": 7776,
+          "linearRGBA": [
+            0.7304644108556314,
+            0.22323331326554988,
+            0.014444822911157031,
+            1
+          ],
+          "material": "alloy_de8220",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 2592
+        },
+        {
+          "firstIndex": 40032,
+          "firstVertex": 7974,
+          "group": 2,
+          "indexCount": 48384,
+          "linearRGBA": [
+            0.9999999999999998,
+            0.45079152956643415,
+            0.03189779135918581,
+            1
+          ],
+          "material": "alloy_ffb332",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 8064
+        },
+        {
+          "firstIndex": 88416,
+          "firstVertex": 16038,
+          "group": 3,
+          "indexCount": 24192,
+          "linearRGBA": [
+            0.9999999999999998,
+            0.6239651005161532,
+            0.12477597254991431,
+            1
+          ],
+          "material": "alloy_ffcf63",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 4032
+        },
+        {
+          "firstIndex": 112608,
+          "firstVertex": 20070,
+          "group": 4,
+          "indexCount": 10752,
+          "linearRGBA": [
+            0.46778948250030816,
+            0.1274418810923152,
+            0.004025072190580162,
+            1
+          ],
+          "material": "alloy_b6640d",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 1794
+        },
+        {
+          "firstIndex": 123360,
+          "firstVertex": 21864,
+          "group": 5,
+          "indexCount": 10752,
+          "linearRGBA": [
+            0.9646868028170076,
+            0.4232734924795137,
+            0.025188343240668647,
+            1
+          ],
+          "material": "satin_fbae2c",
+          "metallic": 0.34,
+          "roughness": 0.33,
+          "vertexCount": 1794
+        },
+        {
+          "firstIndex": 134112,
+          "firstVertex": 23658,
+          "group": 6,
+          "indexCount": 8064,
+          "linearRGBA": [
+            0.9999999999999998,
+            0.6866894422059673,
+            0.19120674405285462,
+            1
+          ],
+          "material": "alloy_ffd879",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 1344
+        },
+        {
+          "firstIndex": 142176,
+          "firstVertex": 25002,
+          "group": 7,
+          "indexCount": 8064,
+          "linearRGBA": [
+            0.491026437825023,
+            0.14996434237047168,
+            0.006512615328289797,
+            1
+          ],
+          "material": "satin_ba6c13",
+          "metallic": 0.34,
+          "roughness": 0.33,
+          "vertexCount": 1344
+        },
+        {
+          "firstIndex": 150240,
+          "firstVertex": 26346,
+          "group": 8,
+          "indexCount": 7380,
+          "linearRGBA": [
+            0.318552608765567,
+            0.08022305865736229,
+            0.008568778145170075,
+            1
+          ],
+          "material": "matte_995017",
+          "metallic": 0.06,
+          "roughness": 0.65,
+          "vertexCount": 1544
+        },
+        {
+          "firstIndex": 157620,
+          "firstVertex": 27890,
+          "group": 9,
+          "indexCount": 7380,
+          "linearRGBA": [
+            0.13563766519760764,
+            0.03189779135918581,
+            0.0033468409691495165,
+            1
+          ],
+          "material": "satin_67320b",
+          "metallic": 0.34,
+          "roughness": 0.33,
+          "vertexCount": 1534
+        }
+      ],
+      "id": "Debit_INR",
+      "indexSHA256": "c8058d7afb03e1ad9d125e7be0ed1369ffdfdb1f242499eced50c704255e8180",
+      "indices": 165000,
+      "lod": 0,
+      "sourceSHA256": "5826126fa84412abee90c40196335d280aa2111ead79cff8fc21995ab2a69359",
+      "triangles": 55000,
+      "vertexSHA256": "e98cffb7639da08166ab5ddbfaf49117eb543d692dbdcf4707bf3fec61086218",
+      "vertices": 29424
+    },
+    {
+      "boundingRadius": 40.191007,
+      "groups": [
+        {
+          "firstIndex": 0,
+          "firstVertex": 0,
+          "group": 0,
+          "indexCount": 6372,
+          "linearRGBA": [
+            0.08437954947550833,
+            0.0368913981029271,
+            0.3005495752860871,
+            1
+          ],
+          "material": "alloy_523695",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 1064
+        },
+        {
+          "firstIndex": 6372,
+          "firstVertex": 1064,
+          "group": 1,
+          "indexCount": 8124,
+          "linearRGBA": [
+            0.45079152956643415,
+            0.32314904981396875,
+            0.9999999999999998,
+            1
+          ],
+          "material": "satin_b39aff",
+          "metallic": 0.34,
+          "roughness": 0.33,
+          "vertexCount": 1390
+        },
+        {
+          "firstIndex": 14496,
+          "firstVertex": 2454,
+          "group": 2,
+          "indexCount": 4944,
+          "linearRGBA": [
+            0.8549947512444159,
+            0.8069550270066878,
+            0.9999999999999998,
+            1
+          ],
+          "material": "matte_eee8ff",
+          "metallic": 0.06,
+          "roughness": 0.65,
+          "vertexCount": 842
+        },
+        {
+          "firstIndex": 19440,
+          "firstVertex": 3296,
+          "group": 3,
+          "indexCount": 3084,
+          "linearRGBA": [
+            0.13287261249947907,
+            0.05951392487004244,
+            0.4341594320181757,
+            1
+          ],
+          "material": "satin_6645b0",
+          "metallic": 0.34,
+          "roughness": 0.33,
+          "vertexCount": 1382
+        },
+        {
+          "firstIndex": 22524,
+          "firstVertex": 4678,
+          "group": 4,
+          "indexCount": 1332,
+          "linearRGBA": [
+            0.9559740419344023,
+            0.9386866787741721,
+            0.9999999999999998,
+            1
+          ],
+          "material": "satin_faf8ff",
+          "metallic": 0.34,
+          "roughness": 0.33,
+          "vertexCount": 1064
+        },
+        {
+          "firstIndex": 23856,
+          "firstVertex": 5742,
+          "group": 5,
+          "indexCount": 2664,
+          "linearRGBA": [
+            0.7011058753354542,
+            0.5906238170950739,
+            0.9999999999999998,
+            1
+          ],
+          "material": "satin_dacaff",
+          "metallic": 0.34,
+          "roughness": 0.33,
+          "vertexCount": 2156
+        },
+        {
+          "firstIndex": 26520,
+          "firstVertex": 7898,
+          "group": 6,
+          "indexCount": 9324,
+          "linearRGBA": [
+            0.13287261249947907,
+            0.05951392487004244,
+            0.4341594320181757,
+            1
+          ],
+          "material": "matte_6645b0",
+          "metallic": 0.06,
+          "roughness": 0.65,
+          "vertexCount": 7192
+        }
+      ],
+      "id": "Invoice_Reference",
+      "indexSHA256": "4d9b04ce92bdc86f51ad2ed3d07b0f4b9f6051d654d0bf913732692ee350fae9",
+      "indices": 35844,
+      "lod": 0,
+      "sourceSHA256": "2274a557a6e7b67210e099ab2f64086e6a4260d267354b3b2c72733844b86912",
+      "triangles": 11948,
+      "vertexSHA256": "1661b34e0f3b8e66ea04fd0df6a573e2efcc2bf5c73782052ae42a95ef4c8f2c",
+      "vertices": 15090
+    },
+    {
+      "boundingRadius": 34.282557,
+      "groups": [
+        {
+          "firstIndex": 0,
+          "firstVertex": 0,
+          "group": 0,
+          "indexCount": 10752,
+          "linearRGBA": [
+            0.009721938024150846,
+            0.18447998346331676,
+            0.16827419844365746,
+            1
+          ],
+          "material": "alloy_197772",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 1794
+        },
+        {
+          "firstIndex": 10752,
+          "firstVertex": 1794,
+          "group": 1,
+          "indexCount": 8064,
+          "linearRGBA": [
+            0.13287261249947907,
+            0.9046626246655566,
+            0.7230588803593353,
+            1
+          ],
+          "material": "alloy_66f4dd",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 1344
+        },
+        {
+          "firstIndex": 18816,
+          "firstVertex": 3138,
+          "group": 2,
+          "indexCount": 8064,
+          "linearRGBA": [
+            0.1946229270378039,
+            0.7991056053930151,
+            0.7304644108556314,
+            1
+          ],
+          "material": "alloy_7ae7de",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 1344
+        },
+        {
+          "firstIndex": 26880,
+          "firstVertex": 4482,
+          "group": 3,
+          "indexCount": 10752,
+          "linearRGBA": [
+            0.001214107934039944,
+            0.03189779135918581,
+            0.03434165924608251,
+            1
+          ],
+          "material": "enamel_043234",
+          "metallic": 0.06,
+          "roughness": 0.33,
+          "vertexCount": 1794
+        },
+        {
+          "firstIndex": 37632,
+          "firstVertex": 6276,
+          "group": 4,
+          "indexCount": 8064,
+          "linearRGBA": [
+            0.09759098057558341,
+            0.2622562737374813,
+            0.24620684798301815,
+            1
+          ],
+          "material": "alloy_588c88",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 1344
+        },
+        {
+          "firstIndex": 45696,
+          "firstVertex": 7620,
+          "group": 5,
+          "indexCount": 6456,
+          "linearRGBA": [
+            0,
+            0.13014072267002685,
+            0.09084519757332399,
+            1
+          ],
+          "material": "satin_006555",
+          "metallic": 0.34,
+          "roughness": 0.33,
+          "vertexCount": 1176
+        },
+        {
+          "firstIndex": 52152,
+          "firstVertex": 8796,
+          "group": 6,
+          "indexCount": 6456,
+          "linearRGBA": [
+            0.02842765889157734,
+            0.760527835732611,
+            0.4851555545918408,
+            1
+          ],
+          "material": "satin_2fe2b9",
+          "metallic": 0.34,
+          "roughness": 0.33,
+          "vertexCount": 1180
+        }
+      ],
+      "id": "Reversal",
+      "indexSHA256": "a6a4da00020f398fe234dcb63a7b13addc19d74afa576efe56907bc9ea1109fe",
+      "indices": 58608,
+      "lod": 0,
+      "sourceSHA256": "aa4bcca6351edd139bcb2d400e05595e7aacc90d868df53c36b7dd330d5e7ad1",
+      "triangles": 19536,
+      "vertexSHA256": "dabccc2e6881c1ecde3d4c46590c8a92781a6afd5381082a54e1fc1d5ba67c3d",
+      "vertices": 9976
+    },
+    {
+      "boundingRadius": 32.005542,
+      "groups": [
+        {
+          "firstIndex": 0,
+          "firstVertex": 0,
+          "group": 0,
+          "indexCount": 6372,
+          "linearRGBA": [
+            0.28744657157815334,
+            0.0497089532299361,
+            0.03189779135918581,
+            1
+          ],
+          "material": "alloy_923f32",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 1064
+        },
+        {
+          "firstIndex": 6372,
+          "firstVertex": 1064,
+          "group": 1,
+          "indexCount": 6372,
+          "linearRGBA": [
+            0.9999999999999998,
+            0.2422866180491206,
+            0.11443934294468205,
+            1
+          ],
+          "material": "satin_ff875f",
+          "metallic": 0.34,
+          "roughness": 0.33,
+          "vertexCount": 1064
+        },
+        {
+          "firstIndex": 12744,
+          "firstVertex": 2128,
+          "group": 2,
+          "indexCount": 1332,
+          "linearRGBA": [
+            0.09531105122843103,
+            0.013703023628497459,
+            0.01599735180909618,
+            1
+          ],
+          "material": "satin_571f22",
+          "metallic": 0.34,
+          "roughness": 0.33,
+          "vertexCount": 1024
+        },
+        {
+          "firstIndex": 14076,
+          "firstVertex": 3152,
+          "group": 3,
+          "indexCount": 9672,
+          "linearRGBA": [
+            0.09531105122843103,
+            0.013703023628497459,
+            0.01599735180909618,
+            1
+          ],
+          "material": "matte_571f22",
+          "metallic": 0.06,
+          "roughness": 0.65,
+          "vertexCount": 1614
+        }
+      ],
+      "id": "Review_Required",
+      "indexSHA256": "2ad3c3fca16dd4ae2a7db8b13cd7993e1ae3c0d5ecb3bb478b93426acbd5dd8d",
+      "indices": 23748,
+      "lod": 0,
+      "sourceSHA256": "21a3b0598e8aebd3c4b0ad7ed47bf78619c04a6007d1e90b9000287443e5a09b",
+      "triangles": 7916,
+      "vertexSHA256": "91d171224985a9a6a1c14ce318b3f70ace8f5c20b541e493ad144fc648655893",
+      "vertices": 4766
+    },
+    {
+      "boundingRadius": 40.191007,
+      "groups": [
+        {
+          "firstIndex": 0,
+          "firstVertex": 0,
+          "group": 0,
+          "indexCount": 6372,
+          "linearRGBA": [
+            0.002428215868079888,
+            0.13563766519760764,
+            0.12214288121846577,
+            1
+          ],
+          "material": "alloy_086762",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 1064
+        },
+        {
+          "firstIndex": 6372,
+          "firstVertex": 1064,
+          "group": 1,
+          "indexCount": 8124,
+          "linearRGBA": [
+            0.08865902332974832,
+            0.6866894422059673,
+            0.5149231337987531,
+            1
+          ],
+          "material": "satin_54d8be",
+          "metallic": 0.34,
+          "roughness": 0.33,
+          "vertexCount": 1390
+        },
+        {
+          "firstIndex": 14496,
+          "firstVertex": 2454,
+          "group": 2,
+          "indexCount": 4944,
+          "linearRGBA": [
+            0.760527835732611,
+            0.9999999999999998,
+            0.9473073572129999,
+            1
+          ],
+          "material": "matte_e2fff9",
+          "metallic": 0.06,
+          "roughness": 0.65,
+          "vertexCount": 842
+        },
+        {
+          "firstIndex": 19440,
+          "firstVertex": 3296,
+          "group": 3,
+          "indexCount": 1752,
+          "linearRGBA": [
+            0.005181953012914766,
+            0.15593110006354727,
+            0.14126771471946326,
+            1
+          ],
+          "material": "satin_106e69",
+          "metallic": 0.34,
+          "roughness": 0.33,
+          "vertexCount": 326
+        },
+        {
+          "firstIndex": 21192,
+          "firstVertex": 3622,
+          "group": 4,
+          "indexCount": 14784,
+          "linearRGBA": [
+            0.005181953012914766,
+            0.15593110006354727,
+            0.14126771471946326,
+            1
+          ],
+          "material": "matte_106e69",
+          "metallic": 0.06,
+          "roughness": 0.65,
+          "vertexCount": 11394
+        },
+        {
+          "firstIndex": 35976,
+          "firstVertex": 15016,
+          "group": 5,
+          "indexCount": 2664,
+          "linearRGBA": [
+            0.4019836413880777,
+            0.7913009039706864,
+            0.715697330934038,
+            1
+          ],
+          "material": "satin_aae6dc",
+          "metallic": 0.34,
+          "roughness": 0.33,
+          "vertexCount": 2156
+        }
+      ],
+      "id": "Statement_Page",
+      "indexSHA256": "c989b578dee5c8b6a2d8826efd345fb8fece0e22e2ae04dbff04452f38468ebf",
+      "indices": 38640,
+      "lod": 0,
+      "sourceSHA256": "ad2f078e566098eb9227a17dd7f86b0fd3dad73754b22c4b49d86a7e127da251",
+      "triangles": 12880,
+      "vertexSHA256": "b2a6d1efa2d1087b0d5f42340fb24e02e6ab7162064bc67c705eb42ba91d55bc",
+      "vertices": 17172
+    },
+    {
+      "boundingRadius": 38.301138,
+      "groups": [
+        {
+          "firstIndex": 0,
+          "firstVertex": 0,
+          "group": 0,
+          "indexCount": 32256,
+          "linearRGBA": [
+            0.0027317428515898742,
+            0.2422866180491206,
+            0.20156141911919762,
+            1
+          ],
+          "material": "alloy_09877c",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 5382
+        },
+        {
+          "firstIndex": 32256,
+          "firstVertex": 5382,
+          "group": 1,
+          "indexCount": 24192,
+          "linearRGBA": [
+            0.18782579773102276,
+            0.8796242020462524,
+            0.6795466701355505,
+            1
+          ],
+          "material": "alloy_78f1d7",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 4032
+        },
+        {
+          "firstIndex": 56448,
+          "firstVertex": 9414,
+          "group": 2,
+          "indexCount": 29016,
+          "linearRGBA": [
+            0.3967610991438628,
+            0.9999999999999998,
+            0.8148492417207361,
+            1
+          ],
+          "material": "wire_a9ffe9",
+          "metallic": 0.06,
+          "roughness": 0.33,
+          "vertexCount": 4842
+        },
+        {
+          "firstIndex": 85464,
+          "firstVertex": 14256,
+          "group": 3,
+          "indexCount": 10752,
+          "linearRGBA": [
+            0.030715155395333385,
+            0.5647166688942561,
+            0.4125484578527734,
+            1
+          ],
+          "material": "alloy_31c6ac",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 1794
+        },
+        {
+          "firstIndex": 96216,
+          "firstVertex": 16050,
+          "group": 4,
+          "indexCount": 8064,
+          "linearRGBA": [
+            0.407246065444768,
+            0.9999999999999998,
+            0.8388013708982702,
+            1
+          ],
+          "material": "alloy_abffec",
+          "metallic": 0.82,
+          "roughness": 0.23,
+          "vertexCount": 1344
+        }
+      ],
+      "id": "Statement_Set",
+      "indexSHA256": "8fdd3974e89b15730a80d4d83f4e87b6e49ad6feeebe33be19c05a158680a44a",
+      "indices": 104280,
+      "lod": 0,
+      "sourceSHA256": "30fd918a2b4c939bb12eb8b73273ce88d50e62849613b226e8c3d993db43b045",
+      "triangles": 34760,
+      "vertexSHA256": "1e1b789747cf247c03572c760aaad00d6ef5cff8fb4c02c899e4aaf18ade8c98",
+      "vertices": 17394
+    }
+  ],
+  "byteOrder": "little",
+  "coordinates": "neutral design units, Y up, front +Z",
+  "indexStride": 4,
+  "schema": 1,
+  "vertexStride": 28
+}

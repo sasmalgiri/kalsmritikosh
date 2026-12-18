@@ -89,6 +89,14 @@ public nonisolated struct SpatialGestureMachine: Sendable, Equatable {
 
     public init() {}
 
+    /// The person is moving the camera by hand (dragging, pinching or panning with two fingers).
+    public var isDragging: Bool {
+        switch phase {
+        case .dragging, .multiTouch: return true
+        default: return false
+        }
+    }
+
     /// Feed one event; returns the actions in order.
     public mutating func handle(_ event: SpatialGestureEvent) -> [SpatialGestureAction] {
         switch event {

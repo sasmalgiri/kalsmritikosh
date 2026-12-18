@@ -90,6 +90,10 @@ public struct SpatialMapView<Fallback: View>: View {
     @State private var carry: SpatialCarry?
     @FocusState private var focused: Bool
     @AppStorage(SpatialMapFeature.previewShownKey) private var previewShown = false
+    /// The high-detail path (owner 2026-12-17; off by default until the device rows are measured).
+    @AppStorage(SpatialMapFeature.enhancedKey) private var enhanced = SpatialMapFeature.defaultEnhanced
+    /// Counts taps, so a slow pick answer for an earlier tap is dropped.
+    @State private var tapGeneration = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     #if os(macOS)
@@ -128,6 +132,7 @@ public struct SpatialMapView<Fallback: View>: View {
         let compact: Bool
         let spread: Double
         let clearEpoch: Int
+        let enhanced: Bool
     }
 
     public var body: some View {
@@ -154,7 +159,8 @@ public struct SpatialMapView<Fallback: View>: View {
     private var stage: some View {
         GeometryReader { geo in
             let compact = geo.size.width < 620
-            let request = SceneRequest(snapshot: shown, compact: compact, spread: state.camera.spread, clearEpoch: clearEpoch)
+            let request = SceneRequest(snapshot: shown, compact: compact, spread: state.camera.spread, clearEpoch: clearEpoch,
+                                       enhanced: enhanced)
             ZStack(alignment: .topLeading) {
                 // The drawing alone is the accessibility element whose children are the record rows (synthetic children
                 // replace an element's real ones): the controls below stay real, reachable elements with the frames they
@@ -162,7 +168,8 @@ public struct SpatialMapView<Fallback: View>: View {
                 // Labels, Auto orbit, Fit, zoom and List were absent from the accessibility tree and the stage's frame
                 // was reported as the slider's.
                 ZStack(alignment: .topLeading) {
-                    OrbitSurface(content: OrbitSurfaceContent(scene: scene, camera: state.camera), link: link,
+                    OrbitSurface(content: OrbitSurfaceContent(scene: scene, camera: state.camera, focus: shown?.selected,
+                                                              moving: state.isMoving || machine.isDragging), link: link,
                                  onFailure: { f in failure = f }, onEvent: { e in handle(e) })
                         .id(attempt)
                     SpatialOverlay(scene: scene, camera: state.camera, selected: shown?.selected, showLabels: state.showLabels,
@@ -406,11 +413,28 @@ public struct SpatialMapView<Fallback: View>: View {
     }
 
     private func tap(_ x: Double, _ y: Double) {
-        switch pick(x, y) {
-        case .nothing: break
-        case .hit(let id): select(id)
-        case .choose(let ids): candidates = ids; candidatePoint = CGPoint(x: x, y: y)
+        tapGeneration += 1
+        let mine = tapGeneration
+        Task { @MainActor in
+            let outcome = await pickAsync(x, y)
+            // Stale guard: a later tap (or a cleared scene) supersedes this answer.
+            guard mine == tapGeneration else { return }
+            switch outcome {
+            case .nothing: break
+            case .hit(let id): select(id)
+            case .choose(let ids): candidates = ids; candidatePoint = CGPoint(x: x, y: y)
+            }
         }
+    }
+
+    /// A tap's pick without blocking the main thread (owner 2026-12-17, §5 picking): the label first, then the patch; the
+    /// surface drops a patch whose scene or camera changed before the GPU answered, and the scene is checked again here.
+    private func pickAsync(_ x: Double, _ y: Double) async -> SpatialPickOutcome {
+        guard let scene else { return .nothing }
+        let hits = labelCache.hits(identity: scene.identity, camera: state.camera)
+        if let id = SpatialPicking.label(at: x, y, in: hits) { return .hit(id) }
+        guard let patch = await link.pickPatchAsync(at: CGPoint(x: x, y: y)), let now = self.scene else { return .nothing }
+        return SpatialPicking.resolve(patch, sceneGeneration: now.generation, sceneIdentity: now.identity, idForPick: now.id(forPick:))
     }
 
     /// What is drawn at a point: a label first, then the depth-tested pick patch of the frame on screen.
@@ -653,7 +677,8 @@ public struct SpatialMapView<Fallback: View>: View {
         generation = SpatialSceneCounter.nextGeneration()
         let g = generation
         let built = await Task.detached(priority: .userInitiated) {
-            SpatialScene.build(snap, compact: request.compact, spread: request.spread, generation: g)
+            SpatialScene.build(snap, compact: request.compact, spread: request.spread, generation: g,
+                               studio: request.enhanced ? SpatialStudioLibrary.bundled() : nil)
         }.value
         guard SpatialScenePublication.accepts(cancelled: Task.isCancelled, built: g, current: generation,
                                               requested: request.snapshot, shown: shown) else { return }
