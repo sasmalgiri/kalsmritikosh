@@ -1102,6 +1102,9 @@ struct CaseOverviewTab: View {
                 }
             }
             CaseAIPictureSection(caseID: model.caseID)
+            // Evidence reading W7 — scanned / OCR / AI-read pages wait here for a person's check before the case uses them.
+            CaseScanReadingsSection(caseID: model.caseID, closed: closed)
+                .id(CaseScanReadingsSection.anchor)
             CaseContradictionsSection(caseID: model.caseID, closed: closed)
                 .id(CaseFileModel.contradictionsAnchor)
             CaseDraftsSection(model: model, s: s, closed: closed)
