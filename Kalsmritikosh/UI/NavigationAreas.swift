@@ -90,6 +90,9 @@ struct CaseContextBar: View {
     let area: Area
     let model: ActiveCaseModel
     let onNavigate: (Destination) -> Void
+    /// UI review M11 (2026-12-18): one more line under the detail — on Evidence ▸ Sources, where the per-case work is kept
+    /// (exhibit numbers, custody…), which had its own banner and a second "Open Cases" button.
+    var note: String? = nil
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -105,6 +108,11 @@ struct CaseContextBar: View {
                     Text(ContextLabel.libraryHeadline).font(.callout.weight(.semibold))
                     Text(model.loadError ?? (model.missing ? String(localized: "The case last open is not in this library. \(ContextLabel.libraryDetail)", bundle: L10n.bundle) : ContextLabel.libraryDetail))
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+                if let note {
+                    Text(note)
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("nav.context.note")
                 }
             }
             Spacer(minLength: 8)
@@ -161,7 +169,8 @@ struct EvidenceAreaView: View {
                     .fixedSize()
                     .accessibilityIdentifier("nav.evidence.section")
                 }
-                CaseContextBar(area: .evidence, model: context, onNavigate: onNavigate)
+                CaseContextBar(area: .evidence, model: context, onNavigate: onNavigate,
+                               note: current == .sources ? EvidenceWords.current().caseWork : nil)
             }
             .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 10)
             Divider()
@@ -481,7 +490,10 @@ struct MergedScreenView: View {
     private var title: String {
         _ = personaRaw
         // Professional Jobs keeps the profession's own name for it ("Guided steps" for one's own dispute).
-        return screen == .work ? Destination.work.personaTitle(ShellWords.for(PersonaEveryday.resolve(personaOverride))) : screen.title
+        if screen == .work { return Destination.work.personaTitle(ShellWords.for(PersonaEveryday.resolve(personaOverride))) }
+        // UI review M10 (2026-12-18): the page opened from the sidebar's Review row is headed "Review", as the row is named.
+        if screen == .attention { return Destination.review.title }
+        return screen.title
     }
 
     var body: some View {

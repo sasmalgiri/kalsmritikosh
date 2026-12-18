@@ -52,7 +52,8 @@ public struct AnswersView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Answer Journal")
+            // UI review M10 (2026-12-18): the page is named as its Outputs tab ("Saved answers").
+            Text(OutputsSection.answers.title)
                 .font(.largeTitle.weight(.semibold))
             Text("Every answer is recorded with its evidence, so any reply can be traced back to the files, events and blocks that supported it.")
                 .font(.callout)

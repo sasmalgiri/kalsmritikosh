@@ -197,6 +197,8 @@ extension Destination {
         switch self {
         case .cases: return words.casesTitle
         case .work: return words.jobsTitle
+        // UI review M10 (2026-12-18): the window title says "Help", as the sidebar row does (the palette keeps "Guide").
+        case .guide: return NavHome.help.title
         default: return self.title
         }
     }

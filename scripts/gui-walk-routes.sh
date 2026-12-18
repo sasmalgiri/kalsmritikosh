@@ -294,8 +294,8 @@ pbcopy </dev/null; press "Copy Report" && clip_route 17 "Professional Jobs ▸ G
 marker; press "Print" && print_route 17 "Professional Jobs ▸ Guided workflows ▸ Print" r17-workcenter-print
 for spec in "Timeline:Timeline:Dated events" "History:Timeline:What happened" "Case Story:Timeline:A subject's story" \
             "Dossier:People:One person" "Explore:People:Who connects" "Connections:People:Chain between two" \
-            "Review:Needs attention:To resolve" "Insights:Needs attention:Gaps and patterns" "What Changed:Needs attention:What changed" \
-            "Findings:Needs attention:Facts by status" "Assertions:Needs attention:Statements found" \
+            "Review:Review:To resolve" "Insights:Review:Gaps and patterns" "What Changed:Review:What changed" \
+            "Findings:Review:Facts by status" "Assertions:Review:Statements found" \
             "Professional Jobs:Professional Jobs:Jobs" "Work Center:Professional Jobs:Guided workflows" "Logs & Trackers:Professional Jobs:Logs"; do
   old=${spec%%:*}; rest=${spec#*:}; screen=${rest%%:*}; part=${rest#*:}
   palette "$old"

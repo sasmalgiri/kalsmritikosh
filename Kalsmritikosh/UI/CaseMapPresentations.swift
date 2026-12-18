@@ -21,7 +21,10 @@ struct CaseMapTable: View {
         var id: CaseMapNodeID { node.id }
         var kind: String { node.kind.label }
         var title: String { node.title }
-        var state: String { node.status.kind.label + ": " + node.status.text }
+        /// UI review M16 — the short status ("Recorded", "Could not be read") and its note in their own columns, so
+        /// neither is clipped into "Recorded: Not written yet — th…".
+        var status: String { node.status.kind.label }
+        var note: String { node.status.text }
         var review: String { node.review.label }
         var date: String { node.dateLabel ?? "—" }
         var amount: String { node.money?.display ?? "—" }
@@ -32,6 +35,8 @@ struct CaseMapTable: View {
 
     var body: some View {
         let rows = result.shown.compactMap { projection.node($0) }.map(Row.init).sorted(using: order)
+        // M16 — a Date column of nothing but "—" is left out; it returns as soon as one row has a date.
+        let anyDated = rows.contains { $0.node.dateLabel != nil }
         VStack(alignment: .leading, spacing: 4) {
             if let s = map.subset {
                 subsetBar(s)
@@ -44,9 +49,16 @@ struct CaseMapTable: View {
                 }.width(22)
                 TableColumn("Kind", value: \.kind).width(min: 80, ideal: 110)
                 TableColumn("Item", value: \.title).width(min: 160, ideal: 280)
-                TableColumn("State", value: \.state).width(min: 120, ideal: 200)
+                TableColumn("Status", value: \.status) { r in
+                    Text(r.status).lineLimit(1).help(r.status + ": " + r.note)
+                }.width(min: 90, ideal: 130)
+                TableColumn("Note", value: \.note) { r in
+                    Text(r.note).lineLimit(1).truncationMode(.tail).help(r.note)
+                }.width(min: 120, ideal: 240)
                 TableColumn("Review", value: \.review).width(min: 80, ideal: 120)
-                TableColumn("Date", value: \.dateSort) { r in Text(r.date) }.width(min: 90, ideal: 140)
+                if anyDated {
+                    TableColumn("Date", value: \.dateSort) { r in Text(r.date) }.width(min: 90, ideal: 140)
+                }
                 TableColumn("Amount", value: \.amount).width(min: 70, ideal: 110)
                 TableColumn("Sources", value: \.sources) { r in Text("\(r.sources)").monospacedDigit() }.width(56)
             }

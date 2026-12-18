@@ -53,18 +53,17 @@ public struct SourcesView: View {
             if let summary = ingestSummary, !summary.failures.isEmpty {
                 ingestFailureBanner(summary)
             }
-            if let d = durableReadiness, d.total > 0 {
-                durableReadinessStrip(d)
-            }
-            if let r = readiness, (r.filesTotal > 0 || r.embedTotal > 0) {
-                readinessStrip(r)
+            // UI review M11 (2026-12-18): one reading summary (the live counts and the durable ones together), not two
+            // strips whose numbers disagreed ("Read 10/10" beside "1 could not be read" and "Ready").
+            if (readiness.map { $0.filesTotal > 0 || $0.embedTotal > 0 } ?? false) || (durableReadiness?.total ?? 0) > 0 {
+                readingSummary(readiness, durableReadiness)
             }
             ScrollView {
-                caseWorkRow
-                    .padding(.horizontal)
-                    .padding(.vertical, 8)
+                // M11: where the per-case work is kept is said once, in the Evidence area's case line above (one
+                // "Open Cases" button, not two).
                 rootsSection
                     .padding(.horizontal)
+                    .padding(.top, 8)
                 Divider().padding(.vertical, 12)
                 failedSection
                     .padding(.horizontal)
@@ -154,20 +153,6 @@ public struct SourcesView: View {
 
     /// Persona walk 2026-12-07: the persona's words for what they add, read from Your work.
     private var words: EvidenceWords { EvidenceWords.current() }
-
-    /// Where the per-case work on these documents lives (exhibit numbers, privilege, custody, statements by account…).
-    private var caseWorkRow: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: "folder.badge.person.crop").foregroundStyle(Theme.brand)
-            Text(words.caseWork).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
-            Button("Open Cases") { SurfaceOpener.open(.cases) }.controlSize(.small)
-        }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.brand.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .accessibilityIdentifier("sources.caseWork")
-    }
 
     private var rootRemovalTitle: String {
         if let root = rootPendingRemoval {
@@ -382,10 +367,28 @@ public struct SourcesView: View {
     private var failedSection: some View {
         if !failedAttempts.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Label("Needs attention — \(failedAttempts.count) files could not be read", systemImage: "exclamationmark.triangle")
-                    .font(.headline).foregroundStyle(.orange)
-                Text("These files are in the archive but hold no readable text, so no answer, job or report draws on them. Press Read again (text recognition can fail while the Mac is busy), Read with AI (Online mode: the pages are read by your Online AI and added as a marked transcription), re-scan with text (OCR), supply a readable copy, or record that the original is unreadable.")
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                // UI review M17: the words in the primary colour (orange text was below 4.5:1); the icon keeps the orange.
+                Label {
+                    Text("Needs attention — \(failedAttempts.count) files could not be read")
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange)
+                }
+                .font(.headline)
+                // UI review M11: one sentence; the ways to fix it are buttons — Read again and Read with AI… on each file,
+                // Add Folder… for a readable copy or a re-scan, and the full list of choices behind the info button.
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("These files hold no readable text, so no answer, job or report uses them until they are read.")
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    Button(action: pickFolder) { Label("Add Folder…", systemImage: "folder.badge.plus") }
+                        .controlSize(.small)
+                        .help(String(localized: "Add the folder that holds a readable copy or a re-scan with text (OCR).", bundle: L10n.bundle))
+                        .accessibilityIdentifier("sources.failed.addCopy")
+                    InfoPopoverButton(
+                        title: String(localized: "What you can do", bundle: L10n.bundle, comment: "Title of the pop-up listing the ways to make an unreadable file readable"),
+                        message: String(localized: "These files are in the archive but hold no readable text, so no answer, job or report draws on them. Press Read again (text recognition can fail while the Mac is busy), Read with AI (Online mode: the pages are read by your Online AI and added as a marked transcription), re-scan with text (OCR), supply a readable copy, or record that the original is unreadable.", bundle: L10n.bundle),
+                        systemImage: "wrench.and.screwdriver")
+                }
                 if let readAgainResult { Text(readAgainResult).font(.caption).foregroundStyle(.secondary).accessibilityIdentifier("sources.readAgain.result") }
                 ForEach(failedAttempts) { a in
                     HStack(alignment: .top, spacing: 10) {
@@ -397,7 +400,7 @@ public struct SourcesView: View {
                             Text(UnreadSourceReason.failureReason(stage: a.stage, detail: a.detail))
                                 .font(.caption).foregroundStyle(.secondary).lineLimit(2)
                                 .help(Self.technicalDetails(a))
-                            Text(a.attemptedAt.formatted(date: .abbreviated, time: .shortened)).font(.caption2).foregroundStyle(.tertiary)
+                            Text(a.attemptedAt.formatted(date: .abbreviated, time: .shortened)).font(.caption2).foregroundStyle(.secondary)   // M17: .tertiary was below 4.5:1
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 6) {
@@ -452,18 +455,51 @@ public struct SourcesView: View {
         ingesting = false
     }
 
-    /// USF-002 — durable, multi-dimensional readiness counts (never a single percentage). Distinct
-    /// from the live activity strip below: these describe what each source can actually do now.
+    /// UI review M11 (2026-12-18) — ONE reading summary. Line 1: the files, and of those processed how many were read,
+    /// partly read, or could not be read (the same count Needs attention lists below), then Ready — or, when a file could
+    /// not be read, a pointer to Needs attention instead of "Ready". Line 2: what the read files can do now (USF-002
+    /// durable counts — searchable, ready to cite, analysed — never one percentage) and the live "Ready for questions".
     @ViewBuilder
-    private func durableReadinessStrip(_ d: SourceReadinessSummary) -> some View {
-        HStack(spacing: 16) {
-            durableCount("Searchable", d.searchable, "magnifyingglass", .blue)
-            durableCount("Ready to cite", d.evidenceReady, "checkmark.seal", .green)
-            durableCount("Analysed", d.analyticallyReady, "chart.bar.doc.horizontal", .purple)
-            if d.needsAttention + d.deferred > 0 {
-                durableCount("Needs attention", d.needsAttention + d.deferred, "exclamationmark.triangle", .orange)
+    private func readingSummary(_ r: AppState.IngestProgress?, _ d: SourceReadinessSummary?) -> some View {
+        let tally = ReadingTally(progress: r ?? AppState.IngestProgress(),
+                                 partial: d?.byCompletionState[SourceCompletionState.searchablePartial.rawValue] ?? 0)
+        VStack(alignment: .leading, spacing: 6) {
+            if tally.total > 0 {
+                HStack(spacing: 10) {
+                    Image(systemName: "doc.text.magnifyingglass")
+                        .foregroundStyle(tally.busy ? Theme.brand : .secondary)
+                        .accessibilityHidden(true)
+                    Text(tally.line)
+                        .font(.callout.weight(.medium)).monospacedDigit()
+                        .accessibilityIdentifier("sources.reading.summary")
+                    if tally.busy { ProgressView().controlSize(.mini) }
+                    if !tally.busy, r?.idle ?? true {
+                        if tally.unreadable == 0 {
+                            Label { Text("Ready") } icon: { Image(systemName: "checkmark.seal.fill").foregroundStyle(.green) }
+                                .font(.caption.weight(.semibold))
+                        } else {
+                            Label { Text("Finished — see Needs attention below").foregroundStyle(.secondary) }
+                                icon: { Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange) }
+                                .font(.caption)
+                                .accessibilityIdentifier("sources.live.failed")
+                        }
+                    }
+                    Spacer()
+                }
             }
-            Spacer()
+            HStack(spacing: 16) {
+                if let d, d.total > 0 {
+                    durableCount("Searchable", d.searchable, "magnifyingglass", .blue)
+                    durableCount("Ready to cite", d.evidenceReady, "checkmark.seal", .green)
+                    durableCount("Analysed", d.analyticallyReady, "chart.bar.doc.horizontal", .purple)
+                }
+                if let r, r.embedTotal > 0 {
+                    readinessDimension(
+                        title: "Ready for questions", done: r.embedDone, total: r.embedTotal,
+                        busy: r.embedding, symbol: "sparkles")
+                }
+                Spacer()
+            }
         }
         .padding(.horizontal).padding(.top, 8)
     }
@@ -475,31 +511,6 @@ public struct SourcesView: View {
             Text("\(count)").font(.caption.weight(.semibold).monospacedDigit())
             Text(title).font(.caption).foregroundStyle(.secondary)
         }
-    }
-
-    /// UX-002 / ING-007 — LIVE ingest activity (parse vs embed), separate from durable readiness.
-    /// Each dimension shows its own done/total and an in-progress hint; never a single vague %.
-    @ViewBuilder
-    private func readinessStrip(_ r: AppState.IngestProgress) -> some View {
-        HStack(spacing: 16) {
-            readinessDimension(
-                title: "Read", done: r.filesDone, total: r.filesTotal,
-                busy: r.parsing, symbol: "doc.text.magnifyingglass")
-            if r.filesFailed > 0 {
-                Label("\(r.filesFailed) could not be read — see Needs attention", systemImage: "exclamationmark.triangle")
-                    .font(.caption).foregroundStyle(.orange)
-                    .accessibilityIdentifier("sources.live.failed")
-            }
-            readinessDimension(
-                title: "Ready for questions", done: r.embedDone, total: r.embedTotal,
-                busy: r.embedding, symbol: "sparkles")
-            if r.idle {
-                Label("Ready", systemImage: "checkmark.seal.fill")
-                    .font(.caption.weight(.semibold)).foregroundStyle(.green)
-            }
-            Spacer()
-        }
-        .padding(.horizontal).padding(.top, 8)
     }
 
     @ViewBuilder
@@ -694,5 +705,44 @@ public struct SourcesView: View {
             _ = await appState.ingestAllRoots(arrivals: IntakeArrivalHint(channel: .fileImport, roots: [url]))
             await refresh()
         }
+    }
+}
+
+/// UI review M11 (2026-12-18) — the Evidence page's reading counts, made to add up: of the files processed, each is read,
+/// partly read or could not be read (read + partly + unreadable = processed ≤ total). "Could not be read" is the failed-attempt
+/// count, the same one Needs attention lists by name; "partly read" comes from the durable readiness (searchable, partial).
+nonisolated struct ReadingTally: Equatable, Sendable {
+    let total: Int
+    let processed: Int
+    let read: Int
+    let partly: Int
+    let unreadable: Int
+
+    init(progress p: AppState.IngestProgress, partial: Int) {
+        total = max(p.filesTotal, 0)
+        processed = min(max(p.filesDone, 0), total)
+        unreadable = min(max(p.filesFailed, 0), processed)
+        partly = min(max(partial, 0), processed - unreadable)
+        read = processed - unreadable - partly
+    }
+
+    /// Still reading: some files are not processed yet.
+    var busy: Bool { processed < total }
+
+    /// "10 files · 9 read · 1 could not be read" (while reading: "… · 7 processed so far · …"). Each part is its own
+    /// complete, translated phrase; a zero "partly read" or "could not be read" is left out.
+    var line: String {
+        var parts = [String(localized: "\(total) files", bundle: L10n.bundle)]
+        if busy {
+            parts.append(String(localized: "\(processed) processed so far", bundle: L10n.bundle, comment: "Evidence reading summary: how many of the files have been handled so far"))
+        }
+        parts.append(String(localized: "\(read) read", bundle: L10n.bundle, comment: "Evidence reading summary: how many files had their text read"))
+        if partly > 0 {
+            parts.append(String(localized: "\(partly) partly read", bundle: L10n.bundle, comment: "Evidence reading summary: how many files were only partly read"))
+        }
+        if unreadable > 0 {
+            parts.append(String(localized: "\(unreadable) could not be read", bundle: L10n.bundle, comment: "Evidence reading summary: how many files could not be read (listed under Needs attention)"))
+        }
+        return parts.joined(separator: " · ")
     }
 }
