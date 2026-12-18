@@ -212,7 +212,13 @@ struct CaseMapInspector: View {
                     Text(w).font(.callout).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                 }
             } else {
-                section("Exact wording") { Text(w).font(.callout).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) }
+                // Release gaps 2026-12-18: a rule's recorded sentence ("Named in 4 document(s) of this case, 4 time(s).") is
+                // shown in the interface language with real plurals, as the hover card shows it; a source's own words are
+                // returned unchanged.
+                let noun = WorkProfile.persona(forCase: model.caseID, AppDefaults.store)?.caseNoun ?? .case
+                section("Exact wording") {
+                    Text(CaseMapStoredText.line(w, noun: noun)).font(.callout).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         if !n.qualifications.isEmpty {

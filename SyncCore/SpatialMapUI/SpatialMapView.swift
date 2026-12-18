@@ -378,6 +378,9 @@ public struct SpatialMapView<Fallback: View>: View {
         .padding(8)
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 9))
         .controlSize(.small)
+        // Release gaps 2026-12-18: the panel keeps its natural width — with the "?" button added "High detail" was cut
+        // to "High…".
+        .fixedSize()
     }
 
     private var listBar: some View {
