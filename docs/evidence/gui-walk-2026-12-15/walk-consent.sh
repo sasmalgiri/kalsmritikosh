@@ -18,7 +18,7 @@ typed "$QUESTION"; keycode 36 1; sleep 4
 click_id case.addDocuments; for _ in $(seq 1 10); do [ "$(windows)" -ge 2 ] 2>/dev/null && break; sleep 1; done
 front; osascript -e 'tell application "System Events" to keystroke "g" using {command down, shift down}' >/dev/null; sleep 1.5
 typed "$CASEDOCS/"; keycode 36 2; key a 1; keycode 36 2
-wait_text "document\(s\) added to the case" 60 && pass "case with documents" || fail "case with documents"
+wait_text "added to the case" 60 && pass "case with documents" || fail "case with documents"
 sleep 3; shot c00-case; dump c00-case
 
 # A first question with Online off brings up the one-step "Turn on AI…" prompt.
