@@ -1,0 +1,5 @@
+PASS documents read
+FAIL case with documents
+FAIL no Turn on AI… control
+FAIL no permission sheet
+1 passed, 3 failed

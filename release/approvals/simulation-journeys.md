@@ -1,6 +1,16 @@
 # Evidence — simulated end-to-end journeys per plan (gate `simulation-journeys`)
 
-Candidate: 7113960262da87d6b9ac84d0d0d3bc88c6b0b3c7
+Candidate: 67bf9f871f18817f77386ad1d20874ab822b245c
+Re-run on the candidate: agent (Claude), 2026-12-18 09:12 IST, Debug test host built from the tree at 67bf9f87's app code
+(e5192073 + test/doc files), Xcode MCP `RunSomeTests`, no network, StoreKit through the local SKTestSession:
+`PurchaseStoreKitTests` (with `PlanJourneySimulationTests`) + `CaseReadBudgetTests` — **26 tests, 26 passed**. All six plan
+journeys pass; this time the StoreKit grace-period case `billingRetryWithGraceKeepsAccessUntilGraceEnds` passed too (it
+failed in the test environment on every earlier candidate; no billing code changed). No billing, metering or relay code
+changed since 71139602.
+
+## Record on 71139602 (previous candidate, kept)
+
+Earlier candidate line: 7113960262da87d6b9ac84d0d0d3bc88c6b0b3c7
 Re-run on the candidate: agent (Claude), 2026-12-18 03:54 IST, on 71139602 (committed tree), Xcode MCP `RunSomeTests`, Debug
 test host, no network, StoreKit through the local SKTestSession: `PurchaseStoreKitTests` (with `PlanJourneySimulationTests`)
 + `CaseReadBudgetTests` — 26 tests, 25 passed, 1 failed. **All six plan journeys pass**; the one failure is the StoreKit

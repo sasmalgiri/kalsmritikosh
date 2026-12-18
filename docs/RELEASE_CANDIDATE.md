@@ -5,9 +5,56 @@ Unsigned digests identify compiled code and are supporting evidence only; the su
 build, whose identifiers the *owner* records in `release/approvals/distribution-archive.md`. Release status is the output of
 `bash scripts/release-check.sh` — currently **BLOCKED**.
 
-## Current candidate (2026-12-18; combined macOS + iOS, the 3D map with its record menu, carrying and full screen, schema v236) — agent-frozen; unit, simulator, CI and agent GUI-walk tested
+## Current candidate (2026-12-18; combined macOS + iOS, the adaptive high-detail 3D path off by default and the gap fixes, schema v236) — agent-frozen; unit, simulator, CI and agent GUI-walk tested
 
-Candidate: 7113960262da87d6b9ac84d0d0d3bc88c6b0b3c7
+Candidate: 67bf9f871f18817f77386ad1d20874ab822b245c
+
+Supersedes 71139602 (below), whose sections carry over unless stated here. Owner 2026-12-18: "complete all and that will be
+our release candidate".
+
+| Field | Value |
+|---|---|
+| Commit | `67bf9f87` on `investigations-next` (PR #169), pushed 2026-12-18 |
+| Schema | **v236** (unchanged — no migration; the phone's case store unchanged) |
+| Apps | as 71139602; project file and relay unchanged; new bundled resource set `SyncCore/SpatialMapUI/StudioMeshes/` (57 files, 6.8 MB, in both apps) |
+| Local changes not in the candidate | none at freeze (the release records are committed after it) |
+
+### What 67bf9f87 adds since 71139602
+
+- **Adaptive high-detail 3D** (`36b6e73c`, owner 2026-12-17 `Kalsmritikosh_Adaptive_3D_Agent.md`): the kit's seven studio
+  models with offline LOD1–3 and a checked loader; typed conservative assignment (rupee coins only for a confirmed INR
+  debit, the return arrow only for the settlement rule's full reversal); a caution marker beside missing, held or disputed
+  records; studio materials in linear light; per-frame detail levels with hysteresis, a full-detail cap and a triangle
+  budget; adaptive quality (render scale, Low Power, heat). **The switch `spatialMapEnhanced` is OFF by default** — the
+  instruction holds the rollout until device coverage; with it off the scene is exactly the existing one. Record:
+  `docs/3d/ADAPTIVE_3D.md`, `docs/3d/PERFORMANCE.md`, `docs/3d/Device_results.csv`.
+- **Picking for both paths**: only the tapped patch is rendered (kept patch-sized targets); a tap is picked without blocking,
+  and a stale answer (another scene, a moved camera, a later tap) is dropped.
+- **Gap fixes** (`e5192073`, gap assessment 2026-12-18 and the 2026-12-17 walks): the phone's request sheet names each empty
+  field and says nothing was saved; Save cannot be sent twice; a recipient of spaces is no recipient; the request list says
+  when it could not be read; New case says a country and a question are needed; the iPad compass sits below Back/Fit/View;
+  the record menu opens off its own label.
+
+### Verification on this commit
+
+| What | Result |
+|---|---|
+| Hosted CI, full run on `67bf9f87` (run 50202178841) | **success, every job, first attempt** (`release/approvals/ci.md`) |
+| New and touching suites (Mac host) | SpatialStudioTests 17 (loader corruption cases, assignment, detail and quality rules, switch-off identical, kit scenarios, GPU picking at 1×/2×/3× and 85/70 % render scale, async = blocking pick, patch = full-frame pixels); the 3D suites 98/98; SpatialPerformanceTests 5/5 (enhanced path included); RequestPersistence, ViewerSpatialJourney |
+| iOS 27 simulator (iPhone) | SpatialStudio, SpatialGlyphPick (menu placement), RequestPersistence (sheet fields), ViewerSpatialJourney: 15/15 |
+| Agent GUI walks (`docs/evidence/gui-walk-2026-12-18/`) | consent **8/8**; L1 **47/0**, 2 stated limits; routes **82/2** (route 40 DEVONthink; the 2D drag-to-link under the synthetic pointer — as before); 3D editing **24/24** (earlier runs' walk-check flakiness recorded) |
+| Simulation journeys | **26/26** (the StoreKit grace-period case passed too) |
+| Guards, l10n | `bash ci/guards/run-all.sh` clean; `scripts/l10n/l10n.py check` 0 problems (10 new strings in ten languages) |
+| Release check (2026-12-18, after these records) | `bash scripts/release-check.sh --candidate 67bf9f87…`: **BLOCKED**, 11 PASS, 0 FAIL, 7 OPEN — the same seven owner and person gates as 71139602 |
+
+### Not done on this commit — owner steps before release
+
+As for 71139602, plus: the high-detail path on real devices (the device rows of `Device_results.csv` are not yet measured) before it is turned on by
+default; a person's visual check of the studio models; MSAA tiers (not changed — 4× everywhere).
+
+## Previous candidate (2026-12-18; combined macOS + iOS, the 3D map with its record menu, carrying and full screen, schema v236) — agent-frozen; unit, simulator, CI and agent GUI-walk tested (history)
+
+Candidate line at the time: 7113960262da87d6b9ac84d0d0d3bc88c6b0b3c7
 
 Supersedes 6245396c (below), whose sections carry over unless stated here.
 

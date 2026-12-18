@@ -1,6 +1,30 @@
 # Evidence — output routes retested in the GUI (gate `output-routes`) — AGENT walk, partial
 
-Candidate: 7113960262da87d6b9ac84d0d0d3bc88c6b0b3c7
+Candidate: 67bf9f871f18817f77386ad1d20874ab822b245c
+Walked by: AGENT (Claude), not a person, 2026-12-18, Debug build made by Xcode from the tree at e5192073 (the candidate
+67bf9f87 adds only a test file and documents to it — the app, extension and viewer code walked are the candidate's), throwaway
+ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.
+Scripts: `scripts/gui-walk-l1.sh` and `scripts/gui-walk-routes.sh`. Evidence: `docs/evidence/gui-walk-2026-12-18/routes/routes-output.txt`,
+SHA-256 of every export in `routes-exports-sha256.txt` (47 files).
+
+**Status on 67bf9f87: INCOMPLETE — routes walk 82 passed, 2 failed; four routes not walked.**
+
+| # | Result on 67bf9f87 |
+|---|---|
+| 1–4, 19, 42–47, 49, 50, 53, 54 | PASS (L1 walk) |
+| 5–17, 20–23, 26–39, 48, 51, 52 | PASS (routes walk) |
+| 40 | FAIL in the walk's own check, environment: DEVONthink is not installed; the app saved the note in its container and said where |
+| 18, 24, 25, 41 | not walked (as before) |
+
+Map story pointer checks: the hover card and Space Quick look PASS; the 2D drag-to-link editor did not open for the
+synthetic pointer (open, unclassified, as on 71139602). A first run (`routes-output-run1.txt`) passed 84 with the 2D
+drag-to-link passing and route 38 (Export proof bundle) failing because the save panel was not yet open when the walk typed
+the folder (the path went into the Ask box — its screenshot shows it); the re-run passed route 38. No change to Ask or
+export in this candidate.
+
+## Record on 71139602 (previous candidate, kept)
+
+Earlier candidate line: 7113960262da87d6b9ac84d0d0d3bc88c6b0b3c7
 Walked by: AGENT (Claude), not a person, 2026-12-17/18, Debug build made by Xcode from the committed tree at 71139602 (the
 working tree held only evidence files), throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing
 sent or bought.

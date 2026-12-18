@@ -1,6 +1,20 @@
 # Evidence — permission sheet, plan picker, credit meter, offline search results walked in the GUI (gate `ui-consent-and-plans`)
 
-Candidate: 7113960262da87d6b9ac84d0d0d3bc88c6b0b3c7
+Candidate: 67bf9f871f18817f77386ad1d20874ab822b245c
+Walked by: AGENT (Claude), not a person, 2026-12-18, Debug build made by Xcode from the tree at e5192073 (the candidate
+67bf9f87 adds only a test file and documents to it — the app, extension and viewer code walked are the candidate's), throwaway
+ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.
+Script: `docs/evidence/gui-walk-2026-12-15/walk-consent.sh` (`SKIP_PLANS=1`). Evidence: `docs/evidence/gui-walk-2026-12-18/consent/walk-output.txt`.
+
+**Agent part on 67bf9f87: 8 passed, 0 failed.** A first run (`walk-output-run1.txt`, 1 passed, 3 failed) found the
+first-launch "Your work" sheet still open when it pressed New case (the sheet came up after the walk's first click; its
+screenshot shows it) — the walk's timing; no change to that sheet, consent or plans in this candidate.
+
+**Status: INCOMPLETE** until the owner step SHIP-13 (the credit meter on a real AI plan in TestFlight).
+
+## Record on 71139602 (previous candidate, kept)
+
+Earlier candidate line: 7113960262da87d6b9ac84d0d0d3bc88c6b0b3c7
 Walked by: AGENT (Claude), not a person, 2026-12-17/18, Debug build made by Xcode from the committed tree at 71139602 (the
 working tree held only evidence files), throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing
 sent or bought.

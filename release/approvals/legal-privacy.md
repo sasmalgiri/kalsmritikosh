@@ -4,7 +4,14 @@ Decision: ACCEPTED
 By: Owner (publisher) — decision of 2026-12-12, given in writing to the agent and recorded in `SHIP_DECISIONS.md`; this file was written by the agent (Claude) from that decision, not signed by the owner in it
 Role: owner
 Date: 2026-12-12
-Commit: 7113960262da87d6b9ac84d0d0d3bc88c6b0b3c7
+Commit: 67bf9f871f18817f77386ad1d20874ab822b245c
+
+Re-pointed by the agent (Claude), 2026-12-18, to 67bf9f87, which replaces 71139602. What changed, as it bears on privacy:
+the adaptive high-detail 3D path (owner 2026-12-17/18; off by default) draws the same authorised records with bundled studio
+models — no network API; the mesh loader reads only its own bundled files and logs only a mesh file check failure (no case
+data); a record's model is chosen only from typed facts the host already shows. The phone's request sheet names empty
+fields, its request list says when it could not be read, New case says what is still needed; the 3D compass and record menu
+moved. No change to what is sent, to whom, the permission sheets, the relay, the privacy copy, encryption or erasure.
 
 Re-pointed by the agent (Claude), 2026-12-18, to 71139602, which replaces 6245396c. What changed, as it bears on privacy: the
 3D map's record menu, carrying, full screen and the phone's long-press menu (owner 2026-12-17) — on-device only, no network

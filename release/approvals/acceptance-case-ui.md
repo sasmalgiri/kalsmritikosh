@@ -1,6 +1,17 @@
 # Evidence — the acceptance case walked through the UI (gate `acceptance-case-ui`) — AGENT walk
 
-Candidate: 7113960262da87d6b9ac84d0d0d3bc88c6b0b3c7
+Candidate: 67bf9f871f18817f77386ad1d20874ab822b245c
+Walked by: AGENT (Claude), not a person, 2026-12-18, Debug build made by Xcode from the tree at e5192073 (the candidate
+67bf9f87 adds only a test file and documents to it — the app, extension and viewer code walked are the candidate's), throwaway
+ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.
+Script: `scripts/gui-walk-l1.sh`. Evidence: `docs/evidence/gui-walk-2026-12-18/l1/l1-output.txt`.
+
+**Result on 67bf9f87: 47 passed, 0 failed, 2 stated limits** (money without AI keeps the found amount "not yet classified";
+the rules find no contradiction pair and say that this does not prove the documents agree).
+
+## Record on 71139602 (previous candidate, kept)
+
+Earlier candidate line: 7113960262da87d6b9ac84d0d0d3bc88c6b0b3c7
 Walked by: AGENT (Claude), not a person, 2026-12-17/18, Debug build made by Xcode from the committed tree at 71139602 (the
 working tree held only evidence files), throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing
 sent or bought.
