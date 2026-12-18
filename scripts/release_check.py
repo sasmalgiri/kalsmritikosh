@@ -14,6 +14,16 @@ Gate kinds
             everything before the first level-2 heading that opens a history ("## Record on …", "## Previous …",
             "## Earlier …", "## Withdrawn …", "## History …"): history keeps its old words without blocking or
             passing today's candidate (gap assessment 2026-12-18 §1C).
+            Result lines of the current section (external review 2026-12-18) — only labelled lines (`Status:`,
+            `Result:`, `Results:`, `Summary:`, `Outcome:`, `Verdict:`, `Agent part:`, each optionally "… on <x>:" and
+            bold), bold spans ("**82 passed, 2 failed**") and cells of a table column headed Result/Status are read;
+            prose is not:
+              - a labelled value starting FAIL/FAILED/NOT APPROVED/NOT ACCEPTED/NOT PASSED/REJECTED/BLOCKED → FAIL;
+              - "M failed" with M > 0, a Result/Status cell starting FAIL/REJECTED, or `Counts: p/t` with p < t → OPEN,
+                unless one line `Accepted failures: <n> — <reason>` states exactly the reported count (every
+                reported M, and t − p, must equal n); an Accepted failures line with nothing reported is OPEN.
+            Optional scope lines: `Platform: macOS|iOS|both` and `Counts: <passed>/<total>` (at most one each;
+            passed > total is a FAIL). Missing ones are not blocking yet; the PASS detail shows a WARN.
   artifact  release/artifacts/<id>.json: {"gate", "candidate" (full commit), "result": "pass", "artifacts":
             [{"path", "sha256"}], optional "external_ids"}. Every listed file must exist and match its digest.
             For results an automated run produces (archive, TestFlight install, StoreKit run): the record binds
@@ -120,7 +130,27 @@ def field_values(text, field):
 
 
 HISTORY_HEADING_RE = re.compile(r"(?im)^##\s+(record on|previous|earlier|withdrawn|history)\b")
-FAILED_STATUS_RE = re.compile(r"(?im)^\**\s*status(?:\s+on\s+[^:\n]+)?\s*:\s*\**\s*(fail(?:ed|s)?|blocked)\b")
+
+# Result/status lines of an evidence record (external review 2026-12-18: "Result: 82 passed, 2 failed" and
+# "Status: NOT APPROVED" passed). Only these lines are read for outcomes — ordinary prose ("a failed request costs
+# nothing") is never parsed. A labelled line is `Status:`, `Result:`, `Results:`, `Summary:`, `Outcome:`, `Verdict:` or
+# `Agent part:`, each optionally "… on <x>:", optionally bold ("**Status: FAIL**" or "**Status:** FAIL") and optionally
+# a "- " list item.
+RESULT_LABEL_RE = re.compile(
+    r"(?i)^\s*(?:[-+]\s+)?(?P<bold>\*\*)?\s*(?:status|results?|summary|outcome|verdict|agent\s+part)"
+    r"(?:\s+on\s+[^:\n*]+)?\s*:\s*(?P<close>\*\*)?(?P<rest>.*)$")
+# An explicit failing status at the start of a labelled line's value → FAIL.
+FAIL_STATUS_VALUE_RE = re.compile(
+    r"(?i)^(?:fail(?:ed|s|ing|ure)?|not\s+(?:approved|accepted|passed)|rejected|blocked|did\s+not\s+pass)\b")
+# A failing result cell in a Result/Status table column (BLOCKED is left out: in tables it summarises gates, e.g. the
+# packet's "Release check | BLOCKED, 11 PASS, 0 FAIL, 7 OPEN" row, not a test result).
+FAIL_CELL_RE = re.compile(r"(?i)^(?:fail(?:ed|s|ing|ure)?|not\s+(?:approved|accepted|passed)|rejected)\b")
+# "M failed", "M failures", "M tests failed", "0 FAIL" — the failure count of a result line.
+FAILED_COUNT_RE = re.compile(r"(?i)\b(\d[\d,]*)\s+(?:tests?\s+|checks?\s+|steps?\s+|routes?\s+)?(?:fail(?:ed|s|ures?)?)\b")
+BOLD_SPAN_RE = re.compile(r"\*\*(.+?)\*\*")
+ACCEPTED_RE = re.compile(r"^(\d+)\s*(?:—|–|-|:)\s*(\S.*)$")
+COUNTS_RE = re.compile(r"^(\d+)\s*/\s*(\d+)(?:\s.*)?$")
+PLATFORMS = {"macos": "macOS", "ios": "iOS", "both": "both"}
 
 
 def current_section(text):
@@ -129,24 +159,147 @@ def current_section(text):
     return text[:m.start()] if m else text
 
 
+def _clean(value):
+    return value.strip().strip("*`").strip()
+
+
+def _failed_count(text):
+    return sum(int(m.group(1).replace(",", "")) for m in FAILED_COUNT_RE.finditer(text))
+
+
+def _table_cells(line):
+    s = line.strip()
+    if not s.startswith("|"):
+        return None
+    return [c.strip() for c in s.strip("|").split("|")]
+
+
+def result_reports(text):
+    """Reads the result/status lines of a current section.
+
+    Returns (explicit_failures, counted_failures, failing_table_rows):
+      explicit_failures   labelled lines whose value starts with a failing status (FAIL, NOT APPROVED, BLOCKED …);
+      counted_failures    one entry (line, M) per result line or bold span reporting "M failed" with M > 0;
+      failing_table_rows  rows of a Result/Status table column whose cell starts with FAIL/FAILED/REJECTED ….
+    """
+    explicit, counted, rows = [], [], []
+    result_cols = None  # indices of Result/Status columns of the table being read
+    for line in text.splitlines():
+        cells = _table_cells(line)
+        if cells is None:
+            result_cols = None
+        elif result_cols is None:
+            result_cols = [i for i, c in enumerate(cells) if re.match(r"(?i)^(?:result|status)", _clean(c))]
+            continue  # the header row
+        elif all(re.match(r"^:?-{2,}:?$", c) for c in cells if c):
+            continue  # the separator row
+        else:
+            for i in result_cols:
+                if i < len(cells):
+                    cell = _clean(cells[i])
+                    if FAIL_CELL_RE.match(cell):
+                        rows.append(line.strip())
+                    elif _failed_count(cell) > 0:
+                        counted.append((line.strip(), _failed_count(cell)))
+            continue
+        m = RESULT_LABEL_RE.match(line)
+        if m:
+            rest = m.group("rest")
+            if m.group("bold") and not m.group("close"):
+                # "**Status on x: … **" — the bold span is the result; prose after it is not read.
+                value = rest.split("**", 1)[0]
+            else:
+                value = rest
+            if FAIL_STATUS_VALUE_RE.match(_clean(value)):
+                explicit.append(line.strip())
+                continue
+            n = _failed_count(value)
+            if n > 0:
+                counted.append((line.strip(), n))
+            continue
+        # A bold result anywhere in a line: "**82 passed, 2 failed**".
+        for span in BOLD_SPAN_RE.findall(line):
+            n = _failed_count(span)
+            if n > 0:
+                counted.append((line.strip(), n))
+    return explicit, counted, rows
+
+
 def check_evidence(root, g, sha):
-    path = os.path.join(root, g["evidence"])
+    ev = g["evidence"]
+    path = os.path.join(root, ev)
     if not os.path.isfile(path):
-        return "OPEN", f"missing: {g['evidence']}"
+        return "OPEN", f"missing: {ev}"
     try:
         text = current_section(read_text(path))
     except (OSError, UnicodeDecodeError) as e:
-        return "FAIL", f"{g['evidence']} unreadable: {e}"
-    if FAILED_STATUS_RE.search(text):
-        return "FAIL", f"{g['evidence']} records a failing status for the current candidate"
+        return "FAIL", f"{ev} unreadable: {e}"
+    explicit, counted, fail_rows = result_reports(text)
+    if explicit:
+        return "FAIL", f"{ev} records a failing status for the current candidate: {explicit[0][:80]}"
+    counts = field_values(text, "Counts")
+    passed = total = None
+    if len(counts) > 1:
+        return "OPEN", f"{ev} has {len(counts)} 'Counts:' lines (at most one)"
+    if counts:
+        cm = COUNTS_RE.match(_clean(counts[0]))
+        if not cm or int(cm.group(2)) == 0:
+            return "OPEN", f"{ev}: 'Counts:' must read <passed>/<total> (found {counts[0][:40]!r})"
+        passed, total = int(cm.group(1)), int(cm.group(2))
+        if passed > total:
+            return "FAIL", f"{ev}: Counts {passed}/{total} — passed exceeds total"
     if PLACEHOLDER_RE.search(text):
-        return "OPEN", f"{g['evidence']} has placeholders"
+        return "OPEN", f"{ev} has placeholders"
     cands = field_values(text, "Candidate")
     if len(cands) != 1:
-        return "OPEN", f"{g['evidence']} needs exactly one 'Candidate: <full commit>' line (found {len(cands)})"
+        return "OPEN", f"{ev} needs exactly one 'Candidate: <full commit>' line (found {len(cands)})"
     if cands[0].strip("`").lower() != sha:
-        return "OPEN", f"{g['evidence']} is for {cands[0][:12]}, not candidate {sha[:12]}"
-    return "PASS", f"{g['evidence']} candidate {sha[:12]}"
+        return "OPEN", f"{ev} is for {cands[0][:12]}, not candidate {sha[:12]}"
+
+    # Failures reported for the current candidate pass only under one exact, structured waiver.
+    accepted_lines = field_values(text, "Accepted failures")
+    if len(accepted_lines) > 1:
+        return "OPEN", f"{ev} has {len(accepted_lines)} 'Accepted failures:' lines (at most one)"
+    accepted = reason = None
+    if accepted_lines:
+        am = ACCEPTED_RE.match(_clean(accepted_lines[0]))
+        if not am or int(am.group(1)) == 0:
+            return "OPEN", f"{ev}: 'Accepted failures:' must read <n> — <reason> with n ≥ 1"
+        accepted, reason = int(am.group(1)), am.group(2).strip()
+    reported = [n for _, n in counted]
+    if total is not None and passed < total:
+        reported.append(total - passed)
+    if reported or fail_rows:
+        what = (f"{counted[0][1]} failed ({counted[0][0][:60]})" if counted
+                else f"Counts {passed}/{total}" if total is not None and passed < total
+                else f"a failing result row ({fail_rows[0][:60]})")
+        if accepted is None:
+            return "OPEN", f"{ev} reports failures for the current candidate: {what}; no 'Accepted failures:' line"
+        mismatched = sorted({n for n in reported if n != accepted})
+        if mismatched:
+            return "OPEN", (f"{ev}: 'Accepted failures: {accepted}' does not match the {mismatched[0]} failure(s) "
+                            f"reported ({what})")
+    elif accepted is not None:
+        return "OPEN", f"{ev}: 'Accepted failures: {accepted}' but the record reports no failures"
+
+    platforms = field_values(text, "Platform")
+    if len(platforms) > 1:
+        return "OPEN", f"{ev} has {len(platforms)} 'Platform:' lines (at most one)"
+    if platforms and _clean(platforms[0]).lower() not in PLATFORMS:
+        return "OPEN", f"{ev}: 'Platform:' must be macOS, iOS or both (found {platforms[0][:30]!r})"
+
+    notes = []
+    if accepted is not None:
+        notes.append(f"accepted {accepted} failure(s): {reason[:60]}")
+    if total is not None:
+        notes.append(f"{passed}/{total}")
+    if platforms:
+        notes.append(PLATFORMS[_clean(platforms[0]).lower()])
+    else:
+        notes.append("WARN no Platform: line")
+    if total is None:
+        notes.append("WARN no Counts: line")
+    return "PASS", f"{ev} candidate {sha[:12]} ({'; '.join(notes)})"
 
 
 def sha256_file(path):
