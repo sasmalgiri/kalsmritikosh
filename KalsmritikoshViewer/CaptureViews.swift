@@ -281,7 +281,7 @@ struct InterviewRecorder: View {
                             .disabled(consent.trimmingCharacters(in: .whitespaces).isEmpty || who.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                     if let s = stoppedAt { Text(Duration.seconds(s).formatted(.time(pattern: .minuteSecond))) }
-                    if let problem { Text(problem).foregroundStyle(.orange) }
+                    if let problem { Text(problem).foregroundStyle(.red) }
                 }
             }
             .navigationTitle(ViewerText.text("capture.interview", "Record an interview"))

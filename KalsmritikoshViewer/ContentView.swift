@@ -119,7 +119,7 @@ final class ViewerModel {
 
 struct ContentView: View {
     @Environment(PrivacyGuard.self) private var privacy
-    @State private var model = ViewerModel()
+    @State private var model: ViewerModel
     @State private var importing = false
     @State private var selection: SnapshotDocument?
     @State private var query = ""
@@ -129,31 +129,35 @@ struct ContentView: View {
     @State private var focusPassage: String?
     @State private var passphrase = ""
     private let sequencer = CompanionQuerySequencer()
+    /// Pushed from the More tab (UI review 2026-12-18 I2): the list and the document are pushed in that stack instead of
+    /// a split view of its own (which put a second navigation bar under the More bar).
+    private let embedded: Bool
+
+    /// `model` — the More tab keeps the open snapshot while the person goes back to its list; the tab keeps its own.
+    init(embedded: Bool = false, model: ViewerModel? = nil) {
+        self.embedded = embedded
+        _model = State(initialValue: model ?? ViewerModel())
+    }
 
     var body: some View {
-        NavigationSplitView {
-            sidebar
-                .navigationTitle(ViewerText.text("snapshot.title", "Snapshot"))
-                .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button(ViewerText.text("snapshot.open", "Open Snapshot"), systemImage: "folder") { importing = true }
-                    }
-                    if model.verdict != nil {
-                        ToolbarItem(placement: .secondaryAction) {
-                            Button(ViewerText.text("snapshot.close", "Close Snapshot"), systemImage: "xmark.circle") {
-                                sequencer.cancelAll(); model.close(); selection = nil; outcome = nil; lastGood = nil; query = ""
-                            }
-                        }
+        Group {
+            if embedded {
+                sidebarWithToolbar
+                    .navigationDestination(for: SnapshotDocument.self) { documentDetail($0) }
+                    .navigationDestination(item: $selection) { documentDetail($0) }
+            } else {
+                NavigationSplitView {
+                    sidebarWithToolbar
+                } detail: {
+                    if let doc = selection {
+                        documentDetail(doc)
+                    } else {
+                        ContentUnavailableView(ViewerText.text("snapshot.noDoc", "No document selected"), systemImage: "doc.text",
+                                               description: Text(model.ledger == nil
+                                                                 ? ViewerText.text("snapshot.noDoc.open", "Open a signed snapshot exported from Investigations Made Easy on your Mac.")
+                                                                 : ViewerText.text("snapshot.noDoc.choose", "Choose a document or search.")))
                     }
                 }
-        } detail: {
-            if let doc = selection, let ledger = model.ledger {
-                DocumentView(document: doc, ledger: ledger, previews: model.previews, focus: focusPassage)
-            } else {
-                ContentUnavailableView(ViewerText.text("snapshot.noDoc", "No document selected"), systemImage: "doc.text",
-                                       description: Text(model.ledger == nil
-                                                         ? ViewerText.text("snapshot.noDoc.open", "Open a signed snapshot exported from Investigations Made Easy on your Mac.")
-                                                         : ViewerText.text("snapshot.noDoc.choose", "Choose a document or search.")))
             }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.folder]) { result in
@@ -203,8 +207,38 @@ struct ContentView: View {
         }
     }
 
+    @ViewBuilder private func documentDetail(_ doc: SnapshotDocument) -> some View {
+        if let ledger = model.ledger {
+            DocumentView(document: doc, ledger: ledger, previews: model.previews, focus: focusPassage)
+        } else {
+            ContentUnavailableView(ViewerText.text("snapshot.noDoc", "No document selected"), systemImage: "doc.text",
+                                   description: Text(ViewerText.text("snapshot.noDoc.open", "Open a signed snapshot exported from Investigations Made Easy on your Mac.")))
+        }
+    }
+
+    private var sidebarWithToolbar: some View {
+        sidebar
+            .navigationTitle(ViewerText.text("snapshot.title", "Snapshot"))
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button(ViewerText.text("snapshot.open", "Open Snapshot"), systemImage: "folder") { importing = true }
+                }
+                if model.verdict != nil {
+                    ToolbarItem(placement: .secondaryAction) {
+                        Button(ViewerText.text("snapshot.close", "Close Snapshot"), systemImage: "xmark.circle") {
+                            sequencer.cancelAll(); model.close(); selection = nil; outcome = nil; lastGood = nil; query = ""
+                        }
+                    }
+                }
+            }
+    }
+
+    /// In the split view the list drives the detail by selection; pushed (More tab), a row is a link and a passage
+    /// sets the pushed document.
+    private var listSelection: Binding<SnapshotDocument?>? { embedded ? nil : $selection }
+
     @ViewBuilder private var sidebar: some View {
-        List(selection: $selection) {
+        List(selection: listSelection) {
             if let v = model.verdict { verdictSection(v) }
             if let l = model.ledger { packageSection(l) }
             if model.ledger != nil {
@@ -212,6 +246,18 @@ struct ContentView: View {
             }
         }
         .searchable(text: $query, prompt: ViewerText.text("snapshot.search", "Search passages"))
+        .overlay {
+            // UI review 2026-12-18 I1: nothing open is said, not shown as a blank list.
+            if model.ledger == nil, model.verdict == nil, !model.opening {
+                ContentUnavailableView {
+                    Label(ViewerText.text("snapshot.empty.title", "No snapshot open"), systemImage: "archivebox")
+                } description: {
+                    Text(ViewerText.text("snapshot.noDoc.open", "Open a signed snapshot exported from Investigations Made Easy on your Mac."))
+                } actions: {
+                    Button(ViewerText.text("snapshot.open", "Open Snapshot")) { importing = true }
+                }
+            }
+        }
     }
 
     @ViewBuilder private func verdictSection(_ v: SnapshotVerdict) -> some View {

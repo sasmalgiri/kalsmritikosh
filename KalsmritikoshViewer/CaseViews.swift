@@ -183,7 +183,7 @@ struct CasesTab: View {
                             .onSubmit { Task { await workspace.refresh() } }
                     }
                 }
-                if let p = workspace.problem { Section { Text(p).foregroundStyle(.orange) } }
+                if let p = workspace.problem { Section { Text(p).foregroundStyle(.red) } }
                 Section {
                     ForEach(workspace.cases) { c in
                         NavigationLink(value: c.id) { CaseRow(c: c) }
@@ -208,7 +208,8 @@ struct CasesTab: View {
                 NavigationStack { CaseDetailView(workspace: workspace, standalone: c) }
                     .id(id)
             } else {
-                Text(ViewerText.text("case.choose", "Choose a case.")).foregroundStyle(.secondary)
+                ContentUnavailableView(ViewerText.text("case.choose", "Choose a case."), systemImage: "folder",
+                                       description: Text(ViewerText.text("case.choose.detail", "Its question, evidence and next step show here.")))
             }
         }
         .sheet(isPresented: $creating) { NewCaseSheet(workspace: workspace) { selection = $0 } }
@@ -247,6 +248,8 @@ struct NewCaseSheet: View {
     @State private var recipients = ""
     @State private var exclusions = ""
     @State private var saving = false
+    /// UI review 2026-12-18 I4: the keyboard closes by scrolling or with Done above it.
+    @FocusState private var field: Int?
 
     private var template: String? { CaseTemplateSuggestion.suggested(forPersona: persona) }
     private var ready: Bool {
@@ -258,12 +261,16 @@ struct NewCaseSheet: View {
             Form {
                 Section {
                     TextField(ViewerText.text("case.new.question", "The question"), text: $question, axis: .vertical)
+                        .focused($field, equals: 1)
                     TextField(ViewerText.text("case.new.title", "Short title (optional)"), text: $title)
+                        .focused($field, equals: 2)
                 } header: {
                     Text(ViewerText.text("case.new.question.header", "What do you need to find out?"))
                 } footer: {
+                    // UI review 2026-12-18 I6: what is still needed, said plainly (not as a warning) while Create waits.
                     if (question + title).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         Text(ViewerText.text("case.new.question.required", "Write the question or a short title to create the case."))
+                            .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
                 Section(ViewerText.text("case.new.work.header", "Your work")) {
@@ -275,21 +282,22 @@ struct NewCaseSheet: View {
                     }
                 }
                 Section {
-                    Picker(ViewerText.text("case.new.country", "Country"), selection: $country) {
-                        Text(CaseWords.country(CaseCountry.unspecified)).tag(CaseCountry.unspecified)
-                        Text(CaseWords.country(CaseCountry.international)).tag(CaseCountry.international)
-                        ForEach(Self.countries, id: \.self) { Text(CaseWords.country($0)).tag($0) }
+                    // UI review 2026-12-18 I3: about 250 places — a searchable list, as Settings ▸ Language & Region.
+                    NavigationLink {
+                        CountryChooser(selection: $country, countries: Self.countries)
+                    } label: {
+                        LabeledContent(ViewerText.text("case.new.country", "Country"), value: CaseWords.country(country))
                     }
+                    .accessibilityIdentifier("case.new.country")
                     TextField(ViewerText.text("case.new.jurisdiction", "State, province, court or regulator (optional)"), text: $jurisdiction)
+                        .focused($field, equals: 3)
                 } header: {
                     Text(ViewerText.text("case.new.where.header", "Where"))
                 } footer: {
                     VStack(alignment: .leading, spacing: 4) {
                         // Walk 2026-12-17: Create stayed disabled with no word why — the sheet now says what is still needed.
                         if country == CaseCountry.unspecified {
-                            Label(ViewerText.text("case.new.country.required", "Choose a country (or International) to create the case."),
-                                  systemImage: "exclamationmark.circle")
-                                .foregroundStyle(.orange)
+                            Text(ViewerText.text("case.new.country.required", "Choose a country (or International) to create the case."))
                                 .accessibilityIdentifier("case.new.country.required")
                         }
                         Text(ViewerText.text("case.new.where.footer", "Choose the country yourself; the app never takes it from this device. Changing the app's language never changes it."))
@@ -297,7 +305,7 @@ struct NewCaseSheet: View {
                 }
                 Section {
                     if let template {
-                        Toggle(ViewerText.format("case.new.template", "Use the general workflow “%1$@”", template), isOn: $useTemplate)
+                        Toggle(ViewerText.format("case.new.template", "Use the general workflow “%1$@”", ProfessionalJobWords.workflow(template)), isOn: $useTemplate)
                     } else {
                         Text(ViewerText.text("case.new.template.none", "No suggested workflow for this profession; you can work without one.")).font(.callout)
                     }
@@ -306,17 +314,27 @@ struct NewCaseSheet: View {
                 }
                 Section(ViewerText.text("case.new.scope.header", "Scope")) {
                     TextField(ViewerText.text("case.new.owner", "Case owner (you if empty)"), text: $owner)
+                        .focused($field, equals: 4)
                     TextField(ViewerText.text("case.new.scope", "What the case covers (people, period, matters)"), text: $scope, axis: .vertical)
+                        .focused($field, equals: 5)
                     TextField(ViewerText.text("case.new.recipients", "Who receives the findings (comma-separated)"), text: $recipients)
+                        .focused($field, equals: 6)
                     TextField(ViewerText.text("case.new.exclusions", "What is excluded"), text: $exclusions, axis: .vertical)
+                        .focused($field, equals: 7)
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle(ViewerText.text("case.new", "New case"))
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(ViewerText.text("common.cancel", "Cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(ViewerText.text("case.new.create", "Create")) { Task { await create() } }.disabled(!ready)
                         .accessibilityIdentifier("case.create")
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button(ViewerText.text("common.done", "Done")) { field = nil }
                 }
             }
             .onAppear { assignment = CaseAssignmentCatalog.defaultID(forPersona: persona) }
@@ -324,7 +342,11 @@ struct NewCaseSheet: View {
         }
     }
 
-    static let countries: [String] = Locale.Region.isoRegions.map(\.identifier).filter(CaseCountry.isISOCode)
+    /// Two-letter ISO regions that are countries or territories: the groupings ISO reserves alongside them (European
+    /// Union, Eurozone, United Nations, Outlying Oceania) are not places a case is in.
+    static let notCountries: Set<String> = ["EU", "EZ", "UN", "QO"]
+    static let countries: [String] = Locale.Region.isoRegions.map(\.identifier)
+        .filter { CaseCountry.isISOCode($0) && !notCountries.contains($0) }
         .sorted { CaseWords.country($0).localizedStandardCompare(CaseWords.country($1)) == .orderedAscending }
 
     private func create() async {
@@ -337,6 +359,56 @@ struct NewCaseSheet: View {
             scope: scope, recipients: recipients.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty },
             exclusions: exclusions)
         if let c = await workspace.create(setup) { onCreated(c.id); dismiss() }
+    }
+}
+
+/// UI review 2026-12-18 I3 — the case's country from a searchable list: International and Not chosen first, then every
+/// country by its name in the interface language; the chosen one is ticked. The stored value stays the ISO code.
+struct CountryChooser: View {
+    @Binding var selection: String
+    let countries: [String]
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+
+    private var shown: [String] {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return countries }
+        return countries.filter { CaseWords.country($0).localizedStandardContains(q) || $0.localizedCaseInsensitiveCompare(q) == .orderedSame }
+    }
+
+    var body: some View {
+        List {
+            if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                Section {
+                    row(CaseCountry.international)
+                    row(CaseCountry.unspecified)
+                }
+            }
+            Section {
+                ForEach(shown, id: \.self) { row($0) }
+            }
+        }
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: ViewerText.text("case.new.country.search", "Search countries"))
+        .overlay {
+            if shown.isEmpty, !query.trimmingCharacters(in: .whitespaces).isEmpty { ContentUnavailableView.search(text: query) }
+        }
+        .navigationTitle(ViewerText.text("case.new.country", "Country"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func row(_ code: String) -> some View {
+        Button {
+            selection = code
+            dismiss()
+        } label: {
+            HStack {
+                Text(CaseWords.country(code)).foregroundStyle(Color.primary)
+                Spacer()
+                if selection == code { Image(systemName: "checkmark").foregroundStyle(.tint).fontWeight(.semibold) }
+            }
+        }
+        .accessibilityAddTraits(selection == code ? .isSelected : [])
     }
 }
 
@@ -355,14 +427,14 @@ struct CaseDetailView: View {
         List {
             // S4 — the question, position, missing proof and one next action above the fold.
             CaseBoardSection(workspace: workspace, caseID: standalone.id, board: board)
-            if let problem { Section { Text(problem).foregroundStyle(.orange) } }
+            if let problem { Section { Text(problem).foregroundStyle(.red) } }
             CaseWorkSections(workspace: workspace, standalone: standalone, board: board)
             Section(ViewerText.text("case.context", "Context")) {
                 LabeledContent(ViewerText.text("case.new.profession", "Profession"), value: ViewerCaseWords.profession(standalone.setup.personaID))
                 LabeledContent(ViewerText.text("case.new.assignment", "Assignment"), value: ViewerCaseWords.assignment(standalone.setup.assignmentID))
                 LabeledContent(ViewerText.text("case.new.country", "Country"), value: CaseWords.country(standalone.setup.country))
                 ForEach(standalone.setup.jurisdictions, id: \.id) { j in Text(j.display) }
-                if let t = standalone.setup.templateID { LabeledContent(ViewerText.text("case.workflow", "Workflow"), value: t) }
+                if let t = standalone.setup.templateID { LabeledContent(ViewerText.text("case.workflow", "Workflow"), value: ProfessionalJobWords.workflow(t)) }
                 LabeledContent(ViewerText.text("case.owner", "Owner"), value: standalone.setup.owner)
                 LabeledContent(ViewerText.text("case.role", "Your role"), value: CaseWords.role(standalone.role))
                 if !standalone.setup.scope.isEmpty { Text(standalone.setup.scope).font(.callout) }
@@ -379,6 +451,9 @@ struct CaseDetailView: View {
             Section(ViewerText.text("case.evidence", "Evidence")) {
                 ForEach(evidence) { e in
                     NavigationLink { EvidenceDetailView(workspace: workspace, evidenceID: e.id) } label: { EvidenceRow(e: e) }
+                }
+                if evidence.isEmpty {
+                    Text(ViewerText.text("case.evidence.none", "No evidence in this case yet.")).foregroundStyle(.secondary)
                 }
             }
             Section(ViewerText.text("case.log", "Case log")) {
@@ -433,11 +508,27 @@ struct ReviewTab: View {
         NavigationSplitView {
             List {
                 ActiveCaseBanner(workspace: workspace)
-                Section(ViewerText.text("case.evidence", "Evidence")) {
-                    ForEach(items) { e in NavigationLink { EvidenceDetailView(workspace: workspace, evidenceID: e.id) } label: { EvidenceRow(e: e) } }
-                }
-                Section(ViewerText.text("capture.inbox", "Inbox (not yet in a case)")) {
-                    ForEach(inbox) { e in NavigationLink { EvidenceDetailView(workspace: workspace, evidenceID: e.id) } label: { EvidenceRow(e: e) } }
+                if items.isEmpty && inbox.isEmpty {
+                    // UI review 2026-12-18 I1: an empty Review says what will appear here, not two empty headings.
+                    Section {
+                        ContentUnavailableView(ViewerText.text("review.empty.title", "Nothing to review yet"), systemImage: "checkmark.seal",
+                                               description: Text(ViewerText.text("review.empty.detail", "Scans, photos and recordings from Capture show here with who handled them.")))
+                    }
+                } else {
+                    Section(ViewerText.text("case.evidence", "Evidence")) {
+                        ForEach(items) { e in NavigationLink { EvidenceDetailView(workspace: workspace, evidenceID: e.id) } label: { EvidenceRow(e: e) } }
+                        if items.isEmpty {
+                            Text(workspace.activeCaseID == nil ? ViewerText.text("review.noCase", "No case chosen above.")
+                                                               : ViewerText.text("case.evidence.none", "No evidence in this case yet."))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    Section(ViewerText.text("capture.inbox", "Inbox (not yet in a case)")) {
+                        ForEach(inbox) { e in NavigationLink { EvidenceDetailView(workspace: workspace, evidenceID: e.id) } label: { EvidenceRow(e: e) } }
+                        if inbox.isEmpty {
+                            Text(ViewerText.text("review.inbox.none", "Nothing waiting outside a case.")).foregroundStyle(.secondary)
+                        }
+                    }
                 }
             }
             .navigationTitle(ViewerText.text("tab.review", "Review"))
@@ -503,7 +594,7 @@ struct EvidenceDetailView: View {
                     }
                 }
             }
-            if let problem { Section { Text(problem).foregroundStyle(.orange) } }
+            if let problem { Section { Text(problem).foregroundStyle(.red) } }
         }
         .navigationTitle(record?.title ?? "")
         .task { await reload() }

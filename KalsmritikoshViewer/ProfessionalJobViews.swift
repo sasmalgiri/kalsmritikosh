@@ -94,7 +94,7 @@ struct ProfessionalJobView: View {
 
     var body: some View {
         List {
-            if let problem { Section { Text(problem).foregroundStyle(.orange) } }
+            if let problem { Section { Text(problem).foregroundStyle(.red) } }
             Section(ViewerText.text("jobs.product", "Work product")) {
                 Text(verbatim: definition.workProductID).font(.caption.monospaced())
                 Text(product.map { CaseStatusWords.product($0.state) + " · " + $0.actor } ?? ViewerText.text("product.none", "Not started")).font(.callout)
@@ -252,7 +252,7 @@ struct JobRecordView: View {
     }
 
     @ViewBuilder private var details: some View {
-        if let problem { Section { Text(problem).foregroundStyle(.orange) } }
+        if let problem { Section { Text(problem).foregroundStyle(.red) } }
         if let r = record, let d = r.definition {
             Section {
                 ForEach(d.fields.filter { r.fields[$0.id] != nil }, id: \.id) { f in

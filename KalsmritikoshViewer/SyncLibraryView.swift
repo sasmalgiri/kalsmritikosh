@@ -32,9 +32,11 @@ struct SyncLibraryView: View {
     @State private var searching = false
     @State private var shown = 200
     private let sequencer = CompanionQuerySequencer()
+    /// Pushed from the More tab (UI review 2026-12-18 I2): that stack's bar, not a second one.
+    var embedded = false
 
     var body: some View {
-        NavigationStack {
+        TabStack(embedded: embedded) {
             Group {
                 if library.isOpen { content } else { setup }
             }
@@ -398,7 +400,7 @@ struct DocumentDetail: View {
                 } else {
                     Text(ViewerText.text("doc.onMac", "This file lives on your Mac; open it there.")).font(.caption).foregroundStyle(.secondary)
                 }
-                if let problem { Text(problem).font(.caption).foregroundStyle(.orange) }
+                if let problem { Text(problem).font(.caption).foregroundStyle(.red) }
             }
             Section(ViewerText.text("doc.tags", "Tags")) {
                 ForEach(library.replay.tags(of: doc), id: \.self) { t in
@@ -561,7 +563,7 @@ struct PassagePicker: View {
                 if chosen != nil {
                     Section { TextField(ViewerText.text("quote.yourNote", "Your note (optional)"), text: $note) }
                 }
-                if let problem { Text(problem).foregroundStyle(.orange) }
+                if let problem { Text(problem).foregroundStyle(.red) }
             }
             .navigationTitle(ViewerText.text("quote.title", "Select a passage"))
             .toolbar {

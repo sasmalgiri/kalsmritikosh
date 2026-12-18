@@ -164,7 +164,7 @@ struct CaseSearchView: View {
 
     var body: some View {
         List {
-            if let problem { Section { Text(problem).foregroundStyle(.orange) } }
+            if let problem { Section { Text(problem).foregroundStyle(.red) } }
             if let r = result {
                 // Limits come BEFORE a negative answer.
                 if r.hits.isEmpty, !r.coverage.limits.isEmpty {
@@ -539,7 +539,7 @@ struct FindingEditor: View {
                 Section(ViewerText.text("finding.text", "Finding")) { TextField(ViewerText.text("finding.text", "Finding"), text: $text, axis: .vertical) }
                 Section(ViewerText.text("finding.limits", "Limits")) { TextField(ViewerText.text("finding.limits.field", "What it does not rest on, what is still open"), text: $limits, axis: .vertical) }
                 CasePassagePicker(workspace: workspace, caseID: caseID, chosen: $chosen, labels: $labels)
-                if let problem { Section { Text(problem).foregroundStyle(.orange) } }
+                if let problem { Section { Text(problem).foregroundStyle(.red) } }
             }
             .navigationTitle(existing == nil ? ViewerText.text("finding.new", "New finding") : ViewerText.text("finding.revise", "Revise"))
             .toolbar {
@@ -598,7 +598,7 @@ struct CaseFindingView: View {
                 }
                 Section { Button(ViewerText.text("finding.revise", "Revise")) { revising = true } }
             }
-            if let problem { Section { Text(problem).foregroundStyle(.orange) } }
+            if let problem { Section { Text(problem).foregroundStyle(.red) } }
         }
         .navigationTitle(ViewerText.text("work.findings.title", "Findings"))
         .sheet(isPresented: $revising, onDismiss: { Task { await load() } }) {
@@ -665,7 +665,7 @@ struct ConflictEditor: View {
                 Section(ViewerText.text("conflict.point", "The unresolved point")) { TextField(ViewerText.text("conflict.point", "The unresolved point"), text: $point, axis: .vertical) }
                 CasePassagePicker(workspace: workspace, caseID: caseID, chosen: $chosen, labels: $labels, stances: [.accountA, .accountB])
                 Text(ViewerText.text("conflict.help", "Choose the two passages that disagree, one as each account.")).font(.caption)
-                if let problem { Section { Text(problem).foregroundStyle(.orange) } }
+                if let problem { Section { Text(problem).foregroundStyle(.red) } }
             }
             .navigationTitle(ViewerText.text("conflict.new", "Record a contradiction"))
             .toolbar {
@@ -721,7 +721,7 @@ struct CaseConflictView: View {
                     Button(ViewerText.text("conflict.reopen", "Reopen")) { Task { await decide(false) } }.disabled(reasoning.isEmpty)
                 }
             }
-            if let problem { Section { Text(problem).foregroundStyle(.orange) } }
+            if let problem { Section { Text(problem).foregroundStyle(.red) } }
         }
         .navigationTitle(ViewerText.text("work.conflicts.title", "Contradictions"))
         .task { await load() }
@@ -825,13 +825,15 @@ struct CaseRequestsView: View {
     @State private var adding = false
     /// Gap assessment 2026-12-18 §1A: a failed read says so — never an empty list that looks like "no requests".
     @State private var readFailed = false
+    /// The first read has answered (an empty state is not shown before it).
+    @State private var loaded = false
 
     var body: some View {
         List {
             if readFailed {
                 Section {
                     Text(ViewerText.text("request.readFailed", "The requests of this case could not be read. Nothing was changed; try again."))
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.red)
                     Button(ViewerText.text("request.readAgain", "Read again")) { Task { await load() } }
                 }
             }
@@ -845,6 +847,18 @@ struct CaseRequestsView: View {
                 }
             }
         }
+        .overlay {
+            // UI review 2026-12-18 I1: an empty list says what it is for (a failed read keeps its own message above).
+            if requests.isEmpty, !readFailed, loaded {
+                ContentUnavailableView {
+                    Label(ViewerText.text("request.empty.title", "No requests yet"), systemImage: "envelope")
+                } description: {
+                    Text(ViewerText.text("request.empty.detail", "Record what you ask others for — documents, records, answers — and track each item until it arrives."))
+                } actions: {
+                    Button(ViewerText.text("request.new", "New request")) { adding = true }
+                }
+            }
+        }
         .navigationTitle(ViewerText.text("work.requests.title", "Requests"))
         .toolbar { Button { adding = true } label: { Label(ViewerText.text("request.new", "New request"), systemImage: "plus") } }
         .sheet(isPresented: $adding, onDismiss: { Task { await load() } }) { RequestEditor(workspace: workspace, caseID: caseID) }
@@ -854,6 +868,7 @@ struct CaseRequestsView: View {
     private func load() async {
         let read = await workspace.store.requests(in: caseID, as: workspace.actor)
         if let list = read.value { requests = list; readFailed = false } else { readFailed = true }
+        loaded = true
     }
 }
 
@@ -870,24 +885,36 @@ struct RequestEditor: View {
     @State private var problem: String?
     /// A save is under way: Save is disabled until it answers (a slow write cannot be sent twice).
     @State private var saving = false
+    /// UI review 2026-12-18 I4: the keyboard closes by scrolling or with Done above it.
+    @FocusState private var field: Int?
 
     var body: some View {
         NavigationStack {
             Form {
                 TextField(ViewerText.text("request.description", "What is asked for"), text: $description)
+                    .focused($field, equals: 1)
                 TextField(ViewerText.text("request.items", "Items, one per line"), text: $items, axis: .vertical)
+                    .focused($field, equals: 2)
                 TextField(ViewerText.text("request.recipient", "Sent to"), text: $recipient)
+                    .focused($field, equals: 3)
                 TextField(ViewerText.text("request.owner", "Owner (you if empty)"), text: $owner)
+                    .focused($field, equals: 4)
                 Toggle(ViewerText.text("request.hasDue", "Due date"), isOn: $hasDue)
                 if hasDue { DatePicker(ViewerText.text("enquiry.due", "Due"), selection: $due, displayedComponents: .date) }
                 Text(ViewerText.text("request.note", "The app prepares the letter; you send it yourself.")).font(.caption)
-                if let problem { Text(problem).foregroundStyle(.orange) }
+                if let problem { Text(problem).foregroundStyle(.red) }
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle(ViewerText.text("request.new", "New request"))
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(ViewerText.text("common.cancel", "Cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(ViewerText.text("common.save", "Save")) { Task { await save() } }.disabled(saving)
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button(ViewerText.text("common.done", "Done")) { field = nil }
                 }
             }
         }
@@ -953,7 +980,7 @@ struct CaseRequestView: View {
                         }
                     }
                 }
-                if let problem { Section { Text(problem).foregroundStyle(.orange) } }
+                if let problem { Section { Text(problem).foregroundStyle(.red) } }
             }
             .task {
                 await load()
@@ -1046,7 +1073,7 @@ struct CaseChronologyView: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Button(ViewerText.text("common.save", "Save")) { Task { await add() } }.disabled(day.isEmpty || what.isEmpty)
-                if let problem { Text(problem).foregroundStyle(.orange) }
+                if let problem { Text(problem).foregroundStyle(.red) }
             }
             // The statement line the entry is read from (its passage is what a recorded original is checked against).
             CasePassagePicker(workspace: workspace, caseID: caseID, chosen: $chosen, labels: $labels, stances: [.supports, .context])
@@ -1122,7 +1149,7 @@ struct CasePeopleView: View {
                 TextField(ViewerText.text("people.about", "Who they are in the case"), text: $about)
                 Button(ViewerText.text("common.save", "Save")) { Task { await add() } }.disabled(name.isEmpty)
             }
-            if let problem { Section { Text(problem).foregroundStyle(.orange) } }
+            if let problem { Section { Text(problem).foregroundStyle(.red) } }
         }
         .navigationTitle(ViewerText.text("work.people", "People"))
         .task { await load() }
@@ -1179,7 +1206,7 @@ struct CaseMembersView: View {
                 Text(CaseRoleWords.explanation(role)).font(.caption)
                 Button(ViewerText.text("members.grant", "Give the role")) { Task { await grant() } }.disabled(name.isEmpty)
             }
-            if let problem { Section { Text(problem).foregroundStyle(.orange) } }
+            if let problem { Section { Text(problem).foregroundStyle(.red) } }
         }
         .navigationTitle(ViewerText.text("work.members", "People and roles"))
         .task { await load() }
@@ -1239,7 +1266,7 @@ struct CaseWorkProductsView: View {
             Section { TextField(ViewerText.text("product.note", "Note"), text: $note) } footer: {
                 Text(ViewerText.text("product.footer", "“Reviewed” is set by someone with review rights."))
             }
-            if let problem { Section { Text(problem).foregroundStyle(.orange) } }
+            if let problem { Section { Text(problem).foregroundStyle(.red) } }
         }
         .navigationTitle(ViewerText.text("work.products", "Work products"))
         .task { await load() }
@@ -1287,7 +1314,7 @@ struct CaseClosureView: View {
                 }
                 Button(closed ? ViewerText.text("closure.reopen", "Reopen") : ViewerText.text("closure.close", "Close")) { Task { await change() } }.disabled(reason.isEmpty)
             }
-            if let problem { Section { Text(problem).foregroundStyle(.orange) } }
+            if let problem { Section { Text(problem).foregroundStyle(.red) } }
         }
         .navigationTitle(ViewerText.text("work.closure", "Close or reopen"))
         .task { await load() }
@@ -1328,7 +1355,7 @@ struct CaseLinkView: View {
                         }
                     }
             } else if let problem {
-                Text(problem).foregroundStyle(.orange).padding()
+                Text(problem).foregroundStyle(.red).padding()
             } else {
                 ProgressView()
             }

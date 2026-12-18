@@ -18,6 +18,12 @@ nonisolated enum ProfessionalJobWords {
     /// The interface language (the screens); reports pass their output language.
     static var ui: String { Bundle.main.preferredLocalizations.first ?? "en" }
 
+    /// UI review 2026-12-18 I5 — a case's general workflow by its title; never the stored job ID on screen.
+    static func workflow(_ jobID: String) -> String {
+        let t = title(jobID)
+        return t == jobID ? ViewerText.text("case.workflow.general", "General workflow") : t
+    }
+
     static func title(_ jobID: String, language l: String = ui) -> String {
         switch jobID {
         case "inv.case-intake": return ViewerText.text("job.inv.case-intake", "Open investigation", language: l)

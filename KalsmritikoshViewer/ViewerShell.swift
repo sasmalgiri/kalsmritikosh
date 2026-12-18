@@ -176,16 +176,26 @@ struct RootView: View {
         if guardian.gate.mayShowProtected { content() } else { LockedArchiveView(guardian: guardian, library: library) }
     }
 
+    /// UI review 2026-12-18 I2: a bottom tab bar holds five tabs; with seven, the system's More list pushed Reports, Your
+    /// archive and Snapshot inside its own navigation bar, under their own (an empty bar above the title). Where the
+    /// bar is at the bottom (iPhone, or a narrow iPad window) the app's own More tab lists them in one navigation stack.
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    private var bottomTabBar: Bool { UIDevice.current.userInterfaceIdiom == .phone || sizeClass == .compact }
+
     var body: some View {
         TabView {
             Tab(ViewerText.text("tab.start", "Start"), systemImage: "house") { StartView() }
             Tab(ViewerText.text("tab.cases", "Cases"), systemImage: "folder") { guarded { CasesTab(workspace: workspace) } }
             Tab(ViewerText.text("tab.capture", "Capture"), systemImage: "camera.viewfinder") { guarded { CaptureTab(workspace: workspace) } }
             Tab(ViewerText.text("tab.review", "Review"), systemImage: "checkmark.seal") { guarded { ReviewTab(workspace: workspace) } }
-            Tab(ViewerText.text("tab.reports", "Reports"), systemImage: "doc.richtext") { guarded { ReportsTab(workspace: workspace) } }
-            TabSection(ViewerText.text("tab.companion", "With your Mac")) {
-                Tab(ViewerText.text("tab.archive", "Your archive"), systemImage: "arrow.triangle.2.circlepath") { guarded { SyncLibraryView(library: library) } }
-                Tab(ViewerText.text("tab.snapshot", "Snapshot"), systemImage: "archivebox") { guarded { ContentView() } }
+            if bottomTabBar {
+                Tab(ViewerText.text("tab.more", "More"), systemImage: "ellipsis") { guarded { MoreTab(workspace: workspace, library: library) } }
+            } else {
+                Tab(ViewerText.text("tab.reports", "Reports"), systemImage: "doc.richtext") { guarded { ReportsTab(workspace: workspace) } }
+                TabSection(ViewerText.text("tab.companion", "With your Mac")) {
+                    Tab(ViewerText.text("tab.archive", "Your archive"), systemImage: "arrow.triangle.2.circlepath") { guarded { SyncLibraryView(library: library) } }
+                    Tab(ViewerText.text("tab.snapshot", "Snapshot"), systemImage: "archivebox") { guarded { ContentView() } }
+                }
             }
         }
         .tabViewStyle(.sidebarAdaptable)
@@ -196,6 +206,43 @@ struct RootView: View {
             if p == .background { library.lockScreen(); workspace.lockScreen() }
         }
         .task { CompanionPreviewStore.standard().removeAll() }   // previews left by a previous run are removed at launch
+    }
+}
+
+/// A tab's own navigation stack — left out when the screen is already pushed inside one (the More tab).
+struct TabStack<Content: View>: View {
+    let embedded: Bool
+    @ViewBuilder var content: Content
+    var body: some View {
+        if embedded { content } else { NavigationStack { content } }
+    }
+}
+
+/// UI review 2026-12-18 I2 — the More tab where the tab bar is at the bottom: Reports and the two Mac companions, pushed
+/// in this one stack (no second navigation bar). The open snapshot is kept here, so going back to the list does not
+/// close it; locking the app removes this whole tab, and the snapshot with it, as before.
+struct MoreTab: View {
+    let workspace: CaseWorkspace
+    let library: SyncLibrary
+    @State private var snapshot = ViewerModel()
+
+    var body: some View {
+        NavigationStack {
+            List {
+                NavigationLink { ReportsTab(workspace: workspace, embedded: true) } label: {
+                    Label(ViewerText.text("tab.reports", "Reports"), systemImage: "doc.richtext")
+                }
+                Section(ViewerText.text("tab.companion", "With your Mac")) {
+                    NavigationLink { SyncLibraryView(library: library, embedded: true) } label: {
+                        Label(ViewerText.text("tab.archive", "Your archive"), systemImage: "arrow.triangle.2.circlepath")
+                    }
+                    NavigationLink { ContentView(embedded: true, model: snapshot) } label: {
+                        Label(ViewerText.text("tab.snapshot", "Snapshot"), systemImage: "archivebox")
+                    }
+                }
+            }
+            .navigationTitle(ViewerText.text("tab.more", "More"))
+        }
     }
 }
 

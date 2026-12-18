@@ -16,9 +16,11 @@ struct ReportsTab: View {
     @Bindable var workspace: CaseWorkspace
     @State private var issues: [CaseReportIssue] = []
     @State private var preparing = false
+    /// Pushed from the More tab (UI review 2026-12-18 I2): that stack's bar, not a second one.
+    var embedded = false
 
     var body: some View {
-        NavigationStack {
+        TabStack(embedded: embedded) {
             List {
                 ActiveCaseBanner(workspace: workspace)
                 if let c = workspace.activeCase {
@@ -111,9 +113,16 @@ struct ReportPrepareView: View {
                             VStack(alignment: .leading) { Text(f.question); Text(CaseStatusWords.finding(f.status)).font(.caption) }
                         }
                     }
+                    // UI review 2026-12-18 I1: an empty section says so.
+                    if findings.isEmpty {
+                        Text(ViewerText.text("reports.findings.none", "No findings in this case yet. Record them under the case's Findings.")).foregroundStyle(.secondary)
+                    }
                 }
                 Section(ViewerText.text("reports.exhibits", "Exhibits")) {
                     ForEach(evidence) { e in Toggle(e.title, isOn: binding(e.id, in: $exhibits)) }
+                    if evidence.isEmpty {
+                        Text(ViewerText.text("case.evidence.none", "No evidence in this case yet.")).foregroundStyle(.secondary)
+                    }
                 }
                 Section {
                     TextField(ViewerText.text("reports.withhold", "Words to withhold from this recipient, one per line"), text: $withhold, axis: .vertical)
@@ -132,7 +141,8 @@ struct ReportPrepareView: View {
                 }
                 if let result { Section { Text(result) } }
             }
-            .navigationTitle(ViewerText.text("reports.new", "Prepare a report…"))
+            .navigationTitle(ViewerText.text("reports.new.title", "Prepare a report"))
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(ViewerText.text("common.close", "Close")) { dismiss() } } }
             .task { await load() }
             .onChange(of: draft) { _, _ in preview = nil }
@@ -239,7 +249,7 @@ struct IssuedReportView: View {
                     Text(verbatim: "[\(r.label)] \(r.title) — v\(r.version) · \(CaseStore.place(r, Locale.current.language.languageCode?.identifier ?? "en"))").font(.caption)
                 }
             }
-            if let problem { Section { Text(problem).foregroundStyle(.orange) } }
+            if let problem { Section { Text(problem).foregroundStyle(.red) } }
         }
         .navigationTitle(ViewerText.format("reports.title.version", "Report v%1$@", String(issue.version)))
         .onDisappear { if let exported { try? FileManager.default.removeItem(at: exported) } }
