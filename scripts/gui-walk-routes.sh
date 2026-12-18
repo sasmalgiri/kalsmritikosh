@@ -270,12 +270,10 @@ b=$(find "$EXPORTS/bundle" -newer "$OUT/.mark" -name bundle.json -size +0 | head
 [ -n "$b" ] && route 38 PASS "Search ▸ Ask ▸ right-click the answer ▸ Export proof bundle… (a folder chosen)" "$(basename "$(dirname "$b")")/bundle.json ($(wc -c <"$b" | tr -d ' ') bytes) + verify.html" \
   || route 38 FAIL "Export proof bundle…" "no bundle.json written"
 osascript -e 'tell application "Finder" to close window "bundle"' >/dev/null 2>&1
-DT="$HOME/Library/Containers/$BID/Data/tmp/kalsmritikosh-devonthink"
-rm -f "$DT"/*.md "$DT"/*.txt 2>/dev/null
-marker; answer_menu 3; sleep 3
-n=$(find "$DT" -name "*.md" -size +0 2>/dev/null | head -1)
-if [ -n "$n" ]; then cp "$n" "$EXPORTS/"; route 40 PASS "Search ▸ Ask ▸ right-click the answer ▸ Send to DEVONthink (not installed here: \"the note was saved and shown in Finder\")" "$(basename "$n") ($(wc -c <"$n" | tr -d ' ') bytes) in the app's temporary folder"
-else route 40 FAIL "Send to DEVONthink" "no note written — $(texts | grep -o 'DEVONthink[^|]*' | head -1)"; fi
+# Route 40 (Send to DEVONthink): switched off for this release (owner 2026-12-18) — the answer menu must not offer it.
+texts_now=$(texts)
+if echo "$texts_now" | grep -q "ask.answer.menu.devonthink"; then route 40 FAIL "Send to DEVONthink" "offered although switched off for this release"
+else echo "ROUTE 40 SKIP — Send to DEVONthink — switched off for this release (owner 2026-12-18); not offered"; fi
 osascript -e 'tell application "Finder" to close window "kalsmritikosh-devonthink"' >/dev/null 2>&1
 alert_ok
 

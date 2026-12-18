@@ -725,6 +725,10 @@ nonisolated public enum ProductModuleFlags {
     /// Modules built but outside the locked v1 contract (single user, no team features).
     public nonisolated static let outOfV1Scope: Set<ProductModule> = [.teamReview]
 
+    /// Owner 2026-12-18: "switch off the DEVONthink for now" — Import a DEVONthink database and Send to DEVONthink are
+    /// not offered in this release (whatever was stored; the stored choice is kept for a later release).
+    public nonisolated static let switchedOffThisRelease: Set<ProductModule> = [.devonthinkImport, .sendToDevonthink]
+
     /// AI-43 (owner 2026-11-23, AI does the thinking): rule-made scoring and outputs switched off as deciders — never
     /// run, whatever was stored, unless RetiredPaths.retiredProductModules is switched back on. Saved work stays.
     public nonisolated static let switchedOffByAISplit: Set<ProductModule> = [.archiveSelfScore, .studioOutputs, .contentCreatorPersona]
@@ -741,6 +745,7 @@ nonisolated public enum ProductModuleFlags {
         // F6 listing audit — the v1 contract is single-user (SHIP_DECISIONS §0): team features are
         // not offered in this version, even as a preview.
         if outOfV1Scope.contains(m) { return "Not part of this version (single-user)" }
+        if switchedOffThisRelease.contains(m) { return "Not part of this version" }
         if switchedOffByAISplit.contains(m), !RetiredPaths.isOn(.retiredProductModules) {
             return "Switched off — the AI does this thinking now (owner decision 2026-11-23)"
         }
