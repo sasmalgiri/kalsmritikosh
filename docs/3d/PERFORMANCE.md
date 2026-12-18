@@ -76,3 +76,23 @@ candidate position copied the placed and occupied rectangles and tested every pr
 
 The 2D map was not measured in the same harness (it is a SwiftUI canvas, not this renderer). No 2D code changed in stage
 7. Background energy was not measured (Instruments on a device).
+
+## Adaptive high-detail path (2026-12-18, `SpatialPerformanceTests.enhancedPath`)
+
+Same Mac (Mac16,12, Apple M4, 16 GB, macOS 27.2.1, on battery), Debug, offscreen test host, typed synthetic graphs
+(INR debits, statement pages, every third credit a supported reversal). "Studio" = items drawn with a studio model or
+caution marker; triangles are the studio part's p95 per frame (glyphs and tubes not counted).
+
+| Graph | Path | Drawn | First frame | Orbit p50 / p95 | GPU p95 | Labels p95 | Selection | Studio items | Studio triangles p95 | Studio draws |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 9/11 | baseline | 9/11 | 22.3 ms | 1.0 / 3.5 ms | 0.2 ms | 0.8 ms | 5.0 ms | — | — | — |
+| 9/11 (received, typed) | enhanced | 9/11 | 15.8 ms | 1.1 / 3.2 ms | 0.3 ms | 0.6 ms | 2.5 ms | 9 | 154,308 | 40 |
+| 100/200 | baseline | 100/200 | 63.1 ms | 12.9 / **18.7 ms** | 4.6 ms | 15.5 ms | 8.2 ms | — | — | — |
+| 100/200 typed | enhanced | 100/200 | 57.4 ms | 13.1 / **18.7 ms** | 3.6 ms | 15.3 ms | 14.0 ms | 38 | 311,414 | 32 |
+| 500/1,000 | baseline | 150/294 | 81.0 ms | 20.5 / 29.0 ms | 6.4 ms | 24.9 ms | 11.1 ms | — | — | — |
+| 500/1,000 typed | enhanced | 150/294 | 68.6 ms | 20.9 / 30.1 ms | 6.5 ms | 24.6 ms | 11.8 ms | 56 | 282,184 | 48 |
+| 2,000/4,000 | baseline | 150/290 | 70.8 ms | 20.4 / 27.3 ms | 5.5 ms | 21.9 ms | 10.1 ms | — | — | — |
+
+On this Mac the path costs nothing measurable: the frame is bounded by the CPU label layout, and the GPU stays under 7 ms.
+All within the §7 budgets. Not measured: older Macs, any iPhone or iPad, on-screen pacing, energy, the adaptive loop in
+use. Rows: `Device_results.csv`.

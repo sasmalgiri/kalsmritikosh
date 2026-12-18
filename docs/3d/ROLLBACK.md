@@ -49,3 +49,11 @@ Ship the previous frozen candidate (`docs/RELEASE_CANDIDATE.md` history; before 
 `SpatialMapFeatureTests` (off by the person → 2D only, whatever mode was remembered), `SpatialRecoveryModelTests
 .disabledByPerson`, and the stage-1 gate tests run in every CI run of this candidate. The disabled path on screen (the
 Mac walk with `-spatialMapEnabled NO`) is recorded in `REVIEW_PACKET.md` when the screen was available.
+
+## The high-detail path (2026-12-18)
+
+`spatialMapEnhanced` is **off by default**. A person who turned it on turns it off in the same Settings place (Mac:
+Settings ▸ Modules ▸ 3D map ▸ High-detail 3D models; iPhone/iPad: Settings ▸ 3D map), or `defaults write
+ecosanskritiinnovation.Kalsmritikosh spatialMapEnhanced -bool NO`, or the launch argument `-spatialMapEnhanced NO`. Off
+gives exactly the existing glyph scene (`SpatialStudioSceneTests.offIdentical`). No data, migration or sync is involved. A
+damaged mesh file disables only its model (the record keeps its glyph); a damaged manifest disables the path.

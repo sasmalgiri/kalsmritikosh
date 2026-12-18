@@ -294,3 +294,8 @@ pose is the owner's visual sign-off (the native capture of the 15 reference pose
 Owner-side (cannot be done by the agent here): iPhone, iPad and older-Mac recordings and measurements, VoiceOver /
 Dynamic Type / Increase Contrast by a person, native review of the ten machine translations, the visual sign-off against
 the HTML reference — see `REVIEW_PACKET.md`. Then re-freeze the candidate with a full green parallel CI run.
+
+## Adaptive high-detail path (owner 2026-12-17/18)
+
+**done agent side, switch off by default** — `ADAPTIVE_3D.md` (item-by-item), `PERFORMANCE.md` (enhanced rows),
+`Device_results.csv` (M4 Mac partial, others NOT RUN). Small-patch async picking applies to both paths.

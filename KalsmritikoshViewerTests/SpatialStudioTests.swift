@@ -13,6 +13,7 @@
 //
 
 import CoreGraphics
+import ImageIO
 import CryptoKit
 import Foundation
 import simd
@@ -427,6 +428,27 @@ struct SpatialStudioSceneTests {
             let a = r.pickPatch(scene: scene, camera: cam, viewport: vp, at: pt)
             let b = await r.pickPatchAsync(scene: scene, camera: cam, viewport: vp, at: pt)
             #expect(a == b)
+        }
+    }
+
+    @Test("Review pictures: INV-2041 received, glyphs and high detail, written to the temporary folder (path printed)")
+    func reviewPictures() throws {
+        let r = try Self.renderer()
+        let lib = try #require(SpatialStudioLibrary.bundled())
+        let file = try SpatialFixture.load()
+        let vp = SpatialViewport(width: 1280, height: 720)
+        for state in [SpatialFixture.CaseState.received, .missing] {
+            let snap = try SpatialFixture.snapshot(file, compact: false, state: state, typed: true)
+            let cam = SpatialArrange.framing(snap.nodes, spread: 1, in: vp)
+            for (name, library) in [("glyphs", nil), ("high-detail", lib)] as [(String, SpatialStudioLibrary?)] {
+                let scene = SpatialScene.build(snap, compact: false, spread: 1, generation: 900, studio: library)
+                let image = try #require(r.image(scene: scene, camera: cam, viewport: vp, scale: 2))
+                let url = FileManager.default.temporaryDirectory.appendingPathComponent("inv2041-\(state)-\(name).png")
+                let dest = try #require(CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil))
+                CGImageDestinationAddImage(dest, image, nil)
+                #expect(CGImageDestinationFinalize(dest))
+                print("STUDIO-PICTURE \(url.path)")
+            }
         }
     }
 

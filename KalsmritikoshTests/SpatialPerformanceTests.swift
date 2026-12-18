@@ -43,15 +43,22 @@ struct SpatialPerformanceTests {
 
     /// `n` records and `m` connections: a spanning chain plus deterministic cross links (no self-links, no duplicates),
     /// placed as the phone places a board (radial from the first record, separation pass, depth lanes per source family).
-    static func graph(_ n: Int, _ m: Int) throws -> (SpatialSnapshot, placeSeconds: Double) {
+    /// `typed`: the host's typed hints of the high-detail path (INR debits, statement pages, every third credit a supported
+    /// reversal) so the studio models are drawn where the rules allow.
+    static func graph(_ n: Int, _ m: Int, typed: Bool = false) throws -> (SpatialSnapshot, placeSeconds: Double) {
         // Built in typed steps: the one-expression closure timed out the type checker on hosted CI (run 49828082009).
         func node(_ i: Int) -> SpatialNode {
             let state: SpatialNodeState = i % 23 == 0 ? .missing : .established
             let origin = OriginKey(type: "record", recordID: "r\(i)")
             let radius: Double = 30 + Double(i % 5) * 2
-            return SpatialNode(id: id(i), kind: kinds[i % kinds.count], title: "Record \(i)", subtitle: "Source \(i % 17)",
+            let kind = kinds[i % kinds.count]
+            var detail: SpatialNodeDetail?
+            if typed && kind == .evidencePart { detail = .statementPage }
+            if typed && kind == .credit && i % 3 == 0 { detail = .supportedReversal }
+            let currency: String? = typed && (kind == .debit || kind == .credit) ? "INR" : nil
+            return SpatialNode(id: id(i), kind: kind, title: "Record \(i)", subtitle: "Source \(i % 17)",
                                state: state, origins: [origin], placement: SpatialPlacement(u: 0, v: 0, depth: 0),
-                               radius: radius, sourceGroup: "family\(i % 12)")
+                               radius: radius, sourceGroup: "family\(i % 12)", currency: currency, detail: detail)
         }
         let nodes: [SpatialNode] = (0..<n).map(node)
         var pairs = Set<[Int]>(), links: [SpatialLink] = []
@@ -114,19 +121,23 @@ struct SpatialPerformanceTests {
         var placeMs: Double; var firstFrameMs: Double; var frames: Int; var orbitSeconds: Double
         var frameP50Ms: Double; var frameP95Ms: Double; var gpuP95Ms: Double; var labelsP95Ms: Double
         var overlayDrawP95Ms: Double; var selectionMs: Double; var footprintDeltaMB: Double; var metalMB: Double
+        var path = "baseline"; var studioItems = 0; var studioTrianglesP95 = 0; var studioDraws = 0
     }
 
     /// Measure one snapshot as the shell would show it (after SpatialMapBudget's focused subset when over budget).
-    static func measure(_ name: String, _ full: SpatialSnapshot, placeSeconds: Double, orbitSeconds: Double) throws -> Result {
+    static func measure(_ name: String, _ full: SpatialSnapshot, placeSeconds: Double, orbitSeconds: Double,
+                        studio: SpatialStudioLibrary? = nil) throws -> Result {
         let r = try renderer()
         let snap = SpatialMapBudget.shown(full, focus: full.nodes.first?.id, limit: SpatialMapBudget.initialLimit).snapshot
         let mem0 = footprintMB()
         // First usable frame: scene build + upload + one frame + its labels.
         let t0 = clock()
-        let scene = SpatialScene.build(snap, compact: false, spread: 1, generation: 1)
+        let scene = SpatialScene.build(snap, compact: false, spread: 1, generation: 1, studio: studio)
         _ = try #require(r.renderFrame(scene: scene, camera: .home, viewport: viewport))
         _ = labels(scene, .home, selected: nil)
         let first = (clock() - t0) * 1000
+        var studioTriangles: [Double] = []
+        r.moving = true
         // Orbit: one camera step per frame (the §5 drag rate), labels re-laid out each frame.
         var frame: [Double] = [], gpu: [Double] = [], lab: [Double] = []
         var cam = OrbitCamera.home
@@ -139,7 +150,9 @@ struct SpatialPerformanceTests {
             let g = try #require(r.renderFrame(scene: scene, camera: cam, viewport: viewport))
             let c = clock()
             frame.append((c - a) * 1000); lab.append((b - a) * 1000); gpu.append(g)
+            studioTriangles.append(Double(r.lastStudioTriangles))
         }
+        r.moving = false
         // The overlay's text drawing (SwiftUI Canvas through ImageRenderer, 2×): a sample of frames.
         var overlay: [Double] = []
         for k in 0..<12 {
@@ -170,7 +183,9 @@ struct SpatialPerformanceTests {
                             placeMs: placeSeconds * 1000, firstFrameMs: first, frames: frame.count, orbitSeconds: orbitSeconds,
                             frameP50Ms: percentile(frame, 0.5), frameP95Ms: percentile(frame, 0.95), gpuP95Ms: percentile(gpu, 0.95),
                             labelsP95Ms: percentile(lab, 0.95), overlayDrawP95Ms: percentile(overlay, 0.95), selectionMs: selection,
-                            footprintDeltaMB: footprintMB() - mem0, metalMB: Double(r.device.currentAllocatedSize) / 1_048_576)
+                            footprintDeltaMB: footprintMB() - mem0, metalMB: Double(r.device.currentAllocatedSize) / 1_048_576,
+                            path: studio == nil ? "baseline" : "enhanced", studioItems: scene.studio.count,
+                            studioTrianglesP95: Int(percentile(studioTriangles, 0.95)), studioDraws: r.lastStudioDraws)
         if let json = try? JSONEncoder().encode(result), let line = String(data: json, encoding: .utf8) { print("SPATIAL-PERF \(line)") }
         return result
     }
@@ -208,6 +223,22 @@ struct SpatialPerformanceTests {
             let budget = SpatialMapBudget.shown(g, focus: g.nodes.first?.id, limit: SpatialMapBudget.initialLimit)
             #expect(budget.totalNodes == n && budget.totalLinks == m && budget.isPartial == (n > SpatialMapBudget.initialLimit))
             #expect(x.shownNodes == budget.snapshot.nodes.count && x.shownLinks == budget.snapshot.links.count)
+            Self.judge(x, physical: physical)
+        }
+    }
+
+    @Test("High-detail path (switch on): 9/11 typed, 100/200 and 500/1,000 within the same budgets; triangles within the budget")
+    func enhancedPath() throws {
+        let physical = Self.physicalGPU(try Self.renderer())
+        let lib = try #require(SpatialStudioLibrary.bundled())
+        let fixture = try SpatialFixture.snapshot(try SpatialFixture.load(), compact: false, state: .received, typed: true)
+        let f = try Self.measure("9/11 enhanced", fixture, placeSeconds: 0, orbitSeconds: 3, studio: lib)
+        #expect(f.studioItems >= 7)
+        Self.judge(f, physical: physical)
+        for (n, m, seconds) in [(100, 200, physical ? 30.0 : 2.0), (500, 1_000, 3.0)] {
+            let (g, place) = try Self.graph(n, m, typed: true)
+            let x = try Self.measure("\(n)/\(m) enhanced", g, placeSeconds: place, orbitSeconds: seconds, studio: lib)
+            #expect(x.studioItems > 0 && x.studioTrianglesP95 <= 600_000, "\(x.graph): \(x.studioTrianglesP95) studio triangles")
             Self.judge(x, physical: physical)
         }
     }
