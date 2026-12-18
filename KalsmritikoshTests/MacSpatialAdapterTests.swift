@@ -317,5 +317,124 @@ struct MacSpatialAdapterTests {
         #expect(one.snapshot.scope.filterGeneration != two.snapshot.scope.filterGeneration)
         #expect(SpatialScopeChange.of(one.snapshot.scope, two.snapshot.scope) == .rebuild)
     }
+
+    // MARK: Review 2026-12-18 §1.3 — typed record hints and Open source on the Mac
+
+    /// INV-2041 as the Mac's money ledger records it: the statement document (versions 2 and 3 of one file), P-42 debited
+    /// from page 2's passage, R-19 credited from page 3's — each money record with its own version and block.
+    struct MoneyCase {
+        let c = UUID()
+        let obj = UUID(), v2 = UUID(), v3 = UUID(), b2 = UUID(), b3 = UUID()
+        let doc: CaseMapNode
+        let p42Source: CaseMapSourceRef, r19Source: CaseMapSourceRef
+
+        init() {
+            let c = self.c
+            p42Source = CaseMapSourceRef(sourceVersionID: v2, objectID: obj, blockID: b2, documentName: "Bank statement B-01.pdf",
+                                         quote: "2026-03-12 Account 7718 Debit INR 10,000 P-42 INV-2041 Posted")
+            r19Source = CaseMapSourceRef(sourceVersionID: v3, objectID: obj, blockID: b3, documentName: "Bank statement B-01.pdf",
+                                         quote: "2026-03-13 Account 7718 Credit INR 10,000 R-19 Reverses P-42 INV-2041")
+            // Named like a bank statement; nothing in the projection types it as one.
+            doc = CaseMapNode(id: CaseMapNodeID(caseID: c, kind: .document, recordID: "b01"), revision: v3.uuidString.lowercased(), kind: .evidence,
+                              title: "Bank statement B-01.pdf", wording: nil, status: .recorded("In the case"), review: .notApplicable,
+                              sources: [CaseMapSourceRef(sourceVersionID: v3, objectID: obj, documentName: "Bank statement B-01.pdf", quote: nil),
+                                        CaseMapSourceRef(sourceVersionID: v2, objectID: obj, documentName: "Bank statement B-01.pdf", quote: nil)],
+                              author: nil, recordedAt: nil, eventDate: nil, history: [], changedSourceWarning: nil, isDocumentary: false)
+        }
+
+        func money(_ rid: String, _ kind: FAKind, _ source: CaseMapSourceRef, status: CaseMapStatus = .recorded("Recorded movement")) -> CaseMapNode {
+            var n = CaseMapNode(id: CaseMapNodeID(caseID: c, kind: .moneyRecord, recordID: rid), revision: nil, kind: .money,
+                                title: "INR 10,000 — \(rid)", wording: nil, status: status, review: .notApplicable, sources: [source],
+                                author: .investigator("Ada"), recordedAt: nil, eventDate: nil, history: [], changedSourceWarning: nil,
+                                isDocumentary: false)
+            n.money = CaseMapMoney(amount: 10_000, currency: "INR", kind: kind)
+            return n
+        }
+
+        /// The model's 3D mapping of these money records (each recorded from the statement document), groups opened.
+        @MainActor func mapping(_ records: [CaseMapNode]) async throws -> (CaseMapWorkspaceModel, MacSpatialMapping) {
+            let links = records.map { S3Synth.link(c, .derivedFrom, $0.id, doc.id) }
+            let m = spatialModel(S3Synth.projection(c, [doc] + records, links))
+            m.go(to: .builtIn(.overview))
+            await openGroups(m)
+            return (m, try spatialMapping(m))
+        }
+    }
+
+    @Test("Mac typed hints are conservative: no credit wears the reversal model — the projection names no original transaction, so the settlement rule finds no full reversal; a refund the same")
+    func noReversalWithoutTheRule() async throws {
+        let k = MoneyCase()
+        let p42 = k.money("p42", .payment, k.p42Source), r19 = k.money("r19", .reversal, k.r19Source), refund = k.money("rf1", .refund, k.r19Source)
+        let (_, map) = try await k.mapping([p42, r19, refund])
+        let debit = try #require(map.snapshot.node(MacSpatialAdapter.id(p42.id)))
+        #expect(debit.kind == .debit && debit.state == .established && SpatialStudioAsset.of(debit) == .debitINR)
+        for credit in [r19, refund] {
+            let n = try #require(map.snapshot.node(MacSpatialAdapter.id(credit.id)))
+            #expect(n.kind == .credit && n.state == .established)
+            #expect(n.detail == nil && SpatialStudioAsset.of(n) == nil, "\(credit.id.recordID): its own glyph, never a model from the amount")
+            #expect(!SpatialStudioAsset.needsCaution(n))
+        }
+        // The shared rule agrees: a reversal recorded without its explicit original is unresolved, a refund unlinked.
+        let obs = [CaseLedgerObservation(id: "p42", account: "7718", transactionID: "P-42", day: "2026-03-12", kind: .payment, amount: 10_000, currency: "INR"),
+                   CaseLedgerObservation(id: "r19", account: "7718", transactionID: "R-19", day: "2026-03-13", kind: .reversal, amount: 10_000, currency: "INR")]
+        let r = try #require(CaseSettlementRule.resolve(obs, statementComplete: true).credit("r19"))
+        #expect(r.state == .unresolved && r.reason == .noExplicitOriginal && SpatialEvidenceRules.creditLink(r) == nil)
+        // Nothing joins the credit to the debit on the map.
+        #expect(!map.snapshot.links.contains { $0.from == MacSpatialAdapter.id(r19.id) && $0.to == MacSpatialAdapter.id(p42.id) })
+    }
+
+    @Test("Mac: a money record whose source changed or is missing wears no model and carries the caution marker; its reason stays in the words")
+    func changedOrMissingSourceCaution() async throws {
+        let k = MoneyCase()
+        let replaced = k.money("r19", .reversal, k.r19Source, status: CaseMapStatus(.stale, "Replaced by an amendment — kept, not counted"))
+        let gone = k.money("p42", .payment, k.p42Source, status: CaseMapStatus(.unavailable, "Page 3 is not in the case"))
+        let (_, map) = try await k.mapping([replaced, gone])
+        let held = try #require(map.snapshot.node(MacSpatialAdapter.id(replaced.id)))
+        #expect(held.kind == .credit && held.state == .held && held.detail == nil && SpatialStudioAsset.of(held) == nil)
+        #expect(SpatialStudioAsset.needsCaution(held) && held.reason.contains("Replaced by an amendment"))
+        let missing = try #require(map.snapshot.node(MacSpatialAdapter.id(gone.id)))
+        #expect(missing.kind == .debit && missing.state == .missing && SpatialStudioAsset.of(missing) == nil, "no rupee coins without a current source")
+        #expect(SpatialStudioAsset.needsCaution(missing) && missing.reason.contains("Page 3 is not in the case"))
+    }
+
+    @Test("Mac: no statement page or statement set is typed from a file name — a document named 'Bank statement' and an interview statement keep their glyphs")
+    func noStatementTypingFromNames() async throws {
+        let k = MoneyCase()
+        let interview = S3Synth.node(k.c, .interview, "st", .statement, "Statement of the bank's branch manager")
+        let (_, map) = try await k.mapping([k.money("p42", .payment, k.p42Source)])
+        let doc = try #require(map.snapshot.node(MacSpatialAdapter.id(k.doc.id)))
+        #expect(doc.kind == .document && doc.detail == nil && SpatialStudioAsset.of(doc) == nil)
+        #expect(!map.snapshot.nodes.contains { $0.detail == .statementPage || $0.detail == .statementSet || $0.kind == .sourceSet })
+        let m2 = spatialModel(S3Synth.projection(k.c, [k.doc, interview], [S3Synth.link(k.c, .mentions, interview.id, k.doc.id)]))
+        m2.go(to: .builtIn(.overview))
+        await openGroups(m2)
+        let st = try #require(try spatialMapping(m2).snapshot.node(MacSpatialAdapter.id(interview.id)))
+        #expect(st.kind == .evidencePart && st.detail == nil && SpatialStudioAsset.of(st) == nil)
+    }
+
+    @Test("Mac Open source from the 3D map: P-42 opens page 2's passage at its version, R-19 page 3's — through the model's selection; another record's key never opens that record's source")
+    func openSourceLandsOnTheRecordsOwnSource() async throws {
+        let k = MoneyCase()
+        let p42 = k.money("p42", .payment, k.p42Source), r19 = k.money("r19", .reversal, k.r19Source)
+        let (m, map) = try await k.mapping([p42, r19])
+        let p = try #require(m.projection)
+        var keys: [String: OriginKey] = [:]
+        for (record, expected) in [(p42, k.p42Source), (r19, k.r19Source)] {
+            let sid = MacSpatialAdapter.id(record.id)
+            let n = try #require(map.snapshot.node(sid))
+            let key = try #require(n.origins.first)
+            #expect(key.recordID == k.obj.uuidString && key.version == expected.sourceVersionID?.uuidString && key.locator == expected.blockID?.uuidString)
+            keys[record.id.recordID] = key
+            // The pick selects through the model (the 2D map's path); Open source then resolves against that selection.
+            m.select(try #require(map.selection(for: sid)))
+            let sel = try #require(m.selection)
+            #expect(sel == .node(record.id))
+            let ref = try #require(MacSpatialAdapter.source(for: key, selection: sel, in: p))
+            #expect(ref == expected, "\(record.id.recordID) opens its own version and passage")
+        }
+        // A stale key (P-42's) while R-19 is selected opens R-19's own source, never P-42's.
+        let crossed = MacSpatialAdapter.source(for: try #require(keys["p42"]), selection: .node(r19.id), in: p)
+        #expect(crossed == k.r19Source)
+    }
 }
 

@@ -139,6 +139,19 @@ struct ViewerSpatialJourneyTests {
         let records = try #require(m.snapshot.links.first { $0.from == r.id && $0.to == Self.node(j, .evidence, j.statement.id) })
         #expect(records.state == .established && records.basis.first?.version == "v2" && records.basis.first?.locator == "part 3")
         #expect(m.snapshot.links.contains { $0.id.rawValue.contains("requestReceived") && $0.state == .established })
+        // Open source from the 3D map (review 2026-12-18 §1.3): R-19's and P-42's own citations open the statement they are
+        // recorded in (the link's basis names page 3 and page 2), resolved with the person's role — never another record.
+        for (record, part) in [(r.id, 3), (p42.id, 2)] {
+            let cites = try #require(m.snapshot.links.first { $0.from == record && $0.id.rawValue.contains("chronologyCites") })
+            #expect(cites.basis.first?.locator == "part \(part)")
+            let open = try #require(m.actions(for: cites.id).first { $0.kind == .openSource })
+            #expect(open.link.kind == .evidence && open.link.recordID == j.statement.id)
+            #expect(m.source(for: try #require(cites.basis.first), selected: cites.id) == open.link)
+            guard case .evidence(let ev)? = await s.resolve(open.link, as: j.f.owner).value?.target else {
+                Issue.record("Open source did not open the statement for part \(part)"); continue
+            }
+            #expect(ev.id == j.statement.id)
+        }
         let board2 = try #require(await s.board(j.c.id, as: j.f.owner).value)
         let mv2 = try #require(Self.movement(board2))
         #expect(mv2.netDebit == 10_000 && mv2.population.count == 3, "net ₹10,000 over the three lines (the shared rule's figure)")

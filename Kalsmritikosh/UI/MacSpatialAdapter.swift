@@ -404,6 +404,11 @@ nonisolated enum MacSpatialAdapter {
             var subtitle = [n.kind.label]
             if let m = n.money { subtitle.append(m.display) }
             if let d = n.dateLabel { subtitle.append(d) }
+            // No typed `detail` (review 2026-12-18 §1.3): the projection records no credit's explicit original transaction
+            // (`settlesRecordID` names an invoice or claim, never a returned payment), so CaseSettlementRule cannot find a
+            // full reversal here; and it types no document as a bank statement or a page (a recorded statement's source
+            // version stays in the money ledger, a document is one whole-file record). A reversal or a statement therefore
+            // keeps its own glyph — never a model guessed from an amount, a name or a file name.
             drafts.append(SpatialNode(id: sid, kind: k, title: n.title, subtitle: subtitle.joined(separator: " · "), state: state(n.status),
                                       origins: origins(n.sources), placement: SpatialPlacement(u: 0, v: 0, depth: 0), radius: radius(k),
                                       sourceGroup: n.sources.first?.objectID?.uuidString, currency: n.money?.currency,
