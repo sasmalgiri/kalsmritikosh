@@ -50,12 +50,10 @@ public nonisolated struct PageReadingStatus: Sendable, Equatable, Identifiable {
 
     /// Whether the page may hold material the text does not show: its text state, or a recorded outcome that needs
     /// review (a picture that gave no text, a failed render or recognition, a skipped or missing page). An established
-    /// blank page does not.
+    /// blank page is still listed (SRC-05: no text is never proof of absence) — named as blank, not as "no text found";
+    /// it does not make the document partial (PageOutcomeLedger).
     public var mayHoldUnreadMaterial: Bool {
-        if let outcome {
-            if outcome == .emptyPage, state == .noTextFound { return false }
-            if outcome.needsReview { return true }
-        }
+        if let outcome, outcome.needsReview { return true }
         return state.mayHoldUnreadMaterial
     }
 }
@@ -99,13 +97,11 @@ public nonisolated struct SourceReadingReport: Sendable, Equatable {
         var parts: [String] = []
         if !none.isEmpty { parts.append("no text was found on \(Self.pageList(none))") }
         if !unsure.isEmpty { parts.append("\(Self.pageList(unsure)) \(unsure.count == 1 ? "was" : "were") read with low certainty (recognised from an image, or garbled) and may contain misread words") }
-        for outcome in PageReadingOutcome.allCases where specific.contains(outcome) && outcome != .emptyPage {
+        for outcome in PageReadingOutcome.allCases where specific.contains(outcome) {
             let list = named.filter { $0.outcome == outcome }.map(\.page)
             if !list.isEmpty { parts.append("\(Self.pageList(list)): \(outcome.label.prefix(1).lowercased() + outcome.label.dropFirst())") }
         }
         if parts.isEmpty {
-            let blank = named.filter { $0.outcome == .emptyPage }.map(\.page)
-            if !blank.isEmpty, limit == nil { return "\(filename): \(Self.pageList(blank)) \(blank.count == 1 ? "is" : "are") blank (nothing drawn on the page)." }
             return limit == .pageCountUnknown
                 ? "\(filename): the reader did not record its page count, so a page with no text would not be listed. Open the original to be sure."
                 : nil

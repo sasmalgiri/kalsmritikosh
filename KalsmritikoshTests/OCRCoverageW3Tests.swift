@@ -245,7 +245,7 @@ struct OCRCoverageW3Tests {
         #expect(PageOutcomeLedger.records(fromMetadata: PageOutcomeLedger.metadata(records)) == records)
     }
 
-    @Test("The page report names recorded outcomes and treats an established blank page as read")
+    @Test("The page report names recorded outcomes; an established blank page is named as blank and still listed (never proof of absence)")
     func reportUsesOutcomes() {
         let report = SourceReadingReport(
             sourceVersionID: UUID(), filename: "scan.pdf", pageCount: 3,
@@ -253,7 +253,8 @@ struct OCRCoverageW3Tests {
                     PageReadingStatus(page: 2, state: .noTextFound, blockCount: 0, lowestConfidence: nil, outcome: .emptyPage),
                     PageReadingStatus(page: 3, state: .noTextFound, blockCount: 0, lowestConfidence: nil, outcome: .renderFailed)],
             limit: nil, structuralState: nil)
-        #expect(report.uncertainOrUnread.map(\.page) == [1, 3])
+        // An established blank page is still listed (SRC-05), named as blank.
+        #expect(report.uncertainOrUnread.map(\.page) == [1, 2, 3])
         let text = report.disclosure ?? ""
         #expect(text.contains("page 3: the page could not be rendered"), Comment(rawValue: text))
         #expect(text.contains("page 1: a picture on this page gave no text"), Comment(rawValue: text))
