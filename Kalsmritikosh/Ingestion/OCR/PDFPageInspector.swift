@@ -71,11 +71,18 @@ nonisolated enum PDFPageInspector {
     static func uncoveredRasterRegions(raster: [CGRect], nativeRects: [CGRect], pageBox: CGRect) -> [CGRect] {
         let pageArea = pageBox.width * pageBox.height
         guard pageArea > 0 else { return [] }
-        let candidates = raster.map { $0.standardized.intersection(pageBox) }
-            .filter { !$0.isNull && $0.width >= minimumRegionSide && $0.height >= minimumRegionSide
-                      && $0.width * $0.height >= minimumRegionFraction * pageArea }
-            .filter { coveredFraction(of: $0, by: nativeRects) < coveredBelow }
-            .sorted { $0.width * $0.height > $1.width * $1.height }
+        // Explicit steps and types: the chained form timed out the type checker on CI.
+        let minimumArea: CGFloat = minimumRegionFraction * pageArea
+        var candidates: [CGRect] = []
+        for box in raster {
+            let r: CGRect = box.standardized.intersection(pageBox)
+            if r.isNull || r.width < minimumRegionSide || r.height < minimumRegionSide { continue }
+            let area: CGFloat = r.width * r.height
+            if area < minimumArea { continue }
+            if coveredFraction(of: r, by: nativeRects) >= coveredBelow { continue }
+            candidates.append(r)
+        }
+        candidates.sort { (a: CGRect, b: CGRect) -> Bool in a.width * a.height > b.width * b.height }
         var kept: [CGRect] = []
         for r in candidates where !kept.contains(where: { OrientedBox.sharedFraction($0, r) >= 0.9 }) {
             kept.append(r)
