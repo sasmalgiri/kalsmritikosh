@@ -769,6 +769,22 @@ struct SmartMapS11Tests {
             // v235 (CS4): a supplied date names where it was supplied (CHECK date_kind <> 'supplied' OR source_ref).
             "case_procedure_dates": ["source_ref": .text("Order of 3 March, page 2")],
         ]
+        // v237 (W2): a transcription revision and decision are bound to their occurrence by triggers a generic filler
+        // cannot satisfy — one consistent chain (occurrence → revision → a hold decision of generation 1) is seeded here.
+        let occurrence = UUID(), revision = UUID(), sha = String(repeating: "a", count: 64)
+        try await db.exec("""
+            INSERT INTO transcription_occurrences (id, case_id, source_version_id, span_kind, span_start, span_end, original_sha256, created_at)
+            VALUES (?, ?, ?, 'page', 1, 1, ?, 1);
+            """, [.uuid(occurrence), .uuid(f.caseID), .uuid(docA.version), .text(sha)])
+        try await db.exec("""
+            INSERT INTO transcription_revisions (id, occurrence_id, case_id, text, text_sha256, method, base_generation, state, actor, saved_at)
+            VALUES (?, ?, ?, 'Alpha paid Beta 100 dollars.', ?, 'ocr', 0, 'draft', 'Ada', 1);
+            """, [.uuid(revision), .uuid(occurrence), .uuid(f.caseID), .text(sha)])
+        try await db.exec("""
+            INSERT INTO transcription_decisions (id, occurrence_id, case_id, action, revision_id, revision_sha256, source_sha256, generation,
+                                                 actor, role, reason, reason_sha256, decided_at)
+            VALUES (?, ?, ?, 'hold', ?, ?, ?, 1, 'Ada', 'reviewer', 'Faint page', ?, 1);
+            """, [.uuid(UUID()), .uuid(occurrence), .uuid(f.caseID), .uuid(revision), .text(sha), .text(sha), .text(sha)])
         var pool: [String: SQLValue] = [:]   // table → the id of its row (children point to it)
         var failed: [String] = []
         for (table, sql) in fresh {
