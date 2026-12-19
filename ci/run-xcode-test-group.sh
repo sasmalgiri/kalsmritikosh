@@ -26,6 +26,27 @@ done < <(python3 -c "import json,sys; [print(s) for s in json.load(open(sys.argv
 DEPLOY="$(sw_vers -productVersion | cut -d. -f1-2)"
 echo "[${GROUP}] runner macOS $(sw_vers -productVersion) — MACOSX_DEPLOYMENT_TARGET=${DEPLOY}; ${#ONLY[@]} selectors"
 
+# Compile watch (2026-12-07): two runs stalled inside one compiler batch for an hour with no output. A compiler process
+# alive for 8 minutes is sampled once — its primary files and the top of its stack are printed as COMPILE-WATCH lines —
+# so the job log names the hung code and the compiler phase. Diagnostic only; it never stops the build.
+(
+  seen=" "
+  while sleep 60; do
+    for pid in $(pgrep -x swift-frontend || true); do
+      case "$seen" in *" $pid "*) continue ;; esac
+      secs=$(ps -o etime= -p "$pid" 2>/dev/null | awk -F'[-:]' '{ n=NF; s=$n+($(n-1))*60; if (n>=3) s+=$(n-2)*3600; if (n>=4) s+=$(n-3)*86400; print s }')
+      [ -n "$secs" ] && [ "$secs" -ge 480 ] || continue
+      seen="$seen$pid "
+      echo "COMPILE-WATCH pid $pid running ${secs}s; primary files:"
+      ps -o command= -p "$pid" | tr ' ' '\n' | grep -A1 -- '-primary-file' | grep '\.swift$' | sed 's#.*/#COMPILE-WATCH   #'
+      sample "$pid" 5 -file "/tmp/compile-watch-$pid.txt" >/dev/null 2>&1 || true
+      grep -E '^ +[+!:| ]*[0-9]+ ' "/tmp/compile-watch-$pid.txt" 2>/dev/null | head -80 | sed 's/^/COMPILE-WATCH /'
+    done
+  done
+) &
+WATCH_PID=$!
+trap 'kill "$WATCH_PID" 2>/dev/null || true' EXIT
+
 xcodebuild \
   -project Kalsmritikosh.xcodeproj \
   -scheme Kalsmritikosh \

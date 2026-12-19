@@ -54,9 +54,10 @@ private struct GuidanceModifier: ViewModifier {
     @State private var hovering = false
     @State private var showPopover = false
 
-    // Show the ⓘ on hover, and keep it visible whenever the control is disabled
-    // (that's exactly when people most need to know why they can't proceed).
-    private var badgeVisible: Bool { hovering || !enabled }
+    // Show the ⓘ on hover only. UI review 2026-12-18: kept visible on every disabled control it put orange "?" badges
+    // over idle controls (the Ask composer's Save, Investigate and Send while empty); the tooltip already says when a
+    // disabled control becomes available, as on Apple's own controls.
+    private var badgeVisible: Bool { hovering }
 
     func body(content: Content) -> some View {
         content
@@ -68,7 +69,7 @@ private struct GuidanceModifier: ViewModifier {
                 } label: {
                     Image(systemName: enabled ? "info.circle.fill" : "questionmark.circle.fill")
                         .scaledFont(12, weight: .semibold, relativeTo: .caption)
-                        .foregroundStyle(enabled ? Color.accentColor : Color.orange)
+                        .foregroundStyle(enabled ? Color.accentColor : Color.secondary)
                         .background(Circle().fill(.background))
                 }
                 .buttonStyle(.plain)

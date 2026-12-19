@@ -33,7 +33,7 @@ public struct IngestGuideView: View {
                 .frame(maxWidth: 620, alignment: .leading)
             }
             .background(AuroraBackdrop(intensity: 0.4))
-            .navigationTitle("Ingestion time · per 100 MB")
+            .navigationTitle("Reading time · per 100 MB")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
@@ -45,9 +45,9 @@ public struct IngestGuideView: View {
 
     private var intro: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("How long to ingest 100 MB")
+            Text("How long to read 100 MB")
                 .font(Theme.display(22, .bold))
-            Text("Estimated wall-clock time for 100 MB of a single file type, in each system mode. Scanned PDFs and images cost far more (OCR). Audio/video is catalogued at ingest, not transcribed — on-demand transcription in Transcripts is a separate, later cost.")
+            Text("Estimated wall-clock time for 100 MB of a single file type, in each system mode. Scanned PDFs and images cost far more (OCR). Audio/video is listed when read, not transcribed — on-demand transcription in Transcripts is a separate, later cost.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -121,7 +121,7 @@ public struct IngestGuideView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Why the difference")
                 .font(.caption.weight(.semibold))
-            Text("• Ledger mode: rule-based extraction + one document-card AI call per file (its first chunk); time is dominated by parsing/OCR/transcription.\n• Hot/Warm/Cold: one document-card call per file + deep AI only for the important (hot) slice.\n• Full AI runs an AI pass over every slice of text, so text-heavy archives balloon into hours.\n• OCR (scanned PDF, images) is expensive in every mode because the text has to be recovered first. Audio/video is NOT transcribed during ingest — it is catalogued and preserved; transcription runs only on demand (Transcripts screen, on-device).")
+            Text("• Ledger mode: rule-based extraction + one document-card AI call per file (its first chunk); time is dominated by parsing/OCR/transcription.\n• Hot/Warm/Cold: one document-card call per file + deep AI only for the important (hot) slice.\n• Full AI runs an AI pass over every slice of text, so text-heavy archives balloon into hours.\n• OCR (scanned PDF, images) is expensive in every mode because the text has to be recovered first. Audio/video is NOT transcribed during ingest — it is catalogued and preserved; transcription runs only on demand (Transcripts screen, on-device).")  // jargon-ok: developer diagnostics: the reading modes compared
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -1,0 +1,4070 @@
+{
+ "_about": "Terminology glossary of the interface (CS3, owner 2026-12-10 Language and Country §1; Deep Engineering §3). Keyed by stable concept ID (and job ID where a job owns the term). 'perLanguage' holds the agreed word per interface language and accepted synonyms; 'keepOriginal' lists official acronyms and names that stay in their original language in every interface language. Machine drafts until a native professional reviewer signs off (state per language in 'review').",
+ "languages": [
+  "en",
+  "de",
+  "es",
+  "fr",
+  "hi",
+  "it",
+  "ja",
+  "ko",
+  "pt-BR",
+  "zh-Hans",
+  "zh-Hant"
+ ],
+ "review": {
+  "en": "source",
+  "de": "machine draft — needs native professional review",
+  "es": "machine draft — needs native professional review",
+  "fr": "machine draft — needs native professional review",
+  "hi": "machine draft — needs native professional review",
+  "it": "machine draft — needs native professional review",
+  "ja": "machine draft — needs native professional review",
+  "ko": "machine draft — needs native professional review",
+  "pt-BR": "machine draft — needs native professional review",
+  "zh-Hans": "machine draft — needs native professional review",
+  "zh-Hant": "machine draft — needs native professional review"
+ },
+ "concepts": {
+  "noun.case": {
+   "en": "case",
+   "definition": "One investigation or complaint file worked by an investigator or by HR/compliance.",
+   "catalogueKeys": [
+    "Shell: noun.case.*"
+   ],
+   "synonymsEn": [
+    "investigation"
+   ]
+  },
+  "noun.matter": {
+   "en": "matter",
+   "definition": "A lawyer's file for one client dispute, transaction or piece of advice.",
+   "catalogueKeys": [
+    "Shell: noun.matter.*"
+   ],
+   "synonymsEn": [
+    "file"
+   ]
+  },
+  "noun.story": {
+   "en": "story",
+   "definition": "A news story being reported or fact-checked.",
+   "catalogueKeys": [
+    "Shell: noun.story.*"
+   ],
+   "synonymsEn": [
+    "piece"
+   ]
+  },
+  "noun.project": {
+   "en": "project",
+   "definition": "A research project (a researcher's or a writer's).",
+   "catalogueKeys": [
+    "Shell: noun.project.*"
+   ],
+   "synonymsEn": [
+    "study"
+   ]
+  },
+  "noun.claim": {
+   "en": "claim",
+   "definition": "An insurance claim under review by a special investigations unit (SIU).",
+   "catalogueKeys": [
+    "Shell: noun.claim.*"
+   ],
+   "keepOriginal": [
+    "SIU"
+   ],
+   "synonymsEn": [
+    "referral"
+   ]
+  },
+  "noun.engagement": {
+   "en": "engagement",
+   "definition": "A forensic accountant's commissioned piece of work.",
+   "catalogueKeys": [
+    "Shell: noun.engagement.*"
+   ],
+   "synonymsEn": [
+    "assignment",
+    "mandate"
+   ]
+  },
+  "noun.researchCase": {
+   "en": "research case",
+   "definition": "A genealogist's question about a person, relationship or event, proven step by step.",
+   "catalogueKeys": [
+    "Shell: noun.researchCase.*"
+   ]
+  },
+  "noun.ownFile": {
+   "en": "my file",
+   "definition": "A private person's own file (a dispute, a refund, an application).",
+   "catalogueKeys": [
+    "Shell: noun.ownFile.*"
+   ]
+  },
+  "persona.investigator": {
+   "en": "Investigator",
+   "definition": "Internal or policing investigator.",
+   "catalogueKeys": [
+    "Shell: persona.investigator.*"
+   ],
+   "jobIDs": [
+    "WorkCenterJobs: wc.persona.* of the investigator jobs"
+   ]
+  },
+  "persona.lawyer": {
+   "en": "Lawyer or litigation support",
+   "definition": "Lawyer, paralegal or litigation support.",
+   "catalogueKeys": [
+    "Shell: persona.lawyer.*"
+   ],
+   "jobIDs": [
+    "WorkCenterJobs: wc.persona.* of the lawyer jobs"
+   ]
+  },
+  "persona.journalist": {
+   "en": "Journalist or fact-checker",
+   "definition": "Reporter or fact-checker.",
+   "catalogueKeys": [
+    "Shell: persona.journalist.*"
+   ],
+   "jobIDs": [
+    "WorkCenterJobs: wc.persona.* of the journalist jobs"
+   ]
+  },
+  "persona.researcher": {
+   "en": "Researcher",
+   "definition": "Researcher or historian.",
+   "catalogueKeys": [
+    "Shell: persona.researcher.*"
+   ],
+   "jobIDs": [
+    "WorkCenterJobs: wc.persona.* of the researcher jobs"
+   ]
+  },
+  "persona.siu": {
+   "en": "Insurance investigator (SIU)",
+   "definition": "Insurer's special investigations unit.",
+   "catalogueKeys": [
+    "Shell: persona.siu.*"
+   ],
+   "keepOriginal": [
+    "SIU"
+   ],
+   "jobIDs": [
+    "WorkCenterJobs: wc.persona.* of the siu jobs"
+   ]
+  },
+  "persona.forensicAccountant": {
+   "en": "Forensic accountant",
+   "definition": "Accountant tracing money for a dispute or investigation.",
+   "catalogueKeys": [
+    "Shell: persona.forensicAccountant.*"
+   ],
+   "jobIDs": [
+    "WorkCenterJobs: wc.persona.* of the forensicAccountant jobs"
+   ]
+  },
+  "persona.compliance": {
+   "en": "Compliance or HR",
+   "definition": "HR or compliance professional handling complaints and policy breaches.",
+   "catalogueKeys": [
+    "Shell: persona.compliance.*"
+   ],
+   "jobIDs": [
+    "WorkCenterJobs: wc.persona.* of the compliance jobs"
+   ]
+  },
+  "persona.genealogist": {
+   "en": "Genealogist",
+   "definition": "Family-history researcher.",
+   "catalogueKeys": [
+    "Shell: persona.genealogist.*"
+   ],
+   "jobIDs": [
+    "WorkCenterJobs: wc.persona.* of the genealogist jobs"
+   ]
+  },
+  "persona.individual": {
+   "en": "Someone sorting out their own matter",
+   "definition": "A private person with their own dispute or papers.",
+   "catalogueKeys": [
+    "Shell: persona.individual.*"
+   ],
+   "jobIDs": [
+    "WorkCenterJobs: wc.persona.* of the individual jobs"
+   ]
+  },
+  "persona.contentCreator": {
+   "en": "Writer or content creator",
+   "definition": "Optional module: a writer researching a piece.",
+   "catalogueKeys": [
+    "Shell: persona.contentCreator.*"
+   ],
+   "jobIDs": [
+    "WorkCenterJobs: wc.persona.* of the contentCreator jobs"
+   ]
+  },
+  "issue.investigation": {
+   "en": "allegation",
+   "definition": "What one question of a investigation file is called, with its outcome words.",
+   "catalogueKeys": [
+    "Shell: issue.investigation.*"
+   ]
+  },
+  "issue.lawyer": {
+   "en": "issue",
+   "definition": "What one question of a lawyer file is called, with its outcome words.",
+   "catalogueKeys": [
+    "Shell: issue.lawyer.*"
+   ]
+  },
+  "issue.journalist": {
+   "en": "claim",
+   "definition": "What one question of a journalist file is called, with its outcome words.",
+   "catalogueKeys": [
+    "Shell: issue.journalist.*"
+   ]
+  },
+  "issue.siu": {
+   "en": "red flag",
+   "definition": "What one question of a siu file is called, with its outcome words.",
+   "catalogueKeys": [
+    "Shell: issue.siu.*"
+   ]
+  },
+  "issue.researcher": {
+   "en": "concern",
+   "definition": "What one question of a researcher file is called, with its outcome words.",
+   "catalogueKeys": [
+    "Shell: issue.researcher.*"
+   ]
+  },
+  "issue.genealogist": {
+   "en": "research question",
+   "definition": "What one question of a genealogist file is called, with its outcome words.",
+   "catalogueKeys": [
+    "Shell: issue.genealogist.*"
+   ]
+  },
+  "issue.individual": {
+   "en": "point",
+   "definition": "What one question of a individual file is called, with its outcome words.",
+   "catalogueKeys": [
+    "Shell: issue.individual.*"
+   ]
+  },
+  "issue.forensicAccountant": {
+   "en": "question",
+   "definition": "What one question of a forensicAccountant file is called, with its outcome words.",
+   "catalogueKeys": [
+    "Shell: issue.forensicAccountant.*"
+   ]
+  },
+  "area.cases": {
+   "en": "Cases",
+   "definition": "The area holding every case.",
+   "catalogueKeys": [
+    "Shell: area.cases"
+   ]
+  },
+  "area.evidence": {
+   "en": "Evidence",
+   "definition": "The area holding every document added.",
+   "catalogueKeys": [
+    "Shell: area.evidence"
+   ]
+  },
+  "area.search": {
+   "en": "Search",
+   "definition": "Find words or ask a question.",
+   "catalogueKeys": [
+    "Shell: area.search"
+   ]
+  },
+  "area.outputs": {
+   "en": "Outputs",
+   "definition": "Saved answers, notes, work products and exports.",
+   "catalogueKeys": [
+    "Shell: area.outputs"
+   ]
+  },
+  "area.moreTools": {
+   "en": "Everything else",
+   "definition": "Every specialist screen.",
+   "catalogueKeys": [
+    "Shell: area.moreTools"
+   ]
+  },
+  "dest.work": {
+   "en": "Professional Jobs",
+   "definition": "The jobs of a profession, in order.",
+   "catalogueKeys": [
+    "Shell: dest.work"
+   ]
+  },
+  "dest.workCenter": {
+   "en": "Work Center",
+   "definition": "Guided workflows with numbered documents.",
+   "catalogueKeys": [
+    "Shell: dest.workCenter"
+   ]
+  },
+  "dest.ask": {
+   "en": "Ask",
+   "definition": "Ask a question; the answer cites its evidence.",
+   "catalogueKeys": [
+    "Shell: dest.ask"
+   ]
+  },
+  "dest.audit": {
+   "en": "Audit",
+   "definition": "Custody and decision record.",
+   "catalogueKeys": [
+    "Shell: dest.audit"
+   ]
+  },
+  "concept.map": {
+   "en": "case map",
+   "definition": "The drawn map of a case's people, documents, events and links.",
+   "catalogueKeys": [
+    "various"
+   ]
+  },
+  "concept.inspector": {
+   "en": "inspector",
+   "definition": "The side panel showing the selected item of the map.",
+   "catalogueKeys": [
+    "various"
+   ]
+  },
+  "concept.receipt": {
+   "en": "receipt",
+   "definition": "The signed record that proves what an export contained.",
+   "catalogueKeys": [
+    "various"
+   ]
+  },
+  "concept.custody": {
+   "en": "chain of custody",
+   "definition": "Who handled each piece of evidence, when.",
+   "catalogueKeys": [
+    "various"
+   ]
+  },
+  "concept.exhibit": {
+   "en": "exhibit",
+   "definition": "A numbered piece of evidence.",
+   "catalogueKeys": [
+    "various"
+   ]
+  },
+  "concept.privilege": {
+   "en": "privilege",
+   "definition": "Legal privilege (attorney–client / work product) protecting a document from disclosure.",
+   "catalogueKeys": [
+    "various"
+   ]
+  },
+  "concept.workingCountry": {
+   "en": "default working country",
+   "definition": "The country new cases start with; each case keeps its own.",
+   "catalogueKeys": [
+    "various"
+   ]
+  },
+  "concept.generalWorkflow": {
+   "en": "General workflow",
+   "definition": "The workflow used when no verified country procedure exists.",
+   "catalogueKeys": [
+    "various"
+   ]
+  },
+  "concept.assignment": {
+   "en": "assignment",
+   "definition": "The kind of work a case is (litigation, fact-checking, referral triage…).",
+   "catalogueKeys": [
+    "various"
+   ]
+  },
+  "concept.profession": {
+   "en": "profession",
+   "definition": "Who the person is at work (never called 'persona' on screen).",
+   "catalogueKeys": [
+    "various"
+   ]
+  },
+  "concept.stage": {
+   "en": "stage",
+   "definition": "Where a case is in its life: Intake, Triage, Open, In progress, On hold, Findings, Closed, Declined, Referred.",
+   "catalogueKeys": [
+    "various"
+   ]
+  }
+ },
+ "keepOriginalEverywhere": {
+  "names": [
+   "Investigations Made Easy",
+   "Kalsmritikosh",
+   "Apple",
+   "Anthropic",
+   "Claude",
+   "DEVONthink",
+   "Finder",
+   "Spotlight",
+   "VoiceOver"
+  ],
+  "acronyms": [
+   "SIU",
+   "CNR",
+   "FRCP",
+   "PDF",
+   "DOCX",
+   "CSV",
+   "XLSX",
+   "OCR",
+   "AI",
+   "ISO 3166",
+   "Bates",
+   "SOP",
+   "FOIA",
+   "GRADE",
+   "PRISMA",
+   "URL"
+  ],
+  "never": [
+   "identifiers (case numbers, exhibit numbers, document numbers such as WF-2026-0012)",
+   "people's and organisations' names",
+   "source quotations and document text",
+   "previously issued reports",
+   "keyboard shortcuts (⌘K, ⌘?)",
+   "links (kalsmritikosh://…, https://…)",
+   "placeholders (%@, %lld, %1$@, ${applicationName})"
+  ]
+ },
+ "perLanguage": {
+  "de": {
+   "noun.case": {
+    "term": "Fall",
+    "synonyms": [
+     "Fälle",
+     "Ermittlung",
+     "Untersuchung"
+    ]
+   },
+   "noun.matter": {
+    "term": "Mandat",
+    "synonyms": [
+     "Mandate",
+     "Akte",
+     "Sache"
+    ]
+   },
+   "noun.story": {
+    "term": "Beitrag",
+    "synonyms": [
+     "Beiträge",
+     "Story",
+     "Geschichte",
+     "Recherche"
+    ]
+   },
+   "noun.project": {
+    "term": "Projekt",
+    "synonyms": [
+     "Projekte",
+     "Studie",
+     "Studien"
+    ]
+   },
+   "noun.claim": {
+    "term": "Schadenfall",
+    "synonyms": [
+     "Schadenfälle",
+     "Schadensfall",
+     "Versicherungsfall",
+     "Meldung",
+     "SIU"
+    ]
+   },
+   "noun.engagement": {
+    "term": "Auftrag",
+    "synonyms": [
+     "Aufträge",
+     "Gutachtenauftrag",
+     "Mandat"
+    ]
+   },
+   "noun.researchCase": {
+    "term": "Forschungsfall",
+    "synonyms": [
+     "Forschungsfälle",
+     "Familienfrage",
+     "Abstammung"
+    ]
+   },
+   "noun.ownFile": {
+    "term": "meine Akte",
+    "synonyms": [
+     "Akte",
+     "Akten",
+     "Streitfall",
+     "Erstattung"
+    ]
+   },
+   "persona.investigator": {
+    "term": "Ermittler/in",
+    "synonyms": [
+     "Ermittler",
+     "Ermittlerin",
+     "Ermittlung"
+    ]
+   },
+   "persona.lawyer": {
+    "term": "Anwalt/Anwältin oder Prozessunterstützung",
+    "synonyms": [
+     "Rechtsanwalt",
+     "Rechtsanwältin",
+     "Kanzlei",
+     "Paralegal"
+    ]
+   },
+   "persona.journalist": {
+    "term": "Journalist/in oder Faktenprüfer/in",
+    "synonyms": [
+     "Journalist",
+     "Journalistin",
+     "Faktencheck",
+     "Redaktion"
+    ]
+   },
+   "persona.researcher": {
+    "term": "Forscher/in",
+    "synonyms": [
+     "Forscher",
+     "Forscherin",
+     "Historiker",
+     "Historikerin",
+     "Wissenschaft"
+    ]
+   },
+   "persona.siu": {
+    "term": "Versicherungsermittler/in (SIU)",
+    "synonyms": [
+     "Versicherungsermittler",
+     "Betrugsermittlung",
+     "SIU"
+    ]
+   },
+   "persona.forensicAccountant": {
+    "term": "Forensische/r Buchprüfer/in",
+    "synonyms": [
+     "Forensischer Buchprüfer",
+     "Wirtschaftsprüfer",
+     "Forensic Accounting"
+    ]
+   },
+   "persona.compliance": {
+    "term": "Compliance oder Personalwesen",
+    "synonyms": [
+     "Compliance",
+     "HR",
+     "Personalabteilung"
+    ]
+   },
+   "persona.genealogist": {
+    "term": "Genealoge/Genealogin",
+    "synonyms": [
+     "Genealoge",
+     "Genealogin",
+     "Ahnenforschung",
+     "Familienforschung"
+    ]
+   },
+   "persona.individual": {
+    "term": "Privatperson mit eigener Angelegenheit",
+    "synonyms": [
+     "Privatperson",
+     "eigene Angelegenheit",
+     "privat"
+    ]
+   },
+   "persona.contentCreator": {
+    "term": "Autor/in oder Content Creator",
+    "synonyms": [
+     "Autor",
+     "Autorin",
+     "Content Creator",
+     "Texter"
+    ]
+   },
+   "issue.investigation": {
+    "term": "Vorwurf",
+    "synonyms": [
+     "Vorwürfe",
+     "Anschuldigung"
+    ]
+   },
+   "issue.lawyer": {
+    "term": "Streitfrage",
+    "synonyms": [
+     "Streitfragen",
+     "Streitpunkt",
+     "Rechtsfrage"
+    ]
+   },
+   "issue.journalist": {
+    "term": "Behauptung",
+    "synonyms": [
+     "Behauptungen",
+     "Aussage"
+    ]
+   },
+   "issue.siu": {
+    "term": "Warnsignal",
+    "synonyms": [
+     "Warnsignale",
+     "Verdachtsmoment",
+     "Red Flag"
+    ]
+   },
+   "issue.researcher": {
+    "term": "Einwand",
+    "synonyms": [
+     "Einwände",
+     "Bedenken",
+     "Beanstandung"
+    ]
+   },
+   "issue.genealogist": {
+    "term": "Forschungsfrage",
+    "synonyms": [
+     "Forschungsfragen"
+    ]
+   },
+   "issue.individual": {
+    "term": "Punkt",
+    "synonyms": [
+     "Punkte"
+    ]
+   },
+   "issue.forensicAccountant": {
+    "term": "Frage",
+    "synonyms": [
+     "Fragen",
+     "Prüfungsfrage"
+    ]
+   },
+   "area.cases": {
+    "term": "Fälle",
+    "synonyms": [
+     "Fall",
+     "Fallliste"
+    ]
+   },
+   "area.evidence": {
+    "term": "Beweismittel",
+    "synonyms": [
+     "Dokumente",
+     "Belege",
+     "Beweise"
+    ]
+   },
+   "area.search": {
+    "term": "Suche",
+    "synonyms": [
+     "Suchen",
+     "Fragen"
+    ]
+   },
+   "area.outputs": {
+    "term": "Ergebnisse",
+    "synonyms": [
+     "Ausgaben",
+     "Exporte",
+     "Arbeitsergebnisse"
+    ]
+   },
+   "area.moreTools": {
+    "term": "Alles Weitere",
+    "synonyms": [
+     "Weitere Werkzeuge",
+     "Mehr"
+    ]
+   },
+   "dest.work": {
+    "term": "Berufliche Tätigkeiten",
+    "synonyms": [
+     "Tätigkeiten",
+     "Jobs",
+     "Berufsaufgaben"
+    ]
+   },
+   "dest.workCenter": {
+    "term": "Arbeitszentrale",
+    "synonyms": [
+     "Work Center",
+     "Geführte Abläufe",
+     "Workflows"
+    ]
+   },
+   "dest.ask": {
+    "term": "Fragen",
+    "synonyms": [
+     "Frage stellen"
+    ]
+   },
+   "dest.audit": {
+    "term": "Audit",
+    "synonyms": [
+     "Prüfprotokoll",
+     "Verwahrung",
+     "Protokoll"
+    ]
+   },
+   "concept.map": {
+    "term": "Fallkarte",
+    "synonyms": [
+     "Karte",
+     "Map"
+    ]
+   },
+   "concept.inspector": {
+    "term": "Inspektor",
+    "synonyms": [
+     "Detailbereich",
+     "Seitenleiste"
+    ]
+   },
+   "concept.receipt": {
+    "term": "Beleg",
+    "synonyms": [
+     "Exportbeleg",
+     "Nachweis",
+     "Quittung"
+    ]
+   },
+   "concept.custody": {
+    "term": "Beweismittelkette",
+    "synonyms": [
+     "Chain of Custody",
+     "Verwahrkette"
+    ]
+   },
+   "concept.exhibit": {
+    "term": "Beweisstück",
+    "synonyms": [
+     "Anlage",
+     "Exhibit"
+    ]
+   },
+   "concept.privilege": {
+    "term": "Privileg",
+    "synonyms": [
+     "Anwaltsgeheimnis",
+     "Vertraulichkeit",
+     "privilegiert"
+    ]
+   },
+   "concept.workingCountry": {
+    "term": "Standard-Arbeitsland",
+    "synonyms": [
+     "Arbeitsland",
+     "Land"
+    ]
+   },
+   "concept.generalWorkflow": {
+    "term": "Allgemeiner Ablauf",
+    "synonyms": [
+     "Allgemeiner Workflow",
+     "Standardablauf"
+    ]
+   },
+   "concept.assignment": {
+    "term": "Auftragsart",
+    "synonyms": [
+     "Art der Arbeit",
+     "Aufgabenart"
+    ]
+   },
+   "concept.profession": {
+    "term": "Beruf",
+    "synonyms": [
+     "Tätigkeit",
+     "Berufsgruppe"
+    ]
+   },
+   "concept.stage": {
+    "term": "Phase",
+    "synonyms": [
+     "Stadium",
+     "Status"
+    ]
+   }
+  },
+  "es": {
+   "noun.case": {
+    "term": "caso",
+    "synonyms": [
+     "casos",
+     "investigación",
+     "expediente"
+    ]
+   },
+   "noun.matter": {
+    "term": "asunto",
+    "synonyms": [
+     "asuntos",
+     "expediente",
+     "causa"
+    ]
+   },
+   "noun.story": {
+    "term": "reportaje",
+    "synonyms": [
+     "reportajes",
+     "noticia",
+     "artículo",
+     "pieza"
+    ]
+   },
+   "noun.project": {
+    "term": "proyecto",
+    "synonyms": [
+     "proyectos",
+     "estudio",
+     "estudios"
+    ]
+   },
+   "noun.claim": {
+    "term": "siniestro",
+    "synonyms": [
+     "siniestros",
+     "reclamación",
+     "derivación",
+     "SIU"
+    ]
+   },
+   "noun.engagement": {
+    "term": "encargo",
+    "synonyms": [
+     "encargos",
+     "mandato",
+     "peritaje"
+    ]
+   },
+   "noun.researchCase": {
+    "term": "caso de investigación",
+    "synonyms": [
+     "casos de investigación",
+     "pregunta genealógica",
+     "linaje"
+    ]
+   },
+   "noun.ownFile": {
+    "term": "mi expediente",
+    "synonyms": [
+     "expediente",
+     "expedientes",
+     "reclamación",
+     "reembolso"
+    ]
+   },
+   "persona.investigator": {
+    "term": "Investigador/a",
+    "synonyms": [
+     "investigador",
+     "investigadora",
+     "investigación"
+    ]
+   },
+   "persona.lawyer": {
+    "term": "Abogado/a o apoyo en litigios",
+    "synonyms": [
+     "abogado",
+     "abogada",
+     "bufete",
+     "paralegal"
+    ]
+   },
+   "persona.journalist": {
+    "term": "Periodista o verificador/a",
+    "synonyms": [
+     "periodista",
+     "verificación de datos",
+     "fact-checking",
+     "redacción"
+    ]
+   },
+   "persona.researcher": {
+    "term": "Investigador/a académico/a",
+    "synonyms": [
+     "investigador",
+     "historiador",
+     "historiadora",
+     "académico"
+    ]
+   },
+   "persona.siu": {
+    "term": "Investigador/a de seguros (SIU)",
+    "synonyms": [
+     "investigador de seguros",
+     "fraude de seguros",
+     "SIU"
+    ]
+   },
+   "persona.forensicAccountant": {
+    "term": "Contador/a forense",
+    "synonyms": [
+     "contable forense",
+     "auditor forense",
+     "contabilidad forense"
+    ]
+   },
+   "persona.compliance": {
+    "term": "Cumplimiento o RR. HH.",
+    "synonyms": [
+     "cumplimiento",
+     "compliance",
+     "recursos humanos",
+     "RR. HH."
+    ]
+   },
+   "persona.genealogist": {
+    "term": "Genealogista",
+    "synonyms": [
+     "genealogía",
+     "historia familiar",
+     "árbol genealógico"
+    ]
+   },
+   "persona.individual": {
+    "term": "Particular con un asunto propio",
+    "synonyms": [
+     "particular",
+     "persona física",
+     "asunto propio"
+    ]
+   },
+   "persona.contentCreator": {
+    "term": "Escritor/a o creador/a de contenido",
+    "synonyms": [
+     "escritor",
+     "escritora",
+     "creador de contenido",
+     "autor"
+    ]
+   },
+   "issue.investigation": {
+    "term": "alegación",
+    "synonyms": [
+     "alegaciones",
+     "acusación",
+     "imputación"
+    ]
+   },
+   "issue.lawyer": {
+    "term": "cuestión",
+    "synonyms": [
+     "cuestiones",
+     "punto controvertido",
+     "cuestión jurídica"
+    ]
+   },
+   "issue.journalist": {
+    "term": "afirmación",
+    "synonyms": [
+     "afirmaciones",
+     "declaración"
+    ]
+   },
+   "issue.siu": {
+    "term": "señal de alerta",
+    "synonyms": [
+     "señales de alerta",
+     "indicio",
+     "bandera roja"
+    ]
+   },
+   "issue.researcher": {
+    "term": "objeción",
+    "synonyms": [
+     "objeciones",
+     "reparo",
+     "duda"
+    ]
+   },
+   "issue.genealogist": {
+    "term": "pregunta de investigación",
+    "synonyms": [
+     "preguntas de investigación"
+    ]
+   },
+   "issue.individual": {
+    "term": "punto",
+    "synonyms": [
+     "puntos"
+    ]
+   },
+   "issue.forensicAccountant": {
+    "term": "pregunta",
+    "synonyms": [
+     "preguntas",
+     "cuestión"
+    ]
+   },
+   "area.cases": {
+    "term": "Casos",
+    "synonyms": [
+     "caso",
+     "lista de casos"
+    ]
+   },
+   "area.evidence": {
+    "term": "Pruebas",
+    "synonyms": [
+     "documentos",
+     "evidencias",
+     "prueba"
+    ]
+   },
+   "area.search": {
+    "term": "Buscar",
+    "synonyms": [
+     "búsqueda",
+     "preguntar"
+    ]
+   },
+   "area.outputs": {
+    "term": "Resultados",
+    "synonyms": [
+     "salidas",
+     "exportaciones",
+     "productos de trabajo"
+    ]
+   },
+   "area.moreTools": {
+    "term": "Todo lo demás",
+    "synonyms": [
+     "más herramientas",
+     "más"
+    ]
+   },
+   "dest.work": {
+    "term": "Tareas profesionales",
+    "synonyms": [
+     "tareas",
+     "trabajos",
+     "funciones"
+    ]
+   },
+   "dest.workCenter": {
+    "term": "Centro de trabajo",
+    "synonyms": [
+     "Work Center",
+     "flujos guiados",
+     "flujos de trabajo"
+    ]
+   },
+   "dest.ask": {
+    "term": "Preguntar",
+    "synonyms": [
+     "hacer una pregunta",
+     "consultar"
+    ]
+   },
+   "dest.audit": {
+    "term": "Auditoría",
+    "synonyms": [
+     "registro de auditoría",
+     "custodia",
+     "registro"
+    ]
+   },
+   "concept.map": {
+    "term": "mapa del caso",
+    "synonyms": [
+     "mapa",
+     "diagrama"
+    ]
+   },
+   "concept.inspector": {
+    "term": "inspector",
+    "synonyms": [
+     "panel de detalles",
+     "barra lateral"
+    ]
+   },
+   "concept.receipt": {
+    "term": "comprobante",
+    "synonyms": [
+     "comprobante de exportación",
+     "justificante",
+     "recibo"
+    ]
+   },
+   "concept.custody": {
+    "term": "cadena de custodia",
+    "synonyms": [
+     "custodia",
+     "chain of custody"
+    ]
+   },
+   "concept.exhibit": {
+    "term": "prueba documental",
+    "synonyms": [
+     "anexo",
+     "documento probatorio",
+     "exhibit"
+    ]
+   },
+   "concept.privilege": {
+    "term": "privilegio",
+    "synonyms": [
+     "secreto profesional",
+     "confidencialidad",
+     "privilegiado"
+    ]
+   },
+   "concept.workingCountry": {
+    "term": "país de trabajo predeterminado",
+    "synonyms": [
+     "país de trabajo",
+     "país"
+    ]
+   },
+   "concept.generalWorkflow": {
+    "term": "Flujo de trabajo general",
+    "synonyms": [
+     "flujo general",
+     "procedimiento estándar"
+    ]
+   },
+   "concept.assignment": {
+    "term": "tipo de encargo",
+    "synonyms": [
+     "tipo de trabajo",
+     "tipo de tarea"
+    ]
+   },
+   "concept.profession": {
+    "term": "profesión",
+    "synonyms": [
+     "ocupación",
+     "perfil profesional"
+    ]
+   },
+   "concept.stage": {
+    "term": "fase",
+    "synonyms": [
+     "etapa",
+     "estado"
+    ]
+   }
+  },
+  "fr": {
+   "noun.case": {
+    "term": "affaire",
+    "synonyms": [
+     "affaires",
+     "enquête",
+     "dossier"
+    ]
+   },
+   "noun.matter": {
+    "term": "dossier",
+    "synonyms": [
+     "dossiers",
+     "affaire",
+     "dossier client"
+    ]
+   },
+   "noun.story": {
+    "term": "article",
+    "synonyms": [
+     "articles",
+     "sujet",
+     "reportage",
+     "enquête"
+    ]
+   },
+   "noun.project": {
+    "term": "projet",
+    "synonyms": [
+     "projets",
+     "étude",
+     "études"
+    ]
+   },
+   "noun.claim": {
+    "term": "sinistre",
+    "synonyms": [
+     "sinistres",
+     "déclaration de sinistre",
+     "signalement",
+     "SIU"
+    ]
+   },
+   "noun.engagement": {
+    "term": "mandat",
+    "synonyms": [
+     "mandats",
+     "mission",
+     "expertise"
+    ]
+   },
+   "noun.researchCase": {
+    "term": "enquête généalogique",
+    "synonyms": [
+     "enquêtes généalogiques",
+     "question familiale",
+     "ascendance",
+     "généalogie"
+    ]
+   },
+   "noun.ownFile": {
+    "term": "mon dossier",
+    "synonyms": [
+     "dossier",
+     "mes dossiers",
+     "litige",
+     "remboursement"
+    ]
+   },
+   "persona.investigator": {
+    "term": "Enquêteur",
+    "synonyms": [
+     "enquêteur",
+     "enquêtrice",
+     "enquête"
+    ]
+   },
+   "persona.lawyer": {
+    "term": "Avocat ou soutien au contentieux",
+    "synonyms": [
+     "avocat",
+     "avocate",
+     "juriste",
+     "cabinet",
+     "paralégal"
+    ]
+   },
+   "persona.journalist": {
+    "term": "Journaliste ou vérificateur des faits",
+    "synonyms": [
+     "journaliste",
+     "fact-checking",
+     "vérification des faits",
+     "rédaction"
+    ]
+   },
+   "persona.researcher": {
+    "term": "Chercheur",
+    "synonyms": [
+     "chercheur",
+     "chercheuse",
+     "historien",
+     "historienne"
+    ]
+   },
+   "persona.siu": {
+    "term": "Enquêteur d’assurance (SIU)",
+    "synonyms": [
+     "assurance",
+     "fraude à l’assurance",
+     "enquêteur fraude",
+     "SIU"
+    ]
+   },
+   "persona.forensicAccountant": {
+    "term": "Expert-comptable judiciaire",
+    "synonyms": [
+     "juricomptable",
+     "expert-comptable",
+     "comptabilité judiciaire",
+     "expertise comptable"
+    ]
+   },
+   "persona.compliance": {
+    "term": "Conformité ou RH",
+    "synonyms": [
+     "conformité",
+     "ressources humaines",
+     "RH",
+     "compliance"
+    ]
+   },
+   "persona.genealogist": {
+    "term": "Généalogiste",
+    "synonyms": [
+     "généalogie",
+     "histoire familiale"
+    ]
+   },
+   "persona.individual": {
+    "term": "Particulier réglant sa propre affaire",
+    "synonyms": [
+     "particulier",
+     "personnel",
+     "litige personnel"
+    ]
+   },
+   "persona.contentCreator": {
+    "term": "Auteur ou créateur de contenu",
+    "synonyms": [
+     "auteur",
+     "autrice",
+     "écrivain",
+     "créateur de contenu",
+     "créatrice de contenu"
+    ]
+   },
+   "issue.investigation": {
+    "term": "allégation",
+    "synonyms": [
+     "allégations",
+     "grief",
+     "accusation"
+    ]
+   },
+   "issue.lawyer": {
+    "term": "point litigieux",
+    "synonyms": [
+     "points litigieux",
+     "question litigieuse",
+     "question de droit"
+    ]
+   },
+   "issue.journalist": {
+    "term": "affirmation",
+    "synonyms": [
+     "affirmations",
+     "allégation",
+     "déclaration"
+    ]
+   },
+   "issue.siu": {
+    "term": "signal d’alerte",
+    "synonyms": [
+     "signaux d’alerte",
+     "indicateur de fraude",
+     "alerte"
+    ]
+   },
+   "issue.researcher": {
+    "term": "préoccupation",
+    "synonyms": [
+     "préoccupations",
+     "réserve",
+     "problème"
+    ]
+   },
+   "issue.genealogist": {
+    "term": "question de recherche",
+    "synonyms": [
+     "questions de recherche"
+    ]
+   },
+   "issue.individual": {
+    "term": "point",
+    "synonyms": [
+     "points"
+    ]
+   },
+   "issue.forensicAccountant": {
+    "term": "question",
+    "synonyms": [
+     "questions"
+    ]
+   },
+   "area.cases": {
+    "term": "Affaires",
+    "synonyms": [
+     "affaire",
+     "dossiers"
+    ]
+   },
+   "area.evidence": {
+    "term": "Preuves",
+    "synonyms": [
+     "preuve",
+     "documents",
+     "pièces"
+    ]
+   },
+   "area.search": {
+    "term": "Recherche",
+    "synonyms": [
+     "rechercher",
+     "chercher",
+     "trouver"
+    ]
+   },
+   "area.outputs": {
+    "term": "Résultats",
+    "synonyms": [
+     "exports",
+     "livrables",
+     "travaux produits"
+    ]
+   },
+   "area.moreTools": {
+    "term": "Tout le reste",
+    "synonyms": [
+     "autres outils",
+     "plus d’outils"
+    ]
+   },
+   "dest.work": {
+    "term": "Tâches professionnelles",
+    "synonyms": [
+     "tâches",
+     "métier"
+    ]
+   },
+   "dest.workCenter": {
+    "term": "Centre de travail",
+    "synonyms": [
+     "flux de travail guidés",
+     "procédures guidées"
+    ]
+   },
+   "dest.ask": {
+    "term": "Demander",
+    "synonyms": [
+     "poser une question",
+     "question"
+    ]
+   },
+   "dest.audit": {
+    "term": "Audit",
+    "synonyms": [
+     "journal d’audit",
+     "traçabilité"
+    ]
+   },
+   "concept.map": {
+    "term": "carte de l’affaire",
+    "synonyms": [
+     "carte",
+     "schéma",
+     "graphe"
+    ]
+   },
+   "concept.inspector": {
+    "term": "inspecteur",
+    "synonyms": [
+     "panneau de détails",
+     "détails"
+    ]
+   },
+   "concept.receipt": {
+    "term": "récépissé",
+    "synonyms": [
+     "reçu",
+     "attestation",
+     "preuve d’export"
+    ]
+   },
+   "concept.custody": {
+    "term": "chaîne de traçabilité",
+    "synonyms": [
+     "chaîne de possession",
+     "chaîne de conservation",
+     "traçabilité"
+    ]
+   },
+   "concept.exhibit": {
+    "term": "pièce",
+    "synonyms": [
+     "pièce à conviction",
+     "pièce justificative",
+     "pièces"
+    ]
+   },
+   "concept.privilege": {
+    "term": "secret professionnel",
+    "synonyms": [
+     "confidentialité",
+     "document protégé",
+     "privilège"
+    ]
+   },
+   "concept.workingCountry": {
+    "term": "pays de travail par défaut",
+    "synonyms": [
+     "pays",
+     "pays de travail"
+    ]
+   },
+   "concept.generalWorkflow": {
+    "term": "Flux de travail général",
+    "synonyms": [
+     "procédure générale",
+     "étapes générales"
+    ]
+   },
+   "concept.assignment": {
+    "term": "mission",
+    "synonyms": [
+     "type de mission",
+     "type de travail"
+    ]
+   },
+   "concept.profession": {
+    "term": "profession",
+    "synonyms": [
+     "métier"
+    ]
+   },
+   "concept.stage": {
+    "term": "stade",
+    "synonyms": [
+     "étape",
+     "phase",
+     "statut"
+    ]
+   }
+  },
+  "hi": {
+   "noun.case": {
+    "term": "केस",
+    "synonyms": [
+     "केसों",
+     "मामला",
+     "जाँच",
+     "प्रकरण",
+     "case"
+    ]
+   },
+   "noun.matter": {
+    "term": "मामला",
+    "synonyms": [
+     "मामले",
+     "फ़ाइल",
+     "प्रकरण",
+     "मैटर",
+     "matter"
+    ]
+   },
+   "noun.story": {
+    "term": "स्टोरी",
+    "synonyms": [
+     "ख़बर",
+     "समाचार",
+     "रिपोर्ट",
+     "story"
+    ]
+   },
+   "noun.project": {
+    "term": "प्रोजेक्ट",
+    "synonyms": [
+     "परियोजना",
+     "अध्ययन",
+     "project"
+    ]
+   },
+   "noun.claim": {
+    "term": "क्लेम",
+    "synonyms": [
+     "दावा",
+     "बीमा दावा",
+     "रेफ़रल",
+     "SIU",
+     "claim"
+    ]
+   },
+   "noun.engagement": {
+    "term": "एंगेजमेंट",
+    "synonyms": [
+     "असाइनमेंट",
+     "कार्यादेश",
+     "मैंडेट",
+     "engagement"
+    ]
+   },
+   "noun.researchCase": {
+    "term": "शोध केस",
+    "synonyms": [
+     "शोध प्रश्न",
+     "वंशावली केस",
+     "research case"
+    ]
+   },
+   "noun.ownFile": {
+    "term": "मेरी फ़ाइल",
+    "synonyms": [
+     "फ़ाइल",
+     "अपना मामला",
+     "विवाद",
+     "रिफ़ंड"
+    ]
+   },
+   "persona.investigator": {
+    "term": "जाँचकर्ता",
+    "synonyms": [
+     "अन्वेषक",
+     "जाँच अधिकारी",
+     "इन्वेस्टिगेटर",
+     "investigator"
+    ]
+   },
+   "persona.lawyer": {
+    "term": "वकील या मुकदमा सहायता",
+    "synonyms": [
+     "वकील",
+     "अधिवक्ता",
+     "एडवोकेट",
+     "पैरालीगल",
+     "लॉ फ़र्म",
+     "lawyer"
+    ]
+   },
+   "persona.journalist": {
+    "term": "पत्रकार या तथ्य-जाँचकर्ता",
+    "synonyms": [
+     "पत्रकार",
+     "फ़ैक्ट-चेकर",
+     "तथ्य जाँच",
+     "रिपोर्टर",
+     "journalist"
+    ]
+   },
+   "persona.researcher": {
+    "term": "शोधकर्ता",
+    "synonyms": [
+     "अनुसंधानकर्ता",
+     "इतिहासकार",
+     "रिसर्चर",
+     "researcher"
+    ]
+   },
+   "persona.siu": {
+    "term": "बीमा जाँचकर्ता (SIU)",
+    "synonyms": [
+     "बीमा जाँच",
+     "धोखाधड़ी जाँच",
+     "SIU"
+    ]
+   },
+   "persona.forensicAccountant": {
+    "term": "फ़ॉरेंसिक अकाउंटेंट",
+    "synonyms": [
+     "फ़ॉरेंसिक लेखाकार",
+     "फ़ॉरेंसिक ऑडिट",
+     "CA",
+     "forensic accountant"
+    ]
+   },
+   "persona.compliance": {
+    "term": "अनुपालन या HR",
+    "synonyms": [
+     "कंप्लायंस",
+     "HR",
+     "मानव संसाधन",
+     "compliance"
+    ]
+   },
+   "persona.genealogist": {
+    "term": "वंशावली शोधकर्ता",
+    "synonyms": [
+     "वंशावली",
+     "पारिवारिक इतिहास",
+     "genealogist"
+    ]
+   },
+   "persona.individual": {
+    "term": "अपना मामला सुलझाने वाला व्यक्ति",
+    "synonyms": [
+     "निजी व्यक्ति",
+     "व्यक्तिगत",
+     "अपना मामला"
+    ]
+   },
+   "persona.contentCreator": {
+    "term": "लेखक या कंटेंट क्रिएटर",
+    "synonyms": [
+     "लेखक",
+     "कंटेंट क्रिएटर",
+     "writer"
+    ]
+   },
+   "issue.investigation": {
+    "term": "आरोप",
+    "synonyms": [
+     "आरोपों",
+     "अभियोग",
+     "allegation"
+    ]
+   },
+   "issue.lawyer": {
+    "term": "मुद्दा",
+    "synonyms": [
+     "मुद्दे",
+     "विवाद्यक",
+     "issue"
+    ]
+   },
+   "issue.journalist": {
+    "term": "दावा",
+    "synonyms": [
+     "दावे",
+     "कथन",
+     "claim"
+    ]
+   },
+   "issue.siu": {
+    "term": "रेड फ़्लैग",
+    "synonyms": [
+     "चेतावनी संकेत",
+     "संदेह का बिंदु",
+     "red flag"
+    ]
+   },
+   "issue.researcher": {
+    "term": "आपत्ति",
+    "synonyms": [
+     "आपत्तियाँ",
+     "चिंता",
+     "concern"
+    ]
+   },
+   "issue.genealogist": {
+    "term": "शोध प्रश्न",
+    "synonyms": [
+     "शोध प्रश्नों"
+    ]
+   },
+   "issue.individual": {
+    "term": "बिंदु",
+    "synonyms": [
+     "बिंदुओं",
+     "मुद्दा"
+    ]
+   },
+   "issue.forensicAccountant": {
+    "term": "प्रश्न",
+    "synonyms": [
+     "प्रश्नों",
+     "सवाल"
+    ]
+   },
+   "area.cases": {
+    "term": "केस",
+    "synonyms": [
+     "केस सूची",
+     "मामले",
+     "cases"
+    ]
+   },
+   "area.evidence": {
+    "term": "साक्ष्य",
+    "synonyms": [
+     "सबूत",
+     "दस्तावेज़",
+     "evidence"
+    ]
+   },
+   "area.search": {
+    "term": "खोज",
+    "synonyms": [
+     "खोजें",
+     "सर्च",
+     "search"
+    ]
+   },
+   "area.outputs": {
+    "term": "आउटपुट",
+    "synonyms": [
+     "परिणाम",
+     "निर्यात",
+     "एक्सपोर्ट",
+     "outputs"
+    ]
+   },
+   "area.moreTools": {
+    "term": "बाकी सब",
+    "synonyms": [
+     "अन्य टूल",
+     "और टूल",
+     "अधिक"
+    ]
+   },
+   "dest.work": {
+    "term": "पेशेवर कार्य",
+    "synonyms": [
+     "कार्य",
+     "जॉब्स",
+     "पेशे के काम"
+    ]
+   },
+   "dest.workCenter": {
+    "term": "वर्क सेंटर",
+    "synonyms": [
+     "कार्य केंद्र",
+     "वर्कफ़्लो",
+     "Work Center"
+    ]
+   },
+   "dest.ask": {
+    "term": "पूछें",
+    "synonyms": [
+     "प्रश्न पूछें",
+     "सवाल"
+    ]
+   },
+   "dest.audit": {
+    "term": "ऑडिट",
+    "synonyms": [
+     "अभिरक्षा रिकॉर्ड",
+     "निर्णय रिकॉर्ड",
+     "audit"
+    ]
+   },
+   "concept.map": {
+    "term": "केस मैप",
+    "synonyms": [
+     "मैप",
+     "नक्शा",
+     "map"
+    ]
+   },
+   "concept.inspector": {
+    "term": "इंस्पेक्टर",
+    "synonyms": [
+     "विवरण पैनल",
+     "साइड पैनल",
+     "inspector"
+    ]
+   },
+   "concept.receipt": {
+    "term": "रसीद",
+    "synonyms": [
+     "निर्यात रसीद",
+     "प्रमाण",
+     "receipt"
+    ]
+   },
+   "concept.custody": {
+    "term": "अभिरक्षा शृंखला",
+    "synonyms": [
+     "चेन ऑफ़ कस्टडी",
+     "अभिरक्षा",
+     "कस्टडी",
+     "chain of custody"
+    ]
+   },
+   "concept.exhibit": {
+    "term": "प्रदर्श",
+    "synonyms": [
+     "एग्ज़िबिट",
+     "साक्ष्य संख्या",
+     "exhibit"
+    ]
+   },
+   "concept.privilege": {
+    "term": "विशेषाधिकार",
+    "synonyms": [
+     "गोपनीयता",
+     "वकील-मुवक्किल विशेषाधिकार",
+     "privilege"
+    ]
+   },
+   "concept.workingCountry": {
+    "term": "डिफ़ॉल्ट कार्य-देश",
+    "synonyms": [
+     "कार्य-देश",
+     "देश"
+    ]
+   },
+   "concept.generalWorkflow": {
+    "term": "सामान्य वर्कफ़्लो",
+    "synonyms": [
+     "सामान्य प्रक्रिया",
+     "मानक वर्कफ़्लो"
+    ]
+   },
+   "concept.assignment": {
+    "term": "असाइनमेंट",
+    "synonyms": [
+     "कार्य का प्रकार",
+     "काम का प्रकार"
+    ]
+   },
+   "concept.profession": {
+    "term": "पेशा",
+    "synonyms": [
+     "व्यवसाय",
+     "प्रोफ़ेशन"
+    ]
+   },
+   "concept.stage": {
+    "term": "चरण",
+    "synonyms": [
+     "अवस्था",
+     "स्थिति",
+     "स्टेज"
+    ]
+   }
+  },
+  "it": {
+   "noun.case": {
+    "term": "caso",
+    "synonyms": [
+     "casi",
+     "indagine",
+     "inchiesta"
+    ]
+   },
+   "noun.matter": {
+    "term": "pratica",
+    "synonyms": [
+     "pratiche",
+     "fascicolo",
+     "mandato"
+    ]
+   },
+   "noun.story": {
+    "term": "servizio",
+    "synonyms": [
+     "servizi",
+     "articolo",
+     "inchiesta giornalistica"
+    ]
+   },
+   "noun.project": {
+    "term": "progetto",
+    "synonyms": [
+     "progetti",
+     "studio",
+     "ricerca"
+    ]
+   },
+   "noun.claim": {
+    "term": "sinistro",
+    "synonyms": [
+     "sinistri",
+     "segnalazione",
+     "pratica di sinistro",
+     "SIU"
+    ]
+   },
+   "noun.engagement": {
+    "term": "incarico",
+    "synonyms": [
+     "incarichi",
+     "mandato",
+     "perizia"
+    ]
+   },
+   "noun.researchCase": {
+    "term": "caso di ricerca",
+    "synonyms": [
+     "casi di ricerca",
+     "ricerca genealogica",
+     "ascendenza"
+    ]
+   },
+   "noun.ownFile": {
+    "term": "la mia pratica",
+    "synonyms": [
+     "pratica",
+     "pratiche personali",
+     "controversia",
+     "rimborso"
+    ]
+   },
+   "persona.investigator": {
+    "term": "Investigatore",
+    "synonyms": [
+     "investigatrice",
+     "inquirente",
+     "indagini"
+    ]
+   },
+   "persona.lawyer": {
+    "term": "Avvocato o supporto al contenzioso",
+    "synonyms": [
+     "avvocata",
+     "studio legale",
+     "paralegale",
+     "contenzioso"
+    ]
+   },
+   "persona.journalist": {
+    "term": "Giornalista o fact-checker",
+    "synonyms": [
+     "giornalista",
+     "verifica dei fatti",
+     "redazione",
+     "fact-checking"
+    ]
+   },
+   "persona.researcher": {
+    "term": "Ricercatore",
+    "synonyms": [
+     "ricercatrice",
+     "storico",
+     "storica",
+     "ricerca"
+    ]
+   },
+   "persona.siu": {
+    "term": "Investigatore assicurativo (SIU)",
+    "synonyms": [
+     "investigatore antifrode",
+     "frodi assicurative",
+     "SIU"
+    ]
+   },
+   "persona.forensicAccountant": {
+    "term": "Contabile forense",
+    "synonyms": [
+     "revisore forense",
+     "commercialista forense",
+     "forensic accounting"
+    ]
+   },
+   "persona.compliance": {
+    "term": "Compliance o risorse umane",
+    "synonyms": [
+     "compliance",
+     "HR",
+     "risorse umane",
+     "ufficio del personale"
+    ]
+   },
+   "persona.genealogist": {
+    "term": "Genealogista",
+    "synonyms": [
+     "genealogia",
+     "ricerca genealogica",
+     "storia di famiglia"
+    ]
+   },
+   "persona.individual": {
+    "term": "Privato che gestisce una propria questione",
+    "synonyms": [
+     "privato",
+     "questione personale",
+     "cittadino"
+    ]
+   },
+   "persona.contentCreator": {
+    "term": "Autore o creatore di contenuti",
+    "synonyms": [
+     "autrice",
+     "scrittore",
+     "content creator"
+    ]
+   },
+   "issue.investigation": {
+    "term": "addebito",
+    "synonyms": [
+     "addebiti",
+     "accusa",
+     "contestazione"
+    ]
+   },
+   "issue.lawyer": {
+    "term": "questione",
+    "synonyms": [
+     "questioni",
+     "punto controverso",
+     "questione giuridica"
+    ]
+   },
+   "issue.journalist": {
+    "term": "affermazione",
+    "synonyms": [
+     "affermazioni",
+     "dichiarazione"
+    ]
+   },
+   "issue.siu": {
+    "term": "segnale d'allarme",
+    "synonyms": [
+     "segnali d'allarme",
+     "indicatore di frode",
+     "red flag"
+    ]
+   },
+   "issue.researcher": {
+    "term": "criticità",
+    "synonyms": [
+     "rilievo",
+     "obiezione",
+     "dubbio"
+    ]
+   },
+   "issue.genealogist": {
+    "term": "domanda di ricerca",
+    "synonyms": [
+     "domande di ricerca",
+     "quesito di ricerca"
+    ]
+   },
+   "issue.individual": {
+    "term": "punto",
+    "synonyms": [
+     "punti"
+    ]
+   },
+   "issue.forensicAccountant": {
+    "term": "quesito",
+    "synonyms": [
+     "quesiti",
+     "domanda"
+    ]
+   },
+   "area.cases": {
+    "term": "Casi",
+    "synonyms": [
+     "caso",
+     "elenco casi"
+    ]
+   },
+   "area.evidence": {
+    "term": "Prove",
+    "synonyms": [
+     "documenti",
+     "elementi di prova",
+     "evidenze"
+    ]
+   },
+   "area.search": {
+    "term": "Cerca",
+    "synonyms": [
+     "ricerca",
+     "domanda"
+    ]
+   },
+   "area.outputs": {
+    "term": "Risultati",
+    "synonyms": [
+     "output",
+     "esportazioni",
+     "elaborati"
+    ]
+   },
+   "area.moreTools": {
+    "term": "Tutto il resto",
+    "synonyms": [
+     "altri strumenti",
+     "altro"
+    ]
+   },
+   "dest.work": {
+    "term": "Attività professionali",
+    "synonyms": [
+     "attività",
+     "lavori",
+     "compiti professionali"
+    ]
+   },
+   "dest.workCenter": {
+    "term": "Centro di lavoro",
+    "synonyms": [
+     "Work Center",
+     "procedure guidate",
+     "workflow"
+    ]
+   },
+   "dest.ask": {
+    "term": "Chiedi",
+    "synonyms": [
+     "fai una domanda",
+     "domanda"
+    ]
+   },
+   "dest.audit": {
+    "term": "Audit",
+    "synonyms": [
+     "registro di audit",
+     "custodia",
+     "registro"
+    ]
+   },
+   "concept.map": {
+    "term": "mappa del caso",
+    "synonyms": [
+     "mappa",
+     "map"
+    ]
+   },
+   "concept.inspector": {
+    "term": "inspector",
+    "synonyms": [
+     "pannello dettagli",
+     "barra laterale",
+     "ispettore"
+    ]
+   },
+   "concept.receipt": {
+    "term": "ricevuta",
+    "synonyms": [
+     "ricevuta di esportazione",
+     "attestazione",
+     "prova di esportazione"
+    ]
+   },
+   "concept.custody": {
+    "term": "catena di custodia",
+    "synonyms": [
+     "chain of custody",
+     "custodia"
+    ]
+   },
+   "concept.exhibit": {
+    "term": "reperto",
+    "synonyms": [
+     "allegato",
+     "documento probatorio",
+     "exhibit"
+    ]
+   },
+   "concept.privilege": {
+    "term": "segreto professionale",
+    "synonyms": [
+     "privilegio",
+     "riservatezza avvocato-cliente",
+     "privilegiato"
+    ]
+   },
+   "concept.workingCountry": {
+    "term": "paese di lavoro predefinito",
+    "synonyms": [
+     "paese di lavoro",
+     "paese"
+    ]
+   },
+   "concept.generalWorkflow": {
+    "term": "Procedura generale",
+    "synonyms": [
+     "workflow generale",
+     "procedura standard"
+    ]
+   },
+   "concept.assignment": {
+    "term": "tipo di incarico",
+    "synonyms": [
+     "tipo di lavoro",
+     "tipologia di attività"
+    ]
+   },
+   "concept.profession": {
+    "term": "professione",
+    "synonyms": [
+     "attività",
+     "ruolo professionale"
+    ]
+   },
+   "concept.stage": {
+    "term": "fase",
+    "synonyms": [
+     "stadio",
+     "stato"
+    ]
+   }
+  },
+  "ja": {
+   "noun.case": {
+    "term": "案件",
+    "synonyms": [
+     "ケース",
+     "調査",
+     "事案"
+    ]
+   },
+   "noun.matter": {
+    "term": "事件",
+    "synonyms": [
+     "受任事件",
+     "案件",
+     "ファイル"
+    ]
+   },
+   "noun.story": {
+    "term": "記事",
+    "synonyms": [
+     "ストーリー",
+     "取材",
+     "報道"
+    ]
+   },
+   "noun.project": {
+    "term": "プロジェクト",
+    "synonyms": [
+     "研究",
+     "調査研究"
+    ]
+   },
+   "noun.claim": {
+    "term": "請求案件",
+    "synonyms": [
+     "保険金請求",
+     "事故案件",
+     "照会案件",
+     "SIU"
+    ]
+   },
+   "noun.engagement": {
+    "term": "受託業務",
+    "synonyms": [
+     "業務委託",
+     "エンゲージメント",
+     "委任"
+    ]
+   },
+   "noun.researchCase": {
+    "term": "家系調査案件",
+    "synonyms": [
+     "家系調査",
+     "系譜調査",
+     "ルーツ調査"
+    ]
+   },
+   "noun.ownFile": {
+    "term": "自分の案件",
+    "synonyms": [
+     "マイファイル",
+     "自分の手続き",
+     "トラブル",
+     "返金"
+    ]
+   },
+   "persona.investigator": {
+    "term": "調査担当者",
+    "synonyms": [
+     "調査員",
+     "捜査官",
+     "内部調査"
+    ]
+   },
+   "persona.lawyer": {
+    "term": "弁護士・訴訟支援",
+    "synonyms": [
+     "弁護士",
+     "パラリーガル",
+     "法律事務所",
+     "訴訟支援"
+    ]
+   },
+   "persona.journalist": {
+    "term": "ジャーナリスト・ファクトチェッカー",
+    "synonyms": [
+     "記者",
+     "ジャーナリスト",
+     "ファクトチェック",
+     "報道"
+    ]
+   },
+   "persona.researcher": {
+    "term": "研究者",
+    "synonyms": [
+     "歴史家",
+     "学術",
+     "リサーチャー"
+    ]
+   },
+   "persona.siu": {
+    "term": "保険調査員（SIU）",
+    "synonyms": [
+     "保険調査",
+     "不正調査",
+     "SIU"
+    ]
+   },
+   "persona.forensicAccountant": {
+    "term": "フォレンジック会計士",
+    "synonyms": [
+     "不正会計調査",
+     "公認会計士",
+     "フォレンジック会計"
+    ]
+   },
+   "persona.compliance": {
+    "term": "コンプライアンス・人事",
+    "synonyms": [
+     "コンプライアンス",
+     "人事",
+     "HR"
+    ]
+   },
+   "persona.genealogist": {
+    "term": "家系調査の専門家",
+    "synonyms": [
+     "系譜学者",
+     "家系調査",
+     "ルーツ調査"
+    ]
+   },
+   "persona.individual": {
+    "term": "自分の問題に取り組む個人",
+    "synonyms": [
+     "個人",
+     "私的な用件",
+     "自分の案件"
+    ]
+   },
+   "persona.contentCreator": {
+    "term": "ライター・コンテンツ制作者",
+    "synonyms": [
+     "ライター",
+     "作家",
+     "コンテンツクリエイター"
+    ]
+   },
+   "issue.investigation": {
+    "term": "申し立て",
+    "synonyms": [
+     "疑惑",
+     "嫌疑",
+     "申立て"
+    ]
+   },
+   "issue.lawyer": {
+    "term": "争点",
+    "synonyms": [
+     "論点",
+     "法的争点"
+    ]
+   },
+   "issue.journalist": {
+    "term": "主張",
+    "synonyms": [
+     "言説",
+     "発言"
+    ]
+   },
+   "issue.siu": {
+    "term": "不正兆候",
+    "synonyms": [
+     "レッドフラグ",
+     "危険信号",
+     "疑義"
+    ]
+   },
+   "issue.researcher": {
+    "term": "懸念事項",
+    "synonyms": [
+     "懸念",
+     "指摘事項"
+    ]
+   },
+   "issue.genealogist": {
+    "term": "調査課題",
+    "synonyms": [
+     "調査上の問い",
+     "リサーチクエスチョン"
+    ]
+   },
+   "issue.individual": {
+    "term": "論点",
+    "synonyms": [
+     "ポイント",
+     "問題点"
+    ]
+   },
+   "issue.forensicAccountant": {
+    "term": "検討事項",
+    "synonyms": [
+     "質問",
+     "論点"
+    ]
+   },
+   "area.cases": {
+    "term": "案件",
+    "synonyms": [
+     "案件一覧",
+     "ケース"
+    ]
+   },
+   "area.evidence": {
+    "term": "証拠",
+    "synonyms": [
+     "書類",
+     "資料",
+     "証拠資料"
+    ]
+   },
+   "area.search": {
+    "term": "検索",
+    "synonyms": [
+     "探す",
+     "質問"
+    ]
+   },
+   "area.outputs": {
+    "term": "成果物",
+    "synonyms": [
+     "出力",
+     "書き出し",
+     "作業成果"
+    ]
+   },
+   "area.moreTools": {
+    "term": "その他すべて",
+    "synonyms": [
+     "その他のツール",
+     "その他"
+    ]
+   },
+   "dest.work": {
+    "term": "専門業務",
+    "synonyms": [
+     "業務",
+     "職務",
+     "ジョブ"
+    ]
+   },
+   "dest.workCenter": {
+    "term": "ワークセンター",
+    "synonyms": [
+     "Work Center",
+     "ガイド付きワークフロー",
+     "ワークフロー"
+    ]
+   },
+   "dest.ask": {
+    "term": "質問",
+    "synonyms": [
+     "質問する",
+     "尋ねる"
+    ]
+   },
+   "dest.audit": {
+    "term": "監査",
+    "synonyms": [
+     "監査記録",
+     "保管記録",
+     "ログ"
+    ]
+   },
+   "concept.map": {
+    "term": "案件マップ",
+    "synonyms": [
+     "マップ",
+     "相関図"
+    ]
+   },
+   "concept.inspector": {
+    "term": "インスペクタ",
+    "synonyms": [
+     "詳細パネル",
+     "サイドパネル"
+    ]
+   },
+   "concept.receipt": {
+    "term": "証明書",
+    "synonyms": [
+     "レシート",
+     "書き出し証明",
+     "受領証"
+    ]
+   },
+   "concept.custody": {
+    "term": "保管の連鎖",
+    "synonyms": [
+     "チェーン・オブ・カストディ",
+     "証拠保全",
+     "保管履歴"
+    ]
+   },
+   "concept.exhibit": {
+    "term": "証拠物",
+    "synonyms": [
+     "書証",
+     "号証",
+     "添付資料"
+    ]
+   },
+   "concept.privilege": {
+    "term": "秘匿特権",
+    "synonyms": [
+     "弁護士・依頼者間秘匿特権",
+     "秘匿",
+     "ワークプロダクト"
+    ]
+   },
+   "concept.workingCountry": {
+    "term": "既定の業務国",
+    "synonyms": [
+     "業務国",
+     "国"
+    ]
+   },
+   "concept.generalWorkflow": {
+    "term": "一般ワークフロー",
+    "synonyms": [
+     "汎用ワークフロー",
+     "標準ワークフロー"
+    ]
+   },
+   "concept.assignment": {
+    "term": "業務の種類",
+    "synonyms": [
+     "業務種別",
+     "作業の種類"
+    ]
+   },
+   "concept.profession": {
+    "term": "職種",
+    "synonyms": [
+     "職業",
+     "仕事"
+    ]
+   },
+   "concept.stage": {
+    "term": "段階",
+    "synonyms": [
+     "ステージ",
+     "状態",
+     "フェーズ"
+    ]
+   }
+  },
+  "ko": {
+   "noun.case": {
+    "term": "사건",
+    "synonyms": [
+     "케이스",
+     "조사",
+     "조사 건"
+    ]
+   },
+   "noun.matter": {
+    "term": "법률 사건",
+    "synonyms": [
+     "사건",
+     "수임 사건",
+     "파일"
+    ]
+   },
+   "noun.story": {
+    "term": "기사",
+    "synonyms": [
+     "보도",
+     "스토리",
+     "취재"
+    ]
+   },
+   "noun.project": {
+    "term": "프로젝트",
+    "synonyms": [
+     "연구",
+     "연구 프로젝트"
+    ]
+   },
+   "noun.claim": {
+    "term": "보험금 청구 건",
+    "synonyms": [
+     "청구 건",
+     "보험 청구",
+     "의뢰 건",
+     "SIU"
+    ]
+   },
+   "noun.engagement": {
+    "term": "수임 업무",
+    "synonyms": [
+     "의뢰 업무",
+     "업무",
+     "수임"
+    ]
+   },
+   "noun.researchCase": {
+    "term": "조사 과제",
+    "synonyms": [
+     "족보 조사",
+     "가계 조사",
+     "연구 과제"
+    ]
+   },
+   "noun.ownFile": {
+    "term": "내 파일",
+    "synonyms": [
+     "내 사건",
+     "분쟁",
+     "환불",
+     "신청"
+    ]
+   },
+   "persona.investigator": {
+    "term": "조사관",
+    "synonyms": [
+     "수사관",
+     "조사",
+     "내부 조사"
+    ]
+   },
+   "persona.lawyer": {
+    "term": "변호사 또는 소송 지원",
+    "synonyms": [
+     "변호사",
+     "법률 사무소",
+     "패럴리걸",
+     "소송 지원"
+    ]
+   },
+   "persona.journalist": {
+    "term": "기자 또는 팩트체커",
+    "synonyms": [
+     "기자",
+     "팩트체크",
+     "언론인",
+     "편집국"
+    ]
+   },
+   "persona.researcher": {
+    "term": "연구자",
+    "synonyms": [
+     "연구원",
+     "역사학자",
+     "학자"
+    ]
+   },
+   "persona.siu": {
+    "term": "보험 조사관(SIU)",
+    "synonyms": [
+     "보험 조사관",
+     "보험사기 조사",
+     "특별조사팀",
+     "SIU"
+    ]
+   },
+   "persona.forensicAccountant": {
+    "term": "포렌식 회계사",
+    "synonyms": [
+     "법회계사",
+     "회계 감사",
+     "포렌식 회계"
+    ]
+   },
+   "persona.compliance": {
+    "term": "컴플라이언스 또는 인사",
+    "synonyms": [
+     "컴플라이언스",
+     "HR",
+     "인사팀",
+     "준법감시"
+    ]
+   },
+   "persona.genealogist": {
+    "term": "계보 연구가",
+    "synonyms": [
+     "족보 연구",
+     "가계 연구",
+     "가족사 연구"
+    ]
+   },
+   "persona.individual": {
+    "term": "본인 일을 처리하는 개인",
+    "synonyms": [
+     "개인",
+     "본인 사건",
+     "개인 용도"
+    ]
+   },
+   "persona.contentCreator": {
+    "term": "작가 또는 콘텐츠 크리에이터",
+    "synonyms": [
+     "작가",
+     "콘텐츠 크리에이터",
+     "저술가"
+    ]
+   },
+   "issue.investigation": {
+    "term": "혐의",
+    "synonyms": [
+     "의혹",
+     "제기된 혐의"
+    ]
+   },
+   "issue.lawyer": {
+    "term": "쟁점",
+    "synonyms": [
+     "법적 쟁점",
+     "다툼"
+    ]
+   },
+   "issue.journalist": {
+    "term": "주장",
+    "synonyms": [
+     "검증 대상 주장",
+     "발언"
+    ]
+   },
+   "issue.siu": {
+    "term": "위험 신호",
+    "synonyms": [
+     "의심 징후",
+     "레드 플래그"
+    ]
+   },
+   "issue.researcher": {
+    "term": "우려 사항",
+    "synonyms": [
+     "문제점",
+     "이의"
+    ]
+   },
+   "issue.genealogist": {
+    "term": "연구 질문",
+    "synonyms": [
+     "조사 질문"
+    ]
+   },
+   "issue.individual": {
+    "term": "요점",
+    "synonyms": [
+     "사항",
+     "항목"
+    ]
+   },
+   "issue.forensicAccountant": {
+    "term": "질문",
+    "synonyms": [
+     "검토 질문",
+     "감사 질문"
+    ]
+   },
+   "area.cases": {
+    "term": "사건",
+    "synonyms": [
+     "사건 목록",
+     "케이스"
+    ]
+   },
+   "area.evidence": {
+    "term": "증거",
+    "synonyms": [
+     "문서",
+     "자료",
+     "증거 자료"
+    ]
+   },
+   "area.search": {
+    "term": "검색",
+    "synonyms": [
+     "찾기",
+     "질문"
+    ]
+   },
+   "area.outputs": {
+    "term": "결과물",
+    "synonyms": [
+     "출력",
+     "내보내기",
+     "작업 결과물"
+    ]
+   },
+   "area.moreTools": {
+    "term": "기타 모든 기능",
+    "synonyms": [
+     "추가 도구",
+     "더 보기"
+    ]
+   },
+   "dest.work": {
+    "term": "전문 업무",
+    "synonyms": [
+     "업무",
+     "직무",
+     "작업"
+    ]
+   },
+   "dest.workCenter": {
+    "term": "업무 센터",
+    "synonyms": [
+     "Work Center",
+     "워크플로",
+     "안내형 절차"
+    ]
+   },
+   "dest.ask": {
+    "term": "질문하기",
+    "synonyms": [
+     "질문",
+     "묻기"
+    ]
+   },
+   "dest.audit": {
+    "term": "감사",
+    "synonyms": [
+     "감사 기록",
+     "보관 기록",
+     "로그"
+    ]
+   },
+   "concept.map": {
+    "term": "사건 맵",
+    "synonyms": [
+     "맵",
+     "지도",
+     "관계도"
+    ]
+   },
+   "concept.inspector": {
+    "term": "인스펙터",
+    "synonyms": [
+     "속성 보기",
+     "세부 정보 패널",
+     "사이드 패널"
+    ]
+   },
+   "concept.receipt": {
+    "term": "증명서",
+    "synonyms": [
+     "내보내기 증명서",
+     "영수증",
+     "기록 증명"
+    ]
+   },
+   "concept.custody": {
+    "term": "증거 보관 연속성",
+    "synonyms": [
+     "보관 연속성",
+     "Chain of Custody",
+     "증거 관리 이력"
+    ]
+   },
+   "concept.exhibit": {
+    "term": "증거물",
+    "synonyms": [
+     "증거 번호",
+     "제출 증거",
+     "Exhibit"
+    ]
+   },
+   "concept.privilege": {
+    "term": "비밀유지특권",
+    "synonyms": [
+     "변호사-의뢰인 특권",
+     "기밀",
+     "특권 문서"
+    ]
+   },
+   "concept.workingCountry": {
+    "term": "기본 업무 국가",
+    "synonyms": [
+     "업무 국가",
+     "국가"
+    ]
+   },
+   "concept.generalWorkflow": {
+    "term": "일반 워크플로",
+    "synonyms": [
+     "일반 절차",
+     "기본 워크플로"
+    ]
+   },
+   "concept.assignment": {
+    "term": "업무 유형",
+    "synonyms": [
+     "작업 유형",
+     "업무 종류"
+    ]
+   },
+   "concept.profession": {
+    "term": "직업",
+    "synonyms": [
+     "직무",
+     "전문 분야"
+    ]
+   },
+   "concept.stage": {
+    "term": "단계",
+    "synonyms": [
+     "진행 단계",
+     "상태"
+    ]
+   }
+  },
+  "pt-BR": {
+   "noun.case": {
+    "term": "caso",
+    "synonyms": [
+     "casos",
+     "investigação",
+     "apuração"
+    ]
+   },
+   "noun.matter": {
+    "term": "demanda",
+    "synonyms": [
+     "demandas",
+     "pasta",
+     "processo",
+     "caso jurídico"
+    ]
+   },
+   "noun.story": {
+    "term": "matéria",
+    "synonyms": [
+     "matérias",
+     "reportagem",
+     "pauta"
+    ]
+   },
+   "noun.project": {
+    "term": "projeto",
+    "synonyms": [
+     "projetos",
+     "estudo",
+     "pesquisa"
+    ]
+   },
+   "noun.claim": {
+    "term": "sinistro",
+    "synonyms": [
+     "sinistros",
+     "reclamação de seguro",
+     "encaminhamento",
+     "SIU"
+    ]
+   },
+   "noun.engagement": {
+    "term": "trabalho",
+    "synonyms": [
+     "trabalhos",
+     "perícia",
+     "contratação",
+     "encargo"
+    ]
+   },
+   "noun.researchCase": {
+    "term": "caso de pesquisa",
+    "synonyms": [
+     "casos de pesquisa",
+     "pergunta genealógica",
+     "ancestralidade"
+    ]
+   },
+   "noun.ownFile": {
+    "term": "assunto pessoal",
+    "synonyms": [
+     "meu assunto",
+     "minha pasta",
+     "reembolso",
+     "disputa"
+    ]
+   },
+   "persona.investigator": {
+    "term": "Investigador(a)",
+    "synonyms": [
+     "investigador",
+     "investigadora",
+     "investigação"
+    ]
+   },
+   "persona.lawyer": {
+    "term": "Advogado(a) ou suporte a litígios",
+    "synonyms": [
+     "advogado",
+     "advogada",
+     "escritório de advocacia",
+     "paralegal",
+     "jurídico"
+    ]
+   },
+   "persona.journalist": {
+    "term": "Jornalista ou checador(a) de fatos",
+    "synonyms": [
+     "jornalista",
+     "checagem",
+     "checador",
+     "redação"
+    ]
+   },
+   "persona.researcher": {
+    "term": "Pesquisador(a)",
+    "synonyms": [
+     "pesquisador",
+     "pesquisadora",
+     "historiador",
+     "historiadora",
+     "acadêmico"
+    ]
+   },
+   "persona.siu": {
+    "term": "Investigador(a) de seguros (SIU)",
+    "synonyms": [
+     "investigador de seguros",
+     "fraude de seguros",
+     "regulação de sinistros",
+     "SIU"
+    ]
+   },
+   "persona.forensicAccountant": {
+    "term": "Contador(a) forense",
+    "synonyms": [
+     "contador forense",
+     "perito contábil",
+     "contabilidade forense"
+    ]
+   },
+   "persona.compliance": {
+    "term": "Compliance ou RH",
+    "synonyms": [
+     "compliance",
+     "RH",
+     "recursos humanos",
+     "conformidade"
+    ]
+   },
+   "persona.genealogist": {
+    "term": "Genealogista",
+    "synonyms": [
+     "genealogia",
+     "história da família",
+     "árvore genealógica"
+    ]
+   },
+   "persona.individual": {
+    "term": "Pessoa cuidando de um assunto próprio",
+    "synonyms": [
+     "pessoa física",
+     "particular",
+     "assunto pessoal"
+    ]
+   },
+   "persona.contentCreator": {
+    "term": "Escritor(a) ou criador(a) de conteúdo",
+    "synonyms": [
+     "escritor",
+     "escritora",
+     "criador de conteúdo",
+     "redator"
+    ]
+   },
+   "issue.investigation": {
+    "term": "alegação",
+    "synonyms": [
+     "alegações",
+     "acusação",
+     "denúncia"
+    ]
+   },
+   "issue.lawyer": {
+    "term": "questão",
+    "synonyms": [
+     "questões",
+     "ponto controvertido",
+     "questão jurídica"
+    ]
+   },
+   "issue.journalist": {
+    "term": "afirmação",
+    "synonyms": [
+     "afirmações",
+     "alegação",
+     "declaração"
+    ]
+   },
+   "issue.siu": {
+    "term": "sinal de alerta",
+    "synonyms": [
+     "sinais de alerta",
+     "indício",
+     "red flag"
+    ]
+   },
+   "issue.researcher": {
+    "term": "preocupação",
+    "synonyms": [
+     "preocupações",
+     "ressalva",
+     "questionamento"
+    ]
+   },
+   "issue.genealogist": {
+    "term": "pergunta de pesquisa",
+    "synonyms": [
+     "perguntas de pesquisa",
+     "questão de pesquisa"
+    ]
+   },
+   "issue.individual": {
+    "term": "ponto",
+    "synonyms": [
+     "pontos",
+     "item"
+    ]
+   },
+   "issue.forensicAccountant": {
+    "term": "quesito",
+    "synonyms": [
+     "quesitos",
+     "questão",
+     "pergunta"
+    ]
+   },
+   "area.cases": {
+    "term": "Casos",
+    "synonyms": [
+     "caso",
+     "lista de casos"
+    ]
+   },
+   "area.evidence": {
+    "term": "Evidências",
+    "synonyms": [
+     "documentos",
+     "provas",
+     "evidência"
+    ]
+   },
+   "area.search": {
+    "term": "Buscar",
+    "synonyms": [
+     "busca",
+     "pesquisar",
+     "procurar"
+    ]
+   },
+   "area.outputs": {
+    "term": "Resultados",
+    "synonyms": [
+     "saídas",
+     "exportações",
+     "produtos de trabalho"
+    ]
+   },
+   "area.moreTools": {
+    "term": "Tudo o mais",
+    "synonyms": [
+     "mais ferramentas",
+     "outras ferramentas",
+     "mais"
+    ]
+   },
+   "dest.work": {
+    "term": "Tarefas profissionais",
+    "synonyms": [
+     "tarefas",
+     "trabalho profissional",
+     "atividades"
+    ]
+   },
+   "dest.workCenter": {
+    "term": "Central de Trabalho",
+    "synonyms": [
+     "Work Center",
+     "fluxos guiados",
+     "fluxos de trabalho"
+    ]
+   },
+   "dest.ask": {
+    "term": "Perguntar",
+    "synonyms": [
+     "fazer uma pergunta",
+     "pergunta"
+    ]
+   },
+   "dest.audit": {
+    "term": "Auditoria",
+    "synonyms": [
+     "registro de custódia",
+     "trilha de auditoria",
+     "registro"
+    ]
+   },
+   "concept.map": {
+    "term": "mapa do caso",
+    "synonyms": [
+     "mapa",
+     "diagrama do caso"
+    ]
+   },
+   "concept.inspector": {
+    "term": "inspetor",
+    "synonyms": [
+     "painel de detalhes",
+     "barra lateral"
+    ]
+   },
+   "concept.receipt": {
+    "term": "comprovante",
+    "synonyms": [
+     "comprovante de exportação",
+     "recibo",
+     "prova de exportação"
+    ]
+   },
+   "concept.custody": {
+    "term": "cadeia de custódia",
+    "synonyms": [
+     "custódia",
+     "chain of custody"
+    ]
+   },
+   "concept.exhibit": {
+    "term": "anexo",
+    "synonyms": [
+     "prova documental",
+     "documento numerado",
+     "exhibit"
+    ]
+   },
+   "concept.privilege": {
+    "term": "sigilo",
+    "synonyms": [
+     "sigilo profissional",
+     "privilégio",
+     "sigiloso"
+    ]
+   },
+   "concept.workingCountry": {
+    "term": "país de trabalho padrão",
+    "synonyms": [
+     "país de trabalho",
+     "país"
+    ]
+   },
+   "concept.generalWorkflow": {
+    "term": "Fluxo de trabalho geral",
+    "synonyms": [
+     "fluxo geral",
+     "procedimento geral",
+     "workflow geral"
+    ]
+   },
+   "concept.assignment": {
+    "term": "tipo de trabalho",
+    "synonyms": [
+     "natureza do trabalho",
+     "atribuição",
+     "tipo de atuação"
+    ]
+   },
+   "concept.profession": {
+    "term": "profissão",
+    "synonyms": [
+     "ocupação",
+     "área de atuação"
+    ]
+   },
+   "concept.stage": {
+    "term": "fase",
+    "synonyms": [
+     "etapa",
+     "situação",
+     "status"
+    ]
+   }
+  },
+  "zh-Hans": {
+   "noun.case": {
+    "term": "案件",
+    "synonyms": [
+     "调查",
+     "案子",
+     "个案"
+    ]
+   },
+   "noun.matter": {
+    "term": "法律事务",
+    "synonyms": [
+     "事务",
+     "案卷",
+     "委托事项"
+    ]
+   },
+   "noun.story": {
+    "term": "报道",
+    "synonyms": [
+     "稿件",
+     "新闻",
+     "选题"
+    ]
+   },
+   "noun.project": {
+    "term": "项目",
+    "synonyms": [
+     "研究",
+     "课题"
+    ]
+   },
+   "noun.claim": {
+    "term": "理赔案",
+    "synonyms": [
+     "理赔",
+     "索赔",
+     "转介",
+     "SIU"
+    ]
+   },
+   "noun.engagement": {
+    "term": "委托业务",
+    "synonyms": [
+     "委托",
+     "业务",
+     "鉴证委托"
+    ]
+   },
+   "noun.researchCase": {
+    "term": "研究案",
+    "synonyms": [
+     "家谱问题",
+     "寻亲",
+     "研究问题"
+    ]
+   },
+   "noun.ownFile": {
+    "term": "我的事务",
+    "synonyms": [
+     "我的文件",
+     "个人事务",
+     "纠纷",
+     "退款"
+    ]
+   },
+   "persona.investigator": {
+    "term": "调查员",
+    "synonyms": [
+     "调查人员",
+     "侦查员",
+     "调查"
+    ]
+   },
+   "persona.lawyer": {
+    "term": "律师或诉讼支持",
+    "synonyms": [
+     "律师",
+     "律所",
+     "律师助理",
+     "诉讼"
+    ]
+   },
+   "persona.journalist": {
+    "term": "记者或事实核查员",
+    "synonyms": [
+     "记者",
+     "事实核查",
+     "编辑部"
+    ]
+   },
+   "persona.researcher": {
+    "term": "研究人员",
+    "synonyms": [
+     "研究者",
+     "历史学者",
+     "学者"
+    ]
+   },
+   "persona.siu": {
+    "term": "保险调查员（SIU）",
+    "synonyms": [
+     "保险调查",
+     "反欺诈调查",
+     "SIU"
+    ]
+   },
+   "persona.forensicAccountant": {
+    "term": "法务会计师",
+    "synonyms": [
+     "法务会计",
+     "司法会计",
+     "审计师"
+    ]
+   },
+   "persona.compliance": {
+    "term": "合规或人力资源",
+    "synonyms": [
+     "合规",
+     "人力资源",
+     "HR",
+     "人事"
+    ]
+   },
+   "persona.genealogist": {
+    "term": "家谱研究者",
+    "synonyms": [
+     "家谱",
+     "族谱",
+     "家族史"
+    ]
+   },
+   "persona.individual": {
+    "term": "处理个人事务的人",
+    "synonyms": [
+     "个人",
+     "私人",
+     "个人事务"
+    ]
+   },
+   "persona.contentCreator": {
+    "term": "作者或内容创作者",
+    "synonyms": [
+     "作者",
+     "写作者",
+     "内容创作者"
+    ]
+   },
+   "issue.investigation": {
+    "term": "指控",
+    "synonyms": [
+     "投诉事项",
+     "举报"
+    ]
+   },
+   "issue.lawyer": {
+    "term": "争议点",
+    "synonyms": [
+     "争点",
+     "法律问题"
+    ]
+   },
+   "issue.journalist": {
+    "term": "说法",
+    "synonyms": [
+     "声称",
+     "断言"
+    ]
+   },
+   "issue.siu": {
+    "term": "风险信号",
+    "synonyms": [
+     "可疑迹象",
+     "危险信号",
+     "红旗"
+    ]
+   },
+   "issue.researcher": {
+    "term": "疑点",
+    "synonyms": [
+     "关切",
+     "异议"
+    ]
+   },
+   "issue.genealogist": {
+    "term": "研究问题",
+    "synonyms": [
+     "问题"
+    ]
+   },
+   "issue.individual": {
+    "term": "要点",
+    "synonyms": [
+     "事项",
+     "点"
+    ]
+   },
+   "issue.forensicAccountant": {
+    "term": "问题",
+    "synonyms": [
+     "核查问题",
+     "审查问题"
+    ]
+   },
+   "area.cases": {
+    "term": "案件",
+    "synonyms": [
+     "案件列表",
+     "案子"
+    ]
+   },
+   "area.evidence": {
+    "term": "证据",
+    "synonyms": [
+     "文稿",
+     "文件",
+     "材料"
+    ]
+   },
+   "area.search": {
+    "term": "搜索",
+    "synonyms": [
+     "查找",
+     "提问"
+    ]
+   },
+   "area.outputs": {
+    "term": "成果",
+    "synonyms": [
+     "输出",
+     "导出",
+     "工作成果"
+    ]
+   },
+   "area.moreTools": {
+    "term": "其他全部",
+    "synonyms": [
+     "更多工具",
+     "更多"
+    ]
+   },
+   "dest.work": {
+    "term": "专业工作",
+    "synonyms": [
+     "工作",
+     "职业任务"
+    ]
+   },
+   "dest.workCenter": {
+    "term": "工作中心",
+    "synonyms": [
+     "Work Center",
+     "引导流程",
+     "工作流程"
+    ]
+   },
+   "dest.ask": {
+    "term": "提问",
+    "synonyms": [
+     "问答",
+     "询问"
+    ]
+   },
+   "dest.audit": {
+    "term": "审计",
+    "synonyms": [
+     "审计记录",
+     "保管记录",
+     "日志"
+    ]
+   },
+   "concept.map": {
+    "term": "案件图谱",
+    "synonyms": [
+     "图谱",
+     "地图",
+     "关系图"
+    ]
+   },
+   "concept.inspector": {
+    "term": "检查器",
+    "synonyms": [
+     "详情面板",
+     "侧边栏"
+    ]
+   },
+   "concept.receipt": {
+    "term": "凭证",
+    "synonyms": [
+     "导出凭证",
+     "回执",
+     "证明"
+    ]
+   },
+   "concept.custody": {
+    "term": "保管链",
+    "synonyms": [
+     "证据保管链",
+     "监管链"
+    ]
+   },
+   "concept.exhibit": {
+    "term": "证物",
+    "synonyms": [
+     "证据编号",
+     "附件"
+    ]
+   },
+   "concept.privilege": {
+    "term": "特权",
+    "synonyms": [
+     "律师-客户特权",
+     "保密特权",
+     "受特权保护"
+    ]
+   },
+   "concept.workingCountry": {
+    "term": "默认工作国家/地区",
+    "synonyms": [
+     "工作国家",
+     "国家/地区",
+     "国家"
+    ]
+   },
+   "concept.generalWorkflow": {
+    "term": "通用流程",
+    "synonyms": [
+     "通用工作流程",
+     "标准流程"
+    ]
+   },
+   "concept.assignment": {
+    "term": "工作类型",
+    "synonyms": [
+     "任务类型",
+     "业务类型"
+    ]
+   },
+   "concept.profession": {
+    "term": "职业",
+    "synonyms": [
+     "身份",
+     "职业类别"
+    ]
+   },
+   "concept.stage": {
+    "term": "阶段",
+    "synonyms": [
+     "状态",
+     "进度"
+    ]
+   }
+  },
+  "zh-Hant": {
+   "noun.case": {
+    "term": "案件",
+    "synonyms": [
+     "調查",
+     "案子",
+     "個案"
+    ]
+   },
+   "noun.matter": {
+    "term": "委任案件",
+    "synonyms": [
+     "案件",
+     "法律事務",
+     "卷宗"
+    ]
+   },
+   "noun.story": {
+    "term": "報導",
+    "synonyms": [
+     "新聞報導",
+     "稿件",
+     "查核"
+    ]
+   },
+   "noun.project": {
+    "term": "專案",
+    "synonyms": [
+     "研究專案",
+     "研究",
+     "計畫"
+    ]
+   },
+   "noun.claim": {
+    "term": "理賠案",
+    "synonyms": [
+     "理賠",
+     "保險理賠",
+     "轉介案",
+     "SIU"
+    ]
+   },
+   "noun.engagement": {
+    "term": "委託案",
+    "synonyms": [
+     "委託",
+     "委任",
+     "鑑識會計案"
+    ]
+   },
+   "noun.researchCase": {
+    "term": "研究案",
+    "synonyms": [
+     "族譜研究",
+     "家族問題",
+     "研究問題"
+    ]
+   },
+   "noun.ownFile": {
+    "term": "我的卷宗",
+    "synonyms": [
+     "卷宗",
+     "我的案件",
+     "爭議",
+     "退款"
+    ]
+   },
+   "persona.investigator": {
+    "term": "調查人員",
+    "synonyms": [
+     "調查員",
+     "偵查人員",
+     "調查"
+    ]
+   },
+   "persona.lawyer": {
+    "term": "律師或訴訟支援",
+    "synonyms": [
+     "律師",
+     "法務助理",
+     "律師事務所",
+     "訴訟"
+    ]
+   },
+   "persona.journalist": {
+    "term": "記者或事實查核員",
+    "synonyms": [
+     "記者",
+     "事實查核",
+     "新聞編輯"
+    ]
+   },
+   "persona.researcher": {
+    "term": "研究人員",
+    "synonyms": [
+     "研究者",
+     "歷史學者",
+     "學者"
+    ]
+   },
+   "persona.siu": {
+    "term": "保險調查人員（SIU）",
+    "synonyms": [
+     "保險調查",
+     "詐欺調查",
+     "SIU"
+    ]
+   },
+   "persona.forensicAccountant": {
+    "term": "鑑識會計師",
+    "synonyms": [
+     "鑑識會計",
+     "會計師",
+     "查帳"
+    ]
+   },
+   "persona.compliance": {
+    "term": "法遵或人資",
+    "synonyms": [
+     "法遵",
+     "法令遵循",
+     "人資",
+     "人力資源"
+    ]
+   },
+   "persona.genealogist": {
+    "term": "族譜研究者",
+    "synonyms": [
+     "族譜",
+     "家譜",
+     "家族史"
+    ]
+   },
+   "persona.individual": {
+    "term": "處理個人事務的使用者",
+    "synonyms": [
+     "個人",
+     "私人事務",
+     "自己的事"
+    ]
+   },
+   "persona.contentCreator": {
+    "term": "作家或內容創作者",
+    "synonyms": [
+     "作家",
+     "內容創作者",
+     "寫作者"
+    ]
+   },
+   "issue.investigation": {
+    "term": "指控",
+    "synonyms": [
+     "指控事項",
+     "檢舉內容"
+    ]
+   },
+   "issue.lawyer": {
+    "term": "爭點",
+    "synonyms": [
+     "爭議點",
+     "法律問題"
+    ]
+   },
+   "issue.journalist": {
+    "term": "說法",
+    "synonyms": [
+     "主張",
+     "陳述",
+     "待查核說法"
+    ]
+   },
+   "issue.siu": {
+    "term": "警訊",
+    "synonyms": [
+     "危險訊號",
+     "可疑跡象",
+     "紅旗"
+    ]
+   },
+   "issue.researcher": {
+    "term": "疑慮",
+    "synonyms": [
+     "問題",
+     "質疑"
+    ]
+   },
+   "issue.genealogist": {
+    "term": "研究問題",
+    "synonyms": [
+     "族譜問題"
+    ]
+   },
+   "issue.individual": {
+    "term": "要點",
+    "synonyms": [
+     "重點",
+     "問題"
+    ]
+   },
+   "issue.forensicAccountant": {
+    "term": "問題",
+    "synonyms": [
+     "查核問題",
+     "疑點"
+    ]
+   },
+   "area.cases": {
+    "term": "案件",
+    "synonyms": [
+     "案件列表",
+     "所有案件"
+    ]
+   },
+   "area.evidence": {
+    "term": "證據",
+    "synonyms": [
+     "文件",
+     "證物",
+     "資料"
+    ]
+   },
+   "area.search": {
+    "term": "搜尋",
+    "synonyms": [
+     "尋找",
+     "提問"
+    ]
+   },
+   "area.outputs": {
+    "term": "成果",
+    "synonyms": [
+     "輸出",
+     "匯出項目",
+     "工作成果"
+    ]
+   },
+   "area.moreTools": {
+    "term": "其他所有功能",
+    "synonyms": [
+     "更多工具",
+     "更多"
+    ]
+   },
+   "dest.work": {
+    "term": "專業工作",
+    "synonyms": [
+     "工作",
+     "職務工作",
+     "Jobs"
+    ]
+   },
+   "dest.workCenter": {
+    "term": "工作中心",
+    "synonyms": [
+     "Work Center",
+     "引導式流程",
+     "工作流程"
+    ]
+   },
+   "dest.ask": {
+    "term": "提問",
+    "synonyms": [
+     "發問",
+     "問問題"
+    ]
+   },
+   "dest.audit": {
+    "term": "稽核",
+    "synonyms": [
+     "稽核紀錄",
+     "保管紀錄",
+     "紀錄"
+    ]
+   },
+   "concept.map": {
+    "term": "案件圖",
+    "synonyms": [
+     "圖譜",
+     "關係圖",
+     "地圖"
+    ]
+   },
+   "concept.inspector": {
+    "term": "檢閱器",
+    "synonyms": [
+     "詳細資訊面板",
+     "側邊面板"
+    ]
+   },
+   "concept.receipt": {
+    "term": "收據",
+    "synonyms": [
+     "匯出收據",
+     "證明",
+     "憑證"
+    ]
+   },
+   "concept.custody": {
+    "term": "證據保管鏈",
+    "synonyms": [
+     "保管鏈",
+     "Chain of Custody",
+     "監管鏈"
+    ]
+   },
+   "concept.exhibit": {
+    "term": "證物",
+    "synonyms": [
+     "附件",
+     "證物編號"
+    ]
+   },
+   "concept.privilege": {
+    "term": "保密特權",
+    "synonyms": [
+     "律師與客戶保密特權",
+     "特權",
+     "機密"
+    ]
+   },
+   "concept.workingCountry": {
+    "term": "預設工作國家",
+    "synonyms": [
+     "工作國家",
+     "國家"
+    ]
+   },
+   "concept.generalWorkflow": {
+    "term": "一般工作流程",
+    "synonyms": [
+     "通用流程",
+     "標準流程"
+    ]
+   },
+   "concept.assignment": {
+    "term": "任務類型",
+    "synonyms": [
+     "工作類型",
+     "任務"
+    ]
+   },
+   "concept.profession": {
+    "term": "職業",
+    "synonyms": [
+     "專業",
+     "職業類別"
+    ]
+   },
+   "concept.stage": {
+    "term": "階段",
+    "synonyms": [
+     "狀態",
+     "進度"
+    ]
+   }
+  }
+ }
+}

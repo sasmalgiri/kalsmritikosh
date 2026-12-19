@@ -71,7 +71,36 @@ public nonisolated enum SOPHandbook {
                 out += "\n"
             }
         }
+        out += procedurePacks(now: now)
         out += ComplianceBoard.markdown(now: now)
         return out
+    }
+
+    /// CS4 — the country procedure packs this build carries, each with the same statement a case under it shows (live gate,
+    /// report, certificate), its rules by class, and the general workflow for every other combination.
+    public static func procedurePacks(now: Date, library: ProcedurePackLibrary = .bundled) -> String {
+        L10n.withLanguage(.en) {
+            var out = "## Country procedures\n\n"
+            out += "Every combination of country, jurisdiction, profession and assignment without a pack below follows the general workflow; "
+                + "no other country's rules or deadlines are applied. The published list is docs/localization/COUNTRY_WORKFLOW_COVERAGE.md.\n\n"
+            for p in library.packs.sorted(by: { ($0.packID, $0.version) < ($1.packID, $1.version) }) {
+                out += "### \(p.name.english) — edition \(p.version)\n\n"
+                out += CaseProcedureStatement.pack(p, assignmentID: p.scope.assignments.first) + "\n\n"
+                let state = p.outdated(at: now).map { _ in "not in force on this date (the general workflow is used)" } ?? "in force"
+                out += "Effective from \(CaseProcedureStatement.day(p.effectiveFrom))\(p.effectiveUntil.map { " until " + CaseProcedureStatement.day($0) } ?? ""); "
+                    + "review due \(CaseProcedureStatement.day(p.reviewDue)); \(state). Maintainer: \(p.maintainer).\n\n"
+                for c in ProcedureRuleClass.allCases {
+                    let rules = p.rules.filter { $0.ruleClass == c }
+                    guard !rules.isEmpty else { continue }
+                    out += "**\(c.label)**\n"
+                    for r in rules {
+                        out += "- `\(r.id)` v\(r.version) — \(r.text.english) Authority: \(r.authority.english). Effect: \(r.effect.english) Exceptions: \(r.exceptionPolicy.english)\n"
+                    }
+                    out += "\n"
+                }
+                out += "Sources:\n" + p.sources.map { "- \($0.title)" + ($0.url.map { " — \($0)" } ?? "") }.joined(separator: "\n") + "\n\n"
+            }
+            return out
+        }
     }
 }

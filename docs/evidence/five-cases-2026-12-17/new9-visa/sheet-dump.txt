@@ -1,0 +1,102 @@
+AXStaticText|||Ask about “EDCA / NDCA — Abhijit Prasad of Tracy, H-1B visa fraud with forged Cisco documen”|
+AXButton||Open in Search||
+AXButton||Done||case.ask.done
+AXStaticText|||Ask|
+AXStaticText|||Answers come only from your documents — every statement shows its source|
+AXButton||Information about How answers work||info
+AXButton||History||
+AXButton||Reference shelf||
+AXButton||New||
+AXStaticText|||Answers are reconstructed from your documents and can contain mistakes — always check them against the cited sources.|
+AXImage||Sparkle||sparkles
+AXStaticText|||9:22 AM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||AI's conclusion: Prasad filed H-1B petitions falsely claiming the foreign workers had work projects in California, including at Cisco. He backed them with forged Cisco documents and used a Cisco employee's digital signature to make a fake contract that won two visas. The indictment says only that he used the identity of "a real person". No document names that person, and none states that this person is the Cisco employee.  Checked statements: Prasad was charged with 31 counts of visa fraud and two counts of aggravated identity theft. The indictment alleged Prasad filed 31 H-1B petitions with false statements about purported work projects in California. The indictment alleged he obtained two H-1B visas by fraud and false statements. The indictment alleged he used the identity of a real person, who is not named, to carry out the scheme. At trial, the evidence covered 19 false H-1B petitions, including ones naming Cisco Systems as the work location. Cisco did not expect the beneficiaries to actually work at Cisco on an existing project. Prasad knowingly submitted forged Cisco documents to USCIS. He used the digital signature of a Cisco employee, who is not named and was not authorized to sign Cisco employment documents. He obtained two H-1B visas with a fraudulent document presented as a fully executed Cisco contract. He was convicted of 19 visa fraud counts, two counts of fraudulent obtainment of foreign visas and two counts of aggravated identity theft.|
+AXStaticText|||AI's conclusion: Prasad filed H-1B petitions falsely claiming the foreign workers had work projects in California, including at Cisco. He backed them with forged Cisco documents and used a Cisco employee's digital signature to make a fake contract that won two visas. The indictment says only that he used the identity of "a real person". No document names that person, and none states that this person is the Cisco employee.  Checked statements: Prasad was charged with 31 counts of visa fraud and two counts of aggravated identity theft. The indictment alleged Prasad filed 31 H-1B petitions with false statements about purported work projects in California. The indictment alleged he obtained two H-1B visas by fraud and false statements. The indictment alleged he used the identity of a real person, who is not named, to carry out the scheme. At trial, the evidence covered 19 false H-1B petitions, including ones naming Cisco Systems as the work location. Cisco did not expect the beneficiaries to actually work at Cisco on an existing project. Prasad knowingly submitted forged Cisco documents to USCIS. He used the digital signature of a Cisco employee, who is not named and was not authorized to sign Cisco employment documents. He obtained two H-1B visas with a fraudulent document presented as a fully executed Cisco contract. He was convicted of 19 visa fraud counts, two counts of fraudulent obtainment of foreign visas and two counts of aggravated identity theft.|
+AXStaticText|||Confidence: strong · sources: 3|
+AXStaticText|||Evidence|ask.evidence
+AXStaticText|||The full confidence details were not produced for this answer.|ask.evidence
+AXStaticText|||• “charging him with 31 counts of visa fraud and two counts of aggravated identity theft” — prasad-2016-12-23-doj-edca-press-release.txt • “Prasad filed 31 petitions for H-1B nonimmigrant visas containing false statements, made under penalty of perjury, as to purported work projects to be performed at various locations in California” — prasad-2016-12-23-doj-edca-press-release.txt • “Prasad obtained two H-1B visas procured by fraud and false statements” — prasad-2016-12-23-doj-edca-press-release.txt • “used the means of identification of a real person to effectuate his visa fraud scheme” — prasad-2016-12-23-doj-edca-press-release.txt • “Prasad filed 19 petitions for H-1B nonimmigrant visas containing false statements, made under penalty of perjury, as to purported work projects to be performed at locations in California, including Cisco Systems” — prasad-2019-08-05-doj-edca-press-release.txt • “Cisco had no expectation that the foreign workers who were the beneficiaries of the visa petitions would actually work at Cisco on an existing work project” — prasad-2019-08-05-doj-edca-press-release.txt • “the defendant knowingly submitted forged Cisco documents to United States Citizenship and Immigration Services” — prasad-2019-08-05-doj-edca-press-release.txt • “Prasad fraudulently used the digital signature of a Cisco employee, who was not authorized to sign Cisco employment documents” — prasad-2019-08-05-doj-edca-press-release.txt • “Prasad obtained two of the H-1B visas using this fraudulent document that purports to be a fully executed Cisco contract.” — prasad-2019-08-05-doj-edca-press-release.txt • “19 counts of visa fraud, two counts of fraudulent obtainment of foreign visas, and two counts of aggravated identity theft” — prasad-2019-12-18-doj-ndca-press-release.txt  (Read by AI from the whole case — all 4 documents — every quote checked against its source.)  ⚠ Contradictions:   - Doc 2 reports 21 counts of visa fraud; Doc 4 reports 19 counts of visa fraud plus two counts of fraudulent obtainment of foreign visas. Likely the same 21 counts classified differently (scope), but the verdict form should confirm. (found by AI, quote checked)|ask.evidence
+AXStaticText|||• “charging him with 31 counts of visa fraud and two counts of aggravated identity theft” — prasad-2016-12-23-doj-edca-press-release.txt • “Prasad filed 31 petitions for H-1B nonimmigrant visas containing false statements, made under penalty of perjury, as to purported work projects to be performed at various locations in California” — prasad-2016-12-23-doj-edca-press-release.txt • “Prasad obtained two H-1B visas procured by fraud and false statements” — prasad-2016-12-23-doj-edca-press-release.txt • “used the means of identification of a real person to effectuate his visa fraud scheme” — prasad-2016-12-23-doj-edca-press-release.txt • “Prasad filed 19 petitions for H-1B nonimmigrant visas containing false statements, made under penalty of perjury, as to purported work projects to be performed at locations in California, including Cisco Systems” — prasad-2019-08-05-doj-edca-press-release.txt • “Cisco had no expectation that the foreign workers who were the beneficiaries of the visa petitions would actually work at Cisco on an existing work project” — prasad-2019-08-05-doj-edca-press-release.txt • “the defendant knowingly submitted forged Cisco documents to United States Citizenship and Immigration Services” — prasad-2019-08-05-doj-edca-press-release.txt • “Prasad fraudulently used the digital signature of a Cisco employee, who was not authorized to sign Cisco employment documents” — prasad-2019-08-05-doj-edca-press-release.txt • “Prasad obtained two of the H-1B visas using this fraudulent document that purports to be a fully executed Cisco contract.” — prasad-2019-08-05-doj-edca-press-release.txt • “19 counts of visa fraud, two counts of fraudulent obtainment of foreign visas, and two counts of aggravated identity theft” — prasad-2019-12-18-doj-ndca-press-release.txt  (Read by AI from the whole case — all 4 documents — every quote checked against its source.)  ⚠ Contradictions:   - Doc 2 reports 21 counts of visa fraud; Doc 4 reports 19 counts of visa fraud plus two counts of fraudulent obtainment of foreign visas. Likely the same 21 counts classified differently (scope), but the verdict form should confirm. (found by AI, quote checked)|
+AXScrollArea||||ask.evidence
+AXButton||Source 1: prasad-2016-12-23-doj-edca-press-release.txt. Opens at the quoted passage.||
+AXButton||Source 2: prasad-2019-08-05-doj-edca-press-release.txt. Opens at the quoted passage.||
+AXButton||Source 3: prasad-2019-12-18-doj-ndca-press-release.txt. Opens at the quoted passage.||
+AXStaticText|||Confidence: strong · Evidence: passages 10, files 3 · Conflicts: 1|ask.evidence
+AXStaticText|||Confidence: strong · Evidence: passages 10, files 3 · Conflicts: 1|
+AXButton||Show 1 conflict found by AI||ask.evidence
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||3 documents cited · 3 distinct origins after copies, 3 documents cited., Distinct origins are not proven independent: separate documents can still repeat one original account., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXStaticText|||5 passages may contradict this answer — check them|ask.evidence
+AXStaticText|||“Tracy Resident Indicted for over 30 Counts of “H-1B” Visa Fraud and 2 Counts of Aggravated Identity Theft U.S.”|ask.evidence
+AXStaticText|||“Tracy Resident Indicted for over 30 Counts of “H-1B” Visa Fraud and 2 Counts of Aggravated Identity Theft U.S.”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“Tracy Resident Sentenced to 3 Years in Prison for “H-1B” Visa Fraud and Aggravated Identity Theft U.S.”|ask.evidence
+AXStaticText|||“Tracy Resident Sentenced to 3 Years in Prison for “H-1B” Visa Fraud and Aggravated Identity Theft U.S.”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“Tracy Resident Convicted of 21 Counts of “H-1B” Visa Fraud and Two Counts of Aggravated Identity Theft U.S.”|ask.evidence
+AXStaticText|||“Tracy Resident Convicted of 21 Counts of “H-1B” Visa Fraud and Two Counts of Aggravated Identity Theft U.S.”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“Tracy Resident Sentenced To Three Years In Prison For “H-1B” Visa Fraud And Aggravated Identity Theft U.S.”|ask.evidence
+AXStaticText|||“Tracy Resident Sentenced To Three Years In Prison For “H-1B” Visa Fraud And Aggravated Identity Theft U.S.”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||““Homeland Security Investigations remains laser focused to conduct document and benefit fraud investigations, arresting and bringing to justice individuals, like Prasad, who seek to undermine and abuse the laws of the United States,” said Tatum King, special agent in charge of Homeland Security Investigations (San Francisco and Northern California).”|ask.evidence
+AXStaticText|||““Homeland Security Investigations remains laser focused to conduct document and benefit fraud investigations, arresting and bringing to justice individuals, like Prasad, who seek to undermine and abuse the laws of the United States,” said Tatum King, special agent in charge of Homeland Security Investigations (San Francisco and Northern California).”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What else do the documents say about Matthew Perlman?||ask.followUps
+AXButton||Who at Benefit Fraud Task Force is involved, and how?||ask.followUps
+AXButton||What happened before and after Prasad, 52, was found guilty by a jury on August 5, 2019, of…?||ask.followUps
+AXButton||Show the timeline of these events||ask.followUps
+AXStaticText|||What was the name of Prasad's company, and how much did he charge the H-1B workers?|
+AXStaticText|||What was the name of Prasad's company, and how much did he charge the H-1B workers?|
+AXStaticText|||9:23 AM|
+AXImage||Sparkle||sparkles
+AXStaticText|||9:23 AM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 4|
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 4|
+AXImage||Answer status: Not found||questionmark.circle
+AXStaticText|||Answer status: Not found|
+AXStaticText|||Evidence|ask.evidence
+AXScrollArea||||ask.evidence
+AXButton||Source 1: prasad-2019-12-18-doj-ndca-press-release.txt. Opens at the quoted passage.||
+AXButton||Source 2: prasad-2016-12-23-doj-edca-press-release.txt. Opens at the quoted passage.||
+AXButton||Source 3: prasad-2019-08-05-doj-edca-press-release.txt. Opens at the quoted passage.||
+AXButton||Source 4: prasad-2019-12-18-doj-edca-press-release.txt. Opens at the quoted passage.||
+AXImage||Question Mark In A Circle||ask.evidence
+AXStaticText|||Not found|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 5, files 4 · Conflicts: 0|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 5, files 4 · Conflicts: 0|
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||4 documents cited · 4 distinct origins after copies, 4 documents cited., Distinct origins are not proven independent: separate documents can still repeat one original account., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What evidence is still missing about What was the name of Prasad's company, and how much did he c?||ask.followUps
+AXButton||What else do the documents say about David Anderson?||ask.followUps
+AXButton||Who at Benefit Fraud Task Force is involved, and how?||ask.followUps
+AXButton||What happened before and after Prasad, 52, was found guilty by a jury on August 5, 2019, of…?||ask.followUps
+AXScrollBar|||0.9513379369874838|
+AXValueIndicator|||0.9513379369874838|
+AXTextField||||ask.question|Ask about this case — for example: Who approved the change to the delivery date?
+AXButton||Attach files||
+AXButton||Help for Save question||questionmark.circle.fill
+AXButton||Bookmark||
+AXButton||Help for Investigate||questionmark.circle.fill
+AXButton||Investigate question||
+AXButton||Help for Send||questionmark.circle.fill
+AXButton||Send question||arrow.up

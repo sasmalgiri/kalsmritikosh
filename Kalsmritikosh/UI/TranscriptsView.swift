@@ -11,6 +11,7 @@
 //
 
 import SwiftUI
+import os
 import AVFoundation
 #if canImport(AppKit)
 import AppKit
@@ -24,13 +25,15 @@ public struct TranscriptsView: View {
     @State private var selected: FileRecord?
     @State private var segments: [TranscriptSegment] = []
     @State private var searchText = ""
+    /// Speed PERF-31 (owner 2026-11-23) — not tested yet. The segments matching `searchText`, read in SQL (nil: none read).
+    @State private var matched: (query: String, segments: [TranscriptSegment])?
     @State private var transcribing = false
     @State private var status: String?
     @State private var player: AVPlayer?
     @State private var renameFrom = ""
     @State private var renameTo = ""
 
-    private let mediaTypes: Set<SourceType> = [.mp3, .wav, .m4a, .aac, .mp4, .mov]
+    private let mediaTypes: Set<SourceType> = [.mp3, .wav, .m4a, .aac, .mp4, .mov, .avi, .mkv, .webm]
 
     public init() {}
 
@@ -42,6 +45,7 @@ public struct TranscriptsView: View {
         }
         .background(AuroraBackdrop(intensity: 0.5))
         .task { await reloadSources() }
+        .task(id: searchKey) { await searchSegments() }
     }
 
     // MARK: - Source list
@@ -61,7 +65,7 @@ public struct TranscriptsView: View {
                 VStack(spacing: 8) {
                     Image(systemName: "waveform.slash").scaledFont(28, relativeTo: .largeTitle).foregroundStyle(.secondary)
                     Text("No audio or video sources").font(.callout).foregroundStyle(.secondary)
-                    Text("Ingest an audio/video file, then transcribe it here.")
+                    Text("Add an audio or video file in Sources, then transcribe it here.")
                         .font(.caption2).foregroundStyle(.tertiary).multilineTextAlignment(.center)
                 }
                 .padding(20).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -82,7 +86,7 @@ public struct TranscriptsView: View {
             select(file)
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: file.sourceType == .mp4 || file.sourceType == .mov ? "film" : "waveform")
+                Image(systemName: file.sourceType.category == .video ? "film" : "waveform")
                     .foregroundStyle(.tint).frame(width: 18)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(file.url.lastPathComponent).font(.caption.weight(.medium)).lineLimit(1)
@@ -164,7 +168,7 @@ public struct TranscriptsView: View {
         VStack(spacing: 10) {
             Image(systemName: "waveform.badge.mic").scaledFont(30, relativeTo: .largeTitle).foregroundStyle(.tint)
             Text("Not transcribed yet").font(.callout.weight(.medium))
-            Text("Transcription runs on-device and produces timecoded lines you can search, play, and quote. It does not run during ingest.")
+            Text("Transcription runs on-device and produces timecoded lines you can search, play, and quote. It does not run while documents are being read.")
                 .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 420)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -242,7 +246,25 @@ public struct TranscriptsView: View {
     private var filteredSegments: [TranscriptSegment] {
         let q = searchText.trimmingCharacters(in: .whitespaces).lowercased()
         guard !q.isEmpty else { return segments }
+        if let matched, matched.query == q { return matched.segments }
         return segments.filter { $0.text.lowercased().contains(q) }
+    }
+
+    private var searchKey: String { (selected?.id.uuidString ?? "") + "|" + searchText + "|\(segments.count)" }
+
+    /// Speed PERF-31 (owner 2026-11-23) — not tested yet. The search runs in SQL a moment after typing stops.
+    private func searchSegments() async {
+        let q = searchText.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !q.isEmpty, let file = selected, let repo = appState.transcripts else { matched = nil; return }
+        try? await Task.sleep(for: .milliseconds(200))
+        if Task.isCancelled { return }   // the next keystroke started another search
+        do {
+            let found = try await repo.segments(forSource: file.id, containing: q)
+            matched = (q, found)
+        } catch {
+            KalsmritikoshLog.ui.error("Transcript search failed: \(String(describing: error), privacy: .private)")
+            matched = nil
+        }
     }
 
     // MARK: - Actions
@@ -274,13 +296,13 @@ public struct TranscriptsView: View {
     }
 
     private func transcribe(_ file: FileRecord) async {
-        await MainActor.run { transcribing = true; status = "Transcribing on-device…" }
+        await MainActor.run { transcribing = true; status = String(localized: "Transcribing on-device…", bundle: L10n.bundle) }
         defer { Task { @MainActor in transcribing = false } }
         let engine = SpeechTranscriber()
         do {
             let asr = try await engine.transcribeSegments(audioAt: file.url)
             guard !asr.isEmpty else {
-                await MainActor.run { status = "No speech recognized (or timings unavailable for this file)." }
+                await MainActor.run { status = String(localized: "No speech recognized (or timings unavailable for this file).", bundle: L10n.bundle) }
                 return
             }
             let now = Date()
@@ -292,11 +314,11 @@ public struct TranscriptsView: View {
                 )
             }
             try await appState.transcripts?.replaceSegments(forSource: file.id, segs)
-            await MainActor.run { status = "Transcribed \(segs.count) segments." }
+            await MainActor.run { status = String(localized: "Transcribed \(segs.count) segments.", bundle: L10n.bundle) }
             await loadSegments(file)
             await reloadSources()
         } catch {
-            await MainActor.run { status = "Transcription failed: \(error.localizedDescription)" }
+            await MainActor.run { status = String(localized: "Transcription failed: \(error.localizedDescription)", bundle: L10n.bundle) }
         }
     }
 
@@ -341,25 +363,33 @@ public struct TranscriptsView: View {
         )
         let doc = ExportableDocument(
             title: "Quotes — \(source)",
-            subtitle: "\(quotes.count) marked quote(s) with timecodes",
+            subtitle: "\(quotes.count) marked quote(s) with timecodes",   // l10n-exempt: exported deliverable content
             table: ExportTable(title: "Quotes", columns: ["Time", "Speaker", "Quote"], rows: rows),
             citations: citations,
             citationStyle: .general,
             manifest: manifest
         )
-        let text = WorkProductExporter.render(doc, as: .markdown)
+        let rendered = WorkProductExporter.render(doc, as: .markdown)
+        // Practitioner review 2026-11-02 — protected source identities never leave in a quote export.
+        let text: String
+        switch await appState.protectedExportText(rendered) {
+        case .success(let safe): text = safe
+        case .failure(let refusal): await MainActor.run { refusal.present() }; return
+        }
         #if canImport(AppKit)
         let panel = NSSavePanel()
         panel.nameFieldStringValue = "quotes-\(file.url.deletingPathExtension().lastPathComponent).md"
         guard panel.runModal() == .OK, let url = panel.url else {
-            await MainActor.run { status = "Export cancelled." }
+            await MainActor.run { status = String(localized: "Export cancelled.", bundle: L10n.bundle) }
             return
         }
-        do {
-            try text.write(to: url, atomically: true, encoding: .utf8)
-            await MainActor.run { status = "Exported \(quotes.count) quotes to \(url.lastPathComponent)." }
-        } catch {
-            await MainActor.run { status = "Export failed: \(error.localizedDescription)" }
+        // Deep dive batch 4: checked again at write — a source protected while the panel was open still stops the file.
+        switch await ProtectedExport.writeRechecked(text, to: url, refuseIfPresent: false, names: { try await appState.protectedNamesNow() }) {
+        case .success:
+            await MainActor.run { status = String(localized: "Exported \(quotes.count) quotes to \(url.lastPathComponent).", bundle: L10n.bundle) }
+        case .failure(let refusal):
+            KalsmritikoshLog.ui.error("Quote export refused at write")
+            await MainActor.run { status = refusal.reason }
         }
         #endif
     }

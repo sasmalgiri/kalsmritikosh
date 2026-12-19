@@ -41,9 +41,13 @@ public struct ProcessActivity: Identifiable, Sendable, Hashable {
     }
 
     /// Estimated seconds remaining, from the rate so far. nil until there's
-    /// enough signal (>2% done) or when indeterminate/finished.
+    /// enough signal (>2% done) or when indeterminate/finished. Coarse work (under 20
+    /// units, e.g. Auto-fill's four steps of very unequal length) needs two finished
+    /// units first: the investigator's run of 2026-12-16 saw "~35:59 left" from the
+    /// first step of a job that finished in about 90 seconds.
     public func etaSeconds(now: Date = Date()) -> TimeInterval? {
-        guard finishedAt == nil, let f = fraction, f > 0.02 else { return nil }
+        guard finishedAt == nil, let total = unitsTotal, total > 0, let f = fraction, f > 0.02 else { return nil }
+        if total < 20, unitsDone < 2 { return nil }
         let e = elapsed(now: now)
         return max(0, e / f - e)
     }

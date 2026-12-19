@@ -3,8 +3,8 @@
 //  Kalsmritikosh
 //
 //  The landing surface (mirrors ReCreateHistory's HomeScreen): a hero, an
-//  "add documents" call-to-action, and the 5 persona cards — each a use-case
-//  lens with example questions and the screens that matter most for it.
+//  "add documents" call-to-action, and — until a profession is chosen — the one chooser of the professions
+//  (the same as the introduction and Settings ▸ Your work; L8, 2026-12-07).
 //
 
 import SwiftUI
@@ -21,6 +21,9 @@ public struct HomeView: View {
     private let columns = [GridItem(.adaptive(minimum: 300), spacing: 16)]
     /// Chosen persona (shared with the sidebar). Empty → show the chooser.
     @AppStorage("kalsmritikosh.persona") private var personaID: String = ""
+    /// Persona walk 2026-12-07: the two ways into the work in the person's own words ("Start a matter").
+    @AppStorage(WorkProfile.personaKey, store: AppDefaults.store) private var workPersonaRaw = ""
+    private var words: ShellWords { _ = workPersonaRaw; return .current() }
     /// Filters the persona's work cards.
     @State private var workSearch: String = ""
     /// Data-grounded suggestions derived from the user's own ledger.
@@ -31,12 +34,12 @@ public struct HomeView: View {
             VStack(alignment: .leading, spacing: 20) {
                 hero
                 if personaID.isEmpty {
-                    // No focus chosen yet — offer the persona lenses to pick from.
-                    Text("Pick the lens that fits your work.")
-                        .font(.caption).foregroundStyle(.secondary)
-                    LazyVGrid(columns: columns, spacing: 16) {
-                        ForEach(GuideContent.personas) { personaCard($0) }
-                    }
+                    // No focus chosen yet. L8 (one count everywhere): the same chooser as the introduction and
+                    // Settings ▸ Your work, with every profession offered — choosing one saves it (WorkProfile.choose
+                    // writes the focus this screen reads), and the workbench follows.
+                    YourWorkSection()
+                        .padding(14)
+                        .cardSurface(cornerRadius: 12)
                 } else {
                     workbench
                 }
@@ -96,7 +99,7 @@ public struct HomeView: View {
                 Text("Questions from your archive")
                     .font(.subheadline.weight(.semibold))
             }
-            Text("Grounded in what your documents actually contain — tap to ask.")
+            Text("Answers come only from what your documents say — tap to ask.")
                 .font(.caption2).foregroundStyle(.secondary)
             ForEach(suggestions) { s in
                 Button {
@@ -171,35 +174,20 @@ public struct HomeView: View {
                     Text("Investigations Made Easy")
                         .font(Theme.display(26, .bold))
                         .foregroundStyle(Theme.brandGradient())
-                    Text("Your documents, worked by the professional's own SOP — cited, evidence-gated, to the real deliverable.")
+                    Text("Ask your documents, see who paid whom and when, and export a report where every statement shows its source.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
             }
-            HStack(spacing: 10) {
-                Button {
-                    onNavigate(.sources)
-                } label: {
-                    Label("Add your documents", systemImage: "folder.badge.plus")
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(Theme.brand)
-
-                Button {
-                    onNavigate(.ask)
-                } label: {
-                    Label("Ask a question", systemImage: "bubble.left.and.text.bubble.right")
-                }
-                .buttonStyle(.bordered)
-
-                Button {
-                    onNavigate(.guide)
-                } label: {
-                    Label("Full guide", systemImage: "book")
-                }
-                .buttonStyle(.borderless)
+            // Investigator workflow review 2026-10-30, I9: the two ways into the work sit on the
+            // main surface — start a matter, or go back to one — before anything else.
+            // L8 (2026-12-08): in one row when they fit; stacked under each other at a larger text size or in a
+            // narrow window, so no button is cut off.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { heroActions }
+                VStack(alignment: .leading, spacing: 8) { heroActions }
             }
-            Text("Pick the lens that fits your work — every path answers only from what you ingest.")
+            Text("Answers come only from the documents you add — the same for every profession.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Divider()
@@ -207,10 +195,10 @@ public struct HomeView: View {
             // users voice about the incumbent tools (subscription shock,
             // cloud exposure, export lock-in, weeks-long learning curves).
             HStack(alignment: .top, spacing: 16) {
-                promise("lock.shield", "100% on your Mac",
-                        "Nothing ever leaves this computer — no cloud, no account, works offline forever.")
-                promise("creditcard", "Yours once",
-                        "One purchase. No subscription, no per-page fees, no surprise renewal.")
+                promise("lock.shield", "Private by default",
+                        "In Private mode your documents are read on this Mac and the app opens no connection for them. Online AI is optional — an AI plan or your own Anthropic key — and asks once per case before that case's documents go.")
+                promise("creditcard", "Four plans",
+                        "Workbench (14-day trial), AI Included, AI Pro or Highest Precision, monthly or yearly — all nine professions in each. Cancel any time; your work stays readable and exportable.")
                 promise("square.and.arrow.up", "No lock-in",
                         "Export everything — Word, Excel, PDF, CSV — any time. Your data stays yours.")
                 promise("checkmark.seal", "Answers you can check",
@@ -220,6 +208,52 @@ public struct HomeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
         .cardSurface(cornerRadius: 16, tint: Theme.brand)
+    }
+
+    /// Home's first buttons, in order: start, resume, add documents, ask, the guide (L2 surface counts:
+    /// LovableProgramTests.l2SurfaceCounts).
+    @ViewBuilder private var heroActions: some View {
+        Button {
+            // Love programme L1 (2026-12-06): one way to start — the same "New case…" sheet as Cases and the menu.
+            AppDefaults.store.set(true, forKey: FirstCaseEntry.pendingKey)
+            onNavigate(.cases)
+        } label: {
+            Label(words.startLabel, systemImage: "play.fill")
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(Theme.brand)
+        .help(words.noun.homeStartHelp())
+        .accessibilityIdentifier("home.startInvestigation")
+
+        Button {
+            onNavigate(.cases)
+        } label: {
+            Label(words.resumeLabel, systemImage: "folder.badge.person.crop")
+        }
+        .buttonStyle(.bordered)
+        .help(words.noun.homeResumeHelp())
+        .accessibilityIdentifier("home.resumeCase")
+
+        Button {
+            onNavigate(.sources)
+        } label: {
+            Label("Add your documents", systemImage: "folder.badge.plus")
+        }
+        .buttonStyle(.bordered)
+
+        Button {
+            onNavigate(.ask)
+        } label: {
+            Label("Ask a question", systemImage: "bubble.left.and.text.bubble.right")
+        }
+        .buttonStyle(.bordered)
+
+        Button {
+            onNavigate(.guide)
+        } label: {
+            Label("Full guide", systemImage: "book")
+        }
+        .buttonStyle(.borderless)
     }
 
     private func promise(_ icon: String, _ title: String, _ detail: String) -> some View {
@@ -232,90 +266,5 @@ public struct HomeView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func personaCard(_ p: GuidePersona) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // Tap the header to make this your focus (drives the workbench + the
-            // "For you" sidebar). Was display-only before.
-            Button {
-                withAnimation(Theme.springFast) { personaID = p.id }; ModulePreset.apply(persona: p.id)
-            } label: {
-                HStack(spacing: 10) {
-                    Text(p.emoji).scaledFont(26, relativeTo: .largeTitle)
-                    Text(p.title).font(.title3.weight(.semibold))
-                    Spacer(minLength: 0)
-                    Image(systemName: "checkmark.circle")
-                        .foregroundStyle(Theme.brand)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .help("Focus the app on this role")
-            Text(p.tagline)
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            // Example questions — click to open Ask.
-            VStack(alignment: .leading, spacing: 6) {
-                Text("TRY ASKING")
-                    .font(.caption2.weight(.heavy)).tracking(0.5)
-                    .foregroundStyle(.tertiary)
-                ForEach(p.examples.prefix(3), id: \.self) { q in
-                    Button {
-                        appState.pendingAskQuestion = q
-                        onNavigate(.ask)
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: "arrow.turn.down.right").font(.caption2).foregroundStyle(Theme.brand)
-                            Text(q).font(.caption).foregroundStyle(.primary)
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 0)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-
-            Divider()
-
-            // Key screens for this persona.
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(p.keyScreens, id: \.label) { screen in
-                    Button {
-                        onNavigate(screen.dest)
-                    } label: {
-                        HStack(spacing: 8) {
-                            Image(systemName: screen.dest.icon)
-                                .font(.caption).foregroundStyle(Theme.brand)
-                                .frame(width: 18)
-                            Text(screen.label).font(.caption.weight(.medium))
-                            Text("· \(screen.why)").font(.caption2).foregroundStyle(.secondary)
-                                .lineLimit(1)
-                            Spacer(minLength: 0)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-
-            Divider()
-
-            // Primary action — the clear way to pick this persona.
-            Button {
-                withAnimation(Theme.springFast) { personaID = p.id }; ModulePreset.apply(persona: p.id)
-            } label: {
-                Label("Choose this focus", systemImage: "checkmark.seal")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(Theme.brand)
-            .controlSize(.small)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface(cornerRadius: 14)
     }
 }

@@ -1,0 +1,12 @@
+{
+ "_meta": {
+  "state": "needs_review",
+  "source": "machine draft (Claude), CS3 part A, 2026-12-10 — needs native professional review"
+ },
+ "NSDesktopFolderUsageDescription": "आपकी डेस्कटॉप पर रखी फ़ाइलों को आपके निजी ज्ञान-लेजर में जोड़ने के लिए।",
+ "NSDocumentsFolderUsageDescription": "ईमेल, दस्तावेज़, PDF और अन्य फ़ाइलों को आपके निजी ज्ञान-लेजर में जोड़ने के लिए।",
+ "NSDownloadsFolderUsageDescription": "डाउनलोड्स में रखी फ़ाइलों को जोड़ने के लिए।",
+ "NSHumanReadableCopyright": "© 2026 Shrabani Sasmal. सर्वाधिकार सुरक्षित।",
+ "NSSpeechRecognitionUsageDescription": "Kalsmritikosh आपके द्वारा रूपांतरित या जोड़े गए ऑडियो और वीडियो को डिवाइस पर ही ट्रांसक्राइब करता है, ताकि उन्हें खोजा जा सके।",
+ "CFBundleName": "Investigations Made Easy"
+}

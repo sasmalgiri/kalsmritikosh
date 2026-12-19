@@ -13,6 +13,7 @@
 
 import SwiftUI
 import UniformTypeIdentifiers
+import os
 #if os(macOS)
 import AppKit
 #endif
@@ -32,7 +33,8 @@ struct RCAMarkdownDocument: FileDocument {
 public struct ReasoningStudioView: View {
     @Environment(AppState.self) private var appState
 
-    @AppStorage("kalsmritikosh.rca.store") private var storeBlob = ""
+    /// Final brief §3.1 — drafts live in the encrypted ledger, bound to their case.
+    @State private var storage = StudioStorage(studio: "reasoning", legacyKey: "kalsmritikosh.rca.store")
     @State private var analyses: [RootCauseAnalysis] = []
     @State private var loaded = false
     @State private var activeID: UUID?
@@ -45,10 +47,18 @@ public struct ReasoningStudioView: View {
     @State private var aiBusy = false
     @State private var aiNote: String?
     @State private var showExporter = false
+    /// Review R2: the one rendering of the report being exported — its bytes go to the file and the record.
+    @State private var exportPackage: StudioExportPackage?
+    /// Case plan 2026-11-16 (REASON-13): the source versions the open analysis may cite (its case's scope), and for which.
+    @State private var citationChoices: [(id: UUID, label: String)] = []
+    @State private var citationChoicesFor: UUID?
+    /// REASON-13 (audit 2026-12-08): the analysis an evidence request is being raised from, and what happened.
+    @State private var requestingFor: RootCauseAnalysis?
+    @State private var requestNote: String?
 
     public init() {}
 
-    private var aiAvailable: Bool { FeatureFlags.shared.fullPowerMode && appState.capabilities != nil }
+    private var aiAvailable: Bool { appState.capabilities != nil }   // AI-42 (owner 2026-11-23): Full power no longer switches the AI off
 
     public var body: some View {
         Group {
@@ -59,10 +69,24 @@ public struct ReasoningStudioView: View {
             }
         }
         .onAppear(perform: load)
+        .task(id: activeID) { await loadCitationChoices() }
+        .sheet(item: $requestingFor) { rca in
+            CaseMapTextSheet(title: "Request evidence", hint: "What is asked for (e.g. The shift log for 9 March)",
+                             note: "Added to the case's evidence requests with this analysis's problem as its question. The app sends nothing; record when you send it.") { text in
+                Task { await raiseRequest(rca, asking: text) }
+            } close: { requestingFor = nil }
+        }
+        .studioStorageBanner(storage)
         .fileExporter(isPresented: $showExporter,
-                      document: RCAMarkdownDocument(text: activeReport),
+                      document: RCAMarkdownDocument(text: exportPackage?.text ?? ""),
                       contentType: .plainText,
-                      defaultFilename: exportFilename) { _ in }
+                      defaultFilename: exportFilename) { result in
+            // Recorded only after the file was written (final brief §3.1 / §4 artifact pipeline).
+            if case .success(let url) = result, let pkg = exportPackage {
+                storage.exported(pkg, format: "markdown", writtenTo: url, app: appState)
+            }
+            exportPackage = nil
+        }
     }
 
     // MARK: - Persistence
@@ -70,15 +94,9 @@ public struct ReasoningStudioView: View {
     private func load() {
         guard !loaded else { return }
         loaded = true
-        if let data = storeBlob.data(using: .utf8),
-           let decoded = try? JSONDecoder().decode([RootCauseAnalysis].self, from: data) {
-            analyses = decoded
-        }
+        Task { analyses = await storage.load(RootCauseAnalysis.self, app: appState) }
     }
-    private func persist() {
-        if let data = try? JSONEncoder().encode(analyses),
-           let s = String(data: data, encoding: .utf8) { storeBlob = s }
-    }
+    private func persist() { storage.persist(analyses, app: appState) }
 
     private var activeBinding: Binding<RootCauseAnalysis>? {
         guard let id = activeID, let idx = analyses.firstIndex(where: { $0.id == id }) else { return nil }
@@ -151,7 +169,9 @@ public struct ReasoningStudioView: View {
                 Text("Updated \(rca.updatedAt.formatted(date: .abbreviated, time: .shortened))")
                     .font(.caption2).foregroundStyle(.tertiary)
                 Spacer()
-                Button(role: .destructive) { delete(rca) } label: { Label("Delete", systemImage: "trash").labelStyle(.iconOnly) }
+                Button(role: .destructive) { delete(rca) } label: { Label("Remove", systemImage: "trash").labelStyle(.iconOnly) }
+                    .help(StudioEraseButton.removeHelp)
+                StudioEraseButton(storage: storage, id: rca.id) { delete(rca) }
                     .buttonStyle(.plain).foregroundStyle(.secondary)
                     .help("Delete this investigation")
                 Button("Open") { activeID = rca.id; stage = firstIncompleteStage(rca) }
@@ -207,10 +227,15 @@ public struct ReasoningStudioView: View {
                 .textFieldStyle(.plain).font(.headline).frame(maxWidth: 360)
             statusChip(rca.wrappedValue.approval.status)
             Spacer()
-            Button { showExporter = true } label: { Label("Export", systemImage: "square.and.arrow.up") }
+            Button { approveNow(rca.wrappedValue) } label: {
+                Label(storage.approvedIDs.contains(rca.wrappedValue.id) ? "Approved" : "Approve", systemImage: storage.approvedIDs.contains(rca.wrappedValue.id) ? "checkmark.seal.fill" : "checkmark.seal")
+            }.controlSize(.small)
+            .help("Approve exactly this version. Reports carry a DRAFT banner until a current approval covers them; any change returns the draft to draft.")
+            .task(id: rca.wrappedValue.id) { await storage.refreshApproval(rca.wrappedValue.id, app: appState) }
+            Button { exportNow(rca.wrappedValue) } label: { Label("Export", systemImage: "square.and.arrow.up") }
                 .controlSize(.small)
             #if os(macOS)
-            Button { printReport(rca.wrappedValue) } label: { Label("Print", systemImage: "printer") }
+            Button { printNow(rca.wrappedValue) } label: { Label("Print", systemImage: "printer") }
                 .controlSize(.small)
                 .help("Print — or choose “Save as PDF” in the print dialog")
             #endif
@@ -312,6 +337,7 @@ public struct ReasoningStudioView: View {
     }
 
     private func ideaRow(_ idea: Binding<RCAIdea>, rca: Binding<RootCauseAnalysis>) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
         HStack(spacing: 8) {
             Image(systemName: idea.wrappedValue.parked ? "moon.zzz" : "lightbulb")
                 .foregroundStyle(idea.wrappedValue.parked ? Color.secondary : Color.yellow)
@@ -332,6 +358,9 @@ public struct ReasoningStudioView: View {
                 .help(idea.wrappedValue.parked ? "Un-park" : "Park — keep but set aside")
                 .accessibilityLabel(idea.wrappedValue.parked ? "Un-park idea" : "Park idea")
             Button { rca.wrappedValue.brainstorm.removeAll { $0.id == idea.wrappedValue.id } } label: { Label("Clear", systemImage: "xmark.circle.fill").labelStyle(.iconOnly) }.buttonStyle(.plain).foregroundStyle(.secondary)
+        }
+        RCASupportEditor(citations: idea.citations, assumption: idea.assumption, choices: citationChoices)
+            .padding(.leading, 26)
         }
         .padding(8)
         .background(.quaternary.opacity(0.3), in: RoundedRectangle(cornerRadius: 8))
@@ -380,8 +409,9 @@ public struct ReasoningStudioView: View {
             TextField("Question", text: step.question).textFieldStyle(.roundedBorder).font(.callout.weight(.medium))
             TextField("Because… (this becomes the next question)", text: step.answer, axis: .vertical)
                 .textFieldStyle(.roundedBorder).lineLimit(1...3)
-            TextField("Evidence (optional) — a document number or source", text: step.evidence)
+            TextField("Your note on where this came from (optional; not a checked citation)", text: step.evidence)
                 .textFieldStyle(.roundedBorder).font(.caption)
+            RCASupportEditor(citations: step.citations, assumption: step.assumption, choices: citationChoices)
         }
         .padding(10)
         .background(.quaternary.opacity(0.3), in: RoundedRectangle(cornerRadius: 8))
@@ -416,17 +446,21 @@ public struct ReasoningStudioView: View {
                 Button { cat.wrappedValue.causes.append(RCAFishboneCause(text: "")) } label: { Label("Add", systemImage: "plus").labelStyle(.iconOnly) }.buttonStyle(.plain).foregroundStyle(.tint)
             }
             if cat.wrappedValue.causes.isEmpty {
-                Text("No causes here yet.").font(.caption).foregroundStyle(.tertiary)
+                Text("No causes here yet — add one below.").font(.caption).foregroundStyle(.tertiary)
             }
             ForEach(cat.causes) { $cause in
+                VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     Button { cause.likely.toggle() } label: {
                         Image(systemName: cause.likely ? "star.fill" : "star")
                             .foregroundStyle(cause.likely ? Color.yellow : Color.secondary)
-                    }.buttonStyle(.plain).help("Mark as a probable cause")
+                    }.buttonStyle(.plain).help("Mark as a probable cause — your judgement; the report says so and shows what it rests on")
                     .accessibilityLabel(cause.likely ? "Unmark probable cause" : "Mark as probable cause")
                     TextField("Cause", text: $cause.text).textFieldStyle(.plain)
                     Button { cat.wrappedValue.causes.removeAll { $0.id == cause.id } } label: { Label("Remove", systemImage: "xmark.circle").labelStyle(.iconOnly) }.buttonStyle(.plain).foregroundStyle(.secondary)
+                }
+                RCASupportEditor(citations: $cause.citations, assumption: $cause.assumption, choices: citationChoices)
+                    .padding(.leading, 26)
                 }
             }
         }
@@ -452,10 +486,35 @@ public struct ReasoningStudioView: View {
                 .background(.yellow.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
             }
 
-            Text("Root cause").font(.callout.weight(.semibold))
+            Picker("Outcome", selection: rca.conclusion.outcome) {
+                ForEach(RCAConclusionOutcome.allCases, id: \.self) { Text($0.label).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("rca.outcome")
+            if rca.wrappedValue.conclusion.outcome == .inconclusive {
+                Text("The report will say the analysis is inconclusive on the available evidence and name no established root cause. You may still note a leading candidate below.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            Text(rca.wrappedValue.conclusion.outcome == .inconclusive ? "Leading candidate (optional, not established)" : "Root cause")
+                .font(.callout.weight(.semibold))
             TextEditor(text: rca.conclusion.rootCause)
                 .font(.body).frame(minHeight: 70)
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(.quaternary))
+
+            Text("What the conclusion rests on").font(.callout.weight(.semibold))
+            Text(RCAReportRenderer.basisLine(rca.wrappedValue)).font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            RCASupportEditor(citations: rca.conclusion.citations, assumption: .constant(""), choices: citationChoices, showsAssumption: false)
+            // REASON-13 (audit 2026-12-08): ask for what the conclusion still lacks, as an evidence request of the case.
+            if storage.caseOf[rca.wrappedValue.id] != nil {
+                HStack {
+                    Button("Request evidence…") { requestingFor = rca.wrappedValue }
+                        .help("Adds an evidence request to this analysis's case, naming the problem as its question. The app sends nothing; record when you send it.")
+                        .accessibilityHint("Adds an evidence request to this analysis's case. The app sends nothing.")
+                        .accessibilityIdentifier("rca.requestEvidence")
+                    if let requestNote { Text(requestNote).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+                }
+            }
 
             Text("Why it wasn't caught sooner — escape cause (optional)").font(.callout.weight(.semibold))
             TextEditor(text: rca.conclusion.escapeRootCause)
@@ -569,10 +628,10 @@ public struct ReasoningStudioView: View {
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(.quaternary))
 
             HStack(spacing: 10) {
-                Button { copyReport(rca.wrappedValue) } label: { Label("Copy", systemImage: "doc.on.doc") }
-                Button { showExporter = true } label: { Label("Export Markdown", systemImage: "square.and.arrow.up") }
+                Button { copyNow(rca.wrappedValue) } label: { Label("Copy", systemImage: "doc.on.doc") }
+                Button { exportNow(rca.wrappedValue) } label: { Label("Export Markdown", systemImage: "square.and.arrow.up") }
                 #if os(macOS)
-                Button { printReport(rca.wrappedValue) } label: { Label("Print / Save as PDF", systemImage: "printer") }
+                Button { printNow(rca.wrappedValue) } label: { Label("Print / Save as PDF", systemImage: "printer") }
                 #endif
             }
         }
@@ -598,7 +657,7 @@ public struct ReasoningStudioView: View {
                 Button {
                     rca.wrappedValue.approval.status = .returned
                     rca.wrappedValue.approval.decidedAt = Date()
-                } label: { Label("Return", systemImage: "arrow.uturn.left") }
+                } label: { Label(String(localized: "rca.approval.return", defaultValue: "Return", bundle: L10n.bundle, comment: "Button: the approver sends the root-cause report back to its author undecided, for more work. Not \"go back\"."), systemImage: "arrow.uturn.left") }
                 Button {
                     if rca.wrappedValue.approval.approver.trimmed.isEmpty { rca.wrappedValue.approval.approver = NSFullUserName() }
                     rca.wrappedValue.approval.status = .approved
@@ -692,9 +751,9 @@ public struct ReasoningStudioView: View {
         let suggestions = await RootCauseAIAssist.suggestCauses(
             problem: rca.wrappedValue.problemStatement, existing: existing, capabilities: caps)
         aiBusy = false
-        if suggestions.isEmpty { aiNote = "No suggestions right now — add causes manually, or try again."; return }
+        if suggestions.isEmpty { aiNote = String(localized: "No suggestions right now — add causes manually, or try again.", bundle: L10n.bundle); return }
         for s in suggestions { rca.wrappedValue.brainstorm.append(RCAIdea(text: s)) }
-        aiNote = "Added \(suggestions.count) AI suggestion\(suggestions.count == 1 ? "" : "s") — review, edit or remove each."
+        aiNote = String(localized: "\(suggestions.count) AI suggestions added — review, edit or remove each.", bundle: L10n.bundle)
     }
 
     private func aiSuggestWhy(_ rca: Binding<RootCauseAnalysis>) async {
@@ -713,14 +772,93 @@ public struct ReasoningStudioView: View {
 
     /// Every deliverable that LEAVES the studio (copy/print/export) carries a
     /// signed seal — content hash, honest stage completion, signer key.
-    private func sealed(_ rca: RootCauseAnalysis) -> String {
+    private func sealed(_ rca: RootCauseAnalysis, approved: Bool = false) -> String {
         let stages = RootCauseAnalysis.Stage.allCases
         return StudioDeliverableSeal.sealedReport(
             studio: "Root-Cause Analysis", title: rca.title,
-            report: RCAReportRenderer.markdown(rca, generatedAt: Date()),
+            report: (approved ? "" : StudioStorage.draftBanner) + RCAReportRenderer.markdown(rca, generatedAt: Date()),
             stagesComplete: stages.filter { rca.isComplete($0) }.count,
             stagesTotal: stages.count, at: Date())
     }
+
+    // MARK: Export package (review R2) — rendered and sealed once; the same bytes are written and recorded
+
+    private func exportNow(_ v: RootCauseAnalysis) {
+        Task {
+            guard let pkg = await storage.package(v, app: appState, authorise: exportAuthorisation(v), render: { sealed(v, approved: $0) }) else { return }
+            exportPackage = pkg
+            showExporter = true
+        }
+    }
+    private func copyNow(_ v: RootCauseAnalysis) {
+        Task {
+            guard let pkg = await storage.package(v, app: appState, authorise: exportAuthorisation(v), render: { sealed(v, approved: $0) }) else { return }
+            #if os(macOS)
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(pkg.text, forType: .string)
+            #endif
+            storage.exported(pkg, format: "clipboard", writtenTo: nil, app: appState)
+        }
+    }
+    private func printNow(_ v: RootCauseAnalysis) {
+        Task {
+            guard let pkg = await storage.package(v, app: appState, authorise: exportAuthorisation(v), render: { sealed(v, approved: $0) }) else { return }
+            #if os(macOS)
+            // Recorded only when the print job completed — a cancelled dialog, or a build that cannot print, records nothing.
+            if AppPrinting.run(text: pkg.text, jobTitle: "Root-Cause Analysis — \(v.title)").released { storage.exported(pkg, format: "print", writtenTo: nil, app: appState) }
+            #endif
+        }
+    }
+    /// Approve exactly this version (every stage complete, every source resolved, nothing waived).
+    private func approveNow(_ v: RootCauseAnalysis) {
+        Task {
+            let gate = v.citationGate
+            let why = await storage.approve(v, provenance: gate.provenance, values: gate.values, privileged: false, app: appState)
+            storage.notice = why ?? "Approved — this exact version. Any change returns it to draft."
+        }
+    }
+    /// Case plan 2026-11-16 (REPORT-11): every quoted citation is re-checked against its source in the case immediately
+    /// before the report leaves (a source that left the case or no longer holds the words stops the export).
+    private func exportAuthorisation(_ v: RootCauseAnalysis) -> StudioStorage.ExportAuthorisation {
+        let gate = v.citationGate
+        return StudioStorage.ExportAuthorisation(provenance: gate.provenance, values: gate.values, privileged: false)
+    }
+
+    /// REASON-13 — the request goes through the case's evidence request service (the one the map uses).
+    private func raiseRequest(_ rca: RootCauseAnalysis, asking: String) async {
+        requestingFor = nil
+        guard let caseID = storage.caseOf[rca.id], let service = appState.investigationAnalysis else {
+            requestNote = String(localized: "Not requested: this analysis has no case open in the app.", bundle: L10n.bundle)
+            return
+        }
+        do {
+            _ = try await StudioEvidenceRequest.raise(service, caseID: caseID, asking: asking, analysis: rca, actor: InvestigatorProfile.name)
+            requestNote = String(localized: "Requested — it is listed in the case's evidence requests.", bundle: L10n.bundle)
+        } catch {
+            KalsmritikoshLog.ui.error("Studio evidence request failed: \(error.localizedDescription, privacy: .public)")
+            requestNote = String(localized: "Not requested: \(error.localizedDescription)", bundle: L10n.bundle)
+        }
+    }
+
+    /// The exact source versions in the open analysis's case scope, labelled. An analysis with no case offers none.
+    private func loadCitationChoices() async {
+        guard let id = activeID else { citationChoices = []; citationChoicesFor = nil; return }
+        guard citationChoicesFor != id else { return }
+        citationChoicesFor = id
+        guard let scope = storage.caseOf[id], let custody = appState.investigationCustody, let files = appState.caseFiles else {
+            citationChoices = []
+            return
+        }
+        do {
+            let ids = try await custody.manifest(caseID: scope).map(\.sourceVersionID)
+            let labels = try await files.file.sourceLabels(ids)
+            citationChoices = ids.map { ($0, labels[$0] ?? "Source \($0.uuidString.prefix(8))") }
+        } catch {
+            KalsmritikoshLog.ui.error("RCA citation choices failed: \(error.localizedDescription, privacy: .public)")
+            citationChoices = []
+        }
+    }
+
     private var activeReport: String {
         guard let b = activeBinding else { return "" }
         return sealed(b.wrappedValue)
@@ -729,22 +867,6 @@ public struct ReasoningStudioView: View {
         let t = activeBinding?.wrappedValue.title ?? "investigation"
         return "root-cause-\(t.replacingOccurrences(of: " ", with: "-").lowercased())"
     }
-    private func copyReport(_ rca: RootCauseAnalysis) {
-        #if os(macOS)
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(sealed(rca), forType: .string)
-        #endif
-    }
-    #if os(macOS)
-    private func printReport(_ rca: RootCauseAnalysis) {
-        let tv = NSTextView(frame: NSRect(x: 0, y: 0, width: 468, height: 648))
-        tv.string = sealed(rca)
-        tv.font = NSFont.systemFont(ofSize: 11)
-        let op = NSPrintOperation(view: tv)
-        op.jobTitle = "Root-Cause Analysis — \(rca.title)"
-        op.run()
-    }
-    #endif
 }
 
 // MARK: - Fishbone diagram (Ishikawa) — drawn, not a placeholder
@@ -804,7 +926,7 @@ struct FishboneDiagram: View {
             VStack(spacing: 1) {
                 Text(cat.name).font(.caption2.weight(.bold))
                 if !cat.causes.isEmpty {
-                    Text("\(cat.causes.count) cause\(cat.causes.count == 1 ? "" : "s")\(likely > 0 ? " · \(likely)★" : "")")
+                    Text(verbatim: String(localized: "\(cat.causes.count) causes") + (likely > 0 ? " · \(likely)★" : ""))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }
@@ -837,5 +959,6 @@ struct FishboneDiagram: View {
     ReasoningStudioView()
         .environment(AppState())
         .frame(width: 1040, height: 760)
+
 }
 #endif

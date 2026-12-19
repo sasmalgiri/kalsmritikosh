@@ -26,6 +26,7 @@ public enum PaletteActionID: String, CaseIterable, Sendable {
     case transcribeFile
     case openGuide
     case openSOPRegister
+    case openWorkflowTemplates
 }
 
 /// Navigable Settings groups — one case per `settingsGroup` in SettingsView
@@ -33,6 +34,8 @@ public enum PaletteActionID: String, CaseIterable, Sendable {
 public enum SettingsAnchor: String, CaseIterable, Sendable {
     case localModelSetup
     case answeringModes
+    /// Love programme L1 — Private / Online, the AI plan or own key, usage.
+    case online
     case modules
     case privacy
     case backgroundMaintenance
@@ -40,6 +43,12 @@ public enum SettingsAnchor: String, CaseIterable, Sendable {
     case yourData
     case helpFeedback
     case legalPrivacy
+    /// §11 — subscription status, Manage subscription, Restore purchases.
+    case subscription
+    /// ALCOA ALC-20 — the retention register (per class of record; legal hold overrides).
+    case retention
+    /// Owner 2026-12-06 — the persona and subject (WorkProfile).
+    case yourWork
 }
 
 public extension Notification.Name {
@@ -87,77 +96,126 @@ public enum PaletteCatalog {
         .freshness:    ["stale", "re-check"],
     ]
 
+    /// A screen's search words. Persona walk follow-up 2026-12-08: the everyday names Everything else shows are found too.
+    static func keywords(for dest: Destination) -> [String] {
+        var out: [String] = screenKeywords[dest] ?? []
+        let plainNames = Destination.plainNames
+        if let plain = plainNames[dest] { out.append(plain.lowercased()) }
+        if dest == .work { out.append("guided steps") }
+        // CS3 (owner 2026-12-10 §1): translated names AND the English ones are found — a person who learnt the app in
+        // English, or who types an English professional acronym, still finds the screen in another interface language.
+        let english = dest.title(L10n.englishBundle)
+        if english != dest.title { out.append(english.lowercased()) }
+        if let plainEN = Destination.plainNames(L10n.englishBundle)[dest], plainEN != plainNames[dest] { out.append(plainEN.lowercased()) }
+        if dest == .cases {
+            let words = ShellWords.current()
+            out.append(words.casesTitle.lowercased())
+            out += words.commandAliases.map { $0.lowercased() }
+        }
+        if dest == .work { out.append(ShellWords.current().jobsTitle.lowercased()) }
+        // Track B (2026-12-09): a screen merged into another is found by the merged screen's name too.
+        if let m = MergedScreen.of(dest) { out.append(m.title.lowercased()) }
+        return out
+    }
+
     /// The complete catalog: screens + Settings anchors + actions.
     public static func entries() -> [PaletteEntry] {
         var out: [PaletteEntry] = Destination.allCases.map { dest in
             PaletteEntry(id: "go.\(dest.rawValue)", title: dest.title,
                          subtitle: dest.blurb, icon: dest.icon,
-                         keywords: screenKeywords[dest] ?? [],
+                         keywords: keywords(for: dest),
                          target: .screen(dest))
         }
         // Settings anchors (yourData is the deleteAllData action below —
         // titled by what the user wants, not by where it lives).
         out += [
-            PaletteEntry(id: "set.localModelSetup", title: "Local model setup",
-                         subtitle: "Settings — dev-build model install guidance", icon: "cpu",
+            PaletteEntry(id: "set.localModelSetup", title: String(localized: "palette.set.localModelSetup.title", defaultValue: "Local model setup", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.set.localModelSetup.subtitle", defaultValue: "Settings — dev-build model install guidance", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "cpu",
                          keywords: ["model", "ollama"], target: .settingsAnchor(.localModelSetup)),
-            PaletteEntry(id: "set.answeringModes", title: "Answering & modes",
-                         subtitle: "Settings — answer depth, Fast vs Full Evidence", icon: "slider.horizontal.3",
+            PaletteEntry(id: "set.answeringModes", title: String(localized: "palette.set.answeringModes.title", defaultValue: "Answering & modes", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.set.answeringModes.subtitle", defaultValue: "Settings — answer depth, Fast vs Full Evidence", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "slider.horizontal.3",
                          keywords: ["depth", "fast", "full evidence", "modes"], target: .settingsAnchor(.answeringModes)),
-            PaletteEntry(id: "set.modules", title: "Modules",
-                         subtitle: "Settings — turn optional capabilities on and off", icon: "square.grid.2x2",
+            PaletteEntry(id: "set.modules", title: String(localized: "palette.set.modules.title", defaultValue: "Modules", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.set.modules.subtitle", defaultValue: "Settings — turn optional capabilities on and off", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "square.grid.2x2",
                          keywords: ["module", "modules", "feature", "features", "capability",
                                     "enable", "disable", "toggle", "turn on", "turn off"],
                          target: .settingsAnchor(.modules)),
-            PaletteEntry(id: "set.privacy", title: "Privacy settings",
-                         subtitle: "Settings — on-device guarantees and options", icon: "hand.raised",
+            PaletteEntry(id: "set.privacy", title: String(localized: "palette.set.privacy.title", defaultValue: "Privacy settings", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.set.privacy.subtitle", defaultValue: "Settings — on-device guarantees and options", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "hand.raised",
                          keywords: ["private", "cloud", "threads", "t3"], target: .settingsAnchor(.privacy)),
-            PaletteEntry(id: "set.backgroundMaintenance", title: "Background maintenance",
-                         subtitle: "Settings — idle tidying, memory distillation", icon: "moon.zzz",
+            PaletteEntry(id: "set.backgroundMaintenance", title: String(localized: "palette.set.backgroundMaintenance.title", defaultValue: "Background maintenance", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.set.backgroundMaintenance.subtitle", defaultValue: "Settings — idle tidying, memory distillation", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "moon.zzz",
                          keywords: ["idle", "maintenance", "distill"], target: .settingsAnchor(.backgroundMaintenance)),
-            PaletteEntry(id: "set.ingestOptions", title: "Ingest options",
-                         subtitle: "Settings — optional loaders and ingest behavior", icon: "tray.and.arrow.down",
+            PaletteEntry(id: "set.ingestOptions", title: String(localized: "palette.set.ingestOptions.title", defaultValue: "Document reading", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.set.ingestOptions.subtitle", defaultValue: "Settings — optional readers and how documents are read", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "tray.and.arrow.down",
                          keywords: ["import", "loaders", "imessage", "browser"], target: .settingsAnchor(.ingestOptions)),
-            PaletteEntry(id: "set.helpFeedback", title: "Help & feedback",
-                         subtitle: "Settings — report a problem, send an idea", icon: "envelope",
+            PaletteEntry(id: "set.retention", title: String(localized: "palette.set.retention.title", defaultValue: "Retention register", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.set.retention.subtitle", defaultValue: "Settings — how long each kind of record is kept; a legal hold overrides; nothing is deleted on its own", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "archivebox",
+                         keywords: ["retention", "keep", "how long", "records", "legal hold", "logs"], target: .settingsAnchor(.retention)),
+            PaletteEntry(id: "set.helpFeedback", title: String(localized: "palette.set.helpFeedback.title", defaultValue: "Help & feedback", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.set.helpFeedback.subtitle", defaultValue: "Settings — report a problem, send an idea", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "envelope",
                          keywords: ["support", "contact", "bug", "problem"], target: .settingsAnchor(.helpFeedback)),
-            PaletteEntry(id: "set.legalPrivacy", title: "Legal & privacy notices",
-                         subtitle: "Settings — terms, disclaimers, acknowledgments", icon: "checkmark.shield",
+            PaletteEntry(id: "set.yourWork", title: String(localized: "palette.set.yourWork.title", defaultValue: "Your work — profession and subject", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.set.yourWork.subtitle", defaultValue: "Settings — your profession and what your cases are usually about: tools first, your words, how a new case starts", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "person.crop.rectangle",
+                         keywords: ["persona", "profession", "role", "subject", "lawyer", "journalist", "investigator", "researcher", "focus", "my work"], target: .settingsAnchor(.yourWork)),
+            PaletteEntry(id: "set.online", title: String(localized: "palette.set.online.title", defaultValue: "Online — AI plan or own key, Private or Online", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.set.online.subtitle", defaultValue: "Settings — turn Online on, choose an AI plan or save your Anthropic key, see what was sent", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "network",
+                         keywords: ["online", "ai", "key", "anthropic", "claude", "private", "connection", "credits"], target: .settingsAnchor(.online)),
+            PaletteEntry(id: "set.subscription", title: String(localized: "palette.set.subscription.title", defaultValue: "Subscription — plan, trial, restore, manage", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.set.subscription.subtitle", defaultValue: "Settings — the verified plan and dates; Restore purchases; manage or cancel through your Apple Account", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "creditcard",
+                         keywords: ["subscription", "subscribe", "trial", "price", "billing", "cancel", "restore", "purchase", "renew"], target: .settingsAnchor(.subscription)),
+            PaletteEntry(id: "set.legalPrivacy", title: String(localized: "palette.set.legalPrivacy.title", defaultValue: "Legal & privacy notices", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.set.legalPrivacy.subtitle", defaultValue: "Settings — terms, disclaimers, acknowledgments", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "checkmark.shield",
                          keywords: ["terms", "license", "disclaimer", "eula"], target: .settingsAnchor(.legalPrivacy)),
         ]
         // Actions. deleteAllData NAVIGATES to the Your-data group only —
         // the type-to-confirm sheet there is the single erase trigger.
         out += [
-            PaletteEntry(id: "act.addFolder", title: "Add Folder…",
-                         subtitle: "Watch a new folder", icon: "folder.badge.plus",
+            PaletteEntry(id: "act.addFolder", title: String(localized: "palette.act.addFolder.title", defaultValue: "Add Folder…", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.act.addFolder.subtitle", defaultValue: "Watch a new folder", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "folder.badge.plus",
                          keywords: ["import", "watch", "open"], target: .action(.addFolder)),
-            PaletteEntry(id: "act.ingestAll", title: "Ingest All",
-                         subtitle: "Re-scan every watched folder now", icon: "arrow.triangle.2.circlepath",
-                         keywords: ["rescan", "reindex", "refresh"], target: .action(.ingestAll)),
-            PaletteEntry(id: "act.deleteAllData", title: "Delete all my data",
-                         subtitle: "Erase the entire ledger — your original files are never touched", icon: "trash",
+            PaletteEntry(id: "act.ingestAll", title: String(localized: "palette.act.ingestAll.title", defaultValue: "Read all folders", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.act.ingestAll.subtitle", defaultValue: "Re-scan every watched folder now", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "arrow.triangle.2.circlepath",
+                         keywords: ["rescan", "reindex", "refresh", "ingest"], target: .action(.ingestAll)),
+            PaletteEntry(id: "act.deleteAllData", title: String(localized: "palette.act.deleteAllData.title", defaultValue: "Delete all my data", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.act.deleteAllData.subtitle", defaultValue: "Erase the entire library — your original files are never touched", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "trash",
                          keywords: ["delete", "erase", "wipe", "clear", "remove", "reset", "privacy"],
                          target: .settingsAnchor(.yourData)),
-            PaletteEntry(id: "act.exportHandoff", title: "Export a work product",
-                         subtitle: "Handoff & Review — build, approve, export", icon: "square.and.arrow.up",
+            PaletteEntry(id: "act.exportHandoff", title: String(localized: "palette.act.exportHandoff.title", defaultValue: "Export a work product", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.act.exportHandoff.subtitle", defaultValue: "Handoff & Review — build, approve, export", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "square.and.arrow.up",
                          keywords: ["export", "pdf", "docx", "deliverable"], target: .screen(.handoff)),
-            PaletteEntry(id: "act.copySignerFingerprint", title: "Copy my signer fingerprint",
-                         subtitle: "Compliance Board — bundle identity", icon: "key",
+            PaletteEntry(id: "act.copySignerFingerprint", title: String(localized: "palette.act.copySignerFingerprint.title", defaultValue: "Copy my signer fingerprint", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.act.copySignerFingerprint.subtitle", defaultValue: "Compliance Board — bundle identity", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "key",
                          keywords: ["fingerprint", "signature", "verify", "key"], target: .screen(.sopBoard)),
-            PaletteEntry(id: "act.newWorkspace", title: "New workspace",
-                         subtitle: "Create a workspace for a matter", icon: "plus.rectangle.on.folder",
+            PaletteEntry(id: "act.newWorkspace", title: String(localized: "palette.act.newWorkspace.title", defaultValue: "New workspace", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.act.newWorkspace.subtitle", defaultValue: "Create a workspace for a matter", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "plus.rectangle.on.folder",
                          keywords: ["matter", "case", "project"], target: .screen(.workspaces)),
-            PaletteEntry(id: "act.transcribeFile", title: "Transcribe an audio file",
-                         subtitle: "Transcripts — on-demand, on-device", icon: "waveform",
+            PaletteEntry(id: "act.transcribeFile", title: String(localized: "palette.act.transcribeFile.title", defaultValue: "Transcribe an audio file", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.act.transcribeFile.subtitle", defaultValue: "Transcripts — on-demand, on-device", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "waveform",
                          keywords: ["speech", "audio", "subtitles", "dictation"], target: .screen(.transcripts)),
-            PaletteEntry(id: "act.openGuide", title: "Open the guide",
-                         subtitle: "How Investigations Made Easy works, term by term", icon: "book",
+            PaletteEntry(id: "act.openGuide", title: String(localized: "palette.act.openGuide.title", defaultValue: "Open the guide", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.act.openGuide.subtitle", defaultValue: "How Investigations Made Easy works, term by term", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "book",
                          keywords: ["manual", "docs", "glossary"], target: .screen(.guide)),
-            PaletteEntry(id: "act.openSOPRegister", title: "Open the SOP register",
-                         subtitle: "Sūtra — every standing procedure the app binds itself to", icon: "list.bullet.rectangle",
+            PaletteEntry(id: "act.openSOPRegister", title: String(localized: "palette.act.openSOPRegister.title", defaultValue: "Open the SOP register", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.act.openSOPRegister.subtitle", defaultValue: "Sūtra — every standing procedure the app binds itself to", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "list.bullet.rectangle",
                          keywords: ["sop", "standards", "rules", "register"], target: .screen(.sutra)),
+            // Case workflow (owner 2026-12-10).
+            PaletteEntry(id: "act.openWorkflowTemplates", title: String(localized: "palette.act.openWorkflowTemplates.title", defaultValue: "Manage templates", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry."),
+                         subtitle: String(localized: "palette.act.openWorkflowTemplates.subtitle", defaultValue: "Your ways of working: versions, edit, copy, withdraw, compare, export and import", table: "Shell", bundle: L10n.bundle, comment: "Command palette (⌘K) entry: the line under its title."), icon: "list.bullet.rectangle",
+                         keywords: ["template", "templates", "workflow", "way of working", "playbook", "checklist", "steps", "save as template"],
+                         target: .action(.openWorkflowTemplates)),
         ]
         return out
+    }
+
+    /// What the palette LISTS: the complete catalog minus retired surfaces whose module is off (scope
+    /// decision 2026-11-06), so the beginner path never meets them. `entries()` stays complete, so a menu
+    /// item or saved route to a retired screen still resolves and lands on that screen, never a blank one.
+    public static func visibleEntries() -> [PaletteEntry] {
+        entries().filter { entry in
+            if case .screen(.ccStudio) = entry.target { return ProductModuleFlags.isEnabled(.contentCreatorPersona) }
+            return true
+        }
     }
 
     // MARK: - Matching & ranking

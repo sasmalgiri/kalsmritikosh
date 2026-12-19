@@ -1,0 +1,70 @@
+== b1 total 207
+  GUIWalkFixes20261210Tests: 5 passed, 0 failed, 0 skipped
+  HelpRegistryTests: 12 passed, 1 failed, 0 skipped
+  LovableProgramTests: 30 passed, 1 failed, 0 skipped
+  GUIWalkFixes20261209Tests: 9 passed, 0 failed, 0 skipped
+  SchemaRepairTests: 7 passed, 0 failed, 0 skipped
+  AuditChainTests: 8 passed, 0 failed, 0 skipped
+  ConformancePersistenceTests: 2 passed, 0 failed, 0 skipped
+  MigrationMatrixTests: 34 passed, 0 failed, 0 skipped
+  SmartMapS9Tests: 13 passed, 0 failed, 0 skipped
+  CaseActionSealTests: 2 passed, 0 failed, 0 skipped
+  CaseHistoryTests: 7 passed, 0 failed, 0 skipped
+  SmartMapS10Tests: 16 passed, 0 failed, 0 skipped
+  ALCOAGroup2Tests: 9 passed, 0 failed, 0 skipped
+  CaseMapVersionHistoryTests: 6 passed, 0 failed, 0 skipped
+  CaseChangeFeedTests: 4 passed, 0 failed, 0 skipped
+  CaseMapAuditTrailTests: 4 passed, 0 failed, 0 skipped
+  CaseMapRecoveryTests: 9 passed, 0 failed, 0 skipped
+  ALCOAGroup3Tests: 17 passed, 0 failed, 0 skipped
+  PersonaWalkCaseTests: 11 passed, 0 failed, 0 skipped
+== b2 total 353
+  EaseFixesBTests: 10 passed, 0 failed, 0 skipped
+  ALCOAGroup4Tests: 16 passed, 0 failed, 0 skipped
+  PaletteCatalogTests: 13 passed, 0 failed, 0 skipped
+  HelpRegistryTests: 13 passed, 0 failed, 0 skipped
+  CaseEntryPointsTests: 5 passed, 0 failed, 0 skipped
+  LovableProgramTests: 31 passed, 0 failed, 0 skipped
+  SmartMapS14bTests: 8 passed, 0 failed, 0 skipped
+  SmartMapS6ChangeTests: 8 passed, 0 failed, 0 skipped
+  DeepDiveBatch5Tests: 14 passed, 0 failed, 0 skipped
+  PersonaWalkEverydayTests: 14 passed, 0 failed, 0 skipped
+  PersonaWalkShellTests: 14 passed, 0 failed, 0 skipped
+  MigrationFaultInjectionTests: 10 passed, 0 failed, 0 skipped
+  ProfessionalTaskRepositoryTests: 10 passed, 0 failed, 0 skipped
+  CaseFileTests: 16 passed, 0 failed, 0 skipped
+  SmartMapS12Tests: 19 passed, 0 failed, 0 skipped
+  PhaseDTests: 6 passed, 0 failed, 0 skipped
+  SmartMapS6PeopleTests: 7 passed, 0 failed, 0 skipped
+  CaseWorkflowTests: 13 passed, 0 failed, 0 skipped
+  SmartMapS15Tests: 11 passed, 0 failed, 0 skipped
+  SmartMapS14Tests: 6 passed, 0 failed, 0 skipped
+  CaseMapWorkspaceTests: 5 passed, 0 failed, 0 skipped
+  SmartMapContractsTests: 11 passed, 0 failed, 0 skipped
+  CaseChangeNewKindsTests: 1 passed, 0 failed, 0 skipped
+  CaseMapProjectionTests: 12 passed, 0 failed, 0 skipped
+  CaseMapLinkTests: 2 passed, 0 failed, 0 skipped
+  BaseCaseMultiDayTests: 1 passed, 0 failed, 0 skipped
+  PJE010AutomationRuntimeTests: 20 passed, 0 failed, 0 skipped
+  SmartMapS16Tests: 11 passed, 0 failed, 0 skipped
+  CaseErasureTests: 33 passed, 0 failed, 0 skipped
+  CaseWorkflowRenderTests: 1 passed, 0 failed, 0 skipped
+  AutoFillTests: 5 passed, 0 failed, 0 skipped
+  SEC07ErasureReachTests: 5 passed, 0 failed, 0 skipped
+  SmartMapAcceptanceJourneyTests: 1 passed, 1 failed, 0 skipped
+== b3 total 87
+  LovableProgramTests: 31 passed, 0 failed, 0 skipped
+  HelpRegistryTests: 13 passed, 0 failed, 0 skipped
+  CaseFileTests: 16 passed, 0 failed, 0 skipped
+  SmartMapS9Tests: 13 passed, 0 failed, 0 skipped
+  CaseWorkflowTests: 13 passed, 0 failed, 0 skipped
+  CaseWorkflowRenderTests: 1 passed, 0 failed, 0 skipped
+== b4 total 17
+  SmartMapS8AutomationTests: 7 passed, 0 failed, 0 skipped
+  SmartMapS8ActionTests: 7 passed, 0 failed, 0 skipped
+  BaseCaseLapsedBoundaryTests: 2 passed, 0 failed, 0 skipped
+  BaseCaseJourneyTests: 1 passed, 0 failed, 0 skipped
+== acc total 2
+  SmartMapAcceptanceJourneyTests: 2 passed, 0 failed, 0 skipped
+== boot total 1
+  AcceptanceLedgerBootTests: 1 passed, 0 failed, 0 skipped

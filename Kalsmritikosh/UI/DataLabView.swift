@@ -13,6 +13,7 @@
 //
 
 import SwiftUI
+import os
 import Charts
 import UniformTypeIdentifiers
 #if os(macOS)
@@ -83,6 +84,8 @@ public struct DataLabView: View {
     @State private var reviewingOpID: UUID?
     @State private var reviewDestination: WorkbenchScenarioPromotionDestination = .userCorrection
     @State private var reviewReason = ""
+    /// Speed PERF-31 (owner 2026-11-23) — not tested yet. The projection, sorted rows and cell map built once per change.
+    @State private var memo = DataLabMemo()
 
     public init() {}
 
@@ -146,6 +149,11 @@ public struct DataLabView: View {
                     .onChange(of: selectedWorkspace) { _, _ in Task { await loadDatasets() } }
                 }
 
+                // Unified path IN-21 / MAP-14 (owner 2026-11-22) — not tested yet. Earlier-format data sets:
+                // view with undoable transforms (TransformationGraph) in the table workbench, convert into a
+                // canonical Workbench data set.
+                LegacyDatasetsSection(workspaceID: selectedWorkspace, actor: actorName) { await loadDatasets() }
+
                 // New dataset
                 HStack(spacing: 8) {
                     TextField("New dataset — what is this table about?", text: $newTitle)
@@ -206,7 +214,7 @@ public struct DataLabView: View {
                             .font(.caption).lineLimit(1)
                     }
                     .menuStyle(.borderlessButton).fixedSize()
-                    .help("Build a table straight from what you've ingested — one row per event or entity, every value drill-through bound to its source (no re-keying).")
+                    .help("Build a table straight from what you've added — one row per event or entity, every value drill-through bound to its source (no re-keying).")
                 }
                 .fileImporter(isPresented: $showImporter,
                               allowedContentTypes: [.commaSeparatedText, .plainText],
@@ -229,7 +237,7 @@ public struct DataLabView: View {
 
                 sectionLabel(datasets.isEmpty ? "No datasets yet" : "Your datasets")
                 if datasets.isEmpty {
-                    Text("Datasets also appear here when a persona job prepares one (e.g. the Investigator's Source Inventory).")
+                    Text("Datasets also appear here when one of your profession's jobs prepares one (e.g. the Investigator's Source Inventory).")
                         .font(.caption).foregroundStyle(.tertiary)
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 12)], spacing: 12) {
@@ -357,6 +365,19 @@ public struct DataLabView: View {
     /// any active sort/filter view applied — the same order the grid shows, so
     /// inline-edit "move to next row" matches what the user sees.
     private func orderedVisibleRows(_ rec: WorkbenchDatasetRecord) -> [WorkbenchRow] {
+        // Speed PERF-31 (owner 2026-11-23) — not tested yet. Sorted and filtered once per change (the projection is
+        // refreshed first so its key is current).
+        _ = activeProjection()
+        let key = DataLabMemo.recordKey(rec) + "|" + (memo.projectionKey ?? "-") + "|" + (activeScenario == nil ? "base" : "scenario")
+            + "|" + (rowOrder.map { $0.map(\.uuidString).joined(separator: ",") } ?? "-")
+        if memo.rowsKey == key { return memo.rows }
+        let rows = computeVisibleRows(rec)
+        memo.rowsKey = key
+        memo.rows = rows
+        return rows
+    }
+
+    private func computeVisibleRows(_ rec: WorkbenchDatasetRecord) -> [WorkbenchRow] {
         var rows = rec.rows.sorted { $0.ordinal < $1.ordinal }
         if let projection = activeProjection() {
             rows = rows.filter { !projection.excludedRows.contains($0.id) }
@@ -371,8 +392,7 @@ public struct DataLabView: View {
     private func grid(_ rec: WorkbenchDatasetRecord) -> some View {
         let fields = rec.fields.sorted { $0.ordinal < $1.ordinal }
         let rows = orderedVisibleRows(rec)
-        var cellByKey: [String: WorkbenchCell] = [:]
-        for cell in rec.cells { cellByKey["\(cell.rowID.uuidString)|\(cell.fieldID.uuidString)"] = cell }
+        let cellByKey = cellMap(rec)
 
         return VStack(alignment: .leading, spacing: 2) {
             // Header row
@@ -479,17 +499,20 @@ public struct DataLabView: View {
     }
 
     private func cellHelp(_ cell: WorkbenchCell?, rec: WorkbenchDatasetRecord, overridden: Bool) -> String {
-        guard let cell else { return "Empty — click to enter a value" }
-        if overridden { return "Scenario override — the base value is untouched; see the scenario panel" }
+        guard let cell else { return String(localized: "Empty — click to enter a value", bundle: L10n.bundle) }
+        if overridden { return String(localized: "Scenario override — the base value is untouched; see the scenario panel", bundle: L10n.bundle) }
         switch cell.kind {
         case .sourceValue:
             let n = rec.bindings(forCell: cell.id).count
-            return n > 0 ? "Source value — drills through to \(n) bound source(s)" : "Source value with NO binding (should not happen)"
-        case .deterministicCalculation: return "Calculated — derived deterministically; lineage recorded"
-        case .userEntered: return "Entered by hand — carries no source"
-        case .userCorrected: return "Corrected by hand"
-        case .modelProposal: return "Model proposal — not confirmed"
-        case .reviewed: return "Reviewed"
+            if n > 0 {
+                return String(localized: "Source value — drills through to \(n) bound sources", bundle: L10n.bundle, comment: "Data Lab cell tooltip: number of sources bound to the cell")
+            }
+            return String(localized: "Source value with NO binding (should not happen)", bundle: L10n.bundle)
+        case .deterministicCalculation: return String(localized: "Calculated — derived deterministically; lineage recorded", bundle: L10n.bundle)
+        case .userEntered: return String(localized: "Entered by hand — carries no source", bundle: L10n.bundle)
+        case .userCorrected: return String(localized: "Corrected by hand", bundle: L10n.bundle)
+        case .modelProposal: return String(localized: "Model proposal — not confirmed", bundle: L10n.bundle)
+        case .reviewed: return String(localized: "Reviewed", bundle: L10n.bundle)
         }
     }
 
@@ -587,7 +610,7 @@ public struct DataLabView: View {
                     TextField("Filter documents", text: $bindQuery)
                         .textFieldStyle(.roundedBorder).controlSize(.small)
                     if bindCandidates.isEmpty {
-                        Text("No ingested documents yet.").font(.caption2).foregroundStyle(.secondary)
+                        Text("No documents read yet — add files in Sources first.").font(.caption2).foregroundStyle(.secondary)
                     } else {
                         ScrollView {
                             VStack(alignment: .leading, spacing: 3) {
@@ -826,8 +849,9 @@ public struct DataLabView: View {
                 .lineLimit(1...3)
             switch formulaFeedback(formulaText) {
             case .success(let fields):
-                Label(fields.isEmpty ? "Valid — uses no columns"
-                      : "Valid — reads: \(fields.joined(separator: ", "))",
+                let readFields = fields.joined(separator: ", ")
+                Label(fields.isEmpty ? String(localized: "Valid — uses no columns", bundle: L10n.bundle)
+                      : String(localized: "Valid — reads: \(readFields)", bundle: L10n.bundle, comment: "Data Lab formula check: the column names the formula reads, comma-separated"),
                       systemImage: "checkmark.circle")
                     .font(.caption2).foregroundStyle(.green)
             case .failure(let error):
@@ -903,7 +927,7 @@ public struct DataLabView: View {
                     .textFieldStyle(.roundedBorder).font(.caption)
                 let diff = activeProjection()?.diff() ?? []
                 if !diff.isEmpty {
-                    Text("\(diff.count) value(s) differ from the base").font(.caption2).foregroundStyle(.orange)
+                    Text("\(diff.count) values differ from the base").font(.caption2).foregroundStyle(.orange)
                 }
                 promotionSection(rec, active: active)
             } else {
@@ -968,17 +992,28 @@ public struct DataLabView: View {
                     }
                 }
             } label: {
-                Text("Promote what-ifs (\(applied.count) change\(applied.count == 1 ? "" : "s"), \(active.reviews.count) reviewed)")
+                Text(Self.promoteLabel(changes: applied.count, reviewed: active.reviews.count))
                     .font(.caption2)
             }
         }
     }
 
+    /// "Promote what-ifs (N changes, M reviewed)" — each count its own catalogue phrase.
+    private static func promoteLabel(changes: Int, reviewed: Int) -> String {
+        let changesText = String(localized: "\(changes) changes", bundle: L10n.bundle, comment: "Data Lab: number of what-if changes")
+        let reviewedText = String(localized: "\(reviewed) reviewed", bundle: L10n.bundle, comment: "Data Lab: number of what-if changes reviewed")
+        return String(localized: "Promote what-ifs (\(changesText), \(reviewedText))", bundle: L10n.bundle, comment: "Data Lab: the two counts, e.g. 3 changes, 1 reviewed")
+    }
+
     private func operationSummary(_ op: WorkbenchScenarioOperation, rec: WorkbenchDatasetRecord) -> String {
         let fieldName = op.fieldID.flatMap { fid in rec.fields.first { $0.id == fid }?.name }
         switch op.kind {
-        case .rowExclusion: return "Excluded a row\(op.reason.map { " — \($0)" } ?? "")"
-        case .rowInclusion: return "Re-included a row"
+        case .rowExclusion:
+            if let reason = op.reason {
+                return String(localized: "Excluded a row — \(reason)", bundle: L10n.bundle, comment: "Data Lab what-if step: a row was excluded; the argument is the reason typed")
+            }
+            return String(localized: "Excluded a row", bundle: L10n.bundle)
+        case .rowInclusion: return String(localized: "Re-included a row", bundle: L10n.bundle)
         default:
             let change = "\(op.beforeValue ?? "—") → \(op.afterValue ?? "—")"
             return "\(fieldName ?? "?"): \(change)\(op.reason.map { " — \($0)" } ?? "")"
@@ -1023,7 +1058,7 @@ public struct DataLabView: View {
                     reviewer: actorName, reason: reason, resultingReference: nil,
                     expectedRevision: active.scenario.revision, at: Date())
                 reviewingOpID = nil
-            } catch { errorMessage = "Could not record the review: \(error)" }
+            } catch { errorMessage = String(localized: "Could not record the review: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1031,7 +1066,8 @@ public struct DataLabView: View {
         let surfaced = WorkbenchModePresentation.warningsToSurface(mode: mode, report: report)
         return VStack(alignment: .leading, spacing: 4) {
             HStack {
-                sectionLabel(report.isClean ? "Quality — clean" : "Quality — \(surfaced.count) warning(s)")
+                sectionLabel(report.isClean ? String(localized: "Quality — clean", bundle: L10n.bundle)
+                             : String(localized: "Quality — \(surfaced.count) warnings", bundle: L10n.bundle, comment: "Data Lab quality panel heading: number of warnings"))
                 Spacer()
                 Button { showQuality = false } label: { Label("Close", systemImage: "xmark").labelStyle(.iconOnly) }
                     .buttonStyle(.plain)
@@ -1080,9 +1116,16 @@ public struct DataLabView: View {
         }
     }
 
+    /// Speed PERF-31 (owner 2026-11-23). Built once per change of the dataset (id, revision, row and cell counts) or of
+    /// the scenario's applied operations, not once per cell per redraw (DataLabMemo; tested in SpeedProgramTests).
     private func activeProjection() -> WorkbenchScenarioProjection? {
         guard let record, let active = activeScenario else { return nil }
-        return WorkbenchScenarioProjection.build(base: record, appliedOps: active.appliedOperations)
+        return memo.projection(record: record, scenarioID: active.scenario.id, ops: active.appliedOperations)
+    }
+
+    /// Speed PERF-31 (owner 2026-11-23). The cell map built once per dataset change.
+    private func cellMap(_ rec: WorkbenchDatasetRecord) -> [String: WorkbenchCell] {
+        memo.cellMap(rec)
     }
 
     private func modeBinding(_ rec: WorkbenchDatasetRecord) -> Binding<WorkbenchDatasetMode> {
@@ -1096,7 +1139,7 @@ public struct DataLabView: View {
                                                              expectedRevision: rec.dataset.revision,
                                                              actor: actorName, at: Date())
                         record = updated
-                    } catch { errorMessage = "Could not switch mode: \(error)" }
+                    } catch { errorMessage = String(localized: "Could not switch mode: \(error)", bundle: L10n.bundle) }
                 }
             })
     }
@@ -1149,7 +1192,7 @@ public struct DataLabView: View {
                     await applyStarter(starter, to: rec)
                     selectedStarter = nil
                 }
-            } catch { errorMessage = "Could not create the dataset: \(error)" }
+            } catch { errorMessage = String(localized: "Could not create the dataset: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1194,13 +1237,13 @@ public struct DataLabView: View {
                         workspaceID: wsID, title: "Communications from evidence", actor: actorName, at: Date())
                 case .conflicts:
                     guard let repo = appState.contradictions else {
-                        errorMessage = "Contradictions aren't available yet."; return
+                        errorMessage = String(localized: "Contradictions aren't available yet.", bundle: L10n.bundle); return
                     }
                     result = try await builder.buildContradictions(
                         contradictions: repo, workspaceID: wsID, title: "Conflicts to resolve", actor: actorName, at: Date())
                 case .missingEvidence:
                     guard let repo = appState.gapNodes else {
-                        errorMessage = "Gaps aren't available yet."; return
+                        errorMessage = String(localized: "Gaps aren't available yet.", bundle: L10n.bundle); return
                     }
                     result = try await builder.buildGaps(
                         gaps: repo, workspaceID: wsID, title: "Missing evidence", actor: actorName, at: Date())
@@ -1208,9 +1251,9 @@ public struct DataLabView: View {
                 record = result.record
                 await loadSatellites(result.record.dataset.id)
                 if result.rowsAdded == 0 {
-                    errorMessage = "No matching evidence yet — ingest documents (and process them), then build again."
+                    errorMessage = String(localized: "No matching evidence yet — add documents in Sources, then build again once they are read.", bundle: L10n.bundle)
                 }
-            } catch { errorMessage = "Could not build from evidence: \(error)" }
+            } catch { errorMessage = String(localized: "Could not build from evidence: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1262,7 +1305,7 @@ public struct DataLabView: View {
                 record = try await repo.addField(datasetID: rec.dataset.id, name: name, valueShape: newFieldShape,
                                                  expectedRevision: rec.dataset.revision, actor: actorName, at: Date())
                 newFieldName = ""
-            } catch { errorMessage = "Could not add the field: \(error)" }
+            } catch { errorMessage = String(localized: "Could not add the field: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1296,7 +1339,7 @@ public struct DataLabView: View {
                 }
                 record = current
             } catch {
-                errorMessage = "Could not apply the net-worth workpaper: \(error)"
+                errorMessage = String(localized: "Could not apply the net-worth workpaper: \(error)", bundle: L10n.bundle)
             }
         }
     }
@@ -1329,7 +1372,7 @@ public struct DataLabView: View {
             }
             record = current
         } catch {
-            errorMessage = "Could not apply the \(template.displayName) template: \(error)"
+            errorMessage = String(localized: "Could not apply the \(template.displayName) template: \(error)", bundle: L10n.bundle)
         }
     }
 
@@ -1340,7 +1383,7 @@ public struct DataLabView: View {
             do {
                 record = try await repo.addRow(datasetID: rec.dataset.id,
                                                expectedRevision: rec.dataset.revision, actor: actorName, at: Date())
-            } catch { errorMessage = "Could not add the row: \(error)" }
+            } catch { errorMessage = String(localized: "Could not add the row: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1376,7 +1419,7 @@ public struct DataLabView: View {
                     kind: .sourceValue, value: value.isEmpty ? nil : value, status: .directlyObserved,
                     expectedRevision: rec.dataset.revision, actor: actorName, at: Date())
                 guard let cell = updated.cells.first(where: { $0.rowID == selection.rowID && $0.fieldID == selection.fieldID }) else {
-                    errorMessage = "Could not locate the cell to bind."; return
+                    errorMessage = String(localized: "Could not locate the cell to bind.", bundle: L10n.bundle); return
                 }
                 updated = try await repo.bindSource(
                     cellID: cell.id, targetKind: .knowledgeObject, targetID: objectID.uuidString,
@@ -1385,7 +1428,7 @@ public struct DataLabView: View {
                 record = updated
                 bindingActive = false
             } catch {
-                errorMessage = "Could not bind to the source: \(error)"
+                errorMessage = String(localized: "Could not bind to the source: \(error)", bundle: L10n.bundle)
             }
         }
     }
@@ -1400,7 +1443,7 @@ public struct DataLabView: View {
                                                 fieldID: selection.fieldID, kind: .userEntered,
                                                 value: value.isEmpty ? nil : value, status: .humanConfirmed,
                                                 expectedRevision: rec.dataset.revision, actor: actorName, at: Date())
-            } catch { errorMessage = "Could not save the cell: \(error)" }
+            } catch { errorMessage = String(localized: "Could not save the cell: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1428,7 +1471,7 @@ public struct DataLabView: View {
                     selectedCell = nil
                     focusedCellKey = nil
                 }
-            } catch { errorMessage = "Could not save the cell: \(error)" }
+            } catch { errorMessage = String(localized: "Could not save the cell: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1445,7 +1488,7 @@ public struct DataLabView: View {
                                                     actor: actorName, at: Date())
                 }
                 record = current
-            } catch { errorMessage = "Could not add rows: \(error)" }
+            } catch { errorMessage = String(localized: "Could not add rows: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1456,14 +1499,14 @@ public struct DataLabView: View {
         guard let repo = appState.workbenchDatasets else { return }
         errorMessage = nil
         let fields = rec.fields.sorted { $0.ordinal < $1.ordinal }
-        guard !fields.isEmpty else { errorMessage = "Add columns before pasting."; return }
+        guard !fields.isEmpty else { errorMessage = String(localized: "Add columns before pasting.", bundle: L10n.bundle); return }
         #if os(macOS)
         let raw = NSPasteboard.general.string(forType: .string) ?? ""
         #else
         let raw = ""
         #endif
         guard !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            errorMessage = "Clipboard is empty — copy a block of cells from Excel/Numbers first."
+            errorMessage = String(localized: "Clipboard is empty — copy a block of cells from Excel/Numbers first.", bundle: L10n.bundle)
             return
         }
         let table = DataLabPasteParser.parse(raw)
@@ -1492,9 +1535,9 @@ public struct DataLabView: View {
                 }
                 record = current
                 if placed >= maxCells {
-                    errorMessage = "Pasted the first \(maxCells) values — paste the rest in a second block."
+                    errorMessage = String(localized: "Pasted the first \(maxCells) values — paste the rest in a second block.", bundle: L10n.bundle)
                 }
-            } catch { errorMessage = "Could not paste the table: \(error)" }
+            } catch { errorMessage = String(localized: "Could not paste the table: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1503,7 +1546,7 @@ public struct DataLabView: View {
         do {
             let spec = try WorkbenchModePresetCatalog.compile(preset.kind, parameters: presetParams)
             runTransform(spec, rec: rec, label: preset.title)
-        } catch { errorMessage = "Fill the analysis inputs first: \(error)" }
+        } catch { errorMessage = String(localized: "Fill the analysis inputs first: \(error)", bundle: L10n.bundle) }
     }
 
     /// Compute (pure) for immediate display AND persist through the transform
@@ -1530,7 +1573,7 @@ public struct DataLabView: View {
                                                             actor: actorName, at: Date())
                     await reload(rec.dataset.id)
                 }
-            } catch { errorMessage = "The analysis failed: \(error)" }
+            } catch { errorMessage = String(localized: "The analysis failed: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1547,7 +1590,7 @@ public struct DataLabView: View {
                 scenarioTitle = ""
                 activeScenario = created
                 await loadSatellites(rec.dataset.id)
-            } catch { errorMessage = "Could not create the scenario: \(error)" }
+            } catch { errorMessage = String(localized: "Could not create the scenario: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1569,7 +1612,7 @@ public struct DataLabView: View {
                     afterValue: value.isEmpty ? nil : value,
                     reason: reason.isEmpty ? nil : reason,
                     expectedRevision: active.scenario.revision, actor: actorName, at: Date())
-            } catch { errorMessage = "Could not record the override: \(error)" }
+            } catch { errorMessage = String(localized: "Could not record the override: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1661,7 +1704,7 @@ public struct DataLabView: View {
             let label = lField.flatMap { lf in
                 projection?.projectedValue(rowID: row.id, fieldID: lf.id)
                     ?? cellByKey["\(row.id.uuidString)|\(lf.id.uuidString)"]?.value
-            } ?? "Row \(index + 1)"
+            } ?? String(localized: "Row \(index + 1)", bundle: L10n.bundle, comment: "Data Lab chart: a row with no label, by its number")
             return (label, value)
         }
     }
@@ -1684,7 +1727,7 @@ public struct DataLabView: View {
                 let text = try String(contentsOf: url, encoding: .utf8)
                 let grid = WorkbenchCSV.parse(text)
                 guard let header = grid.first, !header.isEmpty else {
-                    errorMessage = "The file has no header row — the first row must name the columns."
+                    errorMessage = String(localized: "The file has no header row — the first row must name the columns.", bundle: L10n.bundle)
                     return
                 }
                 let title = url.deletingPathExtension().lastPathComponent
@@ -1714,7 +1757,7 @@ public struct DataLabView: View {
                 }
                 record = rec
                 await loadSatellites(rec.dataset.id)
-            } catch { errorMessage = "Could not import the file: \(error)" }
+            } catch { errorMessage = String(localized: "Could not import the file: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1722,46 +1765,93 @@ public struct DataLabView: View {
 
     private enum ExportFormat: String { case csv, xlsx, docx, pdf }
 
+    /// App Store completion §4 — a dataset leaves the app through `CaseOutputService`: the
+    /// destination is chosen first; the cells and the report text are scrubbed of protected
+    /// identities BEFORE the document is rendered (a binary file cannot be scrubbed afterwards);
+    /// the bytes are written atomically, read back and recorded; the EXP document is posted only for
+    /// a file that was actually written.
     private func export(_ rec: WorkbenchDatasetRecord, format: ExportFormat) {
         #if os(macOS)
         errorMessage = nil
+        guard let outputs = appState.caseOutputs else { errorMessage = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return }
         let projection = activeProjection()
-        let data: Data?
-        switch format {
-        case .csv:
-            data = WorkbenchCSV.render(rec, projection: projection).data(using: .utf8)
-        case .xlsx:
-            data = DocumentExporter.xlsx(grid: WorkbenchCSV.grid(rec, projection: projection))
-        case .docx:
-            data = DocumentExporter.docx([reportRecord(rec, projection: projection)])
-        case .pdf:
-            data = DocumentExporter.pdf([reportRecord(rec, projection: projection)])
-        }
-        guard let data else { errorMessage = "Could not build the \(format.rawValue.uppercased()) file."; return }
         let panel = NSSavePanel()
         panel.nameFieldStringValue = rec.dataset.title.replacingOccurrences(of: "/", with: "-")
             + "." + format.rawValue
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        do {
-            try data.write(to: url)
-        } catch {
-            errorMessage = "Could not write the file: \(error)"
-            return
-        }
-        // The SAP habit: what left the app gets a number you can quote.
-        Task {
-            if let workCenter = appState.workCenter {
-                let doc = try? await workCenter.capture(
-                    type: "EXP",
-                    title: "\(rec.dataset.title) — \(format.rawValue.uppercased()) export",
-                    values: ["Dataset": rec.dataset.title,
-                             "Format": format.rawValue.uppercased(),
-                             "Rows": String(rec.rows.count),
-                             "Revision": String(rec.dataset.revision),
-                             "Scenario": activeScenario?.scenario.title ?? "",
-                             "File": url.lastPathComponent],
-                    actor: actorName, at: Date())
-                lastExportNumber = doc?.docNumber
+        let title = rec.dataset.title, revision = rec.dataset.revision, rowCount = rec.rows.count
+        let scenario = activeScenario?.scenario.title ?? "", who = actorName
+        let qualityReport = quality
+        let scenarioID = activeScenario?.scenario.id
+        Task { @MainActor in
+            // Unified path ADAPT-11 (owner 2026-11-22) — not tested yet. The export is refused unless every
+            // source the data set (and an active scenario's base) binds is permitted for export under the
+            // shared sensitivity authority (fail-closed on broken lineage).
+            if let datasets = appState.workbenchDatasets, let scopes = appState.sensitiveScopes {
+                let access = SensitiveScope(workspaceID: rec.dataset.workspaceID, maximumSensitivity: .restricted,
+                                            permitsPrivilegedMaterial: false, purpose: .export)
+                var permitted: Bool
+                do { permitted = try await WorkbenchSensitivity(datasets: datasets, scopes: scopes).isPermitted(datasetID: rec.dataset.id, under: access) } catch {
+                    KalsmritikoshLog.ui.error("DataLab export: sensitivity check failed: \(error.localizedDescription, privacy: .public)")
+                    permitted = false
+                }
+                if permitted, let scenarioID, let scenarios = appState.workbenchScenarios {
+                    do { permitted = try await WorkbenchScenarioSensitivity(scenarios: scenarios, scopes: scopes).isPermitted(scenarioID: scenarioID, under: access) } catch {
+                        KalsmritikoshLog.ui.error("DataLab export: scenario sensitivity check failed: \(error.localizedDescription, privacy: .public)")
+                        permitted = false
+                    }
+                }
+                guard permitted else {
+                    errorMessage = String(localized: "Not exported: a source this data set rests on is privileged, restricted beyond export, or its link to the evidence could not be checked.", bundle: L10n.bundle)
+                    return
+                }
+            }
+            // Unified path ADAPT-11 — the table's visual surface: every element must carry its provenance.
+            let surface = WorkbenchSurfaceProjector.tableSurface(from: rec)
+            let drillable = surface.elements.filter { $0.inspectionTarget != nil }.count
+            KalsmritikoshLog.ui.info("DataLab export: \(surface.elements.count, privacy: .public) element(s), \(drillable, privacy: .public) drill to evidence")
+            do {
+                let pkg: CaseOutputPackage
+                switch format {
+                case .csv:
+                    pkg = try await outputs.prepareText(caseID: nil, kind: .dataset, route: .file, actor: who, citations: [],
+                                                        text: WorkbenchCSV.render(rec, projection: projection))
+                case .xlsx:
+                    var grid: [[String]] = []
+                    for row in WorkbenchCSV.grid(rec, projection: projection) {
+                        var cells: [String] = []
+                        for cell in row { cells.append(try await outputs.protectedText(cell)) }
+                        grid.append(cells)
+                    }
+                    pkg = try await outputs.prepareData(caseID: nil, kind: .dataset, route: .file, actor: who, citations: [],
+                                                        texts: grid.flatMap { $0 }, data: DocumentExporter.xlsx(grid: grid))
+                case .docx, .pdf:
+                    let text = try await outputs.protectedText(WorkbenchReport.render(rec, projection: projection, quality: qualityReport))
+                    let record = ExportRecord(title: try await outputs.protectedText(title), sourceType: "dataset", text: text)
+                    guard let data = format == .docx ? DocumentExporter.docx([record]) : DocumentExporter.pdf([record]) else {
+                        errorMessage = String(localized: "Could not build the \(format.rawValue.uppercased()) file.", bundle: L10n.bundle); return
+                    }
+                    pkg = try await outputs.prepareData(caseID: nil, kind: .dataset, route: .file, actor: who, citations: [], texts: [record.title, text], data: data)
+                }
+                let receipt = await outputs.write(pkg, to: url)
+                guard receipt.status == .written else { errorMessage = receipt.summary; return }
+                // The SAP habit: what left the app gets a number you can quote — only for a file that exists.
+                if let workCenter = appState.workCenter {
+                    let doc = try? await workCenter.capture(
+                        type: "EXP",
+                        title: "\(title) — \(format.rawValue.uppercased()) export",
+                        values: ["Dataset": title,
+                                 "Format": format.rawValue.uppercased(),
+                                 "Rows": String(rowCount),
+                                 "Revision": String(revision),
+                                 "Scenario": scenario,
+                                 "File": url.lastPathComponent,
+                                 "SHA-256": receipt.fileSHA256 ?? ""],
+                        actor: who, at: Date())
+                    lastExportNumber = doc?.docNumber
+                }
+            } catch {
+                errorMessage = error.localizedDescription
             }
         }
         #endif
@@ -1782,3 +1872,45 @@ public struct DataLabView: View {
         .frame(width: 1040, height: 720)
 }
 #endif
+
+/// Speed PERF-31 (owner 2026-11-23). What the Data Lab grid derives from the dataset, kept between redraws (a reference
+/// held in @State, so filling it never invalidates the view) and rebuilt only when its key changes.
+@MainActor final class DataLabMemo {
+    var projectionKey: String?
+    var projection: WorkbenchScenarioProjection?
+    var rowsKey: String?
+    var rows: [WorkbenchRow] = []
+    var cellsKey: String?
+    var cells: [String: WorkbenchCell] = [:]
+    /// How many times the projection / cell map were actually built (tests).
+    private(set) var projectionBuilds = 0
+    private(set) var cellMapBuilds = 0
+
+    static func recordKey(_ rec: WorkbenchDatasetRecord) -> String {
+        "\(rec.dataset.id.uuidString)|\(rec.dataset.revision)|\(rec.rows.count)|\(rec.fields.count)|\(rec.cells.count)"
+    }
+
+    /// The scenario projection, rebuilt only when the dataset key, the scenario or its applied operations change.
+    func projection(record: WorkbenchDatasetRecord, scenarioID: UUID, ops: [WorkbenchScenarioOperation]) -> WorkbenchScenarioProjection {
+        let key = Self.recordKey(record) + "|" + scenarioID.uuidString + "|" + ops.map(\.id.uuidString).joined(separator: ",")
+        if projectionKey == key, let projection { return projection }
+        let built = WorkbenchScenarioProjection.build(base: record, appliedOps: ops)
+        projectionKey = key
+        projection = built
+        projectionBuilds += 1
+        return built
+    }
+
+    /// "row|field" → cell, rebuilt only when the dataset key changes.
+    func cellMap(_ rec: WorkbenchDatasetRecord) -> [String: WorkbenchCell] {
+        let key = Self.recordKey(rec)
+        if cellsKey == key { return cells }
+        var cellByKey: [String: WorkbenchCell] = [:]
+        cellByKey.reserveCapacity(rec.cells.count)
+        for cell in rec.cells { cellByKey["\(cell.rowID.uuidString)|\(cell.fieldID.uuidString)"] = cell }
+        cellsKey = key
+        cells = cellByKey
+        cellMapBuilds += 1
+        return cellByKey
+    }
+}

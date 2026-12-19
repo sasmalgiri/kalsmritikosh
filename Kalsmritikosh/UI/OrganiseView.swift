@@ -244,10 +244,13 @@ struct OrganiseView: View {
 
     private func mirror(_ root: BookmarkStore.Root) async {
         if let r = await appState.mirrorFolders(of: root) {
-            message = "Built \(r.groupsCreated) group\(r.groupsCreated == 1 ? "" : "s") and filed \(r.membershipsAdded) document\(r.membershipsAdded == 1 ? "" : "s")"
-                + (r.skippedRetired > 0 ? "; \(r.skippedRetired) group\(r.skippedRetired == 1 ? " you had removed was" : "s you had removed were") left out." : ".")
+            var text = String(localized: "Groups built: \(r.groupsCreated) · documents filed: \(r.membershipsAdded).", bundle: L10n.bundle)
+            if r.skippedRetired > 0 {
+                text += " " + String(localized: "Groups you had removed, left out: \(r.skippedRetired).", bundle: L10n.bundle)
+            }
+            message = text
         } else {
-            message = "That folder could not be read."
+            message = String(localized: "That folder could not be read.", bundle: L10n.bundle)
         }
         let keep = message
         await reload()

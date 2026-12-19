@@ -1,0 +1,84 @@
+AXStaticText|||Ask about “SDNY — global insider trading ring: Telemaque Lavidas tips Georgios Nikas with A”|
+AXButton||Open in Search||
+AXButton||Done||case.ask.done
+AXStaticText|||Ask|
+AXStaticText|||Answers come only from your documents — every statement shows its source|
+AXButton||Information about How answers work||info
+AXButton||History||
+AXButton||Reference shelf||
+AXButton||New||
+AXStaticText|||Answers are reconstructed from your documents and can contain mistakes — always check them against the cited sources.|
+AXImage||Sparkle||sparkles
+AXStaticText|||9:40 AM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||AI's conclusion: Director-1 matches Athanase Lavidas by description: both are an Ariad board member who is Telemaque Lavidas's father. 'George Nikas' is not someone else; the October 2019 chart gives it as an a/k/a of Georgios Nikas. The information went from the father to Telemaque Lavidas, then to Nikas, then to other traders, and they earned over $15 million. Per the 2019 indictment release, Nikas paid Lavidas for the information.  Checked statements: The October 2019 release describes Director-1 as an Ariad board member who was Lavidas's father. The October 2019 defendant chart gives 'George Nikas' as an a/k/a of Georgios Nikas, so it is one person. Lavidas used his connection to Director-1 to obtain Ariad inside information and passed it to Nikas, who traded on it. Nikas passed the information on to another securities trader in the scheme. According to the 2019 indictment release, Nikas paid Lavidas for the information. The 2019 indictment release alleged four occasions from 2013 through 2015 on which Director-1 disclosed information to Lavidas, who passed it to Nikas. The January 2020 release relies on the Superseding Indictment and the trial evidence. On the FDA-concerns tip, Nikas made over $3.2 million in profits and avoided almost $800,000 in losses. On the tip that Iclusig was returning to market, Nikas made over $1.3 million in profits. On the takeover-offer tip, Nikas made over $2 million in profits. Nikas passed the tips to a series of traders; together they earned over $15 million. At sentencing, Lavidas was ordered to pay restitution of $186,430.99 and a fine of $50,000.|
+AXStaticText|||AI's conclusion: Director-1 matches Athanase Lavidas by description: both are an Ariad board member who is Telemaque Lavidas's father. 'George Nikas' is not someone else; the October 2019 chart gives it as an a/k/a of Georgios Nikas. The information went from the father to Telemaque Lavidas, then to Nikas, then to other traders, and they earned over $15 million. Per the 2019 indictment release, Nikas paid Lavidas for the information.  Checked statements: The October 2019 release describes Director-1 as an Ariad board member who was Lavidas's father. The October 2019 defendant chart gives 'George Nikas' as an a/k/a of Georgios Nikas, so it is one person. Lavidas used his connection to Director-1 to obtain Ariad inside information and passed it to Nikas, who traded on it. Nikas passed the information on to another securities trader in the scheme. According to the 2019 indictment release, Nikas paid Lavidas for the information. The 2019 indictment release alleged four occasions from 2013 through 2015 on which Director-1 disclosed information to Lavidas, who passed it to Nikas. The January 2020 release relies on the Superseding Indictment and the trial evidence. On the FDA-concerns tip, Nikas made over $3.2 million in profits and avoided almost $800,000 in losses. On the tip that Iclusig was returning to market, Nikas made over $1.3 million in profits. On the takeover-offer tip, Nikas made over $2 million in profits. Nikas passed the tips to a series of traders; together they earned over $15 million. At sentencing, Lavidas was ordered to pay restitution of $186,430.99 and a fine of $50,000.|
+AXStaticText|||Confidence: strong · sources: 3|
+AXStaticText|||Evidence|ask.evidence
+AXStaticText|||The full confidence details were not produced for this answer.|ask.evidence
+AXStaticText|||• “NIKAS and LAVIDAS were friends, and NIKAS also had a personal relationship with a member of the board of directors of Ariad (“Director-1”), who was LAVIDAS’s father.” — lavidas-2019-10-22-doj-press-release-19-351.txt • “Georgios Nikas, a/k/a “George Nikas” — lavidas-2019-10-22-doj-press-release-19-351.txt • “LAVIDAS used his connection to Director-1 to obtain MNPI about Ariad and then provided that information to NIKAS, who reaped millions of dollars in profits by trading based on that MNPI.” — lavidas-2019-10-22-doj-press-release-19-351.txt • “NIKAS also provided the MNPI to another securities trader in the scheme, who also reaped substantial profits by trading on the information.” — lavidas-2019-10-22-doj-press-release-19-351.txt • “During the course of the conspiracy, NIKAS paid LAVIDAS in exchange for the MNPI.” — lavidas-2019-10-22-doj-press-release-19-351.txt • “Specifically, on four separate occasions from 2013 through 2015, Director-1 became aware of MNPI relating to Ariad, and disclosed that information to LAVIDAS, who in turn disclosed it to NIKAS so that NIKAS could trade on it.” — lavidas-2019-10-22-doj-press-release-19-351.txt • “According to the allegations contained in the Superseding Indictment and evidence presented at trial:” — lavidas-2020-01-15-doj-press-release-20-019.txt • “When Ariad publicly announced the patient safety issues, its stock declined by over 65% and Nikas made over $3.2 million in profits and avoided almost $800,000 in losses.” — lavidas-2020-01-15-doj-press-release-20-019.txt • “when Ariad publicly announced at the end of December that Iclusig was returning to the market, its stock rose and Nikas made over $1.3 million in profits.” — lavidas-2020-01-15-doj-press-release-20-019.txt • “when a news article was published in late August reporting on the takeover offer, Ariad’s stock rose and Nikas made over $2 million in profits.” — lavidas-2020-01-15-doj-press-release-20-019.txt • “Nikas also passed the tips he received from TELEMAQUE LAVIDAS to a series of stock traders. In total, Nikas and the traders he tipped earned over $15 million in profits from the inside information that TELEMAQUE LAVIDAS provided.” — lavidas-2020-01-15-doj-press-release-20-019.txt • “In addition to the prison term, LAVIDAS, 39, was ordered to pay restitution of $186,430.99 and a fine of $50,000.” — lavidas-2020-07-06-doj-press-release-20-139.txt  (Read by AI from the whole case — all 4 documents — every quote checked against its source.) 2 statements the AI proposed did not check out and are not shown.  ⚠ Contradictions:   - Original indictment alleged four tip occasions (including European Commission approval, early July 2013); trial/superseding indictment describes three tips. Likely scope change by superseding indictment. (found by AI, quote checked)   - Ariad's headquarters stated as Boston in Document 1 but Cambridge, Massachusetts in Documents 2 and 3. (found by AI, quote checked)   - Indictment chart lists three wire fraud (§ 1343) counts against Lavidas; conviction lists one count of wire fraud. Chart also cites '8 U.S.C. § 1349' where 18 U.S.C. § 1349 appears for every other defendant (likely typo). (found by AI, quote checked)|ask.evidence
+AXStaticText|||• “NIKAS and LAVIDAS were friends, and NIKAS also had a personal relationship with a member of the board of directors of Ariad (“Director-1”), who was LAVIDAS’s father.” — lavidas-2019-10-22-doj-press-release-19-351.txt • “Georgios Nikas, a/k/a “George Nikas” — lavidas-2019-10-22-doj-press-release-19-351.txt • “LAVIDAS used his connection to Director-1 to obtain MNPI about Ariad and then provided that information to NIKAS, who reaped millions of dollars in profits by trading based on that MNPI.” — lavidas-2019-10-22-doj-press-release-19-351.txt • “NIKAS also provided the MNPI to another securities trader in the scheme, who also reaped substantial profits by trading on the information.” — lavidas-2019-10-22-doj-press-release-19-351.txt • “During the course of the conspiracy, NIKAS paid LAVIDAS in exchange for the MNPI.” — lavidas-2019-10-22-doj-press-release-19-351.txt • “Specifically, on four separate occasions from 2013 through 2015, Director-1 became aware of MNPI relating to Ariad, and disclosed that information to LAVIDAS, who in turn disclosed it to NIKAS so that NIKAS could trade on it.” — lavidas-2019-10-22-doj-press-release-19-351.txt • “According to the allegations contained in the Superseding Indictment and evidence presented at trial:” — lavidas-2020-01-15-doj-press-release-20-019.txt • “When Ariad publicly announced the patient safety issues, its stock declined by over 65% and Nikas made over $3.2 million in profits and avoided almost $800,000 in losses.” — lavidas-2020-01-15-doj-press-release-20-019.txt • “when Ariad publicly announced at the end of December that Iclusig was returning to the market, its stock rose and Nikas made over $1.3 million in profits.” — lavidas-2020-01-15-doj-press-release-20-019.txt • “when a news article was published in late August reporting on the takeover offer, Ariad’s stock rose and Nikas made over $2 million in profits.” — lavidas-2020-01-15-doj-press-release-20-019.txt • “Nikas also passed the tips he received from TELEMAQUE LAVIDAS to a series of stock traders. In total, Nikas and the traders he tipped earned over $15 million in profits from the inside information that TELEMAQUE LAVIDAS provided.” — lavidas-2020-01-15-doj-press-release-20-019.txt • “In addition to the prison term, LAVIDAS, 39, was ordered to pay restitution of $186,430.99 and a fine of $50,000.” — lavidas-2020-07-06-doj-press-release-20-139.txt  (Read by AI from the whole case — all 4 documents — every quote checked against its source.) 2 statements the AI proposed did not check out and are not shown.  ⚠ Contradictions:   - Original indictment alleged four tip occasions (including European Commission approval, early July 2013); trial/superseding indictment describes three tips. Likely scope change by superseding indictment. (found by AI, quote checked)   - Ariad's headquarters stated as Boston in Document 1 but Cambridge, Massachusetts in Documents 2 and 3. (found by AI, quote checked)   - Indictment chart lists three wire fraud (§ 1343) counts against Lavidas; conviction lists one count of wire fraud. Chart also cites '8 U.S.C. § 1349' where 18 U.S.C. § 1349 appears for every other defendant (likely typo). (found by AI, quote checked)|
+AXScrollArea||||ask.evidence
+AXButton||Source 1: lavidas-2019-10-22-doj-press-release-19-351.txt. Opens at the quoted passage.||
+AXButton||Source 2: lavidas-2020-01-15-doj-press-release-20-019.txt. Opens at the quoted passage.||
+AXButton||Source 3: lavidas-2020-07-06-doj-press-release-20-139.txt. Opens at the quoted passage.||
+AXStaticText|||Confidence: strong · Evidence: passages 12, files 3 · Conflicts: 3|ask.evidence
+AXStaticText|||Confidence: strong · Evidence: passages 12, files 3 · Conflicts: 3|
+AXButton||Show 3 conflicts found by AI||ask.evidence
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||3 documents cited · 3 distinct origins after copies, 3 documents cited., Distinct origins are not proven independent: separate documents can still repeat one original account., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXStaticText|||Searched 18 other passages in 4 sources: none contradict this answer|ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXGroup||||ask.answerCheck
+AXImage||Verified||checkmark.seal
+AXStaticText|||Second AI check: an independent second reading agrees. Both readings give the same dates and amounts.|
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What else do the documents say about Richard Cooper?||ask.followUps
+AXButton||What else do the documents say about Audrey Strauss?||ask.followUps
+AXButton||Who at Office’s Securities and Commodities Frau… is involved, and how?||ask.followUps
+AXButton||What happened before and after Task assigned?||ask.followUps
+AXStaticText|||Was Lavidas acquitted on any of the counts listed for him in the October 2019 chart?|
+AXStaticText|||Was Lavidas acquitted on any of the counts listed for him in the October 2019 chart?|
+AXStaticText|||9:41 AM|
+AXImage||Sparkle||sparkles
+AXStaticText|||9:41 AM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 3|
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 3|
+AXImage||Answer status: Not found||questionmark.circle
+AXStaticText|||Answer status: Not found|
+AXStaticText|||Evidence|ask.evidence
+AXScrollArea||||ask.evidence
+AXButton||Source 1: lavidas-2019-10-22-doj-press-release-19-351.txt. Opens at the quoted passage.||
+AXButton||Source 2: lavidas-2020-01-15-doj-press-release-20-019.txt. Opens at the quoted passage.||
+AXButton||Source 3: lavidas-2020-07-06-doj-press-release-20-139.txt. Opens at the quoted passage.||
+AXImage||Question Mark In A Circle||ask.evidence
+AXStaticText|||Not found|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 5, files 3 · Conflicts: 0|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 5, files 3 · Conflicts: 0|
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||3 documents cited · 3 distinct origins after copies, 3 documents cited., Distinct origins are not proven independent: separate documents can still repeat one original account., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What evidence is still missing about Was Lavidas acquitted on any of the counts listed for him in?||ask.followUps
+AXButton||What else do the documents say about Richard Cooper?||ask.followUps
+AXButton||What else do the documents say about Audrey Strauss?||ask.followUps
+AXButton||Who at Office’s Securities and Commodities Frau… is involved, and how?||ask.followUps
+AXScrollBar|||0.9548548548548549|
+AXValueIndicator|||0.9548548548548549|
+AXTextField||||ask.question|Ask about this case — for example: Who approved the change to the delivery date?
+AXButton||Attach files||
+AXButton||Help for Save question||questionmark.circle.fill
+AXButton||Bookmark||
+AXButton||Help for Investigate||questionmark.circle.fill
+AXButton||Investigate question||
+AXButton||Help for Send||questionmark.circle.fill
+AXButton||Send question||arrow.up

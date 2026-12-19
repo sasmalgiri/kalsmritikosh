@@ -115,14 +115,7 @@ public nonisolated enum InvestigationSubjectError: Error, Sendable, Equatable {
 
 // MARK: - INV-03 Identity resolution
 
-/// The recorded lifecycle of a proposed identity merge. Append-only: every step is a new row, so the
-/// decision history is fully auditable and a reversal never erases the confirmation it undoes.
-public nonisolated enum IdentityDecisionKind: String, Codable, Sendable, Equatable, CaseIterable {
-    case mergeProposed
-    case mergeConfirmed
-    case mergeRejected
-    case mergeReversed
-}
+// IdentityDecisionKind moved to SyncCore/CaseDomain/CaseJobExpansion.swift (shared with the iPhone/iPad app).
 
 /// One recorded identity-resolution decision: a proposed / confirmed / rejected / reversed merge of the
 /// `loserEntityID` into the `winnerEntityID`, both soft references into canonical `entities`. `priorDecisionID`

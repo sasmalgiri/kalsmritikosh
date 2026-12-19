@@ -27,6 +27,12 @@ public struct DossierView: View {
     @State private var coverage: HistoryCoverage?
     @State private var gaps: [HistoryGap] = []
     @State private var contradictions: Int = 0
+    // Unified path HISTORY-09 (owner 2026-11-22) — not tested yet: what changed since the subject's
+    // previous reconstruction (HistoryDiffEngine), and where to look for missing chapters (MissingChapterEngine).
+    @State private var historyDiff: HistoryDiff?
+    /// Unified path HISTORY-09 (owner 2026-11-22, round 2) — not tested yet. Change against the saved history (earlier session).
+    @State private var persistedChange: (at: Date, new: Int, retracted: Int, changed: Int)?
+    @State private var nextSteps: [MissingChapterAction] = []
     @State private var error: String?
 
     public init() {}
@@ -47,7 +53,7 @@ public struct DossierView: View {
             Image(systemName: "person.text.rectangle").foregroundStyle(.tint)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Dossier").font(Theme.display(28, .bold))
-                Text("A focused, evidence-cited history of one subject — resolved to a canonical identity.")
+                Text("A focused, evidence-cited history of one subject — every spelling of its name brought together.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             if let name = resolvedName {
@@ -67,6 +73,7 @@ public struct DossierView: View {
             if streaming {
                 ProgressView().controlSize(.small)
                 Text(phase.isEmpty ? "Reconstructing…" : phase).font(.caption).foregroundStyle(.secondary)
+                TypingCursor()   // Unified path ARCH-12 (owner 2026-11-22) — not tested yet.
             }
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
@@ -81,12 +88,22 @@ public struct DossierView: View {
                 LazyVStack(alignment: .leading, spacing: 14) {
                     if !candidates.isEmpty { ambiguityCard }
                     if let cov = coverage { coverageRibbon(cov) }
+                    if narrative != nil, let name = resolvedName {
+                        // AI split AI-49 — the AI's dated events about this subject first; the chapters below are hints.
+                        AIPictureBlock(lens: .story, subject: name, limit: 6)
+                        RuleHintBanner(what: "the chapters below were assembled by the app's rules")
+                    }
                     if let n = narrative {
                         ForEach(n.chapters, id: \.ordinal) { chapterCard($0) }
                         if let note = n.gapsNote { gapsCard(note) }
                     }
+                    if let d = historyDiff { diffCard(d) }
+                    if historyDiff == nil, let c = persistedChange {
+                        Label(Self.persistedChangeLine(c), systemImage: "clock.arrow.2.circlepath").font(.callout).foregroundStyle(.secondary)
+                    }
+                    if !nextSteps.isEmpty { nextStepsCard }
                     if contradictions > 0 {
-                        Label("\(contradictions) contradiction(s) preserved — both accounts kept, none merged.",
+                        Label(String(localized: "\(contradictions) contradictions preserved — both accounts kept, none merged.", bundle: L10n.bundle, comment: "Dossier; a count"),
                               systemImage: "exclamationmark.triangle").foregroundStyle(.orange).font(.callout)
                     }
                     if let err = error {
@@ -102,7 +119,7 @@ public struct DossierView: View {
         VStack(spacing: 12) {
             Image(systemName: "person.text.rectangle").scaledFont(36, relativeTo: .largeTitle).foregroundStyle(.tint)
             Text("Open a dossier.").font(.title3.weight(.medium))
-            Text("Enter a person, project, or organization. Investigations Made Easy resolves it to a canonical identity and reconstructs its evidence-cited history — chapters, coverage and gaps.")
+            Text("Enter a person, project, or organization. Investigations Made Easy brings together every spelling of the name and reconstructs its evidence-cited history — chapters, coverage and gaps.")
                 .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 520)
         }
         .padding(40).frame(maxWidth: .infinity)
@@ -120,7 +137,7 @@ public struct DossierView: View {
                         Text(c.displayName).font(.body)
                         Text("· \(c.kind.rawValue)").font(.caption).foregroundStyle(.secondary)
                         Spacer()
-                        Text("\(c.mentionCount) mention(s)").font(.caption).foregroundStyle(.secondary)
+                        Text(String(localized: "\(c.mentionCount) mentions", bundle: L10n.bundle, comment: "Dossier subject choice; a count")).font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 .buttonStyle(.plain)
@@ -135,7 +152,7 @@ public struct DossierView: View {
             HStack(spacing: 14) {
                 Label("\(c.datedItems) dated", systemImage: "calendar")
                 Label("\(c.undatedItems) undated", systemImage: "calendar.badge.exclamationmark")
-                Label("\(c.evidenceObjectCount) source(s)", systemImage: "doc.text.magnifyingglass")
+                Label(String(localized: "\(c.evidenceObjectCount) sources", bundle: L10n.bundle, comment: "Dossier coverage; a count"), systemImage: "doc.text.magnifyingglass")
                 Label("\(c.eventCount) event · \(c.assertionCount) assertion · \(c.genericFactCount) fact",
                       systemImage: "square.stack.3d.up")
             }
@@ -152,17 +169,34 @@ public struct DossierView: View {
     static func incompleteNote(_ c: HistoryCoverage) -> String? {
         guard !c.isComplete else { return nil }
         var parts: [String] = []
-        if c.deferredEventCount > 0 { parts.append("\(c.deferredEventCount) event(s)") }
-        if c.deferredAssertionCount > 0 { parts.append("\(c.deferredAssertionCount) statement(s)") }
-        if c.deferredRelationshipCount > 0 { parts.append("\(c.deferredRelationshipCount) connection(s)") }
-        return "Not everything is in this story: \(parts.joined(separator: ", ")) about this subject were too many to include."
+        let events = c.deferredEventCount
+        if events > 0 { parts.append(String(localized: "\(events) events", bundle: L10n.bundle, comment: "Dossier: an item of the list of what the story left out; a count")) }
+        let statements = c.deferredAssertionCount
+        if statements > 0 { parts.append(String(localized: "\(statements) statements", bundle: L10n.bundle, comment: "Dossier: an item of the list of what the story left out; a count")) }
+        let connections = c.deferredRelationshipCount
+        if connections > 0 { parts.append(String(localized: "\(connections) connections", bundle: L10n.bundle, comment: "Dossier: an item of the list of what the story left out; a count")) }
+        let list = parts.joined(separator: ", ")
+        return String(localized: "Not everything is in this story: \(list) about this subject were too many to include.", bundle: L10n.bundle, comment: "Dossier; the argument lists counts such as “3 events, 2 connections”")
+    }
+
+    /// What changed since the saved history (persisted change summary).
+    private static func persistedChangeLine(_ c: (at: Date, new: Int, retracted: Int, changed: Int)) -> String {
+        let when = c.at.formatted(date: .abbreviated, time: .shortened)
+        let total = c.new + c.retracted + c.changed
+        if total == 0 {
+            return String(localized: "Since the history saved \(when): nothing changed.", bundle: L10n.bundle, comment: "Dossier; the argument is a date and time")
+        }
+        let added = c.new
+        let retracted = c.retracted
+        let changed = c.changed
+        return String(localized: "Since the history saved \(when): \(added) new · \(retracted) no longer supported · \(changed) changed.", bundle: L10n.bundle, comment: "Dossier; a date and time, then three counts")
     }
 
     private func chapterCard(_ chapter: RenderedChapter) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(chapter.title).font(.title3.weight(.semibold))
             if chapter.prose.isEmpty {
-                Text("(\(chapter.itemIDs.count) item(s) recorded.)").font(.callout.italic()).foregroundStyle(.secondary)
+                Text(String(localized: "(\(chapter.itemIDs.count) items recorded.)", bundle: L10n.bundle, comment: "Dossier chapter without prose; a count")).font(.callout.italic()).foregroundStyle(.secondary)
             } else {
                 Text(chapter.prose).font(.body).textSelection(.enabled)
             }
@@ -171,6 +205,36 @@ public struct DossierView: View {
         .background(Color.secondary.opacity(0.04))
         .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.secondary.opacity(0.12), lineWidth: 1))
         .cornerRadius(10)
+    }
+
+    /// Unified path HISTORY-09 (owner 2026-11-22) — not tested yet.
+    private func diffCard(_ d: HistoryDiff) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label("What changed since the previous history", systemImage: "clock.arrow.2.circlepath").font(.caption.weight(.semibold))
+            if d.isEmpty {
+                Text("Nothing changed since the previous reconstruction.").font(.callout).foregroundStyle(.secondary)
+            } else {
+                Text("New: \(d.newItems.count) · no longer supported: \(d.retractedItems.count) · changed: \(d.changedItems.count) · new gaps: \(d.newGaps.count) · gaps filled: \(d.resolvedGaps.count)")
+                    .font(.callout).foregroundStyle(.secondary)
+                ForEach(Array(d.changedItems.prefix(5).enumerated()), id: \.offset) { _, c in
+                    Text("• " + c.changes.joined(separator: "; ")).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+        .background(.quaternary.opacity(0.3)).cornerRadius(10)
+    }
+
+    /// Unified path HISTORY-09 (owner 2026-11-22) — not tested yet.
+    private var nextStepsCard: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label("Where to look for the missing chapters", systemImage: "magnifyingglass").font(.caption.weight(.semibold))
+            ForEach(nextSteps.prefix(6), id: \.id) { a in
+                Text("• " + a.prompt).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.orange.opacity(0.04)).cornerRadius(10)
     }
 
     private func gapsCard(_ note: String) -> some View {
@@ -201,6 +265,7 @@ public struct DossierView: View {
 
     private func reset() {
         candidates = []; narrative = nil; coverage = nil; gaps = []; contradictions = 0; error = nil; resolvedName = nil
+        historyDiff = nil; persistedChange = nil; nextSteps = []
     }
 
     private func start() async {
@@ -214,7 +279,7 @@ public struct DossierView: View {
         case .ambiguous(let cands):
             candidates = cands
         case .notFound, .none:
-            error = "No canonical subject found for “\(trimmed)”. Try a different name, or add sources first."
+            error = String(localized: "No subject found for “\(trimmed)”. Try a different name, or add sources first.", bundle: L10n.bundle)
         }
     }
 
@@ -237,6 +302,15 @@ public struct DossierView: View {
                 coverage = outline.coverage
                 gaps = outline.gaps
                 contradictions = outline.contradictions.count
+                // Unified path HISTORY-09 (owner 2026-11-22) — not tested yet.
+                if let previous = appState.previousHistoryOutline(for: name) {
+                    historyDiff = HistoryDiffEngine().diff(old: previous, new: outline)
+                } else if let c = await appState.changeSincePersistedHistory(outline, excluding: nil) {
+                    // Unified path HISTORY-09 (owner 2026-11-22, round 2) — not tested yet. Against the saved history.
+                    persistedChange = c
+                }
+                appState.rememberHistoryOutline(outline, for: name)
+                nextSteps = MissingChapterEngine().actions(for: outline.gaps, persona: .investigator)
             case .chapterReady:
                 continue   // chapters already in the rendered narrative
             case .verified(let result):
@@ -246,7 +320,7 @@ public struct DossierView: View {
             }
         }
         if narrative == nil, error == nil {
-            error = "No history could be reconstructed for \(name)."
+            error = String(localized: "No history could be reconstructed for \(name).", bundle: L10n.bundle)
         }
     }
 }

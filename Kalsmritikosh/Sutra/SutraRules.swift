@@ -426,6 +426,15 @@ public nonisolated struct ConformanceAssessment: Sendable, Codable, Equatable {
         return out
     }
 
+    /// CS4 — the certificate with the case's procedure line (the same words as the live gate, the SOP handbook and the
+    /// report). The line is text beside the sealed evaluations; the seal still signs only the evaluations.
+    public func certificate(procedure: String?) -> String {
+        guard let procedure, !procedure.isEmpty else { return certificate }
+        let base = certificate
+        guard let r = base.range(of: "**Status:**") else { return base + "\n**Procedure:** \(procedure)\n" }
+        return base.replacingCharacters(in: r.lowerBound..<r.lowerBound, with: "**Procedure:** \(procedure)\n")
+    }
+
     /// Back-compatible summary in the legacy report shape (UI already renders it).
     public func legacyReport() -> ConformanceReport {
         var met: [String] = [], unmet: [String] = [], pending: [String] = []

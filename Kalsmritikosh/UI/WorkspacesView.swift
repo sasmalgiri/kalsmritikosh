@@ -128,7 +128,7 @@ public struct WorkspacesView: View {
                             }
                             Text(src.parentPath).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                             if let d = src.ingestedAt {
-                                Text("\(src.sourceType.rawValue.uppercased()) · ingested \(d.formatted(date: .abbreviated, time: .shortened))")
+                                Text("\(src.sourceType.rawValue.uppercased()) · read \(d.formatted(date: .abbreviated, time: .shortened))")
                                     .font(.caption2).foregroundStyle(.tertiary)
                             } else {
                                 Text(src.sourceType.rawValue.uppercased())
@@ -180,7 +180,7 @@ public struct WorkspacesView: View {
         }
         return VStack(alignment: .leading, spacing: 12) {
             Text("Add sources to \(ws.title)").font(.title2.weight(.semibold))
-            Text("Choose files already ingested into your archive. Adding a source lets this workspace's reports use it.")
+            Text("Choose files already read into your archive. Adding a source lets this workspace's reports use it. A file the app could not read can be added too: it is listed as not read, with the reason, and is never counted as searched.")
                 .font(.caption).foregroundStyle(.secondary)
             TextField("Search filename or path", text: $candidateSearch)
                 .textFieldStyle(.roundedBorder)
@@ -191,7 +191,7 @@ public struct WorkspacesView: View {
                 VStack(spacing: 6) {
                     Image(systemName: "tray").scaledFont(26, relativeTo: .largeTitle).foregroundStyle(.secondary)
                     Text("No eligible files").font(.callout.weight(.medium))
-                    Text("Every ingested file is already in this workspace, or nothing has been ingested yet. Add files to your archive from the Sources tab first.")
+                    Text("Every file read so far is already in this workspace, or nothing has been read yet. Add files to your archive from the Sources tab first.")
                         .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity, minHeight: 160)
@@ -212,6 +212,12 @@ public struct WorkspacesView: View {
                                             availabilityBadge(c.availability)
                                         }
                                         Text(c.parentPath).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                                        // S14 (QA-15): a file the app could not read is offered too, so a case can
+                                        // account for it; it is never counted as read or searched.
+                                        if let notRead = c.readState.label {
+                                            Label(notRead, systemImage: "doc.questionmark").font(.caption2).foregroundStyle(.orange)
+                                                .lineLimit(2).accessibilityIdentifier("workspace.addSources.notRead")
+                                        }
                                     }
                                     Spacer(minLength: 0)
                                 }
@@ -442,6 +448,15 @@ public struct WorkspacesView: View {
         return VStack(alignment: .leading, spacing: 10) {
             Label("\(ws.template.displayName) template", systemImage: ws.template.symbolName)
                 .font(.headline)
+            // Unified path ARCH-11 (owner 2026-11-22) — not tested yet. The shell router's suggested screens for
+            // this profession, and the persona policy's review warnings.
+            let suggested = ShellRouter.recommendedSurfaces(template: ws.template, mode: .simple)
+                .map { ShellRouter.route(template: ws.template, mode: .simple, surface: $0).displayLabel }.joined(separator: " · ")
+            Text(String(localized: "Suggested screens: \(suggested)", bundle: L10n.bundle, comment: "Workspace template; the argument lists screen names"))
+                .font(.caption).foregroundStyle(.secondary)
+            ForEach(PersonaPolicyRegistry.policy(for: ws.template).reviewWarnings, id: \.self) { w in
+                Label(w, systemImage: "exclamationmark.circle").font(.caption2).foregroundStyle(.secondary)
+            }
             // Disclaimer is load-bearing safety text — always shown, verbatim.
             Text(PersonaTemplateCatalog.disclaimer(for: ws.template))
                 .font(.caption)
@@ -478,7 +493,7 @@ public struct WorkspacesView: View {
     private func tagsSection(_ ws: Workspace) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Review tags").font(.headline)
-            Text("Classify sources and findings. Tags are shared across every persona; templates only rename them.")
+            Text("Classify sources and findings. Tags are shared across every profession; templates only rename them.")
                 .font(.caption).foregroundStyle(.secondary)
             if !tags.isEmpty {
                 FlowTags(tags: tags) { tag in
@@ -501,17 +516,17 @@ public struct WorkspacesView: View {
     private func savedViewsSection(_ ws: Workspace) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Saved views").font(.headline)
-            Text("Reopenable filter sets — e.g. \"disputed findings\" or \"privilege candidates\". Filters are wired to the review model as F2 lands more targets.")
+            Text("Reopenable filter sets — e.g. \"disputed findings\" or \"privilege candidates\".")
                 .font(.caption).foregroundStyle(.secondary)
             if savedViews.isEmpty {
-                Text("No saved views yet.").font(.caption).foregroundStyle(.tertiary)
+                Text("No saved views yet — name one below and choose “Save view”.").font(.caption).foregroundStyle(.tertiary)
             } else {
                 ForEach(savedViews) { view in
                     HStack {
                         Image(systemName: "line.3.horizontal.decrease.circle").foregroundStyle(.tint)
                         Text(view.title).font(.callout)
                         if !view.filters.isEmpty {
-                            Text("\(view.filters.count) filter\(view.filters.count == 1 ? "" : "s")")
+                            Text("\(view.filters.count) filters")
                                 .font(.caption2).foregroundStyle(.secondary)
                         }
                         Spacer()
@@ -539,7 +554,7 @@ public struct WorkspacesView: View {
     private func reportsSection(_ ws: Workspace) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Reports", systemImage: "doc.richtext").font(.headline)
-            Text("Compose a source-cited work product deterministically from the ledger — dated events, contradictions, and gaps. No AI is used; every dated line cites its source, and conflicts and gaps are shown, not hidden.")
+            Text("Compose a source-cited work product deterministically from the library — dated events, contradictions, and gaps. No AI is used; every dated line cites its source, and conflicts and gaps are shown, not hidden.")
                 .font(.caption).foregroundStyle(.secondary)
             HStack(spacing: 8) {
                 Picker("Report", selection: $reportTemplate) {
@@ -657,20 +672,20 @@ public struct WorkspacesView: View {
             candidates = []; loadingCandidates = true; showingAddSources = true
         }
         guard let coord = appState.workspaceSourceCoordinator else {
-            await MainActor.run { loadingCandidates = false; sourceError = "Source service is not ready." }
+            await MainActor.run { loadingCandidates = false; sourceError = String(localized: "Source service is not ready.", bundle: L10n.bundle) }
             return
         }
         do {
             let list = try await coord.candidates(for: ws.id)
             await MainActor.run { candidates = list; loadingCandidates = false }
         } catch {
-            await MainActor.run { loadingCandidates = false; sourceError = "Couldn't load files: \(error.localizedDescription)" }
+            await MainActor.run { loadingCandidates = false; sourceError = String(localized: "Couldn't load files: \(error.localizedDescription)", bundle: L10n.bundle) }
         }
     }
 
     private func applyAddSources(_ ws: Workspace) async {
         guard let coord = appState.workspaceSourceCoordinator else {
-            await MainActor.run { sourceError = "Source service is not ready." }; return
+            await MainActor.run { sourceError = String(localized: "Source service is not ready.", bundle: L10n.bundle) }; return
         }
         let selection = candidateSelection
         await MainActor.run { applyingSources = true; sourceError = nil }
@@ -681,13 +696,13 @@ public struct WorkspacesView: View {
             await reloadWorkspaces()               // updated_at changed → list re-orders
         } catch {
             // Keep the sheet open and show an actionable error — never close silently.
-            await MainActor.run { applyingSources = false; sourceError = "Couldn't add sources: \(error.localizedDescription)" }
+            await MainActor.run { applyingSources = false; sourceError = String(localized: "Couldn't add sources: \(error.localizedDescription)", bundle: L10n.bundle) }
         }
     }
 
     private func removeSource(_ src: WorkspaceSourceCandidate, from ws: Workspace) async {
         guard let coord = appState.workspaceSourceCoordinator else {
-            await MainActor.run { sourceError = "Source service is not ready." }; return
+            await MainActor.run { sourceError = String(localized: "Source service is not ready.", bundle: L10n.bundle) }; return
         }
         do {
             try await coord.removeSource(src.fileID, from: ws.id, at: Date())
@@ -695,7 +710,7 @@ public struct WorkspacesView: View {
             await reloadDetail()
             await reloadWorkspaces()
         } catch {
-            await MainActor.run { sourceError = "Couldn't remove source: \(error.localizedDescription)" }
+            await MainActor.run { sourceError = String(localized: "Couldn't remove source: \(error.localizedDescription)", bundle: L10n.bundle) }
         }
     }
 
@@ -777,12 +792,37 @@ public struct WorkspacesView: View {
         }
     }
 
+    /// Unified path OUTPUT-11 (owner 2026-11-22) — not tested yet.
+    private func professionOutlineNote(template: WorkspaceTemplate, citations: [CitationRecord]) async -> String? {
+        guard let blueprint = WorkProductBlueprintRegistry.blueprints(for: template).first,
+              let factsRepo = appState.genericFacts, let eventsRepo = appState.events else { return nil }
+        let versions = Set(citations.compactMap(\.sourceVersionID))
+        let blocks = Array(Set(citations.flatMap(\.evidenceBlockIDs)))
+        do {
+            let facts = blocks.isEmpty ? [] : try await factsRepo.facts(forBlockIDs: blocks)
+            let events = versions.isEmpty ? [] : try await eventsRepo.forSourceVersions(versions)
+            let composed = PersonaWorkProductComposer().compose(blueprint: blueprint, facts: facts, events: events)
+            let report = WorkProductValidator().validate(composed)
+            let filled = composed.sections.filter { !$0.claims.isEmpty }.count
+            let outlineName = blueprint.name
+            let total = composed.sections.count
+            let first = String(localized: "\(outlineName): \(filled) of \(total) sections have cited material.", bundle: L10n.bundle, comment: "After a workspace report export; the outline's name, the sections with material, the total sections")
+            if report.isValid { return first }
+            let missing = report.violations.count
+            let second = String(localized: "\(missing) items need evidence before that outline could be used.", bundle: L10n.bundle, comment: "After a workspace report export; a count")
+            return first + " " + second
+        } catch {
+            KalsmritikoshLog.ui.error("Profession outline check failed: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
+    }
+
     private func composeAndExport(_ ws: Workspace) async {
         await MainActor.run { composing = true; reportStatus = nil }
         defer { Task { @MainActor in composing = false } }
 
         guard let assembly = makeAssemblyService() else {
-            await MainActor.run { reportStatus = "Export unavailable — the data store is not ready." }
+            await MainActor.run { reportStatus = String(localized: "Export unavailable — the data store is not ready.", bundle: L10n.bundle) }
             return
         }
         let assembled: AssembledWorkProduct
@@ -798,21 +838,36 @@ public struct WorkspacesView: View {
         } catch let WorkProductAssemblyError.evidenceIntegrity(count) {
             // Fail CLOSED — an unsupported material claim blocks the export; nothing written.
             KalsmritikoshLog.storage.error("Export blocked by evidence-integrity gate: \(count, privacy: .public) violation(s)")
-            await MainActor.run { reportStatus = "Export blocked: \(count) material claim(s) cite a source that cannot be reopened. Nothing was written." }
+            await MainActor.run { reportStatus = String(localized: "Export blocked: \(count) material claims cite a source that cannot be reopened. Nothing was written.", bundle: L10n.bundle, comment: "Workspace report export refused; a count") }
             return
         } catch WorkProductAssemblyError.scopedAccessDenied {
-            await MainActor.run { reportStatus = "Export blocked: a sensitivity scope error prevented access. Nothing was written." }
+            await MainActor.run { reportStatus = String(localized: "Export blocked: a sensitivity scope error prevented access. Nothing was written.", bundle: L10n.bundle) }
             return
         } catch {
-            await MainActor.run { reportStatus = "Export failed: \(error.localizedDescription)" }
+            await MainActor.run { reportStatus = String(localized: "Export failed: \(error.localizedDescription)", bundle: L10n.bundle) }
             return
         }
 
         let wp = assembled.workProduct
-        let style: CitationStyle = ws.template == .researchReview ? .plainBibliography
-            : (ws.template == .legalMatter ? .legalExhibit : .footnote)
+        // Unified path ARCH-11 (owner 2026-11-22) — not tested yet. The profession's citation style comes
+        // from its persona policy (PersonaPolicyRegistry), not a hand-written switch.
+        let style: CitationStyle = {
+            switch PersonaPolicyRegistry.policy(for: ws.template).citationStyle {
+            case .legalPin:              return .legalExhibit
+            case .bibliographic:         return .plainBibliography
+            case .footnote, .inline:     return .footnote
+            }
+        }()
+        // Unified path OUTPUT-11 (owner 2026-11-22) — not tested yet. The profession's blueprint is composed
+        // (PersonaWorkProductComposer) from ONLY the evidence this scoped work product cites, and checked by
+        // the work-product validator; the result is reported beside the export.
+        let outlineNote = await professionOutlineNote(template: ws.template, citations: wp.allCitations)
         let doc = WorkProductComposer.exportable(wp, citationStyle: style, manifest: assembled.manifest)
-        let text = WorkProductExporter.render(doc, as: reportFormat)
+        let text: String
+        switch ProtectedExport.prepare(WorkProductExporter.render(doc, as: reportFormat)) {
+        case .success(let safe): text = safe
+        case .failure(let refusal): await MainActor.run { reportStatus = refusal.reason }; return
+        }
         // Use the manifest's deduplicated finding count — a claim rendered in both the summary
         // and the chronology is ONE finding, not two.
         let findingCount = assembled.manifest.selectedFindingCount
@@ -822,17 +877,23 @@ public struct WorkspacesView: View {
         panel.nameFieldStringValue = "\(sanitized(ws.title))-\(reportTemplate.rawValue).\(reportFormat.fileExtension)"
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else {
-            await MainActor.run { reportStatus = "Export cancelled." }
+            await MainActor.run { reportStatus = String(localized: "Export cancelled.", bundle: L10n.bundle) }
             return
         }
-        do {
-            try text.write(to: url, atomically: true, encoding: .utf8)
-            await MainActor.run { reportStatus = "Exported \(findingCount) finding(s) to \(url.lastPathComponent)." }
-        } catch {
-            await MainActor.run { reportStatus = "Export failed: \(error.localizedDescription)" }
+        // Deep dive batch 4: checked again at write — a source protected while the panel was open still stops the file.
+        switch await ProtectedExport.writeRechecked(text, to: url, refuseIfPresent: false, names: { try await appState.protectedNamesNow() }) {
+        case .success:
+            let fileName = url.lastPathComponent
+            let exported = String(localized: "Exported \(findingCount) findings to \(fileName).", bundle: L10n.bundle, comment: "Workspace report export; a count and the file name")
+            let line: String
+            if let outlineNote { line = exported + " " + outlineNote } else { line = exported }
+            await MainActor.run { reportStatus = line }
+        case .failure(let refusal):
+            KalsmritikoshLog.ui.error("Report export refused at write")
+            await MainActor.run { reportStatus = refusal.reason }
         }
         #else
-        await MainActor.run { reportStatus = "Export is available on macOS." }
+        await MainActor.run { reportStatus = String(localized: "Export is available on macOS.", bundle: L10n.bundle) }
         #endif
     }
 
@@ -844,7 +905,7 @@ public struct WorkspacesView: View {
         defer { Task { @MainActor in composing = false } }
 
         guard let assembly = makeAssemblyService() else {
-            await MainActor.run { reportStatus = "Receipt unavailable — the data store is not ready." }
+            await MainActor.run { reportStatus = String(localized: "Receipt unavailable — the data store is not ready.", bundle: L10n.bundle) }
             return
         }
         // SAME assembly method as the report export — a receipt is sealed over the identical
@@ -861,13 +922,13 @@ public struct WorkspacesView: View {
                     purpose: .export)))
         } catch let WorkProductAssemblyError.evidenceIntegrity(count) {
             KalsmritikoshLog.storage.error("Receipt blocked by evidence-integrity gate: \(count, privacy: .public) violation(s)")
-            await MainActor.run { reportStatus = "Receipt blocked: \(count) material claim(s) cite a source that cannot be reopened. Nothing was sealed." }
+            await MainActor.run { reportStatus = String(localized: "Receipt blocked: \(count) material claims cite a source that cannot be reopened. Nothing was sealed.", bundle: L10n.bundle, comment: "Workspace receipt refused; a count") }
             return
         } catch WorkProductAssemblyError.scopedAccessDenied {
-            await MainActor.run { reportStatus = "Receipt blocked: a sensitivity scope error prevented access. Nothing was sealed." }
+            await MainActor.run { reportStatus = String(localized: "Receipt blocked: a sensitivity scope error prevented access. Nothing was sealed.", bundle: L10n.bundle) }
             return
         } catch {
-            await MainActor.run { reportStatus = "Receipt export failed: \(error.localizedDescription)" }
+            await MainActor.run { reportStatus = String(localized: "Receipt export failed: \(error.localizedDescription)", bundle: L10n.bundle) }
             return
         }
         // Build the receipt from the assembled + custody-hash-enriched product. Fails CLOSED
@@ -876,17 +937,20 @@ public struct WorkspacesView: View {
         do {
             sealed = try WorkProductReceiptBuilder().build(from: assembled)
         } catch let WorkProductReceiptError.missingCustodyHashes(count) {
-            await MainActor.run { reportStatus = "Receipt blocked: \(count) cited source version(s) have no recorded custody hash. Nothing was sealed." }
+            await MainActor.run { reportStatus = String(localized: "Receipt blocked: \(count) cited source versions have no recorded custody hash. Nothing was sealed.", bundle: L10n.bundle, comment: "Workspace receipt refused; a count") }
             return
         } catch {
-            await MainActor.run { reportStatus = "Receipt export failed: \(error.localizedDescription)" }
+            await MainActor.run { reportStatus = String(localized: "Receipt export failed: \(error.localizedDescription)", bundle: L10n.bundle) }
             return
         }
         guard !sealed.entries.isEmpty else {
-            await MainActor.run { reportStatus = "Nothing to receipt yet — compose finds no claims in scope." }
+            await MainActor.run { reportStatus = String(localized: "Nothing to receipt yet — compose finds no claims in scope.", bundle: L10n.bundle) }
             return
         }
         let json = ReceiptSigner.exportJSON(sealed)
+        if case .failure(let refusal) = ProtectedExport.prepare(json, refuseIfPresent: true) {
+            await MainActor.run { reportStatus = refusal.reason }; return
+        }
 
         #if canImport(AppKit)
         let panel = NSSavePanel()
@@ -894,17 +958,21 @@ public struct WorkspacesView: View {
         panel.nameFieldStringValue = "receipt-\(sanitized(ws.title))-\(reportTemplate.rawValue).json"
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else {
-            await MainActor.run { reportStatus = "Receipt export cancelled." }
+            await MainActor.run { reportStatus = String(localized: "Receipt export cancelled.", bundle: L10n.bundle) }
             return
         }
-        do {
-            try json.write(to: url, atomically: true, encoding: .utf8)
-            await MainActor.run { reportStatus = "Sealed \(sealed.entries.count) claim(s) into \(url.lastPathComponent) — verify it anytime in Verify Receipt." }
-        } catch {
-            await MainActor.run { reportStatus = "Receipt export failed: \(error.localizedDescription)" }
+        // Deep dive batch 4: checked again at write (a sealed receipt is refused, never altered).
+        switch await ProtectedExport.writeRechecked(json, to: url, refuseIfPresent: true, names: { try await appState.protectedNamesNow() }) {
+        case .success:
+            let sealedCount = sealed.entries.count
+            let fileName = url.lastPathComponent
+            await MainActor.run { reportStatus = String(localized: "Sealed \(sealedCount) claims into \(fileName) — verify it anytime in Verify Receipt.", bundle: L10n.bundle, comment: "Workspace receipt sealed; a count and the file name") }
+        case .failure(let refusal):
+            KalsmritikoshLog.ui.error("Receipt export refused at write")
+            await MainActor.run { reportStatus = refusal.reason }
         }
         #else
-        await MainActor.run { reportStatus = "Export is available on macOS." }
+        await MainActor.run { reportStatus = String(localized: "Export is available on macOS.", bundle: L10n.bundle) }
         #endif
     }
 

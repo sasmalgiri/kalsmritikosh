@@ -12,7 +12,7 @@ import Foundation
 import ImageIO
 #endif
 
-public struct ImageLoader: Ingestor {
+public nonisolated struct ImageLoader: Ingestor {
     public let supportedTypes: Set<SourceType> = [.png, .jpg, .heic, .tiff, .webp]
     public let primaryLane: ResourceLane = .neuralEngine // Vision OCR runs on the NE
     private let ocr: any OCREngine
@@ -45,10 +45,19 @@ public struct ImageLoader: Ingestor {
         // PERF.4 — OCR triage: skip tiny tracking-pixel/icon/spacer images (no
         // readable evidence; they flood email archives). Known dims below the
         // threshold → skip OCR; unknown dims fail open to OCR.
-        let tooSmallForOCR = pxW > 0 && pxH > 0 && (min(pxW, pxH) < 64 || pxW * pxH < 64 * 64)
         // OCR is the dominant ingest cost (Vision serializes on the NE); skip
         // when OCR-during-ingest is off, or for tiny images.
-        let ocrEnabled = FeatureFlags.ocrDuringIngestValue() && !tooSmallForOCR
+        // W3 (2026-12-18) — a skip is recorded as "skipped by policy" with its reason (not as "no text"), and the
+        // person's "Read anyway" for this content (ImageOCRForceRead) reads it whatever its size.
+        let recognitionOn = FeatureFlags.ocrDuringIngestValue()
+        var forced = false
+        if !recognitionOn || ImageOCRPolicy.tooSmall(width: pxW, height: pxH),
+           let bytes = try? Data(contentsOf: url, options: .mappedIfSafe) {
+            forced = ImageOCRForceRead.isRequested(contentHash: StructuralDigest.sha256(bytes))
+        }
+        let skipReason = ImageOCRPolicy.skipReason(width: pxW, height: pxH, recognitionOn: recognitionOn, forced: forced)
+        if let skipReason { meta["ocrSkippedByPolicy"] = AnyCodable(.string(skipReason)) }
+        let ocrEnabled = skipReason == nil
         let recognized = ocrEnabled ? await ocr.recognizePrinted(at: url) : []
         var content = recognized.joined(separator: "\n")
         let confidence: Confidence = recognized.isEmpty ? .low : .high

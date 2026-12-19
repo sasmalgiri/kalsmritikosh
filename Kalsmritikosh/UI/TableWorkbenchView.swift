@@ -81,6 +81,9 @@ public struct TableWorkbenchView: View {
         .background(isSel ? Theme.brand.opacity(0.15) : Color.clear)
         .contentShape(Rectangle())
         .onTapGesture { selectedCell = (row, col) }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSel ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { selectedCell = (row, col) }   // L8
     }
 
     @ViewBuilder
@@ -100,7 +103,7 @@ public struct TableWorkbenchView: View {
                 Divider()
                 Text("Selected · \(dataset.columns[safe: sel.col]?.name ?? "col \(sel.col)")")
                     .font(.caption2).foregroundStyle(.secondary)
-                Text("Status: \(cell.status.rawValue)  ·  \(cell.sourceBlockIDs.count) evidence block(s)")
+                Text("Status: \(cell.status.rawValue)  ·  evidence blocks: \(cell.sourceBlockIDs.count)")
                     .font(.caption2)
             }
         }

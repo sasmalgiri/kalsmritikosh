@@ -12,10 +12,11 @@
 import Foundation
 import CryptoKit
 
-public struct DocxStructuralParser: StructuralParser {
+public nonisolated struct DocxStructuralParser: StructuralParser {
     public nonisolated var supportedTypes: Set<SourceType> { [.docx] }
     public nonisolated var parserName: String { "docx-ooxml" }
-    public nonisolated var parserVersion: String { "1" }
+    /// "2" — W3 (2026-12-18): embedded pictures inventoried, marked unexamined.
+    public nonisolated var parserVersion: String { "2" }
 
     public nonisolated init() {}
 
@@ -27,20 +28,27 @@ public struct DocxStructuralParser: StructuralParser {
         sourceVersionID: UUID
     ) async throws -> ParsedDocument {
         let documentID = UUID()
-        let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        let hash = StructuralDigest.sha256(data)   // Speed PERF-24 (owner 2026-11-23) — not tested yet: the intake digest when these are its bytes
 
         // Read the DOCX ZIP from the in-memory bytes.
         let tmp = FileManager.default.temporaryDirectory
             .appendingPathComponent("docx-\(UUID().uuidString).docx")
+        // S17 (PERF-08); deep dive 2026-11-14 batch 1 — the space is reserved while the copy exists.
+        let scratch = try DiskSpaceCheck.reserveScratch(Int64(data.count), for: "a file being read")
+        defer { scratch.release() }
         try data.write(to: tmp)
         defer { try? FileManager.default.removeItem(at: tmp) }
 
         var warnings: [ParserWarning] = []
         var rawBlocks: [(kind: EvidenceBlockKind, text: String, section: [String], parent: UUID?, boilerplate: Bool)] = []
+        // W3 (2026-12-18) — embedded pictures: raw block index → (part, relationship id, resolved package path).
+        var pictures: [Int: (part: String, relationID: String, target: String?)] = [:]
+        var entryNames: [String] = []
 
         do {
             let zip = try ZIPReader(url: tmp)
             let entries = try zip.entries()
+            entryNames = entries.map(\.name)
             let parts = entries.map(\.name).filter { name in
                 name == "word/document.xml" ||
                 name.hasPrefix("word/header") || name.hasPrefix("word/footer") ||
@@ -59,8 +67,19 @@ public struct DocxStructuralParser: StructuralParser {
                 let xml = try zip.read(part)
                 let delegate = OOXMLBlockDelegate(partKind: partKind)
                 let parser = XMLParser(data: xml)
+                parser.shouldResolveExternalEntities = false   // IN-10: never fetch or read an external entity
                 parser.delegate = delegate
                 if parser.parse() {
+                    let offset = rawBlocks.count
+                    if !delegate.pictureRelationIDs.isEmpty {
+                        let relsPath = OfficeEmbeddedImages.relsPath(for: part)
+                        let rels = entryNames.contains(relsPath)
+                            ? OfficeEmbeddedImages.relationships(String(decoding: try zip.read(relsPath), as: UTF8.self)) : [:]
+                        for (index, rid) in delegate.pictureRelationIDs {
+                            let target = rels[rid].flatMap { $0.external ? nil : OfficeEmbeddedImages.resolve(target: $0.target, from: part) }
+                            pictures[offset + index] = (part, rid, target)
+                        }
+                    }
                     rawBlocks.append(contentsOf: delegate.blocks)
                 } else {
                     warnings.append(ParserWarning(code: "docx.part_parse_failed",
@@ -77,10 +96,25 @@ public struct DocxStructuralParser: StructuralParser {
         // Assemble EvidenceBlocks with ordinals + confidence (native = 1.0).
         var blocks: [EvidenceBlock] = []
         var sawTitle = false
+        var bodyPictures = 0, decorativePictures = 0
+        var placed: Set<String> = []
         for (i, rb) in rawBlocks.enumerated() {
             var kind = rb.kind
             if kind == .documentTitle {
                 if sawTitle { kind = .sectionHeading } else { sawTitle = true }
+            }
+            // W3 — an embedded picture: listed where it sits, its content marked unexamined (not read).
+            if kind == .image, let picture = pictures[i] {
+                if rb.boilerplate { decorativePictures += 1 } else { bodyPictures += 1 }
+                if let t = picture.target { placed.insert(t) }
+                blocks.append(EvidenceBlock(
+                    documentID: documentID, sourceVersionID: sourceVersionID, ordinal: i, kind: .image, rawText: "",
+                    locator: SourceLocator(sectionPath: rb.section.isEmpty ? nil : rb.section, paragraphIndex: i),
+                    extractionMethod: .native, extractionConfidence: 1.0,
+                    attributes: OfficeEmbeddedImages.attributes(target: picture.target ?? "", part: picture.part, relationID: picture.relationID,
+                                                                placement: rb.boilerplate ? "page header or footer" : "paragraph \(i)")
+                ))
+                continue
             }
             blocks.append(EvidenceBlock(
                 documentID: documentID,
@@ -95,12 +129,29 @@ public struct DocxStructuralParser: StructuralParser {
             ))
         }
 
-        let status: ExtractionStatus = blocks.isEmpty ? .empty : (warnings.isEmpty ? .complete : .partial)
+        // W3 — media in the package no picture places is listed too (unexamined, placement unknown).
+        var ordinal = blocks.count
+        for path in OfficeEmbeddedImages.unplacedMedia(entries: entryNames, mediaPrefix: "word/media/", placed: placed) {
+            bodyPictures += 1
+            blocks.append(EvidenceBlock(
+                documentID: documentID, sourceVersionID: sourceVersionID, ordinal: ordinal, kind: .image, rawText: "",
+                locator: SourceLocator(archiveMemberPath: path), extractionMethod: .native,
+                attributes: OfficeEmbeddedImages.attributes(target: path, part: "", relationID: nil, placement: "not placed in the document")))
+            ordinal += 1
+        }
+        if let w = OfficeEmbeddedImages.warning(prefix: "docx", bodyCount: bodyPictures, decorativeCount: decorativePictures) { warnings.append(w) }
+        let hasText = blocks.contains { $0.kind != .image }
+        let degraded = warnings.contains { $0.severity != .info }
+        let status: ExtractionStatus = blocks.isEmpty ? .empty
+            : (!hasText ? .partial : (degraded ? .partial : .complete))
         return ParsedDocument(
             id: documentID, logicalSourceID: logicalSourceID, sourceVersionID: sourceVersionID,
             filename: filename, detectedType: .docx,
             mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            contentHash: hash, blocks: blocks, warnings: warnings, extractionStatus: status
+            contentHash: hash,
+            metadata: bodyPictures + decorativePictures > 0
+                ? ["embeddedImagesUnexamined": AnyCodable(.int(Int64(bodyPictures + decorativePictures)))] : [:],
+            blocks: blocks, warnings: warnings, extractionStatus: status
         )
     }
 
@@ -132,11 +183,14 @@ public struct DocxStructuralParser: StructuralParser {
 
 /// XMLParser delegate that emits TYPED evidence blocks (not markdown) from a
 /// DOCX part, tracking heading depth as a live section path.
-final class OOXMLBlockDelegate: NSObject, XMLParserDelegate {
+// Deep dive 2026-11-14 batch 1 — nonisolated like its parser: created and driven off the main thread.
+nonisolated final class OOXMLBlockDelegate: NSObject, XMLParserDelegate {
     enum PartKind { case body, header, footer, footnotes, endnotes }
 
     private let partKind: PartKind
     private(set) var blocks: [(kind: EvidenceBlockKind, text: String, section: [String], parent: UUID?, boilerplate: Bool)] = []
+    /// W3 — block index of each embedded picture (an `.image` block) → its relationship id.
+    private(set) var pictureRelationIDs: [Int: String] = [:]
 
     private var paragraph = ""
     private var headingLevel = 0
@@ -166,6 +220,12 @@ final class OOXMLBlockDelegate: NSObject, XMLParserDelegate {
         case "tbl": tableRows = []
         case "tr": tableRow = []
         case "tc": cell = ""
+        case "blip", "imagedata":
+            // W3 — a picture: listed in place (before the paragraph that holds it), header/footer ones as boilerplate.
+            if let rid = a["r:embed"] ?? a["r:id"] {
+                blocks.append((.image, "", section, nil, partKind == .header || partKind == .footer))
+                pictureRelationIDs[blocks.count - 1] = rid
+            }
         default: break
         }
     }

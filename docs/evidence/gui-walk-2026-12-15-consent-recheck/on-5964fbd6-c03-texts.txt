@@ -1,0 +1,192 @@
+AXWindow|Was the supplier paid twice, and who approved it|||SwiftUI.WindowGroup<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.(unknown context at $1b47ddcd4).SceneBridgeReader<SwiftUI.SubscriptionView<Combine.PassthroughSubject<Any, Swift.Never>, SwiftUI.ModifiedContent<SwiftUI.(unknown context at $1b47ddcd4).SceneBridgeReader<SwiftUI.SubscriptionView<Combine.PassthroughSubject<Any, Swift.Never>, SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<Kalsmritikosh.RootView, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<Kalsmritikosh.AppState>>>, Kalsmritikosh.ConsentSheets>, SwiftUI.(unknown context at $1b47f4030).SheetPresentationModifier<Kalsmritikosh.OnlineProviderKind, SwiftUI.ModifiedContent<Kalsmritikosh.AISetupSheet, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<Kalsmritikosh.AppState>>>, SwiftUI.(unknown context at $1b47f40d8).NullSheetAnchor<SwiftUI.SheetPreference.Key>>>, SwiftUI._PreferenceWritingModifier<SwiftUI.PreferredColorSchemeKey>>, Kalsmritikosh.PurchaseGate>, Kalsmritikosh.AppLockOverlay>>>, SwiftUI.(unknown context at $1b48378fc).FocusedValueModifier<Swift.Optional<SwiftUI.ServiceItemHandler>>>>>, SwiftUI.(unknown context at $1b47f4030).SheetPresentationModifier<Kalsmritikosh.CitationOpenTarget, SwiftUI.ModifiedContent<Kalsmritikosh.CitationSourceSheet, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<Kalsmritikosh.AppState>>>, SwiftUI.(unknown context at $1b47f40d8).NullSheetAnchor<SwiftUI.SheetPreference.Key>>>, SwiftUI.(unknown context at $1b47f4030).SheetPresentationModifier<Kalsmritikosh.OpenedSource, SwiftUI.ModifiedContent<Kalsmritikosh.CitedPassageSheet, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<Kalsmritikosh.AppState>>>, SwiftUI.(unknown context at $1b47f40d8).NullSheetAnchor<SwiftUI.SheetPreference.Key>>>, SwiftUI.AlertModifier<SwiftUI.ModifiedContent<SwiftUI.Button<SwiftUI.Text>, SwiftUI.(unknown context at $1b4808d90).ActionsModifier>, SwiftUI.Text>>, SwiftUI._ValueActionModifier2<Swift.Bool>>, SwiftUI._AppearanceActionModifier>, SwiftUI._TaskModifier2>>-1-AppWindow-1
+AXSplitGroup||||SwiftUI.WindowGroup<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.(unknown context at $1b47ddcd4).SceneBridgeReader<SwiftUI.SubscriptionView<Combine.PassthroughSubject<Any, Swift.Never>, SwiftUI.ModifiedContent<SwiftUI.(unknown context at $1b47ddcd4).SceneBridgeReader<SwiftUI.SubscriptionView<Combine.PassthroughSubject<Any, Swift.Never>, SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<Kalsmritikosh.RootView, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<Kalsmritikosh.AppState>>>, Kalsmritikosh.ConsentSheets>, SwiftUI.(unknown context at $1b47f4030).SheetPresentationModifier<Kalsmritikosh.OnlineProviderKind, SwiftUI.ModifiedContent<Kalsmritikosh.AISetupSheet, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<Kalsmritikosh.AppState>>>, SwiftUI.(unknown context at $1b47f40d8).NullSheetAnchor<SwiftUI.SheetPreference.Key>>>, SwiftUI._PreferenceWritingModifier<SwiftUI.PreferredColorSchemeKey>>, Kalsmritikosh.PurchaseGate>, Kalsmritikosh.AppLockOverlay>>>, SwiftUI.(unknown context at $1b48378fc).FocusedValueModifier<Swift.Optional<SwiftUI.ServiceItemHandler>>>>>, SwiftUI.(unknown context at $1b47f4030).SheetPresentationModifier<Kalsmritikosh.CitationOpenTarget, SwiftUI.ModifiedContent<Kalsmritikosh.CitationSourceSheet, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<Kalsmritikosh.AppState>>>, SwiftUI.(unknown context at $1b47f40d8).NullSheetAnchor<SwiftUI.SheetPreference.Key>>>, SwiftUI.(unknown context at $1b47f4030).SheetPresentationModifier<Kalsmritikosh.OpenedSource, SwiftUI.ModifiedContent<Kalsmritikosh.CitedPassageSheet, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<Kalsmritikosh.AppState>>>, SwiftUI.(unknown context at $1b47f40d8).NullSheetAnchor<SwiftUI.SheetPreference.Key>>>, SwiftUI.AlertModifier<SwiftUI.ModifiedContent<SwiftUI.Button<SwiftUI.Text>, SwiftUI.(unknown context at $1b4808d90).ActionsModifier>, SwiftUI.Text>>, SwiftUI._ValueActionModifier2<Swift.Bool>>, SwiftUI._AppearanceActionModifier>, SwiftUI._TaskModifier2>>-1-AppWindow-1, SidebarNavigationSplitView
+AXImage||Sparkle||sparkles
+AXStaticText|||Investigations Made Easy|
+AXButton||Jump to…, ⌘K||
+AXButton||Add files||
+AXMenuButton|Tools|||wrench.and.screwdriver
+AXStaticText|||YOUR WORK|
+AXButton||Change||
+AXStaticText|||Investigator|
+AXButton||Professional Jobs||
+AXButton||Review||
+AXStaticText|||GO TO|
+AXButton||Cases, ⌘1||
+AXButton||Evidence, ⌘2||
+AXButton||Search, ⌘3||
+AXButton||Outputs, ⌘4||
+AXButton||Everything else, ⌘6||
+AXButton||Settings, ⌘9||
+AXButton||Help||
+AXScrollBar|||0|
+AXValueIndicator|||0|
+AXButton||Ready||
+AXSplitter|||243.5|
+AXStaticText|||Online — answers may use AI Included, AI Pro or Highest Precision (Claude Opus 5.5)|
+AXStaticText|||· 1,650 of 2,000 credits left this month · resets 14 Jan 2027|online.creditMeter
+AXButton||Switch to Private||
+AXStaticText|||The online answer did not go through: Walk simulation — nothing sent. This Debug launch simulates an AI plan for a GUI walk; no request leaves this Mac and nothing is charged.|
+AXButton||Switch to Private||
+AXButton||Dismiss||
+AXImage||Search||magnifyingglass
+AXTextField|||||Search — the open case, or the whole library — type and press return…
+AXButton||⌘K||
+AXButton||Cases||
+AXHeading||Was the supplier paid twice, and who approved it||case.title
+AXStaticText|||Stage: Triage|
+AXStaticText|||Case maps|
+AXCheckBox|||1|case.map.preview
+AXButton||Case sections||case.map.switch
+AXGroup||Professional context: Investigator · Internal investigation · India · General workflow||
+AXStaticText|||Investigator · Internal investigation · India · General workflow|
+AXStaticText|||change 1|
+AXLink||Change…||caseContext.change
+AXLink||History||
+AXGroup||Procedure: General workflow — no country-specific procedure for India / Internal investigation. No procedure pack exists for this combination. The general steps, forms and outputs are used; no other country's rules or deadlines are applied.||
+AXLink||Procedure…||caseProcedure.open
+AXButton||Add documents…||case.addDocuments
+AXButton||Auto-fill this case||case.autoFill
+AXButton||Search case evidence||case.search.open
+AXButton||Ask about this case||case.ask.open
+AXStaticText|||10 document(s) added to the case · 1 not read|case.output.notice
+AXLink||Which files, and why…||case.output.notice.details
+AXHeading||Case map||case.map.heading
+AXButton||Draw the story||case.map.drawStory.button
+AXMenuButton|Case tools|||case.map.tools
+AXButton||Case details||case.map.details
+AXButton||Refresh||
+AXButton||Next action: Rate the complaint and decide whether to investigate, decline or refer it.||case.map.nextAction
+AXButton||Previous view||chevron.left
+AXButton||View: Story|1 of 10, current view|
+AXButton||View: Overview|2 of 10|
+AXButton||View: Questions|3 of 10|
+AXButton||View: People|4 of 10|
+AXButton||View: Evidence|5 of 10|
+AXButton||View: Money|6 of 10|
+AXButton||View: Chronology|7 of 10|
+AXButton||View: Work|8 of 10|
+AXButton||View: Findings|9 of 10|
+AXButton||View: Changes|10 of 10|
+AXButton||Next view||chevron.right
+AXButton||Save view…||
+AXRadioGroup||Show as, Show as map, list, table or timeline||
+AXRadioButton||Map|1|point.3.connected.trianglepath.dotted
+AXRadioButton||List|0|list.bullet
+AXRadioButton||Table|0|tablecells
+AXRadioButton||Timeline|0|calendar.day.timeline.left
+AXButton||Back|Unavailable: Nothing to go back to yet.|
+AXButton||Forward|Unavailable: Nothing to go forward to.|
+AXStaticText|||Location: Story|
+AXTextField||Find on this map||case.map.find|Find on this map
+AXCheckBox||Waiting for me|0|
+AXStaticText|||Layout|
+AXPopUpButton||Story layout|Story|case.map.storyLayout
+AXStaticText|||The question on top; people on the left; money in the middle, from who paid to who received it; documents and work on the right; dated events above the timeline at the bottom.|
+AXStaticText|||Processing: 1 item(s) rest on sources that could not be read (damaged, protected or unsupported). Sources ▸ Needs attention says why for each.|
+AXStaticText|||14 new lines your records prove, after documents were added.|
+AXButton||Zoom in||plus.magnifyingglass
+AXButton||Zoom out||minus.magnifyingglass
+AXButton||Fit all||arrow.up.left.and.arrow.down.right
+AXButton||Fit selection||scope
+AXButton||Show details||case.map.showDetails
+AXGroup||Replay the story||case.map.replay
+AXButton||Replay the story|Unavailable: Nothing on this map has a date yet. Dates recorded in the chronology, money and events — Auto-fill offers those found in the documents — give the replay its steps.|case.map.replay.start
+AXButton||3 notes about this view||case.map.notes
+AXGroup||Case map: 2 items drawn. The list shows the same items for the keyboard and VoiceOver.||case.map.canvas
+AXButton||Question: A1 — not written yet|Recorded: Not written yet — the template's wording. Not reviewed yet|
+AXButton||Question: Was the supplier paid twice, and who approved it|Recorded: The question this case is to answer. No review needed|
+AXButton||Link: Was the supplier paid twice, and who approved it belongs to this case A1 — not written yet|Recorded: Belongs to this case — from the case file. No review needed. Hint (rule-made, not checked) — the case file|
+AXUnknown||Lane: People and organisations — 5 items||
+AXUnknown||Lane: Documents and evidence — 10 items||
+AXUnknown||Lane: Work — 9 items||
+AXStaticText|||26 shown — 26 on the case map; 154 administrative records (actions, map layout…) are listed under Coverage, not drawn|case.map.counts
+AXButton||Coverage||case.map.coverage
+AXButton||Legend||case.map.legend
+AXCheckBox||Show unsupported suggestions|0|
+AXButton||Reset view||
+AXButton||Undo|Unavailable: Nothing to undo.|
+AXMenuButton|Export|||case.map.export
+AXMenuButton|Arrange|||
+AXButton||Hide Sidebar||
+AXButton||Home||house
+AXButton||Back||chevron.backward
+AXButton||Forward||chevron.forward
+AXButton||Search||magnifyingglass
+AXStaticText|||Was the supplier paid twice, and who approved it|
+AXStaticText|||Ask about “Was the supplier paid twice, and who approved it”|
+AXButton||Open in Search||
+AXButton||Done||case.ask.done
+AXStaticText|||Ask|
+AXStaticText|||Answers come only from your documents — every statement shows its source|
+AXButton||Information about How answers work||info
+AXButton||History||
+AXButton||Reference shelf||
+AXButton||New||
+AXStaticText|||Answers are reconstructed from your documents and can contain mistakes — always check them against the cited sources.|
+AXImage||Sparkle||sparkles
+AXStaticText|||2:45 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||Search results for “Was invoice INV-2041 paid twice?” — the 8 best matching passages. Online mode is off, so the AI is not used, so no answer is written; open a source to read it in full.  1. “Statement of Vikram Rao — 17 March 2026 Vikram Rao denied that the payment of ₹10,000 to Dalvoria Traders was approved before 5 March 2026. Vikram Rao said he forwarded the invoice twice because the first copy did not reach accounts. Asha Rao was present when Vikram Rao said the approval came after ” 2. “Vikram Rao vikram.rao@merrowfield.example accounts@merrowfield.example RE: FW: Invoice INV-2041 Dalvoria Traders Fri, 06 Mar 2026 16:40:00 +0530 resend-2@merrowfield.example Resending in case the first copy did not arrive. Please see the attached receipt from the supplier. Invoice INV-2041 dated” 3. “Vikram Rao vikram.rao@merrowfield.example accounts@merrowfield.example FW: Invoice INV-2041 Dalvoria Traders Wed, 04 Mar 2026 09:12:00 +0530 resend-1@merrowfield.example Forwarding the supplier's invoice for processing. Invoice INV-2041 dated 3 March 2026 from Dalvoria Traders for the annual gen” 4. “Invoice INV-2041 — Dalvoria Traders Invoice number: INV-2041 Date: 3 March 2026 Bill to: Merrowfield Facilities Pvt Ltd Amount due: ₹10,000 For: Annual generator service, Block C Approved for payment by Asha Rao on 3 March 2026. Payment terms: Net 7. Bank transfer to Dalvoria Tra” 5. “Service report (copy filed with the invoice) — Dalvoria Traders, Block C generator The generator at Block C was serviced on 2 March 2026; the fuel filter and coolant were replaced and the load test passed at 80 percent for thirty minutes. Copy attached to invoice INV-2041 for the accounts file. This” 6. “Statement of Asha Rao — 16 March 2026 Asha Rao said she approved the payment of ₹10,000 to Dalvoria Traders on 3 March 2026 after checking the service report. Asha Rao said the invoice was received once and processed once. Taken by Priya Nair, Internal Audit. Read and confirmed by Asha Rao.” 7. “Bank statement — Merrowfield Facilities Pvt Ltd, account 7718 — March 2026 | Date | Description | Debit | Credit | Balance | | --- | --- | --- | --- | --- | | 5 March 2026 | Transfer to Dalvoria Traders, ref UTR 55021, INV-2041 | ₹10,000 | | ₹2,40,000 | | 9 March 2026 | Credit from Dalvoria Traders,” 8. “Service report — Dalvoria Traders, Block C generator, 2 March 2026 The generator at Block C was serviced on 2 March 2026; the fuel filter and coolant were replaced and the load test passed at 80 percent for thirty minutes. Technician: R. Dalvoria. Countersigned for Merrowfield Facilities by Vikram R”  Set up AI (your own key or a plan, in Settings ▸ Online) to have the app read what your documents mean — a conflict written in sentences, a contract clause, the answer to a question. Until then it keeps, organises and searches your documents, and finds what its rules cover: labelled values, dated lines, statement rows and expiry dates.  Confidence: weak · sources: 8 Answered from your records — no AI involved. Verify against the cited sources.|
+AXStaticText|||Search results for “Was invoice INV-2041 paid twice?” — the 8 best matching passages. Online mode is off, so the AI is not used, so no answer is written; open a source to read it in full.  1. “Statement of Vikram Rao — 17 March 2026 Vikram Rao denied that the payment of ₹10,000 to Dalvoria Traders was approved before 5 March 2026. Vikram Rao said he forwarded the invoice twice because the first copy did not reach accounts. Asha Rao was present when Vikram Rao said the approval came after ” 2. “Vikram Rao vikram.rao@merrowfield.example accounts@merrowfield.example RE: FW: Invoice INV-2041 Dalvoria Traders Fri, 06 Mar 2026 16:40:00 +0530 resend-2@merrowfield.example Resending in case the first copy did not arrive. Please see the attached receipt from the supplier. Invoice INV-2041 dated” 3. “Vikram Rao vikram.rao@merrowfield.example accounts@merrowfield.example FW: Invoice INV-2041 Dalvoria Traders Wed, 04 Mar 2026 09:12:00 +0530 resend-1@merrowfield.example Forwarding the supplier's invoice for processing. Invoice INV-2041 dated 3 March 2026 from Dalvoria Traders for the annual gen” 4. “Invoice INV-2041 — Dalvoria Traders Invoice number: INV-2041 Date: 3 March 2026 Bill to: Merrowfield Facilities Pvt Ltd Amount due: ₹10,000 For: Annual generator service, Block C Approved for payment by Asha Rao on 3 March 2026. Payment terms: Net 7. Bank transfer to Dalvoria Tra” 5. “Service report (copy filed with the invoice) — Dalvoria Traders, Block C generator The generator at Block C was serviced on 2 March 2026; the fuel filter and coolant were replaced and the load test passed at 80 percent for thirty minutes. Copy attached to invoice INV-2041 for the accounts file. This” 6. “Statement of Asha Rao — 16 March 2026 Asha Rao said she approved the payment of ₹10,000 to Dalvoria Traders on 3 March 2026 after checking the service report. Asha Rao said the invoice was received once and processed once. Taken by Priya Nair, Internal Audit. Read and confirmed by Asha Rao.” 7. “Bank statement — Merrowfield Facilities Pvt Ltd, account 7718 — March 2026 | Date | Description | Debit | Credit | Balance | | --- | --- | --- | --- | --- | | 5 March 2026 | Transfer to Dalvoria Traders, ref UTR 55021, INV-2041 | ₹10,000 | | ₹2,40,000 | | 9 March 2026 | Credit from Dalvoria Traders,” 8. “Service report — Dalvoria Traders, Block C generator, 2 March 2026 The generator at Block C was serviced on 2 March 2026; the fuel filter and coolant were replaced and the load test passed at 80 percent for thirty minutes. Technician: R. Dalvoria. Countersigned for Merrowfield Facilities by Vikram R”  Set up AI (your own key or a plan, in Settings ▸ Online) to have the app read what your documents mean — a conflict written in sentences, a contract clause, the answer to a question. Until then it keeps, organises and searches your documents, and finds what its rules cover: labelled values, dated lines, statement rows and expiry dates.  Confidence: weak · sources: 8 Answered from your records — no AI involved. Verify against the cited sources.|
+AXLink||vikram.rao@merrowfield.example||mailto:vikram.rao@merrowfield.example
+AXLink||accounts@merrowfield.example||mailto:accounts@merrowfield.example
+AXLink||resend-2@merrowfield.example||mailto:resend-2@merrowfield.example
+AXLink||vikram.rao@merrowfield.example||mailto:vikram.rao@merrowfield.example
+AXLink||accounts@merrowfield.example||mailto:accounts@merrowfield.example
+AXLink||resend-1@merrowfield.example||mailto:resend-1@merrowfield.example
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||Was invoice INV-2041 paid twice?|
+AXStaticText|||Was invoice INV-2041 paid twice?|
+AXStaticText|||2:45 PM|
+AXImage||Sparkle||sparkles
+AXStaticText|||2:45 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||(Stopped early: a part of the AI case picture failed — 9 documents were not read for the case picture.)  Search results for “Was invoice INV-2041 paid twice?” — the 8 best matching passages. The AI reading did not come back, so no answer is written; open a source to read it in full.  1. “Statement of Vikram Rao — 17 March 2026 Vikram Rao denied that the payment of ₹10,000 to Dalvoria Traders was approved before 5 March 2026. Vikram Rao said he forwarded the invoice twice because the first copy did not reach accounts. Asha Rao was present when Vikram Rao said the approval came after ” 2. “Vikram Rao vikram.rao@merrowfield.example accounts@merrowfield.example RE: FW: Invoice INV-2041 Dalvoria Traders Fri, 06 Mar 2026 16:40:00 +0530 resend-2@merrowfield.example Resending in case the first copy did not arrive. Please see the attached receipt from the supplier. Invoice INV-2041 dated” 3. “Vikram Rao vikram.rao@merrowfield.example accounts@merrowfield.example FW: Invoice INV-2041 Dalvoria Traders Wed, 04 Mar 2026 09:12:00 +0530 resend-1@merrowfield.example Forwarding the supplier's invoice for processing. Invoice INV-2041 dated 3 March 2026 from Dalvoria Traders for the annual gen” 4. “Invoice INV-2041 — Dalvoria Traders Invoice number: INV-2041 Date: 3 March 2026 Bill to: Merrowfield Facilities Pvt Ltd Amount due: ₹10,000 For: Annual generator service, Block C Approved for payment by Asha Rao on 3 March 2026. Payment terms: Net 7. Bank transfer to Dalvoria Tra” 5. “Service report (copy filed with the invoice) — Dalvoria Traders, Block C generator The generator at Block C was serviced on 2 March 2026; the fuel filter and coolant were replaced and the load test passed at 80 percent for thirty minutes. Copy attached to invoice INV-2041 for the accounts file. This” 6. “Statement of Asha Rao — 16 March 2026 Asha Rao said she approved the payment of ₹10,000 to Dalvoria Traders on 3 March 2026 after checking the service report. Asha Rao said the invoice was received once and processed once. Taken by Priya Nair, Internal Audit. Read and confirmed by Asha Rao.” 7. “Bank statement — Merrowfield Facilities Pvt Ltd, account 7718 — March 2026 | Date | Description | Debit | Credit | Balance | | --- | --- | --- | --- | --- | | 5 March 2026 | Transfer to Dalvoria Traders, ref UTR 55021, INV-2041 | ₹10,000 | | ₹2,40,000 | | 9 March 2026 | Credit from Dalvoria Traders,” 8. “Service report — Dalvoria Traders, Block C generator, 2 March 2026 The generator at Block C was serviced on 2 March 2026; the fuel filter and coolant were replaced and the load test passed at 80 percent for thirty minutes. Technician: R. Dalvoria. Countersigned for Merrowfield Facilities by Vikram R”  Set up AI (your own key or a plan, in Settings ▸ Online) to have the app read what your documents mean — a conflict written in sentences, a contract clause, the answer to a question. Until then it keeps, organises and searches your documents, and finds what its rules cover: labelled values, dated lines, statement rows and expiry dates.  (The AI reading could not be used — the AI reader did not answer (the provider said: “Walk simulation — nothing sent. This Debug launch simulates an AI plan for a GUI walk; no request leaves this Mac and nothing is charged.”). This is the evidence-only reading.)  Confidence: weak · sources: 8|
+AXStaticText|||(Stopped early: a part of the AI case picture failed — 9 documents were not read for the case picture.)  Search results for “Was invoice INV-2041 paid twice?” — the 8 best matching passages. The AI reading did not come back, so no answer is written; open a source to read it in full.  1. “Statement of Vikram Rao — 17 March 2026 Vikram Rao denied that the payment of ₹10,000 to Dalvoria Traders was approved before 5 March 2026. Vikram Rao said he forwarded the invoice twice because the first copy did not reach accounts. Asha Rao was present when Vikram Rao said the approval came after ” 2. “Vikram Rao vikram.rao@merrowfield.example accounts@merrowfield.example RE: FW: Invoice INV-2041 Dalvoria Traders Fri, 06 Mar 2026 16:40:00 +0530 resend-2@merrowfield.example Resending in case the first copy did not arrive. Please see the attached receipt from the supplier. Invoice INV-2041 dated” 3. “Vikram Rao vikram.rao@merrowfield.example accounts@merrowfield.example FW: Invoice INV-2041 Dalvoria Traders Wed, 04 Mar 2026 09:12:00 +0530 resend-1@merrowfield.example Forwarding the supplier's invoice for processing. Invoice INV-2041 dated 3 March 2026 from Dalvoria Traders for the annual gen” 4. “Invoice INV-2041 — Dalvoria Traders Invoice number: INV-2041 Date: 3 March 2026 Bill to: Merrowfield Facilities Pvt Ltd Amount due: ₹10,000 For: Annual generator service, Block C Approved for payment by Asha Rao on 3 March 2026. Payment terms: Net 7. Bank transfer to Dalvoria Tra” 5. “Service report (copy filed with the invoice) — Dalvoria Traders, Block C generator The generator at Block C was serviced on 2 March 2026; the fuel filter and coolant were replaced and the load test passed at 80 percent for thirty minutes. Copy attached to invoice INV-2041 for the accounts file. This” 6. “Statement of Asha Rao — 16 March 2026 Asha Rao said she approved the payment of ₹10,000 to Dalvoria Traders on 3 March 2026 after checking the service report. Asha Rao said the invoice was received once and processed once. Taken by Priya Nair, Internal Audit. Read and confirmed by Asha Rao.” 7. “Bank statement — Merrowfield Facilities Pvt Ltd, account 7718 — March 2026 | Date | Description | Debit | Credit | Balance | | --- | --- | --- | --- | --- | | 5 March 2026 | Transfer to Dalvoria Traders, ref UTR 55021, INV-2041 | ₹10,000 | | ₹2,40,000 | | 9 March 2026 | Credit from Dalvoria Traders,” 8. “Service report — Dalvoria Traders, Block C generator, 2 March 2026 The generator at Block C was serviced on 2 March 2026; the fuel filter and coolant were replaced and the load test passed at 80 percent for thirty minutes. Technician: R. Dalvoria. Countersigned for Merrowfield Facilities by Vikram R”  Set up AI (your own key or a plan, in Settings ▸ Online) to have the app read what your documents mean — a conflict written in sentences, a contract clause, the answer to a question. Until then it keeps, organises and searches your documents, and finds what its rules cover: labelled values, dated lines, statement rows and expiry dates.  (The AI reading could not be used — the AI reader did not answer (the provider said: “Walk simulation — nothing sent. This Debug launch simulates an AI plan for a GUI walk; no request leaves this Mac and nothing is charged.”). This is the evidence-only reading.)  Confidence: weak · sources: 8|
+AXLink||vikram.rao@merrowfield.example||mailto:vikram.rao@merrowfield.example
+AXLink||accounts@merrowfield.example||mailto:accounts@merrowfield.example
+AXLink||resend-2@merrowfield.example||mailto:resend-2@merrowfield.example
+AXLink||vikram.rao@merrowfield.example||mailto:vikram.rao@merrowfield.example
+AXLink||accounts@merrowfield.example||mailto:accounts@merrowfield.example
+AXLink||resend-1@merrowfield.example||mailto:resend-1@merrowfield.example
+AXImage||Answer status: Unverified — AI reading; evidence check failed||eye.trianglebadge.exclamationmark
+AXStaticText|||Answer status: Unverified — AI reading; evidence check failed|
+AXStaticText|||Evidence|ask.evidence
+AXStaticText|||The evidence check could not confirm this answer from the sources below. Read them before relying on it.|ask.evidence
+AXScrollArea||||ask.evidence
+AXButton||Source 1: statement-vikram-rao.md. Opens at the quoted passage.||
+AXButton||Source 2: email-invoice-resend-2.eml. Opens at the quoted passage.||
+AXButton||Source 3: email-invoice-resend-1.eml. Opens at the quoted passage.||
+AXButton||Source 4: invoice-INV-2041.md. Opens at the quoted passage.||
+AXButton||Source 5: report-generator-service-2.md. Opens at the quoted passage.||
+AXButton||Source 6: statement-asha-rao.md. Opens at the quoted passage.||
+AXButton||Source 7: bank-statement-7718-march.md. Opens at the quoted passage.||
+AXButton||Source 8: report-generator-service-1.md. Opens at the quoted passage.||
+AXImage||Eye With An Exclamation Mark Triangle Badge||ask.evidence
+AXStaticText|||Unverified|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 8, files 8 · Conflicts: 0 · Stopped early: a part of the AI case picture failed — 9 documents were not read for the case picture|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 8, files 8 · Conflicts: 0 · Stopped early: a part of the AI case picture failed — 9 documents were not read for the case picture|
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||8 documents cited · 7 distinct origins after copies, 8 documents cited; 1 of them is a copy of another cited document., Distinct origins are not proven independent: separate documents can still repeat one original account., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXStaticText|||Searched 1 other passage in 1 source: none contradict this answer|ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What could not be read in scan-receipt-unreadable.pdf, and why?||ask.followUps
+AXButton||What else do the documents say about Vikram Rao?||ask.followUps
+AXButton||What else do the documents say about Priya Nair?||ask.followUps
+AXButton||Who at Dalvoria Traders is involved, and how?||ask.followUps
+AXScrollBar|||0.3356559346468044|
+AXValueIndicator|||0.3356559346468044|
+AXTextField||||ask.question|Ask about this case — for example: Who approved the change to the delivery date?
+AXButton||Attach files||
+AXButton||Help for Save question||questionmark.circle.fill
+AXButton||Bookmark||
+AXButton||Help for Investigate||questionmark.circle.fill
+AXButton||Investigate question||
+AXButton||Help for Send||questionmark.circle.fill
+AXButton||Send question||arrow.up

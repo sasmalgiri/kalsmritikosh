@@ -25,7 +25,7 @@ struct ImportQueueView: View {
                 Button("Clear finished") { queue.clearFinished() }
             }
             Text(queue.paused ? "Paused — the current file finishes first, so nothing is left half-read."
-                              : "\(queue.pendingCount) file\(queue.pendingCount == 1 ? "" : "s") waiting or running.")
+                              : "\(queue.pendingCount) files waiting or running.")
                 .font(.caption).foregroundStyle(.secondary)
             List {
                 ForEach(queue.items) { item in

@@ -1,0 +1,26 @@
+PASS first launch: the profession chooser
+PASS Evidence ▸ Read all folders pressed
+PASS documents read
+PASS Add documents… opens
+PASS documents added to the case
+PASS 3D Orbit chosen
+PASS the 3D surface is on screen
+  records found: Priya Nair report-generator-service-1.md Asha Rao Task — Collect and register the evidence as exhibits Was the supplier paid twice, and who approved it Dalvoria Dalvoria Traders Task — Issue preservation (hold) notices
+PASS a secondary click on a record opens its menu ("Priya Nair")
+PASS the menu offers Focus, Trace, Open source, Pin, Hide, Add note…, Mark disputed…, Link to…
+PASS Add note… opens the note sheet
+PASS note typed and saved
+PASS the note is on the map beside the record ("Note — …")
+FAIL the record is found again for Mark disputed
+PASS a record dropped on another ("scan-receipt-unreadable.pdf" → "memo-staff-picnic.md") opens the link editor
+  empty spot: 312,548
+PASS a record dropped on empty space opens no editor
+FAIL the stage changed after the move
+LIMIT the moved record was not found again at the drop point (its own depth lane can place it off the pointer at this camera)
+PASS Full screen pressed
+PASS the 3D map opens in its own window (the front window is the map alone)
+PASS the full-screen window offers Exit full screen
+PASS Esc leaves full screen (the window closes)
+PASS the case window has its 3D map back
+screenshots: /tmp/w18-3d3
+2 FAILED (19 passed)

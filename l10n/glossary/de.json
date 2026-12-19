@@ -1,0 +1,359 @@
+{
+ "noun.case": {
+  "term": "Fall",
+  "synonyms": [
+   "Fälle",
+   "Ermittlung",
+   "Untersuchung"
+  ]
+ },
+ "noun.matter": {
+  "term": "Mandat",
+  "synonyms": [
+   "Mandate",
+   "Akte",
+   "Sache"
+  ]
+ },
+ "noun.story": {
+  "term": "Beitrag",
+  "synonyms": [
+   "Beiträge",
+   "Story",
+   "Geschichte",
+   "Recherche"
+  ]
+ },
+ "noun.project": {
+  "term": "Projekt",
+  "synonyms": [
+   "Projekte",
+   "Studie",
+   "Studien"
+  ]
+ },
+ "noun.claim": {
+  "term": "Schadenfall",
+  "synonyms": [
+   "Schadenfälle",
+   "Schadensfall",
+   "Versicherungsfall",
+   "Meldung",
+   "SIU"
+  ]
+ },
+ "noun.engagement": {
+  "term": "Auftrag",
+  "synonyms": [
+   "Aufträge",
+   "Gutachtenauftrag",
+   "Mandat"
+  ]
+ },
+ "noun.researchCase": {
+  "term": "Forschungsfall",
+  "synonyms": [
+   "Forschungsfälle",
+   "Familienfrage",
+   "Abstammung"
+  ]
+ },
+ "noun.ownFile": {
+  "term": "meine Akte",
+  "synonyms": [
+   "Akte",
+   "Akten",
+   "Streitfall",
+   "Erstattung"
+  ]
+ },
+ "persona.investigator": {
+  "term": "Ermittler/in",
+  "synonyms": [
+   "Ermittler",
+   "Ermittlerin",
+   "Ermittlung"
+  ]
+ },
+ "persona.lawyer": {
+  "term": "Anwalt/Anwältin oder Prozessunterstützung",
+  "synonyms": [
+   "Rechtsanwalt",
+   "Rechtsanwältin",
+   "Kanzlei",
+   "Paralegal"
+  ]
+ },
+ "persona.journalist": {
+  "term": "Journalist/in oder Faktenprüfer/in",
+  "synonyms": [
+   "Journalist",
+   "Journalistin",
+   "Faktencheck",
+   "Redaktion"
+  ]
+ },
+ "persona.researcher": {
+  "term": "Forscher/in",
+  "synonyms": [
+   "Forscher",
+   "Forscherin",
+   "Historiker",
+   "Historikerin",
+   "Wissenschaft"
+  ]
+ },
+ "persona.siu": {
+  "term": "Versicherungsermittler/in (SIU)",
+  "synonyms": [
+   "Versicherungsermittler",
+   "Betrugsermittlung",
+   "SIU"
+  ]
+ },
+ "persona.forensicAccountant": {
+  "term": "Forensische/r Buchprüfer/in",
+  "synonyms": [
+   "Forensischer Buchprüfer",
+   "Wirtschaftsprüfer",
+   "Forensic Accounting"
+  ]
+ },
+ "persona.compliance": {
+  "term": "Compliance oder Personalwesen",
+  "synonyms": [
+   "Compliance",
+   "HR",
+   "Personalabteilung"
+  ]
+ },
+ "persona.genealogist": {
+  "term": "Genealoge/Genealogin",
+  "synonyms": [
+   "Genealoge",
+   "Genealogin",
+   "Ahnenforschung",
+   "Familienforschung"
+  ]
+ },
+ "persona.individual": {
+  "term": "Privatperson mit eigener Angelegenheit",
+  "synonyms": [
+   "Privatperson",
+   "eigene Angelegenheit",
+   "privat"
+  ]
+ },
+ "persona.contentCreator": {
+  "term": "Autor/in oder Content Creator",
+  "synonyms": [
+   "Autor",
+   "Autorin",
+   "Content Creator",
+   "Texter"
+  ]
+ },
+ "issue.investigation": {
+  "term": "Vorwurf",
+  "synonyms": [
+   "Vorwürfe",
+   "Anschuldigung"
+  ]
+ },
+ "issue.lawyer": {
+  "term": "Streitfrage",
+  "synonyms": [
+   "Streitfragen",
+   "Streitpunkt",
+   "Rechtsfrage"
+  ]
+ },
+ "issue.journalist": {
+  "term": "Behauptung",
+  "synonyms": [
+   "Behauptungen",
+   "Aussage"
+  ]
+ },
+ "issue.siu": {
+  "term": "Warnsignal",
+  "synonyms": [
+   "Warnsignale",
+   "Verdachtsmoment",
+   "Red Flag"
+  ]
+ },
+ "issue.researcher": {
+  "term": "Einwand",
+  "synonyms": [
+   "Einwände",
+   "Bedenken",
+   "Beanstandung"
+  ]
+ },
+ "issue.genealogist": {
+  "term": "Forschungsfrage",
+  "synonyms": [
+   "Forschungsfragen"
+  ]
+ },
+ "issue.individual": {
+  "term": "Punkt",
+  "synonyms": [
+   "Punkte"
+  ]
+ },
+ "issue.forensicAccountant": {
+  "term": "Frage",
+  "synonyms": [
+   "Fragen",
+   "Prüfungsfrage"
+  ]
+ },
+ "area.cases": {
+  "term": "Fälle",
+  "synonyms": [
+   "Fall",
+   "Fallliste"
+  ]
+ },
+ "area.evidence": {
+  "term": "Beweismittel",
+  "synonyms": [
+   "Dokumente",
+   "Belege",
+   "Beweise"
+  ]
+ },
+ "area.search": {
+  "term": "Suche",
+  "synonyms": [
+   "Suchen",
+   "Fragen"
+  ]
+ },
+ "area.outputs": {
+  "term": "Ergebnisse",
+  "synonyms": [
+   "Ausgaben",
+   "Exporte",
+   "Arbeitsergebnisse"
+  ]
+ },
+ "area.moreTools": {
+  "term": "Alles Weitere",
+  "synonyms": [
+   "Weitere Werkzeuge",
+   "Mehr"
+  ]
+ },
+ "dest.work": {
+  "term": "Berufliche Tätigkeiten",
+  "synonyms": [
+   "Tätigkeiten",
+   "Jobs",
+   "Berufsaufgaben"
+  ]
+ },
+ "dest.workCenter": {
+  "term": "Arbeitszentrale",
+  "synonyms": [
+   "Work Center",
+   "Geführte Abläufe",
+   "Workflows"
+  ]
+ },
+ "dest.ask": {
+  "term": "Fragen",
+  "synonyms": [
+   "Frage stellen"
+  ]
+ },
+ "dest.audit": {
+  "term": "Audit",
+  "synonyms": [
+   "Prüfprotokoll",
+   "Verwahrung",
+   "Protokoll"
+  ]
+ },
+ "concept.map": {
+  "term": "Fallkarte",
+  "synonyms": [
+   "Karte",
+   "Map"
+  ]
+ },
+ "concept.inspector": {
+  "term": "Inspektor",
+  "synonyms": [
+   "Detailbereich",
+   "Seitenleiste"
+  ]
+ },
+ "concept.receipt": {
+  "term": "Beleg",
+  "synonyms": [
+   "Exportbeleg",
+   "Nachweis",
+   "Quittung"
+  ]
+ },
+ "concept.custody": {
+  "term": "Beweismittelkette",
+  "synonyms": [
+   "Chain of Custody",
+   "Verwahrkette"
+  ]
+ },
+ "concept.exhibit": {
+  "term": "Beweisstück",
+  "synonyms": [
+   "Anlage",
+   "Exhibit"
+  ]
+ },
+ "concept.privilege": {
+  "term": "Privileg",
+  "synonyms": [
+   "Anwaltsgeheimnis",
+   "Vertraulichkeit",
+   "privilegiert"
+  ]
+ },
+ "concept.workingCountry": {
+  "term": "Standard-Arbeitsland",
+  "synonyms": [
+   "Arbeitsland",
+   "Land"
+  ]
+ },
+ "concept.generalWorkflow": {
+  "term": "Allgemeiner Ablauf",
+  "synonyms": [
+   "Allgemeiner Workflow",
+   "Standardablauf"
+  ]
+ },
+ "concept.assignment": {
+  "term": "Auftragsart",
+  "synonyms": [
+   "Art der Arbeit",
+   "Aufgabenart"
+  ]
+ },
+ "concept.profession": {
+  "term": "Beruf",
+  "synonyms": [
+   "Tätigkeit",
+   "Berufsgruppe"
+  ]
+ },
+ "concept.stage": {
+  "term": "Phase",
+  "synonyms": [
+   "Stadium",
+   "Status"
+  ]
+ }
+}

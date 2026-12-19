@@ -13,11 +13,12 @@
 import Foundation
 import CryptoKit
 
-public struct XLSXStructuralParser: StructuralParser {
+public nonisolated struct XLSXStructuralParser: StructuralParser {
     public nonisolated var supportedTypes: Set<SourceType> { [.xlsx] }
     public nonisolated var parserName: String { "xlsx-ooxml" }
     /// "2" — F31: native cell/row positions, workbook-relationship sheet order, cached value ≠ formula.
-    public nonisolated var parserVersion: String { "2" }
+    /// "3" — W3 (2026-12-18): pictures on sheets inventoried with their anchor cell, marked unexamined.
+    public nonisolated var parserVersion: String { "3" }
 
     public nonisolated init() {}
 
@@ -29,16 +30,22 @@ public struct XLSXStructuralParser: StructuralParser {
         sourceVersionID: UUID
     ) async throws -> ParsedDocument {
         let documentID = UUID()
-        let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        let hash = StructuralDigest.sha256(data)   // Speed PERF-24 (owner 2026-11-23) — not tested yet: the intake digest when these are its bytes
 
         let tmp = FileManager.default.temporaryDirectory
             .appendingPathComponent("xlsx-\(UUID().uuidString).xlsx")
+        // S17 (PERF-08); deep dive 2026-11-14 batch 1 — the space is reserved while the copy exists.
+        let scratch = try DiskSpaceCheck.reserveScratch(Int64(data.count), for: "a file being read")
+        defer { scratch.release() }
         try data.write(to: tmp)
         defer { try? FileManager.default.removeItem(at: tmp) }
 
         var blocks: [EvidenceBlock] = []
-        let warnings: [ParserWarning] = []
+        var warnings: [ParserWarning] = []
         var ordinal = 0
+        // W3 (2026-12-18) — pictures placed on sheets, inventoried and marked unexamined (their content is not read).
+        var pictures = 0
+        var placed: Set<String> = []
 
         func add(_ kind: EvidenceBlockKind, _ text: String, _ locator: SourceLocator, _ attrs: [String: AnyCodable] = [:]) {
             blocks.append(EvidenceBlock(
@@ -105,6 +112,22 @@ public struct XLSXStructuralParser: StructuralParser {
                     add(.spreadsheetRow, padded.joined(separator: " | "),
                         SourceLocator(row: row.index, sheet: name), attrs)
                 }
+                // W3 — the sheet's drawing(s): each picture with its anchor cell.
+                for picture in try Self.sheetPictures(sheetPath: sheet.path, entries: entries, read: { try zip.read($0) }) {
+                    if let target = picture.target { placed.insert(target) }
+                    pictures += 1
+                    let cell = picture.anchor.map { Self.cellName(column: $0.column, row: $0.row) }
+                    add(.image, "", SourceLocator(row: picture.anchor.map { $0.row + 1 }, column: cell.map { String($0.prefix { $0.isLetter }) },
+                                                  cellRange: cell, sheet: name),
+                        OfficeEmbeddedImages.attributes(target: picture.target ?? "", part: picture.drawing, relationID: picture.relationID,
+                                                        placement: cell.map { "sheet \(name), cell \($0)" } ?? "sheet \(name)"))
+                }
+            }
+            for path in OfficeEmbeddedImages.unplacedMedia(entries: entries, mediaPrefix: "xl/media/", placed: placed)
+                where OfficeEmbeddedImages.mime(path).hasPrefix("image/") {
+                pictures += 1
+                add(.image, "", SourceLocator(archiveMemberPath: path),
+                    OfficeEmbeddedImages.attributes(target: path, part: "", relationID: nil, placement: "not placed on a sheet"))
             }
         } catch {
             return Self.empty(documentID, logicalSourceID, sourceVersionID, filename, hash, [
@@ -112,13 +135,76 @@ public struct XLSXStructuralParser: StructuralParser {
             ], .corrupt)
         }
 
+        if let w = OfficeEmbeddedImages.warning(prefix: "xlsx", bodyCount: pictures, decorativeCount: 0) { warnings.append(w) }
         let status: ExtractionStatus = blocks.isEmpty ? .empty : (warnings.isEmpty ? .complete : .partial)
         return ParsedDocument(
             id: documentID, logicalSourceID: logicalSourceID, sourceVersionID: sourceVersionID,
             filename: filename, detectedType: .xlsx,
             mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            contentHash: hash, blocks: blocks, warnings: warnings, extractionStatus: status
+            contentHash: hash,
+            metadata: pictures > 0 ? ["embeddedImagesUnexamined": AnyCodable(.int(Int64(pictures)))] : [:],
+            blocks: blocks, warnings: warnings, extractionStatus: status
         )
+    }
+
+    /// W3 — one picture on a sheet: its drawing part, relationship, package path and anchor (0-based column/row).
+    struct SheetPicture: Equatable {
+        let drawing: String
+        let relationID: String
+        let target: String?
+        let anchor: (column: Int, row: Int)?
+        static func == (a: SheetPicture, b: SheetPicture) -> Bool {
+            a.drawing == b.drawing && a.relationID == b.relationID && a.target == b.target
+                && a.anchor?.column == b.anchor?.column && a.anchor?.row == b.anchor?.row
+        }
+    }
+
+    /// The pictures a sheet's drawing parts place, in drawing order, each with the cell its top-left corner is anchored to.
+    static func sheetPictures(sheetPath: String, entries: [String], read: (String) throws -> Data) throws -> [SheetPicture] {
+        let sheetRels = OfficeEmbeddedImages.relsPath(for: sheetPath)
+        guard entries.contains(sheetRels) else { return [] }
+        let rels = OfficeEmbeddedImages.relationships(String(decoding: try read(sheetRels), as: UTF8.self))
+        var out: [SheetPicture] = []
+        for rel in rels.values.sorted(by: { $0.id < $1.id }) where rel.type.hasSuffix("/drawing") && !rel.external {
+            let drawing = OfficeEmbeddedImages.resolve(target: rel.target, from: sheetPath)
+            guard entries.contains(drawing) else { continue }
+            let xml = String(decoding: try read(drawing), as: UTF8.self)
+            let drawingRelsPath = OfficeEmbeddedImages.relsPath(for: drawing)
+            let drawingRels = entries.contains(drawingRelsPath)
+                ? OfficeEmbeddedImages.relationships(String(decoding: try read(drawingRelsPath), as: UTF8.self)) : [:]
+            // Each anchor (two-cell, one-cell, absolute) holds at most a picture; its <xdr:from> names the cell.
+            let anchors = xml.components(separatedBy: "Anchor").dropFirst()
+            for chunk in anchors {
+                guard let rid = OfficeEmbeddedImages.pictureIDs(in: chunk).first else { continue }
+                var anchor: (column: Int, row: Int)?
+                if let from = chunk.range(of: "<xdr:from>"), let end = chunk.range(of: "</xdr:from>", range: from.upperBound..<chunk.endIndex) {
+                    let f = String(chunk[from.upperBound..<end.lowerBound])
+                    if let c = Self.element("xdr:col", in: f).flatMap(Int.init), let r = Self.element("xdr:row", in: f).flatMap(Int.init) {
+                        anchor = (c, r)
+                    }
+                }
+                let target = drawingRels[rid].flatMap { $0.external ? nil : OfficeEmbeddedImages.resolve(target: $0.target, from: drawing) }
+                out.append(SheetPicture(drawing: drawing, relationID: rid, target: target, anchor: anchor))
+            }
+        }
+        return out
+    }
+
+    private static func element(_ name: String, in xml: String) -> String? {
+        guard let a = xml.range(of: "<\(name)>"), let b = xml.range(of: "</\(name)>", range: a.upperBound..<xml.endIndex) else { return nil }
+        return String(xml[a.upperBound..<b.lowerBound]).trimmingCharacters(in: .whitespaces)
+    }
+
+    /// "A1"-style name of a 0-based column/row.
+    static func cellName(column: Int, row: Int) -> String {
+        var c = column + 1
+        var letters = ""
+        while c > 0 {
+            let r = (c - 1) % 26
+            letters = String(UnicodeScalar(UInt8(65 + r))) + letters
+            c = (c - 1) / 26
+        }
+        return "\(letters)\(row + 1)"
     }
 
     private static func empty(_ id: UUID, _ logical: UUID, _ version: UUID, _ filename: String,

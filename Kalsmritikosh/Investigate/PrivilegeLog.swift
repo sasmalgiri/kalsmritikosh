@@ -20,25 +20,7 @@
 
 import Foundation
 
-public nonisolated enum PrivilegeBasis: String, Codable, Sendable, CaseIterable, Equatable {
-    case attorneyClient, workProduct, both, other
-    public var label: String {
-        switch self {
-        case .attorneyClient: return "Attorney–Client (AC)"
-        case .workProduct: return "Work Product (WP)"
-        case .both: return "AC + WP"
-        case .other: return "Other (state in description)"
-        }
-    }
-    public var code: String {
-        switch self {
-        case .attorneyClient: return "AC"
-        case .workProduct: return "WP"
-        case .both: return "AC/WP"
-        case .other: return "Other"
-        }
-    }
-}
+// PrivilegeBasis moved to SyncCore/CaseDomain/CaseProfessionRules.swift (shared with the iPhone/iPad app).
 
 public struct PLEntry: Codable, Identifiable, Hashable, Sendable {
     public var id: UUID = UUID()
@@ -156,7 +138,7 @@ public struct PrivilegeLog: Codable, Identifiable, Hashable, Sendable {
 public enum PrivilegeLogRenderer {
 
     public static func markdown(_ p: PrivilegeLog, generatedAt: Date) -> String {
-        let df = DateFormatter(); df.dateStyle = .long
+        let df = ExportDateStyle.dayWriter   // ALCOA ALC-19
         var out = LegalNotice.reportDisclaimer + "\n\n"
         out += "# Privilege Log — \(p.title.trimmed.isEmpty ? "Untitled" : p.title)\n\n"
         out += "**Pursuant to Fed. R. Civ. P. 26(b)(5)(A).**\n\n"

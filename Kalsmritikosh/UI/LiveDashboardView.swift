@@ -7,6 +7,9 @@
 //  swim-lane, file-area coverage, in-flight ingest, background
 //  services, performance counters, and a small entity-graph viz.
 //
+//  Persona walk 2026-12-07: this is the technical view. Evidence ▸ Reading progress (ReadingProgressView) is the everyday
+//  tab and opens this one from its "Technical details…" button; nothing here was removed.
+//
 //  Renders from `appState.liveMetrics` which is an @Observable
 //  polling ~every 2 seconds. No additional polling here — the view
 //  redraws when SwiftUI tracks a change in `current`.
@@ -45,6 +48,7 @@ public struct LiveDashboardView: View {
                         Divider().padding(.vertical, 4)
                     }
                     llmBudgetPanel(live.current)
+                    extractionPanel(live)   // Unified path IN-27 (owner 2026-11-22, round 2) — not tested yet.
                     if let score = topicScore, score.total > 0 {
                         topicScoreboardPanel(score)
                     }
@@ -116,20 +120,20 @@ public struct LiveDashboardView: View {
                 .foregroundStyle(.tint)
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 6) {
-                    Text("Live")
+                    Text("Technical details")
                         .font(.title2.weight(.semibold))
                     InfoPopoverButton(
-                        title: "Live dashboard",
-                        message: "A real-time window into ingestion and the engine while you work — updates as files are processed and questions are answered.",
+                        title: "Technical details",
+                        message: "The reading engine's own counters while you work — for support, or if something looks wrong. Evidence ▸ Reading progress says the same in everyday words: what was read, what is still being read and what could not be read.",
                         systemImage: "waveform.path.ecg",
                         bullets: [
                             "Pipeline stages + throughput (files/sec)",
-                            "Enrichment tiers (hot/warm/cold) and detected gaps",
+                            "Reading depth (hot/warm/cold) and detected gaps",
                             "Provider health, cache hit-rate, LLM call counts"  // jargon-ok: developer diagnostics
                         ]
                     )
                 }
-                Text("Real-time view of ingestion and the engine — pipeline stages, throughput, enrichment tiers, gaps and service health.")
+                Text("The reading engine in real time — stages, throughput, reading depth, gaps, service health and the internal checks.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
@@ -331,6 +335,46 @@ public struct LiveDashboardView: View {
         .cardSurface(cornerRadius: 12)
     }
 
+    // MARK: - Extraction telemetry (C-5)
+
+    /// Unified path IN-27 (owner 2026-11-22, round 2) — not tested yet. What the reading rules found since
+    /// launch, and the fields where many subjects hold more than one value (a likely rule defect).
+    @ViewBuilder
+    private func extractionPanel(_ live: LiveMetrics) -> some View {
+        let t = live.extraction
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "text.viewfinder").foregroundStyle(Theme.brand)
+                Text("Facts found (since launch)")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Spacer()
+            }
+            HStack(spacing: 10) {
+                budgetTile("Documents read", t.documents, "doc.text", .blue)
+                budgetTile("No facts found", t.documentsWithNoFacts, "doc.questionmark", .orange)
+                budgetTile("Unlabelled values set aside", t.strictRejected, "line.3.horizontal.decrease", .purple)
+                budgetTile("Empty values dropped", t.emptyValuesDropped, "xmark.circle", .gray)
+            }
+            if !t.factsByClass.isEmpty {
+                Text(t.factsByClass.sorted { $0.value > $1.value }.prefix(6)
+                        .map { "\($0.key): \($0.value)" }.joined(separator: " · "))
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
+            if !live.conflictFields.isEmpty {
+                Text("Fields where over \(20)% of subjects have more than one value (check the reading rule):")
+                    .font(.caption2.weight(.semibold)).foregroundStyle(.orange)
+                ForEach(live.conflictFields) { c in
+                    Text("\(c.field): \(c.conflicting) of \(c.subjects) subjects (\(Int(c.rate * 100))%)")
+                        .font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface(cornerRadius: 12)
+    }
+
     @ViewBuilder
     private func budgetTile(_ label: String, _ value: Int, _ icon: String, _ tint: Color, suffix: String = "") -> some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -354,7 +398,7 @@ public struct LiveDashboardView: View {
             HStack(spacing: 6) {
                 Image(systemName: "thermometer.medium")
                     .foregroundStyle(Theme.brand)
-                Text("Enrichment tiers (Hot / Warm / Cold)")
+                Text("Reading depth (Hot / Warm / Cold)")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -365,7 +409,7 @@ public struct LiveDashboardView: View {
                 tierTile(EnrichmentTier.cold.displayName, tierCounts[.cold] ?? 0, "snowflake", .secondary)
                 tierTile("Gaps flagged", gapCount, "questionmark.diamond", .pink)
             }
-            Text("Only hot documents get deep AI enrichment in Hot/Warm/Cold mode.")
+            Text("Only hot documents get a deep AI reading in Hot/Warm/Cold mode.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
@@ -391,7 +435,7 @@ public struct LiveDashboardView: View {
     @ViewBuilder
     private func pipelineStrip(_ counters: [PipelineMetrics.Stage: Int]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Ingest workflow")
+            Text("Reading workflow")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             HStack(spacing: 0) {
@@ -479,7 +523,7 @@ public struct LiveDashboardView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             if rootCoverage.isEmpty {
-                Text("No bookmarked roots yet.")
+                Text("No folders added yet — add one in Sources.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             } else {
@@ -491,7 +535,7 @@ public struct LiveDashboardView: View {
                             .font(.callout)
                             .lineLimit(1)
                         Spacer()
-                        Text("\(row.fileCount) file\(row.fileCount == 1 ? "" : "s")")
+                        Text("\(row.fileCount) files")
                             .font(.caption2.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
@@ -555,7 +599,7 @@ public struct LiveDashboardView: View {
             if let finishedAt = status.finishedAt {
                 HStack(spacing: 6) {
                     Text("last run \(Self.relativeAgo(finishedAt))")
-                    Text("· \(status.resultCount) result\(status.resultCount == 1 ? "" : "s")")
+                    Text("· \(status.resultCount) results")
                     if let dur = status.durationSeconds {
                         Text(String(format: "· %.1fs", dur))
                     }
@@ -610,7 +654,7 @@ public struct LiveDashboardView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             if counts.isEmpty {
-                Text("No files ingested yet.")
+                Text("No files read yet — add a folder in Sources.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             } else {
@@ -698,30 +742,38 @@ public struct LiveDashboardView: View {
                 .foregroundStyle(.secondary)
             // 1. Files → KOs (extraction coverage)
             progressRow(
-                label: "Files → KnowledgeObjects",
+                label: "Files → KnowledgeObjects",  // jargon-ok: developer diagnostics: pipeline stage names
                 numerator: sample.objectCount,
                 denominator: sample.fileCount,
                 tint: .blue
             )
             // 2. Chunks → embeddings
             progressRow(
-                label: "Chunks → Vectors",
+                label: "Chunks → Vectors",  // jargon-ok: developer diagnostics: pipeline stage names
                 numerator: sample.vectorCount,
                 denominator: sample.chunkCount,
                 tint: .teal
             )
+            // Fix PERF-28 (owner 2026-11-23): a degraded or retrying embedder is said, never hidden.
+            if let line = sample.embeddingHealthLine {
+                Label(line, systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("embeddingHealthLine")
+            }
             // 3. KOs → at least one entity (proxy: entityCount /
             //    objectCount, capped at 100% since a single KO may
             //    contribute many entities).
             progressRow(
-                label: "KOs → Entities",
+                label: "KOs → Entities",  // jargon-ok: developer diagnostics: pipeline stage names
                 numerator: min(sample.entityCount, sample.objectCount),
                 denominator: sample.objectCount,
                 tint: .orange
             )
             // 4. KOs → at least one event.
             progressRow(
-                label: "KOs → Events",
+                label: "KOs → Events",  // jargon-ok: developer diagnostics: pipeline stage names
                 numerator: min(sample.eventCount, sample.objectCount),
                 denominator: sample.objectCount,
                 tint: .pink
@@ -739,7 +791,7 @@ public struct LiveDashboardView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "tray.full.fill")
                         .foregroundStyle(.green)
-                    Text("\(sample.ingestActiveCount) file\(sample.ingestActiveCount == 1 ? "" : "s") in flight")
+                    Text("\(sample.ingestActiveCount) files in flight")
                         .font(.caption.monospacedDigit())
                     if let last = sample.ingestLastFile {
                         Text("· last: \(last)")

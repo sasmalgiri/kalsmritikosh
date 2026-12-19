@@ -1,0 +1,357 @@
+{
+ "noun.case": {
+  "term": "사건",
+  "synonyms": [
+   "케이스",
+   "조사",
+   "조사 건"
+  ]
+ },
+ "noun.matter": {
+  "term": "법률 사건",
+  "synonyms": [
+   "사건",
+   "수임 사건",
+   "파일"
+  ]
+ },
+ "noun.story": {
+  "term": "기사",
+  "synonyms": [
+   "보도",
+   "스토리",
+   "취재"
+  ]
+ },
+ "noun.project": {
+  "term": "프로젝트",
+  "synonyms": [
+   "연구",
+   "연구 프로젝트"
+  ]
+ },
+ "noun.claim": {
+  "term": "보험금 청구 건",
+  "synonyms": [
+   "청구 건",
+   "보험 청구",
+   "의뢰 건",
+   "SIU"
+  ]
+ },
+ "noun.engagement": {
+  "term": "수임 업무",
+  "synonyms": [
+   "의뢰 업무",
+   "업무",
+   "수임"
+  ]
+ },
+ "noun.researchCase": {
+  "term": "조사 과제",
+  "synonyms": [
+   "족보 조사",
+   "가계 조사",
+   "연구 과제"
+  ]
+ },
+ "noun.ownFile": {
+  "term": "내 파일",
+  "synonyms": [
+   "내 사건",
+   "분쟁",
+   "환불",
+   "신청"
+  ]
+ },
+ "persona.investigator": {
+  "term": "조사관",
+  "synonyms": [
+   "수사관",
+   "조사",
+   "내부 조사"
+  ]
+ },
+ "persona.lawyer": {
+  "term": "변호사 또는 소송 지원",
+  "synonyms": [
+   "변호사",
+   "법률 사무소",
+   "패럴리걸",
+   "소송 지원"
+  ]
+ },
+ "persona.journalist": {
+  "term": "기자 또는 팩트체커",
+  "synonyms": [
+   "기자",
+   "팩트체크",
+   "언론인",
+   "편집국"
+  ]
+ },
+ "persona.researcher": {
+  "term": "연구자",
+  "synonyms": [
+   "연구원",
+   "역사학자",
+   "학자"
+  ]
+ },
+ "persona.siu": {
+  "term": "보험 조사관(SIU)",
+  "synonyms": [
+   "보험 조사관",
+   "보험사기 조사",
+   "특별조사팀",
+   "SIU"
+  ]
+ },
+ "persona.forensicAccountant": {
+  "term": "포렌식 회계사",
+  "synonyms": [
+   "법회계사",
+   "회계 감사",
+   "포렌식 회계"
+  ]
+ },
+ "persona.compliance": {
+  "term": "컴플라이언스 또는 인사",
+  "synonyms": [
+   "컴플라이언스",
+   "HR",
+   "인사팀",
+   "준법감시"
+  ]
+ },
+ "persona.genealogist": {
+  "term": "계보 연구가",
+  "synonyms": [
+   "족보 연구",
+   "가계 연구",
+   "가족사 연구"
+  ]
+ },
+ "persona.individual": {
+  "term": "본인 일을 처리하는 개인",
+  "synonyms": [
+   "개인",
+   "본인 사건",
+   "개인 용도"
+  ]
+ },
+ "persona.contentCreator": {
+  "term": "작가 또는 콘텐츠 크리에이터",
+  "synonyms": [
+   "작가",
+   "콘텐츠 크리에이터",
+   "저술가"
+  ]
+ },
+ "issue.investigation": {
+  "term": "혐의",
+  "synonyms": [
+   "의혹",
+   "제기된 혐의"
+  ]
+ },
+ "issue.lawyer": {
+  "term": "쟁점",
+  "synonyms": [
+   "법적 쟁점",
+   "다툼"
+  ]
+ },
+ "issue.journalist": {
+  "term": "주장",
+  "synonyms": [
+   "검증 대상 주장",
+   "발언"
+  ]
+ },
+ "issue.siu": {
+  "term": "위험 신호",
+  "synonyms": [
+   "의심 징후",
+   "레드 플래그"
+  ]
+ },
+ "issue.researcher": {
+  "term": "우려 사항",
+  "synonyms": [
+   "문제점",
+   "이의"
+  ]
+ },
+ "issue.genealogist": {
+  "term": "연구 질문",
+  "synonyms": [
+   "조사 질문"
+  ]
+ },
+ "issue.individual": {
+  "term": "요점",
+  "synonyms": [
+   "사항",
+   "항목"
+  ]
+ },
+ "issue.forensicAccountant": {
+  "term": "질문",
+  "synonyms": [
+   "검토 질문",
+   "감사 질문"
+  ]
+ },
+ "area.cases": {
+  "term": "사건",
+  "synonyms": [
+   "사건 목록",
+   "케이스"
+  ]
+ },
+ "area.evidence": {
+  "term": "증거",
+  "synonyms": [
+   "문서",
+   "자료",
+   "증거 자료"
+  ]
+ },
+ "area.search": {
+  "term": "검색",
+  "synonyms": [
+   "찾기",
+   "질문"
+  ]
+ },
+ "area.outputs": {
+  "term": "결과물",
+  "synonyms": [
+   "출력",
+   "내보내기",
+   "작업 결과물"
+  ]
+ },
+ "area.moreTools": {
+  "term": "기타 모든 기능",
+  "synonyms": [
+   "추가 도구",
+   "더 보기"
+  ]
+ },
+ "dest.work": {
+  "term": "전문 업무",
+  "synonyms": [
+   "업무",
+   "직무",
+   "작업"
+  ]
+ },
+ "dest.workCenter": {
+  "term": "업무 센터",
+  "synonyms": [
+   "Work Center",
+   "워크플로",
+   "안내형 절차"
+  ]
+ },
+ "dest.ask": {
+  "term": "질문하기",
+  "synonyms": [
+   "질문",
+   "묻기"
+  ]
+ },
+ "dest.audit": {
+  "term": "감사",
+  "synonyms": [
+   "감사 기록",
+   "보관 기록",
+   "로그"
+  ]
+ },
+ "concept.map": {
+  "term": "사건 맵",
+  "synonyms": [
+   "맵",
+   "지도",
+   "관계도"
+  ]
+ },
+ "concept.inspector": {
+  "term": "인스펙터",
+  "synonyms": [
+   "속성 보기",
+   "세부 정보 패널",
+   "사이드 패널"
+  ]
+ },
+ "concept.receipt": {
+  "term": "증명서",
+  "synonyms": [
+   "내보내기 증명서",
+   "영수증",
+   "기록 증명"
+  ]
+ },
+ "concept.custody": {
+  "term": "증거 보관 연속성",
+  "synonyms": [
+   "보관 연속성",
+   "Chain of Custody",
+   "증거 관리 이력"
+  ]
+ },
+ "concept.exhibit": {
+  "term": "증거물",
+  "synonyms": [
+   "증거 번호",
+   "제출 증거",
+   "Exhibit"
+  ]
+ },
+ "concept.privilege": {
+  "term": "비밀유지특권",
+  "synonyms": [
+   "변호사-의뢰인 특권",
+   "기밀",
+   "특권 문서"
+  ]
+ },
+ "concept.workingCountry": {
+  "term": "기본 업무 국가",
+  "synonyms": [
+   "업무 국가",
+   "국가"
+  ]
+ },
+ "concept.generalWorkflow": {
+  "term": "일반 워크플로",
+  "synonyms": [
+   "일반 절차",
+   "기본 워크플로"
+  ]
+ },
+ "concept.assignment": {
+  "term": "업무 유형",
+  "synonyms": [
+   "작업 유형",
+   "업무 종류"
+  ]
+ },
+ "concept.profession": {
+  "term": "직업",
+  "synonyms": [
+   "직무",
+   "전문 분야"
+  ]
+ },
+ "concept.stage": {
+  "term": "단계",
+  "synonyms": [
+   "진행 단계",
+   "상태"
+  ]
+ }
+}
