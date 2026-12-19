@@ -1,6 +1,30 @@
 # Evidence — output routes retested in the GUI (gate `output-routes`) — AGENT walk, partial
 
-Candidate: 67bf9f871f18817f77386ad1d20874ab822b245c
+Candidate: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
+Walked by: AGENT (Claude), not a person, 2026-12-19, Debug build made by Xcode from the tree at 2dd810d8 (the candidate
+itself), throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.
+Platform: macOS
+Scripts: `scripts/gui-walk-l1.sh` and `scripts/gui-walk-routes.sh`. Evidence: `docs/evidence/gui-walk-2026-12-19/routes/routes-output.txt`,
+SHA-256 of every exported file in `routes-exports-sha256.txt` (40 files).
+Counts: 80/83
+
+**Status on 2dd810d8: INCOMPLETE — routes walk 80 passed, 3 failed; route 40 switched off; four routes not walked.**
+
+| # | Result on 2dd810d8 |
+|---|---|
+| 1–4, 19, 42–47, 49, 50, 53, 54 | PASS (L1 walk) |
+| 5–17, 20–23, 26–39, 48, 51, 52 | PASS (routes walk) |
+| 40 | not offered — Send to DEVONthink switched off for this release (owner 2026-12-18); the walk checks it is not offered |
+| 18, 24, 25, 41 | not walked (as before) |
+
+The three failures are the 2D map's synthetic-pointer checks (hover card, Space Quick look, drag-to-link). They passed and
+failed from run to run on earlier builds with the same 2D map code (on 54b5e207 the hover card and Quick look passed and
+only drag-to-link failed: `docs/evidence/gui-walk-2026-12-18e/routes/routes-output.txt`, 82/1). Unclassified pointer
+timing; a person's check with a mouse and trackpad decides (as before).
+
+## Record on 67bf9f87 (previous candidate, kept)
+
+Earlier candidate line: 67bf9f871f18817f77386ad1d20874ab822b245c
 Walked by: AGENT (Claude), not a person, 2026-12-18, Debug build made by Xcode from the tree at e5192073 (the candidate
 67bf9f87 adds only a test file and documents to it — the app, extension and viewer code walked are the candidate's), throwaway
 ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.

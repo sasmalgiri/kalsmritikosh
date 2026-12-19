@@ -1,6 +1,18 @@
 # Evidence — simulated end-to-end journeys per plan (gate `simulation-journeys`)
 
-Candidate: 67bf9f871f18817f77386ad1d20874ab822b245c
+Candidate: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
+Re-run on the candidate: agent (Claude), 2026-12-19 08:01 IST, Debug test host built from the tree at 54b5e207 (no
+billing, metering or relay code changed between it and 2dd810d8), Xcode MCP `RunSomeTests`, no network, StoreKit through
+the local SKTestSession: `PurchaseStoreKitTests` (with `PlanJourneySimulationTests`) + `CaseReadBudgetTests`.
+Platform: macOS
+Counts: 25/26
+Accepted failures: 1 — billingRetryWithGraceKeepsAccessUntilGraceEnds, the StoreKit test-environment failure ("expected grace, got .subscribed") seen on every candidate but 67bf9f87; the real grace period is a sandbox step (gate storekit)
+
+**All six plan journeys pass**; 25 of 26 tests pass.
+
+## Record on 67bf9f87 (previous candidate, kept)
+
+Earlier candidate line: 67bf9f871f18817f77386ad1d20874ab822b245c
 Re-run on the candidate: agent (Claude), 2026-12-18 09:12 IST, Debug test host built from the tree at 67bf9f87's app code
 (e5192073 + test/doc files), Xcode MCP `RunSomeTests`, no network, StoreKit through the local SKTestSession:
 `PurchaseStoreKitTests` (with `PlanJourneySimulationTests`) + `CaseReadBudgetTests` — **26 tests, 26 passed**. All six plan

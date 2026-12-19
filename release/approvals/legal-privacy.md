@@ -4,7 +4,17 @@ Decision: ACCEPTED
 By: Owner (publisher) — decision of 2026-12-12, given in writing to the agent and recorded in `SHIP_DECISIONS.md`; this file was written by the agent (Claude) from that decision, not signed by the owner in it
 Role: owner
 Date: 2026-12-12
-Commit: 67bf9f871f18817f77386ad1d20874ab822b245c
+Commit: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
+
+Re-pointed by the agent (Claude), 2026-12-19, to 2dd810d8, which replaces 67bf9f87. What changed, as it bears on privacy:
+scanned and transcribed text reaches the AI case reading only after a person approves it (fewer pages can be sent, never
+more); Read with AI keeps its reply as drafts of the original's pages and no longer imports a separate document; the AI
+rescue sends only the chosen pages; Send to DEVONthink and Import a DEVONthink database are not offered; the Astra
+(OpenAI Responses) adapter exists only with a mock transport behind a switch that is constant off in release builds — no
+HTTP transport, the network helper's allow-list and the disclosures unchanged; the new transcription tables are covered by
+case erasure and person erasure; the app follows the system appearance; the 3D map in the app's colours; country date,
+number and money conventions (on-device). No change to the relay, the permission sheets' wording, encryption or the
+privacy copy.
 
 Re-pointed by the agent (Claude), 2026-12-18, to 67bf9f87, which replaces 71139602. What changed, as it bears on privacy:
 the adaptive high-detail 3D path (owner 2026-12-17/18; off by default) draws the same authorised records with bundled studio

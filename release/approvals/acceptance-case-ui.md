@@ -1,6 +1,18 @@
 # Evidence — the acceptance case walked through the UI (gate `acceptance-case-ui`) — AGENT walk
 
-Candidate: 67bf9f871f18817f77386ad1d20874ab822b245c
+Candidate: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
+Walked by: AGENT (Claude), not a person, 2026-12-19, Debug build made by Xcode from the tree at 2dd810d8 (the candidate
+itself), throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.
+Platform: macOS
+Script: `scripts/gui-walk-l1.sh`. Evidence: `docs/evidence/gui-walk-2026-12-19/l1/l1-output.txt`.
+Counts: 47/47
+
+**Result on 2dd810d8: 47 passed, 0 failed, 2 stated limits** (money without AI keeps the found amount "not yet classified";
+contradictions without AI: "No automatic comparison ran" — the new conflict-check state; it no longer reads as a check made).
+
+## Record on 67bf9f87 (previous candidate, kept)
+
+Earlier candidate line: 67bf9f871f18817f77386ad1d20874ab822b245c
 Walked by: AGENT (Claude), not a person, 2026-12-18, Debug build made by Xcode from the tree at e5192073 (the candidate
 67bf9f87 adds only a test file and documents to it — the app, extension and viewer code walked are the candidate's), throwaway
 ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.

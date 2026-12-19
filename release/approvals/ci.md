@@ -1,6 +1,30 @@
 # Evidence — hosted CI on the candidate (gate `ci`)
 
-Candidate: 67bf9f871f18817f77386ad1d20874ab822b245c
+Candidate: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
+Recorded by: agent (Claude), 2026-12-19, from `gh run view 50441338753` (read from GitHub through `gh api`).
+Platform: both
+Counts: 22/22
+
+**Status: PASS** — every job of the full run on the candidate commit itself concluded success. Mac `build-and-test` and all
+ten test batches passed on the first attempt; `ios-viewer-tests` passed on the second attempt (123/123). Its first attempt
+failed one interface-timing test (`ViewerUITests.testLeavingAndReturningKeepsTheAppUsable`: the app did not report
+returning from the background within the wait); the phone app's code is identical to 54b5e207, where the same job passed
+on the first attempt.
+
+### Full run on 2dd810d8 — run 50441338753
+
+Run: https://github.com/sasmalgiri/kalsmritikosh/actions/runs/50441338753 — workflow "Build + Guards", head SHA
+2dd810d8ada23f1d7713ea63cbf19892f03d3fb3, full mode, concluded **success**: architecture-guards, ci-mode, build-for-testing,
+test-batch (1) … (10), build-and-test, ios-app-build, ios-viewer-tests (attempt 2), release-build, migration-matrix,
+parser-fixtures, report-receipt-integrity, sensitive-export (targeted-tests skipped in full mode).
+
+Earlier runs of this round, kept: 50357806294 on 1df6b7d3 (a type-check timeout in PDFPageInspector, fixed in 54b5e207);
+50423503432 on 54b5e207 (2 of 7,758 tests failed — the blank-page listing and the backup round-trip filler, fixed in
+50785315 and 2dd810d8).
+
+## Record on 67bf9f87 (previous candidate, kept)
+
+Earlier candidate line: 67bf9f871f18817f77386ad1d20874ab822b245c
 Recorded by: agent (Claude), 2026-12-18, from `gh run view 50202178841` (read from GitHub through `gh api`).
 
 **Status: PASS** — every job of the full run on the candidate commit itself concluded success, all on the first attempt.

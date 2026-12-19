@@ -5,9 +5,71 @@ Unsigned digests identify compiled code and are supporting evidence only; the su
 build, whose identifiers the *owner* records in `release/approvals/distribution-archive.md`. Release status is the output of
 `bash scripts/release-check.sh` — currently **BLOCKED**.
 
-## Current candidate (2026-12-18; combined macOS + iOS, the adaptive high-detail 3D path off by default and the gap fixes, schema v236) — agent-frozen; unit, simulator, CI and agent GUI-walk tested
+## Current candidate (2026-12-19; combined macOS + iOS, scan review and OCR coverage, schema v237) — agent-frozen; unit, CI and agent GUI-walk tested
 
-Candidate: 67bf9f871f18817f77386ad1d20874ab822b245c
+Candidate: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
+Platform: both
+Counts: 22/22
+
+Supersedes 67bf9f87 (below), whose sections carry over unless stated here. Owner 2026-12-18: "Do not freeze now; put the
+scan-review, OCR and conflict-state work into this release, then re-run all verification"; Astra "behind an off-by-default
+switch, tested only with mock replies"; DEVONthink switched off; 2026-12-19: keep the current report look (black on white).
+
+| Field | Value |
+|---|---|
+| Commit | `2dd810d8` on `investigations-next`, pushed 2026-12-19 |
+| Schema | **v237** (Mac ledger: transcription occurrences, revisions, decisions, current pointer, rebuild work, legacy marks); phone case store **v6** |
+| Apps | Mac app and iPhone/iPad app; project file and relay unchanged |
+| Local changes not in the candidate | none at freeze (the release records are committed after it) |
+
+### What 2dd810d8 adds since 67bf9f87
+
+- **UI review, appearance, country conventions** (6f492926 and before): Dark mode followed; 3D map in the app's colours with
+  a High detail switch (off); each case's dates, numbers, money and paper in its country's conventions, professional terms
+  for 12 countries; page titles, one search field, plural forms.
+- **DEVONthink switched off** for this release (`17bd9656`).
+- **Scan review (W2, W7)**: scanned, photographed, OCR, AI-read and typed text is used in the AI case reading only after a
+  person compares it with the original and approves it — case Overview › "Scan readings to check" and "Check a scan
+  reading" (original left, reading right, whole-page check, Approve / Hold / Withdraw). Decisions are append-only and
+  generation-checked; a failed write publishes nothing; existing transcriptions are marked legacy, unverified.
+- **Phone (W1)**: text found by case/evidence/version/part/page, never by part bytes; typed text needs its real page or time
+  range and becomes case text only by approval; citations pinned to the approved text; image-only PDF pages read on the
+  device as drafts; retry of unread pages.
+- **OCR coverage (W3)**: picture areas under native text are read; per-page outcomes; narrow images "Read anyway"; TIFF
+  frames; Office pictures listed unexamined; fixed confidence values never shown as accuracy; AI rescue page ranges.
+- **Conflict-check states and import receipt (W4, W5)**: "No automatic comparison ran" unless a comparison actually ran;
+  a scoped negative result; a per-import receipt with one outcome per file that persists until dismissed.
+- **Astra (W6)**: Responses-API adapter with a mock transport only, behind a switch that is constant off in release builds.
+
+### Verification on this commit
+
+| What | Result |
+|---|---|
+| Hosted CI, full run on `2dd810d8` (run 50441338753) | **success, every job** — Mac batches and build-and-test first attempt; ios-viewer-tests 123/123 on attempt 2 (one UI-timing flake on attempt 1) (`release/approvals/ci.md`) |
+| New suites (Mac host) | TranscriptionReview 9, ScanReadingReview 6, OCRCoverageW3 23, ConflictCheckStates 14, ImportReceipt 5, AstraResponsesAdapter 11, EvidenceReading 7 (phone store, run in the Mac host) |
+| Agent GUI walks | `docs/evidence/gui-walk-2026-12-19/`: consent **8/8**; L1 **47/0**, 2 stated limits; routes **80/3** (the 2D map's synthetic-pointer checks, as before). `docs/evidence/gui-walk-2026-12-18e/` (54b5e207, no 3D or map change since): High detail **12/12**; 3D editing **25/25** |
+| Simulation journeys | **25/26**, the StoreKit grace case accepted (as on candidates before 67bf9f87) |
+| Guards, l10n | `bash ci/guards/run-all.sh` clean; `scripts/l10n/l10n.py check` 0 problems (154 new strings in ten languages) |
+| Release check (2026-12-19, after these records) | `bash scripts/release-check.sh --candidate 2dd810d8…`: **BLOCKED**, 11 PASS, 0 FAIL, 7 OPEN — the same seven owner and person gates as 67bf9f87 |
+
+### Known limits on this commit (disclosed)
+
+- On the Mac, unapproved OCR text still reaches search, exports and extracted records; only the AI case reading is limited
+  to approved text.
+- Page-reading outcome labels ("No text detected", "Blank page", …) are English only.
+- The review screen has no region marking, "request a better copy" or "no readable text" decision yet.
+- The phone's own tests did not run on the local simulator (it refuses protected storage since it was erased); they pass in
+  CI's iPhone job and inside the Mac test host.
+- Case-status questions (status, responsible, overdue, next step) are answered on screens, not in Ask — planned for the
+  first update.
+
+### Not done on this commit — owner steps before release
+
+As for 67bf9f87.
+
+## Candidate 67bf9f87 (2026-12-18; combined macOS + iOS, the adaptive high-detail 3D path off by default and the gap fixes, schema v236) — agent-frozen; unit, simulator, CI and agent GUI-walk tested (history)
+
+Candidate line at the time: 67bf9f871f18817f77386ad1d20874ab822b245c
 
 Supersedes 71139602 (below), whose sections carry over unless stated here. Owner 2026-12-18: "complete all and that will be
 our release candidate".
