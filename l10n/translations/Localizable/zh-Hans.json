@@ -7126,5 +7126,12 @@
  "This reading is of a recording. Play it with Open original and compare what you hear.": "此识读来自录音。请用“打开原件”播放并比对你听到的内容。",
  "Typed": "手动输入",
  "Unresolved marks: %lld. Replace each [illegible], [uncertain …] or [inaudible] with the words on the original, or hold the page.": "未解决的标记：%lld 个。请将每个 [illegible]、[uncertain …] 或 [inaudible] 替换为原件上的文字，或搁置此页。",
- "Withdrawn — this page's text is no longer used in the case.": "已撤回 — 此页文本不再用于案件。"
+ "Withdrawn — this page's text is no longer used in the case.": "已撤回 — 此页文本不再用于案件。",
+ "No conflict could be confirmed: %lld proposals did not match their documents word for word. This does not show that the documents agree.": "无法确认任何矛盾：%lld 条提议与其文件未能逐字吻合。这并不表示文件内容一致。",
+ "No conflict could be confirmed: %lld proposals did not pass the check against their documents (the reasons are below). This does not show that the documents agree.": "无法确认任何矛盾：%lld 条提议未通过与其文件的核对（原因见下）。这并不表示文件内容一致。",
+ "No conflict could be confirmed: the AI's one proposal did not match its documents word for word. This does not show that the documents agree.": "无法确认任何矛盾：AI 的唯一一条提议与其文件未能逐字吻合。这并不表示文件内容一致。",
+ "No conflict could be confirmed: the AI's one proposal did not pass the check against its documents (the reason is below). This does not show that the documents agree.": "无法确认任何矛盾：AI 的唯一一条提议未通过与其文件的核对（原因见下）。这并不表示文件内容一致。",
+ "No country is set for this case: no country's procedure applies, and dates and amounts are kept as the documents write them. Set your usual country in Settings ▸ Your work.": "此案件未设置国家：不适用任何国家的程序，日期和金额按文件原样保留。请在“设置 ▸ 您的工作”中设置常用国家。",
+ "The comparison did not finish, so this is not a result for the whole case.": "比较未完成，因此这不是整个案件的结果。",
+ "Use %@ (this Mac's region)": "使用 %@（此 Mac 的地区）"
 }

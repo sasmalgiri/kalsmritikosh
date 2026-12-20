@@ -134570,7 +134570,7 @@
       }
     },
     "map3d.viewMenu" : {
-      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "comment" : "3D map: the button that opens depth, labels, High detail and the how-to",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -134594,7 +134594,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Options d'affichage"
+            "value" : "Options d’affichage"
           }
         },
         "hi" : {
@@ -134630,13 +134630,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "显示选项"
+            "value" : "视图选项"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "顯示選項"
+            "value" : "檢視選項"
           }
         }
       }

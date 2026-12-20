@@ -7545,5 +7545,12 @@
  "This reading is of a recording. Play it with Open original and compare what you hear.": "Esta lectura procede de una grabación. Reprodúzcala con «Abrir el original» y compare lo que oye.",
  "Typed": "Escrito",
  "Unresolved marks: %lld. Replace each [illegible], [uncertain …] or [inaudible] with the words on the original, or hold the page.": "Marcas sin resolver: %lld. Sustituya cada [illegible], [uncertain …] o [inaudible] por las palabras del original, o ponga la página en espera.",
- "Withdrawn — this page's text is no longer used in the case.": "Retirado: el texto de esta página ya no se usa en el caso."
+ "Withdrawn — this page's text is no longer used in the case.": "Retirado: el texto de esta página ya no se usa en el caso.",
+ "No conflict could be confirmed: %lld proposals did not match their documents word for word. This does not show that the documents agree.": "No se pudo confirmar ningún conflicto: %lld propuestas no coincidían palabra por palabra con sus documentos. Esto no demuestra que los documentos coincidan.",
+ "No conflict could be confirmed: %lld proposals did not pass the check against their documents (the reasons are below). This does not show that the documents agree.": "No se pudo confirmar ningún conflicto: %lld propuestas no superaron la comprobación con sus documentos (los motivos están abajo). Esto no demuestra que los documentos coincidan.",
+ "No conflict could be confirmed: the AI's one proposal did not match its documents word for word. This does not show that the documents agree.": "No se pudo confirmar ningún conflicto: la única propuesta de la IA no coincidía palabra por palabra con sus documentos. Esto no demuestra que los documentos coincidan.",
+ "No conflict could be confirmed: the AI's one proposal did not pass the check against its documents (the reason is below). This does not show that the documents agree.": "No se pudo confirmar ningún conflicto: la única propuesta de la IA no superó la comprobación con sus documentos (el motivo está abajo). Esto no demuestra que los documentos coincidan.",
+ "No country is set for this case: no country's procedure applies, and dates and amounts are kept as the documents write them. Set your usual country in Settings ▸ Your work.": "Este caso no tiene país: no se aplica el procedimiento de ningún país, y las fechas e importes se mantienen como los escriben los documentos. Defina su país habitual en Ajustes ▸ Su trabajo.",
+ "The comparison did not finish, so this is not a result for the whole case.": "La comparación no terminó, así que no es un resultado para todo el caso.",
+ "Use %@ (this Mac's region)": "Usar %@ (región de este Mac)"
 }

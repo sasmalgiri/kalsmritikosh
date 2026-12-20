@@ -333,6 +333,7 @@
  "map3d.highDetail.help": "Modelli dettagliati di conti, addebiti in rupie, pagine di estratto conto, riferimenti e storni documentati, con un segnale di attenzione accanto ai record mancanti, sospesi o contestati",
  "map3d.setting.enhanced": "Modelli 3D ad alto dettaglio",
  "map3d.setting.enhanced.note": "Mostra conti, addebiti in rupie, pagine di estratto conto, riferimenti e storni documentati come modelli dettagliati, con un segnale di attenzione accanto ai record mancanti, sospesi o contestati. Disattivato per impostazione predefinita finché non è stato misurato su ogni dispositivo supportato.",
+ "map3d.viewMenu": "Opzioni di visualizzazione",
  "merged.attention": "Richiede attenzione",
  "merged.blurb.attention": "Cosa risolvere, lacune e schemi, cosa è cambiato dall'ultima volta, fatti per stato e affermazioni trovate — un unico elenco di ciò che richiede il tuo intervento",
  "merged.blurb.people": "Una persona o un'azienda e cosa dice di essa ogni documento, la mappa di chi è collegato a chi e la catena che collega due nomi",

@@ -333,6 +333,7 @@
  "map3d.highDetail.help": "Modelos detalhados de contas, débitos em rúpias, páginas de extrato, referências e estornos comprovados, com um sinal de atenção ao lado de registros ausentes, retidos ou contestados",
  "map3d.setting.enhanced": "Modelos 3D de alto detalhe",
  "map3d.setting.enhanced.note": "Mostra contas, débitos em rúpias, páginas de extrato, referências e estornos comprovados como modelos detalhados, com um sinal de atenção ao lado de registros ausentes, retidos ou contestados. Desativado por padrão até ser medido em todos os dispositivos compatíveis.",
+ "map3d.viewMenu": "Opções de visualização",
  "merged.attention": "Requer atenção",
  "merged.blurb.attention": "O que resolver, lacunas e padrões, o que mudou desde sua última consulta, fatos por situação e as afirmações encontradas — uma lista do que precisa de você",
  "merged.blurb.people": "Uma pessoa ou empresa e o que cada documento diz sobre ela, o mapa de quem se conecta a quem e a cadeia que liga dois nomes",

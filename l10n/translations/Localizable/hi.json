@@ -7545,5 +7545,12 @@
  "This reading is of a recording. Play it with Open original and compare what you hear.": "यह रीडिंग एक रिकॉर्डिंग की है। इसे “मूल खोलें” से चलाएँ और जो सुनें उससे तुलना करें।",
  "Typed": "टाइप किया गया",
  "Unresolved marks: %lld. Replace each [illegible], [uncertain …] or [inaudible] with the words on the original, or hold the page.": "अनसुलझे चिह्न: %lld। हर [illegible], [uncertain …] या [inaudible] को मूल में लिखे शब्दों से बदलें, या पृष्ठ को रोकें।",
- "Withdrawn — this page's text is no longer used in the case.": "वापस लिया गया — इस पृष्ठ का पाठ अब केस में उपयोग नहीं होता।"
+ "Withdrawn — this page's text is no longer used in the case.": "वापस लिया गया — इस पृष्ठ का पाठ अब केस में उपयोग नहीं होता।",
+ "No conflict could be confirmed: %lld proposals did not match their documents word for word. This does not show that the documents agree.": "कोई विरोध पुष्ट नहीं हो सका: %lld प्रस्ताव अपने दस्तावेज़ों से शब्दशः मेल नहीं खाए। इससे यह नहीं दिखता कि दस्तावेज़ सहमत हैं।",
+ "No conflict could be confirmed: %lld proposals did not pass the check against their documents (the reasons are below). This does not show that the documents agree.": "कोई विरोध पुष्ट नहीं हो सका: %lld प्रस्ताव अपने दस्तावेज़ों से जाँच में पास नहीं हुए (कारण नीचे हैं)। इससे यह नहीं दिखता कि दस्तावेज़ सहमत हैं।",
+ "No conflict could be confirmed: the AI's one proposal did not match its documents word for word. This does not show that the documents agree.": "कोई विरोध पुष्ट नहीं हो सका: AI का एकमात्र प्रस्ताव अपने दस्तावेज़ों से शब्दशः मेल नहीं खाया। इससे यह नहीं दिखता कि दस्तावेज़ सहमत हैं।",
+ "No conflict could be confirmed: the AI's one proposal did not pass the check against its documents (the reason is below). This does not show that the documents agree.": "कोई विरोध पुष्ट नहीं हो सका: AI का एकमात्र प्रस्ताव अपने दस्तावेज़ों से जाँच में पास नहीं हुआ (कारण नीचे है)। इससे यह नहीं दिखता कि दस्तावेज़ सहमत हैं।",
+ "No country is set for this case: no country's procedure applies, and dates and amounts are kept as the documents write them. Set your usual country in Settings ▸ Your work.": "इस केस के लिए कोई देश तय नहीं है: किसी देश की प्रक्रिया लागू नहीं होती, और तारीखें व राशियाँ वैसी ही रखी जाती हैं जैसी दस्तावेज़ लिखते हैं। अपना सामान्य देश सेटिंग्स ▸ आपका काम में तय करें।",
+ "The comparison did not finish, so this is not a result for the whole case.": "तुलना पूरी नहीं हुई, इसलिए यह पूरे केस का परिणाम नहीं है।",
+ "Use %@ (this Mac's region)": "%@ उपयोग करें (इस Mac का क्षेत्र)"
 }

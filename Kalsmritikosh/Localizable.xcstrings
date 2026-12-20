@@ -245973,6 +245973,268 @@
         }
       }
     },
+    "No conflict could be confirmed: %lld proposals did not match their documents word for word. This does not show that the documents agree." : {
+      "comment" : "After an automatic comparison in which every AI proposal (two or more) was rejected because its quotes were not found in the documents.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kein Widerspruch konnte bestätigt werden: %lld Vorschläge stimmten nicht Wort für Wort mit ihren Dokumenten überein. Das zeigt nicht, dass die Dokumente übereinstimmen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo confirmar ningún conflicto: %lld propuestas no coincidían palabra por palabra con sus documentos. Esto no demuestra que los documentos coincidan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun conflit n’a pu être confirmé : %lld propositions ne correspondaient pas mot pour mot à leurs documents. Cela ne montre pas que les documents concordent."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "कोई विरोध पुष्ट नहीं हो सका: %lld प्रस्ताव अपने दस्तावेज़ों से शब्दशः मेल नहीं खाए। इससे यह नहीं दिखता कि दस्तावेज़ सहमत हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nessun conflitto è stato confermato: %lld proposte non corrispondevano parola per parola ai loro documenti. Questo non dimostra che i documenti concordino."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "矛盾は確認できませんでした: %lld 件の提案が文書と一字一句一致しませんでした。これは文書が一致していることを示すものではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "확인된 상충이 없습니다: 제안 %lld건이 문서와 글자 그대로 일치하지 않았습니다. 이것이 문서가 일치한다는 뜻은 아닙니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nenhum conflito pôde ser confirmado: %lld propostas não correspondiam palavra por palavra aos seus documentos. Isso não mostra que os documentos concordam."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法确认任何矛盾：%lld 条提议与其文件未能逐字吻合。这并不表示文件内容一致。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法確認任何矛盾：%lld 項提議與其文件未能逐字吻合。這並不表示文件內容一致。"
+          }
+        }
+      }
+    },
+    "No conflict could be confirmed: %lld proposals did not pass the check against their documents (the reasons are below). This does not show that the documents agree." : {
+      "comment" : "After an automatic comparison in which every AI proposal (two or more) was rejected; the reasons follow in the scope lines.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kein Widerspruch konnte bestätigt werden: %lld Vorschläge bestanden die Prüfung gegen ihre Dokumente nicht (Gründe unten). Das zeigt nicht, dass die Dokumente übereinstimmen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo confirmar ningún conflicto: %lld propuestas no superaron la comprobación con sus documentos (los motivos están abajo). Esto no demuestra que los documentos coincidan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun conflit n’a pu être confirmé : %lld propositions n’ont pas passé la vérification avec leurs documents (raisons ci-dessous). Cela ne montre pas que les documents concordent."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "कोई विरोध पुष्ट नहीं हो सका: %lld प्रस्ताव अपने दस्तावेज़ों से जाँच में पास नहीं हुए (कारण नीचे हैं)। इससे यह नहीं दिखता कि दस्तावेज़ सहमत हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nessun conflitto è stato confermato: %lld proposte non hanno superato il controllo sui loro documenti (i motivi sono sotto). Questo non dimostra che i documenti concordino."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "矛盾は確認できませんでした: %lld 件の提案が文書との照合に合格しませんでした（理由は下記）。これは文書が一致していることを示すものではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "확인된 상충이 없습니다: 제안 %lld건이 문서 대조 검사를 통과하지 못했습니다(이유는 아래). 이것이 문서가 일치한다는 뜻은 아닙니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nenhum conflito pôde ser confirmado: %lld propostas não passaram na verificação com seus documentos (os motivos estão abaixo). Isso não mostra que os documentos concordam."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法确认任何矛盾：%lld 条提议未通过与其文件的核对（原因见下）。这并不表示文件内容一致。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法確認任何矛盾：%lld 項提議未通過與其文件的核對（原因見下）。這並不表示文件內容一致。"
+          }
+        }
+      }
+    },
+    "No conflict could be confirmed: the AI's one proposal did not match its documents word for word. This does not show that the documents agree." : {
+      "comment" : "Text shown when the AI's one conflict proposal did not match the documents word for word.",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kein Widerspruch konnte bestätigt werden: Der eine Vorschlag der KI stimmte nicht Wort für Wort mit seinen Dokumenten überein. Das zeigt nicht, dass die Dokumente übereinstimmen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo confirmar ningún conflicto: la única propuesta de la IA no coincidía palabra por palabra con sus documentos. Esto no demuestra que los documentos coincidan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun conflit n’a pu être confirmé : l’unique proposition de l’IA ne correspondait pas mot pour mot à ses documents. Cela ne montre pas que les documents concordent."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "कोई विरोध पुष्ट नहीं हो सका: AI का एकमात्र प्रस्ताव अपने दस्तावेज़ों से शब्दशः मेल नहीं खाया। इससे यह नहीं दिखता कि दस्तावेज़ सहमत हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nessun conflitto è stato confermato: l’unica proposta dell’IA non corrispondeva parola per parola ai suoi documenti. Questo non dimostra che i documenti concordino."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "矛盾は確認できませんでした: AI の唯一の提案が文書と一字一句一致しませんでした。これは文書が一致していることを示すものではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "확인된 상충이 없습니다: AI의 제안 1건이 문서와 글자 그대로 일치하지 않았습니다. 이것이 문서가 일치한다는 뜻은 아닙니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nenhum conflito pôde ser confirmado: a única proposta da IA não correspondia palavra por palavra aos seus documentos. Isso não mostra que os documentos concordam."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法确认任何矛盾：AI 的唯一一条提议与其文件未能逐字吻合。这并不表示文件内容一致。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法確認任何矛盾：AI 的唯一一項提議與其文件未能逐字吻合。這並不表示文件內容一致。"
+          }
+        }
+      }
+    },
+    "No conflict could be confirmed: the AI's one proposal did not pass the check against its documents (the reason is below). This does not show that the documents agree." : {
+      "comment" : "Text shown when the AI's one conflict proposal was rejected by the check against its documents.",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kein Widerspruch konnte bestätigt werden: Der eine Vorschlag der KI bestand die Prüfung gegen seine Dokumente nicht (Grund unten). Das zeigt nicht, dass die Dokumente übereinstimmen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo confirmar ningún conflicto: la única propuesta de la IA no superó la comprobación con sus documentos (el motivo está abajo). Esto no demuestra que los documentos coincidan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun conflit n’a pu être confirmé : l’unique proposition de l’IA n’a pas passé la vérification avec ses documents (raison ci-dessous). Cela ne montre pas que les documents concordent."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "कोई विरोध पुष्ट नहीं हो सका: AI का एकमात्र प्रस्ताव अपने दस्तावेज़ों से जाँच में पास नहीं हुआ (कारण नीचे है)। इससे यह नहीं दिखता कि दस्तावेज़ सहमत हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nessun conflitto è stato confermato: l’unica proposta dell’IA non ha superato il controllo sui suoi documenti (il motivo è sotto). Questo non dimostra che i documenti concordino."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "矛盾は確認できませんでした: AI の唯一の提案が文書との照合に合格しませんでした（理由は下記）。これは文書が一致していることを示すものではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "확인된 상충이 없습니다: AI의 제안 1건이 문서 대조 검사를 통과하지 못했습니다(이유는 아래). 이것이 문서가 일치한다는 뜻은 아닙니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nenhum conflito pôde ser confirmado: a única proposta da IA não passou na verificação com seus documentos (o motivo está abaixo). Isso não mostra que os documentos concordam."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法确认任何矛盾：AI 的唯一一条提议未通过与其文件的核对（原因见下）。这并不表示文件内容一致。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法確認任何矛盾：AI 的唯一一項提議未通過與其文件的核對（原因見下）。這並不表示文件內容一致。"
+          }
+        }
+      }
+    },
     "No conflict identified in the part that was compared — the comparison did not finish, so this is not a result for the whole case." : {
       "localizations" : {
         "de" : {
@@ -246734,6 +246996,70 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "不換算"
+          }
+        }
+      }
+    },
+    "No country is set for this case: no country's procedure applies, and dates and amounts are kept as the documents write them. Set your usual country in Settings ▸ Your work." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Für diesen Fall ist kein Land festgelegt: Es gilt kein länderspezifisches Verfahren, und Daten und Beträge bleiben so, wie die Dokumente sie schreiben. Legen Sie Ihr übliches Land unter Einstellungen ▸ Ihre Arbeit fest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este caso no tiene país: no se aplica el procedimiento de ningún país, y las fechas e importes se mantienen como los escriben los documentos. Defina su país habitual en Ajustes ▸ Su trabajo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun pays n’est défini pour ce dossier : aucune procédure nationale ne s’applique, et les dates et montants restent tels que les documents les écrivent. Définissez votre pays habituel dans Réglages ▸ Votre travail."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इस केस के लिए कोई देश तय नहीं है: किसी देश की प्रक्रिया लागू नहीं होती, और तारीखें व राशियाँ वैसी ही रखी जाती हैं जैसी दस्तावेज़ लिखते हैं। अपना सामान्य देश सेटिंग्स ▸ आपका काम में तय करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Per questo caso non è impostato alcun paese: non si applica la procedura di alcun paese, e date e importi restano come li scrivono i documenti. Imposta il tuo paese abituale in Impostazioni ▸ Il tuo lavoro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このケースには国が設定されていません。どの国の手続きも適用されず、日付と金額は文書の記載どおりに保たれます。通常の国は 設定 ▸ あなたの仕事 で設定してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 사건에는 국가가 설정되어 있지 않습니다. 어느 국가의 절차도 적용되지 않으며, 날짜와 금액은 문서에 적힌 그대로 유지됩니다. 평소 국가는 설정 ▸ 내 업무에서 지정하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nenhum país está definido para este caso: nenhum procedimento nacional se aplica, e datas e valores ficam como os documentos os escrevem. Defina seu país habitual em Ajustes ▸ Seu trabalho."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此案件未设置国家：不适用任何国家的程序，日期和金额按文件原样保留。请在“设置 ▸ 您的工作”中设置常用国家。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此案件未設定國家：不適用任何國家的程序，日期與金額依文件原樣保留。請在「設定 ▸ 您的工作」中設定常用國家。"
           }
         }
       }
@@ -395437,6 +395763,72 @@
         }
       }
     },
+    "The comparison did not finish, so this is not a result for the whole case." : {
+      "comment" : "Text that appears in a list of contradictions when the comparison of the case's documents did not finish.",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der Vergleich wurde nicht abgeschlossen; dies ist also kein Ergebnis für den ganzen Fall."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La comparación no terminó, así que no es un resultado para todo el caso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La comparaison n’est pas allée à son terme ; ce n’est donc pas un résultat pour tout le dossier."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "तुलना पूरी नहीं हुई, इसलिए यह पूरे केस का परिणाम नहीं है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Il confronto non è terminato, quindi questo non è un risultato per l’intero caso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "比較が完了していないため、これはケース全体の結果ではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "비교가 끝나지 않았으므로 이것은 사건 전체에 대한 결과가 아닙니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A comparação não terminou, então este não é um resultado para o caso inteiro."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "比较未完成，因此这不是整个案件的结果。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "比較未完成，因此這不是整個案件的結果。"
+          }
+        }
+      }
+    },
     "The complete OFAC SDN list (with aliases) and the UN consolidated list are downloaded and searched on this Mac — the name you check is not sent anywhere." : {
       "comment" : "A description of the data source for the sanctions check.",
       "isCommentAutoGenerated" : true,
@@ -396024,6 +396416,7 @@
       }
     },
     "The country is suggested from this Mac's region setting — check it. Set your usual one in Settings ▸ Your work." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -430844,6 +431237,70 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "USD"
+          }
+        }
+      }
+    },
+    "Use %@ (this Mac's region)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ verwenden (Region dieses Mac)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar %@ (región de este Mac)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Utiliser %@ (région de ce Mac)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ उपयोग करें (इस Mac का क्षेत्र)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa %@ (regione di questo Mac)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ を使う（この Mac の地域）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 사용(이 Mac의 지역)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar %@ (região deste Mac)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "使用 %@（此 Mac 的地区）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "使用 %@（此 Mac 的地區）"
           }
         }
       }
