@@ -65,6 +65,39 @@ public nonisolated struct ContainerReadingSummary: Sendable, Equatable {
         return list.count > 5 ? shown + " …" : shown
     }
 
+    /// Format coverage D13 — one password-protected file inside an archive, for Sources ▸ Needs attention.
+    public struct ProtectedMember: Sendable, Equatable, Identifiable {
+        /// The archive that holds it (the version the password sheet opens, for a RAR / 7z).
+        public let containerVersionID: UUID
+        public let containerName: String
+        public let containerType: SourceType
+        public let memberPath: String
+        public var memberName: String { (memberPath as NSString).lastPathComponent }
+        public var id: String { containerVersionID.uuidString + "|" + memberPath }
+        /// Whether the app opens this archive with a password (RAR / 7z: the members are read with it). A ZIP's
+        /// encrypted members are not opened by this app: an unprotected copy is needed.
+        public var passwordOpensIt: Bool { containerType == .sevenZip || containerType == .rar }
+    }
+
+    /// The password-protected files inside archives the app holds, newest archives first.
+    public static func protectedMembers(database: Database, limit: Int = 50) async -> [ProtectedMember] {
+        do {
+            return try await database.query("""
+                SELECT cm.parent_source_version_id, COALESCE(sv.filename, ''), COALESCE(sv.detected_type, ''), cm.member_path
+                  FROM container_members cm JOIN source_versions sv ON upper(sv.id) = upper(cm.parent_source_version_id)
+                 WHERE cm.disposition = 'encrypted' AND sv.is_current = 1
+                 ORDER BY cm.created_at DESC, cm.ordinal LIMIT ?;
+                """, [.integer(Int64(limit))]).compactMap { r in
+                guard let v = r.uuid(0) else { return nil }
+                return ProtectedMember(containerVersionID: v, containerName: r.string(1) ?? "", containerType: SourceType(rawValue: r.string(2) ?? "") ?? .unknown,
+                                       memberPath: r.string(3) ?? "")
+            }
+        } catch {
+            KalsmritikoshLog.ingestion.error("Protected archive files unavailable: \(String(describing: error), privacy: .public)")
+            return []
+        }
+    }
+
     /// The summary for one version, walking nested archives (a nested archive counts as the files inside it). nil when
     /// the version is not an archive the app expanded (no recorded members).
     public static func load(database: Database, sourceVersionID: UUID) async -> ContainerReadingSummary? {

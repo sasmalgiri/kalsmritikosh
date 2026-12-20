@@ -7676,5 +7676,9 @@
  "1 file inside is password-protected: %@": "1 file all’interno è protetto da password: %@",
  "1 file inside was not read: %@": "1 file all’interno non è stato letto: %@",
  "all %lld files inside were read": "tutti i %lld file all’interno sono stati letti",
- "the 1 file inside was read": "l’unico file all’interno è stato letto"
+ "the 1 file inside was read": "l’unico file all’interno è stato letto",
+ "Enter the archive's password to read the files inside it, or ask for an unprotected copy.": "Inserisci la password dell’archivio per leggerne i file, o chiedi una copia non protetta.",
+ "Inside %@: it needs a password, so it was not read.": "In %@: serve una password, quindi non è stato letto.",
+ "it is password-protected inside %@": "è protetto da password in %@",
+ "This app cannot open password-protected files inside a ZIP archive. Ask whoever supplied it for an unprotected copy and add it.": "Questa app non può aprire file protetti da password in un archivio ZIP. Chiedi una copia non protetta a chi l’ha fornito e aggiungila."
 }

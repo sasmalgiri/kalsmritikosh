@@ -7256,5 +7256,9 @@
  "1 file inside is password-protected: %@": "其中 1 個檔案受密碼保護：%@",
  "1 file inside was not read: %@": "其中 1 個檔案未讀取：%@",
  "all %lld files inside were read": "其中全部 %lld 個檔案均已讀取",
- "the 1 file inside was read": "其中 1 個檔案已讀取"
+ "the 1 file inside was read": "其中 1 個檔案已讀取",
+ "Enter the archive's password to read the files inside it, or ask for an unprotected copy.": "輸入壓縮檔的密碼以讀取其中的檔案，或索取未加密的副本。",
+ "Inside %@: it needs a password, so it was not read.": "位於 %@ 中：需要密碼，因此未讀取。",
+ "it is password-protected inside %@": "它在 %@ 中受密碼保護",
+ "This app cannot open password-protected files inside a ZIP archive. Ask whoever supplied it for an unprotected copy and add it.": "本 App 無法開啟 ZIP 壓縮檔中受密碼保護的檔案。請向提供者索取未加密的副本並加入。"
 }

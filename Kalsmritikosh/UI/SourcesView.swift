@@ -31,6 +31,8 @@ public struct SourcesView: View {
     /// UI journey 2026-10-30b, D-2: files whose last ingest attempt failed, by name, with the stage
     /// and reason — the "Needs attention" count was a number with no rows behind it.
     @State private var failedAttempts: [IngestAttemptsRepository.Attempt] = []
+    /// Format coverage D13 — password-protected files inside archives (recorded at expansion, never read).
+    @State private var protectedMembers: [ContainerReadingSummary.ProtectedMember] = []
     @State private var readingAgain: String?
     @State private var readAgainResult: String?
     /// Format coverage D5 — the password prompt open for one failed file's exact version.
@@ -75,7 +77,7 @@ public struct SourcesView: View {
                 Divider().padding(.vertical, 12)
                 failedSection
                     .padding(.horizontal)
-                    .padding(.bottom, failedAttempts.isEmpty ? 0 : 12)
+                    .padding(.bottom, failedAttempts.isEmpty && protectedMembers.isEmpty ? 0 : 12)
                 recentsSection
                     .padding(.horizontal)
             }
@@ -344,6 +346,7 @@ public struct SourcesView: View {
         readiness = await appState.ingestProgress()   // UX-002 / ING-007 — LIVE activity
         durableReadiness = await appState.sourceReadinessSummary()   // USF-002 — durable readiness
         failedAttempts = await appState.ingestAttempts?.recentFailures(limit: 50) ?? []
+        if let db = appState.database { protectedMembers = await ContainerReadingSummary.protectedMembers(database: db) }
     }
 
     /// Why "Read with AI" is off: another file is being read, or Online mode is off (nil when it can run).
@@ -409,6 +412,15 @@ public struct SourcesView: View {
         }
     }
 
+    /// Format coverage D13 — what can be done about a password-protected file inside an archive.
+    static func protectedMemberNote(_ m: ContainerReadingSummary.ProtectedMember) -> String {
+        m.passwordOpensIt
+            ? String(localized: "Enter the archive's password to read the files inside it, or ask for an unprotected copy.", bundle: L10n.bundle,
+                     comment: "Sources ▸ Needs attention: a password-protected file inside a 7z or RAR archive")
+            : String(localized: "This app cannot open password-protected files inside a ZIP archive. Ask whoever supplied it for an unprotected copy and add it.", bundle: L10n.bundle,
+                     comment: "Sources ▸ Needs attention: a password-protected file inside a ZIP archive")
+    }
+
     /// Format coverage D5 / D13 — "Request a copy": an evidence request in each open case that holds the file.
     @ViewBuilder
     private func copyRequestButton(sourceVersionID: UUID?, filename: String, reason: String, key: String) -> some View {
@@ -442,11 +454,11 @@ public struct SourcesView: View {
     /// D-2 — every file that could not be read, named, with the stage that failed and the reason.
     @ViewBuilder
     private var failedSection: some View {
-        if !failedAttempts.isEmpty {
+        if !failedAttempts.isEmpty || !protectedMembers.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 // UI review M17: the words in the primary colour (orange text was below 4.5:1); the icon keeps the orange.
                 Label {
-                    Text("Needs attention — \(failedAttempts.count) files could not be read")
+                    Text("Needs attention — \(failedAttempts.count + protectedMembers.count) files could not be read")
                 } icon: {
                     Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange)
                 }
@@ -536,6 +548,37 @@ public struct SourcesView: View {
                     .cardSurface(cornerRadius: 12)
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("sources.failed.\(URL(string: a.url)?.lastPathComponent ?? a.url)")
+                }
+                // Format coverage D13: a password-protected file inside an archive, with what can be done about it.
+                ForEach(protectedMembers) { m in
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: "lock.doc").foregroundStyle(.orange)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(m.memberName).font(.body)
+                            Text(String(localized: "Inside \(m.containerName): it needs a password, so it was not read.", bundle: L10n.bundle,
+                                        comment: "Sources ▸ Needs attention: a file inside an archive is password-protected; the argument is the archive's name"))
+                                .font(.caption).foregroundStyle(.secondary)
+                            Text(Self.protectedMemberNote(m)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer()
+                        VStack(alignment: .trailing, spacing: 6) {
+                            if m.passwordOpensIt {
+                                Button(String(localized: "Enter password…", bundle: L10n.bundle, comment: "Sources ▸ Needs attention: opens the password prompt for a password-protected file")) {
+                                    unlockTarget = UnlockTarget(sourceVersionID: m.containerVersionID, filename: m.containerName)
+                                }
+                                .controlSize(.small)
+                                .accessibilityIdentifier("sources.member.enterPassword")
+                            }
+                            copyRequestButton(sourceVersionID: m.containerVersionID, filename: m.memberName,
+                                              reason: String(localized: "it is password-protected inside \(m.containerName)", bundle: L10n.bundle,
+                                                             comment: "Reason in a copy request: the file is password-protected inside an archive; the argument is the archive's name"),
+                                              key: m.id)
+                        }
+                    }
+                    .padding(12)
+                    .cardSurface(cornerRadius: 12)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("sources.protectedMember.\(m.memberName)")
                 }
             }
         }

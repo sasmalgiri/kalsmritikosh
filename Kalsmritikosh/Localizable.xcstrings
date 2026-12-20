@@ -176291,6 +176291,71 @@
         }
       }
     },
+    "Enter the archive's password to read the files inside it, or ask for an unprotected copy." : {
+      "comment" : "Sources ▸ Needs attention: a password-protected file inside a 7z or RAR archive",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geben Sie das Passwort des Archivs ein, um die Dateien darin zu lesen, oder fordern Sie eine ungeschützte Kopie an."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Introduzca la contraseña del archivo comprimido para leer los archivos de dentro, o pida una copia sin protección."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saisissez le mot de passe de l’archive pour lire les fichiers qu’elle contient, ou demandez une copie non protégée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "अंदर की फ़ाइलें पढ़ने के लिए आर्काइव का पासवर्ड डालें, या बिना सुरक्षा वाली प्रति माँगें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inserisci la password dell’archivio per leggerne i file, o chiedi una copia non protetta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "アーカイブのパスワードを入力して中のファイルを読み取るか、保護されていないコピーを依頼してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "안의 파일을 읽으려면 압축 파일의 암호를 입력하거나 보호되지 않은 사본을 요청하십시오."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Digite a senha do arquivo compactado para ler os arquivos dentro dele, ou peça uma cópia sem proteção."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "输入压缩包的密码以读取其中的文件，或索取未加密的副本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "輸入壓縮檔的密碼以讀取其中的檔案，或索取未加密的副本。"
+          }
+        }
+      }
+    },
     "Enter your library's recovery key" : {
       "localizations" : {
         "de" : {
@@ -214405,6 +214470,71 @@
         }
       }
     },
+    "Inside %@: it needs a password, so it was not read." : {
+      "comment" : "Sources ▸ Needs attention: a file inside an archive is password-protected; the argument is the archive's name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "In %@: Sie braucht ein Passwort und wurde daher nicht gelesen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dentro de %@: necesita una contraseña, así que no se leyó."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dans %@ : il faut un mot de passe, il n’a donc pas été lu."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ के अंदर: इसे पासवर्ड चाहिए, इसलिए यह पढ़ी नहीं गई।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "In %@: serve una password, quindi non è stato letto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ の中：パスワードが必要なため読み取られていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 안: 암호가 필요해 읽지 못했습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dentro de %@: precisa de senha, por isso não foi lido."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "位于 %@ 中：需要密码，因此未读取。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "位於 %@ 中：需要密碼，因此未讀取。"
+          }
+        }
+      }
+    },
     "Insights" : {
       "localizations" : {
         "de" : {
@@ -217383,6 +217513,71 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "正在套用。"
+          }
+        }
+      }
+    },
+    "it is password-protected inside %@" : {
+      "comment" : "Reason in a copy request: the file is password-protected inside an archive; the argument is the archive's name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "sie ist in %@ passwortgeschützt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "está protegido con contraseña dentro de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "il est protégé par mot de passe dans %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "यह %@ के अंदर पासवर्ड से सुरक्षित है"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "è protetto da password in %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ の中でパスワードで保護されています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 안에서 암호로 보호되어 있음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "está protegido por senha dentro de %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "它在 %@ 中受密码保护"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "它在 %@ 中受密碼保護"
           }
         }
       }
@@ -420303,6 +420498,71 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "此回答有誤…"
+          }
+        }
+      }
+    },
+    "This app cannot open password-protected files inside a ZIP archive. Ask whoever supplied it for an unprotected copy and add it." : {
+      "comment" : "Sources ▸ Needs attention: a password-protected file inside a ZIP archive",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese App kann passwortgeschützte Dateien in einem ZIP-Archiv nicht öffnen. Bitten Sie den Lieferanten um eine ungeschützte Kopie und fügen Sie sie hinzu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta app no puede abrir archivos protegidos con contraseña dentro de un ZIP. Pida una copia sin protección a quien lo entregó y añádala."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette app ne peut pas ouvrir les fichiers protégés par mot de passe dans une archive ZIP. Demandez une copie non protégée à la personne qui l’a fournie et ajoutez-la."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "यह ऐप ZIP आर्काइव के अंदर पासवर्ड से सुरक्षित फ़ाइलें नहीं खोल सकता। देने वाले से बिना सुरक्षा वाली प्रति माँगें और जोड़ें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Questa app non può aprire file protetti da password in un archivio ZIP. Chiedi una copia non protetta a chi l’ha fornito e aggiungila."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このアプリは ZIP アーカイブ内のパスワード保護されたファイルを開けません。提供者に保護されていないコピーを依頼して追加してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 앱은 ZIP 압축 파일 안의 암호로 보호된 파일을 열 수 없습니다. 제공한 사람에게 보호되지 않은 사본을 요청해 추가하십시오."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este app não consegue abrir arquivos protegidos por senha dentro de um ZIP. Peça uma cópia sem proteção a quem forneceu e adicione-a."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本应用无法打开 ZIP 压缩包中受密码保护的文件。请向提供者索取未加密的副本并添加。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本 App 無法開啟 ZIP 壓縮檔中受密碼保護的檔案。請向提供者索取未加密的副本並加入。"
           }
         }
       }

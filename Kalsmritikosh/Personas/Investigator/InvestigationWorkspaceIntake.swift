@@ -458,13 +458,21 @@ public struct InvestigationWorkspaceIntake: Sendable {
             let root = node?.rootVersion ?? v
             let inclusion: CaseIntakeInclusion = inScope[v.uuidString].map { $0 ? .included : .excluded } ?? .pendingReview
             let readinessNow = await readinessSnapshot(readiness, v)
-            let (stage, detail) = CaseIntakeStages.stage(snapshot: readinessNow, hasLedgerText: withText.contains(v))
+            let (stage, stageDetail) = CaseIntakeStages.stage(snapshot: readinessNow, hasLedgerText: withText.contains(v))
+            // Format coverage D13: an archive says what became of the files inside it that were not read — a
+            // password-protected one by name — and offers the password remedy.
+            var detail = stageDetail
+            var remedies = CaseIntakeStages.remedies(inclusion: inclusion, stage: stage)
+            if let members = await ContainerReadingSummary.load(database: cases.intakeDatabase, sourceVersionID: v), members.needsAttention {
+                detail = ([members.line] + [stageDetail]).compactMap { $0 }.joined(separator: "; ")
+                if !members.protected.isEmpty, inclusion != .excluded, !remedies.contains(.providePassword) { remedies.append(.providePassword) }
+            }
             out.append(CaseIntakeListEntry(
                 id: v.uuidString, label: labels[v] ?? "Source \(v.uuidString.prefix(8))", parentLabel: node?.parent.flatMap { labels[$0] },
                 sourceVersionID: v, rootVersionID: root,
                 channel: itemByVersion[v]?.channel ?? offeredChannel[v] ?? arrivals[root]?.channel,
                 inclusion: inclusion, stage: stage, stageDetail: detail,
-                remedies: CaseIntakeStages.remedies(inclusion: inclusion, stage: stage),
+                remedies: remedies,
                 item: itemByVersion[v], ingestRunID: itemByVersion[v]?.ingestRunID ?? arrivals[root]?.runID,
                 offeredFromChannel: offeredChannel[v] != nil))
         }

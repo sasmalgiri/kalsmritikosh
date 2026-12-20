@@ -7676,5 +7676,9 @@
  "1 file inside is password-protected: %@": "अंदर की 1 फ़ाइल पासवर्ड से सुरक्षित है: %@",
  "1 file inside was not read: %@": "अंदर की 1 फ़ाइल पढ़ी नहीं गई: %@",
  "all %lld files inside were read": "अंदर की सभी %lld फ़ाइलें पढ़ी गईं",
- "the 1 file inside was read": "अंदर की 1 फ़ाइल पढ़ी गई"
+ "the 1 file inside was read": "अंदर की 1 फ़ाइल पढ़ी गई",
+ "Enter the archive's password to read the files inside it, or ask for an unprotected copy.": "अंदर की फ़ाइलें पढ़ने के लिए आर्काइव का पासवर्ड डालें, या बिना सुरक्षा वाली प्रति माँगें।",
+ "Inside %@: it needs a password, so it was not read.": "%@ के अंदर: इसे पासवर्ड चाहिए, इसलिए यह पढ़ी नहीं गई।",
+ "it is password-protected inside %@": "यह %@ के अंदर पासवर्ड से सुरक्षित है",
+ "This app cannot open password-protected files inside a ZIP archive. Ask whoever supplied it for an unprotected copy and add it.": "यह ऐप ZIP आर्काइव के अंदर पासवर्ड से सुरक्षित फ़ाइलें नहीं खोल सकता। देने वाले से बिना सुरक्षा वाली प्रति माँगें और जोड़ें।"
 }

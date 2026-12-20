@@ -7256,5 +7256,9 @@
  "1 file inside is password-protected: %@": "中の 1 個のファイルがパスワードで保護されています：%@",
  "1 file inside was not read: %@": "中の 1 個のファイルが読み取られていません：%@",
  "all %lld files inside were read": "中の %lld 個のファイルはすべて読み取られました",
- "the 1 file inside was read": "中の 1 個のファイルは読み取られました"
+ "the 1 file inside was read": "中の 1 個のファイルは読み取られました",
+ "Enter the archive's password to read the files inside it, or ask for an unprotected copy.": "アーカイブのパスワードを入力して中のファイルを読み取るか、保護されていないコピーを依頼してください。",
+ "Inside %@: it needs a password, so it was not read.": "%@ の中：パスワードが必要なため読み取られていません。",
+ "it is password-protected inside %@": "%@ の中でパスワードで保護されています",
+ "This app cannot open password-protected files inside a ZIP archive. Ask whoever supplied it for an unprotected copy and add it.": "このアプリは ZIP アーカイブ内のパスワード保護されたファイルを開けません。提供者に保護されていないコピーを依頼して追加してください。"
 }
