@@ -662,20 +662,20 @@ struct ViewerSpatialMapScreen: View {
     var body: some View {
         GeometryReader { geo in
             let layout = ViewerSpatialLayout.of(width: Double(geo.size.width), regular: sizeClass == .regular)
-            let area = CGSize(width: geo.size.width - (layout == .inspector ? ViewerSpatialLayout.inspectorWidth : 0), height: geo.size.height)
-            Color.clear.frame(width: 0, height: 0)
-                .onAppear { sceneSize = area; frame() }
-                .onChange(of: area) { _, s in sceneSize = s; frame() }
-            if layout == .inspector {
-                HStack(spacing: 0) {
-                    scene
-                    Divider()
-                    ScrollView { details(expanded: true, toggle: false) }.frame(width: ViewerSpatialLayout.inspectorWidth)
-                }
-            } else {
+            HStack(spacing: 0) {
                 VStack(spacing: 0) {
                     scene
-                    if session.selected != nil { panel(height: geo.size.height) }
+                        .onGeometryChange(for: CGSize.self) { proxy in proxy.size } action: { s in
+                            sceneSize = s
+                            frame()
+                        }
+                    if layout == .panel && session.selected != nil { panel(height: geo.size.height) }
+                }
+                if layout == .inspector && session.selected != nil {
+                    Divider()
+                    ScrollView { details(expanded: true, toggle: false) }
+                        .frame(width: ViewerSpatialLayout.inspectorWidth)
+                        .background(.regularMaterial)
                 }
             }
         }
@@ -702,8 +702,9 @@ struct ViewerSpatialMapScreen: View {
     /// map keeps the space above it (the scene is laid out above the panel, never under it).
     private func panel(height: CGFloat) -> some View {
         ScrollView { details(expanded: session.expanded, toggle: true) }
-            .frame(maxHeight: session.expanded ? height * 0.6 : 190)
+            .frame(maxHeight: session.expanded ? height * 0.6 : min(190, height * 0.4))
             .background(.regularMaterial)
+            .overlay(alignment: .top) { Divider() }
     }
 
     @ViewBuilder private func details(expanded: Bool, toggle: Bool) -> some View {
@@ -829,6 +830,7 @@ struct ViewerSpatialMapScreen: View {
             viewMenu: ViewerText.text("map3d.viewMenu", "View options"))
         s.arrange = SpatialArrangeStrings(menu: ViewerText.text("map3d.menu", "Actions"), close: ViewerText.text("map3d.close", "Close"))
         s.highDetail = ViewerText.text("map3d.highDetail", "High detail")
+        s.viewMenu = ViewerText.text("map3d.viewMenu", "View options")
         s.highDetailHelp = ViewerText.text("map3d.highDetail.help", "Detailed models for accounts, rupee debits, statement pages, references and supported reversals, with a caution marker beside missing, held or disputed records")
         return s
     }
@@ -897,14 +899,10 @@ struct ViewerSpatialDetails: View {
                     }
                 }
             }
-            HStack(spacing: 8) {
-                if !isolated { Button(strings.trace, action: trace).frame(minWidth: 44, minHeight: 44) }
-                Button(strings.focus, action: focus).frame(minWidth: 44, minHeight: 44)
-                if actions.contains(where: { $0.kind == .openSource }) {
-                    Button(strings.openSource, action: openSource).frame(minWidth: 44, minHeight: 44)
-                }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { primaryActions }.fixedSize(horizontal: true, vertical: false)
+                VStack(alignment: .leading, spacing: 8) { primaryActions }
             }
-            .buttonStyle(.bordered)
             if expanded {
                 ForEach(actions.filter { $0.kind != .openSource }) { a in
                     Button(ViewerSpatialWords.action(a.kind)) { open(a) }.frame(minHeight: 44)
@@ -912,6 +910,19 @@ struct ViewerSpatialDetails: View {
             }
         }
         .accessibilityElement(children: .contain)
+    }
+
+    @ViewBuilder private var primaryActions: some View {
+        if actions.contains(where: { $0.kind == .openSource }) {
+            Button(action: openSource) { Text(strings.openSource).frame(minWidth: 44, minHeight: 44) }
+                .buttonStyle(.borderedProminent)
+        }
+        if !isolated {
+            Button(action: trace) { Text(strings.trace).frame(minWidth: 44, minHeight: 44) }
+                .buttonStyle(.bordered)
+        }
+        Button(action: focus) { Text(strings.focus).frame(minWidth: 44, minHeight: 44) }
+            .buttonStyle(.bordered)
     }
 
     private func fact(_ label: String, _ value: String) -> some View {

@@ -57,10 +57,15 @@ sleep 4
 press "Fit" >/dev/null 2>&1; sleep 1.5
 shot 00-3d
 # The map's own High detail switch (owner 2026-12-18): off by default; on shows the studio models; off again restores.
+# Case map UI 2026-12-20: High detail, Labels and Depth live in the command strip's View options popover (map3d.settings);
+# it is opened before the switch is looked for and closed (Esc) before each picture, so the stage alone is compared.
+open_settings() { click_id map3d.settings && sleep 1.2; }
+open_settings && pass "View options opens from the command strip" || fail "View options opens from the command strip"
+shot 03-view-options
 texts | grep -q "map3d.highDetail" && pass "the map offers High detail" || fail "the map offers High detail"
-click_id map3d.highDetail && sleep 4 && shot 01-high-detail-on && pass "High detail turned on" || fail "High detail turned on"
+click_id map3d.highDetail && keycode 53 1 && sleep 3 && shot 01-high-detail-on && pass "High detail turned on" || fail "High detail turned on"
 cmp -s "$OUT/00-3d.png" "$OUT/01-high-detail-on.png" && fail "the stage changed with High detail" || pass "the stage changed with High detail"
-click_id map3d.highDetail && sleep 4 && shot 02-high-detail-off && pass "High detail turned off again" || fail "High detail turned off again"
+open_settings; click_id map3d.highDetail && keycode 53 1 && sleep 3 && shot 02-high-detail-off && pass "High detail turned off again" || fail "High detail turned off again"
 press "2D" >/dev/null 2>&1; sleep 1
 quit_app
 echo "screenshots: $OUT"

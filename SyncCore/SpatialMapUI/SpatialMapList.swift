@@ -164,42 +164,58 @@ struct SpatialSelectionCard: View {
     let openSource: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 9) {
             if let l = snapshot.link(id) {
                 linkFacts(SpatialLinkFacts.of(l, in: snapshot))
             } else if let n = snapshot.node(id) {
-                Text(n.title).font(.headline)
-                if !n.subtitle.isEmpty { Text(n.subtitle).font(.subheadline) }
+                Text(n.title).font(.title3.weight(.semibold))
+                if !n.subtitle.isEmpty { Text(n.subtitle).font(.subheadline).foregroundStyle(.secondary) }
                 fact(strings.status, strings.nodeState(n.state))
                 if !n.reason.isEmpty { fact(strings.reason, n.reason) }
+                actionRow
             }
-            HStack(spacing: 6) {
-                Button(strings.focus, action: focus)
-                if !isolated { Button(strings.trace, action: trace) }
-                Button(strings.openSource, action: openSource)
-            }
-            .controlSize(.small)
-            .padding(.top, 2)
         }
-        .padding(10)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 9))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .contain)
     }
 
+    private var actionRow: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { actions }.fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .leading, spacing: 8) { actions }
+        }
+        .padding(.top, 4)
+    }
+
+    @ViewBuilder private var actions: some View {
+        Button(strings.openSource, action: openSource)
+            .buttonStyle(.borderedProminent)
+            .disabled(snapshot.node(id)?.origins.first == nil && snapshot.link(id)?.basis.first == nil)
+        Button(strings.focus, action: focus).buttonStyle(.bordered)
+        if !isolated { Button(strings.trace, action: trace).buttonStyle(.bordered) }
+    }
+
     @ViewBuilder private func linkFacts(_ f: SpatialLinkFacts) -> some View {
+        Text(strings.linkName(f)).font(.title3.weight(.semibold))
+        fact(strings.status, strings.linkState(f.state))
+        if !f.reason.isEmpty { fact(strings.reason, f.reason) }
+        actionRow
+        Divider()
         fact(strings.from, f.from)
         fact(strings.relationship, f.verb + (f.directed ? " →" : " ↔"))
         fact(strings.to, f.to)
         fact(strings.basis, f.basis.isEmpty ? strings.noVersion : f.basis.joined(separator: "; "))
         fact(strings.sourceVersion, f.sourceVersions.isEmpty ? strings.noVersion : f.sourceVersions.joined(separator: ", "))
-        fact(strings.status, strings.linkState(f.state))
-        if !f.reason.isEmpty { fact(strings.reason, f.reason) }
     }
 
     private func fact(_ label: String, _ value: String) -> some View {
-        (Text(label + ": ").font(.caption.weight(.semibold)) + Text(value).font(.caption))
-            .fixedSize(horizontal: false, vertical: true)
-            .lineLimit(4)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+            Text(value).font(.callout).fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

@@ -1,0 +1,26 @@
+PASS first launch: the profession chooser
+PASS Evidence ▸ Read all folders pressed
+PASS documents read
+PASS Add documents… opens
+PASS documents added to the case
+PASS 3D Orbit chosen
+PASS the 3D surface is on screen
+  records found: Priya Nair invoice-INV-2041.md Task — Interview the people with first-hand knowledge statement-asha-rao.md Vikram Rao Dalvoria Traders scan-receipt-unreadable.pdf Task — Collect and register the evidence as exhibits
+PASS a secondary click on a record opens its menu ("Priya Nair")
+PASS the menu offers Focus, Trace, Open source, Pin, Hide, Add note…, Mark disputed…, Link to…
+PASS Add note… opens the note sheet
+PASS note typed and saved
+PASS the note is on the map beside the record ("Note — …")
+PASS dispute reason typed and saved
+PASS the dispute note is on the map ("Disputed — …")
+PASS the record reads "Disputed"
+PASS a long press released in place opens the menu
+PASS a record dropped on another ("statement-asha-rao.md" → "Disputed — Walk dispute: no document shows this 085534") opens the link editor
+FAIL a record is found again for the move
+PASS Full screen pressed
+PASS the 3D map opens in its own window (the front window is the map alone)
+PASS the full-screen window offers Exit full screen
+PASS Esc leaves full screen (the window closes)
+PASS the case window has its 3D map back
+screenshots: /tmp/casemap-after-edit2
+1 FAILED (22 passed)

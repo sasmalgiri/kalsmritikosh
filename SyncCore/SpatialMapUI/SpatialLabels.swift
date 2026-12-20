@@ -49,7 +49,8 @@ public nonisolated enum SpatialLabelLayout {
 
     /// Lay out the labels. `measure(text, isTitle)` returns the text width in points.
     public static func layout(scene: SpatialScene, camera: OrbitCamera, viewport vp: SpatialViewport, selected: SpatialID?,
-                              showAll: Bool, textScale: Double = 1, measure: (String, Bool) -> Double) -> [SpatialLabel] {
+                              showAll: Bool, textScale: Double = 1, reserved: [CGRect] = [],
+                              measure: (String, Bool) -> Double) -> [SpatialLabel] {
         guard vp.isUsable else { return [] }
         let snap = scene.snapshot
         struct Seen { let node: SpatialNode; let p: SpatialProjection; let r: Double }
@@ -95,6 +96,9 @@ public nonisolated enum SpatialLabelLayout {
         }
         occupied.append(vp.isCompact ? CGRect(x: 0, y: vp.height - 43, width: 250, height: 43)
                                      : CGRect(x: 0, y: vp.height / 2 - 123, width: 58, height: 246))
+        // Case map UI 2026-12-20: the host's own controls (the compass, the touch buttons) are scored as occupied, so a
+        // label prefers a free place over sitting under them (fewer conflicts; not a guaranteed fit on a dense graph).
+        occupied.append(contentsOf: reserved)
         let curvePoints: [CGPoint] = snap.links.flatMap { l -> [CGPoint] in
             guard let c = scene.curves[l.id] else { return [] }
             return stride(from: 1, to: 32, by: 2).compactMap { k in
@@ -137,8 +141,8 @@ public nonisolated enum SpatialLabelLayout {
             for rad in [0.0, 25, 50, 90, 130] {
                 for (dx, dy) in directions {
                     let r = s.r + (hi ? 13 : 6) + rad
-                    let x = min(max(s.p.x + dx * (r + w / 2) - w / 2, 5), vp.width - w - 5)
-                    let y = min(max(s.p.y + dy * (r + h / 2) - h / 2, 4), vp.height - h - 4)
+                    let x = min(max(s.p.x + dx * (r + w / 2) - w / 2, Self.edgeInset), vp.width - w - Self.edgeInset)
+                    let y = min(max(s.p.y + dy * (r + h / 2) - h / 2, Self.edgeInset), vp.height - h - Self.edgeInset)
                     let box = CGRect(x: x, y: y, width: w, height: h)
                     // Crowding and overlap are never negative: a candidate whose fixed part already costs as much as
                     // the best so far cannot win, so its counts are not taken (same choice, less work).
@@ -165,6 +169,9 @@ public nonisolated enum SpatialLabelLayout {
         }
         return out
     }
+
+    /// How far a label stays inside the view's edges (case map UI 2026-12-20: was 5 / 4 points).
+    public static let edgeInset = 10.0
 
     /// Labels tried per frame, in priority order (the selected record's callout always is).
     public static let maxLabelAttempts = 120
@@ -333,7 +340,8 @@ struct SpatialOverlay: View {
         Canvas { ctx, size in
             let vp = SpatialViewport(width: Double(size.width), height: Double(size.height))
             if let scene {
-                let labels = Self.draw(&ctx, scene: scene, camera: camera, vp: vp, selected: selected, showLabels: showLabels, style: style)
+                let labels = Self.draw(&ctx, scene: scene, camera: camera, vp: vp, selected: selected, showLabels: showLabels, style: style,
+                                       compassDrop: compassDrop)
                 cache?.store(identity: scene.identity, camera: camera, hits: labels.map {
                     SpatialLabelHit(id: $0.id, x: Double($0.rect.minX), y: Double($0.rect.minY), width: Double($0.rect.width),
                                     height: Double($0.rect.height), highlighted: $0.highlighted)
@@ -399,14 +407,15 @@ struct SpatialOverlay: View {
 
     @discardableResult
     static func draw(_ ctx: inout GraphicsContext, scene: SpatialScene, camera: OrbitCamera, vp: SpatialViewport,
-                     selected: SpatialID?, showLabels: Bool, style: Style = Style()) -> [SpatialLabel] {
+                     selected: SpatialID?, showLabels: Bool, style: Style = Style(), compassDrop: Double = 0) -> [SpatialLabel] {
         let metrics = SpatialLabelLayout.Metrics.for(vp, textScale: style.textScale)
         let titleFont = Self.titleFont(vp, textScale: style.textScale), subFont = Font.system(size: 11 * min(1.6, style.textScale))
         let resolvedContext = ctx
         let ink = Ink.of(scene.appearance)
         let edgeWidth: CGFloat = style.highContrast ? 2 : 1
         let labels = SpatialLabelLayout.layout(scene: scene, camera: camera, viewport: vp, selected: selected,
-                                               showAll: showLabels, textScale: style.textScale) { text, title in
+                                               showAll: showLabels, textScale: style.textScale,
+                                               reserved: Self.reserved(vp, compassDrop: compassDrop)) { text, title in
             let size = title ? metrics.titleSize : 11 * min(1.6, style.textScale)
             return SpatialTextWidths.shared.width(text, title: title, size: size) {
                 Double(resolvedContext.resolve(Text(text).font(title ? titleFont : subFont)).measure(in: CGSize(width: 2000, height: 100)).width)
@@ -423,10 +432,12 @@ struct SpatialOverlay: View {
                 let ring = Path(ellipseIn: CGRect(x: l.anchor.x - r, y: l.anchor.y - r, width: 2 * r, height: 2 * r))
                 ctx.stroke(ring, with: .color(tint), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
             }
-            let capsule = Path(roundedRect: l.rect, cornerRadius: 6)
+            let capsule = Path(roundedRect: l.rect, cornerRadius: 10)
             let fill: Color = l.highlighted ? ink.calloutFill : (style.highContrast ? ink.calloutFill.opacity(1) : ink.labelFill)
             let edge: Color = l.highlighted ? tint : (style.highContrast ? ink.labelInk : ink.labelEdge)
-            let textInk: Color = l.highlighted && !style.highContrast ? tint : ink.labelInk
+            // Case map UI 2026-12-20: titles in the appearance's high-contrast ink (the tint stays on the edge, ring and
+            // subtitle), so a selected title is as readable as any other.
+            let textInk: Color = ink.labelInk
             ctx.fill(capsule, with: .color(fill))
             ctx.stroke(capsule, with: .color(edge), lineWidth: l.highlighted ? edgeWidth + 0.5 : edgeWidth)
             let titleY = metrics.showsSubtitle ? l.rect.minY + l.rect.height * 0.32 : l.rect.midY
@@ -448,6 +459,15 @@ struct SpatialOverlay: View {
             ctx.draw(text, at: CGPoint(x: p.x, y: p.y))
         }
         return labels
+    }
+
+    /// The overlay's own controls, kept free of labels: the compass (regular width, where `drawCompass` puts it) and, when
+    /// the compass is dropped below the touch chrome, the touch buttons above it (Back, Fit, View: 3 × 44 + padding).
+    static func reserved(_ vp: SpatialViewport, compassDrop: Double) -> [CGRect] {
+        var out: [CGRect] = []
+        if !vp.isCompact { out.append(CGRect(x: vp.width - 88, y: compassDrop, width: 88, height: 88)) }
+        if compassDrop > 0 { out.append(CGRect(x: vp.width - 156, y: 0, width: 156, height: compassDrop)) }
+        return out
     }
 
     static func drawCompass(_ ctx: inout GraphicsContext, camera: OrbitCamera, vp: SpatialViewport, drop: Double = 0,

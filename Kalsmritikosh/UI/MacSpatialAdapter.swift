@@ -107,7 +107,9 @@ struct MacSpatialMapRegion<Canvas: View>: View {
         let arranging = MacSpatialMenu.readOnlyReason(map: map, projection: projection) == nil
         SpatialMapView(strings: Self.strings, snapshot: mapping?.snapshot, state: state,
                        menuItems: { id in mapping.map { MacSpatialMenu.items(for: id, mapping: $0, map: map, projection: projection) } ?? [] },
-                       arranging: arranging,
+                       arranging: arranging, fullWindow: fullScreen,
+                       // The case window's details column shows the selection; the full-screen window has none.
+                       hostShowsSelection: !fullScreen,
                        onIntent: { intent in handle(intent, mapping) }) { canvas }
             .onChange(of: mapping?.snapshot.scope, initial: true) { _, _ in
                 // Live data: the camera's pan and zoom limits come from the shown scene's own bounds.
@@ -220,7 +222,9 @@ struct MacSpatialFullScreenContent: View {
                 .keyboardShortcut(.cancelAction)
                 .accessibilityIdentifier("map3d.fullScreen.exit")
             }
-            .padding(.horizontal, 12).padding(.vertical, 6)
+            .padding(.horizontal, 16).padding(.vertical, 10)
+            .background(.bar)
+            Divider()
             if let p = map.projection, let r = map.result {
                 MacSpatialMapRegion(map: map, projection: p, result: r, repository: repository, actor: actor,
                                     openSource: openSource, reload: reload, fullScreen: true) {
@@ -530,13 +534,16 @@ enum MacSpatialText {
             noVersion: t("map3d.notRecorded", "Not recorded"), status: t("map3d.status", "Status"), reason: t("map3d.reason", "Reason"),
             records: t("map3d.records", "Records"), connections: t("map3d.connections", "Connections"),
             nodeState: nodeState, linkState: linkState, traceScope: traceScope, subsetScope: subsetScope,
-            showMore: t("map3d.showMore", "Show more"))
+            showMore: t("map3d.showMore", "Show more"),
+            // Case map UI 2026-12-20: the command strip's popover (depth, labels, high detail, rotation, how-to).
+            viewMenu: t("map3d.viewMenu", "View options"))
         s.arrange = SpatialArrangeStrings(
             menu: t("map3d.menu", "Actions"), moveHere: t("map3d.moveHere", "Move here"),
             linkTo: { t("map3d.linkTo", "Link to %@").replacingOccurrences(of: "%@", with: $0) },
             hint: t("map3d.hint.arrange", "Right-click or hold a record for its menu · hold and drag to move it · drop it on another to link"),
             close: t("map3d.close", "Close"))
         s.highDetail = t("map3d.highDetail", "High detail")
+        s.viewMenu = t("map3d.viewMenu", "View options")
         s.highDetailHelp = t("map3d.highDetail.help", "Detailed models for accounts, rupee debits, statement pages, references and supported reversals, with a caution marker beside missing, held or disputed records")
         return s
     }

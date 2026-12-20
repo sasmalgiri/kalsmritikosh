@@ -33,9 +33,11 @@
 import SwiftUI
 import simd
 
-/// How the shell dresses the scene: `.standard` (Mac: control cluster, selection card, hint line) or `.touch` (iPhone and
-/// iPad: Back, Fit and a compact View menu with 44-point targets; the host shows the selection in its own bottom panel or
-/// inspector).
+/// How the shell dresses the scene: `.standard` (Mac: a command strip below the scene, a View options popover with depth,
+/// labels, high detail, rotation and the how-to, and the selection card or — in a full window at least 940 points wide —
+/// a side inspector) or `.touch` (iPhone and iPad: Back, Fit and a compact View menu grouped with 44-point targets; the
+/// host shows the selection in its own bottom panel or inspector). Case map UI 2026-12-20: the trace scope and the subset
+/// line sit in bars above the scene, never over it.
 public enum SpatialMapChrome: Sendable, Equatable {
     case standard, touch
     /// The depth choices of the touch View menu (0–165 %).
@@ -60,6 +62,14 @@ public struct SpatialMapView<Fallback: View>: View {
     let menuItems: ((SpatialID) -> [SpatialMenuItem])?
     /// Whether a held record may be carried (moved or dropped on another to link). Off: holding only opens the menu.
     let arranging: Bool
+    /// The map owns a whole window (the Mac full-screen window): at `inspectorMinWidth` points or more the selected item
+    /// is shown in a side inspector instead of a card over the scene. Inside the case window the host owns its own
+    /// details column, so this stays false there.
+    let fullWindow: Bool
+    /// The host shows the selected item in its own details column (the Mac case window): the shell draws no second
+    /// selection card over the scene (case map UI 2026-12-20: no duplicate cards); Focus and Trace stay in the strip,
+    /// the record menu and the keys.
+    let hostShowsSelection: Bool
 
     @State private var failure: SpatialRenderFailure?
     @State private var attempt = 0
@@ -94,9 +104,11 @@ public struct SpatialMapView<Fallback: View>: View {
     @AppStorage(SpatialMapFeature.enhancedKey) private var enhanced = SpatialMapFeature.defaultEnhanced
     /// Counts taps, so a slow pick answer for an earlier tap is dropped.
     @State private var tapGeneration = 0
-    /// The "?" popover: how to move around, the record menu and the keys.
-    @State private var showHowTo = false
+    /// The View options popover (case map UI 2026-12-20): depth, labels, high detail, rotation, zoom and the how-to with
+    /// the keys (it merges the earlier "?" popover).
+    @State private var showSettings = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     /// Owner 2026-12-18: the 3D map follows the app's Light/Dark appearance.
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
@@ -107,10 +119,11 @@ public struct SpatialMapView<Fallback: View>: View {
     public init(strings: SpatialMapStrings, snapshot: SpatialSnapshot?, state: Binding<SpatialViewState>,
                 trace: ((SpatialID) -> Set<SpatialID>)? = nil, chrome: SpatialMapChrome = .standard,
                 command: Binding<SpatialMapCommand?> = .constant(nil), menuItems: ((SpatialID) -> [SpatialMenuItem])? = nil,
-                arranging: Bool = false, onIntent: @escaping (SpatialIntent) -> Void,
+                arranging: Bool = false, fullWindow: Bool = false, hostShowsSelection: Bool = false, onIntent: @escaping (SpatialIntent) -> Void,
                 @ViewBuilder fallback: () -> Fallback) {
         self.strings = strings; self.snapshot = snapshot; self._state = state; self.trace = trace
         self.chrome = chrome; self._command = command; self.menuItems = menuItems; self.arranging = arranging
+        self.fullWindow = fullWindow; self.hostShowsSelection = hostShowsSelection
         self.onIntent = onIntent; self.fallback = fallback()
     }
 
@@ -159,11 +172,67 @@ public struct SpatialMapView<Fallback: View>: View {
                 SpatialMapList(strings: strings, snapshot: visible, scopeLine: scopeLine, onIntent: intent, onFocus: nil, menuItems: menuItems)
             }
         case .stage:
-            stage
+            framedStage
         }
     }
 
-    private var stage: some View {
+    /// The width from which a full-window map shows the selection in a side inspector.
+    static var inspectorMinWidth: Double { 940 }
+
+    /// Whether the selected item is shown beside the scene (Mac full window, at least 940 points wide).
+    static func showsInspectorBeside(fullWindow: Bool, width: Double, chrome: SpatialMapChrome) -> Bool {
+        fullWindow && chrome == .standard && width >= inspectorMinWidth
+    }
+
+    /// The scene with its bars: the trace scope and the subset line above it, the Mac command strip below it, and the side
+    /// inspector beside it. The 3D surface keeps one structural place as these appear and go (no rebuilt Metal view).
+    private var framedStage: some View {
+        GeometryReader { outer in
+            let beside = Self.showsInspectorBeside(fullWindow: fullWindow, width: Double(outer.size.width), chrome: chrome)
+            HStack(spacing: 0) {
+                VStack(spacing: 0) {
+                    if let line = scopeLine { scopeBar(line) }
+                    if let b = budgeted, b.isPartial { subsetBanner(b) }
+                    stage(beside: beside)
+                    if chrome == .standard {
+                        controls
+                            .padding(.vertical, 6).padding(.horizontal, 8)
+                            .frame(maxWidth: .infinity)
+                            .background(.bar)
+                    }
+                }
+                if beside, let s = shown, let sel = s.selected {
+                    Divider()
+                    ScrollView { selectionPanel(s, sel).padding(16) }
+                        .frame(width: 320)
+                        .background(.regularMaterial)
+                        .accessibilityIdentifier("map3d.inspector")
+                }
+            }
+        }
+    }
+
+    /// The active trace scope with Show all, in a bar above the scene.
+    private func scopeBar(_ line: String) -> some View {
+        HStack(spacing: 10) {
+            Label(line, systemImage: "scope").font(.callout.weight(.semibold))
+                .lineLimit(2).help(line)
+            Spacer(minLength: 0)
+            Button(strings.showAll) { restore() }.buttonStyle(.borderedProminent)
+                .frame(minHeight: chrome == .touch ? 44 : 28)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.bar)
+    }
+
+    private func selectionPanel(_ s: SpatialSnapshot, _ id: SpatialID) -> some View {
+        SpatialSelectionCard(strings: strings, snapshot: s, id: id, isolated: state.isolation != nil,
+                             focus: { focus(id) }, trace: { isolate(id) }, openSource: { openSource() })
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func stage(beside: Bool) -> some View {
         GeometryReader { geo in
             let compact = geo.size.width < 620
             let request = SceneRequest(snapshot: shown, compact: compact, spread: state.camera.spread, clearEpoch: clearEpoch,
@@ -192,7 +261,7 @@ public struct SpatialMapView<Fallback: View>: View {
                                                                           menuItems: menuItems) }
                 // Owner 2026-12-18: the stage follows the app's appearance, so its controls, cards and menus do too (the
                 // earlier fix forced them dark over an always-dark stage).
-                overlays(compact: compact)
+                overlays(beside: beside)
                 if let id = menuTarget, let s = shown, s.node(id) != nil || s.link(id) != nil { recordMenu(id, in: s) }
             }
             .focusable()
@@ -220,32 +289,57 @@ public struct SpatialMapView<Fallback: View>: View {
 
     // MARK: Overlays: scope, controls, selected item, candidates
 
-    @ViewBuilder private func overlays(compact: Bool) -> some View {
-        if chrome == .touch { touchOverlays } else { standardOverlays(compact: compact) }
+    /// One material per control group (case map UI 2026-12-20): Liquid Glass where the system has it, the regular
+    /// material before it, and an opaque background with an edge under Reduce Transparency. Controls keep their own hit
+    /// areas and accessibility labels.
+    @ViewBuilder private func controlGroup<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        if reduceTransparency {
+            content()
+                .background(.background, in: Capsule())
+                .overlay(Capsule().stroke(.secondary.opacity(0.4), lineWidth: 1).allowsHitTesting(false))
+        } else {
+            #if compiler(>=6.2)
+            if #available(macOS 26.0, iOS 26.0, *) {
+                content().glassEffect(.regular, in: Capsule())
+            } else {
+                content().background(.regularMaterial, in: Capsule())
+            }
+            #else
+            content().background(.regularMaterial, in: Capsule())
+            #endif
+        }
     }
 
-    /// iPhone and iPad: the trace scope with Show all, then Back, Fit and the View menu (44-point targets). The selected
-    /// item is shown by the host (bottom panel or inspector), so nothing here covers the scene's lower part.
-    @ViewBuilder private var touchOverlays: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .top, spacing: 8) {
-                if let line = scopeLine {
-                    HStack(spacing: 8) {
-                        Label(line, systemImage: "scope").font(.callout.weight(.semibold))
-                        Button(strings.showAll) { restore() }.buttonStyle(.borderedProminent).frame(minHeight: 44)
-                    }
-                    .padding(8)
-                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
-                }
+    /// iPhone and iPad: Back, Fit and the View menu in one group at the top right (44-point targets; the compass sits
+    /// below it). Mac: the selected item's card at the bottom left, unless the side inspector shows it. The selected item
+    /// on touch is shown by the host (bottom panel or inspector), so nothing covers the scene's lower part there.
+    @ViewBuilder private func overlays(beside: Bool) -> some View {
+        if chrome == .touch {
+            HStack(spacing: 0) {
                 Spacer(minLength: 0)
-                touchButton("arrow.uturn.backward", strings.back) { state.goBack(now: Self.now()) }.disabled(!state.canGoBack)
-                touchButton("viewfinder", strings.fit) { state.fit(now: Self.now()) }
-                viewMenu
+                controlGroup {
+                    HStack(spacing: 0) {
+                        touchButton("arrow.uturn.backward", strings.back) { state.goBack(now: Self.now()) }.disabled(!state.canGoBack)
+                        touchButton("viewfinder", strings.fit) { state.fit(now: Self.now()) }
+                        viewMenu
+                    }
+                    .buttonStyle(.borderless)
+                    .padding(.horizontal, 4)
+                }
             }
-            Spacer(minLength: 0)
+            .padding(8)
+        } else if !beside, !hostShowsSelection, let s = shown, let sel = s.selected {
+            VStack(alignment: .leading, spacing: 0) {
+                Spacer(minLength: 0)
+                // Its own height when it fits (the scene stays reachable around it); scrolls when it does not.
+                ViewThatFits(in: .vertical) {
+                    selectionPanel(s, sel)
+                    ScrollView { selectionPanel(s, sel) }
+                }
+                .frame(maxWidth: 360, maxHeight: max(88, min(260, size.height * 0.5)), alignment: .bottomLeading)
+            }
+            .padding(10)
         }
-        .padding(8)
-        if let b = budgeted, b.isPartial { subsetBanner(b) }
         if !candidates.isEmpty, let s = shown {
             SpatialCandidateList(strings: strings, snapshot: s, ids: candidates,
                                  choose: { id in candidates = []; select(id) }, cancel: { candidates = [] })
@@ -271,7 +365,6 @@ public struct SpatialMapView<Fallback: View>: View {
         } label: {
             Image(systemName: "slider.horizontal.3").frame(width: 44, height: 44).contentShape(Rectangle())
         }
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 9))
         .accessibilityLabel(strings.viewMenu ?? strings.view3D)
     }
 
@@ -284,7 +377,6 @@ public struct SpatialMapView<Fallback: View>: View {
 
     private func touchButton(_ symbol: String, _ title: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) { Image(systemName: symbol).frame(width: 44, height: 44).contentShape(Rectangle()) }
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 9))
             .accessibilityLabel(title)
     }
 
@@ -301,86 +393,85 @@ public struct SpatialMapView<Fallback: View>: View {
         }
     }
 
-    @ViewBuilder private func standardOverlays(compact: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if let line = scopeLine {
-                HStack(spacing: 8) {
-                    Label(line, systemImage: "scope").font(.callout.weight(.semibold))
-                    Button(strings.showAll) { restore() }.buttonStyle(.borderedProminent)
-                }
-                .padding(8)
-                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
+    /// Mac: the command strip below the scene (case map UI 2026-12-20) — Back, Fit, Focus | Zoom out, Zoom in | List,
+    /// View options. Zoom drops out first when the strip is narrow (it stays in View options and on + / −).
+    private var controls: some View {
+        controlGroup {
+            ViewThatFits(in: .horizontal) {
+                commandStrip(zoom: true).fixedSize(horizontal: true, vertical: false)
+                commandStrip(zoom: false)
             }
-            if let b = budgeted, b.isPartial { subsetBanner(b) }
-            Spacer(minLength: 0)
-            HStack(alignment: .bottom, spacing: 8) {
-                if let sel = shown?.selected, let s = shown {
-                    SpatialSelectionCard(strings: strings, snapshot: s, id: sel, isolated: state.isolation != nil,
-                                         focus: { focus(sel) }, trace: { isolate(sel) }, openSource: { openSource() })
-                        .frame(maxWidth: compact ? .infinity : 360, alignment: .leading)
-                }
-                Spacer(minLength: 0)
-                controls
-            }
-            // Release gaps 2026-12-18: the how-to line no longer covers the map; it is the "?" button's popover in the
-            // controls (with the keyboard commands), as Apple's own canvases keep their help one click away.
+            .padding(.horizontal, 6).padding(.vertical, 3)
         }
-        .padding(10)
-        if !candidates.isEmpty, let s = shown {
-            SpatialCandidateList(strings: strings, snapshot: s, ids: candidates,
-                                 choose: { id in candidates = []; select(id) }, cancel: { candidates = [] })
-                .frame(width: 300)
-                .offset(x: min(max(8, candidatePoint.x - 150), max(8, size.width - 308)), y: min(max(8, candidatePoint.y + 12), max(8, size.height - 220)))
-        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    private var controls: some View {
-        VStack(alignment: .trailing, spacing: 6) {
-            HStack(spacing: 4) {
-                iconButton("arrow.uturn.backward", strings.back) { state.goBack(now: Self.now()) }.disabled(!state.canGoBack)
-                iconButton("scope", strings.focus) { if let s = shown?.selected { focus(s) } }.disabled(shown?.selected == nil)
-                iconButton("viewfinder", strings.fit) { state.fit(now: Self.now()) }
+    private func commandStrip(zoom: Bool) -> some View {
+        HStack(spacing: 3) {
+            iconButton("arrow.uturn.backward", strings.back) { state.goBack(now: Self.now()) }.disabled(!state.canGoBack)
+            iconButton("viewfinder", strings.fit) { state.fit(now: Self.now()) }
+            iconButton("scope", strings.focus) { if let id = shown?.selected { focus(id) } }.disabled(shown?.selected == nil)
+            // Trace the selected item (Show all when a trace is shown): with the card gone in the case window, the strip
+            // keeps the action one click away (T on the keyboard, Trace in the record menu).
+            iconButton("point.3.connected.trianglepath.dotted", state.isolation == nil ? strings.trace : strings.showAll) {
+                if state.isolation != nil { restore() } else if let id = shown?.selected { isolate(id) }
+            }
+            .disabled(state.isolation == nil && shown?.selected == nil)
+            if zoom {
+                Divider().frame(height: 16).padding(.horizontal, 4)
                 iconButton("minus.magnifyingglass", strings.zoomOut) { state.zoom(closer: false) }
                 iconButton("plus.magnifyingglass", strings.zoomIn) { state.zoom(closer: true) }
-                Button { showHowTo.toggle() } label: { Image(systemName: "questionmark.circle").frame(minWidth: 22, minHeight: 22) }
-                    .help(strings.keyboardHelp)
-                    .accessibilityLabel(strings.keyboardHelp)
-                    .accessibilityIdentifier("map3d.howTo")
-                    .popover(isPresented: $showHowTo, arrowEdge: .top) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            ForEach([strings.hint, menuItems == nil ? nil : strings.arrange.hint, strings.depthNote, strings.keyboardHelp]
-                                .compactMap { $0 }, id: \.self) { line in
-                                Text(line).font(.callout).fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        .padding(14)
-                        .frame(width: 360, alignment: .leading)
-                    }
             }
-            HStack(spacing: 6) {
-                Text(strings.depth).font(.caption)
+            Divider().frame(height: 16).padding(.horizontal, 4)
+            iconButton("list.bullet", strings.list) { showList = true }
+            iconButton("slider.horizontal.3", strings.viewMenu ?? strings.view3D) { showSettings.toggle() }
+                .accessibilityIdentifier("map3d.settings")
+                .popover(isPresented: $showSettings, arrowEdge: .top) { displaySettings }
+        }
+        .buttonStyle(.borderless)
+    }
+
+    /// View options: depth, labels, high detail, rotation and zoom, then how to move around, the record menu and the keys
+    /// (the earlier "?" popover). Nothing here changes the case.
+    private var displaySettings: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text(strings.depth).font(.headline)
+                    Spacer()
+                    Text("\(Int((state.camera.spread * 100).rounded())) %").monospacedDigit()
+                }
                 Slider(value: Binding(get: { state.camera.spread }, set: { state.setSpread($0) }), in: SpatialViewState.spreadRange)
-                    .frame(width: 110)
                     .accessibilityLabel(strings.depth)
                     .accessibilityValue(Text("\(Int((state.camera.spread * 100).rounded())) %"))
-                Toggle(strings.labels, isOn: $state.showLabels).toggleStyle(.button).font(.caption)
+                Text(strings.depthNote).foregroundStyle(.secondary)
+                Toggle(strings.labels, isOn: $state.showLabels)
                 Toggle(isOn: $enhanced) { Label(strings.highDetail, systemImage: "sparkles") }
-                    .toggleStyle(.button).font(.caption)
                     .help(strings.highDetailHelp)
                     .accessibilityIdentifier("map3d.highDetail")
-                if !reduceMotion {
-                    Button(state.autoOrbit ? strings.pauseOrbit : strings.autoOrbit) { state.setAutoOrbit(!state.autoOrbit) }
-                        .font(.caption)
+                HStack(spacing: 8) {
+                    if !reduceMotion {
+                        Button(state.autoOrbit ? strings.pauseOrbit : strings.autoOrbit) { state.setAutoOrbit(!state.autoOrbit) }
+                    }
+                    Spacer(minLength: 0)
+                    iconButton("minus.magnifyingglass", strings.zoomOut) { state.zoom(closer: false) }.buttonStyle(.borderless)
+                    iconButton("plus.magnifyingglass", strings.zoomIn) { state.zoom(closer: true) }.buttonStyle(.borderless)
                 }
-                Button(strings.list) { showList = true }.font(.caption)
+                Divider()
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach([strings.hint, menuItems == nil ? nil : strings.arrange.hint, strings.keyboardHelp].compactMap { $0 },
+                            id: \.self) { line in
+                        Text(line).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("map3d.howTo")
             }
+            .font(.callout)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(16)
         }
-        .padding(8)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 9))
-        .controlSize(.small)
-        // Release gaps 2026-12-18: the panel keeps its natural width — with the "?" button added "High detail" was cut
-        // to "High…".
-        .fixedSize()
+        .frame(width: 320, height: 380)
     }
 
     private var listBar: some View {
@@ -392,21 +483,25 @@ public struct SpatialMapView<Fallback: View>: View {
     }
 
     private func iconButton(_ symbol: String, _ title: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) { Image(systemName: symbol).frame(minWidth: 22, minHeight: 22) }
+        Button(action: action) { Image(systemName: symbol).frame(width: 32, height: 30).contentShape(Rectangle()) }
             .help(title)
             .accessibilityLabel(title)
     }
 
     /// A focused subset is drawn: the counts, Show more (the next step) and the List (every record).
     private func subsetBanner(_ b: SpatialMapBudget.Shown) -> some View {
+        // In a bar above the scene (case map UI 2026-12-20); the line wraps rather than pushing its actions off.
         HStack(spacing: 8) {
             Label(strings.subsetScope(b.snapshot.nodes.count, b.totalNodes, b.snapshot.links.count, b.totalLinks),
                   systemImage: "circle.grid.3x3").font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
             Button(strings.showMore) { limit += SpatialMapBudget.step }.frame(minHeight: chrome == .touch ? 44 : nil)
             Button(strings.list) { showList = true }.frame(minHeight: chrome == .touch ? 44 : nil)
         }
-        .padding(8)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
+        .padding(.horizontal, 14).padding(.vertical, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.bar)
     }
 
     /// A record selected outside the drawn subset (from the List, a host panel or VoiceOver) becomes the subset's centre.
@@ -564,7 +659,7 @@ public struct SpatialMapView<Fallback: View>: View {
         }
         .padding(10)
         .frame(width: width, alignment: .leading)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .shadow(radius: 6)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(strings.arrange.menu)

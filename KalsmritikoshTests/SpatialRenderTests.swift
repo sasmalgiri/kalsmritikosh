@@ -156,4 +156,49 @@ struct SpatialRenderTests {
         #expect(Self.ink(Self.pixels(frame)) > 0.01)
         if let data = Self.png(frame) { Self.record("iphone-home-received", data) }
     }
+
+    // MARK: Case map UI 2026-12-20
+
+    @Test("Labels stay 10 points inside the edges and keep off the compass and the touch buttons where the scoring allows")
+    func labelsAvoidReservedControls() throws {
+        let scene = try Self.scene()
+        let vp = Self.viewport
+        let measure: (String, Bool) -> Double = { t, title in Double(t.count) * (title ? 8 : 6.5) }
+        func overlap(_ labels: [SpatialLabel], _ reserved: [CGRect]) -> Double {
+            labels.filter { !$0.highlighted }.reduce(0) { sum, l in
+                sum + reserved.reduce(0) { $0 + SpatialLabelLayout.area($1.intersection(l.rect)) }
+            }
+        }
+        for drop in [0.0, SpatialMapView<EmptyView>.touchCompassDrop] {
+            let reserved = SpatialOverlay.reserved(vp, compassDrop: drop)
+            #expect(reserved.contains { $0.minX == vp.width - 88 && $0.minY == drop && $0.width == 88 })
+            #expect(reserved.count == (drop > 0 ? 2 : 1))
+            for yaw in [0.0, 90, 180, 270] {
+                let cam = Self.camera(yawDegrees: yaw)
+                let before = SpatialLabelLayout.layout(scene: scene, camera: cam, viewport: vp, selected: nil, showAll: true, measure: measure)
+                let after = SpatialLabelLayout.layout(scene: scene, camera: cam, viewport: vp, selected: nil, showAll: true,
+                                                      reserved: reserved, measure: measure)
+                #expect(!after.isEmpty, "yaw \(yaw): labels drawn")
+                #expect(overlap(after, reserved) <= overlap(before, reserved), "yaw \(yaw), drop \(drop): labels moved under the controls")
+                for l in after {
+                    #expect(l.rect.minX >= SpatialLabelLayout.edgeInset - 0.001 && l.rect.maxX <= vp.width - SpatialLabelLayout.edgeInset + 0.001,
+                            "yaw \(yaw): \(l.title) at \(l.rect)")
+                    #expect(l.rect.minY >= SpatialLabelLayout.edgeInset - 0.001 && l.rect.maxY <= vp.height - SpatialLabelLayout.edgeInset + 0.001,
+                            "yaw \(yaw): \(l.title) at \(l.rect)")
+                }
+            }
+        }
+        // A compact (phone) view has no compass: nothing reserved unless the touch buttons are.
+        #expect(SpatialOverlay.reserved(SpatialViewport(width: 380, height: 600), compassDrop: 0).isEmpty)
+    }
+
+    @Test("A full-window Mac map shows the selection beside the scene from 940 points; never in a case window or on touch")
+    func inspectorBesideThreshold() {
+        typealias V = SpatialMapView<EmptyView>
+        #expect(V.inspectorMinWidth == 940)
+        #expect(!V.showsInspectorBeside(fullWindow: true, width: 939, chrome: .standard))
+        #expect(V.showsInspectorBeside(fullWindow: true, width: 940, chrome: .standard))
+        #expect(!V.showsInspectorBeside(fullWindow: false, width: 1600, chrome: .standard))
+        #expect(!V.showsInspectorBeside(fullWindow: true, width: 1600, chrome: .touch))
+    }
 }

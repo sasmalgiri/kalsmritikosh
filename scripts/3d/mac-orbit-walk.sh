@@ -102,7 +102,11 @@ sleep 20
 shot 06-3d-after-documents
 stage_drawn 06-3d-after-documents "documents added while 3D Orbit is open: the stage redraws with the new records on its own"
 surface_up && pass "still in 3D after the documents" || fail "still in 3D after the documents"
-front; "$AXQ" value "Depth" 2>/dev/null | grep -q "^1$" && pass "depth 100 % at the start" || fail "depth 100 % at the start (value: $("$AXQ" value Depth 2>/dev/null))"
+# Case map UI 2026-12-20: Depth is in the command strip's View options popover; open it to read or set the slider, close it
+# (Esc) before each picture so only the stage is in it.
+open_settings() { click_id map3d.settings && sleep 1.2; }
+open_settings; front; "$AXQ" value "Depth" 2>/dev/null | grep -q "^1$" && pass "depth 100 % at the start" || fail "depth 100 % at the start (value: $("$AXQ" value Depth 2>/dev/null))"
+keycode 53 1
 press "Fit" >/dev/null 2>&1; sleep 1.5   # Home: yaw 0 (whole turns kept), home tilt and distance, 100 % depth
 frame_shot 10-normal-000 "0°, normal depth"
 orbit_90; frame_shot 11-normal-090 "90°, normal depth"
@@ -116,17 +120,19 @@ frame_shot 13-normal-180-low "180°, from behind and below"
 keycode 126 0.9; keycode 126 0.9; keycode 126 1.2
 orbit_90; frame_shot 14-normal-270 "270°, normal depth"
 orbit_90; frame_shot 15-normal-360 "360°, normal depth"
-front; r=$("$AXQ" setval "Depth" 1.65 2>/dev/null); [ "$r" = set ] && pass "Depth set to the maximum (165 %)" || fail "Depth set to the maximum ($r)"
+open_settings; front; r=$("$AXQ" setval "Depth" 1.65 2>/dev/null); [ "$r" = set ] && pass "Depth set to the maximum (165 %)" || fail "Depth set to the maximum ($r)"
+keycode 53 1
 sleep 1.5
 frame_shot 20-max-000 "0° (one turn later), maximum depth"
 orbit_90; frame_shot 21-max-090 "90°, maximum depth"
 orbit_90; frame_shot 22-max-180 "180° (from behind), maximum depth"
 orbit_90; frame_shot 23-max-270 "270°, maximum depth"
 orbit_90; frame_shot 24-max-360 "360°, maximum depth"
-front; r=$("$AXQ" setval "Depth" 0 2>/dev/null); [ "$r" = set ] && pass "Depth set to 0 % (flat)" || fail "Depth set to 0 % ($r)"
+open_settings; front; r=$("$AXQ" setval "Depth" 0 2>/dev/null); [ "$r" = set ] && pass "Depth set to 0 % (flat)" || fail "Depth set to 0 % ($r)"
+keycode 53 1
 sleep 1.5
 frame_shot 30-flat-000 "0°, flat (0 %)"
-front; "$AXQ" setval "Depth" 1 >/dev/null 2>&1
+open_settings; front; "$AXQ" setval "Depth" 1 >/dev/null 2>&1; keycode 53 1
 # every orbit frame must differ from its neighbour (the drag turned the camera) and show drawn records
 prev=""; for n in 10-normal-000 11-normal-090 12-normal-180 14-normal-270 15-normal-360 20-max-000 21-max-090 22-max-180 23-max-270 24-max-360; do
   stage_drawn "$n" "records drawn in frame $n"
