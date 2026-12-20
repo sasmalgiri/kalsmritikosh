@@ -613,7 +613,12 @@ public nonisolated enum CaseIntakeStages {
         switch s.completionState {
         case .evidenceReady: return (.available, nil)
         case .searchablePartial:
-            let what = s.limitations.map { "\(activity($0.dimension)) \($0.state.rawValue)" }
+            // Format coverage D14 (2026-12-21): plain words per step and state, never the internal names
+            // ("metadataExtraction partial, parsing blocked"); file details read in part is normal and not mentioned.
+            var what: [String] = []
+            for limitation in s.limitations {
+                if let words = limitationWords(limitation), !what.contains(words) { what.append(words) }
+            }
             return (.partial, what.isEmpty ? nil : what.joined(separator: ", "))
         case .encrypted: return (.passwordNeeded, nil)
         case .corrupt: return (.damaged, nil)
@@ -639,7 +644,56 @@ public nonisolated enum CaseIntakeStages {
         case .ocr: return "text recognition (OCR)"
         case .transcription: return "transcription"
         case .indexing: return "indexing"
-        default: return d.rawValue
+        default: return String(localized: "reading", bundle: L10n.bundle,
+                               comment: "Case intake list: a document is being read (a step that is not text, OCR, transcription or indexing).")
+        }
+    }
+
+    /// D14 — the plain words for one readiness limitation (a step not fully done), or nil when it is normal and not worth
+    /// saying (file details read in part). Never an internal step or state name.
+    static func limitationWords(_ l: SourceReadinessLimitation) -> String? {
+        let b = L10n.bundle
+        switch (l.dimension, l.state) {
+        case (.metadataExtraction, .partial):
+            return nil
+        case (.metadataExtraction, _):
+            return String(localized: "file details not read", bundle: b, comment: "Case intake list: why a document is partly read — its file details (dates, author) could not be read.")
+        case (.preservation, _):
+            return String(localized: "original copy not fully kept", bundle: b, comment: "Case intake list: why a document is partly read — the original file was not completely preserved.")
+        case (.textExtraction, .partial), (.structuralExtraction, .partial):
+            return String(localized: "some text not read", bundle: b, comment: "Case intake list: why a document is partly read — part of its text was not read.")
+        case (.textExtraction, .unsupported), (.structuralExtraction, .unsupported):
+            return String(localized: "text of this file type is not read", bundle: b, comment: "Case intake list: why a document is partly read — the app does not read text from this type of file.")
+        case (.textExtraction, .failed), (.structuralExtraction, .failed):
+            return String(localized: "text could not be read", bundle: b, comment: "Case intake list: why a document is partly read — reading its text failed.")
+        case (.textExtraction, _), (.structuralExtraction, _):
+            return String(localized: "text not read yet", bundle: b, comment: "Case intake list: why a document is partly read — its text has not been read yet.")
+        case (.ocr, .partial):
+            return String(localized: "some pages not recognised", bundle: b, comment: "Case intake list: why a document is partly read — text recognition did not read some scanned pages.")
+        case (.ocr, .unsupported):
+            return String(localized: "text recognition (OCR) not available for this file", bundle: b, comment: "Case intake list: why a document is partly read — text recognition cannot be used on this file.")
+        case (.ocr, .failed):
+            return String(localized: "text recognition (OCR) failed", bundle: b, comment: "Case intake list: why a document is partly read — text recognition of the scanned pages failed.")
+        case (.ocr, _):
+            return String(localized: "text recognition (OCR) not done yet", bundle: b, comment: "Case intake list: why a document is partly read — text recognition of the scanned pages has not run yet.")
+        case (.transcription, .partial):
+            return String(localized: "recording partly transcribed", bundle: b, comment: "Case intake list: why a recording is partly read — only part of its speech was turned into text.")
+        case (.transcription, .unsupported):
+            return String(localized: "recording cannot be transcribed on this Mac", bundle: b, comment: "Case intake list: why a recording is partly read — this Mac cannot turn its speech into text.")
+        case (.transcription, .failed):
+            return String(localized: "transcription failed", bundle: b, comment: "Case intake list: why a recording is partly read — turning its speech into text failed.")
+        case (.transcription, _):
+            return String(localized: "recording not transcribed yet", bundle: b, comment: "Case intake list: why a recording is partly read — its speech has not been turned into text yet.")
+        case (.indexing, .partial):
+            return String(localized: "partly searchable", bundle: b, comment: "Case intake list: why a document is partly read — only part of it can be found by search.")
+        case (.indexing, .failed):
+            return String(localized: "search index could not be built", bundle: b, comment: "Case intake list: why a document is partly read — it could not be added to search.")
+        case (.indexing, _):
+            return String(localized: "not searchable yet", bundle: b, comment: "Case intake list: why a document is partly read — it has not been added to search yet.")
+        case (.basicQuestionAnswering, .partial), (.typedFieldExtraction, .partial), (.analyticalReadiness, .partial):
+            return String(localized: "not fully ready for questions", bundle: b, comment: "Case intake list: why a document is partly read — it can be searched but is only partly ready to answer questions.")
+        case (.basicQuestionAnswering, _), (.typedFieldExtraction, _), (.analyticalReadiness, _):
+            return String(localized: "not ready for questions yet", bundle: b, comment: "Case intake list: why a document is partly read — it can be searched but is not ready to answer questions yet.")
         }
     }
 
