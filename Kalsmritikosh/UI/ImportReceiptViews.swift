@@ -172,6 +172,10 @@ struct ImportReceiptItemRow: View {
         VStack(alignment: .leading, spacing: 2) {
             ForEach(ImportReceiptText.lines(item), id: \.self) { line in
                 Text(line).font(.caption2.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                    // D16 — the raw reader error (paths cut to the file name) only in the technical tooltip.
+                    .help(item.technicalDetail.map {
+                        String(localized: "Technical details — \($0)", bundle: L10n.bundle, comment: "Tooltip of a file that could not be read: the technical detail")
+                    } ?? "")
             }
             Text(ImportReceiptText.consequence(item)).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {

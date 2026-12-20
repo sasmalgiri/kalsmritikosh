@@ -75,7 +75,8 @@ public nonisolated struct ImportReceiptItem: Sendable, Equatable, Identifiable, 
     public var name: String { (path as NSString).lastPathComponent }
     public let sourceVersionID: UUID?
     public let outcome: ImportItemOutcome
-    /// Why (the reader's or the import's own words), when the outcome is not "fully read".
+    /// Why (the reader's or the import's own words), when the outcome is not "fully read". For a failed or unreadable item
+    /// these are the plain words Needs attention uses (UnreadSourceReason), never a raw error (format coverage D16).
     public let reason: String?
     /// Pages the reader recorded (nil: not paged or not known).
     public let pages: Int?
@@ -83,6 +84,9 @@ public nonisolated struct ImportReceiptItem: Sendable, Equatable, Identifiable, 
     public let attentionPages: [ImportReceiptPage]
     /// Library objects inside the item beyond the item itself (messages of a mailbox, attachments), counted separately.
     public let childObjects: Int
+    /// The raw reader error behind a failed or unreadable item, for the technical tooltip only — with every file path cut
+    /// to the file's name (no staging path). nil when there is none.
+    public var technicalDetail: String? = nil
 
     /// Whether the item needs a person (failed, unreadable or needs review) — these get the actions.
     public var needsAttention: Bool { outcome == .failed || outcome == .unreadable || outcome == .needsReview }
@@ -96,6 +100,8 @@ public nonisolated struct ImportVersionReading: Sendable, Equatable {
     /// Processing was deferred (custody kept, not read now), with the reason.
     public var deferred = false
     public var detail: String?
+    /// The reading stage the latest processing outcome recorded (parser, router, ingest …), when known.
+    public var stage: String?
     /// Nothing was read into structure (no text blocks at all).
     public var notRead = false
     /// Pages the reader recorded, and the state of each page that may hold unread material.
@@ -104,9 +110,9 @@ public nonisolated struct ImportVersionReading: Sendable, Equatable {
     /// Library objects for the item (1 for a plain document; more for a mailbox or an archive).
     public var objects = 1
 
-    public init(processingFailed: Bool = false, deferred: Bool = false, detail: String? = nil, notRead: Bool = false,
+    public init(processingFailed: Bool = false, deferred: Bool = false, detail: String? = nil, stage: String? = nil, notRead: Bool = false,
                 pageCount: Int? = nil, attentionPages: [ImportReceiptPage] = [], objects: Int = 1) {
-        self.processingFailed = processingFailed; self.deferred = deferred; self.detail = detail; self.notRead = notRead
+        self.processingFailed = processingFailed; self.deferred = deferred; self.detail = detail; self.stage = stage; self.notRead = notRead
         self.pageCount = pageCount; self.attentionPages = attentionPages; self.objects = objects
     }
 }
@@ -150,17 +156,25 @@ public nonisolated struct ImportReceipt: Sendable, Equatable, Identifiable {
     /// Classify one run line (pure; deterministic).
     public static func classify(_ line: IntakeBatchLine, reading: ImportVersionReading?, active: Bool) -> ImportReceiptItem {
         let id = IngestRunRepository.pathHash(line.path)
-        func item(_ outcome: ImportItemOutcome, _ reason: String?, pages: Int? = nil, attention: [ImportReceiptPage] = [], children: Int = 0) -> ImportReceiptItem {
+        func item(_ outcome: ImportItemOutcome, _ reason: String?, pages: Int? = nil, attention: [ImportReceiptPage] = [], children: Int = 0,
+                  technical: String? = nil) -> ImportReceiptItem {
             ImportReceiptItem(id: id, path: line.path, sourceVersionID: line.sourceVersionID, outcome: outcome, reason: reason,
-                              pages: pages, attentionPages: attention, childObjects: children)
+                              pages: pages, attentionPages: attention, childObjects: children,
+                              technicalDetail: UnreadSourceReason.technicalDetail(technical))
+        }
+        // Format coverage D16 (2026-12-21): a failed item's reason is the plain words Needs attention gives for the same
+        // error (UnreadSourceReason); the raw error, its staging path cut, is the technical tooltip only.
+        func failed(_ error: String?) -> ImportReceiptItem {
+            guard let error else { return item(.failed, "could not be read") }
+            return item(.failed, UnreadSourceReason.failureDetail(stage: nil, detail: error), technical: error)
         }
         switch line.outcome {
         case .failed?:
-            return item(.failed, line.error ?? "could not be read")
+            return failed(line.error)
         case .timedOut?:
             return item(.failed, "took longer than the time allowed")
         case nil where line.state == "failed":
-            return item(.failed, line.error ?? "could not be read")
+            return failed(line.error)
         case nil:
             return active ? item(.inProgress, nil) : item(.cancelled, "the import stopped before it was read")
         case .alreadyHeld?:
@@ -170,8 +184,14 @@ public nonisolated struct ImportReceipt: Sendable, Equatable, Identifiable {
         case .received?:
             guard let r = reading else { return item(.needsReview, "no reading record was kept for it") }
             let children = max(0, r.objects - 1)
-            if r.deferred { return item(.skipped, r.detail ?? "reading deferred", pages: r.pageCount, children: children) }
-            if r.processingFailed { return item(.unreadable, r.detail ?? "the reader could not read it", pages: r.pageCount, children: children) }
+            if r.deferred {
+                return item(.skipped, UnreadSourceReason.technicalDetail(r.detail) ?? "reading deferred", pages: r.pageCount, children: children)
+            }
+            if r.processingFailed {
+                let reason = r.detail == nil && r.stage == nil
+                    ? "the reader could not read it" : UnreadSourceReason.failureDetail(stage: r.stage, detail: r.detail)
+                return item(.unreadable, reason, pages: r.pageCount, children: children, technical: r.detail)
+            }
             if r.notRead, r.attentionPages.isEmpty {
                 return item(.unreadable, r.detail ?? "no text was read", pages: r.pageCount, children: children)
             }
@@ -226,12 +246,13 @@ public nonisolated struct ImportReceiptLoader: Sendable {
         var out = ImportVersionReading()
         do {
             if let a = try await database.query("""
-                SELECT status, detail FROM ingest_file_attempts WHERE source_version_id = ?
+                SELECT status, detail, stage FROM ingest_file_attempts WHERE source_version_id = ?
                    AND status IN \(IngestAttemptsRepository.processingOutcomes) ORDER BY attempted_at DESC LIMIT 1;
                 """, [.uuid(version)]).first {
                 out.processingFailed = a.string(0) == IngestAttemptsRepository.Status.failed.rawValue
                 out.deferred = a.string(0) == IngestAttemptsRepository.Status.deferred.rawValue
                 out.detail = a.string(1)
+                out.stage = a.string(2)
             }
             out.objects = max(1, Int(try await database.query("""
                 SELECT COUNT(*) FROM knowledge_objects ko JOIN source_versions sv ON sv.logical_source_id = ko.file_id WHERE sv.id = ?;

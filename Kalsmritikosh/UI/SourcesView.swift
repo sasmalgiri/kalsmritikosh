@@ -349,7 +349,8 @@ public struct SourcesView: View {
 
     /// The technical stage and detail of a failed attempt (shown as a tooltip, not as the reason).
     static func technicalDetails(_ a: IngestAttemptsRepository.Attempt) -> String {
-        let detail = a.detail.map { String($0.prefix(160)) }
+        // Format coverage D16: no staging path in the tooltip — every path is cut to the file's name.
+        let detail = UnreadSourceReason.technicalDetail(a.detail).map { String($0.prefix(160)) }
         if let stage = a.stage {
             if let detail {
                 return String(localized: "Technical details — stage: \(stage) — \(detail)", bundle: L10n.bundle, comment: "Tooltip of a file that could not be read: the reading stage that failed, then the technical detail")

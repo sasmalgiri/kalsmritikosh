@@ -68,6 +68,31 @@ public nonisolated enum UnreadSourceReason {
         "reading failed (\(failureDetail(stage: stage, detail: detail)))"
     }
 
+    /// Format coverage D16 (2026-12-21): a raw reader error for the TECHNICAL tooltip only — every file URL and absolute
+    /// path in it (the private staging copy "…/kalsmritikosh-staging/intake-…/x.pdf") is cut to the file's own name, so no
+    /// staging or home path is ever shown. Capped at 300 characters; nil when there is nothing.
+    public static func technicalDetail(_ detail: String?) -> String? {
+        guard let detail, !detail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        var out = detail
+        // file:///…/name and /abs/olute/…/name → name (stops at whitespace, quotes, brackets, commas).
+        for pattern in ["file://[^\\s\"'(),]+", "(?<![\\w.:])/(?:[^\\s\"'(),/]+/)+[^\\s\"'(),/]+"] {
+            guard let re = try? NSRegularExpression(pattern: pattern) else { continue }
+            let ns = out as NSString
+            var result = ""
+            var last = 0
+            for m in re.matches(in: out, range: NSRange(location: 0, length: ns.length)) {
+                result += ns.substring(with: NSRange(location: last, length: m.range.location - last))
+                let raw = ns.substring(with: m.range)
+                let path = raw.hasPrefix("file://") ? (URL(string: raw)?.path ?? String(raw.dropFirst(7))) : raw
+                result += (path as NSString).lastPathComponent.removingPercentEncoding ?? (path as NSString).lastPathComponent
+                last = m.range.location + m.range.length
+            }
+            result += ns.substring(from: last)
+            out = result
+        }
+        return out.count > 300 ? String(out.prefix(300)) + "…" : out
+    }
+
     static func failureDetail(stage: String?, detail: String?) -> String {
         let text = (detail ?? "").lowercased()
         let step = (stage ?? "").lowercased()

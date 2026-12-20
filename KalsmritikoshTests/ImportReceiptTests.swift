@@ -45,7 +45,7 @@ struct ImportReceiptTests {
         #expect(ImportReceipt.classify(Self.line("/v.mov", outcome: .received), reading: ImportVersionReading(deferred: true, detail: "media"), active: false).outcome == .skipped)
         #expect(ImportReceipt.classify(Self.line("/h.pdf", outcome: .alreadyHeld), reading: nil, active: false).outcome == .skipped)
         #expect(ImportReceipt.classify(Self.line("/d.pdf", outcome: .duplicate), reading: nil, active: false).outcome == .skipped)
-        #expect(ImportReceipt.classify(Self.line("/f.pdf", state: "failed", outcome: .failed, version: nil, error: "damaged"), reading: nil, active: false).reason == "damaged")
+        #expect(ImportReceipt.classify(Self.line("/f.pdf", state: "failed", outcome: .failed, version: nil, error: "damaged"), reading: nil, active: false).reason == "the file is damaged")
         #expect(ImportReceipt.classify(Self.line("/t.pdf", state: "failed", outcome: .timedOut, version: nil), reading: nil, active: false).outcome == .failed)
         #expect(ImportReceipt.classify(Self.line("/p.pdf", state: "running", outcome: nil), reading: nil, active: true).outcome == .inProgress)
         #expect(ImportReceipt.classify(Self.line("/p.pdf", state: "running", outcome: nil), reading: nil, active: false).outcome == .cancelled)
