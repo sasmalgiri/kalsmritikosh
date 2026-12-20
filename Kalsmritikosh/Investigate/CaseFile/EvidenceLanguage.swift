@@ -3,11 +3,12 @@
 //  Kalsmritikosh
 //
 //  Gap review 2026-12-12 E08 — which languages the evidence tools can actually handle, said beside each source. The facts are
-//  those of docs/localization/LANGUAGE_SUPPORT.md: exact search splits on spaces and stems English only, and a word inside a
-//  continuous Japanese or Chinese run is not reliably found; meaning search is English only; names, dates and amounts are
-//  read with English rules; a scan is read in English and this Mac's languages that Vision has (plus a language the person
-//  confirmed for a source); a recording is transcribed in one language, the first of this Mac's that can be transcribed on
-//  it. The interface language changes none of this. Pure: detection is NLLanguageRecognizer over a sample, never a guess
+//  those of docs/localization/LANGUAGE_SUPPORT.md: exact search splits on spaces and stems English only, and (D4, 2026-12-21)
+//  finds a word inside continuous Japanese, Chinese or Korean text by its characters; meaning search is English only; names,
+//  dates and amounts are read with English rules; a scan is read in the case's country language first (D2), then English,
+//  this Mac's languages and a language the person confirmed for a source, where Vision has them; a recording is transcribed
+//  in one language, the first of the case's language and then this Mac's that can be transcribed on it (D8). The interface
+//  language changes none of this. Pure: detection is NLLanguageRecognizer over a sample, never a guess
 //  below its confidence; the person's confirmation wins.
 //
 
@@ -96,7 +97,9 @@ public nonisolated enum EvidenceLanguage {
         if let confirmed { langs = [confirmed] + detected.filter { $0 != confirmed } }
         let cjk = containsCJKRun(sample) || langs.contains { $0 == "ja" || $0.hasPrefix("zh") }
         var lines: [String] = []
-        var limited = cjk || notReadReason != nil
+        // D4 — a word inside a Japanese, Chinese or Korean run is found by exact search; meaning search and the extraction
+        // rules still reach other languages less (below).
+        var limited = notReadReason != nil || langs.count > 1
         if let main = langs.first {
             let others = langs.dropFirst().map(languageName)
             let head = confirmed != nil
@@ -109,7 +112,7 @@ public nonisolated enum EvidenceLanguage {
         }
         let english = langs.first.map { base($0) == "en" } ?? true
         if cjk {
-            lines.append(CaseContextText.text("lang.src.cjk", "Exact search: a word inside a longer Japanese or Chinese run may not be found"))
+            lines.append(CaseContextText.text("lang.src.cjkFound", "Exact search: words inside Japanese, Chinese or Korean text are found by their characters"))
         } else if english {
             lines.append(CaseContextText.text("lang.src.exactEn", "Exact search: words and their forms"))
         } else {
@@ -132,7 +135,7 @@ public nonisolated enum EvidenceLanguage {
         case .recording:
             lines.append(String(format: CaseContextText.text("lang.src.speech", "Transcribed in: %@ (one language per recording)"), languageName(speechLanguage)))
             if let main = langs.first, !matches(main, [speechLanguage]) {
-                lines.append(String(format: CaseContextText.text("lang.src.speechOther", "The recording may be in %@; transcription on this Mac uses the Mac's language. Open the recording to check."), languageName(main)))
+                lines.append(String(format: CaseContextText.text("lang.src.speechOtherCase", "The recording may be in %@; it was transcribed in the case's language first, then this Mac's. Check it in Scan readings to check, where it can be read again in its language."), languageName(main)))
                 limited = true
             }
         case .text: break

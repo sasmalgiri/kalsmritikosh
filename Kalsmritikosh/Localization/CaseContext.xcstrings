@@ -31393,74 +31393,74 @@
         }
       }
     },
-    "lang.src.cjk" : {
+    "lang.src.cjkFound" : {
       "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Exakte Suche: Ein Wort innerhalb einer längeren japanischen oder chinesischen Zeichenfolge wird möglicherweise nicht gefunden"
+            "value" : "Exakte Suche: Wörter in japanischem, chinesischem oder koreanischem Text werden anhand ihrer Zeichen gefunden"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exact search: a word inside a longer Japanese or Chinese run may not be found"
+            "value" : "Exact search: words inside Japanese, Chinese or Korean text are found by their characters"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Búsqueda exacta: puede no encontrarse una palabra dentro de una secuencia más larga en japonés o chino"
+            "value" : "Búsqueda exacta: las palabras dentro de un texto japonés, chino o coreano se encuentran por sus caracteres"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recherche exacte : un mot à l’intérieur d’une suite japonaise ou chinoise plus longue peut ne pas être trouvé"
+            "value" : "Recherche exacte : les mots à l’intérieur d’un texte japonais, chinois ou coréen sont trouvés par leurs caractères"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "सटीक खोज: लंबे जापानी या चीनी अनुक्रम के भीतर का शब्द शायद न मिले"
+            "value" : "सटीक खोज: जापानी, चीनी या कोरियाई पाठ के भीतर के शब्द उनके अक्षरों से मिल जाते हैं"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ricerca esatta: una parola dentro una sequenza giapponese o cinese più lunga potrebbe non essere trovata"
+            "value" : "Ricerca esatta: le parole all’interno di un testo giapponese, cinese o coreano vengono trovate dai loro caratteri"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "完全一致検索：日本語や中国語の長い連続文字の中にある語は見つからないことがあります"
+            "value" : "完全一致検索：日本語・中国語・韓国語の文中の語も文字単位で見つかります"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "정확 검색: 긴 일본어나 중국어 연속 문자 안의 단어는 찾지 못할 수 있음"
+            "value" : "정확히 일치 검색: 일본어·중국어·한국어 텍스트 안의 단어도 글자로 찾습니다"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Busca exata: uma palavra dentro de uma sequência longa em japonês ou chinês pode não ser encontrada"
+            "value" : "Busca exata: palavras dentro de um texto em japonês, chinês ou coreano são encontradas por seus caracteres"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "精确搜索：较长的日文或中文连续文字中的词可能找不到"
+            "value" : "精确搜索：日文、中文或韩文文本中的词语可按字符找到"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "精確搜尋：較長的日文或中文連續文字中的詞可能找不到"
+            "value" : "精確搜尋：日文、中文或韓文文字中的詞語可依字元找到"
           }
         }
       }
@@ -32185,74 +32185,74 @@
         }
       }
     },
-    "lang.src.speechOther" : {
+    "lang.src.speechOtherCase" : {
       "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Die Aufnahme ist möglicherweise auf %@; die Transkription auf diesem Mac verwendet die Sprache des Macs. Öffnen Sie die Aufnahme, um es zu prüfen."
+            "value" : "Die Aufnahme ist möglicherweise auf %@; sie wurde zuerst in der Sprache des Falls transkribiert, dann in der dieses Macs. Prüfen Sie sie unter „Zu prüfende Scan-Lesungen“, wo sie in ihrer Sprache erneut gelesen werden kann."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The recording may be in %@; transcription on this Mac uses the Mac's language. Open the recording to check."
+            "value" : "The recording may be in %@; it was transcribed in the case's language first, then this Mac's. Check it in Scan readings to check, where it can be read again in its language."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La grabación puede estar en %@; la transcripción en este Mac usa el idioma del Mac. Abra la grabación para comprobarlo."
+            "value" : "Es posible que la grabación esté en %@; se transcribió primero en el idioma del caso y después en el de este Mac. Revísela en «Lecturas de escaneos por revisar», donde puede volver a leerse en su idioma."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "L’enregistrement est peut-être en %@ ; la transcription sur ce Mac utilise la langue du Mac. Ouvrez l’enregistrement pour vérifier."
+            "value" : "L’enregistrement est peut-être en %@ ; il a été transcrit d’abord dans la langue du dossier, puis dans celle de ce Mac. Vérifiez-le dans « Lectures de numérisations à vérifier », où il peut être relu dans sa langue."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "रिकॉर्डिंग शायद %@ में है; इस Mac पर लिप्यंतरण Mac की भाषा का उपयोग करता है। जाँचने के लिए रिकॉर्डिंग खोलें।"
+            "value" : "रिकॉर्डिंग शायद %@ में है; इसे पहले केस की भाषा में, फिर इस Mac की भाषा में लिखा गया। इसे “जाँचने के लिए स्कैन रीडिंग” में जाँचें, जहाँ इसे इसकी भाषा में फिर से पढ़ा जा सकता है।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La registrazione potrebbe essere in %@; la trascrizione su questo Mac usa la lingua del Mac. Apri la registrazione per verificare."
+            "value" : "La registrazione potrebbe essere in %@; è stata trascritta prima nella lingua del caso, poi in quella di questo Mac. Controllala in «Letture di scansioni da verificare», dove può essere riletta nella sua lingua."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "録音は %@ の可能性があります。このMacでの書き起こしはMacの言語を使います。録音を開いて確認してください。"
+            "value" : "この録音は%@かもしれません。まず案件の言語で、次にこのMacの言語で文字起こしされました。「確認待ちのスキャン読み取り」で確認してください。そこでその言語で読み直せます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "녹음이 %@일 수 있습니다. 이 Mac의 전사는 Mac의 언어를 사용합니다. 녹음을 열어 확인하세요."
+            "value" : "녹음은 %@일 수 있습니다. 먼저 사건의 언어로, 그다음 이 Mac의 언어로 전사되었습니다. '확인할 스캔 판독'에서 확인하세요. 그곳에서 해당 언어로 다시 읽을 수 있습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A gravação pode estar em %@; a transcrição neste Mac usa o idioma do Mac. Abra a gravação para verificar."
+            "value" : "A gravação pode estar em %@; ela foi transcrita primeiro no idioma do caso e depois no deste Mac. Confira em “Leituras de digitalizações a verificar”, onde ela pode ser lida de novo no seu idioma."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "录音可能是 %@；这台 Mac 上的转写使用 Mac 的语言。请打开录音核对。"
+            "value" : "录音可能是%@；它先按案件的语言转写，再按这台 Mac 的语言转写。请在“待核对的扫描识读”中核对，可在那里按其语言重新识读。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "錄音可能是 %@；這台 Mac 上的轉寫使用 Mac 的語言。請開啟錄音核對。"
+            "value" : "錄音可能是%@；它先依案件的語言轉寫，再依這台 Mac 的語言轉寫。請在「待核對的掃描判讀」中核對，可在那裡依其語言重新判讀。"
           }
         }
       }
@@ -138962,6 +138962,7 @@
       }
     },
     "workspace.added.count" : {
+      "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -139033,6 +139034,7 @@
       }
     },
     "workspace.added.count.one" : {
+      "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

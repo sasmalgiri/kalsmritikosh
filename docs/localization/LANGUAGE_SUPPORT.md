@@ -33,28 +33,29 @@ was checked; nothing here is a marketing claim.
 | | |
 |---|---|
 | Engine | Apple Vision (`VNRecognizeTextRequest`), on this Mac only |
-| Languages | English first, then each of **this Mac's** preferred languages (System Settings ▸ Language & Region) that Vision can read, then (gap review E08, 2026-12-13) each language the person **confirmed for a source** that Vision can read — pinned in that order, never guessed (`VisionOCR.defaultLanguages`, read at each recognition so "Retry reading" after a confirmation uses it). Vision's own list on macOS includes, among others, German, Spanish, French, Italian, Portuguese, Japanese, Korean and both Chinese scripts; Hindi depends on the macOS version |
+| Languages | Format coverage D2 (2026-12-21): **the case's country language first** when a case's files are read ("Add documents…", "Retry reading", "Read again in …": its recorded country gives the written language by CLDR likely subtags — India → Hindi, Japan → Japanese, Saudi Arabia → Arabic, China → Simplified Chinese; or the language the person chose with "Read again in …"), then English, then each of **this Mac's** preferred languages (System Settings ▸ Language & Region) that Vision can read, then (gap review E08) each language the person **confirmed for a source** that Vision can read — pinned in that order, never guessed (`VisionOCR.defaultLanguages` with `ReadingLanguages.caseLanguages`, read at each recognition). A page that still looks read in the wrong language (a script the pinned languages do not write, mostly symbols, a weak score, text areas no line covers, far fewer characters than the page holds) is read again in each other script Vision reads and the best reading is kept; the languages used, the re-read and a remaining suspicion are recorded on the page and shown in "Scan readings to check", with "Read again in …". Vision's own list on macOS includes, among others, German, Spanish, French, Italian, Portuguese, Japanese, Korean, Arabic, both Chinese scripts, Hindi and Marathi (Devanagari); Bengali, Tamil and the other Indic scripts are not read |
+| PDF text layers (D3, 2026-12-21) | A born-digital PDF's own text is checked before it is used: an Arabic layer written from shaped glyphs (presentation forms with dotless letters and ASCII fragments) and an Indic layer with many consonants and none of the vowel signs and viramas a broken font table drops are read from the page picture instead; a well-formed Devanagari layer is compared with one reading of the page in its script and kept only when they agree. The page's reading goes to "Scan readings to check"; the native layer is kept beside it, marked garbled. A script Vision does not read keeps the native text marked garbled, and the page needs review. The phone reader applies the same test (without the comparison) |
 | Interface language | **Does not change it.** Since CS3 the OCR languages come from the Mac's global language list (`InterfaceLanguage.systemLanguages`), not from the app's own `AppleLanguages`, so choosing French menus does not change which scripts a scan is read in |
-| Checked by | `LovableProgramTests.ocrLanguages` (English first, then supported Mac languages). Recognition accuracy per language is **not measured** |
+| Checked by | `LovableProgramTests.ocrLanguages`, `ReadingLanguageTests` (case language first; the wrong-language check and re-read on the corpus pictures), `GapReviewE08Tests.caseLanguageFirst`, `NativeTextLayerTests` (D3). Recognition accuracy per language is **not measured** beyond the format corpus (docs/evidence/format-coverage-2026-12-21) |
 
 ## 4. Transcribing recordings (speech, on this Mac)
 
 | | |
 |---|---|
 | Engine | Apple Speech, on-device only (SHIP_DECISIONS 2026-12-07: no cloud transcription) |
-| Language | The first of **this Mac's** preferred languages that can be transcribed on this Mac, else English (`SpeechTranscriber.recognizer`). One language per recording |
+| Language | Format coverage D8 (2026-12-21): **the case's country language first** (or the language chosen with "Read again in …"), then **this Mac's** preferred languages, then English — the first that can be transcribed on this Mac (`SpeechTranscriber.languageCandidates`). One language per recording; the language used is recorded, and a recording transcribed in a language nobody stated is marked so. The timecoded transcript is written as `asr` evidence and goes to "Scan readings to check" in five-minute pieces, where it can be read again in another language |
 | Interface language | **Does not change it** (same CS3 change as OCR) |
-| Checked by | Existing transcription suites; per-language accuracy **not measured** |
+| Checked by | `RecordingTranscriptReviewTests`, `GapReviewE08Tests.caseLanguageFirst`; per-language accuracy **not measured** |
 
 ## 5. Search
 
 | | |
 |---|---|
-| Exact search (FTS5) | Tokenizer `porter unicode61`: words are split on spaces and punctuation; stemming (search "pay" finds "paid") is **English only**. Languages written with spaces between words (German, Spanish, French, Italian, Portuguese, Hindi, Korean) are found by whole words and prefixes. **Chinese and Japanese text without spaces is not reliably found by a word inside a longer run** — not supported in this version |
+| Exact search (FTS5) | Tokenizer `porter unicode61`: words are split on spaces and punctuation; stemming (search "pay" finds "paid") is **English only**. Languages written with spaces between words (German, Spanish, French, Italian, Portuguese, Hindi, Korean) are found by whole words and prefixes. Format coverage D4 (2026-12-21, schema v239): **Chinese, Japanese, Korean, Thai and Lao text written without spaces is found by a word inside a longer run** — a second index (`chunks_cjk_fts`) holds each run as overlapping character pairs, and keyword and phrase searches use both indexes (a word of two or more characters is a phrase of its pairs; one character is a prefix). Not yet in the advanced search syntax or the whole-document fallback |
 | Meaning search (vectors) | The bundled BGE-small embedder is an English model: meaning search is **English only**; other languages are kept and keyword-searchable (multilingual retrieval is v2, `project_multilingual_v2`) |
 | Names, dates and amounts read from documents | Tuned for English; in other languages they may be missed (App Store listing, "WHAT IT READS") |
 | Interface language | Does not change search: the same query finds the same records in every interface language. The ⌘K palette (finding a screen, not a record) matches the translated and the English screen names |
-| Checked by | `LocalizationConceptTests.paletteInBothLanguages`; FTS behaviour per language **not measured** |
+| Checked by | `LocalizationConceptTests.paletteInBothLanguages`; `CJKSearchTests` (pairs, migration, triggers, scope, backup; all 16 Chinese and Japanese born-digital corpus files, 48/48 keys found by search); FTS behaviour for other languages **not measured** |
 
 ## 6. AI (optional, Online)
 

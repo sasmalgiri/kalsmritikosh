@@ -33,7 +33,7 @@ struct GapReviewE08Tests {
         #expect(!on.lines.contains { $0.contains("not among") })
     }
 
-    @Test("An English attachment is not limited; Japanese and Chinese phrases inside continuous text are")
+    @Test("An English attachment is not limited; Japanese and Chinese phrases inside continuous text are found (D4), meaning search still English")
     func englishAndCJK() {
         let en = EvidenceLanguage.status(name: "email.eml", sourceVersionID: UUID(), sample: Self.english, kind: .text,
                                          ocrLanguages: ["en-US"], speechLanguage: "en-US")
@@ -41,7 +41,20 @@ struct GapReviewE08Tests {
         let mixed = EvidenceLanguage.status(name: "memo.txt", sourceVersionID: UUID(), sample: Self.mixed, kind: .text,
                                             ocrLanguages: ["en-US"], speechLanguage: "en-US")
         #expect(mixed.hasCJKRun && mixed.searchLimited)
-        #expect(mixed.lines.contains { $0.contains("inside a longer") }, "a word inside a Japanese or Chinese run is not said to be at risk")
+        #expect(mixed.lines.contains { $0.contains("found by their characters") }, "D4: a word inside a Japanese or Chinese run is found by exact search")
+        #expect(mixed.lines.contains { $0.contains("Meaning search") }, "meaning search still reaches only English")
+    }
+
+    @Test("D2/D8: the case's country language comes first for scans and recordings; a recording in another language says it was read in the case's language first")
+    func caseLanguageFirst() {
+        let langs = VisionOCR.languages(system: ["en-GB", "de-DE"], confirmed: ["fr"], supported: ["en-US", "hi-IN", "de-DE", "fr-FR"],
+                                        caseLanguages: ReadingLanguages.forCountry("IN"))
+        #expect(langs == ["hi-IN", "en-US", "de-DE", "fr-FR"], "\(langs)")
+        let speech = SpeechTranscriber.languageCandidates(caseLanguages: ReadingLanguages.forCountry("IN"), system: ["en-GB"]).map(\.identifier)
+        #expect(speech.first == "hi-IN" && speech.contains("en-GB"), "\(speech)")
+        let rec = EvidenceLanguage.status(name: "call.m4a", sourceVersionID: UUID(), sample: Self.hindi, kind: .recording,
+                                          ocrLanguages: ["en-US"], speechLanguage: "en-US")
+        #expect(rec.lines.contains { $0.contains("case's language first") }, "\(rec.lines)")
     }
 
     @Test("The person's confirmation wins over detection, is kept by source, and adds the language to scan reading where Vision has it")
