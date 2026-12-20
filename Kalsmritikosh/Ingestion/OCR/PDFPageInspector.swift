@@ -131,6 +131,122 @@ nonisolated enum PDFPageInspector {
         return false
     }
 
+    // MARK: - Format coverage D3 (2026-12-21): text layers of complex scripts
+
+    /// What a page's native text layer needs before it is taken as the page's text.
+    enum NativeLayer: Equatable, Sendable {
+        /// Taken as it is (Latin, CJK, Cyrillic, … and a well-formed Arabic or Indic layer that cannot be checked).
+        case trusted
+        /// An Indic text layer: read the page in `language` and keep the native text only when the two agree.
+        case crossCheck(language: String)
+        /// The layer is broken: read the page from its picture in `language` (nil: no reader on this Mac reads the script —
+        /// the native text is kept, marked garbled, and the page needs review).
+        case broken(language: String?)
+    }
+
+    /// The Indic blocks (Devanagari … Malayalam) are laid out alike (ISCII): these offsets in each 128-point block are the
+    /// signs a broken shaping table drops first — the vowel sign i written before its consonant, ii, the vowel signs u and
+    /// uu written below, and the virama that forms conjuncts.
+    static let indicPositionalSigns: Set<UInt32> = [0x3F, 0x40, 0x41, 0x42, 0x4D]
+    /// At least this many Indic consonants with none of the positional signs is a broken layer (real Hindi, Bengali or Tamil
+    /// prose of this length always holds some — measured 2026-12-21: the corpus's Core Text Hindi PDF had 30 consonants and
+    /// none of them; the correct text has 14).
+    static let indicConsonantsWithoutSigns = 12
+    /// The share of character pairs a native Indic layer and its recognised reading must share to agree (Dice over scalar
+    /// bigrams of the script). Measured 2026-12-21 on the corpus Hindi PDF: the broken layer against the recognised page
+    /// 0.71; the correct text against the recognised page 1.0.
+    static let indicAgreement = 0.85
+
+    /// The Indic script block (its first code point) most of the text's Indic letters are in, when it holds at least three.
+    static func indicBlock(of text: String) -> UInt32? {
+        var counts: [UInt32: Int] = [:]
+        for s in text.unicodeScalars {
+            let v = s.value
+            if v >= 0x900 && v <= 0xD7F { counts[v & ~0x7F, default: 0] += 1 }
+        }
+        var best: (block: UInt32, count: Int)? = nil
+        for (block, count) in counts where count > (best?.count ?? 0) { best = (block, count) }
+        guard let best, best.count >= 3 else { return nil }
+        return best.block
+    }
+
+    /// Whether an Indic text layer has many consonants and none of the signs a broken shaping table drops.
+    static func indicSignsMissing(_ text: String, block: UInt32) -> Bool {
+        var consonants = 0
+        for s in text.unicodeScalars {
+            let v = s.value
+            guard v >= block && v < block + 0x80 else { continue }
+            let offset = v - block
+            if indicPositionalSigns.contains(offset) { return false }
+            // Consonants sit at offsets 0x15…0x39 in every Indic block.
+            if offset >= 0x15 && offset <= 0x39 { consonants += 1 }
+        }
+        return consonants >= indicConsonantsWithoutSigns
+    }
+
+    /// Whether an Arabic text layer was written from shaped glyphs (visual order, not logical text): presentation forms
+    /// beside dotless letters — the dots were separate glyphs and come back as ASCII fragments ("ٮ(", "ڡ.", "ٮ8").
+    static func arabicLayerLooksBroken(_ text: String) -> Bool {
+        let scalars = Array(text.unicodeScalars)
+        var forms = 0, dotless = 0, fragments = 0
+        for i in scalars.indices {
+            let v = scalars[i].value
+            if (v >= 0xFB50 && v <= 0xFDFF) || (v >= 0xFE70 && v <= 0xFEFC) { forms += 1 }
+            guard v == 0x66E || v == 0x66F || v == 0x6A1 else { continue }
+            dotless += 1
+            guard i + 1 < scalars.count else { continue }
+            let next = scalars[i + 1].value
+            let asciiLetter = (next >= 0x41 && next <= 0x5A) || (next >= 0x61 && next <= 0x7A)
+            if next > 0x20 && next < 0x7F && !asciiLetter { fragments += 1 }
+        }
+        return forms >= 2 && (fragments >= 1 || dotless >= 2)
+    }
+
+    /// What the page's native text layer needs (`supported`: the languages this Mac's reader reads).
+    static func nativeLayer(_ text: String, supported: Set<String>) -> NativeLayer {
+        if arabicLayerLooksBroken(text) {
+            return .broken(language: ReadingLanguages.visionCode("ar", supported: supported))
+        }
+        guard let block = indicBlock(of: text) else { return .trusted }
+        let language = ReadingLanguages.scriptLanguage(of: text).flatMap { ReadingLanguages.visionCode($0, supported: supported) }
+        if indicSignsMissing(text, block: block) { return .broken(language: language) }
+        guard let language else { return .trusted }
+        return .crossCheck(language: language)
+    }
+
+    /// Whether a native Indic layer and the page's recognised reading say the same (`indicAgreement`). A reading with no
+    /// letters of the script cannot judge the layer: it agrees.
+    static func indicLayersAgree(native: String, recognized: String) -> Bool {
+        let a = indicScalars(native), b = indicScalars(recognized)
+        guard b.count >= 2, a.count >= 2 else { return true }
+        return bigramDice(a, b) >= indicAgreement
+    }
+
+    static func indicScalars(_ text: String) -> [UInt32] {
+        var out: [UInt32] = []
+        for s in text.unicodeScalars where s.value >= 0x900 && s.value <= 0xD7F { out.append(s.value) }
+        return out
+    }
+
+    /// Dice coefficient over adjacent pairs (multiset).
+    static func bigramDice(_ a: [UInt32], _ b: [UInt32]) -> Double {
+        func pairs(_ x: [UInt32]) -> [UInt64: Int] {
+            var d: [UInt64: Int] = [:]
+            guard x.count >= 2 else { return d }
+            for i in 0..<(x.count - 1) {
+                let key: UInt64 = (UInt64(x[i]) << 32) | UInt64(x[i + 1])
+                d[key, default: 0] += 1
+            }
+            return d
+        }
+        let pa = pairs(a), pb = pairs(b)
+        var shared = 0
+        for (k, n) in pa { shared += min(n, pb[k] ?? 0) }
+        let total = (a.count - 1) + (b.count - 1)
+        guard total > 0 else { return 1 }
+        return 2.0 * Double(shared) / Double(total)
+    }
+
     /// Text reduced to lower-case letters and digits, for "the same words" comparisons.
     static func comparable(_ text: String) -> String {
         String(text.lowercased().unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) }.map(Character.init))

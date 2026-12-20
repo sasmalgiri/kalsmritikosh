@@ -228,6 +228,14 @@ public nonisolated struct PDFLoader: Ingestor {
         // scanned body under a typed heading, a stamp) are recognised, and only lines the native text does not already
         // hold in the same place are added — never a duplicate amount; a different reading of the same place is kept,
         // labelled, beside the native text for review.
+        #if canImport(AppKit) && canImport(Vision)
+        // D3 (2026-12-21) — a broken Hindi or Arabic text layer (or an Indic layer the page's reading in its script does
+        // not confirm) is replaced by the page's reading; the native text follows it, labelled, never dropped.
+        if !nativeText.isEmpty, let replaced = await brokenLayerReading(page, index: index, native: nativeText, ocr: ocr) {
+            let text = replaced.text + "\n[The page's own text layer, which reads differently:] " + nativeText
+            return PageRead(text: text, ocrUsed: true, failedRecognitions: replaced.failed)
+        }
+        #endif
         if !nativeText.isEmpty && !PDFPageInspector.looksImplausible(nativeText) {
             #if canImport(AppKit)
             var probe = PDFStructuralParser.PageRead(native: nativeText, nativeParagraphs: [])
@@ -270,6 +278,34 @@ public nonisolated struct PDFLoader: Ingestor {
         #else
         return PageRead(text: nativeText, ocrUsed: false, failedRecognitions: 0)
         #endif
+    }
+    #endif
+
+    #if canImport(AppKit) && canImport(PDFKit) && canImport(Vision)
+    /// D3 — the page's reading in the script of its text layer when that layer is broken, or (an Indic layer) when the
+    /// reading does not confirm it; nil when the native layer stands (trusted, confirmed, no reader for its script, or the
+    /// reading found no text).
+    static func brokenLayerReading(_ page: PDFPage, index: Int, native: String, ocr: any OCREngine) async -> (text: String, failed: Int)? {
+        let layer = PDFPageInspector.nativeLayer(native, supported: PDFStructuralParser.readerLanguages)
+        let language: String
+        var crossCheck = false
+        switch layer {
+        case .trusted, .broken(language: nil):
+            return nil
+        case .crossCheck(let l):
+            language = l
+            crossCheck = true
+        case .broken(language: let l?):
+            language = l
+        }
+        let tally = VisionPerform.Tally()
+        let languages = [language] + ReadingLanguages.caseLanguages
+        let recognised = await VisionPerform.tallying(tally) { () async -> String in
+            await ReadingLanguages.reading(in: languages) { await renderAndOCR(page: page, index: index, ocr: ocr) }
+        }
+        guard recognised.rangeOfCharacter(from: .alphanumerics) != nil else { return nil }
+        if crossCheck && PDFPageInspector.indicLayersAgree(native: native, recognized: recognised) { return nil }
+        return (recognised, tally.failed)
     }
     #endif
 

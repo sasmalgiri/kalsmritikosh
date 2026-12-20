@@ -38,7 +38,9 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
     /// scanned PDF exactly once (bytes re-verified; changed output activated only if not worse).
     // Unified path IN-15 (owner 2026-11-22, round 2) — not tested yet. Bumped (logistics rows on scanned tables) so older PDFs refresh.
     // W3 (2026-12-18) — bumped again: picture areas under native text are read and pages carry outcomes.
-    public nonisolated var parserVersion: String { ProductModuleFlags.isEnabled(.ocrUpgrade) ? "5" : "4" }
+    // D3 (2026-12-21) — bumped (to numbers neither setting used before): Hindi and Arabic text layers are checked, and a
+    // broken one is read from the page picture, so PDFs read before are read again once.
+    public nonisolated var parserVersion: String { ProductModuleFlags.isEnabled(.ocrUpgrade) ? "7" : "6" }
 
     private let ocr: any OCREngine
 
@@ -189,6 +191,19 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
                         ordinal += 1
                     }
                 }
+                if read.keepsBrokenNative && !native.isEmpty {
+                    // D3 — the broken text layer, kept (ranked garbled) beside the reading that replaces it.
+                    var keptAttributes = fixed
+                    keptAttributes["readingRole"] = AnyCodable(.string("brokenTextLayer"))
+                    blocks.append(EvidenceBlock(
+                        documentID: documentID, sourceVersionID: sourceVersionID, ordinal: ordinal,
+                        kind: .paragraph, rawText: native,
+                        locator: SourceLocator(page: pageNumber, paragraphIndex: Self.paragraphize(ocrText).count),
+                        extractionMethod: .native, extractionConfidence: ReadingConfidenceBasis.garbledTextKept,
+                        attributes: keptAttributes
+                    ))
+                    ordinal += 1
+                }
             } else if !native.isEmpty {
                 // OCR failed too — keep the (garbled) native text so the page is
                 // at least tracked and never silently dropped, flagged low.
@@ -256,11 +271,41 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
         var detail: String?
         /// D2 — what the page's recognised text was read in (`OCRLanguageReport.attributes`; empty when nothing was).
         var languageAttributes: [String: AnyCodable] = [:]
+        /// D3 — the page's native layer was broken (or disagreed with the page's reading): the recognised text stands for the
+        /// page, and the native text is kept beside it, marked garbled, never dropped.
+        var keepsBrokenNative = false
     }
 
     #if canImport(PDFKit)
     static func readPage(_ page: PDFPage, ocr: any OCREngine) async -> PageRead {
         let native = page.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        // D3 (2026-12-21) — a Hindi or Arabic text layer can be extracted broken (dropped vowel signs, shaped Arabic
+        // glyphs) and still look plausible. An Indic layer is checked against one reading of the page in its script; a
+        // broken layer is read from the page picture (whose reading goes to review) and the native text is kept beside it.
+        var layer = PDFPageInspector.NativeLayer.trusted
+        if !native.isEmpty { layer = PDFPageInspector.nativeLayer(native, supported: Self.readerLanguages) }
+        #if canImport(AppKit)
+        if case .crossCheck(let language) = layer {
+            let checked = await recognizeWholePage(page, native: native, ocr: ocr, language: language)
+            if PDFPageInspector.indicLayersAgree(native: native, recognized: checked.ocrText) {
+                layer = .trusted
+            } else {
+                return brokenLayerRead(checked, native: native)
+            }
+        }
+        if case .broken(let language?) = layer {
+            let recognised = await recognizeWholePage(page, native: native, ocr: ocr, language: language)
+            if !recognised.ocrText.isEmpty || !recognised.ocrGrid.isEmpty { return brokenLayerRead(recognised, native: native) }
+            return recognised
+        }
+        #endif
+        if case .broken(nil) = layer {
+            // No reader on this Mac reads the script: the native text is kept, marked garbled, for a person to check.
+            var read = PageRead(native: native, nativeParagraphs: nil)
+            read.outcome = .garbledUnresolved
+            read.detail = "noReaderForScript"
+            return read
+        }
         // W3 — the plausibility check applies to short text too (a heading of a few words can be garbled).
         if !native.isEmpty && !PDFPageInspector.looksImplausible(native) {
             // PAR-004 — resolve each paragraph's page-region box for exact-highlight
@@ -277,13 +322,48 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
             #endif
             return read
         }
-        var read = PageRead(native: native, nativeParagraphs: nil, methods: [])
         #if canImport(AppKit)
+        return await recognizeWholePage(page, native: native, ocr: ocr, language: nil)
+        #else
+        var read = PageRead(native: native, nativeParagraphs: nil, methods: [])
+        read.outcome = native.isEmpty ? .recognitionSkipped : .garbledUnresolved
+        read.detail = native.isEmpty ? "noRecognizerOnThisPlatform" : nil
+        return read
+        #endif
+    }
+
+    /// D3 — the languages this Mac's page reader reads (a script it does not read cannot be checked or re-read).
+    static var readerLanguages: Set<String> {
+        #if canImport(Vision)
+        return VisionOCR.supportedLanguages
+        #else
+        return []
+        #endif
+    }
+
+    /// D3 — a page whose native layer is broken (or disagrees with the page's reading): the reading is the page's text
+    /// (its blocks are recognised text, registered for review), and the native layer is kept beside it, marked garbled.
+    static func brokenLayerRead(_ recognised: PageRead, native: String) -> PageRead {
+        var read = recognised
+        read.keepsBrokenNative = true
+        read.detail = "brokenTextLayer"
+        return read
+    }
+
+    #if canImport(AppKit)
+    /// The page rendered and recognised as a whole (no usable native layer). `language`: read in this language first (D3:
+    /// the script of the page's own text layer), then the case's and this Mac's languages.
+    static func recognizeWholePage(_ page: PDFPage, native: String, ocr: any OCREngine, language: String?) async -> PageRead {
+        var read = PageRead(native: native, nativeParagraphs: nil, methods: [])
         // N8 — this page's own recognitions, not the process-wide count.
         let pageTally = VisionPerform.Tally()
         let languageReport = OCRLanguageReport()
-        let result = await OCRLanguageReport.collecting(languageReport) {
-            await VisionPerform.tallying(pageTally) { await renderAndOCR(page: page, ocr: ocr) }
+        let languages: [String] = language.map { [$0] + ReadingLanguages.caseLanguages } ?? []
+        let result: PageRecognition = await OCRLanguageReport.collecting(languageReport) {
+            await VisionPerform.tallying(pageTally) { () async -> PageRecognition in
+                if languages.isEmpty { return await renderAndOCR(page: page, ocr: ocr) }
+                return await ReadingLanguages.reading(in: languages) { await renderAndOCR(page: page, ocr: ocr) }
+            }
         }
         read.languageAttributes = languageReport.attributes
         read.ocrText = result.text
@@ -307,14 +387,9 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
                 && (PDFPageInspector.inkFraction(page: page, excluding: []) ?? 1) <= 0.0002
             read.outcome = blank ? .emptyPage : .noTextDetected
         }
-        #else
-        read.outcome = native.isEmpty ? .recognitionSkipped : .garbledUnresolved
-        read.detail = native.isEmpty ? "noRecognizerOnThisPlatform" : nil
-        #endif
         return read
     }
 
-    #if canImport(AppKit)
     /// W3 — a page with plausible native text: find picture areas the text does not cover (or, for sparse text, drawn
     /// content outside it), recognise each area with its own orientation search, and keep only what the native text
     /// does not already hold in the same place.
@@ -430,7 +505,9 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
     /// Mirrors the legacy PDFLoader render path; a tabular grid is appended when
     /// the page is genuinely a table.
     /// W3: `rendered` is false when the page could not be rendered or staged (a render failure, not a blank page).
-    private static func renderAndOCR(page: PDFPage, ocr: any OCREngine) async -> (text: String, grid: [[String]], rendered: Bool) {
+    typealias PageRecognition = (text: String, grid: [[String]], rendered: Bool)
+
+    private static func renderAndOCR(page: PDFPage, ocr: any OCREngine) async -> PageRecognition {
         let bounds = page.bounds(for: .mediaBox)
         let scale: CGFloat = ProductModuleFlags.isEnabled(.ocrUpgrade) ? 300.0 / 72.0 : 2.0
         let size = NSSize(width: bounds.width * scale, height: bounds.height * scale)

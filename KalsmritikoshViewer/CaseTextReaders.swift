@@ -245,11 +245,18 @@ nonisolated struct CaseLocalReader: CaseTextReader {
         guard !wanted.isEmpty else { return [] }
         var native: [CaseReadSegment] = []
         var missing: [Int] = []
+        // D3 — a page whose text layer is broken is read in its script's language when no evidence language was chosen.
+        var scriptLanguage: [Int: String] = [:]
         for n in wanted {
             let text = (doc.page(at: n - 1)?.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             // A page with no text, too little text to be the whole page (a heading over a scan) or garbled text is read
             // from its picture instead — the whole page, so nothing on it is taken from two places.
             if Self.suspect(text) { missing.append(n); continue }
+            if let broken = Self.brokenTextLayerLanguage(text) {
+                scriptLanguage[n] = broken
+                missing.append(n)
+                continue
+            }
             for para in text.components(separatedBy: "\n") where !para.trimmingCharacters(in: .whitespaces).isEmpty {
                 native.append(CaseReadSegment(locator: .page, start: Double(n), end: Double(n), text: para))
             }
@@ -267,7 +274,8 @@ nonisolated struct CaseLocalReader: CaseTextReader {
             defer { try? FileManager.default.removeItem(at: image) }
             var r: CaseReadResult
             if Self.render(page, to: image) {
-                let read = await recognizer.recognize(image, language: language)
+                let pageLanguage = language == "und" ? (scriptLanguage[n] ?? language) : language
+                let read = await recognizer.recognize(image, language: pageLanguage)
                 r = CaseReadResult(method: "ocr", status: read.status, reason: read.reason,
                                    segments: read.segments.map { CaseReadSegment(locator: .page, start: Double(n), end: Double(n), text: $0.text) })
                 r.uncertain = read.uncertain
@@ -293,6 +301,42 @@ nonisolated struct CaseLocalReader: CaseTextReader {
         let meaningful = scalars.filter { CharacterSet.alphanumerics.contains($0) }.count
         let broken = scalars.filter { $0 == "\u{FFFD}" || (CharacterSet.controlCharacters.contains($0) && $0 != "\n" && $0 != "\t" && $0 != "\r") }.count
         return meaningful < 16 || broken * 10 > scalars.count
+    }
+
+    /// Format coverage D3 (2026-12-21) — a PDF text layer extracted broken: Arabic written from shaped glyphs (presentation
+    /// forms beside dotless letters whose dots came back as ASCII fragments, "ٮ(", "ڡ."), or Hindi, Bengali, Tamil … with
+    /// many consonants and none of the vowel signs and viramas a broken shaping table drops. The same test as the Mac's
+    /// `PDFPageInspector` (without its cross-check reading). Returns the script's language ("ar", "hi", "bn" …) to read
+    /// the page in; nil when the layer is not seen as broken.
+    static func brokenTextLayerLanguage(_ text: String) -> String? {
+        let scalars = Array(text.unicodeScalars)
+        var forms = 0, dotless = 0, fragments = 0
+        var indic: [UInt32: Int] = [:]
+        for i in scalars.indices {
+            let v = scalars[i].value
+            if v >= 0x900 && v <= 0xD7F { indic[v & ~0x7F, default: 0] += 1 }
+            if (v >= 0xFB50 && v <= 0xFDFF) || (v >= 0xFE70 && v <= 0xFEFC) { forms += 1 }
+            guard v == 0x66E || v == 0x66F || v == 0x6A1 else { continue }
+            dotless += 1
+            guard i + 1 < scalars.count else { continue }
+            let next = scalars[i + 1].value
+            let asciiLetter = (next >= 0x41 && next <= 0x5A) || (next >= 0x61 && next <= 0x7A)
+            if next > 0x20 && next < 0x7F && !asciiLetter { fragments += 1 }
+        }
+        if forms >= 2 && (fragments >= 1 || dotless >= 2) { return "ar" }
+        var block: UInt32 = 0, most = 0
+        for (b, n) in indic where n > most { block = b; most = n }
+        guard most >= 3 else { return nil }
+        var consonants = 0
+        for s in scalars where s.value >= block && s.value < block + 0x80 {
+            let offset = s.value - block
+            if [0x3F, 0x40, 0x41, 0x42, 0x4D].contains(offset) { return nil }
+            if offset >= 0x15 && offset <= 0x39 { consonants += 1 }
+        }
+        guard consonants >= 12 else { return nil }
+        let languages: [UInt32: String] = [0x900: "hi", 0x980: "bn", 0xA00: "pa", 0xA80: "gu", 0xB00: "or", 0xB80: "ta",
+                                           0xC00: "te", 0xC80: "kn", 0xD00: "ml"]
+        return languages[block]
     }
 
     #if canImport(PDFKit)
@@ -343,7 +387,8 @@ nonisolated struct CaseLocalReader: CaseTextReader {
         return CaseReadResult(method: "plainText", status: .read, reason: nil, segments: out)
     }
 
-    /// A PDF's own text, page by page. Pages without text are named (partly read) — they may need a scan reading.
+    /// A PDF's own text, page by page. Pages without text are named (partly read) — they may need a scan reading. A page
+    /// whose text layer is broken (D3) is not taken as read either: it needs its picture read.
     static func pdfText(_ data: Data) -> CaseReadResult {
         #if canImport(PDFKit)
         guard let doc = PDFDocument(data: data) else { return .notRead("pdfText", .failed) }
@@ -351,7 +396,7 @@ nonisolated struct CaseLocalReader: CaseTextReader {
         var empty = 0
         for i in 0..<doc.pageCount {
             let text = (doc.page(at: i)?.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            if text.isEmpty { empty += 1; continue }
+            if text.isEmpty || brokenTextLayerLanguage(text) != nil { empty += 1; continue }
             for para in text.components(separatedBy: "\n") where !para.trimmingCharacters(in: .whitespaces).isEmpty {
                 out.append(CaseReadSegment(locator: .page, start: Double(i + 1), end: Double(i + 1), text: para))
             }
