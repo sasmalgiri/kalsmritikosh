@@ -161,12 +161,24 @@ struct ScanReadingReviewTests {
         let m = Self.model(r, caseID, versions: [scan.version]) { _ in ScanReviewOriginal(data: pdf, type: .pdf, fileName: "scan.pdf") }
         await m.load()
         await m.reviewNext()
-        let view = ScanReadingReviewScreen(model: m).frame(width: 900, height: 600)
-        let renderer = ImageRenderer(content: view)
-        renderer.scale = 1
-        let image = try #require(renderer.cgImage)
-        #expect(image.width == 900 && image.height == 600)
+        let image = try #require(Self.renderInWindow(ScanReadingReviewScreen(model: m), size: CGSize(width: 900, height: 600)))
+        #expect(image.pixelsWide >= 900 && image.pixelsHigh >= 600)
         #expect(ScanReadingReviewScreen.readingTitle(.unverified) == "Scan reading · Unverified")
+    }
+
+    /// The screen as the app shows it: hosted in an off-screen window and drawn into a bitmap (ImageRenderer cannot tear
+    /// down a screen holding AppKit text fields).
+    static func renderInWindow<V: View>(_ view: V, size: CGSize) -> NSBitmapImageRep? {
+        let host = NSHostingView(rootView: view.frame(width: size.width, height: size.height))
+        host.frame = CGRect(origin: .zero, size: size)
+        let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        defer { window.contentView = nil; window.close() }
+        guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return nil }
+        host.cacheDisplay(in: host.bounds, to: rep)
+        return rep
     }
 
     static func onePagePDF() -> Data {

@@ -11,9 +11,15 @@
 //  its reason), then approves that exact revision with a fresh operation id kept across retries of the same attempt — a
 //  double click or a retry after a failure never decides twice, and a failure keeps the typed text.
 //
-//  Not built here because the repository has no record for them (W2): region ↔ text links, "Add missed text", "Remove
-//  spurious text", crossed-out / unclear marks as records, "Request better copy" and "No readable text". The unresolved
-//  marks counted are the reading's own bracketed marks ([illegible], [uncertain …], [inaudible]) left in the text.
+//  Region marking (owner 2026-12-20): the machine-read lines whose places the reader recorded are shown on the page and
+//  linked both ways with the reading (select a line box → its text is selected; put the caret in a line → its box lights);
+//  the reviewer draws a region (or picks a line) and marks it "missed text" (the words are added), "spurious text" (the
+//  words are removed, with a reason), "crossed out" or "unclear". The marks are saved with the reviewer's revision and
+//  recorded, as digests, in the approval; an unresolved crossed-out or unclear mark blocks approval (re-counted by the
+//  repository), like the reading's own bracketed marks ([illegible], [uncertain …], [inaudible]). Where no line places are
+//  known the page is shown whole and the reviewer locates the text — no highlight is invented.
+//  "Request a better copy" makes the case evidence request (prefilled) and holds the page in one transaction; a copy
+//  received against it is offered for review. "No readable text on this page" records the page as checked with no text.
 //
 
 import AppKit
@@ -34,7 +40,7 @@ final class ScanReadingReviewModel {
 
     /// Where a page stands in review.
     enum State: Hashable {
-        case unverified, legacyUnverified, approved, onHold(reason: String)
+        case unverified, legacyUnverified, approved, onHold(reason: String), noReadableText
 
         var label: String {
             switch self {
@@ -42,6 +48,7 @@ final class ScanReadingReviewModel {
             case .legacyUnverified: return String(localized: "Legacy, unverified", bundle: L10n.bundle)
             case .approved: return String(localized: "Approved", bundle: L10n.bundle)
             case .onHold: return String(localized: "On hold", bundle: L10n.bundle)
+            case .noReadableText: return String(localized: "Checked: no readable text", bundle: L10n.bundle)
             }
         }
         var symbol: String {
@@ -50,6 +57,7 @@ final class ScanReadingReviewModel {
             case .legacyUnverified: return "clock.badge.questionmark"
             case .approved: return "checkmark.seal"
             case .onHold: return "pause.circle"
+            case .noReadableText: return "text.badge.xmark"
             }
         }
         /// Waiting for a person's check (not approved and not held).
@@ -62,6 +70,10 @@ final class ScanReadingReviewModel {
         let revision: TranscriptionRevision?
         let state: State
         let documentName: String
+        /// What the page's current hold recorded (no readable text, or a better copy requested).
+        var outcome: TranscriptionPageOutcome? = nil
+        /// Copies received against the page's better-copy request (newest first).
+        var receivedCopies: [TranscriptionDraftReader.ReceivedCopy] = []
         var id: UUID { occurrence.id }
 
         var pageLabel: String { ScanReadingReviewModel.spanLabel(occurrence.span) }
@@ -99,6 +111,31 @@ final class ScanReadingReviewModel {
     private(set) var pageImage: NSImage?
     private(set) var pageNote: String?
 
+    // Region marking.
+    /// The machine-read lines of the page with a recorded place (empty: the places are not known).
+    private(set) var lineRegions: [TranscriptionLineRegion] = []
+    /// The page's size in points (a PDF page), for line boxes kept in page space.
+    private(set) var pageSize: CGSize?
+    /// The reviewer's marks on this page (saved with the revision when the page is approved).
+    private(set) var marks: [TranscriptionRegionMark] = []
+    /// The region the reviewer drew and has not marked yet.
+    private(set) var pendingRegion: TranscriptionRegion?
+    private(set) var selectedLineID: String?
+    private(set) var selectedMarkID: UUID?
+    /// The editor's selection (the caret when empty), as the editor reports it.
+    var editorSelection = NSRange(location: 0, length: 0)
+    /// A request for the editor to select and show a range (a new token each time).
+    private(set) var editorFocus: (range: NSRange, token: UUID)?
+    /// The words of a mark being made (missed text: the words to add; spurious / crossed out / unclear: optional when a
+    /// line or the editor's selection gives them) and its reason.
+    var markText = ""
+    var markReason = ""
+    /// The words a crossed-out or unclear mark resolves to.
+    var resolutionText = ""
+    /// The better-copy request's description (prefilled, editable).
+    var copyRequestText = ""
+    var noTextReason = ""
+
     /// One approval attempt: the reviewer's saved revision and the operation id, reused while the text is unchanged.
     struct Attempt: Equatable {
         let operationID: UUID
@@ -109,6 +146,8 @@ final class ScanReadingReviewModel {
     private(set) var attempt: Attempt?
     /// One hold / withdraw attempt, reused for a retry of the same request.
     private var decisionAttempt: (operationID: UUID, occurrenceID: UUID, action: TranscriptionDecisionAction, reason: String, base: Int)?
+    /// One no-readable-text / better-copy attempt, reused for a retry of the same request.
+    private var outcomeAttempt: (operationID: UUID, occurrenceID: UUID, kind: TranscriptionPageOutcomeKind, base: Int)?
     @ObservationIgnored private var cachedOriginal: (version: UUID, file: ScanReviewOriginal)?
     @ObservationIgnored private var shownOriginals: Set<UUID> = []
 
@@ -155,6 +194,14 @@ final class ScanReadingReviewModel {
         }
         do {
             let items = try await drafts.queue(caseID: caseID, actor: actor)
+            var outcomes: [UUID: TranscriptionPageOutcome] = [:]
+            var copies: [UUID: [TranscriptionDraftReader.ReceivedCopy]] = [:]
+            do {
+                outcomes = try await review.pageOutcomes(caseID: caseID)
+                copies = try await drafts.receivedCopies(caseID: caseID, actor: actor)
+            } catch {
+                KalsmritikoshLog.ui.error("Scan review: page outcomes unreadable: \(String(describing: error), privacy: .public)")
+            }
             let names: [UUID: String]
             do { names = try await objects.sourceFilenames(for: Set(items.compactMap(\.occurrence.objectID))) } catch {
                 KalsmritikoshLog.ui.error("Scan review: document names unreadable: \(String(describing: error), privacy: .public)")
@@ -163,15 +210,18 @@ final class ScanReadingReviewModel {
             var out: [Row] = []
             for item in items {
                 var state: State = item.newestRevision?.state == .legacyUnverified ? .legacyUnverified : .unverified
+                var outcome: TranscriptionPageOutcome?
                 if item.isApproved {
                     state = .approved
                 } else if item.occurrence.generation > 0,
                           let last = try await review.decisions(occurrenceID: item.occurrence.id).last, last.action == .hold {
-                    state = .onHold(reason: last.reason)
+                    outcome = outcomes[last.id]
+                    state = outcome?.kind == .noReadableText ? .noReadableText : .onHold(reason: last.reason)
                 }
                 let name = item.occurrence.objectID.flatMap { names[$0] }
                     ?? String(localized: "A document", bundle: L10n.bundle)
-                out.append(Row(occurrence: item.occurrence, revision: item.newestRevision, state: state, documentName: name))
+                out.append(Row(occurrence: item.occurrence, revision: item.newestRevision, state: state, documentName: name, outcome: outcome,
+                               receivedCopies: outcome?.kind == .betterCopyRequested ? copies[item.occurrence.id] ?? [] : []))
             }
             rows = out
             loadError = nil
@@ -194,8 +244,18 @@ final class ScanReadingReviewModel {
         withdrawReason = ""
         attempt = nil
         decisionAttempt = nil
+        outcomeAttempt = nil
         editorText = selected?.revision?.text ?? ""
+        marks = selected?.revision?.regions ?? []
+        pendingRegion = nil
+        selectedLineID = nil
+        selectedMarkID = nil
+        markText = ""; markReason = ""; resolutionText = ""; noTextReason = ""
+        editorSelection = NSRange(location: 0, length: 0)
+        editorFocus = nil
+        copyRequestText = selected.map(Self.copyRequestDescription) ?? ""
         await loadPage()
+        await loadLines()
     }
 
     /// The first page waiting for review (or the first page).
@@ -215,10 +275,10 @@ final class ScanReadingReviewModel {
 
     // MARK: Decisions
 
-    /// The editor holds text other than the reading shown.
-    var edited: Bool { editorText != (selected?.revision?.text ?? "") }
-    /// The reading's own unresolved marks left in the editor's text.
-    var unresolvedMarks: Int { Self.unresolvedMarks(in: editorText) }
+    /// The editor holds text other than the reading shown (or the reviewer marked regions).
+    var edited: Bool { editorText != (selected?.revision?.text ?? "") || marks != (selected?.revision?.regions ?? []) }
+    /// The reading's own unresolved marks left in the editor's text, and the reviewer's unresolved crossed-out or unclear marks.
+    var unresolvedMarks: Int { Self.unresolvedMarks(in: editorText) + marks.filter(\.blocksApproval).count }
 
     var canApprove: Bool {
         guard let row = selected, !busy, confirmed,
@@ -237,7 +297,9 @@ final class ScanReadingReviewModel {
         let text = editorText
         do {
             let current: Attempt
-            if let a = attempt, a.occurrenceID == row.id, a.revision.text == text, a.baseGeneration == row.occurrence.generation {
+            let regions = marks
+            if let a = attempt, a.occurrenceID == row.id, a.revision.text == text, a.revision.regions == regions,
+               a.baseGeneration == row.occurrence.generation {
                 current = a
             } else {
                 let shown = row.revision?.text ?? ""
@@ -246,8 +308,10 @@ final class ScanReadingReviewModel {
                     original: shown, replacement: text,
                     reason: reason.isEmpty ? String(localized: "Corrected against the original page", bundle: L10n.bundle) : reason)]
                 let saved = try await review.saveRevision(caseID: caseID, occurrenceID: row.id, text: text, parentRevisionID: row.revision?.id,
-                                                          language: row.revision?.language, method: .reviewer, edits: edits,
-                                                          pageChecked: true, unresolvedCount: Self.unresolvedMarks(in: text), actor: actor)
+                                                          language: row.revision?.language, method: .reviewer, edits: edits, regions: regions,
+                                                          pageChecked: true,
+                                                          unresolvedCount: Self.unresolvedMarks(in: text) + regions.filter(\.blocksApproval).count,
+                                                          actor: actor)
                 current = Attempt(operationID: UUID(), occurrenceID: row.id, revision: saved, baseGeneration: row.occurrence.generation)
                 attempt = current
             }
@@ -266,6 +330,299 @@ final class ScanReadingReviewModel {
     }
 
     func hold() async { await decide(.hold, reason: holdReason) }
+
+    /// "No readable text on this page": the page was checked (the whole-page check is required) and holds no readable
+    /// text. Not an approval of text — the page stays out of the case's text, shown as "Checked: no readable text".
+    var canRecordNoText: Bool {
+        guard let row = selected, !busy, confirmed else { return false }
+        return row.state != .approved && row.state != .noReadableText
+    }
+
+    func recordNoReadableText() async {
+        guard let row = selected, canRecordNoText else { return }
+        let typed = noTextReason.trimmingCharacters(in: .whitespacesAndNewlines)
+        let reason = typed.isEmpty ? String(localized: "No readable text on this page", bundle: L10n.bundle) : typed
+        await decideOutcome(row, kind: .noReadableText) { [review, caseID, actor] op in
+            _ = try await review.recordNoReadableText(TranscriptionWithdrawalRequest(
+                operationID: op, caseID: caseID, occurrenceID: row.id, action: .hold, baseGeneration: row.occurrence.generation,
+                actor: actor, role: Self.role, reason: reason))
+        }
+        if error == nil { notice = String(localized: "Recorded: checked, no readable text. This page adds no text to the case.", bundle: L10n.bundle) }
+    }
+
+    /// "Request a better copy": the case's evidence request for this page (the description prefilled, editable) and the
+    /// page put on hold until a better copy arrives — one transaction.
+    var canRequestBetterCopy: Bool {
+        guard let row = selected, !busy else { return false }
+        return row.state != .approved && row.outcome?.kind != .betterCopyRequested
+            && !copyRequestText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    func requestBetterCopy() async {
+        guard let row = selected, canRequestBetterCopy else { return }
+        let description = copyRequestText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let item = String(localized: "\(row.documentName), \(row.pageLabel)", bundle: L10n.bundle)
+        let reason = String(localized: "Waiting for a better copy — the scan is unreadable", bundle: L10n.bundle)
+        await decideOutcome(row, kind: .betterCopyRequested) { [review, caseID, actor] op in
+            _ = try await review.requestBetterCopy(
+                TranscriptionWithdrawalRequest(operationID: op, caseID: caseID, occurrenceID: row.id, action: .hold,
+                                               baseGeneration: row.occurrence.generation, actor: actor, role: Self.role, reason: reason),
+                details: EvidenceRequestDetails(description: description, items: [EvidenceRequestItemSpec(label: item)]))
+        }
+        if error == nil {
+            notice = String(localized: "Better copy requested — the request is in the case's evidence requests; this page is on hold until a copy arrives.", bundle: L10n.bundle)
+        }
+    }
+
+    private func decideOutcome(_ row: Row, kind: TranscriptionPageOutcomeKind, _ write: (UUID) async throws -> Void) async {
+        busy = true
+        error = nil
+        notice = nil
+        defer { busy = false }
+        let op: UUID
+        if let d = outcomeAttempt, d.occurrenceID == row.id, d.kind == kind, d.base == row.occurrence.generation {
+            op = d.operationID
+        } else {
+            op = UUID()
+            outcomeAttempt = (op, row.id, kind, row.occurrence.generation)
+        }
+        do {
+            try await write(op)
+            let text = editorText
+            await load(register: false)
+            await select(row.id)
+            editorText = text
+        } catch {
+            KalsmritikoshLog.ui.error("Scan review: \(kind.rawValue, privacy: .public) not saved: \(String(describing: error), privacy: .public)")
+            self.error = Self.message(error)
+        }
+    }
+
+    /// "Review the new copy": the copy received against the page's request is offered to the case's reviewers (its
+    /// machine readings registered) and its page with the same number — or its first page waiting — is opened.
+    func reviewReceivedCopy() async {
+        guard let row = selected, let copy = row.receivedCopies.first else { return }
+        busy = true
+        error = nil
+        notice = nil
+        var objectsOfCopy: [UUID] = copy.objectID.map { [$0] } ?? []
+        do {
+            if objectsOfCopy.isEmpty {
+                objectsOfCopy = try await objects.sourceVersionsByObject(inSourceVersionIDs: [copy.sourceVersionID]).keys.sorted { $0.uuidString < $1.uuidString }
+            }
+            for object in objectsOfCopy {
+                try await review.registerPendingReadings(caseID: caseID, objectID: object, sourceVersionID: copy.sourceVersionID)
+            }
+        } catch {
+            KalsmritikoshLog.ui.error("Scan review: received copy not registered: \(String(describing: error), privacy: .public)")
+            self.error = Self.message(error)
+        }
+        busy = false
+        await load(register: false)
+        let ofCopy = rows.filter { $0.occurrence.sourceVersionID == copy.sourceVersionID }
+        if let target = ofCopy.first(where: { $0.occurrence.span == row.occurrence.span }) ?? ofCopy.first(where: { $0.state.awaiting }) ?? ofCopy.first {
+            await select(target.id)
+            notice = String(localized: "The new copy — compare it with the reading and approve it. The earlier page stays on hold.", bundle: L10n.bundle)
+        } else if error == nil {
+            notice = String(localized: "The new copy has no page waiting for a check: its text may need no check, or it has not been read yet. Open it from the case's documents.", bundle: L10n.bundle)
+        }
+    }
+
+    static func copyRequestDescription(_ row: Row) -> String {
+        let span = row.occurrence.span
+        if span.kind == .page, span.end <= span.start {
+            return String(localized: "Better copy of \(row.documentName), page \(Int(span.start)) — the scan is unreadable", bundle: L10n.bundle)
+        }
+        return String(localized: "Better copy of \(row.documentName), \(row.pageLabel) — the scan is unreadable", bundle: L10n.bundle)
+    }
+
+    // MARK: Region marking
+
+    /// One line the machine read, with its region on the page as shown.
+    struct LineBox: Identifiable, Hashable {
+        let id: String
+        let text: String
+        let region: TranscriptionRegion
+    }
+
+    /// The page's machine-read lines with a known place (empty: no place recorded — the reviewer locates the text).
+    var lineBoxes: [LineBox] {
+        lineRegions.compactMap { l in l.region(pageSize: pageSize).map { LineBox(id: l.id, text: l.text, region: $0) } }
+    }
+
+    private func loadLines() async {
+        lineRegions = []
+        guard let row = selected else { return }
+        do {
+            let lines = try await drafts.lineRegions(caseID: caseID, occurrence: row.occurrence, actor: actor)
+            guard selectedID == row.id else { return }
+            lineRegions = lines
+        } catch {
+            KalsmritikoshLog.ui.error("Scan review: line places unreadable: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    /// The reviewer drew a rectangle (normalised, top-left). A tap (an empty rectangle) selects the line or mark under it.
+    func drewRegion(_ region: TranscriptionRegion) {
+        if region.isEmpty {
+            let px = region.x, py = region.y
+            if let mark = marks.last(where: { $0.region?.contains(x: px, y: py) == true }) {
+                selectMark(mark.id)
+            } else if let line = lineBoxes.first(where: { $0.region.contains(x: px, y: py) }) {
+                selectLine(line.id)
+            } else {
+                pendingRegion = nil; selectedLineID = nil; selectedMarkID = nil
+            }
+            return
+        }
+        pendingRegion = region
+        selectedLineID = nil
+        selectedMarkID = nil
+    }
+
+    func clearPendingRegion() { pendingRegion = nil }
+
+    /// A line box chosen: its text is selected in the reading (when the reading holds it).
+    func selectLine(_ id: String) {
+        selectedLineID = id
+        selectedMarkID = nil
+        pendingRegion = nil
+        guard let line = lineBoxes.first(where: { $0.id == id }) else { return }
+        let range = (editorText as NSString).range(of: line.text.trimmingCharacters(in: .whitespacesAndNewlines))
+        if range.location != NSNotFound { editorFocus = (range, UUID()) }
+    }
+
+    func selectMark(_ id: UUID) {
+        selectedMarkID = id
+        selectedLineID = nil
+        pendingRegion = nil
+        resolutionText = ""
+        guard let mark = marks.first(where: { $0.id == id }) else { return }
+        let words = mark.resolution.flatMap { $0.isEmpty ? nil : $0 } ?? mark.text
+        let range = words.isEmpty ? NSRange(location: NSNotFound, length: 0) : (editorText as NSString).range(of: words)
+        if range.location != NSNotFound { editorFocus = (range, UUID()) }
+    }
+
+    /// The editor's selection moved: the line (or mark) whose words hold the caret lights on the page.
+    func editorSelectionChanged(_ range: NSRange) {
+        editorSelection = range
+        let ns = editorText as NSString
+        guard range.location != NSNotFound, range.location <= ns.length else { return }
+        let paragraph = ns.paragraphRange(for: NSRange(location: min(range.location, max(ns.length - 1, 0)), length: 0))
+        let lineText = ns.substring(with: paragraph).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !lineText.isEmpty else { return }
+        if let mark = marks.last(where: { m in
+            let w = m.resolution.flatMap { $0.isEmpty ? nil : $0 } ?? m.text
+            return !w.isEmpty && lineText.contains(w) && m.region != nil
+        }) {
+            selectedMarkID = mark.id; selectedLineID = nil
+        } else if let line = lineBoxes.first(where: { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) == lineText })
+                    ?? lineBoxes.first(where: { lineText.contains($0.text.trimmingCharacters(in: .whitespacesAndNewlines)) }) {
+            selectedLineID = line.id; selectedMarkID = nil
+        }
+    }
+
+    /// The region a new mark is about: the drawn rectangle, else the chosen line's box (nil: the whole page).
+    var markRegion: TranscriptionRegion? {
+        pendingRegion ?? selectedLineID.flatMap { id in lineBoxes.first { $0.id == id }?.region }
+    }
+
+    /// The words a new mark is about: typed, else the editor's selection, else the chosen line's words.
+    private var markWords: String {
+        let typed = markText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !typed.isEmpty { return typed }
+        let ns = editorText as NSString
+        if editorSelection.location != NSNotFound, editorSelection.length > 0, NSMaxRange(editorSelection) <= ns.length {
+            return ns.substring(with: editorSelection)
+        }
+        return selectedLineID.flatMap { id in lineBoxes.first { $0.id == id }?.text.trimmingCharacters(in: .whitespacesAndNewlines) } ?? ""
+    }
+
+    /// Whether the reviewer has chosen something to mark (a drawn region, a line, or words in the reading).
+    var canMark: Bool { !busy && (pendingRegion != nil || selectedLineID != nil || editorSelection.length > 0) }
+
+    /// Make a mark of `kind` on the chosen region. "Missed text" adds its words at the caret (or at the end);
+    /// "Spurious text" removes its words from the reading and needs a reason; "Crossed out" and "Unclear" stay unresolved
+    /// (blocking approval) until resolved. Returns why it could not be made (nil: made).
+    @discardableResult
+    func addMark(_ kind: TranscriptionRegionMark.Kind) -> String? {
+        guard canMark || kind == .missedText else { return fail(String(localized: "Draw a region on the page, choose a line or select words in the reading first.", bundle: L10n.bundle)) }
+        let words = markWords
+        let reason = markReason.trimmingCharacters(in: .whitespacesAndNewlines)
+        let ns = editorText as NSString
+        switch kind {
+        case .missedText:
+            let typed = markText.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !typed.isEmpty else { return fail(String(localized: "Type the words the reading left out.", bundle: L10n.bundle)) }
+            let at = editorSelection.location != NSNotFound && editorSelection.location <= ns.length && editorSelection.length == 0
+                ? editorSelection.location : ns.length
+            let before = at > 0 ? ns.substring(with: NSRange(location: at - 1, length: 1)) : "\n"
+            let insert = (before == "\n" ? "" : "\n") + typed + (at < ns.length ? "\n" : "")
+            editorText = ns.replacingCharacters(in: NSRange(location: at, length: 0), with: insert)
+            marks.append(TranscriptionRegionMark(kind: .missedText, region: markRegion, text: typed, reason: reason, lineID: selectedLineID))
+        case .spuriousText:
+            guard !words.isEmpty else { return fail(String(localized: "Select the words to remove in the reading, or choose their line.", bundle: L10n.bundle)) }
+            guard !reason.isEmpty else { return fail(String(localized: "Give the reason these words are not on the page.", bundle: L10n.bundle)) }
+            let range = editorSelection.length > 0 && ns.substring(with: editorSelection) == words ? editorSelection : ns.range(of: words)
+            guard range.location != NSNotFound else { return fail(String(localized: "Those words are not in the reading.", bundle: L10n.bundle)) }
+            var out = ns.replacingCharacters(in: range, with: "")
+            out = out.replacingOccurrences(of: "\n\n\n", with: "\n\n")
+            editorText = out
+            marks.append(TranscriptionRegionMark(kind: .spuriousText, region: markRegion, text: words, reason: reason, lineID: selectedLineID))
+        case .crossedOut, .unclear:
+            marks.append(TranscriptionRegionMark(kind: kind, region: markRegion, text: words, reason: reason, lineID: selectedLineID))
+        }
+        selectedMarkID = marks.last?.id
+        pendingRegion = nil
+        markText = ""; markReason = ""
+        error = nil
+        return nil
+    }
+
+    /// Resolve a crossed-out or unclear mark. Crossed out: the struck words as read (empty: they cannot be read) are kept
+    /// visible in the reading as "[crossed out: …]" in place of the words the machine read there. Unclear: the words on the
+    /// original replace the unclear words (required — a part that cannot be read keeps the page on hold).
+    @discardableResult
+    func resolveMark(_ id: UUID) -> String? {
+        guard let i = marks.firstIndex(where: { $0.id == id }), marks[i].blocksApproval else { return nil }
+        let mark = marks[i]
+        let words = resolutionText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let replacement: String
+        switch mark.kind {
+        case .crossedOut:
+            // A transcription convention kept in the source's text, like [illegible] — not translated.
+            replacement = words.isEmpty ? "[crossed out]" : "[crossed out: \(words)]"
+        case .unclear:
+            guard !words.isEmpty else {
+                return fail(String(localized: "Type the words the original shows. If they cannot be read, hold the page or request a better copy.", bundle: L10n.bundle))
+            }
+            replacement = words
+        case .missedText, .spuriousText:
+            return nil
+        }
+        let ns = editorText as NSString
+        let range = mark.text.isEmpty ? NSRange(location: NSNotFound, length: 0) : ns.range(of: mark.text)
+        if range.location != NSNotFound {
+            editorText = ns.replacingCharacters(in: range, with: replacement)
+        } else {
+            editorText = editorText.isEmpty || editorText.hasSuffix("\n") ? editorText + replacement : editorText + "\n" + replacement
+        }
+        marks[i] = mark.resolved(replacement)
+        resolutionText = ""
+        error = nil
+        return nil
+    }
+
+    /// Take a mark off (its change to the text stays — edit the text if it should go too).
+    func removeMark(_ id: UUID) {
+        marks.removeAll { $0.id == id }
+        if selectedMarkID == id { selectedMarkID = nil }
+    }
+
+    private func fail(_ message: String) -> String {
+        error = message
+        return message
+    }
     func withdraw() async { await decide(.withdraw, reason: withdrawReason) }
 
     private func decide(_ action: TranscriptionDecisionAction, reason raw: String) async {
@@ -304,6 +661,7 @@ final class ScanReadingReviewModel {
     private func loadPage() async {
         pageImage = nil
         pageNote = nil
+        pageSize = nil
         guard let row = selected else { return }
         let version = row.occurrence.sourceVersionID
         if row.occurrence.span.kind == .time {
@@ -333,6 +691,7 @@ final class ScanReadingReviewModel {
             await onOriginalShown?(version)
         }
         let page = Int(row.occurrence.span.start)
+        pageSize = Self.pageSize(file, page: page)
         if let image = Self.render(file, page: page) {
             pageImage = image
             if row.occurrence.span.end > row.occurrence.span.start {
@@ -357,6 +716,13 @@ final class ScanReadingReviewModel {
         }
         guard file.type.category == .image, page == 1, let image = NSImage(data: file.data), image.isValid else { return nil }
         return image
+    }
+
+    /// A PDF page's size in points (its media box) — the space its recorded line boxes are in. Nil for a picture.
+    static func pageSize(_ file: ScanReviewOriginal, page: Int) -> CGSize? {
+        guard file.type == .pdf, let doc = PDFDocument(data: file.data), page >= 1, page <= doc.pageCount, let p = doc.page(at: page - 1) else { return nil }
+        let b = p.bounds(for: .mediaBox)
+        return b.width > 0 && b.height > 0 ? b.size : nil
     }
 
     // MARK: Wording
@@ -398,9 +764,24 @@ final class ScanReadingReviewModel {
     }
 
     /// The reader's own marks of what it could not read, left in the text.
-    static func unresolvedMarks(in text: String) -> Int {
-        let lower = text.lowercased()
-        return ["[illegible", "[uncertain", "[inaudible"].reduce(0) { $0 + lower.components(separatedBy: $1).count - 1 }
+    static func unresolvedMarks(in text: String) -> Int { TranscriptionReviewPolicy.unresolvedMarks(in: text) }
+
+    static func markLabel(_ kind: TranscriptionRegionMark.Kind) -> String {
+        switch kind {
+        case .missedText: return String(localized: "Missed text", bundle: L10n.bundle)
+        case .spuriousText: return String(localized: "Spurious text", bundle: L10n.bundle)
+        case .crossedOut: return String(localized: "Crossed out", bundle: L10n.bundle)
+        case .unclear: return String(localized: "Unclear", bundle: L10n.bundle)
+        }
+    }
+
+    static func markSymbol(_ kind: TranscriptionRegionMark.Kind) -> String {
+        switch kind {
+        case .missedText: return "text.badge.plus"
+        case .spuriousText: return "text.badge.minus"
+        case .crossedOut: return "strikethrough"
+        case .unclear: return "questionmark.square.dashed"
+        }
     }
 
     static func message(_ error: Error) -> String {

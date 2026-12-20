@@ -334,9 +334,9 @@ struct EvidenceReadingTests {
         }
         let store = CaseStore(root: root, keyring: MemoryCaseKeyring(key))
         #expect(await store.open() == .ready)
-        #expect(try #require(await store.lastRollbackCopy).lastPathComponent == CaseStore.databaseName + ".before-v6")
+        #expect(try #require(await store.lastRollbackCopy).lastPathComponent == CaseStore.databaseName + ".before-v\(CaseStoreSchema.latest)")
         let db = try #require(await store.database)
-        #expect(try db.query("PRAGMA user_version;").first?.i(0) == 6)
+        #expect(try db.query("PRAGMA user_version;").first?.i(0) == CaseStoreSchema.latest)
         #expect(["pages_json", "review", "text_digest"].allSatisfy { col in (try? db.query("PRAGMA table_info(text_versions);").compactMap { $0.s(1) }.contains(col)) == true })
         #expect(try db.query("SELECT COUNT(*) FROM reading_current;").first?.i(0) == 0)
         let asha = CaseActor(name: "Asha")

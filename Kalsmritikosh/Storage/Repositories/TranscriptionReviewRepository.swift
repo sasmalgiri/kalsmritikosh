@@ -10,10 +10,17 @@
 //  publishes nothing; an operation id already recorded returns its original outcome; an outdated base generation or a
 //  changed source is refused (no last writer wins).
 //
+//  W7 (owner 2026-12-20): a reviewer's region marks (missed text, spurious text, crossed out, unclear) are saved with the
+//  revision they shaped and recorded, as digests, in the approval's region checks; an unresolved crossed-out or unclear mark
+//  refuses the approval (re-counted here, never taken from the client). "No readable text on this page" and "Request a
+//  better copy" are hold decisions with their outcome (v238), the latter with the case evidence request it made — all in
+//  the decision's savepoint.
+//
 //  Case-facing readers never read drafts: they use `ApprovedTextResolver`. The reviewer-only `TranscriptionDraftReader`
 //  below is for the verification workflow and is never offered to case tools.
 //
 
+import CoreGraphics
 import CryptoKit
 import Foundation
 import os
@@ -97,6 +104,124 @@ public nonisolated struct TranscriptionEdit: Sendable, Hashable, Codable {
     }
 }
 
+/// A rectangle on the original page as shown: normalised 0…1, origin at the TOP-left (x, y, width, height).
+public nonisolated struct TranscriptionRegion: Sendable, Hashable, Codable {
+    public let x: Double
+    public let y: Double
+    public let width: Double
+    public let height: Double
+
+    /// Clamped into the page; a rectangle drawn in any direction is normalised.
+    public init(x: Double, y: Double, width: Double, height: Double) {
+        let x0 = min(max(min(x, x + width), 0), 1), y0 = min(max(min(y, y + height), 0), 1)
+        let x1 = min(max(max(x, x + width), 0), 1), y1 = min(max(max(y, y + height), 0), 1)
+        self.x = x0; self.y = y0; self.width = x1 - x0; self.height = y1 - y0
+    }
+
+    /// A box normalised with its origin at the BOTTOM-left (Vision, PDF page space) turned to top-left.
+    public static func fromBottomLeft(x: Double, y: Double, width: Double, height: Double) -> TranscriptionRegion {
+        TranscriptionRegion(x: x, y: 1 - y - height, width: width, height: height)
+    }
+
+    /// Too small to be a region a person meant (a click, not a drag).
+    public var isEmpty: Bool { width < 0.005 || height < 0.005 }
+
+    public func contains(x px: Double, y py: Double) -> Bool { px >= x && px <= x + width && py >= y && py <= y + height }
+}
+
+/// A reviewer's mark on the original page, linked to the reading (Human Review brief §3.3–3.4).
+public nonisolated struct TranscriptionRegionMark: Sendable, Hashable, Codable, Identifiable {
+    public enum Kind: String, Sendable, Codable, CaseIterable {
+        /// Text on the page the reading left out — added to the reading.
+        case missedText
+        /// Recognised text that is not on the page — removed from the reading, with a reason.
+        case spuriousText
+        /// Words struck through on the original — recorded as crossed out once resolved.
+        case crossedOut
+        /// A part of the page that cannot be read with confidence — must be resolved (or the page held).
+        case unclear
+    }
+    public let id: UUID
+    public let kind: Kind
+    /// The region on the page (nil: the reviewer linked text without drawing a region — the whole page).
+    public let region: TranscriptionRegion?
+    /// The reading's text the mark is about: the words added, the words removed, or the struck / unclear words as read.
+    public let text: String
+    public let reason: String
+    /// How a crossed-out or unclear mark was resolved (the words on the original); nil or empty: unresolved.
+    public let resolution: String?
+    /// The machine-read line the mark was made from, when it was made from one.
+    public let lineID: String?
+
+    public init(id: UUID = UUID(), kind: Kind, region: TranscriptionRegion?, text: String, reason: String = "", resolution: String? = nil,
+                lineID: String? = nil) {
+        self.id = id; self.kind = kind; self.region = region; self.text = text; self.reason = reason; self.resolution = resolution
+        self.lineID = lineID
+    }
+
+    /// A crossed-out or unclear mark not yet resolved: the page cannot be approved.
+    public var blocksApproval: Bool {
+        (kind == .crossedOut || kind == .unclear) && (resolution?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+    }
+
+    public func resolved(_ words: String) -> TranscriptionRegionMark {
+        TranscriptionRegionMark(id: id, kind: kind, region: region, text: text, reason: reason, resolution: words, lineID: lineID)
+    }
+}
+
+/// What an approval records of one region mark: its kind, place, resolution and the digests of its words (the words
+/// themselves stay in the revision, which a person erasure can clear).
+public nonisolated struct TranscriptionRegionCheck: Sendable, Hashable, Codable {
+    public let markID: UUID
+    public let kind: TranscriptionRegionMark.Kind
+    public let region: TranscriptionRegion?
+    public let lineID: String?
+    public let textSHA256: String
+    public let resolved: Bool
+
+    public init(_ mark: TranscriptionRegionMark) {
+        markID = mark.id; kind = mark.kind; region = mark.region; lineID = mark.lineID
+        textSHA256 = TranscriptionReviewRepository.sha256(mark.text + "\u{1F}" + (mark.resolution ?? ""))
+        resolved = !mark.blocksApproval
+    }
+}
+
+/// A line the machine read, with its place on the page when the reader recorded it (never invented).
+public nonisolated struct TranscriptionLineRegion: Sendable, Hashable, Identifiable {
+    public enum Space: String, Sendable { case normalizedBottomLeft, pagePointsBottomLeft }
+    public let id: String
+    public let text: String
+    public let box: [Double]
+    public let space: Space
+
+    /// The line's region on the page as shown (top-left), given the page's size in points for page-space boxes.
+    public func region(pageSize: CGSize?) -> TranscriptionRegion? {
+        guard box.count == 4, box[2] > 0, box[3] > 0 else { return nil }
+        switch space {
+        case .normalizedBottomLeft:
+            return .fromBottomLeft(x: box[0], y: box[1], width: box[2], height: box[3])
+        case .pagePointsBottomLeft:
+            guard let pageSize, pageSize.width > 0, pageSize.height > 0 else { return nil }
+            return .fromBottomLeft(x: box[0] / pageSize.width, y: box[1] / pageSize.height,
+                                   width: box[2] / pageSize.width, height: box[3] / pageSize.height)
+        }
+    }
+}
+
+/// What a hold decision recorded beyond its reason (v238).
+public nonisolated enum TranscriptionPageOutcomeKind: String, Sendable, Codable {
+    case noReadableText, betterCopyRequested
+}
+
+public nonisolated struct TranscriptionPageOutcome: Sendable, Hashable {
+    public let decisionID: UUID
+    public let occurrenceID: UUID
+    public let kind: TranscriptionPageOutcomeKind
+    public let requestID: UUID?
+    public let actor: String
+    public let createdAt: Date
+}
+
 public nonisolated struct TranscriptionRevision: Sendable, Hashable {
     public enum State: String, Sendable, Codable { case draft, legacyUnverified }
     public let id: UUID
@@ -117,6 +242,8 @@ public nonisolated struct TranscriptionRevision: Sendable, Hashable {
     public let state: State
     public let actor: String
     public let savedAt: Date
+    /// The reviewer's region marks saved with this revision (W7).
+    public var regions: [TranscriptionRegionMark] = []
 }
 
 public nonisolated enum TranscriptionDecisionAction: String, Sendable, Codable { case approve, hold, withdraw }
@@ -213,6 +340,7 @@ public nonisolated enum TranscriptionReviewError: Error, Equatable, LocalizedErr
     case reasonRequired
     case writeConflict
     case injectedFailure
+    case caseClosed
 
     public var errorDescription: String? {
         switch self {
@@ -255,6 +383,9 @@ public nonisolated enum TranscriptionReviewError: Error, Equatable, LocalizedErr
         case .reasonRequired:
             return String(localized: "transcription.error.reasonRequired", defaultValue: "Give a reason.",
                           table: "Shell", bundle: L10n.bundle, comment: "Scan review: hold or withdraw needs a reason.")
+        case .caseClosed:
+            return String(localized: "transcription.error.caseClosed", defaultValue: "This case is closed. Nothing was requested or decided.",
+                          table: "Shell", bundle: L10n.bundle, comment: "Scan review: a better copy cannot be requested in a closed case.")
         case .writeConflict, .injectedFailure:
             return String(localized: "transcription.error.notSaved", defaultValue: "The decision could not be saved. Nothing was published; try again.",
                           table: "Shell", bundle: L10n.bundle, comment: "Scan review: the approval transaction failed and was rolled back.")
@@ -400,21 +531,23 @@ public final class TranscriptionReviewRepository: Sendable {
     @discardableResult
     public func saveRevision(caseID: UUID, occurrenceID: UUID, text: String, parentRevisionID: UUID? = nil, rawReadingID: UUID? = nil,
                              language: String? = nil, method: TranscriptionMethod = .reviewer, engine: String = "", engineVersion: String = "",
-                             edits: [TranscriptionEdit] = [], pageChecked: Bool = false, unresolvedCount: Int = 0,
-                             state: TranscriptionRevision.State = .draft, actor: String, checkAccess: Bool = true,
+                             edits: [TranscriptionEdit] = [], regions: [TranscriptionRegionMark] = [], pageChecked: Bool = false,
+                             unresolvedCount: Int = 0, state: TranscriptionRevision.State = .draft, actor: String, checkAccess: Bool = true,
                              at date: Date = Date()) async throws -> TranscriptionRevision {
         let id = UUID()
         let sha = Self.sha256(text)
         let editsJSON = Self.json(edits)
+        let regionsJSON = Self.json(regions)
         return try await database.withSavepoint("tr_rev_\(UUID().uuidString.prefix(8))") { db in
             if checkAccess { try CaseAccessPolicy.require(db, caseID: caseID, actor: actor, .review) }
             guard let occ = try Self.occurrence(db, id: occurrenceID), occ.caseID == caseID else { throw TranscriptionReviewError.occurrenceNotFound }
             try db.exec("""
                 INSERT INTO transcription_revisions (id, occurrence_id, case_id, raw_reading_id, parent_revision_id, text, text_sha256, language, method,
                     engine, engine_version, regions_json, edits_json, base_generation, page_checked, unresolved_count, state, actor, saved_at)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,'[]',?,?,?,?,?,?,?);
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
                 """, [.uuid(id), .uuid(occurrenceID), .uuid(caseID), rawReadingID.map { .uuid($0) } ?? .null, parentRevisionID.map { .uuid($0) } ?? .null,
-                      .text(text), .text(sha), .optionalText(language), .text(method.rawValue), .text(engine), .text(engineVersion), .text(editsJSON),
+                      .text(text), .text(sha), .optionalText(language), .text(method.rawValue), .text(engine), .text(engineVersion), .text(regionsJSON),
+                      .text(editsJSON),
                       .integer(Int64(occ.generation)), .bool(pageChecked), .integer(Int64(max(0, unresolvedCount))), .text(state.rawValue),
                       .text(actor), .date(date)])
             guard let saved = try Self.revision(db, id: id) else { throw TranscriptionReviewError.revisionNotFound }
@@ -447,18 +580,20 @@ public final class TranscriptionReviewRepository: Sendable {
 
     static let revisionColumns = """
         id, occurrence_id, case_id, raw_reading_id, parent_revision_id, text, text_sha256, language, method, engine, engine_version, edits_json,
-        base_generation, page_checked, unresolved_count, state, actor, saved_at
+        base_generation, page_checked, unresolved_count, state, actor, saved_at, regions_json
         """
 
     nonisolated static func parseRevision(_ r: SQLRow) -> TranscriptionRevision? {
         guard let id = r.uuid(0), let occ = r.uuid(1), let caseID = r.uuid(2), let method = TranscriptionMethod(rawValue: r.string(8) ?? ""),
               let state = TranscriptionRevision.State(rawValue: r.string(15) ?? "") else { return nil }
         let edits = (try? JSONDecoder().decode([TranscriptionEdit].self, from: Data((r.string(11) ?? "[]").utf8))) ?? []
+        let regions = (try? JSONDecoder().decode([TranscriptionRegionMark].self, from: Data((r.string(18) ?? "[]").utf8))) ?? []
         return TranscriptionRevision(id: id, occurrenceID: occ, caseID: caseID, rawReadingID: r.uuid(3), parentRevisionID: r.uuid(4),
                                      text: r.string(5) ?? "", textSHA256: r.string(6) ?? "", language: r.string(7), method: method,
                                      engine: r.string(9) ?? "", engineVersion: r.string(10) ?? "", edits: edits,
                                      baseGeneration: Int(r.int(12) ?? 0), pageChecked: r.int(13) == 1, unresolvedCount: Int(r.int(14) ?? 0),
-                                     state: state, actor: r.string(16) ?? "", savedAt: r.date(17) ?? Date(timeIntervalSince1970: 0))
+                                     state: state, actor: r.string(16) ?? "", savedAt: r.date(17) ?? Date(timeIntervalSince1970: 0),
+                                     regions: regions)
     }
 
     static func revision(_ db: isolated Database, id: UUID) throws -> TranscriptionRevision? {
@@ -528,15 +663,20 @@ public final class TranscriptionReviewRepository: Sendable {
             }
             guard request.pageConfirmed else { throw TranscriptionReviewError.notConfirmed }
             guard rev.pageChecked else { throw TranscriptionReviewError.pageNotChecked }
-            guard rev.unresolvedCount == 0 else { throw TranscriptionReviewError.unresolvedMarks(rev.unresolvedCount) }
+            // Counted here from what was saved (the reading's own bracketed marks and the reviewer's unresolved crossed-out or
+            // unclear regions), never only from the client's count.
+            let unresolved = max(rev.unresolvedCount, TranscriptionReviewPolicy.unresolvedMarks(in: rev.text) + rev.regions.filter(\.blocksApproval).count)
+            guard unresolved == 0 else { throw TranscriptionReviewError.unresolvedMarks(unresolved) }
             guard !rev.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw TranscriptionReviewError.emptyText }
+            let checks = Self.json(rev.regions.map(TranscriptionRegionCheck.init))
             let next = occ.generation + 1
             let prior = try Self.latestDecisionID(db, occurrenceID: occ.id)
             try db.exec("""
                 INSERT INTO transcription_decisions (id, occurrence_id, case_id, action, revision_id, revision_sha256, source_sha256, page_confirmed,
                     region_checks_json, unresolved_json, generation, actor, role, reason, reason_sha256, prior_decision_id, second_approver, decided_at)
-                VALUES (?,?,?,'approve',?,?,?,1,'[]','[]',?,?,?,?,?,?,?,?);
+                VALUES (?,?,?,'approve',?,?,?,1,?,'[]',?,?,?,?,?,?,?,?);
                 """, [.uuid(request.operationID), .uuid(occ.id), .uuid(occ.caseID), .uuid(rev.id), .text(rev.textSHA256), .text(occ.originalSHA256),
+                      .text(checks),
                       .integer(Int64(next)), .text(request.actor), .text(request.role), .text(request.reason), .text(reasonSHA),
                       prior.map { .uuid($0) } ?? .null, .optionalText(request.secondApprover), .date(date)])
             try db.exec("UPDATE transcription_occurrences SET generation = ?, current_decision_id = ? WHERE id = ? AND generation = ?;",
@@ -552,41 +692,137 @@ public final class TranscriptionReviewRepository: Sendable {
     /// with a reason. Same savepoint rules as `approve`; dependent work of earlier generations is marked superseded and the
     /// withdrawal is recorded as rebuild work.
     public func withdraw(_ request: TranscriptionWithdrawalRequest, at date: Date = Date()) async throws -> TranscriptionDecisionOutcome {
-        let reason = request.reason.trimmingCharacters(in: .whitespacesAndNewlines)
-        let reasonSHA = Self.sha256(reason)
         let workID = UUID()
         return try await database.withSavepoint("tr_wd_\(UUID().uuidString.prefix(8))") { db in
-            if let prior = try Self.decision(db, id: request.operationID) {
-                guard prior.action == request.action, prior.occurrenceID == request.occurrenceID, prior.caseID == request.caseID,
-                      prior.actor == request.actor else { throw TranscriptionReviewError.operationIDReused }
-                return .alreadyRecorded(decisionID: prior.id, generation: prior.generation)
-            }
-            guard !reason.isEmpty else { throw TranscriptionReviewError.reasonRequired }
-            try CaseAccessPolicy.require(db, caseID: request.caseID, actor: request.actor, .review)
-            guard let occ = try Self.occurrence(db, id: request.occurrenceID), occ.caseID == request.caseID else {
-                throw TranscriptionReviewError.occurrenceNotFound
-            }
-            guard request.baseGeneration == occ.generation else {
-                throw TranscriptionReviewError.staleGeneration(expected: request.baseGeneration, current: occ.generation)
-            }
-            let current = try occ.currentDecisionID.flatMap { try Self.decision(db, id: $0) }
-            if request.action == .withdraw, current == nil { throw TranscriptionReviewError.nothingToWithdraw }
-            let next = occ.generation + 1
-            let prior = try Self.latestDecisionID(db, occurrenceID: occ.id)
-            try db.exec("""
-                INSERT INTO transcription_decisions (id, occurrence_id, case_id, action, revision_id, revision_sha256, source_sha256, page_confirmed,
-                    region_checks_json, unresolved_json, generation, actor, role, reason, reason_sha256, prior_decision_id, decided_at)
-                VALUES (?,?,?,?,?,?,?,0,'[]','[]',?,?,?,?,?,?,?);
-                """, [.uuid(request.operationID), .uuid(occ.id), .uuid(occ.caseID), .text(request.action.rawValue),
-                      current?.revisionID.map { .uuid($0) } ?? .null, .optionalText(current?.revisionSHA256), .text(occ.originalSHA256),
-                      .integer(Int64(next)), .text(request.actor), .text(request.role), .text(reason), .text(reasonSHA),
-                      prior.map { .uuid($0) } ?? .null, .date(date)])
-            try db.exec("UPDATE transcription_occurrences SET generation = ?, current_decision_id = NULL WHERE id = ? AND generation = ?;",
-                        [.integer(Int64(next)), .uuid(occ.id), .integer(Int64(occ.generation))])
-            guard try Self.occurrence(db, id: occ.id)?.generation == next else { throw TranscriptionReviewError.writeConflict }
-            try Self.recordWork(db, id: workID, occ: occ, generation: next, kind: "withdraw", at: date)
-            return .committed(decisionID: request.operationID, generation: next)
+            try Self.decideHoldOrWithdraw(db, request, workID: workID, at: date)
         }
+    }
+
+    /// The hold / withdraw transaction body (inside the caller's savepoint).
+    static func decideHoldOrWithdraw(_ db: isolated Database, _ request: TranscriptionWithdrawalRequest, workID: UUID,
+                                     at date: Date) throws -> TranscriptionDecisionOutcome {
+        let reason = request.reason.trimmingCharacters(in: .whitespacesAndNewlines)
+        let reasonSHA = Self.sha256(reason)
+        if let prior = try Self.decision(db, id: request.operationID) {
+            guard prior.action == request.action, prior.occurrenceID == request.occurrenceID, prior.caseID == request.caseID,
+                  prior.actor == request.actor else { throw TranscriptionReviewError.operationIDReused }
+            return .alreadyRecorded(decisionID: prior.id, generation: prior.generation)
+        }
+        guard !reason.isEmpty else { throw TranscriptionReviewError.reasonRequired }
+        try CaseAccessPolicy.require(db, caseID: request.caseID, actor: request.actor, .review)
+        guard let occ = try Self.occurrence(db, id: request.occurrenceID), occ.caseID == request.caseID else {
+            throw TranscriptionReviewError.occurrenceNotFound
+        }
+        guard request.baseGeneration == occ.generation else {
+            throw TranscriptionReviewError.staleGeneration(expected: request.baseGeneration, current: occ.generation)
+        }
+        let current = try occ.currentDecisionID.flatMap { try Self.decision(db, id: $0) }
+        if request.action == .withdraw, current == nil { throw TranscriptionReviewError.nothingToWithdraw }
+        let next = occ.generation + 1
+        let prior = try Self.latestDecisionID(db, occurrenceID: occ.id)
+        try db.exec("""
+            INSERT INTO transcription_decisions (id, occurrence_id, case_id, action, revision_id, revision_sha256, source_sha256, page_confirmed,
+                region_checks_json, unresolved_json, generation, actor, role, reason, reason_sha256, prior_decision_id, decided_at)
+            VALUES (?,?,?,?,?,?,?,0,'[]','[]',?,?,?,?,?,?,?);
+            """, [.uuid(request.operationID), .uuid(occ.id), .uuid(occ.caseID), .text(request.action.rawValue),
+                  current?.revisionID.map { .uuid($0) } ?? .null, .optionalText(current?.revisionSHA256), .text(occ.originalSHA256),
+                  .integer(Int64(next)), .text(request.actor), .text(request.role), .text(reason), .text(reasonSHA),
+                  prior.map { .uuid($0) } ?? .null, .date(date)])
+        try db.exec("UPDATE transcription_occurrences SET generation = ?, current_decision_id = NULL WHERE id = ? AND generation = ?;",
+                    [.integer(Int64(next)), .uuid(occ.id), .integer(Int64(occ.generation))])
+        guard try Self.occurrence(db, id: occ.id)?.generation == next else { throw TranscriptionReviewError.writeConflict }
+        try Self.recordWork(db, id: workID, occ: occ, generation: next, kind: "withdraw", at: date)
+        return .committed(decisionID: request.operationID, generation: next)
+    }
+
+    // MARK: No readable text · Request a better copy (W7, v238)
+
+    /// The page's outcomes recorded with its hold decisions (oldest first).
+    public func pageOutcomes(occurrenceID: UUID) async throws -> [TranscriptionPageOutcome] {
+        try await database.query("""
+            SELECT decision_id, occurrence_id, kind, request_id, actor, created_at FROM transcription_page_outcomes WHERE occurrence_id = ?
+            ORDER BY created_at, rowid;
+            """, [.uuid(occurrenceID)]).compactMap(Self.parseOutcome)
+    }
+
+    /// Every outcome of a case's pages, by its decision id.
+    public func pageOutcomes(caseID: UUID) async throws -> [UUID: TranscriptionPageOutcome] {
+        let rows = try await database.query("""
+            SELECT decision_id, occurrence_id, kind, request_id, actor, created_at FROM transcription_page_outcomes WHERE upper(case_id) = upper(?);
+            """, [.uuid(caseID)]).compactMap(Self.parseOutcome)
+        return Dictionary(rows.map { ($0.decisionID, $0) }, uniquingKeysWith: { a, _ in a })
+    }
+
+    nonisolated static func parseOutcome(_ r: SQLRow) -> TranscriptionPageOutcome? {
+        guard let d = r.uuid(0), let o = r.uuid(1), let kind = TranscriptionPageOutcomeKind(rawValue: r.string(2) ?? "") else { return nil }
+        return TranscriptionPageOutcome(decisionID: d, occurrenceID: o, kind: kind, requestID: r.uuid(3), actor: r.string(4) ?? "",
+                                        createdAt: r.date(5) ?? Date(timeIntervalSince1970: 0))
+    }
+
+    /// "No readable text on this page": the reviewer checked the page and found nothing readable. A hold decision with its
+    /// reason and the `noReadableText` outcome, in one savepoint — no text is approved, no passage is made, the page stays
+    /// out of case text and is no longer waiting for a check. Same rules as `withdraw` (operation id, base generation).
+    public func recordNoReadableText(_ request: TranscriptionWithdrawalRequest, at date: Date = Date()) async throws -> TranscriptionDecisionOutcome {
+        let workID = UUID()
+        let hold = TranscriptionWithdrawalRequest(operationID: request.operationID, caseID: request.caseID, occurrenceID: request.occurrenceID,
+                                                  action: .hold, baseGeneration: request.baseGeneration, actor: request.actor, role: request.role,
+                                                  reason: request.reason)
+        return try await database.withSavepoint("tr_nt_\(UUID().uuidString.prefix(8))") { db in
+            if let known = try Self.outcome(db, decisionID: hold.operationID) {
+                guard known.kind == .noReadableText else { throw TranscriptionReviewError.operationIDReused }
+            }
+            let outcome = try Self.decideHoldOrWithdraw(db, hold, workID: workID, at: date)
+            if case .committed = outcome {
+                try Self.insertOutcome(db, decisionID: outcome.decisionID, caseID: hold.caseID, occurrenceID: hold.occurrenceID,
+                                       kind: .noReadableText, requestID: nil, actor: hold.actor, at: date)
+            } else if try Self.outcome(db, decisionID: outcome.decisionID) == nil {
+                throw TranscriptionReviewError.operationIDReused   // the id names a plain hold
+            }
+            return outcome
+        }
+    }
+
+    /// "Request a better copy": the case evidence request for a better copy of the page (`details`, prefilled by the
+    /// caller), the page put on hold with `request.reason`, and the outcome naming the request — one savepoint. A retry with
+    /// the same operation id returns the first outcome and the same request. A copy received against the request is
+    /// offered for review (`TranscriptionDraftReader.receivedCopies`).
+    public func requestBetterCopy(_ request: TranscriptionWithdrawalRequest, details: EvidenceRequestDetails,
+                                  at date: Date = Date()) async throws -> (outcome: TranscriptionDecisionOutcome, requestID: UUID) {
+        let workID = UUID(), evidenceRequestID = UUID()
+        let hold = TranscriptionWithdrawalRequest(operationID: request.operationID, caseID: request.caseID, occurrenceID: request.occurrenceID,
+                                                  action: .hold, baseGeneration: request.baseGeneration, actor: request.actor, role: request.role,
+                                                  reason: request.reason)
+        return try await database.withSavepoint("tr_bc_\(UUID().uuidString.prefix(8))") { db in
+            if let known = try Self.outcome(db, decisionID: hold.operationID) {
+                guard known.kind == .betterCopyRequested, let rid = known.requestID, known.occurrenceID == hold.occurrenceID else {
+                    throw TranscriptionReviewError.operationIDReused
+                }
+                let prior = try Self.decideHoldOrWithdraw(db, hold, workID: workID, at: date)
+                return (prior, rid)
+            }
+            guard try Self.decision(db, id: hold.operationID) == nil else { throw TranscriptionReviewError.operationIDReused }
+            let status = try db.query("SELECT status FROM investigation_cases WHERE upper(id) = upper(?) LIMIT 1;", [.uuid(hold.caseID)]).first?.string(0)
+            guard status != InvestigationCaseStatus.closed.rawValue else { throw TranscriptionReviewError.caseClosed }
+            let outcome = try Self.decideHoldOrWithdraw(db, hold, workID: workID, at: date)
+            try InvestigationAnalysisRepository.insertRequest(db, id: evidenceRequestID, caseID: hold.caseID, details: details,
+                                                              actor: hold.actor, at: date)
+            try Self.insertOutcome(db, decisionID: outcome.decisionID, caseID: hold.caseID, occurrenceID: hold.occurrenceID,
+                                   kind: .betterCopyRequested, requestID: evidenceRequestID, actor: hold.actor, at: date)
+            return (outcome, evidenceRequestID)
+        }
+    }
+
+    static func outcome(_ db: isolated Database, decisionID: UUID) throws -> TranscriptionPageOutcome? {
+        try db.query("SELECT decision_id, occurrence_id, kind, request_id, actor, created_at FROM transcription_page_outcomes WHERE decision_id = ? LIMIT 1;",
+                     [.uuid(decisionID)]).first.flatMap(parseOutcome)
+    }
+
+    static func insertOutcome(_ db: isolated Database, decisionID: UUID, caseID: UUID, occurrenceID: UUID, kind: TranscriptionPageOutcomeKind,
+                              requestID: UUID?, actor: String, at date: Date) throws {
+        try db.exec("""
+            INSERT INTO transcription_page_outcomes (decision_id, case_id, occurrence_id, kind, request_id, actor, created_at) VALUES (?,?,?,?,?,?,?);
+            """, [.uuid(decisionID), .uuid(caseID), .uuid(occurrenceID), .text(kind.rawValue), requestID.map { .uuid($0) } ?? .null,
+                  .text(actor), .date(date)])
     }
 
     static func latestDecisionID(_ db: isolated Database, occurrenceID: UUID) throws -> UUID? {
@@ -632,6 +868,8 @@ public final class TranscriptionReviewRepository: Sendable {
         public var awaitingReview = 0
         public var legacyUnverified = 0
         public var onHold = 0
+        /// Checked by a person: no readable text on the page (W7) — not approved text, not waiting.
+        public var noReadableText = 0
         public var approved = 0
         public var approvedIndexing = 0
     }
@@ -642,7 +880,9 @@ public final class TranscriptionReviewRepository: Sendable {
                    (SELECT d.action FROM transcription_decisions d WHERE d.occurrence_id = o.id AND d.generation = o.generation),
                    EXISTS (SELECT 1 FROM transcription_rebuild_work w WHERE w.occurrence_id = o.id AND w.generation = o.generation
                            AND w.kind = 'publish' AND w.state = 'pending'),
-                   (SELECT r.state FROM transcription_revisions r WHERE r.occurrence_id = o.id ORDER BY r.saved_at DESC, r.rowid DESC LIMIT 1)
+                   (SELECT r.state FROM transcription_revisions r WHERE r.occurrence_id = o.id ORDER BY r.saved_at DESC, r.rowid DESC LIMIT 1),
+                   EXISTS (SELECT 1 FROM transcription_page_outcomes p JOIN transcription_decisions d ON d.id = p.decision_id
+                           WHERE d.occurrence_id = o.id AND d.generation = o.generation AND p.kind = 'noReadableText')
             FROM transcription_occurrences o WHERE upper(o.case_id) = upper(?) AND o.source_version_id = ?;
             """, [.uuid(caseID), .uuid(sourceVersionID)])
         var s = PublicationSummary()
@@ -650,6 +890,8 @@ public final class TranscriptionReviewRepository: Sendable {
             if r.int(0) == 1 {
                 s.approved += 1
                 if r.int(2) == 1 { s.approvedIndexing += 1 }
+            } else if r.int(4) == 1 {
+                s.noReadableText += 1
             } else if r.string(1) == TranscriptionDecisionAction.hold.rawValue {
                 s.onHold += 1
             } else if r.string(3) == TranscriptionRevision.State.legacyUnverified.rawValue {
@@ -716,7 +958,7 @@ public final class TranscriptionReviewRepository: Sendable {
         return added
     }
 
-    nonisolated static func json(_ edits: [TranscriptionEdit]) -> String {
+    nonisolated static func json<T: Encodable>(_ edits: [T]) -> String {
         let enc = JSONEncoder(); enc.outputFormatting = [.sortedKeys]
         guard let data = try? enc.encode(edits) else { return "[]" }
         return String(decoding: data, as: UTF8.self)
@@ -759,10 +1001,86 @@ public final class TranscriptionDraftReader: Sendable {
                                         [.uuid(occurrenceID), .uuid(caseID)]).compactMap(TranscriptionReviewRepository.parseRevision)
     }
 
+    /// The lines the machine read on one page of an occurrence, with their places when the reader recorded them (Vision
+    /// line boxes of a picture, or the page-space box of a line read in a PDF page's picture area). A line with no recorded
+    /// place is left out — a highlight is never invented. Reviewer-only.
+    public func lineRegions(caseID: UUID, occurrence: TranscriptionOccurrence, actor: String?) async throws -> [TranscriptionLineRegion] {
+        try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .review)
+        guard occurrence.caseID == caseID, let object = occurrence.objectID, occurrence.span.kind == .page else { return [] }
+        let pages = Set(occurrence.span.pages)
+        let rows = try await database.query("""
+            SELECT b.id, b.raw_text,
+                   COALESCE(CASE WHEN json_valid(b.locator) THEN CAST(json_extract(b.locator, '$.page') AS INTEGER) END, 1),
+                   CASE WHEN json_valid(b.attributes) THEN json_extract(b.attributes, '$.regionNormalized') END,
+                   CASE WHEN json_valid(b.locator) THEN json_extract(b.locator, '$.boundingBox') END
+            FROM evidence_blocks b JOIN evidence_block_objects o ON o.evidence_block_id = b.id
+            WHERE o.knowledge_object_id = ? AND b.superseded_by_run IS NULL AND b.extraction_method IN ('ocr','vision')
+            ORDER BY b.ordinal, b.rowid;
+            """, [.uuid(object)])
+        var out: [TranscriptionLineRegion] = []
+        for r in rows {
+            guard let id = r.string(0), pages.contains(Int(r.int(2) ?? 1)) else { continue }
+            let text = r.string(1) ?? ""
+            guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
+            func box(_ i: Int) -> [Double]? {
+                guard let raw = r.string(i), let v = try? JSONDecoder().decode([Double].self, from: Data(raw.utf8)), v.count == 4, v[2] > 0, v[3] > 0
+                else { return nil }
+                return v
+            }
+            if let b = box(3) {
+                out.append(TranscriptionLineRegion(id: id, text: text, box: b, space: .normalizedBottomLeft))
+            } else if let b = box(4) {
+                out.append(TranscriptionLineRegion(id: id, text: text, box: b, space: .pagePointsBottomLeft))
+            }
+        }
+        return out
+    }
+
+    /// A copy received against a "Request a better copy" request of a page that is still on hold for it.
+    public struct ReceivedCopy: Sendable, Hashable {
+        public let occurrenceID: UUID
+        public let requestID: UUID
+        public let sourceVersionID: UUID
+        public let objectID: UUID?
+        public let receivedAt: Date
+    }
+
+    /// The copies received against the case's better-copy requests whose page is still held for that request (the page's
+    /// current decision is the hold that made the request), newest first per page — offered for review. Reviewer-only.
+    public func receivedCopies(caseID: UUID, actor: String?) async throws -> [UUID: [ReceivedCopy]] {
+        try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .review)
+        let rows = try await database.query("""
+            SELECT p.occurrence_id, p.request_id, c.source_version_id, c.knowledge_object_id, c.linked_at
+            FROM transcription_page_outcomes p
+            JOIN transcription_decisions d ON d.id = p.decision_id
+            JOIN transcription_occurrences o ON o.id = p.occurrence_id AND o.generation = d.generation
+            JOIN investigation_evidence_request_receipts c ON c.request_id = p.request_id AND c.withdrawn_at IS NULL AND c.duplicate_of IS NULL
+            WHERE upper(p.case_id) = upper(?) AND p.kind = 'betterCopyRequested'
+            ORDER BY c.linked_at DESC, c.rowid DESC;
+            """, [.uuid(caseID)])
+        var out: [UUID: [ReceivedCopy]] = [:]
+        for r in rows {
+            guard let occ = r.uuid(0), let req = r.uuid(1), let version = r.uuid(2) else { continue }
+            out[occ, default: []].append(ReceivedCopy(occurrenceID: occ, requestID: req, sourceVersionID: version, objectID: r.uuid(3),
+                                                      receivedAt: r.date(4) ?? Date(timeIntervalSince1970: 0)))
+        }
+        return out
+    }
+
     /// The earlier readings of a version marked legacy unverified by v237 (kind, page).
     public func legacyReadings(caseID: UUID, sourceVersionID: UUID, actor: String?) async throws -> [(kind: String, page: Int)] {
         try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .review)
         return try await database.query("SELECT kind, page FROM transcription_legacy_readings WHERE source_version_id = ? ORDER BY page, kind;",
                                         [.uuid(sourceVersionID)]).map { ($0.string(0) ?? "", Int($0.int(1) ?? 0)) }
+    }
+}
+
+// MARK: - The shared rule's mark count
+
+public extension TranscriptionReviewPolicy {
+    /// The reader's own marks of what it could not read, left in the text ([illegible], [uncertain …], [inaudible]).
+    nonisolated static func unresolvedMarks(in text: String) -> Int {
+        let lower = text.lowercased()
+        return ["[illegible", "[uncertain", "[inaudible"].reduce(0) { $0 + lower.components(separatedBy: $1).count - 1 }
     }
 }

@@ -15,6 +15,9 @@
 //      never replaces it;
 //    • a citation is pinned to the approved text version and its digest: an approval that corrects that text marks
 //      every result resting on it for review at once, and a report refuses a reference whose text changed.
+//    • W7 (owner 2026-12-20, schema v7): a draft can be closed without approving text — "No readable text" (checked; no
+//      text, no passage) or "Request a better copy" (a case request prefilled for that page, made in the same
+//      transaction) — each with an operation ID; the draft leaves the review area, its place stays unread.
 //
 
 import Foundation
@@ -53,6 +56,24 @@ nonisolated struct CaseReadingDraft: Sendable, Equatable, Identifiable {
     let actor: String
     let savedAt: Date
     var text: String { segments.map(\.text).joined(separator: "\n") }
+}
+
+/// What closed a draft without approving its text (W7, schema v7).
+nonisolated enum CaseReadingOutcomeKind: String, Sendable, Equatable { case noReadableText, betterCopyRequested }
+
+nonisolated struct CaseReadingOutcome: Sendable, Equatable, Identifiable {
+    let id: UUID
+    let operationID: UUID
+    let draftID: UUID
+    let evidenceID: UUID
+    let version: Int
+    let part: Int
+    let pagesKey: String
+    let kind: CaseReadingOutcomeKind
+    let requestID: UUID?
+    let reason: String
+    let actor: String
+    let at: Date
 }
 
 /// A person's approval of one transcription (the decision, and the text version it made current).
@@ -267,6 +288,7 @@ extension CaseStore {
             JOIN source_versions s ON s.evidence_id = r.evidence_id AND s.version = r.version AND s.part = r.part
             WHERE r.evidence_id = ? AND r.case_id = ? AND s.object_file = ?
               AND NOT EXISTS (SELECT 1 FROM reading_revisions c WHERE c.parent_id = r.id)
+              AND NOT EXISTS (SELECT 1 FROM reading_outcomes x WHERE x.revision_id = r.id)
               AND NOT EXISTS (SELECT 1 FROM reading_decisions d WHERE d.evidence_id = r.evidence_id AND d.version = r.version AND d.part = r.part
                               AND (d.revision_id = r.id OR (d.pages_key = r.pages_key AND d.at >= r.at)))
             ORDER BY r.at, r.rowid;
@@ -500,5 +522,104 @@ extension CaseStore {
             flagged.append(flag)
         }
         return flagged
+    }
+
+    // MARK: Closing a draft without text (W7)
+
+    /// "No readable text": the person checked the page and found nothing readable on it. No text is approved and no
+    /// passage made; the draft leaves the review area and its place stays unread. A repeated `operation` returns the
+    /// first outcome.
+    func recordNoReadableText(_ draftID: UUID, reason: String = "", operation: UUID, as actor: CaseActor, at date: Date = Date())
+        -> CaseOutcome<CaseReadingOutcome> {
+        let why = reason.trimmingCharacters(in: .whitespacesAndNewlines)
+        return closeDraft(draftID, kind: .noReadableText,
+                          reason: why.isEmpty ? ViewerText.text("evidence.drafts.noText.reason", "No readable text on this page") : why,
+                          request: nil, operation: operation, actor: actor, date: date)
+    }
+
+    /// "Request a better copy": a case request for a better copy of the draft's page (its description prefilled by the
+    /// caller, one item naming the page, the person it is asked of) and the draft put aside for it — one transaction.
+    func requestBetterCopy(_ draftID: UUID, description: String, item: String, recipient: String, operation: UUID, as actor: CaseActor,
+                           at date: Date = Date()) -> CaseOutcome<CaseReadingOutcome> {
+        let what = description.trimmingCharacters(in: .whitespacesAndNewlines), who = recipient.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !what.isEmpty, !who.isEmpty, !item.trimmingCharacters(in: .whitespaces).isEmpty else {
+            return .unavailable(CaseUnavailable(reason: .incomplete, intended: "request"))
+        }
+        return closeDraft(draftID, kind: .betterCopyRequested,
+                          reason: ViewerText.text("evidence.drafts.copy.reason", "Waiting for a better copy — the scan is unreadable"),
+                          request: (what, item, who), operation: operation, actor: actor, date: date)
+    }
+
+    private func closeDraft(_ draftID: UUID, kind: CaseReadingOutcomeKind, reason: String, request: (String, String, String)?,
+                            operation: UUID, actor: CaseActor, date: Date) -> CaseOutcome<CaseReadingOutcome> {
+        outcome(draftID.uuidString) {
+            let db = try ledger()
+            guard let r = try db.query("SELECT \(Self.draftColumns) FROM reading_revisions r WHERE r.id = ?;", [.text(draftID.uuidString)]).first,
+                  let evidenceID = r.s(23).flatMap(UUID.init(uuidString:)), let caseID = r.s(16).flatMap(UUID.init(uuidString:)),
+                  let version = r.i(1), let part = r.i(2) else {
+                throw CaseUnavailable(reason: .recordMissing, intended: draftID.uuidString)
+            }
+            let (evidenceCase, role) = try requireEvidence(evidenceID, .work, actor)
+            guard evidenceCase == caseID else { throw CaseUnavailable(reason: .notPermitted, intended: draftID.uuidString) }
+            if let prior = try readingOutcomes(db, where: "op_id = ?", [.text(operation.uuidString)]).first {
+                guard prior.draftID == draftID, prior.kind == kind else { throw CaseUnavailable(reason: .incomplete, intended: "operation") }
+                return prior
+            }
+            guard try pendingDraftRows(db, caseID, evidenceID, object: r.s(18) ?? "").contains(where: { $0.s(0) == draftID.uuidString }) else {
+                throw CaseUnavailable(reason: .incomplete, intended: "a draft no longer waiting")
+            }
+            let id = UUID(), requestID = request == nil ? nil : UUID()
+            let pagesKey = r.s(19) ?? "all"
+            try transaction(db) {
+                if let request, let requestID {
+                    let (what, item, who) = request
+                    let letter = Self.requestLetter(recipient: who, description: what, items: [item], due: nil, from: actor.name)
+                    try db.exec("INSERT INTO requests (id, case_id, description, recipient, owner, due_at, enquiry_id, letter, actor, at) VALUES (?,?,?,?,?,NULL,NULL,?,?,?);",
+                                [.text(requestID.uuidString), .text(caseID.uuidString), .text(what), .text(who), .text(actor.name), .text(letter),
+                                 .text(actor.name), .real(date.timeIntervalSince1970)])
+                    try db.exec("INSERT INTO request_items (id, request_id, ordinal, label) VALUES (?,?,1,?);",
+                                [.text(UUID().uuidString), .text(requestID.uuidString), .text(item)])
+                    try log(db, caseID, "requestPrepared", actor, role, requestID.uuidString, date)
+                }
+                try db.exec("""
+                    INSERT INTO reading_outcomes (id, op_id, case_id, evidence_id, version, part, pages_key, revision_id, outcome, request_id, reason, actor, role, at)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?);
+                    """, [.text(id.uuidString), .text(operation.uuidString), .text(caseID.uuidString), .text(evidenceID.uuidString), .int(Int64(version)),
+                          .int(Int64(part)), .text(pagesKey), .text(draftID.uuidString), .text(kind.rawValue),
+                          requestID.map { .text($0.uuidString) } ?? .null, .text(reason), .text(actor.name), .text(role.rawValue),
+                          .real(date.timeIntervalSince1970)])
+                if CaseStoreFaults.hit(.approvalWrite) { throw CaseUnavailable(reason: .interrupted, intended: "outcome") }
+                try custody(db, evidenceID, caseID, action: kind == .noReadableText ? "readingNoText" : "readingBetterCopyRequested",
+                            actor: actor.name, role: role.rawValue,
+                            detail: "part \(part) pages \(pagesKey): draft \(draftID.uuidString) — \(kind.rawValue); no text approved",
+                            at: date, tz: Self.zone())
+                try log(db, caseID, kind == .noReadableText ? "readingNoText" : "readingBetterCopyRequested", actor, role,
+                        "\(evidenceID.uuidString) part \(part) pages \(pagesKey)", date)
+            }
+            return CaseReadingOutcome(id: id, operationID: operation, draftID: draftID, evidenceID: evidenceID, version: version, part: part,
+                                      pagesKey: pagesKey, kind: kind, requestID: requestID, reason: reason, actor: actor.name, at: date)
+        }
+    }
+
+    private func readingOutcomes(_ db: CaseSQL, where clause: String, _ binds: [CaseSQL.Value]) throws -> [CaseReadingOutcome] {
+        try db.query("""
+            SELECT id, op_id, revision_id, evidence_id, version, part, pages_key, outcome, request_id, reason, actor, at FROM reading_outcomes
+            WHERE \(clause) ORDER BY at, rowid;
+            """, binds).compactMap { r in
+            guard let id = r.s(0).flatMap(UUID.init(uuidString:)), let op = r.s(1).flatMap(UUID.init(uuidString:)),
+                  let draft = r.s(2).flatMap(UUID.init(uuidString:)), let ev = r.s(3).flatMap(UUID.init(uuidString:)),
+                  let kind = CaseReadingOutcomeKind(rawValue: r.s(7) ?? "") else { return nil }
+            return CaseReadingOutcome(id: id, operationID: op, draftID: draft, evidenceID: ev, version: r.i(4) ?? 1, part: r.i(5) ?? 1,
+                                      pagesKey: r.s(6) ?? "all", kind: kind, requestID: r.s(8).flatMap(UUID.init(uuidString:)),
+                                      reason: r.s(9) ?? "", actor: r.s(10) ?? "", at: r.date(11) ?? Date())
+        }
+    }
+
+    /// The drafts of a source closed without text (checked: no readable text; better copy requested), oldest first.
+    func readingOutcomes(of evidenceID: UUID, as actor: CaseActor) -> CaseOutcome<[CaseReadingOutcome]> {
+        outcome(evidenceID.uuidString) {
+            _ = try requireEvidence(evidenceID, .work, actor)
+            return try readingOutcomes(try ledger(), where: "evidence_id = ?", [.text(evidenceID.uuidString)])
+        }
     }
 }

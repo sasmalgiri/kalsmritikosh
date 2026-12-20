@@ -137,6 +137,10 @@ nonisolated struct CaseSyncTable: Sendable {
         make("chronology", "case_id = ?", .uuid("id", seq: nil), op(.work)),
         make("requests", "case_id = ?", .uuid("id", seq: nil), op(.work)),
         make("request_items", "request_id IN (SELECT id FROM requests WHERE case_id = ?)", .uuid("id", seq: nil), actor: nil, time: nil, { _ in nil }),
+        // v7 (W7): a draft closed without approving text — no readable text, or a better copy requested — after the
+        // requests it names.
+        make("reading_outcomes", inEvidence, .uuid("id", seq: nil), op(.work),
+             subject: { r in t(r, "evidence_id") + "/v" + String(n(r, "version")) + "/p" + String(n(r, "part")) + "/" + t(r, "pages_key") }),
         make("request_events", "request_id IN (SELECT id FROM requests WHERE case_id = ?)", .uuid("id", seq: ("seq", "request_id")),
              { r in t(r, "action") == "itemReceived" ? .contribute : .work },
              subject: { r in t(r, "action") == "itemReceived" ? nil : t(r, "request_id") }),

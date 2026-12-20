@@ -29,7 +29,7 @@ typealias MigrationFaultHook = @Sendable (MigrationFaultPoint) async throws -> V
 
 public enum SchemaMigrations {
 
-    public static let latestVersion = 237   // Evidence reading W2 (owner 2026-12-18): transcription_raw_readings (each machine reading kept verbatim, empty and uncertain outcomes included, apart from retry markers), transcription_occurrences (one case's page or time span of one source version and part, with the original's digest, a generation and the current-approval pointer), transcription_revisions (immutable reading revisions: exact text + SHA-256, parent, method, edits), transcription_decisions (append-only approve / hold / withdraw, one per generation, idempotent by operation id), transcription_rebuild_work (what an approval or withdrawal must rebuild), transcription_legacy_readings (earlier AI page readings, OCR pages and AI transcription documents marked legacy unverified). v236: iOS C03 (owner 2026-12-13): case_disclosure_events (a case package's disclosure history — one stable issue id per package; prepared before it is made available, then exported or failed, later sent or received as a person records it; UTC time, actor, recipient, purpose, the approved source versions and omissions, package format, approval revision, manifest digest and outcome; append-only, sealed under caseAction). v235: CS4 (owner 2026-12-10): case_procedure_records (a case's procedure-pack records — matter references such as a CNR, hearings, orders, enquiries, their dispositions and reopenings, the decision log, cross-border overlap decisions — append-only, each with the pack id and version it was recorded under) + case_procedure_dates (a SUPPLIED date, a CALCULATED reminder with its basis and a CONFIRMED deadline kept as three kinds; a correction of a calculated reminder is a new row with its reason; only a person confirms). v234: CS2 (owner 2026-12-10): case_context_revisions (each case's professional context — profession, assignment, country, jurisdictions, procedure pack and version, terminology — as append-only numbered revisions; the current context is the newest; written with the case in one transaction; removed only with the case or a full erase; the reason is cleared by a person erasure that names the person, its digest kept) + audit_chain rebuilt with caseContext. v233: CS1 (owner 2026-12-10): work_center_documents.def_revision/operation_id/case_id/case_context_revision/continues_run_id (runs pinned to a definition revision, steps known by operation id, optional case binding) + work_center_run_steps (the versioned sequence-to-operation mapping, append-only). v232: Case workflow (owner 2026-12-10): workflow_templates + workflow_template_states (the person's own templates, every version kept, withdrawn not deleted), case_workflow_template_uses (which template version a case used and what it added), case_task_order (the order of a case's tasks, every change kept), audit_chain rebuilt with workflowTemplate. v231: Map history (owner 2026-12-10): case_map_layout_events (every move, pin, arrangement, reset and restore of the map's cards, append-only), case_checkpoints.parent_id/trigger_json/version_digest/layout_mark (each version names the one before it and what made it), audit_chain rebuilt with mapVersion/mapLayout/mapLineDismissal/autofillRun and made append-only itself. v230: Map story P8 (2026-12-10): case_map_links rebuilt with parentOf and spouseOf (the family tree). v229: Map story P4 (2026-12-10): case_map_links rebuilt (source passage + label columns, the wider drawable link types) + case_map_link_dismissals. v228: Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
+    public static let latestVersion = 238   // Evidence reading W7 (owner 2026-12-20): transcription_page_outcomes (what a hold decision of a scanned page recorded beyond a reason: "No readable text on this page" — checked, no text approved — or "Request a better copy" with the case evidence request it made, so a received copy is offered for review; written in the decision's savepoint, append-only). v237: Evidence reading W2 (owner 2026-12-18): transcription_raw_readings (each machine reading kept verbatim, empty and uncertain outcomes included, apart from retry markers), transcription_occurrences (one case's page or time span of one source version and part, with the original's digest, a generation and the current-approval pointer), transcription_revisions (immutable reading revisions: exact text + SHA-256, parent, method, edits), transcription_decisions (append-only approve / hold / withdraw, one per generation, idempotent by operation id), transcription_rebuild_work (what an approval or withdrawal must rebuild), transcription_legacy_readings (earlier AI page readings, OCR pages and AI transcription documents marked legacy unverified). v236: iOS C03 (owner 2026-12-13): case_disclosure_events (a case package's disclosure history — one stable issue id per package; prepared before it is made available, then exported or failed, later sent or received as a person records it; UTC time, actor, recipient, purpose, the approved source versions and omissions, package format, approval revision, manifest digest and outcome; append-only, sealed under caseAction). v235: CS4 (owner 2026-12-10): case_procedure_records (a case's procedure-pack records — matter references such as a CNR, hearings, orders, enquiries, their dispositions and reopenings, the decision log, cross-border overlap decisions — append-only, each with the pack id and version it was recorded under) + case_procedure_dates (a SUPPLIED date, a CALCULATED reminder with its basis and a CONFIRMED deadline kept as three kinds; a correction of a calculated reminder is a new row with its reason; only a person confirms). v234: CS2 (owner 2026-12-10): case_context_revisions (each case's professional context — profession, assignment, country, jurisdictions, procedure pack and version, terminology — as append-only numbered revisions; the current context is the newest; written with the case in one transaction; removed only with the case or a full erase; the reason is cleared by a person erasure that names the person, its digest kept) + audit_chain rebuilt with caseContext. v233: CS1 (owner 2026-12-10): work_center_documents.def_revision/operation_id/case_id/case_context_revision/continues_run_id (runs pinned to a definition revision, steps known by operation id, optional case binding) + work_center_run_steps (the versioned sequence-to-operation mapping, append-only). v232: Case workflow (owner 2026-12-10): workflow_templates + workflow_template_states (the person's own templates, every version kept, withdrawn not deleted), case_workflow_template_uses (which template version a case used and what it added), case_task_order (the order of a case's tasks, every change kept), audit_chain rebuilt with workflowTemplate. v231: Map history (owner 2026-12-10): case_map_layout_events (every move, pin, arrangement, reset and restore of the map's cards, append-only), case_checkpoints.parent_id/trigger_json/version_digest/layout_mark (each version names the one before it and what made it), audit_chain rebuilt with mapVersion/mapLayout/mapLineDismissal/autofillRun and made append-only itself. v230: Map story P8 (2026-12-10): case_map_links rebuilt with parentOf and spouseOf (the family tree). v229: Map story P4 (2026-12-10): case_map_links rebuilt (source passage + label columns, the wider drawable link types) + case_map_link_dismissals. v228: Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
 
     /// True when the registered migration list is internally consistent: a
     /// gap-free `1...latestVersion` sequence whose head equals `latestVersion`.
@@ -978,7 +978,8 @@ public enum SchemaMigrations {
         (234, v234),  // CS2 (owner 2026-12-10): each case's professional context in the ledger (append-only revisions, sealed as 'caseContext').
         (235, v235),  // CS4 (owner 2026-12-10): procedure-pack records and the three kinds of date (supplied, calculated, confirmed), append-only.
         (236, v236),  // iOS C03 (owner 2026-12-13): the case's disclosure history — what left the case, to whom, prepared → exported / failed → sent → received.
-        (237, v237)   // Evidence reading W2 (owner 2026-12-18): scanned/transcribed text is case text only once a person approved that exact transcription.
+        (237, v237),  // Evidence reading W2 (owner 2026-12-18): scanned/transcribed text is case text only once a person approved that exact transcription.
+        (238, v238)   // Evidence reading W7 (owner 2026-12-20): a held page's outcome — no readable text, or a better copy requested (with its evidence request).
     ]
 
     // MARK: - v1 — initial 11-table schema + FTS5
@@ -13854,5 +13855,55 @@ public enum SchemaMigrations {
         ('transcription_raw_readings', 237, 'removed only by a full erase or the erasure of its documents; a person erasure clears text naming the person (its digest kept)'),
         ('transcription_revisions', 237, 'removed only by a full erase or the erasure of its case; a person erasure clears text naming the person (its digest kept)'),
         ('transcription_decisions', 237, 'removed only by a full erase or the erasure of its case; a person erasure clears a reason naming the person (its digest kept)');
+    """
+
+    // MARK: - v238 — Evidence reading W7 (owner 2026-12-20; Human Review brief §3.4): a held page's outcome
+    //
+    // "No readable text on this page" and "Request a better copy" are decisions on a page that approve no text: each is a
+    // `hold` decision of v237 (the page stays out of case text, with its reason) plus one row here, written in the same
+    // savepoint, saying which outcome it was.
+    // • `noReadableText`: the reviewer checked the page and found no readable text — the review task is closed (the page is
+    //   not waiting for a check), no passage is made, and coverage shows "checked: no readable text".
+    // • `betterCopyRequested`: the scan is unreadable; the case evidence request made for a better copy is named
+    //   (`request_id`), so a copy received against that request is offered for review.
+    // The decision must be a hold of the same occurrence and case. Append-only; removed only with its case or a full erase.
+    // • `transcription_revisions.regions_json` now holds the reviewer's region marks (their words included): like the text,
+    //   it is fixed once saved and cleared only by a person erasure (the two v237 triggers are re-made with it moved from
+    //   the fixed columns to the erasable ones).
+    private static let v238: String = """
+    DROP TRIGGER IF EXISTS transcription_revisions_fixed;
+    CREATE TRIGGER IF NOT EXISTS transcription_revisions_fixed BEFORE UPDATE OF id, occurrence_id, case_id, raw_reading_id, parent_revision_id,
+        text_sha256, language, method, engine, engine_version, edits_json, base_generation, page_checked, unresolved_count, state,
+        actor, saved_at ON transcription_revisions
+    BEGIN SELECT RAISE(ABORT, 'transcription_revisions: a saved revision is never edited (save a new one)'); END;
+    DROP TRIGGER IF EXISTS transcription_revisions_text;
+    CREATE TRIGGER IF NOT EXISTS transcription_revisions_text BEFORE UPDATE OF text, text_erased_at, regions_json ON transcription_revisions
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_person_erase)
+    BEGIN SELECT RAISE(ABORT, 'transcription_revisions: text and region marks are cleared only by a person erasure'); END;
+    CREATE TABLE IF NOT EXISTS transcription_page_outcomes (
+        decision_id    TEXT PRIMARY KEY NOT NULL,
+        case_id        TEXT NOT NULL,
+        occurrence_id  TEXT NOT NULL,
+        kind           TEXT NOT NULL CHECK (kind IN ('noReadableText','betterCopyRequested')),
+        request_id     TEXT,
+        actor          TEXT NOT NULL CHECK (length(trim(actor)) > 0),
+        created_at     REAL NOT NULL,
+        CHECK ((kind = 'betterCopyRequested') = (request_id IS NOT NULL))
+    );
+    CREATE INDEX IF NOT EXISTS idx_transcription_page_outcomes_case ON transcription_page_outcomes(case_id, occurrence_id);
+    CREATE INDEX IF NOT EXISTS idx_transcription_page_outcomes_request ON transcription_page_outcomes(request_id);
+    CREATE TRIGGER IF NOT EXISTS transcription_page_outcomes_decision BEFORE INSERT ON transcription_page_outcomes
+    WHEN NOT EXISTS (SELECT 1 FROM transcription_decisions d WHERE d.id = NEW.decision_id AND d.occurrence_id = NEW.occurrence_id
+                     AND upper(d.case_id) = upper(NEW.case_id) AND d.action = 'hold')
+      OR (NEW.request_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM investigation_evidence_requests r
+                     WHERE r.id = NEW.request_id AND upper(r.case_id) = upper(NEW.case_id)))
+    BEGIN SELECT RAISE(ABORT, 'transcription_page_outcomes: an outcome belongs to a hold decision of its page (and a request of its case)'); END;
+    CREATE TRIGGER IF NOT EXISTS transcription_page_outcomes_fixed BEFORE UPDATE ON transcription_page_outcomes
+    BEGIN SELECT RAISE(ABORT, 'transcription_page_outcomes: an outcome is never edited (record the next decision)'); END;
+    CREATE TRIGGER IF NOT EXISTS transcription_page_outcomes_kept BEFORE DELETE ON transcription_page_outcomes
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_full_erase) AND NOT EXISTS (SELECT 1 FROM ledger_case_erase)
+    BEGIN SELECT RAISE(ABORT, 'transcription_page_outcomes is append-only'); END;
+    INSERT OR IGNORE INTO append_only_logs (table_name, since_version, exceptions) VALUES
+        ('transcription_page_outcomes', 238, 'removed only by a full erase or the erasure of its case');
     """
 }

@@ -87,6 +87,10 @@ public nonisolated enum CaseDataInventory {
           "not shown: the case's scan review (drafts and corrections, reviewer-only)"),
         e("transcription_decisions", "Evidence and source occurrences", "TranscriptionReviewRepository", .caseID,
           "not shown: the case's scan review (approved, on hold, withdrawn)"),
+        // v238 (evidence reading W7, owner 2026-12-20) — what a held page's decision recorded: no readable text, or a better
+        // copy requested (with the case's evidence request); removed with the case.
+        e("transcription_page_outcomes", "Evidence and source occurrences", "TranscriptionReviewRepository", .caseID,
+          "not shown: the case's scan review (checked: no readable text; better copy requested)"),
         e("transcription_rebuild_work", "Derived and operational records", "TranscriptionReviewRepository", .caseID,
           "not shown: work an approval or withdrawal requires (Approved · indexing)"),
         e("transcription_raw_readings", "Evidence and source occurrences", "TranscriptionReviewRepository",

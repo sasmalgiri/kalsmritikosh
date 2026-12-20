@@ -708,9 +708,10 @@ public actor CaseEraser {
             // approval of it no longer resolves: the resolver re-checks the digest); a decision's reason naming them is
             // cleared. Machine readings carry no case: the strong terms only, like the AI page readings.
             if tables.contains("transcription_revisions") {
-                let ids = try naming("transcription_revisions", ["text"], where: "text_erased_at IS NULL", strong: strongTerms)
+                // v238 (W7): the reviewer's region marks hold words of the page too — cleared with the text.
+                let ids = try naming("transcription_revisions", ["text", "regions_json"], where: "text_erased_at IS NULL", strong: strongTerms)
                 for chunk in chunked(ids) {
-                    try db.exec("UPDATE transcription_revisions SET text = '', text_erased_at = ? WHERE id IN (\(chunk.map { _ in "?" }.joined(separator: ",")));",
+                    try db.exec("UPDATE transcription_revisions SET text = '', regions_json = '[]', text_erased_at = ? WHERE id IN (\(chunk.map { _ in "?" }.joined(separator: ",")));",
                                 [.date(date)] + chunk.map { .text($0) })
                 }
                 if !ids.isEmpty { counts["transcription_revisions (text cleared)"] = ids.count }

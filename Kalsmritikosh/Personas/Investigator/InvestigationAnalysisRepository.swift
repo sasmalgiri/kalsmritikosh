@@ -237,38 +237,49 @@ public actor InvestigationAnalysisRepository {
     /// v170 (P1-B) — a request with what it is for, whom it is asked of, the period, the due date and its
     /// expected items, plus its "created" history entry — in one savepoint.
     public func createRequest(caseID: UUID, details: EvidenceRequestDetails, actor: String, at date: Date) async throws -> EvidenceRequest {
-        let clean = details.description.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !clean.isEmpty else { throw InvestigationHypothesisError.blankStatement }
         let cleanActor = try validatedActor(actor)
-        let items = details.items.filter { !$0.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         let id = UUID()
-        let question = opt(details.question), custodian = opt(details.custodian)
         try await tx("invreq", id) { db in
-            try Self.requireOpenCase(db, caseID)
-            if let aid = details.allegationID {
-                guard try db.query("SELECT case_id FROM case_allegations WHERE id = ? LIMIT 1;", [.uuid(aid)]).first?.uuid(0) == caseID else {
-                    throw InvestigationHypothesisError.allegationNotFound(aid)
-                }
-            }
-            try db.exec("""
-                INSERT INTO investigation_evidence_requests (id, case_id, hypothesis_id, description, status, revision, actor, created_at, updated_at,
-                    allegation_id, question, custodian, period_start, period_end, due_at)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
-                """, [.uuid(id), .uuid(caseID), details.hypothesisID.map { SQLValue.uuid($0) } ?? .null, .text(clean),
-                      .text(EvidenceRequestStatus.open.rawValue), .integer(1), .text(cleanActor), .date(date), .date(date),
-                      details.allegationID.map { SQLValue.uuid($0) } ?? .null, question, custodian,
-                      .optionalDate(details.periodStart), .optionalDate(details.periodEnd), .optionalDate(details.dueAt)])
-            for (i, item) in items.enumerated() {
-                try db.exec("""
-                    INSERT INTO investigation_evidence_request_items (id, case_id, request_id, ordinal, label, period_start, period_end, created_by, created_at)
-                    VALUES (?,?,?,?,?,?,?,?,?);
-                    """, [.uuid(UUID()), .uuid(caseID), .uuid(id), .integer(Int64(i + 1)), .text(item.label.trimmingCharacters(in: .whitespacesAndNewlines)),
-                          .optionalDate(item.periodStart), .optionalDate(item.periodEnd), .text(cleanActor), .date(date)])
-            }
-            try Self.insertEvent(db, caseID: caseID, requestID: id, kind: .created, statusAfter: .open, itemID: nil, receiptID: nil,
-                                 detail: items.isEmpty ? nil : "\(items.count) item(s) expected", actor: cleanActor, at: date)
+            try Self.insertRequest(db, id: id, caseID: caseID, details: details, actor: cleanActor, at: date)
         }
         return try await requireRequest(id)
+    }
+
+    /// Write one request, its expected items and its "created" history entry inside the caller's savepoint (the open case
+    /// checked there). Evidence reading W7 uses it to make "Request a better copy" and the page's hold one transaction.
+    static func insertRequest(_ db: isolated Database, id: UUID, caseID: UUID, details: EvidenceRequestDetails, actor cleanActor: String,
+                              at date: Date) throws {
+        let clean = details.description.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty else { throw InvestigationHypothesisError.blankStatement }
+        let items = details.items.filter { !$0.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        func opt(_ s: String?) -> SQLValue {
+            guard let s, !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return .null }
+            return .text(s)
+        }
+        let question = opt(details.question), custodian = opt(details.custodian)
+        try Self.requireOpenCase(db, caseID)
+        if let aid = details.allegationID {
+            guard try db.query("SELECT case_id FROM case_allegations WHERE id = ? LIMIT 1;", [.uuid(aid)]).first?.uuid(0) == caseID else {
+                throw InvestigationHypothesisError.allegationNotFound(aid)
+            }
+        }
+        try db.exec("""
+            INSERT INTO investigation_evidence_requests (id, case_id, hypothesis_id, description, status, revision, actor, created_at, updated_at,
+                allegation_id, question, custodian, period_start, period_end, due_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
+            """, [.uuid(id), .uuid(caseID), details.hypothesisID.map { SQLValue.uuid($0) } ?? .null, .text(clean),
+                  .text(EvidenceRequestStatus.open.rawValue), .integer(1), .text(cleanActor), .date(date), .date(date),
+                  details.allegationID.map { SQLValue.uuid($0) } ?? .null, question, custodian,
+                  .optionalDate(details.periodStart), .optionalDate(details.periodEnd), .optionalDate(details.dueAt)])
+        for (i, item) in items.enumerated() {
+            try db.exec("""
+                INSERT INTO investigation_evidence_request_items (id, case_id, request_id, ordinal, label, period_start, period_end, created_by, created_at)
+                VALUES (?,?,?,?,?,?,?,?,?);
+                """, [.uuid(UUID()), .uuid(caseID), .uuid(id), .integer(Int64(i + 1)), .text(item.label.trimmingCharacters(in: .whitespacesAndNewlines)),
+                      .optionalDate(item.periodStart), .optionalDate(item.periodEnd), .text(cleanActor), .date(date)])
+        }
+        try Self.insertEvent(db, caseID: caseID, requestID: id, kind: .created, statusAfter: .open, itemID: nil, receiptID: nil,
+                             detail: items.isEmpty ? nil : "\(items.count) item(s) expected", actor: cleanActor, at: date)
     }
 
     /// Record a human status decision with its note in the request's history. Fulfilment, partial

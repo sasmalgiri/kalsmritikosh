@@ -152,6 +152,7 @@ enum CasePlaceWords {
         case .locked?: return ViewerText.text("reason.locked", "The PDF is locked with a password. Ask for an unlocked copy, or type what it says.")
         case .awaitingReview?: return ViewerText.text("reason.awaitingReview", "A transcription waits for your check against the source; it is not case text until you approve it.")
         case .needsMac?: return ViewerText.text("reason.needsMac", "A video is read on the Mac. On this device, type what it says with its time range.")
+        case .picturesNotRead?: return ViewerText.text("reason.picturesNotRead", "The file's text was read. The pictures in it were listed but not read; look at them in the original, or type what they say.")
         case nil: return raw
         }
     }
@@ -316,6 +317,13 @@ struct EvidenceWorkSection: View {
     @State private var approving: CaseReadingDraft?
     /// One operation per draft shown: a second tap or a retry after a failure sends the same request (one decision).
     @State private var operations: [UUID: UUID] = [:]
+    // W7 (owner 2026-12-20): close a draft without text — no readable text, or a better copy requested.
+    @State private var noTextFor: CaseReadingDraft?
+    @State private var copyFor: CaseReadingDraft?
+    @State private var copyText = ""
+    @State private var copyRecipient = ""
+    @State private var closedDrafts: [CaseReadingOutcome] = []
+    @State private var closeOperations: [UUID: UUID] = [:]
 
     private var timed: Bool { record.kind == .audio || record.kind == .video }
     /// A scan or a photo has one page per part (the part IS the page); a file part may have many pages.
@@ -365,6 +373,20 @@ struct EvidenceWorkSection: View {
                             Button(ViewerText.text("evidence.drafts.approve", "Approve…")) { approving = d }.buttonStyle(.bordered)
                             Button(ViewerText.text("evidence.drafts.correct", "Correct")) { correct(d) }.buttonStyle(.borderless)
                         }
+                        HStack {
+                            Button(ViewerText.text("evidence.drafts.noText", "No readable text…")) { noTextFor = d }
+                                .buttonStyle(.borderless)
+                                .accessibilityIdentifier("evidence.drafts.noText")
+                            Button(ViewerText.text("evidence.drafts.copy", "Request a better copy…")) {
+                                copyText = ViewerText.format("evidence.drafts.copy.prefill", "Better copy of %1$@, %2$@ — the scan is unreadable",
+                                                             record.title, draftPlace(d))
+                                copyRecipient = ""
+                                copyFor = d
+                            }
+                            .buttonStyle(.borderless)
+                            .accessibilityIdentifier("evidence.drafts.copy")
+                        }
+                        .font(.callout)
                     }
                 }
             }
@@ -376,6 +398,34 @@ struct EvidenceWorkSection: View {
             } message: { d in
                 Text(verbatim: ViewerText.text("evidence.drafts.meaning", "Approval says this text matches the source. It says nothing about whether the document is true.")
                      + "\n\n" + draftPlace(d))
+            }
+            .confirmationDialog(ViewerText.text("evidence.drafts.noText.confirm", "No readable text on this page?"),
+                                isPresented: Binding(get: { noTextFor != nil }, set: { if !$0 { noTextFor = nil } }), titleVisibility: .visible,
+                                presenting: noTextFor) { d in
+                Button(ViewerText.text("evidence.drafts.noText.confirmButton", "I checked the page — it has no readable text")) { Task { await noText(d) } }
+                Button(ViewerText.text("evidence.drafts.cancel", "Not yet"), role: .cancel) {}
+            } message: { d in
+                Text(verbatim: ViewerText.text("evidence.drafts.noText.meaning", "No text is approved. The page stays unread in the case, marked as checked with no readable text.")
+                     + "\n\n" + draftPlace(d))
+            }
+            .sheet(isPresented: Binding(get: { copyFor != nil }, set: { if !$0 { copyFor = nil } })) {
+                if let d = copyFor { copyRequestSheet(d) }
+            }
+        }
+        if !closedDrafts.isEmpty {
+            Section(ViewerText.text("evidence.drafts.closed", "Checked without text")) {
+                ForEach(closedDrafts) { o in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: o.kind == .noReadableText
+                             ? ViewerText.text("evidence.drafts.closed.noText", "Checked: no readable text")
+                             : ViewerText.text("evidence.drafts.closed.copy", "Better copy requested"))
+                            .font(.callout.weight(.semibold))
+                        Text(verbatim: ViewerText.format("evidence.drafts.closed.line", "Part %1$@ · %2$@ · %3$@", String(o.part), o.actor,
+                                                         o.at.formatted(date: .abbreviated, time: .shortened)))
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
             }
         }
         Section(ViewerText.text("evidence.version", "Pages and versions")) {
@@ -414,6 +464,66 @@ struct EvidenceWorkSection: View {
         if let caseID = record.context.caseID { members = await store.members(of: caseID, as: workspace.actor).value ?? [] }
         holder = await store.holders(of: record.id, as: workspace.actor).value?.current ?? record.collector
         drafts = await store.readingDrafts(of: record.id, as: workspace.actor).value ?? []
+        closedDrafts = await store.readingOutcomes(of: record.id, as: workspace.actor).value ?? []
+    }
+
+    /// "Request a better copy": the request's description (prefilled) and whom it is asked of.
+    private func copyRequestSheet(_ d: CaseReadingDraft) -> some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField(ViewerText.text("evidence.drafts.copy.what", "What to ask for"), text: $copyText, axis: .vertical)
+                        .lineLimit(2...5)
+                        .accessibilityIdentifier("evidence.drafts.copy.text")
+                    TextField(ViewerText.text("evidence.drafts.copy.who", "Ask it of (person or office)"), text: $copyRecipient)
+                        .accessibilityIdentifier("evidence.drafts.copy.recipient")
+                } footer: {
+                    Text(ViewerText.text("evidence.drafts.copy.note", "A request is added to the case's requests and this page is set aside until a better copy arrives. Nothing is sent by the app."))
+                }
+            }
+            .navigationTitle(ViewerText.text("evidence.drafts.copy.title", "Request a better copy"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(ViewerText.text("evidence.drafts.cancel", "Not yet")) { copyFor = nil }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(ViewerText.text("evidence.drafts.copy.create", "Create request")) { Task { await requestCopy(d) } }
+                        .disabled(copyText.trimmingCharacters(in: .whitespaces).isEmpty || copyRecipient.trimmingCharacters(in: .whitespaces).isEmpty)
+                        .accessibilityIdentifier("evidence.drafts.copy.create")
+                }
+            }
+        }
+    }
+
+    private func closeOperation(_ d: CaseReadingDraft) -> UUID {
+        let op = closeOperations[d.id] ?? UUID()
+        closeOperations[d.id] = op
+        return op
+    }
+
+    private func noText(_ d: CaseReadingDraft) async {
+        switch await store.recordNoReadableText(d.id, operation: closeOperation(d), as: workspace.actor) {
+        case .available:
+            message = ViewerText.text("evidence.drafts.noText.done", "Recorded: checked, no readable text. No text was approved.")
+            noTextFor = nil
+            await onChange(); await load()
+        case .unavailable(let u):
+            message = ViewerText.text("evidence.drafts.notRecorded", "Not recorded — nothing changed; try again.") + " " + CaseWords.reason(u.reason)
+        }
+    }
+
+    private func requestCopy(_ d: CaseReadingDraft) async {
+        let item = ViewerText.format("evidence.drafts.copy.item", "%1$@, %2$@", record.title, draftPlace(d))
+        switch await store.requestBetterCopy(d.id, description: copyText, item: item, recipient: copyRecipient, operation: closeOperation(d),
+                                             as: workspace.actor) {
+        case .available:
+            message = ViewerText.text("evidence.drafts.copy.done", "Request added to the case. This page is set aside until a better copy arrives.")
+            copyFor = nil
+            await onChange(); await load()
+        case .unavailable(let u):
+            message = ViewerText.text("evidence.drafts.notRecorded", "Not recorded — nothing changed; try again.") + " " + CaseWords.reason(u.reason)
+        }
     }
 
     private func draftPlace(_ d: CaseReadingDraft) -> String {

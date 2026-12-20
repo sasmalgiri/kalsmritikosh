@@ -7,6 +7,9 @@
 //  Unverified" on the right in a plain editor (no spelling, quote, dash or text substitutions), the required whole-page
 //  check, and Approve / Hold / Withdraw. Nothing here approves by itself: no default Return shortcut on Approve, no
 //  approval when the window closes.
+//  Owner 2026-12-20: region marking on the page (line boxes where the reader recorded them, drawn regions, missed /
+//  spurious / crossed out / unclear marks linked to the reading both ways), "Request a better copy…" and "No readable text".
+//  Colours: the theme's tokens (AppTheme) for selection and line boxes; the system's orange for unresolved status.
 //
 
 import AppKit
@@ -62,6 +65,12 @@ struct CaseScanReadingsSection: View {
             }
             .disabled(model.rows.isEmpty || model.loading)
             .accessibilityIdentifier("case.scanReadings.reviewNext")
+        }
+        let noText = model.rows.filter { $0.state == .noReadableText }.count
+        if noText > 0 {
+            Text(String(localized: "\(noText) pages checked: no readable text (not used in the case).", bundle: L10n.bundle))
+                .font(.caption).foregroundStyle(.secondary)
+                .accessibilityIdentifier("case.scanReadings.noText")
         }
         if let e = model.loadError {
             Text(e).font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
@@ -156,6 +165,7 @@ struct ScanReadingReviewScreen: View {
     var close: () -> Void = {}
     @State private var originalNote: String?
     @State private var fit = true
+    @State private var showingCopyRequest = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -224,13 +234,20 @@ struct ScanReadingReviewScreen: View {
             if let image = model.pageImage {
                 if fit {
                     Image(nsImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .accessibilityLabel(Text(String(localized: "The original page", bundle: L10n.bundle)))
+                        .overlay { ScanRegionLayer(model: model, editable: !closed) }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     ScrollView([.horizontal, .vertical]) {
                         Image(nsImage: image).accessibilityLabel(Text(String(localized: "The original page", bundle: L10n.bundle)))
+                            .overlay { ScanRegionLayer(model: model, editable: !closed) }
                     }
                 }
+                Text(model.lineBoxes.isEmpty
+                     ? String(localized: "Where each line sits on this page is not known: find the text on the page yourself. Drag on the page to draw a region.", bundle: L10n.bundle)
+                     : String(localized: "Click a line box to select its words in the reading; drag to draw a region.", bundle: L10n.bundle))
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("scanReview.regionHint")
             } else if model.pageNote == nil {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -267,8 +284,16 @@ struct ScanReadingReviewScreen: View {
             if case .onHold(let reason) = row.state, !reason.isEmpty {
                 Text(String(localized: "On hold: \(reason)", bundle: L10n.bundle)).font(.caption).fixedSize(horizontal: false, vertical: true)
             }
-            PlainTextEditor(text: $model.editorText, editable: !closed && !model.busy)
-                .frame(minHeight: 220, maxHeight: .infinity)
+            if row.state == .noReadableText {
+                Label(String(localized: "Checked: no readable text on this page. It adds no text to the case.", bundle: L10n.bundle),
+                      systemImage: "text.badge.xmark")
+                    .font(.caption).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("scanReview.noTextState")
+            }
+            copyBanner(row)
+            PlainTextEditor(text: $model.editorText, editable: !closed && !model.busy,
+                            focus: model.editorFocus, onSelection: { model.editorSelectionChanged($0) })
+                .frame(minHeight: 140, maxHeight: .infinity)
                 .overlay(RoundedRectangle(cornerRadius: 6).stroke(.quaternary))
                 .accessibilityLabel(Text(String(localized: "Scan reading text", bundle: L10n.bundle)))
                 .accessibilityIdentifier("scanReview.editor")
@@ -282,14 +307,175 @@ struct ScanReadingReviewScreen: View {
                     .textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("scanReview.editReason")
             }
+            if !closed { markPanel }
+            if !model.marks.isEmpty { marksList }
         }
         .padding(12)
+    }
+
+    @ViewBuilder
+    private func copyBanner(_ row: ScanReadingReviewModel.Row) -> some View {
+        if let copy = row.receivedCopies.first {
+            HStack(spacing: 8) {
+                Label(String(localized: "A better copy was received on \(copy.receivedAt.formatted(date: .abbreviated, time: .shortened)).", bundle: L10n.bundle),
+                      systemImage: "doc.badge.arrow.up")
+                    .font(.caption).fixedSize(horizontal: false, vertical: true)
+                Spacer()
+                Button(String(localized: "Review the new copy", bundle: L10n.bundle)) { Task { await model.reviewReceivedCopy() } }
+                    .disabled(model.busy || closed)
+                    .accessibilityIdentifier("scanReview.reviewCopy")
+            }
+        } else if let outcome = row.outcome, outcome.kind == .betterCopyRequested {
+            Label(String(localized: "Better copy requested on \(outcome.createdAt.formatted(date: .abbreviated, time: .shortened)). The request is in the case's evidence requests; this page stays on hold until a copy is received against it.", bundle: L10n.bundle),
+                  systemImage: "envelope.badge")
+                .font(.caption).fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("scanReview.copyRequested")
+        }
+    }
+
+    /// Mark the chosen region (a drawn rectangle, a line box, or words selected in the reading).
+    private var markPanel: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Text(String(localized: "Mark", bundle: L10n.bundle)).font(.subheadline.weight(.semibold))
+                Text(markTarget).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.tail)
+                    .accessibilityIdentifier("scanReview.markTarget")
+                Spacer()
+                if model.pendingRegion != nil {
+                    Button(String(localized: "Clear region", bundle: L10n.bundle)) { model.clearPendingRegion() }
+                        .controlSize(.small)
+                }
+            }
+            HStack(spacing: 6) {
+                TextField(String(localized: "Words (missed text: the words left out)", bundle: L10n.bundle), text: $model.markText)
+                    .textFieldStyle(.roundedBorder)
+                    .accessibilityIdentifier("scanReview.markText")
+                TextField(String(localized: "Reason", bundle: L10n.bundle), text: $model.markReason)
+                    .textFieldStyle(.roundedBorder).frame(maxWidth: 180)
+                    .accessibilityIdentifier("scanReview.markReason")
+            }
+            HStack(spacing: 6) {
+                markButton(.missedText, String(localized: "Add missed text", bundle: L10n.bundle), id: "scanReview.mark.missed")
+                markButton(.spuriousText, String(localized: "Remove spurious text", bundle: L10n.bundle), id: "scanReview.mark.spurious")
+                markButton(.crossedOut, String(localized: "Mark crossed out", bundle: L10n.bundle), id: "scanReview.mark.crossedOut")
+                markButton(.unclear, String(localized: "Mark unclear", bundle: L10n.bundle), id: "scanReview.mark.unclear")
+            }
+            .controlSize(.small)
+        }
+        .padding(8)
+        .background(RoundedRectangle(cornerRadius: 6).fill(.quaternary.opacity(0.35)))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("scanReview.markPanel")
+    }
+
+    private var markTarget: String {
+        if model.pendingRegion != nil { return String(localized: "a region you drew", bundle: L10n.bundle) }
+        if let id = model.selectedLineID, let line = model.lineBoxes.first(where: { $0.id == id }) {
+            return String(localized: "the line “\(line.text)”", bundle: L10n.bundle)
+        }
+        if model.editorSelection.length > 0 { return String(localized: "the words selected in the reading", bundle: L10n.bundle) }
+        return String(localized: "draw a region, click a line or select words", bundle: L10n.bundle)
+    }
+
+    private func markButton(_ kind: TranscriptionRegionMark.Kind, _ title: String, id: String) -> some View {
+        Button {
+            model.addMark(kind)
+        } label: {
+            Label(title, systemImage: ScanReadingReviewModel.markSymbol(kind))
+        }
+        .disabled(model.busy || (!model.canMark && kind != .missedText))
+        .accessibilityIdentifier(id)
+    }
+
+    /// The marks on this page: what each is, its words, and — for crossed out or unclear — whether it is resolved.
+    private var marksList: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(model.marks) { mark in
+                    markRow(mark)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxHeight: 110)
+        .accessibilityIdentifier("scanReview.marks")
+    }
+
+    private func markRow(_ mark: TranscriptionRegionMark) -> some View {
+        let selected = model.selectedMarkID == mark.id
+        return VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                Image(systemName: ScanReadingReviewModel.markSymbol(mark.kind))
+                    .foregroundStyle(mark.blocksApproval ? AnyShapeStyle(.orange) : AnyShapeStyle(AppTheme.primary))
+                    .accessibilityHidden(true)
+                Text(ScanReadingReviewModel.markLabel(mark.kind)).font(.caption.weight(.semibold))
+                Text(mark.resolution.flatMap { $0.isEmpty ? nil : $0 } ?? (mark.text.isEmpty ? String(localized: "(no words)", bundle: L10n.bundle) : mark.text))
+                    .font(.caption).lineLimit(1).truncationMode(.tail)
+                Spacer()
+                if mark.kind == .crossedOut || mark.kind == .unclear {
+                    Text(mark.blocksApproval ? String(localized: "Unresolved", bundle: L10n.bundle) : String(localized: "Resolved", bundle: L10n.bundle))
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(mark.blocksApproval ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+                }
+                if mark.region == nil {
+                    Text(String(localized: "whole page", bundle: L10n.bundle)).font(.caption2).foregroundStyle(.secondary)
+                }
+                Button(String(localized: "Show", bundle: L10n.bundle)) { model.selectMark(mark.id) }.controlSize(.mini)
+                if !closed {
+                    Button(String(localized: "Remove mark", bundle: L10n.bundle)) { model.removeMark(mark.id) }.controlSize(.mini)
+                }
+            }
+            if selected, mark.blocksApproval, !closed {
+                HStack(spacing: 6) {
+                    TextField(mark.kind == .crossedOut ? String(localized: "The struck words as you read them (empty: they cannot be read)", bundle: L10n.bundle)
+                                                       : String(localized: "The words the original shows", bundle: L10n.bundle),
+                              text: $model.resolutionText)
+                        .textFieldStyle(.roundedBorder)
+                        .accessibilityIdentifier("scanReview.resolution")
+                    Button(String(localized: "Resolve", bundle: L10n.bundle)) { model.resolveMark(mark.id) }
+                        .controlSize(.small)
+                        .accessibilityIdentifier("scanReview.resolve")
+                }
+            }
+        }
+        .padding(4)
+        .background(RoundedRectangle(cornerRadius: 4).fill(selected ? AnyShapeStyle(AppTheme.primary.opacity(0.12)) : AnyShapeStyle(.clear)))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("scanReview.markRow")
+    }
+
+    /// "Request a better copy": the request's description, prefilled and editable, shown under the decision bar; creating
+    /// it holds the page.
+    private var copyRequestForm: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(String(localized: "Request a better copy", bundle: L10n.bundle)).font(.headline)
+            Text(String(localized: "An evidence request is added to the case and this page is put on hold. When a copy is received against the request, it is offered here for review.", bundle: L10n.bundle))
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            TextField(String(localized: "What to ask for", bundle: L10n.bundle), text: $model.copyRequestText, axis: .vertical)
+                .textFieldStyle(.roundedBorder).lineLimit(2...4)
+                .accessibilityIdentifier("scanReview.copyRequestText")
+            HStack {
+                Spacer()
+                Button(String(localized: "Cancel", bundle: L10n.bundle)) { showingCopyRequest = false }
+                Button(String(localized: "Create the request and hold the page", bundle: L10n.bundle)) {
+                    Task { await model.requestBetterCopy(); if model.error == nil { showingCopyRequest = false } }
+                }
+                .disabled(!model.canRequestBetterCopy)
+                .accessibilityIdentifier("scanReview.createCopyRequest")
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: 560, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 6).fill(.quaternary.opacity(0.35)))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("scanReview.copyRequestForm")
     }
 
     static func readingTitle(_ state: ScanReadingReviewModel.State) -> String {
         switch state {
         case .approved: return String(localized: "Scan reading · Approved", bundle: L10n.bundle)
         case .onHold: return String(localized: "Scan reading · On hold", bundle: L10n.bundle)
+        case .noReadableText: return String(localized: "Scan reading · Checked: no readable text", bundle: L10n.bundle)
         case .unverified, .legacyUnverified: return String(localized: "Scan reading · Unverified", bundle: L10n.bundle)
         }
     }
@@ -311,6 +497,15 @@ struct ScanReadingReviewScreen: View {
                 }
                 .disabled(closed || !model.canApprove)
                 .accessibilityIdentifier("scanReview.approve")
+                if row.state != .approved {
+                    Button(String(localized: "No readable text", bundle: L10n.bundle)) { Task { await model.recordNoReadableText() } }
+                        .disabled(closed || !model.canRecordNoText)
+                        .accessibilityHint(Text(String(localized: "Record that you checked this page and it has no readable text. No text is approved.", bundle: L10n.bundle)))
+                        .accessibilityIdentifier("scanReview.noText")
+                    Button(String(localized: "Request a better copy…", bundle: L10n.bundle)) { showingCopyRequest.toggle() }
+                        .disabled(closed || model.busy || row.outcome?.kind == .betterCopyRequested)
+                        .accessibilityIdentifier("scanReview.requestCopy")
+                }
                 if model.busy { ProgressView().controlSize(.small) }
                 Spacer()
                 if row.state == .approved {
@@ -328,6 +523,9 @@ struct ScanReadingReviewScreen: View {
                         .disabled(closed || model.busy || model.holdReason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .accessibilityIdentifier("scanReview.hold")
                 }
+            }
+            if showingCopyRequest, row.state != .approved, row.outcome?.kind != .betterCopyRequested, !closed {
+                copyRequestForm
             }
             if let e = model.error {
                 Text(e).font(.callout).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
@@ -352,6 +550,10 @@ struct ScanReadingReviewScreen: View {
 struct PlainTextEditor: NSViewRepresentable {
     @Binding var text: String
     var editable = true
+    /// A range to select and show (a new token each time it is asked for).
+    var focus: (range: NSRange, token: UUID)? = nil
+    /// Told when the selection (or the caret) moves.
+    var onSelection: ((NSRange) -> Void)? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator(text: $text) }
 
@@ -381,17 +583,134 @@ struct PlainTextEditor: NSViewRepresentable {
     func updateNSView(_ scroll: NSScrollView, context: Context) {
         guard let view = scroll.documentView as? NSTextView else { return }
         context.coordinator.text = $text
+        context.coordinator.onSelection = onSelection
         if view.string != text { view.string = text }
         view.isEditable = editable
+        if let focus, focus.token != context.coordinator.lastFocus {
+            context.coordinator.lastFocus = focus.token
+            let length = (view.string as NSString).length
+            if focus.range.location != NSNotFound, NSMaxRange(focus.range) <= length {
+                view.setSelectedRange(focus.range)
+                view.scrollRangeToVisible(focus.range)
+                if view.window != nil { view.showFindIndicator(for: focus.range) }
+            }
+        }
     }
 
     @MainActor
     final class Coordinator: NSObject, NSTextViewDelegate {
         var text: Binding<String>
+        var onSelection: ((NSRange) -> Void)?
+        var lastFocus: UUID?
         init(text: Binding<String>) { self.text = text }
         func textDidChange(_ notification: Notification) {
             guard let view = notification.object as? NSTextView else { return }
             text.wrappedValue = view.string
         }
+        func textViewDidChangeSelection(_ notification: Notification) {
+            guard let view = notification.object as? NSTextView, let onSelection else { return }
+            let range = view.selectedRange()
+            // Reported after the view update that moved it (never while SwiftUI is drawing).
+            Task { @MainActor in onSelection(range) }
+        }
+    }
+}
+
+// MARK: - Regions on the page
+
+/// The layer over the original page: the machine-read line boxes (where the reader recorded them), the reviewer's marks,
+/// the region being drawn, and the drag that draws one. Coordinates are the page as shown, normalised (top-left origin).
+struct ScanRegionLayer: View {
+    @Bindable var model: ScanReadingReviewModel
+    var editable = true
+    @State private var dragStart: CGPoint?
+    @State private var dragNow: CGPoint?
+
+    var body: some View {
+        GeometryReader { geo in
+            let size = geo.size
+            ZStack(alignment: .topLeading) {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .gesture(editable ? drawGesture(size) : nil)
+                ForEach(model.lineBoxes) { line in
+                    let selected = model.selectedLineID == line.id
+                    let r = Self.rect(line.region, in: size)
+                    Rectangle()
+                        .fill(selected ? AppTheme.primary.opacity(0.18) : Color.clear)
+                        .overlay(Rectangle().stroke(selected ? AppTheme.primary : AppTheme.secondary.opacity(0.55), lineWidth: selected ? 2 : 1))
+                        .frame(width: r.width, height: r.height)
+                        .position(x: r.midX, y: r.midY)
+                        .allowsHitTesting(false)
+                        .accessibilityElement()
+                        .accessibilityLabel(Text(String(localized: "Line on the page: \(line.text)", bundle: L10n.bundle)))
+                        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+                        .accessibilityAction { model.selectLine(line.id) }
+                        .accessibilityIdentifier("scanReview.lineBox")
+                }
+                ForEach(model.marks.filter { $0.region != nil }) { mark in
+                    if let region = mark.region {
+                        let r = Self.rect(region, in: size)
+                        let selected = model.selectedMarkID == mark.id
+                        let tint: Color = mark.blocksApproval ? .orange : AppTheme.primary
+                        Rectangle()
+                            .fill(tint.opacity(selected ? 0.22 : 0.08))
+                            .overlay(Rectangle().stroke(tint, style: StrokeStyle(lineWidth: selected ? 2.5 : 1.5, dash: [5, 3])))
+                            .overlay(alignment: .topLeading) {
+                                Image(systemName: ScanReadingReviewModel.markSymbol(mark.kind))
+                                    .font(.caption2.weight(.bold)).foregroundStyle(tint)
+                                    .padding(2).background(.background.opacity(0.8))
+                                    .accessibilityHidden(true)
+                            }
+                            .frame(width: r.width, height: r.height)
+                            .position(x: r.midX, y: r.midY)
+                            .allowsHitTesting(false)
+                            .accessibilityElement()
+                            .accessibilityLabel(Text("\(ScanReadingReviewModel.markLabel(mark.kind)): \(mark.text)"))
+                            .accessibilityAction { model.selectMark(mark.id) }
+                            .accessibilityIdentifier("scanReview.markBox")
+                    }
+                }
+                if let pending = model.pendingRegion {
+                    let r = Self.rect(pending, in: size)
+                    Rectangle()
+                        .stroke(AppTheme.primary, style: StrokeStyle(lineWidth: 2, dash: [6, 3]))
+                        .frame(width: r.width, height: r.height)
+                        .position(x: r.midX, y: r.midY)
+                        .allowsHitTesting(false)
+                        .accessibilityLabel(Text(String(localized: "The region you drew", bundle: L10n.bundle)))
+                        .accessibilityIdentifier("scanReview.pendingRegion")
+                }
+                if let a = dragStart, let b = dragNow {
+                    let r = CGRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(a.x - b.x), height: abs(a.y - b.y))
+                    Rectangle()
+                        .stroke(AppTheme.primary, style: StrokeStyle(lineWidth: 1.5, dash: [4, 2]))
+                        .frame(width: r.width, height: r.height)
+                        .position(x: r.midX, y: r.midY)
+                        .allowsHitTesting(false)
+                }
+            }
+            .frame(width: size.width, height: size.height, alignment: .topLeading)
+        }
+    }
+
+    private func drawGesture(_ size: CGSize) -> some Gesture {
+        DragGesture(minimumDistance: 0, coordinateSpace: .local)
+            .onChanged { value in
+                if dragStart == nil { dragStart = value.startLocation }
+                dragNow = value.location
+            }
+            .onEnded { value in
+                defer { dragStart = nil; dragNow = nil }
+                guard size.width > 0, size.height > 0 else { return }
+                let a = value.startLocation, b = value.location
+                model.drewRegion(TranscriptionRegion(x: a.x / size.width, y: a.y / size.height,
+                                                     width: (b.x - a.x) / size.width, height: (b.y - a.y) / size.height))
+            }
+    }
+
+    /// A normalised region in the layer's points.
+    static func rect(_ r: TranscriptionRegion, in size: CGSize) -> CGRect {
+        CGRect(x: r.x * size.width, y: r.y * size.height, width: max(r.width * size.width, 1), height: max(r.height * size.height, 1))
     }
 }
