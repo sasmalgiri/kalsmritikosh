@@ -25,6 +25,8 @@ import Vision
 import Speech
 #endif
 
+/// Where a passage is: a page (or a picture's frame), a time range, or a row (a line of plain text; a paragraph of a Word
+/// file, numbered from 1 — the phone's case store holds these three kinds).
 nonisolated enum CaseLocatorKind: String, Sendable, Codable, Equatable { case page, time, row }
 
 nonisolated enum CaseReadStatus: String, Sendable, Codable, Equatable { case read, partlyRead, notRead }
@@ -38,6 +40,16 @@ nonisolated enum CaseReadReason: String, Sendable, Codable, Equatable {
     case awaitingReview
     /// W1: a video is read on the Mac (its sound and the text in its frames); this device does not read it.
     case needsMac
+    /// OCR pack 2026-12-20 (input 09): a Word file's text was read, but the pictures inside it were listed, not read.
+    case picturesNotRead
+}
+
+/// A picture inside a document that the reader listed where it sits but did not read (its content is unexamined).
+nonisolated struct CaseUnexaminedPicture: Sendable, Equatable, Codable {
+    /// The paragraph that holds it (1-based, every paragraph of the document counted).
+    let paragraph: Int
+    /// The picture's place inside the package ("word/media/image1.png"), when the document names it.
+    let target: String?
 }
 
 /// One passage as read: where it is (page, time or row) and its text.
@@ -64,6 +76,8 @@ nonisolated struct CaseReadResult: Sendable, Equatable {
     var uncertain: [Int] = []
     /// W1: a machine transcription that becomes case text only when a person approves it (a rendered PDF page read here).
     var needsReview: Bool = false
+    /// Pictures inside the part that were listed where they sit but not read (a Word file's embedded pictures).
+    var unexaminedPictures: [CaseUnexaminedPicture] = []
 
     static func notRead(_ method: String, _ reason: CaseReadReason) -> CaseReadResult {
         CaseReadResult(method: method, status: .notRead, reason: reason, segments: [])
@@ -122,10 +136,14 @@ nonisolated struct CaseLocalReader: CaseTextReader {
         }
         if Self.isImage(data) {
             guard let pages else { return .notRead("ocr", .readerUnavailable) }
+            // OCR pack 2026-12-20 (input 08) — a picture of several frames (a two-page TIFF) is read frame by frame.
+            if Self.frameCount(data) > 1 { return Self.merged(await frameReadings(data, language: language, only: nil)) }
             var r = await pages.recognize(file, language: language)
             r.partPages = 1
             return r
         }
+        // OCR pack 2026-12-20 (input 09) — a Word file: its paragraphs, each at its paragraph; its pictures listed, not read.
+        if let word = CaseWordText.read(data) { return word }
         if !data.contains(0), let text = String(data: data, encoding: .utf8) { return Self.rows(text) }
         return .notRead("plainText", .unsupportedType)
     }
@@ -135,8 +153,81 @@ nonisolated struct CaseLocalReader: CaseTextReader {
     /// lines the recognizer was unsure of. A locked PDF is said to be locked before anything is rendered.
     func readings(_ file: URL, kind: EvidenceKind, language: String, pages only: [Int]?) async -> [CaseReadResult] {
         guard let data = try? Data(contentsOf: file, options: .mappedIfSafe) else { return [.notRead("plainText", .failed)] }
-        guard data.starts(with: Data("%PDF".utf8)) else { return [await read(file, kind: kind, language: language)] }
+        guard data.starts(with: Data("%PDF".utf8)) else {
+            if kind != .audio, kind != .video, Self.isImage(data), Self.frameCount(data) > 1 {
+                return await frameReadings(data, language: language, only: only)
+            }
+            return [await read(file, kind: kind, language: language)]
+        }
         return await pdfReadings(data, language: language, only: only)
+    }
+
+    /// OCR pack 2026-12-20 (input 08) — every frame of a multi-frame picture (a two-page TIFF fax or scan), each read on
+    /// this device as its own page: one result per frame, at its frame number, as the Mac's image reader does. Given the
+    /// file alone, the recognizer reads only the first frame. `only` limits a retry to the frames still incomplete.
+    func frameReadings(_ data: Data, language: String, only: [Int]?) async -> [CaseReadResult] {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return [.notRead("ocr", .failed)] }
+        let count = CGImageSourceGetCount(source)
+        guard count > 0 else { return [.notRead("ocr", .noTextFound)] }
+        let wanted = (only.map { $0.filter { (1...count).contains($0) } } ?? Array(1...count)).sorted()
+        guard let recognizer = pages else {
+            var r = CaseReadResult.notRead("ocr", .readerUnavailable)
+            r.partPages = count
+            r.unreadPages = wanted
+            return [r]
+        }
+        var out: [CaseReadResult] = []
+        for n in wanted {
+            let image = FileManager.default.temporaryDirectory.appendingPathComponent("case-frame-\(UUID().uuidString).png")
+            defer { try? FileManager.default.removeItem(at: image) }
+            var r: CaseReadResult
+            if Self.writeFrame(source, index: n - 1, to: image) {
+                let read = await recognizer.recognize(image, language: language)
+                r = CaseReadResult(method: "ocr", status: read.status, reason: read.reason,
+                                   segments: read.segments.map { CaseReadSegment(locator: .page, start: Double(n), end: Double(n), text: $0.text) })
+                r.uncertain = read.uncertain
+            } else {
+                r = .notRead("ocr", .failed)
+            }
+            r.pages = [n]
+            r.partPages = count
+            if r.segments.isEmpty { r.unreadPages = [n] }
+            out.append(r)
+        }
+        return out
+    }
+
+    /// The number of frames (pages) of a picture; 1 when it cannot be told.
+    static func frameCount(_ data: Data) -> Int {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return 1 }
+        return max(1, CGImageSourceGetCount(source))
+    }
+
+    /// One frame of a picture as a PNG file, for recognition. False when the frame cannot be decoded or written.
+    static func writeFrame(_ source: CGImageSource, index: Int, to url: URL) -> Bool {
+        guard let frame = CGImageSourceCreateImageAtIndex(source, index, nil),
+              let dest = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil) else { return false }
+        CGImageDestinationAddImage(dest, frame, nil)
+        return CGImageDestinationFinalize(dest)
+    }
+
+    /// The frame readings as one result (the single-result `read`): every frame's passages at their frame, read only when
+    /// every frame was read, the unread frames named.
+    static func merged(_ results: [CaseReadResult]) -> CaseReadResult {
+        let segments = results.flatMap(\.segments)
+        let unread = results.flatMap(\.unreadPages).sorted()
+        let allRead = !results.isEmpty && results.allSatisfy { $0.status == .read } && unread.isEmpty
+        let status: CaseReadStatus = segments.isEmpty ? .notRead : (allRead ? .read : .partlyRead)
+        let reason = allRead ? nil : (results.first { $0.status != .read }?.reason ?? .noTextFound)
+        var r = CaseReadResult(method: "ocr", status: status, reason: reason, segments: segments)
+        r.unreadPages = unread
+        r.partPages = results.compactMap(\.partPages).max()
+        var offset = 0
+        for result in results {
+            r.uncertain += result.uncertain.map { $0 + offset }
+            offset += result.segments.count
+        }
+        return r
     }
 
     func pdfReadings(_ data: Data, language: String, only: [Int]?) async -> [CaseReadResult] {
@@ -233,7 +324,10 @@ nonisolated struct CaseLocalReader: CaseTextReader {
         let jpeg = d.starts(with: [0xFF, 0xD8, 0xFF])
         let png = d.starts(with: [0x89, 0x50, 0x4E, 0x47])
         let heic = d.count > 12 && d.subdata(in: 4..<8) == Data("ftyp".utf8) && d.subdata(in: 8..<12) != Data("M4A ".utf8)
-        return jpeg || png || heic
+        // OCR pack 2026-12-20 (input 08) — TIFF, little-endian "II*\0" or big-endian "MM\0*" (both hold a zero byte, so
+        // never plain text).
+        let tiff = d.starts(with: [0x49, 0x49, 0x2A, 0x00]) || d.starts(with: [0x4D, 0x4D, 0x00, 0x2A])
+        return jpeg || png || heic || tiff
     }
 
     /// Plain text: one passage per non-empty row, located by row number.

@@ -1901,6 +1901,30 @@ public actor IngestCoordinator {
             if plugin.executionMode == .preservedOnly || result.extractionStatus == .unsupported {
                 await advanceReadiness(handle.sourceVersionID, [
                     SourceReadinessDimensionUpdate(dimension: .textExtraction, state: .unsupported, action: .markUnsupported)])
+            } else if let doc = result.parsedDocument, let evidenceStore,
+                      let unread = Self.pageAccountWithoutText(doc) {
+                // Owner 2026-12-20 (OCR pack input 04) — a page or picture file with no readable text keeps the page
+                // account its reader recorded ("Page 1 · No text detected"): the structural document (page count, the
+                // outcome of every page, no invented text) is stored, and text extraction is partial with that reason —
+                // never ready, never failed. The import receipt and the page-reading report read it from there.
+                let parse = StructuralParse(doc: doc, parserName: result.pluginID, parserVersion: result.pluginVersion,
+                                            sizeBytes: request.sizeBytes, startedAt: started)
+                let receipt = await persistStructuralDoc(parse, url: url, store: evidenceStore, documentClass: docClass)
+                await advanceReadiness(handle.sourceVersionID, [
+                    SourceReadinessDimensionUpdate(dimension: .textExtraction, state: .partial, action: .partiallySatisfy,
+                                                   completedUnits: 0, totalUnits: unread.pages, detail: unread.detail)])
+                var updates: [SourceReadinessDimensionUpdate] = []
+                if let receipt {
+                    updates += Self.structuralReadinessUpdates(receipt).filter { $0.dimension != .structuralExtraction }
+                    updates.append(SourceReadinessDimensionUpdate(dimension: .structuralExtraction, state: .partial, action: .partiallySatisfy,
+                                                                  completedUnits: 0, totalUnits: unread.pages,
+                                                                  basis: SourceReadinessBasis(kind: .parserRun, identifier: receipt.parserRunID.uuidString),
+                                                                  detail: unread.detail))
+                } else {
+                    updates.append(SourceReadinessDimensionUpdate(dimension: .structuralExtraction, state: .failed,
+                                                                  action: .fail, detail: "structural persistence failed"))
+                }
+                await advanceReadiness(handle.sourceVersionID, updates, producerID: "usf-m3.structural", producerVersion: result.pluginVersion)
             } else {
                 await advanceReadiness(handle.sourceVersionID, [
                     SourceReadinessDimensionUpdate(dimension: .textExtraction, state: .ready, action: .satisfy, completedUnits: 0, totalUnits: 0)])
@@ -2444,6 +2468,25 @@ public actor IngestCoordinator {
 
     /// The metadata keys block ownership is decided by (`blocks(for:from:singleKO:)`).
     private static let ownershipKeys: Set<String> = [SQLiteRecordKey.metadataKey, "messageIndex", EmailLoader.threadMessagesMetaKey]
+
+    /// Owner 2026-12-20 (OCR pack input 04) — the page account of a structural document that holds no text at all: the
+    /// pages its reader recorded and the reason in plain words ("no text detected on page 1"). Nil when the document holds
+    /// any text, records no page outcomes, or says it is complete (so only a page or picture file whose every page came
+    /// back without text qualifies).
+    nonisolated static func pageAccountWithoutText(_ doc: ParsedDocument) -> (pages: Int, detail: String)? {
+        guard doc.extractionStatus != .complete,
+              !doc.blocks.contains(where: { !$0.rawText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else { return nil }
+        let records = PageOutcomeLedger.records(fromMetadata: doc.metadata)
+        guard !records.isEmpty else { return nil }
+        var parts: [String] = []
+        for outcome in PageReadingOutcome.allCases {
+            let pages = records.filter { $0.outcome == outcome }.map(\.page).sorted()
+            guard !pages.isEmpty else { continue }
+            let label = outcome.label.prefix(1).lowercased() + outcome.label.dropFirst()
+            parts.append("\(SourceReadingReport.pageList(pages)): \(label)")
+        }
+        return (records.count, parts.joined(separator: "; "))
+    }
 
     /// Structure / metadata / OCR readiness from a COMMITTED structural receipt (USF-002.1).
     nonisolated static func structuralReadinessUpdates(_ r: StructuralPersistenceReceipt) -> [SourceReadinessDimensionUpdate] {

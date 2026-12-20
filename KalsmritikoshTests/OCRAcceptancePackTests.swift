@@ -360,14 +360,26 @@ struct OCRAcceptancePackTests {
             ("document not 'complete'", doc.extractionStatus != .complete),
             ("not called a blank page", !doc.warnings.contains { $0.code == "pdf.empty_page" })
         ], into: &row)
-        // The app path: the content loader's empty error ends the ingest plugin before the structural outcome is kept, so
-        // the file is listed as a failed reading, not as "page 1: no text detected".
-        var appPath = row
-        OCRPack.verdict([("app path keeps page 1 'no text detected' (loader does not fail the plugin)", loaderError == nil)], into: &appPath,
-                        knownGap: "PDFLoader throws IngestorError.empty for a PDF with no readable character; ExistingParserPluginAdapter turns any loader throw into a plugin failure, so the structural page outcome is never stored (Ingestion/Parsing + Pipeline, outside this pack's fix scope)")
-        row.checks = appPath.checks
-        if appPath.outcome != "PASS" { row.outcome = "PARTIAL" }
-        row.notes = loaderError == nil ? "" : "App path: recorded as a failed reading, not as page 1 'no text detected' (see retry)."
+        // The app path (gap A, fixed 2026-12-20): the ingest plugin keeps the structural page account when the content
+        // loader finds no text in this non-empty PDF — no knowledge object, status not complete, page 1 "no text detected".
+        let plugin = try await UniversalParserRegistryBuilder.standard(ocr: VisionOCR()).resolve(.pdf)
+        let bytes = try OCRPack.data(name)
+        let request = UniversalParserRequest(
+            originalURL: OCRPack.url(name), processingSnapshotURL: OCRPack.url(name), logicalSourceID: UUID(), sourceVersionID: UUID(),
+            sourceType: .pdf, contentHash: StructuralDigest.sha256(bytes), sizeBytes: Int64(bytes.count), intent: .fullAvailable)
+        var pluginError: String?
+        var result: UniversalParserResult?
+        do { result = try await plugin.execute(request) } catch { pluginError = String(describing: error) }
+        let appOutcomes = result?.parsedDocument.map(OCRPack.outcomes) ?? []
+        row.retry = pluginError.map { "In the app the ingest plugin fails: \($0.prefix(160))" }
+            ?? "In the app the plugin keeps the page account: \(OCRPack.outcomeText(appOutcomes)) · status \(result?.extractionStatus.rawValue ?? "?") · \(result?.knowledgeObjects.count ?? 0) knowledge objects"
+        OCRPack.verdict([
+            ("app path: the plugin does not fail", pluginError == nil),
+            ("app path keeps page 1 'no text detected'", appOutcomes.map(\.outcome) == [.noTextDetected]),
+            ("app path: no knowledge object, nothing invented", result?.knowledgeObjects.isEmpty == true),
+            ("app path: not complete", result.map { $0.extractionStatus != .complete } == true)
+        ], into: &row)
+        if loaderError != nil { row.notes = "The content loader alone still reports 'no text'; the plugin keeps the page account instead of failing." }
         OCRPack.record(row)
     }
 
@@ -685,16 +697,20 @@ struct OCRAcceptancePackPhoneReaderTests {
         row = self.row("08-Two-pages.tiff", r)
         row.wordMatch = OCRPack.match(expected: OCRPack.receipt731 + "\n" + OCRPack.receipt928, actual: all(r))
         OCRPack.verdict([("frame 1 R-731 read", OCRPack.contains(all(r), "R-731")),
-                         ("frame 2 R-928 read", OCRPack.contains(all(r), "R-928"))], into: &row,
-                        knownGap: "Phone reader: CaseLocalReader.isImage knows JPEG/PNG/HEIC only, so a TIFF is 'unsupported type' (KalsmritikoshViewer, outside this pack's fix scope)")
+                         ("frame 2 R-928 read", OCRPack.contains(all(r), "R-928")),
+                         ("each frame at its own page locator", r.contains { $0.pages == [1] && OCRPack.contains(all([$0]), "R-731") } && r.contains { $0.pages == [2] && OCRPack.contains(all([$0]), "R-928") })], into: &row)
         OCRPack.record(row)
         // 09
         r = await run("09-Embedded-image.docx", kind: .file)
         row = self.row("09-Embedded-image.docx", r)
         row.wordMatch = OCRPack.match(expected: "Fictional payment review\n" + OCRPack.receipt928, actual: all(r))
+        // Gap C (fixed 2026-12-20): the phone's Word reader reads the paragraph at its paragraph and lists the picture where
+        // it sits, unexamined (as the Mac's Word reader does); the part is partly read with that reason.
         OCRPack.verdict([("paragraph read", OCRPack.contains(all(r), "Fictional payment review")),
-                         ("picture listed or read", OCRPack.contains(all(r), "R-928"))], into: &row,
-                        knownGap: "Phone reader: no Word reader in the standalone path — a .docx is 'unsupported type' (KalsmritikoshViewer, outside this pack's fix scope)")
+                         ("paragraph number as its place", r.flatMap(\.segments).contains { $0.locator == .row && $0.text.contains("Fictional payment review") }),
+                         ("picture listed unexamined at its paragraph (word/media/image1.png)",
+                          r.contains { $0.unexaminedPictures.contains { $0.target == "word/media/image1.png" } && $0.reason == .picturesNotRead })], into: &row)
+        row.notes += " Pictures in a Word file are listed, not read (the Mac does the same); R-928 inside it is not read on the phone."
         OCRPack.record(row)
         // 10
         r = await run("10-Long-scan-61-pages.pdf", kind: .scan)

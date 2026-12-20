@@ -10,6 +10,7 @@
 //
 
 import Foundation
+import os
 
 public nonisolated struct ExistingParserPluginAdapter: UniversalParserPlugin {
     public let pluginID: String
@@ -94,6 +95,22 @@ public nonisolated struct ExistingParserPluginAdapter: UniversalParserPlugin {
         return doc
     }
 
+    /// Owner 2026-12-20 — the types whose structural parser records an outcome for every page or frame (a PDF, a
+    /// picture, a multi-frame TIFF). Only these keep that account when their content loader finds no text.
+    static func recordsPageOutcomes(_ type: SourceType) -> Bool { type == .pdf || type.category == .image }
+
+    /// Whether a loader error is "this non-empty paged file holds no readable text" and the structural page account
+    /// should be kept instead of failing the plugin. Pure; deterministic.
+    static func keepsPageAccountWhenEmpty(error: any Error, type: SourceType, hasStructural: Bool, sizeBytes: Int64?) -> Bool {
+        guard hasStructural, recordsPageOutcomes(type), let sizeBytes, sizeBytes > 0 else { return false }
+        if case IngestorError.empty = error { return true }
+        return false
+    }
+
+    static func fileSize(_ url: URL) -> Int64? {
+        ((try? FileManager.default.attributesOfItem(atPath: url.path))?[.size] as? NSNumber)?.int64Value
+    }
+
     public func execute(_ request: UniversalParserRequest) async throws -> UniversalParserResult {
         // Read ONLY the immutable snapshot — never the mutable original.
         guard FileManager.default.isReadableFile(atPath: request.processingSnapshotURL.path) else {
@@ -101,8 +118,21 @@ public nonisolated struct ExistingParserPluginAdapter: UniversalParserPlugin {
         }
         // Loader runs ONCE via ingestMany (single-KO formats return one; mbox/pst return many).
         let objects: [KnowledgeObject]
+        var loaderFoundNoText = false
         do { objects = try await loader.ingestMany(fileAt: request.processingSnapshotURL, type: request.sourceType) }
-        catch { throw UniversalParserError.loaderFailure(pluginID: pluginID, detail: String(describing: error).prefix(200).description) }
+        catch {
+            // Owner 2026-12-20 (OCR pack input 04) — a NON-EMPTY page or picture file whose content loader found no
+            // readable character is not a failed reading: its structural parser records what each page showed ("no text
+            // detected", a failed recognition, an established blank page), and that account is kept (no knowledge object,
+            // status never complete). A zero-byte file, any other type, and every other loader error still fail.
+            guard Self.keepsPageAccountWhenEmpty(error: error, type: request.sourceType, hasStructural: structural != nil,
+                                                 sizeBytes: Self.fileSize(request.processingSnapshotURL)) else {
+                throw UniversalParserError.loaderFailure(pluginID: pluginID, detail: String(describing: error).prefix(200).description)
+            }
+            KalsmritikoshLog.ingestion.info("Content loader found no text in a \(request.sourceType.rawValue, privacy: .public) file; keeping its page account")
+            objects = []
+            loaderFoundNoText = true
+        }
 
         // Structural parse over the SAME snapshot bytes, when this plugin has one. USF-M3 §21 — a
         // `searchCore` request may SKIP structure when the loader already produced usable searchable
@@ -130,8 +160,13 @@ public nonisolated struct ExistingParserPluginAdapter: UniversalParserPlugin {
         let surfaces: [ContentSurfaceReceipt]
         let status: ExtractionStatus
         if let doc = parsedDocument {
-            surfaces = ContentSurfaceProjector.project(blocks: doc.blocks, metadata: doc.metadata, extractionStatus: doc.extractionStatus)
-            status = doc.extractionStatus
+            // A file whose loader read nothing is never complete, whatever the structural parser concluded.
+            status = loaderFoundNoText && doc.extractionStatus == .complete ? .partial : doc.extractionStatus
+            surfaces = ContentSurfaceProjector.project(blocks: doc.blocks, metadata: doc.metadata, extractionStatus: status)
+        } else if loaderFoundNoText {
+            // Structure was not run (cannot happen today: no text means a search-core request runs it too) — say empty.
+            status = .empty
+            surfaces = ContentSurfaceProjector.projectFromObjects([], extractionStatus: status)
         } else {
             let hasText = objects.contains { !$0.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
             // Owner 2026-12-12 — a video whose sound could not be read is kept with what could be read of the file: partial.

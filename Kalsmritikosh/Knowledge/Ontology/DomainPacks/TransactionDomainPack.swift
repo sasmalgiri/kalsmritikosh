@@ -65,7 +65,9 @@ public enum TransactionDomainPack {
         // ending in a separator.
         // P2 (real-case evaluation 2026-11-03): "$50k" was read as "$50" and "$1 million" as "$1" — the
         // scale word is part of the amount, and the stored value spells it out ("$50,000").
-        if let matched = firstMatch(#"(?:₹|\brs\.?|\binr|\$)\s?\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?(?:\s?(?:million|billion|thousand|mn|bn|k)(?![a-z]))?"#, in: text) {
+        // D10 (nine-persona run 2026-12-19) — a dollar written with its country ("S$2,000", "US$", "A$", "HK$") keeps the
+        // prefix, so the amount keeps its currency (it was read as "$2,000", "currency not stated").
+        if let matched = firstMatch(#"(?:₹|\brs\.?|\binr|(?:\b(?:us|ca|au|nz|hk|sg|mx|s|c|a|r))?\$)\s?\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?(?:\s?(?:million|billion|thousand|mn|bn|k)(?![a-z]))?"#, in: text) {
             let amount = rangeScaled(matched, in: text)
             facts.append(GenericFact(subjectLabel: subjectLabel, field: "amount", value: normalize(amount),
                                      unit: currencyUnit(amount), status: .sourceAsserted,
@@ -164,6 +166,8 @@ public enum TransactionDomainPack {
     nonisolated static func currencyUnit(_ amount: String) -> String? {
         let a = amount.lowercased()
         if a.contains("₹") || a.contains("rs") || a.contains("inr") { return "INR" }
+        let named = FAMoney.currency(of: amount)
+        if a.contains("$"), !named.isEmpty { return named }
         if a.contains("$") { return "USD" }
         return nil
     }
