@@ -27,10 +27,19 @@ public nonisolated struct ImageLoader: Ingestor {
             "loader": AnyCodable(.string("ocr:\(ocr.engineID)"))
         ]
 
+        // Format coverage D7 (2026-12-21): a zero-byte picture is an empty file, and bytes no picture decoder opens are not
+        // a picture — neither is kept as "[image: no text recognized]" (the import fails with the file's own reason).
+        let byteCount = ((try? FileManager.default.attributesOfItem(atPath: url.path))?[.size] as? NSNumber)?.int64Value
+        if byteCount == 0 { throw IngestorError.empty(url) }
         var pxW = 0, pxH = 0
         var frameCount = 1
         #if canImport(ImageIO)
         let source = CGImageSourceCreateWithURL(url as CFURL, nil)
+        if source.map({ CGImageSourceGetCount($0) == 0 || CGImageSourceGetStatus($0) == .statusUnknownType || CGImageSourceGetStatus($0) == .statusInvalidData }) ?? true {
+            throw IngestorError.unreadable(url, underlying: NSError(
+                domain: "Kalsmritikosh.ImageLoader", code: 1,
+                userInfo: [NSLocalizedDescriptionKey: "the bytes are not a picture this Mac can open"]))
+        }
         if let src = source {
             frameCount = max(1, CGImageSourceGetCount(src))
             if let props = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [String: Any] {
@@ -106,15 +115,17 @@ public nonisolated struct ImageLoader: Ingestor {
         meta["ocrLineCount"] = AnyCodable(.int(Int64(lineCount)))
 
         if content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            // Still emit a KO so the file is tracked; downstream Memory
-            // layer notices the empty-content signal via metadata.
-            meta["ocrEmpty"] = AnyCodable(.bool(true))
+            // Format coverage D7 (2026-12-21): no text — recognised nothing, or skipped by policy (too small, recognition
+            // off) — is "no readable text", not a document holding a placeholder. The plugin keeps the picture's page
+            // account instead (ExistingParserPluginAdapter.keepsPageAccountWhenEmpty: "no text detected" or "skipped by
+            // policy — use Read anyway"), so the case list says "kept, but no text could be read" and never "waiting".
+            throw IngestorError.empty(url)
         }
 
         return KnowledgeObject(
             sourceFile: url,
             sourceType: type,
-            content: content.isEmpty ? "[image: no text recognized]" : content,
+            content: content,
             metadata: meta,
             confidence: confidence
         )

@@ -7669,5 +7669,6 @@
  "This app cannot open password-protected Word, Excel or PowerPoint files. Ask for an unprotected copy, or save one from the app that made it, and add it.": "यह ऐप पासवर्ड से सुरक्षित Word, Excel या PowerPoint फ़ाइलें नहीं खोल सकता। बिना सुरक्षा वाली प्रति माँगें, या उसे बनाने वाले ऐप से एक प्रति सहेजें, और जोड़ें।",
  "This file was not taken in.": "यह फ़ाइल ली नहीं गई।",
  "This kind of file is kept but not read. Add a PDF or text copy beside it.": "इस तरह की फ़ाइल रखी जाती है पर पढ़ी नहीं जाती। इसके साथ PDF या टेक्स्ट प्रति जोड़ें।",
- "Type the file's password. A readable copy is made and linked to the original; the password is not kept.": "फ़ाइल का पासवर्ड टाइप करें। पढ़ने योग्य प्रति बनाकर मूल से जोड़ी जाती है; पासवर्ड रखा नहीं जाता।"
+ "Type the file's password. A readable copy is made and linked to the original; the password is not kept.": "फ़ाइल का पासवर्ड टाइप करें। पढ़ने योग्य प्रति बनाकर मूल से जोड़ी जाती है; पासवर्ड रखा नहीं जाता।",
+ "not read: the picture was skipped (it is very small, or text recognition is off for imports); use Read anyway": "नहीं पढ़ा गया: चित्र छोड़ दिया गया (यह बहुत छोटा है, या आयात के समय टेक्स्ट पहचान बंद है); “फिर भी पढ़ें” का उपयोग करें"
 }

@@ -1958,5 +1958,7 @@
   "terms.status.short": "在地術語：機器草稿",
   "terms.status.help": "為%1$@顯示的在地專業術語是機器草稿，未經當地專業人士審閱。",
   "terms.generic.identifier": "識別號碼",
-  "terms.generic.accountNumber": "帳號"
+  "terms.generic.accountNumber": "帳號",
+  "repair.readAnyway": "仍然讀取",
+  "repair.readAnyway.help": "用文字辨識讀取這張被略過的圖片（太小，或匯入時辨識已關閉）。原件會保留。"
 }

@@ -1958,5 +1958,7 @@
   "terms.status.short": "本地术语：机器草稿",
   "terms.status.help": "为%1$@显示的本地专业术语是机器草稿，未经当地专业人士审核。",
   "terms.generic.identifier": "识别号码",
-  "terms.generic.accountNumber": "账号"
+  "terms.generic.accountNumber": "账号",
+  "repair.readAnyway": "仍然读取",
+  "repair.readAnyway.help": "用文字识别读取这张被跳过的图片（太小，或导入时识别已关闭）。原件会保留。"
 }

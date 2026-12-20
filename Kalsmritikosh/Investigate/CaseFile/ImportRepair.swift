@@ -27,11 +27,16 @@ public nonisolated enum ImportProblem: String, Sendable, Equatable {
     case tooLarge
     /// Skipped for safety or beyond the archive limits: only the limitation can be recorded.
     case safety
+    /// Format coverage D7: a picture not read because a policy skipped it (very small, or recognition off for imports):
+    /// "Read anyway" reads it.
+    case skippedByPolicy
 }
 
 /// A remedy offered beside a file.
 public nonisolated enum ImportRemedy: String, Sendable, Equatable, CaseIterable {
     case retryReading, clearerCopy, requestMissingPage, recordLimitation
+    /// Format coverage D7: read a picture a policy skipped (ImageOCRForceRead for its content), then read it again.
+    case readAnyway
 
     public var label: String {
         switch self {
@@ -39,6 +44,7 @@ public nonisolated enum ImportRemedy: String, Sendable, Equatable, CaseIterable 
         case .clearerCopy: return CaseContextText.text("repair.copy", "Choose a clearer copy…")
         case .requestMissingPage: return CaseContextText.text("repair.request", "Request the missing page")
         case .recordLimitation: return CaseContextText.text("repair.limit", "Record limitation")
+        case .readAnyway: return CaseContextText.text("repair.readAnyway", "Read anyway")
         }
     }
 
@@ -48,6 +54,7 @@ public nonisolated enum ImportRemedy: String, Sendable, Equatable, CaseIterable 
         case .clearerCopy: return CaseContextText.text("repair.copy.help", "Adds another copy of this document to the case. The original stays in the case as received.")
         case .requestMissingPage: return CaseContextText.text("repair.request.help", "Creates an evidence request for a complete, readable copy. The app sends nothing; you send it.")
         case .recordLimitation: return CaseContextText.text("repair.limit.help", "Records in the case log that this document could not be read and why, so the report and answers state it.")
+        case .readAnyway: return CaseContextText.text("repair.readAnyway.help", "Reads this picture with text recognition although it was skipped (it is very small, or recognition is off for imports). The original is kept.")
         }
     }
 }
@@ -88,6 +95,7 @@ public nonisolated enum ImportRepair {
     public static func classify(_ reason: String) -> ImportProblem {
         let r = reason.lowercased()
         if r.contains("duplicate") || r.contains("already") || r.contains("excluded") { return .deliberate }
+        if r.contains("read anyway") { return .skippedByPolicy }
         if r.contains("password") || r.contains("encrypted") { return .protected }
         if r.contains("unsupported") { return .unsupported }
         if r.contains("too large") { return .tooLarge }
@@ -107,6 +115,7 @@ public nonisolated enum ImportRepair {
         case .protected, .unsupported, .tooLarge: return [.clearerCopy, .recordLimitation]
         case .transient: return [.retryReading, .clearerCopy, .recordLimitation]
         case .safety: return [.recordLimitation]
+        case .skippedByPolicy: return [.readAnyway, .clearerCopy, .recordLimitation]
         }
     }
 
@@ -115,7 +124,7 @@ public nonisolated enum ImportRepair {
         var problem = classify(reason)
         if let version, excluded.contains(version) { problem = .deliberate }
         var offered = remedies(problem)
-        if version == nil { offered.removeAll { $0 == .retryReading } }   // nothing held to read again
+        if version == nil { offered.removeAll { $0 == .retryReading || $0 == .readAnyway } }   // nothing held to read again
         return ImportRepairItem(name: name, reason: reason, sourceVersionID: version, problem: problem, remedies: offered)
     }
 

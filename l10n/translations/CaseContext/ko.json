@@ -1958,5 +1958,7 @@
   "terms.status.short": "현지 용어: 기계 초안",
   "terms.status.help": "%1$@에 대해 표시되는 현지 전문 용어는 기계 초안이며 현지 전문가의 검토를 받지 않았습니다.",
   "terms.generic.identifier": "식별 번호",
-  "terms.generic.accountNumber": "계좌 번호"
+  "terms.generic.accountNumber": "계좌 번호",
+  "repair.readAnyway": "그래도 읽기",
+  "repair.readAnyway.help": "건너뛴 그림(매우 작거나 가져올 때 인식이 꺼져 있음)을 텍스트 인식으로 읽습니다. 원본은 보관됩니다."
 }

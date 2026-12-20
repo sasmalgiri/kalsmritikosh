@@ -265568,6 +265568,71 @@
         }
       }
     },
+    "not read: the picture was skipped (it is very small, or text recognition is off for imports); use Read anyway" : {
+      "comment" : "Case intake list: a picture was not read automatically (it is smaller than the size read automatically, or text recognition during import is switched off). 'Read anyway' is the button that reads it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "nicht gelesen: das Bild wurde übersprungen (es ist sehr klein, oder die Texterkennung beim Import ist aus); verwenden Sie „Trotzdem lesen“"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "no leído: la imagen se omitió (es muy pequeña o el reconocimiento de texto está desactivado al importar); use «Leer de todos modos»"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "non lu : l’image a été ignorée (elle est très petite, ou la reconnaissance de texte est désactivée à l’import) ; utilisez « Lire quand même »"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "नहीं पढ़ा गया: चित्र छोड़ दिया गया (यह बहुत छोटा है, या आयात के समय टेक्स्ट पहचान बंद है); “फिर भी पढ़ें” का उपयोग करें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "non letto: l’immagine è stata saltata (è molto piccola, o il riconoscimento del testo è disattivato in importazione); usa «Leggi comunque»"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未読：画像はスキップされました（非常に小さいか、取り込み時の文字認識がオフです）。「それでも読み取る」を使ってください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "읽지 않음: 그림을 건너뛰었습니다(매우 작거나 가져올 때 텍스트 인식이 꺼져 있음). '그래도 읽기'를 사용하십시오"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "não lido: a imagem foi ignorada (é muito pequena, ou o reconhecimento de texto está desligado na importação); use “Ler mesmo assim”"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未读取：图片已跳过（太小，或导入时文字识别已关闭）；请使用“仍然读取”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未讀取：圖片已略過（太小，或匯入時文字辨識已關閉）；請使用「仍然讀取」"
+          }
+        }
+      }
+    },
     "not ready for questions yet" : {
       "comment" : "Case intake list: why a document is partly read — it can be searched but is not ready to answer questions yet.",
       "localizations" : {

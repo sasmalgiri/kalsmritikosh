@@ -1958,5 +1958,7 @@
   "terms.status.short": "Termini locali: bozza automatica",
   "terms.status.help": "I termini professionali locali mostrati per %1$@ sono una bozza automatica e nessun professionista locale li ha rivisti.",
   "terms.generic.identifier": "Numero identificativo",
-  "terms.generic.accountNumber": "Numero di conto"
+  "terms.generic.accountNumber": "Numero di conto",
+  "repair.readAnyway": "Leggi comunque",
+  "repair.readAnyway.help": "Legge questa immagine con il riconoscimento del testo anche se era stata saltata (è molto piccola, o il riconoscimento è disattivato in importazione). L’originale viene conservato."
 }

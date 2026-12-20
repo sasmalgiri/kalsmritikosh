@@ -475,7 +475,9 @@ struct OCRAcceptancePackTests {
         var row = OCRPackRow(platform: "Mac", file: name)
         let skipped = try await OCRPack.parseImage(bytes, name: name, type: .png)
         let forced = try await OCRPack.parseImage(bytes, name: name, type: .png, forceRead: true)
-        let koDefault = try await ImageLoader(ocr: VisionOCR()).ingest(fileAt: OCRPack.url(name), type: .png)
+        // Format coverage D7: the content loader reports a skipped picture as holding no text (IngestorError.empty), so the
+        // plugin keeps the structural page account ("skipped by policy — use Read anyway") instead of a placeholder.
+        let koDefault = try? await ImageLoader(ocr: VisionOCR()).ingest(fileAt: OCRPack.url(name), type: .png)
         // Read anyway as the app records it (by content hash), then withdrawn so no other test sees it.
         let hash = StructuralDigest.sha256(bytes)
         ImageOCRForceRead.request(contentHash: hash)
@@ -490,13 +492,13 @@ struct OCRAcceptancePackTests {
         row.reason = OCRPack.reasons(skipped)
         row.retry = "Read anyway (structural): \(OCRPack.text(forced, method: .ocr)) · Read anyway (loader): \(koForced.content)"
         row.wordMatch = "Read anyway: " + OCRPack.match(expected: "Dispatch code 873142", actual: OCRPack.text(forced, method: .ocr))
-            + " · loader default: \(koDefault.content)"
+            + " · loader default: \(koDefault?.content ?? "(no text — the page account is kept)")"
         OCRPack.verdict([
             ("default filter skipped it, reported as skipped by policy", record?.outcome == .recognitionSkipped && record?.detail == ImageOCRPolicy.belowSizeThreshold),
             ("skip is not reported as 'no text'", !skipped.warnings.contains { $0.code == "image.no_text_detected" }),
             ("Read anyway reads 873142", OCRPack.contains(OCRPack.text(forced, method: .ocr), "873142")),
             ("loader Read anyway reads 873142", OCRPack.contains(koForced.content, "873142")),
-            ("loader default does not invent text", !koDefault.content.contains("873142"))
+            ("loader default does not invent text", koDefault == nil || koDefault?.content.contains("873142") == false)
         ], into: &row)
         OCRPack.record(row)
     }

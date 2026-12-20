@@ -63217,6 +63217,150 @@
         }
       }
     },
+    "repair.readAnyway" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trotzdem lesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read anyway"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leer de todos modos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lire quand même"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "फिर भी पढ़ें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leggi comunque"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "それでも読み取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "그래도 읽기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ler mesmo assim"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仍然读取"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仍然讀取"
+          }
+        }
+      }
+    },
+    "repair.readAnyway.help" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Liest dieses Bild mit Texterkennung, obwohl es übersprungen wurde (es ist sehr klein, oder die Erkennung ist beim Import aus). Das Original bleibt erhalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads this picture with text recognition although it was skipped (it is very small, or recognition is off for imports). The original is kept."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lee esta imagen con reconocimiento de texto aunque se omitió (es muy pequeña o el reconocimiento está desactivado al importar). El original se conserva."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lit cette image par reconnaissance de texte bien qu’elle ait été ignorée (elle est très petite, ou la reconnaissance est désactivée à l’import). L’original est conservé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इस चित्र को टेक्स्ट पहचान से पढ़ता है, भले ही इसे छोड़ दिया गया था (यह बहुत छोटा है, या आयात के समय पहचान बंद है)। मूल फ़ाइल रखी जाती है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Legge questa immagine con il riconoscimento del testo anche se era stata saltata (è molto piccola, o il riconoscimento è disattivato in importazione). L’originale viene conservato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "スキップされた画像（非常に小さいか、取り込み時の認識がオフ）を文字認識で読み取ります。原本は保管されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "건너뛴 그림(매우 작거나 가져올 때 인식이 꺼져 있음)을 텍스트 인식으로 읽습니다. 원본은 보관됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lê esta imagem com reconhecimento de texto, embora tenha sido ignorada (é muito pequena, ou o reconhecimento está desligado na importação). O original é mantido."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "用文字识别读取这张被跳过的图片（太小，或导入时识别已关闭）。原件会保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "用文字辨識讀取這張被略過的圖片（太小，或匯入時辨識已關閉）。原件會保留。"
+          }
+        }
+      }
+    },
     "repair.request" : {
       "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",

@@ -7669,5 +7669,6 @@
  "This app cannot open password-protected Word, Excel or PowerPoint files. Ask for an unprotected copy, or save one from the app that made it, and add it.": "Diese App kann passwortgeschützte Word-, Excel- oder PowerPoint-Dateien nicht öffnen. Fordern Sie eine ungeschützte Kopie an oder speichern Sie eine aus der App, mit der sie erstellt wurde, und fügen Sie sie hinzu.",
  "This file was not taken in.": "Diese Datei wurde nicht übernommen.",
  "This kind of file is kept but not read. Add a PDF or text copy beside it.": "Diese Art von Datei wird aufbewahrt, aber nicht gelesen. Fügen Sie eine PDF- oder Textkopie hinzu.",
- "Type the file's password. A readable copy is made and linked to the original; the password is not kept.": "Geben Sie das Passwort der Datei ein. Eine lesbare Kopie wird erstellt und mit dem Original verknüpft; das Passwort wird nicht gespeichert."
+ "Type the file's password. A readable copy is made and linked to the original; the password is not kept.": "Geben Sie das Passwort der Datei ein. Eine lesbare Kopie wird erstellt und mit dem Original verknüpft; das Passwort wird nicht gespeichert.",
+ "not read: the picture was skipped (it is very small, or text recognition is off for imports); use Read anyway": "nicht gelesen: das Bild wurde übersprungen (es ist sehr klein, oder die Texterkennung beim Import ist aus); verwenden Sie „Trotzdem lesen“"
 }

@@ -7249,5 +7249,6 @@
  "This app cannot open password-protected Word, Excel or PowerPoint files. Ask for an unprotected copy, or save one from the app that made it, and add it.": "本应用无法打开受密码保护的 Word、Excel 或 PowerPoint 文件。请索取未加密的副本，或在创建它的应用中另存一份，然后添加。",
  "This file was not taken in.": "此文件未被接收。",
  "This kind of file is kept but not read. Add a PDF or text copy beside it.": "此类文件会保留但不会读取。请在旁边添加 PDF 或文本副本。",
- "Type the file's password. A readable copy is made and linked to the original; the password is not kept.": "输入文件的密码。将生成可读副本并链接到原件；密码不会保存。"
+ "Type the file's password. A readable copy is made and linked to the original; the password is not kept.": "输入文件的密码。将生成可读副本并链接到原件；密码不会保存。",
+ "not read: the picture was skipped (it is very small, or text recognition is off for imports); use Read anyway": "未读取：图片已跳过（太小，或导入时文字识别已关闭）；请使用“仍然读取”"
 }

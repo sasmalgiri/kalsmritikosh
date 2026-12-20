@@ -22,6 +22,23 @@ extension CaseFileModel {
         case .clearerCopy: chooseClearerCopy(item, app: app)
         case .requestMissingPage: requestMissingPage(item, app: app)
         case .recordLimitation: recordLimitation(item, app: app)
+        case .readAnyway: readAnyway(item, app: app)
+        }
+    }
+
+    /// Format coverage D7 — "Read anyway": the picture's content is marked to be read whatever the policy says
+    /// (ImageOCRForceRead, by the exact version's content hash), then it is read again like "Retry reading".
+    private func readAnyway(_ item: ImportRepairItem, app: AppState) {
+        guard let version = item.sourceVersionID, let db = app.database else { return }
+        Task {
+            do {
+                if let hash = try await db.query("SELECT content_hash FROM source_versions WHERE id = ? LIMIT 1;", [.uuid(version)]).first?.string(0) {
+                    ImageOCRForceRead.request(contentHash: hash.lowercased())
+                }
+            } catch {
+                KalsmritikoshLog.ui.error("Read anyway: version unreadable: \(error.localizedDescription, privacy: .public)")
+            }
+            retryReading(item, app: app)
         }
     }
 

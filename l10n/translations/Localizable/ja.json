@@ -7249,5 +7249,6 @@
  "This app cannot open password-protected Word, Excel or PowerPoint files. Ask for an unprotected copy, or save one from the app that made it, and add it.": "このアプリはパスワードで保護された Word、Excel、PowerPoint ファイルを開けません。保護されていないコピーを依頼するか、作成したアプリで保存して追加してください。",
  "This file was not taken in.": "このファイルは取り込まれていません。",
  "This kind of file is kept but not read. Add a PDF or text copy beside it.": "この種類のファイルは保管されますが読み取られません。PDF またはテキストのコピーを並べて追加してください。",
- "Type the file's password. A readable copy is made and linked to the original; the password is not kept.": "ファイルのパスワードを入力してください。読めるコピーが作成され原本にリンクされます。パスワードは保存されません。"
+ "Type the file's password. A readable copy is made and linked to the original; the password is not kept.": "ファイルのパスワードを入力してください。読めるコピーが作成され原本にリンクされます。パスワードは保存されません。",
+ "not read: the picture was skipped (it is very small, or text recognition is off for imports); use Read anyway": "未読：画像はスキップされました（非常に小さいか、取り込み時の文字認識がオフです）。「それでも読み取る」を使ってください"
 }

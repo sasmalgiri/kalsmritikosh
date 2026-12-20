@@ -1958,5 +1958,7 @@
   "terms.status.short": "Lokale Fachbegriffe: maschineller Entwurf",
   "terms.status.help": "Die für %1$@ angezeigten lokalen Fachbegriffe sind maschinell entworfen und wurden von keiner Fachperson vor Ort geprüft.",
   "terms.generic.identifier": "Kennnummer",
-  "terms.generic.accountNumber": "Kontonummer"
+  "terms.generic.accountNumber": "Kontonummer",
+  "repair.readAnyway": "Trotzdem lesen",
+  "repair.readAnyway.help": "Liest dieses Bild mit Texterkennung, obwohl es übersprungen wurde (es ist sehr klein, oder die Erkennung ist beim Import aus). Das Original bleibt erhalten."
 }

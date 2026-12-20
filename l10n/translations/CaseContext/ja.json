@@ -1958,5 +1958,7 @@
   "terms.status.short": "現地の用語：機械による下書き",
   "terms.status.help": "%1$@ について表示される現地の専門用語は機械による下書きで、現地の専門家による確認は受けていません。",
   "terms.generic.identifier": "識別番号",
-  "terms.generic.accountNumber": "口座番号"
+  "terms.generic.accountNumber": "口座番号",
+  "repair.readAnyway": "それでも読み取る",
+  "repair.readAnyway.help": "スキップされた画像（非常に小さいか、取り込み時の認識がオフ）を文字認識で読み取ります。原本は保管されます。"
 }

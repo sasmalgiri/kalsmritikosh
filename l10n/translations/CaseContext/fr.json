@@ -1958,5 +1958,7 @@
   "terms.status.short": "Termes locaux : brouillon automatique",
   "terms.status.help": "Les termes professionnels locaux affichés pour %1$@ sont un brouillon automatique et n’ont été relus par aucun professionnel local.",
   "terms.generic.identifier": "Numéro d’identification",
-  "terms.generic.accountNumber": "Numéro de compte"
+  "terms.generic.accountNumber": "Numéro de compte",
+  "repair.readAnyway": "Lire quand même",
+  "repair.readAnyway.help": "Lit cette image par reconnaissance de texte bien qu’elle ait été ignorée (elle est très petite, ou la reconnaissance est désactivée à l’import). L’original est conservé."
 }

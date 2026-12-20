@@ -1958,5 +1958,7 @@
   "terms.status.short": "Termos locais: rascunho automático",
   "terms.status.help": "Os termos profissionais locais mostrados para %1$@ são um rascunho automático e não foram revisados por um profissional local.",
   "terms.generic.identifier": "Número de identificação",
-  "terms.generic.accountNumber": "Número da conta"
+  "terms.generic.accountNumber": "Número da conta",
+  "repair.readAnyway": "Ler mesmo assim",
+  "repair.readAnyway.help": "Lê esta imagem com reconhecimento de texto, embora tenha sido ignorada (é muito pequena, ou o reconhecimento está desligado na importação). O original é mantido."
 }

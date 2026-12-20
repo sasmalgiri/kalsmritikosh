@@ -1922,9 +1922,14 @@ public actor IngestCoordinator {
                 let parse = StructuralParse(doc: doc, parserName: result.pluginID, parserVersion: result.pluginVersion,
                                             sizeBytes: request.sizeBytes, startedAt: started)
                 let receipt = await persistStructuralDoc(parse, url: url, store: evidenceStore, documentClass: docClass)
+                // Format coverage D7 (2026-12-21): the reader finished — indexing is done too (nothing to index: ready with
+                // zero units, never searchable), so the case list says "kept, but no text could be read" and not
+                // "waiting to be read" forever.
                 await advanceReadiness(handle.sourceVersionID, [
                     SourceReadinessDimensionUpdate(dimension: .textExtraction, state: .partial, action: .partiallySatisfy,
-                                                   completedUnits: 0, totalUnits: unread.pages, detail: unread.detail)])
+                                                   completedUnits: 0, totalUnits: unread.pages, detail: unread.detail),
+                    SourceReadinessDimensionUpdate(dimension: .indexing, state: .ready, action: .satisfy, completedUnits: 0, totalUnits: 0,
+                                                   basis: SourceReadinessBasis(kind: .ftsIndex, identifier: handle.sourceVersionID.uuidString))])
                 var updates: [SourceReadinessDimensionUpdate] = []
                 if let receipt {
                     updates += Self.structuralReadinessUpdates(receipt).filter { $0.dimension != .structuralExtraction }

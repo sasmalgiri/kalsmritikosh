@@ -645,8 +645,22 @@ public nonisolated enum CaseIntakeStages {
             if s.dimensions.contains(where: { $0.isApplicable && $0.state == .notStarted && ($0.dimension == .textExtraction || $0.dimension == .indexing) }) {
                 return (.processing, "waiting to be read")
             }
+            // Format coverage D7: a picture skipped by policy (too small, or recognition off) was not read at all — say so,
+            // with the remedy that reads it.
+            if Self.skippedByPolicy(s) {
+                return (.keptWithoutText, String(localized: "not read: the picture was skipped (it is very small, or text recognition is off for imports); use Read anyway", bundle: L10n.bundle,
+                                                 comment: "Case intake list: a picture was not read automatically (it is smaller than the size read automatically, or text recognition during import is switched off). 'Read anyway' is the button that reads it."))
+            }
             return (.keptWithoutText, "kept, but no text could be read from it")
         }
+    }
+
+    /// Format coverage D7 — the version's text was not read because a policy skipped its picture (PageReadingOutcome
+    /// .recognitionSkipped, recorded in the text dimension's page account).
+    static func skippedByPolicy(_ s: SourceReadinessSnapshot) -> Bool {
+        let label = PageReadingOutcome.recognitionSkipped.label
+        let marker = label.prefix(1).lowercased() + label.dropFirst()
+        return s.dimension(.textExtraction)?.detail?.contains(marker) == true
     }
 
     static func activity(_ d: SourceReadinessDimension) -> String {

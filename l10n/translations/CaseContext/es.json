@@ -1958,5 +1958,7 @@
   "terms.status.short": "Términos locales: borrador automático",
   "terms.status.help": "Los términos profesionales locales que se muestran para %1$@ son un borrador automático y ningún profesional local los ha revisado.",
   "terms.generic.identifier": "Número de identificación",
-  "terms.generic.accountNumber": "Número de cuenta"
+  "terms.generic.accountNumber": "Número de cuenta",
+  "repair.readAnyway": "Leer de todos modos",
+  "repair.readAnyway.help": "Lee esta imagen con reconocimiento de texto aunque se omitió (es muy pequeña o el reconocimiento está desactivado al importar). El original se conserva."
 }
