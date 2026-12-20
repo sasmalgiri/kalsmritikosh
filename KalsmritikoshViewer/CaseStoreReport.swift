@@ -515,8 +515,22 @@ nonisolated enum CaseReportPDF {
             switch l.style { case .title: size = 18; case .heading: size = 13; case .body: size = 11; case .small: size = 9 }
             let name = l.style == .title || l.style == .heading ? "Helvetica-Bold" : "Helvetica"
             let font = CTFontCreateWithName(name as CFString, size, nil)
-            let attrs: [NSAttributedString.Key: Any] = [NSAttributedString.Key(kCTFontAttributeName as String): font,
-                                                        NSAttributedString.Key(kCTForegroundColorAttributeName as String): black]
+            // Report theme (owner 2026-12-20, ReportTheme in SyncCore) — the title white on a blue band (18 pt bold), headings
+            // blue, body text black.
+            let colour: CGColor = l.style == .title ? ReportTheme.onPrimary.cgColor : (l.style == .heading ? ReportTheme.primary.cgColor : black)
+            var attrs: [NSAttributedString.Key: Any] = [NSAttributedString.Key(kCTFontAttributeName as String): font,
+                                                        NSAttributedString.Key(kCTForegroundColorAttributeName as String): colour]
+            if l.style == .title {
+                attrs[ReportTheme.bandKey] = ReportTheme.Band.title.rawValue
+                var before: CGFloat = 6, after: CGFloat = 10
+                attrs[NSAttributedString.Key(kCTParagraphStyleAttributeName as String)] = withUnsafePointer(to: &before) { b in
+                    withUnsafePointer(to: &after) { a in
+                        let settings = [CTParagraphStyleSetting(spec: .paragraphSpacingBefore, valueSize: MemoryLayout<CGFloat>.size, value: b),
+                                        CTParagraphStyleSetting(spec: .paragraphSpacing, valueSize: MemoryLayout<CGFloat>.size, value: a)]
+                        return CTParagraphStyleCreate(settings, settings.count)
+                    }
+                }
+            }
             out.append(NSAttributedString(string: l.text + "\n" + (l.style == .heading || l.style == .title ? "" : "\n"), attributes: attrs))
         }
         return out
@@ -546,6 +560,7 @@ nonisolated enum CaseReportPDF {
         for (i, r) in ranges.enumerated() {
             ctx.beginPDFPage(nil)
             let frame = CTFramesetterCreateFrame(setter, r, CGPath(rect: body, transform: nil), nil)
+            ReportTheme.drawBands(frame, text: text, left: body.minX - 6, right: body.maxX + 6, in: ctx)
             CTFrameDraw(frame, ctx)
             let foot = NSAttributedString(string: footer(i + 1, ranges.count),
                                           attributes: [NSAttributedString.Key(kCTFontAttributeName as String): small,

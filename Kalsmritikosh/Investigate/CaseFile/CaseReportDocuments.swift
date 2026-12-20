@@ -189,17 +189,20 @@ public nonisolated enum CaseReportDocumentRenderer {
         return CTFontCreateCopyWithSymbolicTraits(base, size, nil, .traitItalic, .traitItalic) ?? base
     }
 
-    static func paragraphStyle(indent: CGFloat, spacingAfter: CGFloat, hanging: CGFloat = 0) -> CTParagraphStyle {
+    static func paragraphStyle(indent: CGFloat, spacingAfter: CGFloat, hanging: CGFloat = 0, spacingBefore: CGFloat = 0) -> CTParagraphStyle {
         // `hanging`: a bullet's wrapped lines start under its text, not under the bullet.
-        var first = indent, head = indent + hanging, after = spacingAfter
+        var first = indent, head = indent + hanging, after = spacingAfter, before = spacingBefore
         return withUnsafePointer(to: &first) { f in
             withUnsafePointer(to: &head) { h in
                 withUnsafePointer(to: &after) { a in
-                    let size = MemoryLayout<CGFloat>.size
-                    let settings = [CTParagraphStyleSetting(spec: .firstLineHeadIndent, valueSize: size, value: f),
-                                    CTParagraphStyleSetting(spec: .headIndent, valueSize: size, value: h),
-                                    CTParagraphStyleSetting(spec: .paragraphSpacing, valueSize: size, value: a)]
-                    return CTParagraphStyleCreate(settings, settings.count)
+                    withUnsafePointer(to: &before) { b in
+                        let size = MemoryLayout<CGFloat>.size
+                        let settings = [CTParagraphStyleSetting(spec: .firstLineHeadIndent, valueSize: size, value: f),
+                                        CTParagraphStyleSetting(spec: .headIndent, valueSize: size, value: h),
+                                        CTParagraphStyleSetting(spec: .paragraphSpacing, valueSize: size, value: a),
+                                        CTParagraphStyleSetting(spec: .paragraphSpacingBefore, valueSize: size, value: b)]
+                        return CTParagraphStyleCreate(settings, settings.count)
+                    }
                 }
             }
         }
@@ -212,13 +215,16 @@ public nonisolated enum CaseReportDocumentRenderer {
         let styleKey = NSAttributedString.Key(kCTParagraphStyleAttributeName as String)
         let black = CGColor(red: 0, green: 0, blue: 0, alpha: 1), grey = CGColor(red: 0.3, green: 0.3, blue: 0.3, alpha: 1)
         func add(_ s: String, size: CGFloat, bold: Bool = false, italic: Bool = false, indent: CGFloat = 0, after: CGFloat = 4, color: CGColor? = nil,
-                 hanging: CGFloat = 0) {
-            let style = paragraphStyle(indent: indent, spacingAfter: after, hanging: hanging)
+                 hanging: CGFloat = 0, before: CGFloat = 0, band: ReportTheme.Band? = nil) {
+            let style = paragraphStyle(indent: indent, spacingAfter: after, hanging: hanging, spacingBefore: before)
+            let from = out.length
             for r in runs(s) {
                 out.append(NSAttributedString(string: r.text, attributes: [fontKey: font(size, bold: bold || r.bold, italic: italic || r.italic),
                                                                            colorKey: color ?? black, styleKey: style]))
             }
             out.append(NSAttributedString(string: "\n", attributes: [fontKey: font(size, bold: false, italic: false), styleKey: style]))
+            // Report theme (owner 2026-12-20) — the paragraph is drawn on a blue band (ReportTheme.drawBands).
+            if let band { out.addAttribute(ReportTheme.bandKey, value: band.rawValue, range: NSRange(location: from, length: out.length - from)) }
         }
         var group = 0, groupStart: Int?
         for b in blocks(text) {
@@ -232,7 +238,12 @@ public nonisolated enum CaseReportDocumentRenderer {
                 groupStart = nil
             case .heading(let level, let t):
                 let from = out.length
-                add(t, size: level == 1 ? 18 : (level == 2 ? 14 : 12), bold: true, after: 6)
+                // Report theme (owner 2026-12-20) — the title (level 1, 18 pt bold) white on a blue band; other headings blue.
+                if level == 1 {
+                    add(t, size: 18, bold: true, after: 10, color: ReportTheme.onPrimary.cgColor, before: 8, band: .title)
+                } else {
+                    add(t, size: level == 2 ? 14 : 12, bold: true, after: 6, color: ReportTheme.primary.cgColor)
+                }
                 // Form standards §C — a heading is kept with what follows it (never left alone at the foot of a page).
                 out.addAttribute(headingKey, value: true, range: NSRange(location: from, length: out.length - from))
             case .bullet(let level, let t): add("• " + t, size: 10.5, indent: CGFloat(12 + level * 14), hanging: 8)
@@ -282,11 +293,17 @@ public nonisolated enum CaseReportDocumentRenderer {
                     return CTParagraphStyleCreate(settings, settings.count)
                 }
             }
+            // Report theme (owner 2026-12-20) — the header row white on a dark-blue band (#2F56C0: small text on blue),
+            // alternate body rows on the light blue tint.
+            let colorKey = NSAttributedString.Key(kCTForegroundColorAttributeName as String)
+            let white = ReportTheme.onPrimary.cgColor
             let headerLine = NSAttributedString(string: header.joined(separator: "\t"),
-                                                attributes: [fontKey: font(size, bold: true, italic: false), styleKey: style])
+                                                attributes: [fontKey: font(size, bold: true, italic: false), styleKey: style, colorKey: white])
             for (r, row) in rows.enumerated() {
                 var attrs: [NSAttributedString.Key: Any] = [fontKey: font(size, bold: r == 0, italic: false), styleKey: style]
                 if r > 0 { attrs[tableHeaderKey] = headerLine }
+                if r == 0 { attrs[colorKey] = white; attrs[ReportTheme.bandKey] = ReportTheme.Band.header.rawValue }
+                else if r % 2 == 0 { attrs[ReportTheme.bandKey] = ReportTheme.Band.zebra.rawValue }
                 out.append(NSAttributedString(string: row.joined(separator: "\t") + "\n", attributes: attrs))
             }
         } else {
@@ -319,16 +336,26 @@ public nonisolated enum CaseReportDocumentRenderer {
             CTLineCreateWithAttributedString(NSAttributedString(string: s, attributes: [fontKey: font(8.5, bold: false, italic: false), colorKey: grey]))
         }
         let head = String(title(text).prefix(90))
+        // Report theme (owner 2026-12-20) — bands reach 6 points past the text column on each side.
+        let bandLeft: CGFloat = 48, bandRight = media.width - 48
         for (i, page) in pages.enumerated() {
             ctx.beginPDFPage(nil)
-            CTFrameDraw(CTFramesetterCreateFrame(fs, page.range, page.path, nil), ctx)
+            let frame = CTFramesetterCreateFrame(fs, page.range, page.path, nil)
+            ReportTheme.drawBands(frame, text: body, left: bandLeft, right: bandRight, in: ctx)
+            CTFrameDraw(frame, ctx)
             if let header = page.repeatedHeader {
+                let line = CTLineCreateWithAttributedString(header)
+                ReportTheme.drawBand(.header, line: line, baseline: media.height - 54 - 10, left: bandLeft, right: bandRight, in: ctx)
                 ctx.textPosition = CGPoint(x: 54, y: media.height - 54 - 10)
-                CTLineDraw(CTLineCreateWithAttributedString(header), ctx)
+                CTLineDraw(line, ctx)
             }
             if i > 0 {
+                // The running header: the title in white on a dark-blue band (small text on blue).
+                let line = CTLineCreateWithAttributedString(NSAttributedString(string: head, attributes: [fontKey: font(8.5, bold: true, italic: false),
+                                                                                                          colorKey: ReportTheme.onPrimary.cgColor]))
+                ReportTheme.drawBand(.header, line: line, baseline: media.height - 36, left: bandLeft, right: bandRight, in: ctx)
                 ctx.textPosition = CGPoint(x: 54, y: media.height - 36)
-                CTLineDraw(small(head), ctx)
+                CTLineDraw(line, ctx)
             }
             let foot = small(String(format: CaseContextText.text("report.footer.pageOf", "Page %1$lld of %2$lld"), i + 1, pages.count))
             let width = CTLineGetTypographicBounds(foot, nil, nil, nil)
@@ -417,13 +444,23 @@ public nonisolated enum CaseReportDocumentRenderer {
         if indentTwips > 0 { p += "<w:ind w:left=\"\(indentTwips)\" w:hanging=\"220\"/>" }
         p += "</w:pPr>"
         for r in runs(s) {
-            var props = "<w:sz w:val=\"\(size)\"/>"
-            if bold || r.bold { props = "<w:b/>" + props }
+            // Schema order inside w:rPr: b, i, color, sz.
+            var props = (color.map { "<w:color w:val=\"\($0)\"/>" } ?? "") + "<w:sz w:val=\"\(size)\"/>"
             if italic || r.italic { props = "<w:i/>" + props }
-            if let color { props += "<w:color w:val=\"\(color)\"/>" }
+            if bold || r.bold { props = "<w:b/>" + props }
             p += "<w:r><w:rPr>\(props)</w:rPr><w:t xml:space=\"preserve\">\(xml(r.text))</w:t></w:r>"
         }
         return p + "</w:p>"
+    }
+
+    /// Report theme (owner 2026-12-20) — a band: `content` (paragraphs) in a one-cell, full-width table shaded `fill`, then a
+    /// small spacer paragraph. A shaded table cell shows in Word, Pages, LibreOffice and Quick Look alike (Quick Look drops
+    /// paragraph shading, which would leave white text on white paper).
+    static func bandXML(_ content: String, fill: String) -> String {
+        let none = "w:val=\"nil\""
+        return "<w:tbl><w:tblPr><w:tblW w:w=\"5000\" w:type=\"pct\"/><w:tblBorders><w:top \(none)/><w:left \(none)/><w:bottom \(none)/><w:right \(none)/><w:insideH \(none)/><w:insideV \(none)/></w:tblBorders><w:tblCellMar><w:top w:w=\"100\" w:type=\"dxa\"/><w:left w:w=\"160\" w:type=\"dxa\"/><w:bottom w:w=\"100\" w:type=\"dxa\"/><w:right w:w=\"160\" w:type=\"dxa\"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol/></w:tblGrid>"
+            + "<w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"\(fill)\"/></w:tcPr>\(content)</w:tc></w:tr></w:tbl>"
+            + paragraphXML("", size: 8, afterTwips: 120)
     }
 
     /// A real Word table: single borders, the header row bold and repeated at the top of each page.
@@ -436,8 +473,13 @@ public nonisolated enum CaseReportDocumentRenderer {
         for (r, row) in rows.enumerated() {
             // Form standards §C — a row never splits across pages; the header row repeats on each page.
             t += "<w:tr>" + (r == 0 ? "<w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>" : "<w:trPr><w:cantSplit/></w:trPr>")
+            // Report theme (owner 2026-12-20) — the header row white on dark blue (small text on blue), alternate body rows
+            // on the light blue tint.
+            let fill = r == 0 ? ReportTheme.primaryDark.hex : (r % 2 == 0 ? ReportTheme.zebra.hex : nil)
+            let cellPr = fill.map { "<w:tcPr><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"\($0)\"/></w:tcPr>" } ?? ""
             for c in 0..<columns {
-                t += "<w:tc>" + paragraphXML(c < row.count ? row[c] : "", size: 19, bold: r == 0, afterTwips: 0) + "</w:tc>"
+                t += "<w:tc>" + cellPr + paragraphXML(c < row.count ? row[c] : "", size: 19, bold: r == 0, afterTwips: 0,
+                                                      color: r == 0 ? ReportTheme.onPrimary.hex : nil) + "</w:tc>"
             }
             t += "</w:tr>"
         }
@@ -457,7 +499,11 @@ public nonisolated enum CaseReportDocumentRenderer {
             switch b {
             case .keep(let starts): inside = starts
             case .heading(let level, let t):
-                body += paragraphXML(t, size: level == 1 ? 36 : (level == 2 ? 28 : 24), bold: true, afterTwips: 120, keepNext: true, keepLines: inside)
+                // Report theme (owner 2026-12-20) — the title white on a blue band; other headings blue.
+                body += level == 1
+                    ? bandXML(paragraphXML(t, size: 36, bold: true, afterTwips: 0, color: ReportTheme.onPrimary.hex, keepNext: true, keepLines: inside),
+                              fill: ReportTheme.primary.hex)
+                    : paragraphXML(t, size: level == 2 ? 28 : 24, bold: true, afterTwips: 120, color: ReportTheme.primary.hex, keepNext: true, keepLines: inside)
             case .bullet(let level, let t): body += paragraphXML("• " + t, size: 21, indentTwips: 360 + level * 280, keepNext: next, keepLines: inside)
             case .quote(let t): body += paragraphXML(t, size: 21, bold: true, afterTwips: 120, color: "4D4D4D", keepNext: next, keepLines: inside)
             case .paragraph(let t): body += paragraphXML(t, size: 21, keepNext: next, keepLines: inside)
@@ -473,7 +519,12 @@ public nonisolated enum CaseReportDocumentRenderer {
         let core = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><dc:title>\(xml(title(text)))</dc:title><dc:creator>Investigations Made Easy</dc:creator>\(language.map { "<dc:language>\(xml($0))</dc:language>" } ?? "")</cp:coreProperties>"
         // Love programme L3: the title at the head of each page, "Page N of M" at its foot (the only fields: PAGE, NUMPAGES).
         let small = "<w:rPr><w:color w:val=\"666666\"/><w:sz w:val=\"17\"/></w:rPr>"
-        let header = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<w:hdr xmlns:w=\"\(w)\"><w:p><w:r>\(small)<w:t xml:space=\"preserve\">\(xml(String(title(text).prefix(90))))</w:t></w:r></w:p></w:hdr>"
+        // Report theme (owner 2026-12-20) — the running header in bold dark blue over a blue rule. Not white on a shaded
+        // band: an app that drops paragraph shading (Pages, Quick Look) would show white on white; and no table or "<w:top"
+        // border, as the outgoing preview reads header text by its "<w:t" runs.
+        let headerBand = "<w:pPr><w:pBdr><w:bottom w:val=\"single\" w:sz=\"8\" w:space=\"2\" w:color=\"\(ReportTheme.primary.hex)\"/></w:pBdr></w:pPr>"
+        let onBand = "<w:rPr><w:b/><w:color w:val=\"\(ReportTheme.primaryDark.hex)\"/><w:sz w:val=\"17\"/></w:rPr>"
+        let header = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<w:hdr xmlns:w=\"\(w)\"><w:p>\(headerBand)<w:r>\(onBand)<w:t xml:space=\"preserve\">\(xml(String(title(text).prefix(90))))</w:t></w:r></w:p></w:hdr>"
         let footer = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<w:ftr xmlns:w=\"\(w)\"><w:p><w:pPr><w:jc w:val=\"right\"/></w:pPr><w:r>\(small)<w:t xml:space=\"preserve\">\(xml(CaseContextText.text("report.footer.page", "Page"))) </w:t></w:r><w:fldSimple w:instr=\" PAGE \"><w:r>\(small)<w:t>1</w:t></w:r></w:fldSimple><w:r>\(small)<w:t xml:space=\"preserve\"> \(xml(CaseContextText.text("report.footer.of", "of"))) </w:t></w:r><w:fldSimple w:instr=\" NUMPAGES \"><w:r>\(small)<w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>"
         return ZipWriter().archive([
             .init(path: "[Content_Types].xml", data: Data(types.utf8)),

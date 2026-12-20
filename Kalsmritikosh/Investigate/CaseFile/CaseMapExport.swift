@@ -232,15 +232,33 @@ public nonisolated enum CaseMapExportRenderer {
         let base = CTFontCreateWithName("Helvetica" as CFString, size, nil)
         return bold ? (CTFontCreateCopyWithSymbolicTraits(base, size, nil, .traitBold, .traitBold) ?? base) : base
     }
-    private static func attributed(_ text: String, _ size: CGFloat, bold: Bool = false) -> NSAttributedString {
-        NSAttributedString(string: text, attributes: [
+    private static func attributed(_ text: String, _ size: CGFloat, bold: Bool = false, color: ReportTheme.Colour? = nil,
+                                   band: ReportTheme.Band? = nil) -> NSAttributedString {
+        var attrs: [NSAttributedString.Key: Any] = [
             NSAttributedString.Key(kCTFontAttributeName as String): font(size, bold: bold),
-            NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(red: 0, green: 0, blue: 0, alpha: 1)])
+            NSAttributedString.Key(kCTForegroundColorAttributeName as String): color?.cgColor ?? CGColor(red: 0, green: 0, blue: 0, alpha: 1)]
+        if let band { attrs[ReportTheme.bandKey] = band.rawValue }
+        return NSAttributedString(string: text, attributes: attrs)
     }
     private static func draw(_ text: String, in rect: CGRect, size: CGFloat, bold: Bool = false, ctx: CGContext) {
-        let fs = CTFramesetterCreateWithAttributedString(attributed(text, size, bold: bold))
+        draw(attributed(text, size, bold: bold), in: rect, ctx: ctx)
+    }
+    private static func draw(_ text: NSAttributedString, in rect: CGRect, ctx: CGContext) {
+        let fs = CTFramesetterCreateWithAttributedString(text)
         let frame = CTFramesetterCreateFrame(fs, CFRange(location: 0, length: 0), CGPath(rect: rect, transform: nil), nil)
+        ReportTheme.drawBands(frame, text: text, left: rect.minX - 6, right: rect.maxX + 6, in: ctx)
         CTFrameDraw(frame, ctx)
+    }
+
+    /// Report theme (owner 2026-12-20) — the header: its first line (the map's title) bold white on a dark-blue band
+    /// (small text on blue), the other lines as before.
+    static func headerText(_ header: [String], size: CGFloat) -> NSAttributedString {
+        let s = NSMutableAttributedString()
+        for (i, line) in header.enumerated() {
+            let text = line + (i + 1 < header.count ? "\n" : "")
+            s.append(i == 0 ? attributed(text, size, bold: true, color: ReportTheme.onPrimary, band: .header) : attributed(text, size))
+        }
+        return s
     }
 
     /// Draw the shown items and links into `area` (y grows upward, as in PDF space).
@@ -274,7 +292,8 @@ public nonisolated enum CaseMapExportRenderer {
             guard let c = at(i.ref) else { continue }
             let rect = CGRect(x: c.x - box.width / 2, y: c.y - box.height / 2, width: box.width, height: box.height)
             ctx.setFillColor(CGColor(gray: 1, alpha: 1)); ctx.fill(rect)
-            ctx.setStrokeColor(CGColor(gray: 0.2, alpha: 1)); ctx.stroke(rect)
+            // Report theme (owner 2026-12-20) — item boxes outlined in the app's blue.
+            ctx.setStrokeColor(ReportTheme.primary.cgColor); ctx.stroke(rect)
             draw("\(i.kind)\n\(String(i.title.prefix(48)))", in: rect.insetBy(dx: 3, dy: 2), size: 6.5, ctx: ctx)
         }
     }
@@ -284,14 +303,14 @@ public nonisolated enum CaseMapExportRenderer {
         let none = CaseReportText.text("report.findings.noResponse", "none recorded")
         let why = CaseReportText.text("report.map.why", "Why: %@"), asserted = CaseReportText.text("report.map.asserted", "Asserted: %@")
         let state = CaseReportText.text("report.map.legendState", "State: %@"), sources = CaseReportText.text("report.map.sources", "Sources: %@")
-        s.append(attributed(CaseReportText.text("report.map.relations", "Relationships and their evidence") + "\n", 13, bold: true))
+        s.append(attributed(CaseReportText.text("report.map.relations", "Relationships and their evidence") + "\n", 13, bold: true, color: ReportTheme.primary))
         for r in f.relations {
             s.append(attributed("\(r.from) — \(r.type) — \(r.to)\n", 9, bold: true))
             let src = r.sources.isEmpty ? none : r.sources
             let lines = [String(format: why, r.why), String(format: asserted, r.assertedBy), String(format: state, r.state), String(format: sources, src)]
             s.append(attributed(lines.joined(separator: "\n") + "\n\n", 8.5))
         }
-        s.append(attributed(CaseReportText.text("report.map.items", "Items") + "\n", 13, bold: true))
+        s.append(attributed(CaseReportText.text("report.map.items", "Items") + "\n", 13, bold: true, color: ReportTheme.primary))
         for i in f.items {
             s.append(attributed("\(i.kind): \(i.title)\n", 9, bold: true))
             var line = String(format: state, i.state + " · " + i.review)
@@ -300,7 +319,7 @@ public nonisolated enum CaseMapExportRenderer {
             let src = i.sources.isEmpty ? none : i.sources
             s.append(attributed(line + "\n" + String(format: sources, src) + "\n\n", 8.5))
         }
-        s.append(attributed(CaseReportText.text("report.map.legend", "Legend") + "\n", 13, bold: true))
+        s.append(attributed(CaseReportText.text("report.map.legend", "Legend") + "\n", 13, bold: true, color: ReportTheme.primary))
         s.append(attributed(f.legend.joined(separator: "\n") + "\n", 8.5))
         return s
     }
@@ -311,7 +330,7 @@ public nonisolated enum CaseMapExportRenderer {
         let out = NSMutableData()
         guard let consumer = CGDataConsumer(data: out as CFMutableData), let ctx = CGContext(consumer: consumer, mediaBox: &media, nil) else { return Data() }
         ctx.beginPDFPage(nil)
-        draw(f.header.joined(separator: "\n"), in: CGRect(x: 36, y: 612 - 36 - 120, width: 720, height: 120), size: 8, ctx: ctx)
+        draw(headerText(f.header, size: 8), in: CGRect(x: 36, y: 612 - 36 - 120, width: 720, height: 120), ctx: ctx)
         drawMap(f, placements: placements, area: CGRect(x: 36, y: 36, width: 720, height: 612 - 36 - 36 - 130), ctx: ctx)
         ctx.endPDFPage()
         let table = tableText(f)
@@ -337,7 +356,7 @@ public nonisolated enum CaseMapExportRenderer {
         guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
                                   bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return Data() }
         ctx.setFillColor(CGColor(gray: 1, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
-        draw(f.header.joined(separator: "\n"), in: CGRect(x: 40, y: CGFloat(h) - 40 - 220, width: CGFloat(w) - 80, height: 220), size: 15, ctx: ctx)
+        draw(headerText(f.header, size: 15), in: CGRect(x: 40, y: CGFloat(h) - 40 - 220, width: CGFloat(w) - 80, height: 220), ctx: ctx)
         drawMap(f, placements: placements, area: CGRect(x: 40, y: 40, width: CGFloat(w) - 80, height: CGFloat(h) - 80 - 240), ctx: ctx)
         guard let image = ctx.makeImage() else { return Data() }
         let data = NSMutableData()

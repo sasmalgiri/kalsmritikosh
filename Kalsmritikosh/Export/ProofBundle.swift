@@ -117,13 +117,17 @@ public struct ProofBundle: Codable, Sendable {
 
     // MARK: - Offline verifier page
 
+    // Report theme (owner 2026-12-20) — the title a blue band with white text, blue accents (ReportTheme); the pass and
+    // fail colours (.ok green, .bad red) are status colours and stay.
+
     static let verifierHTML = #"""
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Verify a Kalsmritikosh proof bundle</title>
 <style>
 body{font:15px -apple-system,system-ui,sans-serif;max-width:760px;margin:32px auto;padding:0 16px;color:#222}
+\#(ReportTheme.css(zebra: false))
 h1{font-size:22px}.ok{color:#137a2a}.bad{color:#b3261e}.muted{color:#666;font-size:13px}
-.box{border:1px solid #ddd;border-radius:10px;padding:12px 14px;margin:12px 0}
+.box{border:1px solid #ddd;border-left:4px solid \#(ReportTheme.primary.css);border-radius:10px;padding:12px 14px;margin:12px 0}
 blockquote{margin:6px 0;padding:6px 10px;border-left:3px solid #ccc;background:#fafafa}
 </style></head><body>
 <h1>Verify a Kalsmritikosh proof bundle</h1>

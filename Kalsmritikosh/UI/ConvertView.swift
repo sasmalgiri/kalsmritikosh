@@ -472,7 +472,9 @@ public struct ConvertView: View {
         case .html:
             var out = "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>Investigations Made Easy conversion</title>\n"
             out += "<style>body{font:14px -apple-system,system-ui,sans-serif;max-width:820px;margin:2rem auto;padding:0 1rem;color:#1c1c1e}"
-            out += "h2{border-bottom:1px solid #ddd;padding-bottom:.25rem} .meta{color:#8a8a8e;font-size:12px} pre{white-space:pre-wrap;word-wrap:break-word} .fail{color:#c0392b}</style>\n</head>\n<body>\n"
+            // Report theme (owner 2026-12-20) — each file's heading in the app's blue over a blue rule.
+            out += ReportTheme.css(zebra: false)
+            out += "h2{border-bottom:2px solid \(ReportTheme.primary.css);padding-bottom:.25rem} .meta{color:#8a8a8e;font-size:12px} pre{white-space:pre-wrap;word-wrap:break-word} .fail{color:#c0392b}</style>\n</head>\n<body>\n"
             for (url, ko) in pieces {
                 out += "<h2>\(Self.htmlEscape(url.lastPathComponent))</h2>\n"
                 out += "<div class=\"meta\">\(Self.htmlEscape(ko.sourceType.rawValue))</div>\n"

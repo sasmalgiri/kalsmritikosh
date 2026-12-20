@@ -519,6 +519,8 @@ public nonisolated enum CasePortablePackage {
     /// One static HTML file: contents, status, items, relationships, evidence, findings and decisions, open work, money,
     /// briefing steps, what is not included, and the manifest. Every link is a fragment inside the file.
     public static func html(_ c: CasePackageContent, status: String, manifestJSON: String) -> String {
+        // Report theme (owner 2026-12-20) — the title a blue band with white text, headings blue, header cells white on dark
+        // blue, plain rows on the light tint; the provenance rows keep their status colours.
         let e = escape
         var h = """
         <!DOCTYPE html>
@@ -526,7 +528,7 @@ public nonisolated enum CasePortablePackage {
         <meta http-equiv="Content-Security-Policy" content="\(csp)">
         <meta name="referrer" content="no-referrer">
         <title>Case package — \(e(c.title))</title>
-        <style>body{font:14px -apple-system,Helvetica,sans-serif;margin:2em;max-width:70em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:4px;vertical-align:top;text-align:left}th{background:#eee}.status{border:2px solid #333;padding:8px;font-weight:600}.supplied{background:#eef6ee}.inferred{background:#fff7e6}.reviewed{background:#e8f0fb}.unresolved{background:#fdeaea}pre{white-space:pre-wrap}</style>
+        <style>body{font:14px -apple-system,Helvetica,sans-serif;margin:2em;max-width:70em;color:\(ReportTheme.text.css)}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:4px;vertical-align:top;text-align:left}\(ReportTheme.css()).status{border:2px solid #333;padding:8px;font-weight:600}.supplied{background:#eef6ee}.inferred{background:#fff7e6}.reviewed{background:#e8f0fb}.unresolved{background:#fdeaea}pre{white-space:pre-wrap}</style>
         </head><body>
         <h1>Case package — \(e(c.title))</h1>
         <nav id="contents" data-section="contents"><a href="#status">Status</a> · <a href="#legend">How to read this</a> · <a href="#items">Items</a> · <a href="#relationships">Relationships</a> · <a href="#evidence">Evidence</a> · <a href="#findings">Findings and decisions</a> · <a href="#open-work">Open work</a> · <a href="#money">Money</a> · <a href="#briefing">Briefing</a> · <a href="#references">Appendix: references</a> · <a href="#disclosures">Not included</a> · <a href="#manifest">Manifest</a></nav>

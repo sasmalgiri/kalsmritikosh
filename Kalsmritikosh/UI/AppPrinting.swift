@@ -81,6 +81,16 @@ enum AppPrinting {
         // Paper is white whatever the appearance: in Dark Mode the view's text colour is white, which drew
         // invisible pages (agent UI run on 82127048).
         storage.addAttribute(.foregroundColor, value: NSColor.black, range: NSRange(location: 0, length: storage.length))
+        // Report theme (owner 2026-12-20) — the frozen text's Markdown headings ("# …") in the app's blue; the text is
+        // unchanged and the rest stays black.
+        let blue = ReportTheme.primary
+        let heading = NSColor(srgbRed: CGFloat(blue.red) / 255, green: CGFloat(blue.green) / 255, blue: CGFloat(blue.blue) / 255, alpha: 1)
+        let whole = storage.string as NSString
+        whole.enumerateSubstrings(in: NSRange(location: 0, length: whole.length), options: .byParagraphs) { line, range, _, _ in
+            if line?.trimmingCharacters(in: .whitespaces).hasPrefix("#") == true {
+                storage.addAttribute(.foregroundColor, value: heading, range: range)
+            }
+        }
         let layout = NSLayoutManager()
         storage.addLayoutManager(layout)
         let data = NSMutableData()

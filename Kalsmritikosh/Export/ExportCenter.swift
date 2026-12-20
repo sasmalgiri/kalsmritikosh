@@ -161,10 +161,11 @@ public nonisolated enum LedgerExportRenderer {
             .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;")
     }
 
+    /// Report theme (owner 2026-12-20) — the title a blue band, header cells white on dark blue, rows on the light tint.
     public static func html(_ t: LedgerExportTable) -> String {
         var out = """
         <!DOCTYPE html><html><head><meta charset="utf-8"><title>\(esc(t.title))</title>
-        <style>body{font:14px -apple-system,sans-serif;margin:2em}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 8px;vertical-align:top;text-align:left}</style>
+        <style>body{font:14px -apple-system,sans-serif;margin:2em;color:\(ReportTheme.text.css)}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 8px;vertical-align:top;text-align:left}\(ReportTheme.css())</style>
         </head><body><h1>\(esc(t.title))</h1><table><thead><tr>
         """
         out += t.columns.map { "<th>\(esc($0))</th>" }.joined() + "</tr></thead><tbody>"
