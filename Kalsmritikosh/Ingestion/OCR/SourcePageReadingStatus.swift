@@ -76,6 +76,10 @@ public nonisolated struct SourceReadingReport: Sendable, Equatable {
     /// The structural readiness state + condition as recorded ("failed", "blocked/encrypted", …), for the
     /// not-read explanation.
     public let structuralState: String?
+    /// Format coverage D6 (2026-12-21): the version WAS read — its text is stored and searchable — but its reader keeps no
+    /// page-located blocks (an archive's own listing, a legacy .ppt, a .jsonl file, an older recording): "read, not paged".
+    /// No page account can be given and none is missing; this is never "not read".
+    public var readNotPaged = false
 
     /// The pages that may hold unread material.
     public var uncertainOrUnread: [PageReadingStatus] { pages.filter(\.mayHoldUnreadMaterial) }
@@ -147,6 +151,16 @@ public nonisolated struct SourcePageReadingService: Sendable {
              WHERE source_version_id = ? AND superseded_by_run IS NULL ORDER BY ordinal;
             """, [.uuid(sourceVersionID)])
         guard !rows.isEmpty else {
+            // D6 — no evidence blocks, but the version's text is stored (chunks): it was read, without pages.
+            let chunks = try await database.query(
+                "SELECT COUNT(*) FROM chunks WHERE source_version_id = ? AND superseded_by_run IS NULL;",
+                [.uuid(sourceVersionID)]).first?.int(0) ?? 0
+            if chunks > 0 {
+                var report = SourceReadingReport(sourceVersionID: sourceVersionID, filename: filename, pageCount: nil, pages: [],
+                                                 limit: nil, structuralState: structural)
+                report.readNotPaged = true
+                return report
+            }
             return SourceReadingReport(sourceVersionID: sourceVersionID, filename: filename, pageCount: pageCount,
                                        pages: pageCount.map { n in (1...max(1, n)).map { PageReadingStatus(page: $0, state: .noTextFound, blockCount: 0, lowestConfidence: nil, outcome: outcomes[$0]) } } ?? [],
                                        limit: .notRead, structuralState: structural)
@@ -174,6 +188,15 @@ public nonisolated struct SourcePageReadingService: Sendable {
         }
         // A document whose blocks carry no page locator (a text file, an email) has no page account to give.
         if byPage.isEmpty, pageCount == nil {
+            if unpaged == 0, try await database.query(
+                "SELECT COUNT(*) FROM chunks WHERE source_version_id = ? AND superseded_by_run IS NULL;",
+                [.uuid(sourceVersionID)]).first?.int(0) ?? 0 > 0 {
+                // D6 — its blocks hold no text, but its text is stored: read, not paged.
+                var report = SourceReadingReport(sourceVersionID: sourceVersionID, filename: filename, pageCount: nil, pages: [],
+                                                 limit: nil, structuralState: structural)
+                report.readNotPaged = true
+                return report
+            }
             return SourceReadingReport(sourceVersionID: sourceVersionID, filename: filename, pageCount: nil, pages: [],
                                        limit: unpaged > 0 ? nil : .pageCountUnknown, structuralState: structural)
         }

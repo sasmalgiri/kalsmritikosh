@@ -7250,5 +7250,11 @@
  "This file was not taken in.": "このファイルは取り込まれていません。",
  "This kind of file is kept but not read. Add a PDF or text copy beside it.": "この種類のファイルは保管されますが読み取られません。PDF またはテキストのコピーを並べて追加してください。",
  "Type the file's password. A readable copy is made and linked to the original; the password is not kept.": "ファイルのパスワードを入力してください。読めるコピーが作成され原本にリンクされます。パスワードは保存されません。",
- "not read: the picture was skipped (it is very small, or text recognition is off for imports); use Read anyway": "未読：画像はスキップされました（非常に小さいか、取り込み時の文字認識がオフです）。「それでも読み取る」を使ってください"
+ "not read: the picture was skipped (it is very small, or text recognition is off for imports); use Read anyway": "未読：画像はスキップされました（非常に小さいか、取り込み時の文字認識がオフです）。「それでも読み取る」を使ってください",
+ "%lld files inside are password-protected: %@": "中の %1$lld 個のファイルがパスワードで保護されています：%2$@",
+ "%lld files inside were not read: %@": "中の %1$lld 個のファイルが読み取られていません：%2$@",
+ "1 file inside is password-protected: %@": "中の 1 個のファイルがパスワードで保護されています：%@",
+ "1 file inside was not read: %@": "中の 1 個のファイルが読み取られていません：%@",
+ "all %lld files inside were read": "中の %lld 個のファイルはすべて読み取られました",
+ "the 1 file inside was read": "中の 1 個のファイルは読み取られました"
 }

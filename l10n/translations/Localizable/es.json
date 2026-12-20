@@ -7670,5 +7670,11 @@
  "This file was not taken in.": "Este archivo no se incorporó.",
  "This kind of file is kept but not read. Add a PDF or text copy beside it.": "Este tipo de archivo se conserva pero no se lee. Añada una copia en PDF o texto junto a él.",
  "Type the file's password. A readable copy is made and linked to the original; the password is not kept.": "Escriba la contraseña del archivo. Se crea una copia legible vinculada al original; la contraseña no se guarda.",
- "not read: the picture was skipped (it is very small, or text recognition is off for imports); use Read anyway": "no leído: la imagen se omitió (es muy pequeña o el reconocimiento de texto está desactivado al importar); use «Leer de todos modos»"
+ "not read: the picture was skipped (it is very small, or text recognition is off for imports); use Read anyway": "no leído: la imagen se omitió (es muy pequeña o el reconocimiento de texto está desactivado al importar); use «Leer de todos modos»",
+ "%lld files inside are password-protected: %@": "%1$lld archivos de dentro están protegidos con contraseña: %2$@",
+ "%lld files inside were not read: %@": "%1$lld archivos de dentro no se leyeron: %2$@",
+ "1 file inside is password-protected: %@": "1 archivo de dentro está protegido con contraseña: %@",
+ "1 file inside was not read: %@": "1 archivo de dentro no se leyó: %@",
+ "all %lld files inside were read": "se leyeron los %lld archivos de dentro",
+ "the 1 file inside was read": "se leyó el único archivo de dentro"
 }

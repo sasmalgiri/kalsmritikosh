@@ -7250,5 +7250,11 @@
  "This file was not taken in.": "此檔案未被接收。",
  "This kind of file is kept but not read. Add a PDF or text copy beside it.": "此類檔案會保留但不會讀取。請在旁邊加入 PDF 或文字副本。",
  "Type the file's password. A readable copy is made and linked to the original; the password is not kept.": "輸入檔案的密碼。將產生可讀副本並連結到原件；密碼不會儲存。",
- "not read: the picture was skipped (it is very small, or text recognition is off for imports); use Read anyway": "未讀取：圖片已略過（太小，或匯入時文字辨識已關閉）；請使用「仍然讀取」"
+ "not read: the picture was skipped (it is very small, or text recognition is off for imports); use Read anyway": "未讀取：圖片已略過（太小，或匯入時文字辨識已關閉）；請使用「仍然讀取」",
+ "%lld files inside are password-protected: %@": "其中 %1$lld 個檔案受密碼保護：%2$@",
+ "%lld files inside were not read: %@": "其中 %1$lld 個檔案未讀取：%2$@",
+ "1 file inside is password-protected: %@": "其中 1 個檔案受密碼保護：%@",
+ "1 file inside was not read: %@": "其中 1 個檔案未讀取：%@",
+ "all %lld files inside were read": "其中全部 %lld 個檔案均已讀取",
+ "the 1 file inside was read": "其中 1 個檔案已讀取"
 }

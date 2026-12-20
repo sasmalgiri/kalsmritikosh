@@ -109,6 +109,8 @@ public nonisolated struct ImportVersionReading: Sendable, Equatable {
     public var attentionPages: [ImportReceiptPage] = []
     /// Library objects for the item (1 for a plain document; more for a mailbox or an archive).
     public var objects = 1
+    /// Format coverage D6 / D13: for an archive, what became of the files inside (read, not read, password-protected).
+    public var members: ContainerReadingSummary? = nil
 
     public init(processingFailed: Bool = false, deferred: Bool = false, detail: String? = nil, stage: String? = nil, notRead: Bool = false,
                 pageCount: Int? = nil, attentionPages: [ImportReceiptPage] = [], objects: Int = 1) {
@@ -192,6 +194,13 @@ public nonisolated struct ImportReceipt: Sendable, Equatable, Identifiable {
                     ? "the reader could not read it" : UnreadSourceReason.failureDetail(stage: r.stage, detail: r.detail)
                 return item(.unreadable, reason, pages: r.pageCount, children: children, technical: r.detail)
             }
+            // D6 / D13 — an archive is judged by the files inside it: a protected or unread file inside needs a person.
+            if let members = r.members, members.files > 0 {
+                if members.needsAttention {
+                    return item(.needsReview, members.line, pages: r.pageCount, children: children)
+                }
+                if r.attentionPages.isEmpty { return item(.fullyRead, nil, pages: r.pageCount, children: children) }
+            }
             if r.notRead, r.attentionPages.isEmpty {
                 return item(.unreadable, r.detail ?? "no text was read", pages: r.pageCount, children: children)
             }
@@ -260,6 +269,7 @@ public nonisolated struct ImportReceiptLoader: Sendable {
             let report = try await SourcePageReadingService(database: database).report(sourceVersionID: version)
             out.pageCount = report.pageCount
             out.notRead = report.limit == .notRead
+            out.members = await ContainerReadingSummary.load(database: database, sourceVersionID: version)
             out.attentionPages = report.uncertainOrUnread.map {
                 ImportReceiptPage(page: $0.page, finding: $0.state == .noTextFound ? .noTextDetected : .lowCertainty)
             }
