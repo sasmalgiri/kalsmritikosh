@@ -316,10 +316,12 @@ extension InvestigationContradictionGapService {
                     run.message = "Nothing was sent: the case is too large to read whole and reading passages is not set up. " + rulesLine
                     return run
                 }
-                let cleared = aiDocs.filter { prepared.clearance.clearedObjectIDs.contains($0.objectID) }
+                // D1 — the passages carry the case's readable text (a scanned page's approved transcription), as the whole-case read does.
+                let readable = Self.verificationDocuments(aiDocs, sent: prepared.documents)
+                let cleared = readable.filter { prepared.clearance.clearedObjectIDs.contains($0.objectID) }
                 let permitted = CaseReadPermittedSet(caseID: caseID, versions: prepared.clearance.versions)
                 // Case plan 2026-11-16 (SEARCH-14): the limits' omissions are recorded, never dropped silently.
-                let batchPlan = CaseContradictionFinder.batchPlan(cleared, allDocuments: aiDocs)
+                let batchPlan = CaseContradictionFinder.batchPlan(cleared, allDocuments: readable)
                 run.subjectsLeftOut = batchPlan.subjectsLeftOut
                 run.passagesLeftOut = batchPlan.passagesLeftOut
                 let batches = batchPlan.batches
@@ -429,6 +431,26 @@ extension InvestigationContradictionGapService {
         return out
     }
 
+    /// D1 (owner 2026-12-20) — the case's documents as the AI read them: a document that was sent carries exactly the text
+    /// sent (born-digital text as before; a scanned / OCR page its approved transcription — CaseWholeReading.prepare via
+    /// ApprovedTextResolver), keeping its object, source version, file name and date; a document not sent keeps its own.
+    nonisolated static func verificationDocuments(_ docs: [CaseContradictionFinder.Document],
+                                                  sent: [CaseReader.Document]) -> [CaseContradictionFinder.Document] {
+        let texts = Dictionary(sent.map { ($0.objectID, $0.text) }, uniquingKeysWith: { a, _ in a })
+        var out = docs.map { d in
+            texts[d.objectID].map {
+                CaseContradictionFinder.Document(objectID: d.objectID, sourceVersionID: d.sourceVersionID, text: $0, fileName: d.fileName, date: d.date)
+            } ?? d
+        }
+        // A sent document the ledger page did not list (its ingest text was empty — an image-only page read only by a person).
+        let listed = Set(docs.map(\.objectID))
+        for s in sent where !listed.contains(s.objectID) {
+            out.append(CaseContradictionFinder.Document(objectID: s.objectID, sourceVersionID: s.sourceVersionID, text: s.text,
+                                                        fileName: s.fileName, date: CaseContradictionFinder.documentDate([s.text])))
+        }
+        return out
+    }
+
     /// One part (batch) of a look over passages, identified by its subject and its documents (stable across looks).
     nonisolated static func unitKey(_ b: CaseContradictionFinder.Batch) -> String {
         CaseFileHash.sha256((b.subject ?? "events") + "|" + b.passages.map { $0.objectID.uuidString.lowercased() }.sorted().joined(separator: ","))
@@ -454,7 +476,12 @@ extension InvestigationContradictionGapService {
         //    on its own, then reconciled — one finding verified twice is kept once, every rejection keeps its reason, and
         //    what is still beyond the per-reply limit after the last continuation is dropped with the reason.
         let replyLimit = AIConflictContract.maxConflicts * (run.readWholeCase ? max(1, prepared.parts.count) : 1)
-        let rounds = replies.map { AIConflictContract.verify(reply: $0.reply, batch: $0.batch, allDocuments: aiDocs, limit: replyLimit) }
+        // D1 (nine-persona run 2026-12-19, owner 2026-12-20): every check reads the text the AI was given — for a scanned page
+        // its approved transcription, not the uncorrected ingest/OCR text the ledger still holds — so the case's names, its
+        // record numbers and each side's document are those of the words quoted. The side still points at the original
+        // (its object and source version).
+        let checkDocs = Self.verificationDocuments(aiDocs, sent: prepared.documents)
+        let rounds = replies.map { AIConflictContract.verify(reply: $0.reply, batch: $0.batch, allDocuments: checkDocs, limit: replyLimit) }
         let reconciled = AIConflictContract.reconcile(rounds, continued: replies.map(\.continued))
         run.proposed = reconciled.proposed
         run.unreadableReplies = reconciled.unreadableReplies
@@ -477,7 +504,7 @@ extension InvestigationContradictionGapService {
             run.message = "Not stored: the case changed while the AI was working (it was erased or could not be read). " + rulesLine
             return run
         }
-        let inScope = Set(aiDocs.filter { $0.sourceVersionID.map(nowAuthorized.contains) ?? false }.map(\.objectID))
+        let inScope = Set(checkDocs.filter { $0.sourceVersionID.map(nowAuthorized.contains) ?? false }.map(\.objectID))
         var stillCleared = sentObjects
         if let gate = plan.gate()?.bound(to: binding) {
             let (again, _) = await gate.clear(Array(sentObjects), purpose: Self.aiConflictPurpose + ".store")

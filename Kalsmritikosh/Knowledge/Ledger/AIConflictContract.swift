@@ -490,11 +490,16 @@ public nonisolated enum AIConflictContract {
     /// Why the sides are not about the subject the reply names, or nil (ported from the two-sided pass's check).
     static func wrongSubject(_ about: String, passages: [CaseContradictionFinder.Passage], quotes: [String], contexts: [[String]],
                              names: CaseContradictionFinder.Names, docIndex: [UUID: Int]) -> String? {
-        if let person = VerifiedAnswerComposer.personLike(about) {
+        // D1 (nine-persona run 2026-12-19): "the kitchen fire at 412 Larkspur Lane" is about a place, not a person named
+        // "Larkspur Lane" — read as an event or place (its words), so a fire report writing "Larkspur Ln" still counts.
+        if let person = VerifiedAnswerComposer.personLike(about), !placeLike(person) {
             let c = names.canonical(full: person)
             let canonicalName = c.map { names.canonicals[$0] } ?? person
             for p in passages {
                 if ProceedingAnswerer.namesFully(p.text, person: person) { continue }
+                // D1: the same given name with the surname spelled a letter or two differently ("Greg Halverson" in a fire
+                // report for the insured "Greg Halvorsen") — the spelling a scanned form gives; the person reviews it.
+                if namesSpellingVariant(p.text, person: person) { continue }
                 guard let c, names.mentions(in: p.text, doc: docIndex[p.objectID]).contains(where: { $0.canonical == c }) else {
                     return "a passage does not name \(person)"
                 }
@@ -509,6 +514,65 @@ public nonisolated enum AIConflictContract {
         let texts = passages.map { $0.text.lowercased() }
         guard words.contains(where: { w in texts.allSatisfy { $0.contains(w) } }) else { return "the passages are not about \(about)" }
         return nil
+    }
+
+    /// Street and place words: a capitalised name ending in one is an address or a place, not a person (D1).
+    static let placeWords: Set<String> = ["lane", "ln", "street", "st", "road", "rd", "avenue", "ave", "drive", "dr", "boulevard", "blvd",
+                                          "court", "ct", "place", "pl", "way", "close", "crescent", "terrace", "highway", "hwy", "square",
+                                          "marg", "nagar", "park", "estate", "building", "tower", "county", "city", "district", "village"]
+
+    static func placeLike(_ name: String) -> Bool {
+        guard let last = name.split(separator: " ").last else { return false }
+        return placeWords.contains(last.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".,")))
+    }
+
+    /// The text names the person as a scanned form writes them (D1), where `namesFully` does not:
+    /// - the given name followed (within two words) by the surname spelled one or two letters differently — same first
+    ///   letter, both at least five letters ("Greg Halverson" for "Greg Halvorsen"); never another given name;
+    /// - the given name and the surname followed by a form's next field label ("Occupant: Greg Halverson Area of origin:"
+    ///   in a page typed as one line), which `namesFully` reads as a further surname.
+    static func namesSpellingVariant(_ text: String, person: String) -> Bool {
+        let tokens = ProceedingEventExtractor.nameTokens(person)
+        guard tokens.count >= 2, let first = tokens.first?.lowercased(), let last = tokens.last?.lowercased() else { return false }
+        let ns = text as NSString
+        let pattern = #"(?<![\p{L}])"# + NSRegularExpression.escapedPattern(for: first) + #"((?:[ \t]+[\p{L}.'’\-]+){1,3})"#
+        guard let re = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return false }
+        for m in re.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+            let following = ns.substring(with: m.range(at: 1))
+            var offset = m.range(at: 1).location
+            for raw in following.components(separatedBy: CharacterSet.whitespaces) where !raw.isEmpty {
+                let at = ns.range(of: raw, range: NSRange(location: offset, length: ns.length - offset))
+                guard at.location != NSNotFound else { break }
+                offset = at.location + at.length
+                let word = raw.lowercased().trimmingCharacters(in: CharacterSet.letters.inverted)
+                if word == last {
+                    // The exact surname: the person, when what follows is a field label, punctuation or the end.
+                    let rest = ns.substring(from: offset)
+                    if rest.range(of: #"^(?:\s*$|\s*[(,;:.\n]|[ \t]+[A-Z][\p{L}]*(?:[ \t]+[\p{L}]+){0,3}?[ \t]*:)"#, options: .regularExpression) != nil { return true }
+                } else if last.count >= 5, word.count >= 5, word.first == last.first, editDistance(word, last, cap: 2) <= 2 {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    /// Levenshtein distance, stopping once it exceeds `cap` (returns cap + 1 then).
+    static func editDistance(_ a: String, _ b: String, cap: Int) -> Int {
+        let x = Array(a), y = Array(b)
+        if abs(x.count - y.count) > cap { return cap + 1 }
+        var previous = Array(0...y.count)
+        for i in 1...max(1, x.count) where !x.isEmpty {
+            var current = [i] + Array(repeating: 0, count: y.count)
+            var rowMin = current[0]
+            for j in 1...max(1, y.count) where !y.isEmpty {
+                current[j] = min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (x[i - 1] == y[j - 1] ? 0 : 1))
+                rowMin = min(rowMin, current[j])
+            }
+            if rowMin > cap { return cap + 1 }
+            previous = current
+        }
+        return x.isEmpty ? y.count : previous[y.count]
     }
 
     /// The figure a side's own quote states, when the reply gave no value: its first amount, its first count, or — for a

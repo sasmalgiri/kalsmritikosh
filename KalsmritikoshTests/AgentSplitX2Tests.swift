@@ -154,6 +154,8 @@ struct AgentSplitX2Tests {
     func agentLoopRoundTrips() async throws {
         let r = try await Self.rig(Self.docs()) { send in send.purpose == "case.picture" ? Self.pictureReply(send) : Self.questionReply(send) }
         let a = try await r.service.answer(caseID: r.caseID, question: "Was Kestrova Supplies paid twice for INV-104?", access: .testUnrestricted()).verified
+        // D5 (owner 2026-12-20): the first question no longer waits for the case picture; it is read in the background.
+        await r.service.waitForBackgroundWork(caseID: r.caseID)
         let pictures = r.recorder.requests.filter { $0.purpose == "case.picture" }
         #expect(pictures.count == 3 && pictures.allSatisfy(\.batch), "picture: write, correct, done — \(pictures.count)")
         #expect(pictures[1].suffix.contains("REJECTED — quote not in Document 2"), "the rejection reason goes back to the AI")
@@ -177,6 +179,9 @@ struct AgentSplitX2Tests {
     @Test("AI-45: the briefing is the AI picture; every question sends the same prefix; nothing question-specific is in it; unchanged documents are not read again")
     func stablePrefix() async throws {
         let r = try await Self.rig(Self.docs()) { send in send.purpose == "case.picture" ? Self.pictureReply(send) : Self.questionReply(send) }
+        // D5 (owner 2026-12-20): a question no longer waits for the case picture — Auto-fill reads it first here, so every
+        // question after it sends the same prefix.
+        _ = await r.service.readCasePicture(caseID: r.caseID)
         for q in ["Was Kestrova Supplies paid twice for INV-104?", "Who approved the amendment?", "What came back on 19 March?"] {
             _ = try await r.service.answer(caseID: r.caseID, question: q, access: .testUnrestricted())
         }

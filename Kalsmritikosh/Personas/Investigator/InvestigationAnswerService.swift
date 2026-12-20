@@ -201,8 +201,50 @@ public actor InvestigationAnswerService {
         guard await plan.permitted(caseID: caseID, prepared: prepared, question: "Auto-fill this case") else {
             return .noAI("the AI has not been allowed to read this case")
         }
-        return .read(records: await plan.ensurePicture(reader, prepared, caseID: caseID))
+        // D5 — the case's one picture job: Auto-fill joins a reading a question already started instead of paying for a second.
+        guard acceptsWork(caseID) else { return .read(records: await plan.ensurePicture(reader, prepared, caseID: caseID)) }
+        let job = pictureJob(plan, reader, prepared, caseID: caseID, background: false)
+        return .read(records: await withTaskCancellationHandler { await job.value } onCancel: { job.cancel() })
     }
+
+    // MARK: - D5 (owner 2026-12-20): the case picture never holds up a question
+
+    /// The case picture reading running per case: the document set it reads (its fingerprint), and the job.
+    private var pictureJobs: [UUID: (fingerprint: String, token: UUID, task: Task<Int, Never>)] = [:]
+
+    /// The case's one picture reading: the running one when it reads the same document set; otherwise a new one that starts
+    /// after the running one (each reads only documents still new or changed, so nothing is read twice). Kept with the case's
+    /// after-answer work, so closing the ledger or erasing the case cancels it. `background`: started for a question (the
+    /// reads are marked background work); Auto-fill's own start is the person's request.
+    func pictureJob(_ plan: CaseWholeReading, _ reader: CaseReader, _ prepared: CaseWholeReading.Prepared, caseID: UUID,
+                    background: Bool) -> Task<Int, Never> {
+        if let running = pictureJobs[caseID], running.fingerprint == prepared.fingerprint { return running.task }
+        let before = pictureJobs[caseID]?.task
+        let token = UUID()
+        let task = Task<Int, Never>(priority: .utility) {
+            if let before { _ = await before.value }
+            guard !Task.isCancelled else { await self.pictureJobFinished(caseID: caseID, token: token); return 0 }
+            let stored = await BackgroundAIWork.$active.withValue(background) { await plan.ensurePicture(reader, prepared, caseID: caseID) }
+            await self.pictureJobFinished(caseID: caseID, token: token)
+            return stored
+        }
+        pictureJobs[caseID] = (prepared.fingerprint, token, task)
+        backgroundWork[caseID, default: [:]][token] = Task { _ = await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() } }
+        return task
+    }
+
+    /// The picture job, when the case still takes work (not erased, the ledger not closing).
+    func pictureJobIfAccepted(_ plan: CaseWholeReading, _ reader: CaseReader, _ prepared: CaseWholeReading.Prepared, caseID: UUID) -> Task<Int, Never>? {
+        acceptsWork(caseID) ? pictureJob(plan, reader, prepared, caseID: caseID, background: true) : nil
+    }
+
+    private func pictureJobFinished(caseID: UUID, token: UUID) {
+        if pictureJobs[caseID]?.token == token { pictureJobs[caseID] = nil }
+        backgroundFinished(caseID: caseID, token: token)
+    }
+
+    /// Whether a case picture reading is running for the case (tests, the eval harness).
+    public func pictureReadingRunning(caseID: UUID) -> Bool { pictureJobs[caseID] != nil }
 
     /// One link the AI proposed between a checked record and an investigator's issue.
     public struct IssueLink: Sendable, Equatable {
@@ -304,7 +346,7 @@ public actor InvestigationAnswerService {
         }
         let (firstPrepared, excluded) = await plan.prepare(caseID: caseID, versions: context.scope.authorizedSourceVersionIDs,
                                                            binding: cloudScope(caseID: caseID))
-        guard var prepared = firstPrepared else {
+        guard let prepared = firstPrepared else {
             let why = excluded.isEmpty ? "" : " (\(excluded.count) withheld: " + Set(excluded.compactMap(\.reason)).sorted().joined(separator: ", ") + ")"
             return try await offline(.nothingSendable, note: "(No document of this case may be sent to the AI\(why), so these are search results.)",
                                      reason: "No document of this case may be sent to the AI")
@@ -318,13 +360,14 @@ public actor InvestigationAnswerService {
         // found are the relevance hint. Then the briefing + the documents in parts, the tools loop, the
         // merge, the second look and the verifier over every document.
         lastCasePath = .wholeCase
-        // AI split AI-45 (owner 2026-11-23). The case picture is the briefing: the first AI question of a case waits for it
-        // (the AI reads every document once and records what it finds, each record quote-checked), then the case is prepared
-        // again so this and every later question send the same prefix. Later document changes are read in the background.
-        if let state = await plan.pictureState(caseID: caseID), state.isEmpty {
-            await plan.ensurePicture(reader, prepared, caseID: caseID)
-            let (again, _) = await plan.prepare(caseID: caseID, versions: context.scope.authorizedSourceVersionIDs, binding: cloudScope(caseID: caseID))
-            if let again, again.fingerprint == prepared.fingerprint { prepared = again }
+        // AI split AI-45 (owner 2026-11-23). The case picture is the briefing (the AI reads every document once and records
+        // what it finds, each record quote-checked). D5 (nine-persona run 2026-12-19, owner 2026-12-20): the person's question
+        // goes first — it no longer waits for the picture. The picture's read goes through the provider's batch service and
+        // took 7–14 minutes before a first question was answered. A case with no picture yet starts it in the background
+        // (one reading per case at a time, joined by Auto-fill and the after-answer work); this question is read now with the
+        // briefing as it stands, and later questions get the picture once it is done.
+        if let state = await plan.pictureState(caseID: caseID), state.isEmpty, acceptsWork(caseID) {
+            _ = pictureJob(plan, reader, prepared, caseID: caseID, background: true)
         }
         await brain.setCloudReaders(CloudReaders())
         let steps = await brain.caseEvidenceSteps(question: question, access: access)
@@ -510,8 +553,11 @@ public actor InvestigationAnswerService {
             let work = Task(priority: .utility) {
                 await BackgroundAIWork.$active.withValue(true) {
                     await suggestionPlan.ensureAISuggestions(reader, readPrepared, caseID: caseID)
-                    // AI split AI-45 (owner 2026-11-23): new or changed documents are read into the case picture after the answer.
-                    if !Task.isCancelled { await suggestionPlan.ensurePicture(reader, readPrepared, caseID: caseID) }
+                }
+                // AI split AI-45 (owner 2026-11-23): new or changed documents are read into the case picture after the answer —
+                // D5: through the case's one picture job (joined when the question above already started it).
+                if !Task.isCancelled, let picture = await self.pictureJobIfAccepted(suggestionPlan, reader, readPrepared, caseID: caseID) {
+                    await withTaskCancellationHandler { _ = await picture.value } onCancel: { picture.cancel() }
                 }
                 await self.backgroundFinished(caseID: caseID, token: token)
             }

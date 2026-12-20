@@ -26,6 +26,8 @@ struct ALCOAGroup2Tests {
             send.purpose == "case.picture" ? AgentSplitX2Tests.pictureReply(send) : AgentSplitX2Tests.questionReply(send)
         }
         _ = try await r.service.answer(caseID: r.caseID, question: "Was Kestrova Supplies paid twice for INV-104?", access: .testUnrestricted())
+        // D5 (owner 2026-12-20): the first question no longer waits for the case picture; it is read in the background.
+        await r.service.waitForBackgroundWork(caseID: r.caseID)
         let runs = try await r.repo.runs(caseID: r.caseID)
         let picture = try #require(runs.first { $0.kind == "picture" }), question = try #require(runs.first { $0.kind == "question" })
         for run in [picture, question] {

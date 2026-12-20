@@ -218,7 +218,10 @@ struct ConflictCheckStatesTests {
             await m.runAILook(desk: r.desk, objects: nil)
             #expect(m.checkState == .partial)
             #expect(m.takePendingCheckRecord()?.logAction == "conflict check incomplete")
-            #expect(m.emptyListText.hasPrefix("No conflict identified in the part that was compared"))
+            // D1 (2026-12-20): a proposal that did not pass the check is said first — never "No conflict identified" — and the
+        // comparison's incompleteness is still stated.
+        #expect(m.emptyListText.hasPrefix("No conflict could be confirmed"))
+        #expect(m.emptyListText.contains("The comparison did not finish, so this is not a result for the whole case."))
         }
     }
 

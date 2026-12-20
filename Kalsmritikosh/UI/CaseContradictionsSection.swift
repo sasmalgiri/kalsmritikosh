@@ -125,11 +125,18 @@ final class CaseContradictionReviewModel {
         if rulesRan, checkState?.compared != true {
             return String(localized: "No contradictions found by the checks run. That does not prove the documents agree.", bundle: L10n.bundle)
         }
+        // D1 (nine-persona run 2026-12-19, owner 2026-12-20): a comparison whose every proposal was rejected found nothing it
+        // could confirm — never "no conflict identified", which reads as a clean result.
+        let unconfirmed = checkRecord.flatMap { $0.state == checkState ? Self.unconfirmedText($0) : nil }
         switch checkState {
         case .completed?:
+            if let unconfirmed { return unconfirmed }
             return String(localized: "No conflict identified in the reviewed material.", bundle: L10n.bundle,
                           comment: "After a completed automatic comparison found nothing; the scope (what was and was not compared) follows.")
         case .partial?:
+            if let unconfirmed {
+                return Self.sentences(unconfirmed, String(localized: "The comparison did not finish, so this is not a result for the whole case.", bundle: L10n.bundle))
+            }
             return String(localized: "No conflict identified in the part that was compared — the comparison did not finish, so this is not a result for the whole case.", bundle: L10n.bundle)
         case .stale?:
             return String(localized: "No automatic comparison covers the documents as they are now: they changed after the last comparison.", bundle: L10n.bundle)
@@ -182,6 +189,27 @@ final class CaseContradictionReviewModel {
                                 comment: "Counts of the AI's proposals, then the reasons the rejected ones were not kept, each with its count."))
         }
         return lines
+    }
+
+    /// D1 — the empty list's headline when the AI proposed conflicts and none was kept (every one rejected by the check against
+    /// its document); nil when nothing was rejected or something was kept. When every rejection is a quote not found word for
+    /// word, it says so; otherwise the reasons are in the scope lines below.
+    nonisolated static func unconfirmedText(_ r: AIConflictCheckRecord) -> String? {
+        guard r.rejected > 0, r.stored == 0 else { return nil }
+        let quoteKeys = r.rejectionReasons.keys.filter { $0.hasPrefix("quote not found word for word") }
+        let allQuotes = !r.rejectionReasons.isEmpty && quoteKeys.count == r.rejectionReasons.count
+        switch (r.rejected == 1, allQuotes) {
+        case (true, true):
+            return String(localized: "No conflict could be confirmed: the AI's one proposal did not match its documents word for word. This does not show that the documents agree.", bundle: L10n.bundle)
+        case (false, true):
+            return String(localized: "No conflict could be confirmed: \(r.rejected) proposals did not match their documents word for word. This does not show that the documents agree.", bundle: L10n.bundle,
+                          comment: "After an automatic comparison in which every AI proposal (two or more) was rejected because its quotes were not found in the documents.")
+        case (true, false):
+            return String(localized: "No conflict could be confirmed: the AI's one proposal did not pass the check against its documents (the reason is below). This does not show that the documents agree.", bundle: L10n.bundle)
+        case (false, false):
+            return String(localized: "No conflict could be confirmed: \(r.rejected) proposals did not pass the check against their documents (the reasons are below). This does not show that the documents agree.", bundle: L10n.bundle,
+                          comment: "After an automatic comparison in which every AI proposal (two or more) was rejected; the reasons follow in the scope lines.")
+        }
     }
 
     nonisolated static func names(_ list: [String]) -> String {
