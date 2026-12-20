@@ -57,9 +57,12 @@ struct AcceptanceCaseTests {
         }
         let scan = try #require(files[AcceptanceCaseFixture.scanName])
         let scanResult = try await ingest.ingest(fileAt: scan)
-        #expect(scanResult.processingStatus == .failed && scanResult.processingStage == "parser", "a scan with no text is recorded as a failed parse, not as an empty document")
-        #expect(scanResult.completionSnapshot?.completionState == .failed && scanResult.completionSnapshot?.isEvidenceReady == false)
-        #expect(scanResult.completionSnapshot?.limitations.contains("textExtraction: failed") == true, "\(scanResult.completionSnapshot?.limitations ?? [])")
+        // OCR pack 04 (owner 2026-12-20): a scan with no text keeps its page account — "no text detected", needing review —
+        // instead of a failed read; it is never an empty or complete document.
+        #expect(scanResult.processingStatus != .passCompleted && scanResult.processingStatus != .queryable,
+                "a scan with no text is not a complete read: \(String(describing: scanResult.processingStatus))")
+        #expect(scanResult.completionSnapshot?.isEvidenceReady == false)
+        #expect(scanResult.completionSnapshot?.limitations.contains { $0.hasPrefix("textExtraction:") } == true, "\(scanResult.completionSnapshot?.limitations ?? [])")
         #expect(scanResult.chunkCount == 0, "nothing readable is pretended")
 
         // 2. Workspace, case, scope.

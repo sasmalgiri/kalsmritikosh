@@ -81,7 +81,8 @@ struct SmartMapAcceptanceJourneyTests {
         let copy = try await ingest.ingest(fileAt: try #require(files[SupplierINV104Fixture.bankCopy]))
         #expect([SourceIntakeOutcome.aliased, .unchanged, .moved].contains(copy.intakeOutcome ?? .newLogicalSource), "the byte-identical copy is not a new source")
         let scan = try await ingest.ingest(fileAt: try #require(files[SupplierINV104Fixture.scanName]))
-        #expect(scan.processingStatus == .failed && scan.chunkCount == 0, "the unreadable scan is a recorded failure")
+        #expect(scan.processingStatus != .passCompleted && scan.processingStatus != .queryable && scan.chunkCount == 0,
+                "the unreadable scan is recorded as not read (no text detected or failed): \(String(describing: scan.processingStatus))")
         var unsupportedState = ""
         var binID: UUID?
         do {

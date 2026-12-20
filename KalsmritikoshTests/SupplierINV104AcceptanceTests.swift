@@ -85,7 +85,8 @@ struct SupplierINV104AcceptanceTests {
                 "same bytes are not a new source: \(String(describing: copy.intakeOutcome)) \(String(describing: copy.processingStatus))")
         intake[SupplierINV104Fixture.bankCopy] = copy.intakeOutcome?.rawValue
         let scan = try await ingest.ingest(fileAt: try #require(files[SupplierINV104Fixture.scanName]))
-        #expect(scan.processingStatus == .failed && scan.chunkCount == 0, "the unreadable scan is a recorded failure, not an empty document")
+        #expect(scan.processingStatus != .passCompleted && scan.processingStatus != .queryable && scan.chunkCount == 0,
+                "the unreadable scan is recorded as not read (no text detected or failed), not as an empty document: \(String(describing: scan.processingStatus))")
         intake[SupplierINV104Fixture.scanName] = "failed"
         do {
             let bin = try await ingest.ingest(fileAt: try #require(files[SupplierINV104Fixture.unsupportedName]))

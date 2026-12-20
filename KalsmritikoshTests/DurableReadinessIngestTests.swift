@@ -184,12 +184,10 @@ struct DurableReadinessIngestTests {
     @Test("A file whose read failed is read again on the next ingest, not skipped as unchanged")
     @MainActor func failedReadIsReadAgain() async throws {
         let rig = try await makeRig()
-        // A scan with nothing on it: no text layer, nothing to recognise — the read fails.
         let url = rig.dir.appendingPathComponent("blank-scan.pdf")
-        let image = NSImage(size: NSSize(width: 300, height: 300))
-        image.lockFocus(); NSColor.white.setFill(); NSRect(x: 0, y: 0, width: 300, height: 300).fill(); image.unlockFocus()
-        let doc = PDFDocument(); doc.insert(try #require(PDFPage(image: image)), at: 0)
-        #expect(doc.write(to: url))
+        // A damaged PDF: the read fails. (A blank scan is no longer a failed read — its page is kept as "no text
+        // detected" for review, OCR pack 04, 2026-12-20 — so the retry rules are shown on a file that really fails.)
+        try Data("%PDF-1.4\n1 0 obj << /Type /Catalog >> broken".utf8).write(to: url)
         let first = try await rig.coordinator.ingest(fileAt: url)
         #expect(first.processingStatus == .failed)
         // Same bytes again (Sources ▸ Read again, or the next folder pass): parsed again, not skipped.
@@ -207,10 +205,9 @@ struct DurableReadinessIngestTests {
     @MainActor func passiveRereadIsBounded() async throws {
         let rig = try await makeRig()
         let url = rig.dir.appendingPathComponent("blank-scan-2.pdf")
-        let image = NSImage(size: NSSize(width: 300, height: 300))
-        image.lockFocus(); NSColor.white.setFill(); NSRect(x: 0, y: 0, width: 300, height: 300).fill(); image.unlockFocus()
-        let doc = PDFDocument(); doc.insert(try #require(PDFPage(image: image)), at: 0)
-        #expect(doc.write(to: url))
+        // A damaged PDF: the read fails. (A blank scan is no longer a failed read — its page is kept as "no text
+        // detected" for review, OCR pack 04, 2026-12-20 — so the retry rules are shown on a file that really fails.)
+        try Data("%PDF-1.4\n1 0 obj << /Type /Catalog >> broken".utf8).write(to: url)
         // The first read and the passive re-reads up to the limit each fail on their own.
         for _ in 0..<IngestCoordinator.passiveRereadLimit {
             #expect(try await rig.coordinator.ingest(fileAt: url).processingStatus == .failed)

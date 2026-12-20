@@ -771,7 +771,7 @@ struct SmartMapS11Tests {
         ]
         // v237 (W2): a transcription revision and decision are bound to their occurrence by triggers a generic filler
         // cannot satisfy — one consistent chain (occurrence → revision → a hold decision of generation 1) is seeded here.
-        let occurrence = UUID(), revision = UUID(), sha = String(repeating: "a", count: 64)
+        let occurrence = UUID(), revision = UUID(), holdID = UUID(), sha = String(repeating: "a", count: 64)
         try await db.exec("""
             INSERT INTO transcription_occurrences (id, case_id, source_version_id, span_kind, span_start, span_end, original_sha256, created_at)
             VALUES (?, ?, ?, 'page', 1, 1, ?, 1);
@@ -784,7 +784,12 @@ struct SmartMapS11Tests {
             INSERT INTO transcription_decisions (id, occurrence_id, case_id, action, revision_id, revision_sha256, source_sha256, generation,
                                                  actor, role, reason, reason_sha256, decided_at)
             VALUES (?, ?, ?, 'hold', ?, ?, ?, 1, 'Ada', 'reviewer', 'Faint page', ?, 1);
-            """, [.uuid(UUID()), .uuid(occurrence), .uuid(f.caseID), .uuid(revision), .text(sha), .text(sha), .text(sha)])
+            """, [.uuid(holdID), .uuid(occurrence), .uuid(f.caseID), .uuid(revision), .text(sha), .text(sha), .text(sha)])
+        // v238: the hold's page outcome ("No readable text on this page") belongs to that decision.
+        try await db.exec("""
+            INSERT INTO transcription_page_outcomes (decision_id, case_id, occurrence_id, kind, actor, created_at)
+            VALUES (?, ?, ?, 'noReadableText', 'Ada', 1);
+            """, [.uuid(holdID), .uuid(f.caseID), .uuid(occurrence)])
         var pool: [String: SQLValue] = [:]   // table → the id of its row (children point to it)
         var failed: [String] = []
         for (table, sql) in fresh {
