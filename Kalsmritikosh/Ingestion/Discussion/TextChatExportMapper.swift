@@ -63,19 +63,34 @@ public struct TextChatExportMapper: DiscussionExportMapper {
     /// ChatExportLoader uses, so detection cannot disagree between the two.
     public nonisolated static let minimumMatches = 3
 
-    nonisolated static func shape(of text: String) -> Shape? {
+    /// Format coverage D10 (2026-12-21): a file the NAME already identifies as a chat export ("_chat.txt", "WhatsApp
+    /// Chat - Ravi.txt", "WhatsApp Chat with …") needs only ONE matching line — a short chat of one or two messages
+    /// failed to read entirely. Any other name keeps the floor of three, so ordinary text is never claimed.
+    public nonisolated static let minimumMatchesForNamedExport = 1
+
+    /// True when the file name alone says chat export (the same rule that types it `.chatExport`).
+    nonisolated static func isNamedChatExport(_ filename: String) -> Bool {
+        SourceType.detectPathPattern(from: URL(fileURLWithPath: (filename as NSString).lastPathComponent)) == .chatExport
+    }
+
+    nonisolated static func minimumMatches(for filename: String) -> Int {
+        isNamedChatExport(filename) ? minimumMatchesForNamedExport : minimumMatches
+    }
+
+    nonisolated static func shape(of text: String, minimum: Int = minimumMatches) -> Shape? {
         let probe = text.split(separator: "\n").prefix(50).map(String.init)
         let scored = [Shape.whatsapp, .signal, .slack].map { shape -> (Shape, Int) in
             let count = probe.filter { shape.match($0) != nil }.count
             return (shape, count)
         }
-        guard let best = scored.max(by: { $0.1 < $1.1 }), best.1 >= minimumMatches else { return nil }
+        guard let best = scored.max(by: { $0.1 < $1.1 }), best.1 >= minimum else { return nil }
         return best.0
     }
 
     public nonisolated func claims(filename: String, sample: Data) -> Bool {
-        guard let text = String(data: sample, encoding: .utf8) else { return false }
-        return Self.shape(of: text) != nil
+        // The sample is a prefix: a multi-byte character cut at its end must not make the whole claim fail.
+        let text = String(data: sample, encoding: .utf8) ?? String(decoding: sample, as: UTF8.self)
+        return Self.shape(of: text, minimum: Self.minimumMatches(for: filename)) != nil
     }
 
     public nonisolated func map(data: Data, filename: String) -> DiscussionExport {
@@ -84,11 +99,12 @@ public struct TextChatExportMapper: DiscussionExportMapper {
                 warnings: [ParserWarning(severity: .error, code: "chatexport.undecodable",
                                          message: "File is not valid UTF-8.")])
         }
-        guard let shape = Self.shape(of: text) else {
+        let minimum = Self.minimumMatches(for: filename)
+        guard let shape = Self.shape(of: text, minimum: minimum) else {
             return DiscussionExport(platform: platform, artifact: filename, records: [],
                 warnings: [ParserWarning(severity: .warning, code: "chatexport.unrecognized_shape",
                     message: "No WhatsApp / Signal / Slack line shape matched at least "
-                           + "\(Self.minimumMatches) of the opening lines.")])
+                           + "\(minimum) of the opening lines.")])
         }
 
         // Pass 1: split into raw entries. A line that matches the shape starts a

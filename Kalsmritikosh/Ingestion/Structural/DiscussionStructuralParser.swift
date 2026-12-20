@@ -67,7 +67,26 @@ public nonisolated struct DiscussionStructuralParser: StructuralParser {
                                           message: "File is zero bytes."))
             return document(.empty)
         }
+        // Format coverage D10 (2026-12-21): a chat export (typed by its name) whose lines match no known shape is read as
+        // plain text — partial, with the reason — instead of failing as corrupt.
+        func plainTextFallback(_ reason: String) async throws -> ParsedDocument {
+            let plain = try await PlainTextStructuralParser().parse(
+                data: data, filename: filename, type: .txt,
+                logicalSourceID: logicalSourceID, sourceVersionID: sourceVersionID)
+            var fallbackWarnings = plain.warnings
+            fallbackWarnings.append(ParserWarning(severity: .warning, code: "chatexport.read_as_plain_text",
+                message: "\(reason) The file was read as plain text: its words are searchable, but messages, senders and times were not separated."))
+            return ParsedDocument(
+                id: plain.id, logicalSourceID: logicalSourceID, sourceVersionID: sourceVersionID,
+                filename: filename, detectedType: type, mimeType: "text/plain", contentHash: plain.contentHash,
+                metadata: plain.metadata, blocks: plain.blocks, warnings: fallbackWarnings,
+                extractionStatus: plain.blocks.isEmpty ? .empty : .partial)
+        }
+
         guard let mapper = registry.mapper(filename: filename, data: data) else {
+            if type == .chatExport {
+                return try await plainTextFallback("No WhatsApp, Signal or Slack message line was recognised.")
+            }
             // Recognized as a discussion export by name but no mapper claims the
             // content. Named honestly so the gap is visible, never guessed at.
             warnings.append(ParserWarning(severity: .error, code: "discussion.no_mapper",
@@ -77,6 +96,9 @@ public nonisolated struct DiscussionStructuralParser: StructuralParser {
         }
 
         let export = mapper.map(data: data, filename: filename)
+        if export.records.isEmpty, type == .chatExport {
+            return try await plainTextFallback("No messages were found.")
+        }
         warnings.append(contentsOf: export.warnings)
         guard !export.records.isEmpty else {
             warnings.append(ParserWarning(severity: .warning, code: "discussion.no_records",

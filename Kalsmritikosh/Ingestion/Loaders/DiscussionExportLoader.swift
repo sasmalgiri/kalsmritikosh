@@ -11,6 +11,7 @@
 //
 
 import Foundation
+import os
 
 public nonisolated struct DiscussionExportLoader: Ingestor {
     /// Injected, NOT fixed. `.chatExport` is an opt-in adapter, so a loader that
@@ -43,13 +44,19 @@ public nonisolated struct DiscussionExportLoader: Ingestor {
 
         let filename = url.lastPathComponent
         guard let mapper = registry.mapper(filename: filename, data: data) else {
+            // Format coverage D10 (2026-12-21): a chat export (typed by its name) whose lines match no known shape is
+            // still text — read it as plain text so its words are readable and searchable, never "unreadable".
+            if type == .chatExport { return [try await Self.plainTextFallback(url, type: type)] }
             throw IngestorError.unreadable(url, underlying: NSError(
                 domain: "Kalsmritikosh.DiscussionExportLoader", code: 1,
                 userInfo: [NSLocalizedDescriptionKey:
                             "no platform mapper claims \"\(filename)\""]))
         }
         let export = mapper.map(data: data, filename: filename)
-        guard !export.records.isEmpty else { throw IngestorError.empty(url) }
+        guard !export.records.isEmpty else {
+            if type == .chatExport { return [try await Self.plainTextFallback(url, type: type)] }
+            throw IngestorError.empty(url)
+        }
 
         let unthreaded = "\u{0}unthreaded"
         var threads: [String: [DiscussionRecord]] = [:]
@@ -99,6 +106,16 @@ public nonisolated struct DiscussionExportLoader: Ingestor {
                 confidence: export.warnings.isEmpty ? .high : .medium))
         }
         return objects
+    }
+
+    /// D10 — the chat export's words as plain text (TextLoader: shared decoder, binary guard), labelled as such.
+    private nonisolated static func plainTextFallback(_ url: URL, type: SourceType) async throws -> KnowledgeObject {
+        KalsmritikoshLog.ingestion.info("DiscussionExportLoader: no chat line shape in \(url.lastPathComponent, privacy: .private) — read as plain text")
+        let ko = try await TextLoader().ingest(fileAt: url, type: type)
+        var meta = ko.metadata
+        meta["loader"] = AnyCodable(.string("discussion-export-plain-text"))
+        meta["readAsPlainText"] = AnyCodable(.bool(true))
+        return KnowledgeObject(sourceFile: url, sourceType: type, content: ko.content, metadata: meta, confidence: .medium)
     }
 
     private nonisolated static let iso8601: ISO8601DateFormatter = {
