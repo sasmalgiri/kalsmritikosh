@@ -1,0 +1,90 @@
+AXStaticText|||Ask about “Buckeye Mutual claim HO-26-004417 — kitchen fire at 412 Larkspur Lane, Dayton, O”|
+AXButton||Open in Search||
+AXButton||Done||case.ask.done
+AXStaticText|||Ask|
+AXButton||Information about How answers work||info
+AXButton||History||
+AXButton||Reference shelf||
+AXButton||New||
+AXStaticText|||Answers are reconstructed from your documents and can contain mistakes — always check them against the cited sources.|
+AXImage||Sparkle||sparkles
+AXStaticText|||9:19 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||AI's conclusion: Yes on the first point: the records tie 'Greg Halverson' to the insured. The fire report puts him at the insured's address, 412 Larkspur, and describes the same oil-in-pan kitchen fire, so this is one person spelled two ways. No on the second: the newspaper's 3 February fire was a detached garage fire at 421 Larkspur Lane, owned by Ellen Prewitt, not the claimed kitchen fire at 412. The fire report also dates the kitchen fire 01/30/2026, not the caller's 02/03/2026, which is a genuine difference.  Checked statements: The fire report names the occupant as Greg Halverson at 412 Larkspur Ln, Dayton OH 45419. The policy's named insured is Gregory T. Halvorsen. The insured residence premises is 412 Larkspur Lane, Dayton, OH 45419, the same address as in the fire report. The caller, Greg Halvorsen, is recorded as the named insured. The caller described an oil pan fire that spread to the cabinets and ceiling. The fire report gives the same cause and spread: oil in a pan, reaching the cabinets and ceiling in the kitchen. The fire report dates the kitchen fire to 01/30/2026. The caller gave the date of loss as 02/03/2026 at about 7:40 p.m. (Tuesday); against the fire report's date this is a genuine difference. The claimed loss is a kitchen fire. The newspaper's Tuesday, February 3 fire was a detached garage fire at 421 Larkspur Lane, at about 8:15 p.m. The homeowner in the newspaper fire was Mrs. Ellen Prewitt. The newspaper says an electric space heater caused that fire. In the newspaper fire the garage and a car were destroyed, and the house was not damaged.|
+AXStaticText|||AI's conclusion: Yes on the first point: the records tie 'Greg Halverson' to the insured. The fire report puts him at the insured's address, 412 Larkspur, and describes the same oil-in-pan kitchen fire, so this is one person spelled two ways. No on the second: the newspaper's 3 February fire was a detached garage fire at 421 Larkspur Lane, owned by Ellen Prewitt, not the claimed kitchen fire at 412. The fire report also dates the kitchen fire 01/30/2026, not the caller's 02/03/2026, which is a genuine difference.  Checked statements: The fire report names the occupant as Greg Halverson at 412 Larkspur Ln, Dayton OH 45419. The policy's named insured is Gregory T. Halvorsen. The insured residence premises is 412 Larkspur Lane, Dayton, OH 45419, the same address as in the fire report. The caller, Greg Halvorsen, is recorded as the named insured. The caller described an oil pan fire that spread to the cabinets and ceiling. The fire report gives the same cause and spread: oil in a pan, reaching the cabinets and ceiling in the kitchen. The fire report dates the kitchen fire to 01/30/2026. The caller gave the date of loss as 02/03/2026 at about 7:40 p.m. (Tuesday); against the fire report's date this is a genuine difference. The claimed loss is a kitchen fire. The newspaper's Tuesday, February 3 fire was a detached garage fire at 421 Larkspur Lane, at about 8:15 p.m. The homeowner in the newspaper fire was Mrs. Ellen Prewitt. The newspaper says an electric space heater caused that fire. In the newspaper fire the garage and a car were destroyed, and the house was not damaged.|
+AXStaticText|||Confidence: strong · sources: 4|
+AXStaticText|||Evidence|ask.evidence
+AXStaticText|||• “Address: 412 Larkspur Ln, Dayton OH 45419 Occupant: Greg Halverson” — 03_scan_fire_department_report.pdf • “Named insured: Gregory T. Halvorsen” — 02_policy_declarations.md • “Residence premises: 412 Larkspur Lane, Dayton, OH 45419” — 02_policy_declarations.md • “Caller: Greg Halvorsen (named insured)” — 01_first_notice_of_loss.txt • “Caller states a pan of oil caught fire while he was in the garage; fire spread to cabinets and ceiling.” — 01_first_notice_of_loss.txt • “Cause: unattended cooking (oil in pan) Spread: cabinets and ceiling, kitchen only” — 03_scan_fire_department_report.pdf • “Date of incident: 01/30/2026” — 03_scan_fire_department_report.pdf • “Date of loss (per caller): 02/03/2026, approx. 7:40 p.m. (Tuesday)” — 01_first_notice_of_loss.txt • “Description: Kitchen fire.” — 01_first_notice_of_loss.txt • “Firefighters were called at about 8:15 p.m. on Tuesday, February 3, to a detached garage fire at 421 Larkspur Lane.” — 06_news_clipping_larkspur.txt • “The homeowner, Mrs. Ellen Prewitt, 71, was not hurt.” — 06_news_clipping_larkspur.txt • “A fire department spokesman said the cause was an electric space heater.” — 06_news_clipping_larkspur.txt • “The garage and a car were destroyed; the house was not damaged.” — 06_news_clipping_larkspur.txt  (Read by AI from the whole case — all 6 documents — every quote checked against its source.)  ⚠ Contradictions:   - The fire department dates the same kitchen fire (same address, same cause: oil in pan, spread to cabinets and ceiling) to 01/30/2026. The insured gives 02/03/2026. The app's date check puts 01/30/2026 2 days before the policy incepted on 02/01/2026. (found by AI, quote checked)   - The application was signed one day after the fire department attended a kitchen fire at the same address. It still answered 'No' to prior losses. This is a possible material misrepresentation. (found by AI, quote checked)   - At the fire the occupant told the fire department he had no insurance. The policy only began at 12:01 a.m. on 02/01/2026. This is consistent with the fire predating coverage. (found by AI, quote checked)   - The caller's deductible differs from the declarations. The adjuster has already corrected it (D4: 'the deductible is $1,000 per the declarations page'), so this conflict is corrected, not open. (found by AI, quote checked)   - The insured reports smoke damage throughout the first floor. The fire department records the spread as kitchen only. (found by AI, quote checked)   - The contents list claims smoke-damaged items in the bedrooms and living room. The fire department says the fire stayed in the kitchen. (found by AI, quote checked)   - The claimed contents are far above the fire department's contents-loss estimate. (found by AI, quote checked)   - The surname is spelled differently (Halvorsen / Halverson). This is likely the same person at the same address, but it should be confirmed. (found by AI, quote checked)   - The only fire on Larkspur Lane reported for the evening of 02/03 was at a different house (421, not 412), in a garage, not a kitchen. No document records a fire department response at 412 on that date. (found by AI, quote checked)|ask.evidence
+AXStaticText|||• “Address: 412 Larkspur Ln, Dayton OH 45419 Occupant: Greg Halverson” — 03_scan_fire_department_report.pdf • “Named insured: Gregory T. Halvorsen” — 02_policy_declarations.md • “Residence premises: 412 Larkspur Lane, Dayton, OH 45419” — 02_policy_declarations.md • “Caller: Greg Halvorsen (named insured)” — 01_first_notice_of_loss.txt • “Caller states a pan of oil caught fire while he was in the garage; fire spread to cabinets and ceiling.” — 01_first_notice_of_loss.txt • “Cause: unattended cooking (oil in pan) Spread: cabinets and ceiling, kitchen only” — 03_scan_fire_department_report.pdf • “Date of incident: 01/30/2026” — 03_scan_fire_department_report.pdf • “Date of loss (per caller): 02/03/2026, approx. 7:40 p.m. (Tuesday)” — 01_first_notice_of_loss.txt • “Description: Kitchen fire.” — 01_first_notice_of_loss.txt • “Firefighters were called at about 8:15 p.m. on Tuesday, February 3, to a detached garage fire at 421 Larkspur Lane.” — 06_news_clipping_larkspur.txt • “The homeowner, Mrs. Ellen Prewitt, 71, was not hurt.” — 06_news_clipping_larkspur.txt • “A fire department spokesman said the cause was an electric space heater.” — 06_news_clipping_larkspur.txt • “The garage and a car were destroyed; the house was not damaged.” — 06_news_clipping_larkspur.txt  (Read by AI from the whole case — all 6 documents — every quote checked against its source.)  ⚠ Contradictions:   - The fire department dates the same kitchen fire (same address, same cause: oil in pan, spread to cabinets and ceiling) to 01/30/2026. The insured gives 02/03/2026. The app's date check puts 01/30/2026 2 days before the policy incepted on 02/01/2026. (found by AI, quote checked)   - The application was signed one day after the fire department attended a kitchen fire at the same address. It still answered 'No' to prior losses. This is a possible material misrepresentation. (found by AI, quote checked)   - At the fire the occupant told the fire department he had no insurance. The policy only began at 12:01 a.m. on 02/01/2026. This is consistent with the fire predating coverage. (found by AI, quote checked)   - The caller's deductible differs from the declarations. The adjuster has already corrected it (D4: 'the deductible is $1,000 per the declarations page'), so this conflict is corrected, not open. (found by AI, quote checked)   - The insured reports smoke damage throughout the first floor. The fire department records the spread as kitchen only. (found by AI, quote checked)   - The contents list claims smoke-damaged items in the bedrooms and living room. The fire department says the fire stayed in the kitchen. (found by AI, quote checked)   - The claimed contents are far above the fire department's contents-loss estimate. (found by AI, quote checked)   - The surname is spelled differently (Halvorsen / Halverson). This is likely the same person at the same address, but it should be confirmed. (found by AI, quote checked)   - The only fire on Larkspur Lane reported for the evening of 02/03 was at a different house (421, not 412), in a garage, not a kitchen. No document records a fire department response at 412 on that date. (found by AI, quote checked)|
+AXScrollArea||||ask.evidence
+AXButton||Source 1: 03_scan_fire_department_report.pdf. Opens at the quoted passage.||
+AXButton||Source 2: 02_policy_declarations.md. Opens at the quoted passage.||
+AXButton||Source 3: 01_first_notice_of_loss.txt. Opens at the quoted passage.||
+AXButton||Source 4: 06_news_clipping_larkspur.txt. Opens at the quoted passage.||
+AXStaticText|||Confidence: strong · Evidence: passages 13, files 4 · Conflicts: 9|ask.evidence
+AXStaticText|||Confidence: strong · Evidence: passages 13, files 4 · Conflicts: 9|
+AXButton||Show 9 conflicts found by AI||ask.evidence
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||4 documents cited · 4 distinct origins after copies, 4 documents cited., Distinct origins are not proven independent: separate documents can still repeat one original account., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXStaticText|||4 passages may contradict this answer — check them|ask.evidence
+AXStaticText|||“Ostrowski) Policy number: HO-7781203 Named insured: Gregory T.”|ask.evidence
+AXStaticText|||“Ostrowski) Policy number: HO-7781203 Named insured: Gregory T.”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“DAYTON FIRE DEPARTMENT INCIDENT REPORT - SUMMARY Incident No.: 26-001873 Date of incident: 01/30/2026 Alarm time: 19:42 Arrival: 19:49 Address: 412 Larkspur In, Dayton OH 45419 Occupant: Greg Halverson Area of origin: kitchen, range top Cause: unattended cooking (oil in pan) spread: cabinets and ceiling, kitchen only Est. property loss: $9,000 Est. contents loss: $2,500 Officer in charge: It.”|ask.evidence
+AXStaticText|||“DAYTON FIRE DEPARTMENT INCIDENT REPORT - SUMMARY Incident No.: 26-001873 Date of incident: 01/30/2026 Alarm time: 19:42 Arrival: 19:49 Address: 412 Larkspur In, Dayton OH 45419 Occupant: Greg Halverson Area of origin: kitchen, range top Cause: unattended cooking (oil in pan) spread: cabinets and ceiling, kitchen only Est. property loss: $9,000 Est. contents loss: $2,500 Officer in charge: It.”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“Policy number: HO-7781203 Named insured: Gregory T.”|ask.evidence
+AXStaticText|||“Policy number: HO-7781203 Named insured: Gregory T.”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“Garage fire on Larkspur Lane”|ask.evidence
+AXStaticText|||“Garage fire on Larkspur Lane”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What else do the documents say about D. Okafor?||ask.followUps
+AXButton||Who at Marcus is involved, and how?||ask.followUps
+AXButton||Show the timeline of these events||ask.followUps
+AXStaticText|||Has Buckeye Mutual denied the claim, and has the case been reported to the state fraud unit?|
+AXStaticText|||Has Buckeye Mutual denied the claim, and has the case been reported to the state fraud unit?|
+AXStaticText|||9:19 PM|
+AXImage||Sparkle||sparkles
+AXStaticText|||9:19 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 1|
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 1|
+AXImage||Answer status: Not found||questionmark.circle
+AXStaticText|||Answer status: Not found|
+AXStaticText|||Evidence|ask.evidence
+AXScrollArea||||ask.evidence
+AXButton||Source 1: 04_adjuster_siu_referral.eml. Opens at the quoted passage.||
+AXImage||Question Mark In A Circle||ask.evidence
+AXStaticText|||Not found|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 3, files 1 · Conflicts: 0|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 3, files 1 · Conflicts: 0|
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||1 document cited · 1 distinct origin after copies, 1 document cited., Everything here comes from one origin, so nothing repeats it independently. Treat it as a lead., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What evidence is still missing about Has Buckeye Mutual denied the claim, and has the case been r?||ask.followUps
+AXButton||What else do the documents say about Marcus Bell?||ask.followUps
+AXButton||What else do the documents say about Halvorsen?||ask.followUps
+AXButton||Who at Marcus is involved, and how?||ask.followUps
+AXScrollBar|||0.9584714548802946|
+AXValueIndicator|||0.9584714548802946|
+AXTextField||||ask.question|Ask about this claim — for example: What does the claimant say happened on the date of loss?
+AXButton||Attach files||
+AXButton||Bookmark||
+AXButton||Investigate question||
+AXButton||Send question||arrow.up

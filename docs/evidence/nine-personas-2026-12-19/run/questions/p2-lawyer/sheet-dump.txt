@@ -1,0 +1,85 @@
+AXStaticText|||Ask about “Fenwick Bakeries Ltd and Corrin Mills plc — termination of a flour supply agreem”|
+AXButton||Open in Search||
+AXButton||Done||case.ask.done
+AXStaticText|||Ask|
+AXButton||Information about How answers work||info
+AXButton||History||
+AXButton||Reference shelf||
+AXButton||New||
+AXStaticText|||Answers are reconstructed from your documents and can contain mistakes — always check them against the cited sources.|
+AXImage||Sparkle||sparkles
+AXStaticText|||7:28 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||AI's conclusion: Not established, and nothing in the documents suggests it. No document ties the two names: Declan Moore is Corrin's Commercial Director who emailed Fenwicks, while Declan Moran is the newsletter's site manager of the Stourton, Leeds mill, with no shared role, address or email.  Checked statements: Declan Moore sent the email to Fenwicks from a Corrin Mills address. Declan Moore signs that email as Commercial Director of Corrin Mills plc. The correction email to Fenwicks comes from the same sender, Declan Moore. The newsletter names Declan Moran as site manager, saying he joined Corrin Mills from a Midlands maltings in 2019. The mill Declan Moran manages is Corrin's new mill at Stourton, Leeds.|
+AXStaticText|||AI's conclusion: Not established, and nothing in the documents suggests it. No document ties the two names: Declan Moore is Corrin's Commercial Director who emailed Fenwicks, while Declan Moran is the newsletter's site manager of the Stourton, Leeds mill, with no shared role, address or email.  Checked statements: Declan Moore sent the email to Fenwicks from a Corrin Mills address. Declan Moore signs that email as Commercial Director of Corrin Mills plc. The correction email to Fenwicks comes from the same sender, Declan Moore. The newsletter names Declan Moran as site manager, saying he joined Corrin Mills from a Midlands maltings in 2019. The mill Declan Moran manages is Corrin's new mill at Stourton, Leeds.|
+AXStaticText|||Confidence: strong · sources: 3|
+AXStaticText|||Evidence|ask.evidence
+AXStaticText|||• “From: Declan Moore declan.moore@corrinmills.example” — 03_email_moore_2026-03-12.eml • “Commercial Director, Corrin Mills plc” — 03_email_moore_2026-03-12.eml • “From: Declan Moore declan.moore@corrinmills.example” — 04_email_moore_2026-03-16_correction.eml • “Site manager Declan Moran, who joined Corrin Mills from a Midlands maltings in 2019, said the mill would supply bakeries across Yorkshire.” — 06_corrin_newsletter_spring_2026.txt • “Our new mill at Stourton, Leeds, began production on 2 February 2026 with a capacity of 40,000 tonnes a year.” — 06_corrin_newsletter_spring_2026.txt  (Read by AI from the whole case — all 6 documents — every quote checked against its source.)  ⚠ Contradictions:   - Moore says the notice was received 9 March 2026; the post room stamp says 10 March 2026. Either way receipt is 82–83 days before 31 May 2026. (found by AI, quote checked)   - Tonnage corrected by the same author from 1,035 to 1,085 tonnes (missed 50-tonne delivery); later figure supersedes. (found by AI, quote checked)   - Shortfall fee corrected from £6,270 to £4,370 (difference £1,900 = 50 t x £38); the £4,370 figure supersedes. (found by AI, quote checked)   - Notice received 9/10 March gives only 82–83 days to 31 May 2026, short of the 90 days in clause 14.2; 90 days from 10 March is 8 June 2026. (found by AI, quote checked)|ask.evidence
+AXStaticText|||• “From: Declan Moore declan.moore@corrinmills.example” — 03_email_moore_2026-03-12.eml • “Commercial Director, Corrin Mills plc” — 03_email_moore_2026-03-12.eml • “From: Declan Moore declan.moore@corrinmills.example” — 04_email_moore_2026-03-16_correction.eml • “Site manager Declan Moran, who joined Corrin Mills from a Midlands maltings in 2019, said the mill would supply bakeries across Yorkshire.” — 06_corrin_newsletter_spring_2026.txt • “Our new mill at Stourton, Leeds, began production on 2 February 2026 with a capacity of 40,000 tonnes a year.” — 06_corrin_newsletter_spring_2026.txt  (Read by AI from the whole case — all 6 documents — every quote checked against its source.)  ⚠ Contradictions:   - Moore says the notice was received 9 March 2026; the post room stamp says 10 March 2026. Either way receipt is 82–83 days before 31 May 2026. (found by AI, quote checked)   - Tonnage corrected by the same author from 1,035 to 1,085 tonnes (missed 50-tonne delivery); later figure supersedes. (found by AI, quote checked)   - Shortfall fee corrected from £6,270 to £4,370 (difference £1,900 = 50 t x £38); the £4,370 figure supersedes. (found by AI, quote checked)   - Notice received 9/10 March gives only 82–83 days to 31 May 2026, short of the 90 days in clause 14.2; 90 days from 10 March is 8 June 2026. (found by AI, quote checked)|
+AXLink||declan.moore@corrinmills.example||mailto:declan.moore@corrinmills.example
+AXLink||declan.moore@corrinmills.example||mailto:declan.moore@corrinmills.example
+AXScrollArea||||ask.evidence
+AXButton||Source 1: 03_email_moore_2026-03-12.eml. Opens at the quoted passage.||
+AXButton||Source 2: 04_email_moore_2026-03-16_correction.eml. Opens at the quoted passage.||
+AXButton||Source 3: 06_corrin_newsletter_spring_2026.txt. Opens at the quoted passage.||
+AXStaticText|||Confidence: strong · Evidence: passages 5, files 3 · Conflicts: 4|ask.evidence
+AXStaticText|||Confidence: strong · Evidence: passages 5, files 3 · Conflicts: 4|
+AXButton||Show 4 conflicts found by AI||ask.evidence
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||3 documents cited · 3 distinct origins after copies, 3 documents cited., Distinct origins are not proven independent: separate documents can still repeat one original account., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXStaticText|||2 passages may contradict this answer — check them|ask.evidence
+AXStaticText|||“Dear Harriet, Correction to my email of 12 March 2026: the tonnage purchased by Fenwicks in the current Contract Year is 1,085 tonnes, not 1,035 tonnes; a delivery of 50 tonnes on 27 February was missed.”|ask.evidence
+AXStaticText|||“Dear Harriet, Correction to my email of 12 March 2026: the tonnage purchased by Fenwicks in the current Contract Year is 1,085 tonnes, not 1,035 tonnes; a delivery of 50 tonnes on 27 February was missed.”|
+AXStaticText|||Denies or reverses what the answer states|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“A notice sent by email is not valid notice.”|ask.evidence
+AXStaticText|||“A notice sent by email is not valid notice.”|
+AXStaticText|||Denies or reverses what the answer states|ask.evidence
+AXButton||Open source||ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What else do the documents say about Harriet Okonjo?||ask.followUps
+AXButton||Who at MILLS is involved, and how?||ask.followUps
+AXButton||What happened before and after Correction - shortfall fee?||ask.followUps
+AXButton||Show the timeline of these events||ask.followUps
+AXStaticText|||Has Corrin Mills issued court proceedings, and how much has it claimed in damages for lost profit?|
+AXStaticText|||Has Corrin Mills issued court proceedings, and how much has it claimed in damages for lost profit?|
+AXStaticText|||7:29 PM|
+AXImage||Sparkle||sparkles
+AXStaticText|||7:29 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 2|
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 2|
+AXImage||Answer status: Not found||questionmark.circle
+AXStaticText|||Answer status: Not found|
+AXStaticText|||Evidence|ask.evidence
+AXScrollArea||||ask.evidence
+AXButton||Source 1: 03_email_moore_2026-03-12.eml. Opens at the quoted passage.||
+AXButton||Source 2: 04_email_moore_2026-03-16_correction.eml. Opens at the quoted passage.||
+AXImage||Question Mark In A Circle||ask.evidence
+AXStaticText|||Not found|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 3, files 2 · Conflicts: 0|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 3, files 2 · Conflicts: 0|
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||2 documents cited · 2 distinct origins after copies, 2 documents cited., Distinct origins are not proven independent: separate documents can still repeat one original account., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What evidence is still missing about Has Corrin Mills issued court proceedings, and how much has?||ask.followUps
+AXButton||What else do the documents say about Harriet Okonjo?||ask.followUps
+AXButton||What happened before and after Correction - shortfall fee?||ask.followUps
+AXButton||Show the timeline of these events||ask.followUps
+AXScrollBar|||0.9529669412868912|
+AXValueIndicator|||0.9529669412868912|
+AXTextField||||ask.question|Ask about this matter — for example: When was the notice of termination served, and by whom?
+AXButton||Attach files||
+AXButton||Bookmark||
+AXButton||Investigate question||
+AXButton||Send question||arrow.up
