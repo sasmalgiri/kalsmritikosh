@@ -1,0 +1,2410 @@
+{
+ "generator": "scripts/eval/format_corpus.py",
+ "date": "2026-12-21",
+ "synthetic": true,
+ "countries": {
+  "IN": {
+   "country": "India",
+   "language": "hi",
+   "locale": "hi-IN",
+   "ref": "IN-4417",
+   "title": "भुगतान",
+   "inline": "सुनीता"
+  },
+  "DE": {
+   "country": "Germany",
+   "language": "de",
+   "locale": "de-DE",
+   "ref": "DE-5582",
+   "title": "Überweisungsbeleg",
+   "inline": "Schröder"
+  },
+  "JP": {
+   "country": "Japan",
+   "language": "ja",
+   "locale": "ja-JP",
+   "ref": "JP-6613",
+   "title": "請求書",
+   "inline": "佐藤花子"
+  },
+  "BR": {
+   "country": "Brazil",
+   "language": "pt",
+   "locale": "pt-BR",
+   "ref": "BR-7729",
+   "title": "Comprovante de pagamento",
+   "inline": "Conceição"
+  },
+  "CN": {
+   "country": "China",
+   "language": "zh-Hans",
+   "locale": "zh-CN",
+   "ref": "CN-8834",
+   "title": "付款凭证",
+   "inline": "李娜"
+  },
+  "SA": {
+   "country": "Saudi Arabia / UAE",
+   "language": "ar",
+   "locale": "ar-SA",
+   "ref": "SA-9241",
+   "title": "إيصال دفع",
+   "inline": "العتيبي"
+  },
+  "US": {
+   "country": "United States / United Kingdom",
+   "language": "en",
+   "locale": "en-US",
+   "ref": "US-3306",
+   "title": "Remittance advice",
+   "inline": "Thornbury"
+  }
+ },
+ "files": [
+  {
+   "file": "IN-photo-rotated-lowcontrast.jpg",
+   "format": "jpg",
+   "country": "India",
+   "countryCode": "IN",
+   "language": "hi",
+   "variant": "phone photo (rotated 4°, low contrast, blurred)",
+   "expectedKeys": [
+    "IN-4417",
+    "भुगतान",
+    "सुनीता"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "photo"
+  },
+  {
+   "file": "IN-native.pdf",
+   "format": "pdf",
+   "country": "India",
+   "countryCode": "IN",
+   "language": "hi",
+   "variant": "born-digital PDF",
+   "expectedKeys": [
+    "IN-4417",
+    "भुगतान",
+    "सुनीता"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "DE-photo-rotated-lowcontrast.jpg",
+   "format": "jpg",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "phone photo (rotated 4°, low contrast, blurred)",
+   "expectedKeys": [
+    "DE-5582",
+    "Überweisungsbeleg",
+    "Schröder"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "photo"
+  },
+  {
+   "file": "DE-native.pdf",
+   "format": "pdf",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "born-digital PDF",
+   "expectedKeys": [
+    "DE-5582",
+    "Überweisungsbeleg",
+    "Schröder"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "JP-photo-rotated-lowcontrast.jpg",
+   "format": "jpg",
+   "country": "Japan",
+   "countryCode": "JP",
+   "language": "ja",
+   "variant": "phone photo (rotated 4°, low contrast, blurred)",
+   "expectedKeys": [
+    "JP-6613",
+    "請求書",
+    "佐藤花子"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "photo"
+  },
+  {
+   "file": "JP-native.pdf",
+   "format": "pdf",
+   "country": "Japan",
+   "countryCode": "JP",
+   "language": "ja",
+   "variant": "born-digital PDF",
+   "expectedKeys": [
+    "JP-6613",
+    "請求書",
+    "佐藤花子"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "BR-photo-rotated-lowcontrast.jpg",
+   "format": "jpg",
+   "country": "Brazil",
+   "countryCode": "BR",
+   "language": "pt",
+   "variant": "phone photo (rotated 4°, low contrast, blurred)",
+   "expectedKeys": [
+    "BR-7729",
+    "Comprovante de pagamento",
+    "Conceição"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "photo"
+  },
+  {
+   "file": "BR-native.pdf",
+   "format": "pdf",
+   "country": "Brazil",
+   "countryCode": "BR",
+   "language": "pt",
+   "variant": "born-digital PDF",
+   "expectedKeys": [
+    "BR-7729",
+    "Comprovante de pagamento",
+    "Conceição"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "CN-photo-rotated-lowcontrast.jpg",
+   "format": "jpg",
+   "country": "China",
+   "countryCode": "CN",
+   "language": "zh-Hans",
+   "variant": "phone photo (rotated 4°, low contrast, blurred)",
+   "expectedKeys": [
+    "CN-8834",
+    "付款凭证",
+    "李娜"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "photo"
+  },
+  {
+   "file": "CN-native.pdf",
+   "format": "pdf",
+   "country": "China",
+   "countryCode": "CN",
+   "language": "zh-Hans",
+   "variant": "born-digital PDF",
+   "expectedKeys": [
+    "CN-8834",
+    "付款凭证",
+    "李娜"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "SA-photo-rotated-lowcontrast.jpg",
+   "format": "jpg",
+   "country": "Saudi Arabia / UAE",
+   "countryCode": "SA",
+   "language": "ar",
+   "variant": "phone photo (rotated 4°, low contrast, blurred)",
+   "expectedKeys": [
+    "SA-9241",
+    "إيصال دفع",
+    "العتيبي"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "photo"
+  },
+  {
+   "file": "SA-native.pdf",
+   "format": "pdf",
+   "country": "Saudi Arabia / UAE",
+   "countryCode": "SA",
+   "language": "ar",
+   "variant": "born-digital PDF",
+   "expectedKeys": [
+    "SA-9241",
+    "إيصال دفع",
+    "العتيبي"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "US-photo-rotated-lowcontrast.jpg",
+   "format": "jpg",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "phone photo (rotated 4°, low contrast, blurred)",
+   "expectedKeys": [
+    "US-3306",
+    "Remittance advice",
+    "Thornbury"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "photo"
+  },
+  {
+   "file": "US-native.pdf",
+   "format": "pdf",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "born-digital PDF",
+   "expectedKeys": [
+    "US-3306",
+    "Remittance advice",
+    "Thornbury"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "IN-scan.pdf",
+   "format": "pdf",
+   "country": "India",
+   "countryCode": "IN",
+   "language": "hi",
+   "variant": "image-only scanned PDF",
+   "expectedKeys": [
+    "IN-4417",
+    "भुगतान",
+    "सुनीता"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "scan"
+  },
+  {
+   "file": "DE-scan.pdf",
+   "format": "pdf",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "image-only scanned PDF",
+   "expectedKeys": [
+    "DE-5582",
+    "Überweisungsbeleg",
+    "Schröder"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "scan"
+  },
+  {
+   "file": "JP-scan.pdf",
+   "format": "pdf",
+   "country": "Japan",
+   "countryCode": "JP",
+   "language": "ja",
+   "variant": "image-only scanned PDF",
+   "expectedKeys": [
+    "JP-6613",
+    "請求書",
+    "佐藤花子"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "scan"
+  },
+  {
+   "file": "BR-scan.pdf",
+   "format": "pdf",
+   "country": "Brazil",
+   "countryCode": "BR",
+   "language": "pt",
+   "variant": "image-only scanned PDF",
+   "expectedKeys": [
+    "BR-7729",
+    "Comprovante de pagamento",
+    "Conceição"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "scan"
+  },
+  {
+   "file": "CN-scan.pdf",
+   "format": "pdf",
+   "country": "China",
+   "countryCode": "CN",
+   "language": "zh-Hans",
+   "variant": "image-only scanned PDF",
+   "expectedKeys": [
+    "CN-8834",
+    "付款凭证",
+    "李娜"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "scan"
+  },
+  {
+   "file": "SA-scan.pdf",
+   "format": "pdf",
+   "country": "Saudi Arabia / UAE",
+   "countryCode": "SA",
+   "language": "ar",
+   "variant": "image-only scanned PDF",
+   "expectedKeys": [
+    "SA-9241",
+    "إيصال دفع",
+    "العتيبي"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "scan"
+  },
+  {
+   "file": "US-scan.pdf",
+   "format": "pdf",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "image-only scanned PDF",
+   "expectedKeys": [
+    "US-3306",
+    "Remittance advice",
+    "Thornbury"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "scan"
+  },
+  {
+   "file": "US-handwriting.png",
+   "format": "png",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "handwriting (Bradley Hand + synthetic pen wobble)",
+   "expectedKeys": [
+    "US-3306",
+    "Thornbury",
+    "cheque"
+   ],
+   "expectedOutcome": "partly read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "photo"
+  },
+  {
+   "file": "DE-handwriting.png",
+   "format": "png",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "handwriting (Noteworthy + wobble), umlauts",
+   "expectedKeys": [
+    "DE-5582",
+    "Müller",
+    "Kaution"
+   ],
+   "expectedOutcome": "partly read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "photo"
+  },
+  {
+   "file": "BR-handwriting-scan.pdf",
+   "format": "pdf",
+   "country": "Brazil",
+   "countryCode": "BR",
+   "language": "pt",
+   "variant": "handwritten note scanned to PDF",
+   "expectedKeys": [
+    "BR-7729",
+    "Conceição",
+    "construtora"
+   ],
+   "expectedOutcome": "partly read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "scan"
+  },
+  {
+   "file": "DE-password.pdf",
+   "format": "pdf",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "password-protected PDF (user password)",
+   "expectedKeys": [
+    "DE-5582",
+    "Überweisungsbeleg",
+    "Schröder"
+   ],
+   "expectedOutcome": "not read+reason",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "password Kalsmriti-2026",
+   "phoneKind": "file"
+  },
+  {
+   "file": "US-password.pdf",
+   "format": "pdf",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "password-protected PDF (user password)",
+   "expectedKeys": [
+    "US-3306",
+    "Remittance advice",
+    "Thornbury"
+   ],
+   "expectedOutcome": "not read+reason",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "password corpus-pass",
+   "phoneKind": "file"
+  },
+  {
+   "file": "IN-mixed-native-and-scan.pdf",
+   "format": "pdf",
+   "country": "India",
+   "countryCode": "IN",
+   "language": "hi",
+   "variant": "page 1 born-digital, page 2 scan",
+   "expectedKeys": [
+    "IN-4417",
+    "R-5531",
+    "Sunita"
+   ],
+   "expectedOutcome": "partly read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "US-scan-62-pages.pdf",
+   "format": "pdf",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "62-page image-only register scan",
+   "expectedKeys": [
+    "81001",
+    "81041",
+    "81062"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "scan"
+  },
+  {
+   "file": "IN-page.png",
+   "format": "png",
+   "country": "India",
+   "countryCode": "IN",
+   "language": "hi",
+   "variant": "clean page picture (Devanagari + English)",
+   "expectedKeys": [
+    "IN-4417",
+    "भुगतान",
+    "सुनीता"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "photo"
+  },
+  {
+   "file": "SA-page.png",
+   "format": "png",
+   "country": "Saudi Arabia / UAE",
+   "countryCode": "SA",
+   "language": "ar",
+   "variant": "clean page picture (Arabic, right-to-left)",
+   "expectedKeys": [
+    "SA-9241",
+    "إيصال دفع",
+    "العتيبي"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "photo"
+  },
+  {
+   "file": "JP-page.webp",
+   "format": "webp",
+   "country": "Japan",
+   "countryCode": "JP",
+   "language": "ja",
+   "variant": "clean page picture (Japanese)",
+   "expectedKeys": [
+    "JP-6613",
+    "請求書",
+    "佐藤花子"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "photo"
+  },
+  {
+   "file": "CN-page.gif",
+   "format": "gif",
+   "country": "China",
+   "countryCode": "CN",
+   "language": "zh-Hans",
+   "variant": "page picture saved as GIF (Simplified Chinese)",
+   "expectedKeys": [
+    "CN-8834",
+    "付款凭证",
+    "李娜"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "photo"
+  },
+  {
+   "file": "BR-page.bmp",
+   "format": "bmp",
+   "country": "Brazil",
+   "countryCode": "BR",
+   "language": "pt",
+   "variant": "page picture saved as BMP (Portuguese)",
+   "expectedKeys": [
+    "BR-7729",
+    "Comprovante de pagamento",
+    "Conceição"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "photo"
+  },
+  {
+   "file": "DE-page.heic",
+   "format": "heic",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "HEIC photo of a page (German)",
+   "expectedKeys": [
+    "DE-5582",
+    "Überweisungsbeleg",
+    "Schröder"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "photo"
+  },
+  {
+   "file": "DE-fax-2-frames.tiff",
+   "format": "tiff",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "two-frame TIFF fax",
+   "expectedKeys": [
+    "DE-5582",
+    "Schröder",
+    "R-9917"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "scan"
+  },
+  {
+   "file": "US-narrow-strip.png",
+   "format": "png",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "narrow 600x60 strip (below the default size threshold)",
+   "expectedKeys": [
+    "873142"
+   ],
+   "expectedOutcome": "partly read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "photo"
+  },
+  {
+   "file": "US-blank-page.png",
+   "format": "png",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "blank page (no text at all)",
+   "expectedKeys": [],
+   "expectedOutcome": "not read+reason",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "photo"
+  },
+  {
+   "file": "US-photo-sideways.jpg",
+   "format": "jpg",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "photo turned 90° (sideways)",
+   "expectedKeys": [
+    "US-3306",
+    "Remittance advice",
+    "Thornbury"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "photo"
+  },
+  {
+   "file": "IN-letter.docx",
+   "format": "docx",
+   "country": "India",
+   "countryCode": "IN",
+   "language": "hi",
+   "variant": "Word document",
+   "expectedKeys": [
+    "IN-4417",
+    "भुगतान",
+    "सुनीता"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "DE-letter.docx",
+   "format": "docx",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "Word document",
+   "expectedKeys": [
+    "DE-5582",
+    "Überweisungsbeleg",
+    "Schröder"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "JP-letter.docx",
+   "format": "docx",
+   "country": "Japan",
+   "countryCode": "JP",
+   "language": "ja",
+   "variant": "Word document",
+   "expectedKeys": [
+    "JP-6613",
+    "請求書",
+    "佐藤花子"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "BR-letter.docx",
+   "format": "docx",
+   "country": "Brazil",
+   "countryCode": "BR",
+   "language": "pt",
+   "variant": "Word document",
+   "expectedKeys": [
+    "BR-7729",
+    "Comprovante de pagamento",
+    "Conceição"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "CN-letter.docx",
+   "format": "docx",
+   "country": "China",
+   "countryCode": "CN",
+   "language": "zh-Hans",
+   "variant": "Word document",
+   "expectedKeys": [
+    "CN-8834",
+    "付款凭证",
+    "李娜"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "SA-letter.docx",
+   "format": "docx",
+   "country": "Saudi Arabia / UAE",
+   "countryCode": "SA",
+   "language": "ar",
+   "variant": "Word document",
+   "expectedKeys": [
+    "SA-9241",
+    "إيصال دفع",
+    "العتيبي"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "US-letter.docx",
+   "format": "docx",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "Word document",
+   "expectedKeys": [
+    "US-3306",
+    "Remittance advice",
+    "Thornbury"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "DE-word-with-picture.docx",
+   "format": "docx",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "Word file whose key text is only inside an embedded picture",
+   "expectedKeys": [
+    "DE-5582",
+    "PIC-4040"
+   ],
+   "expectedOutcome": "partly read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "PIC-4040 is only in the picture",
+   "phoneKind": "file"
+  },
+  {
+   "file": "BR-ledger-formulas.xlsx",
+   "format": "xlsx",
+   "country": "Brazil",
+   "countryCode": "BR",
+   "language": "pt",
+   "variant": "spreadsheet with a SUM formula (no cached value)",
+   "expectedKeys": [
+    "BR-7729",
+    "Comprovante",
+    "Conceição",
+    "15550.5"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "15550.5 is the formula result; openpyxl writes no cached value",
+   "phoneKind": null
+  },
+  {
+   "file": "DE-sheet-with-picture.xlsx",
+   "format": "xlsx",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "spreadsheet with an embedded picture holding text",
+   "expectedKeys": [
+    "DE-5582",
+    "PIC-4040"
+   ],
+   "expectedOutcome": "partly read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "PIC-4040 is only in the picture",
+   "phoneKind": null
+  },
+  {
+   "file": "US-legacy.xls",
+   "format": "xls",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "legacy Excel 97 (BIFF8) workbook",
+   "expectedKeys": [
+    "US-3306",
+    "Remittance advice",
+    "Thornbury"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "DE-legacy.xls",
+   "format": "xls",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "legacy Excel 97 (BIFF8) workbook",
+   "expectedKeys": [
+    "DE-5582",
+    "Überweisungsbeleg",
+    "Schröder"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "JP-slides.pptx",
+   "format": "pptx",
+   "country": "Japan",
+   "countryCode": "JP",
+   "language": "ja",
+   "variant": "PowerPoint presentation",
+   "expectedKeys": [
+    "JP-6613",
+    "請求書",
+    "佐藤花子"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "SA-slides.pptx",
+   "format": "pptx",
+   "country": "Saudi Arabia / UAE",
+   "countryCode": "SA",
+   "language": "ar",
+   "variant": "PowerPoint presentation",
+   "expectedKeys": [
+    "SA-9241",
+    "إيصال دفع",
+    "العتيبي"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "JP-slides-with-picture.pptx",
+   "format": "pptx",
+   "country": "Japan",
+   "countryCode": "JP",
+   "language": "ja",
+   "variant": "slide whose key text is only in a picture",
+   "expectedKeys": [
+    "JP-6613",
+    "PIC-4040"
+   ],
+   "expectedOutcome": "partly read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "PIC-4040 is only in the picture",
+   "phoneKind": null
+  },
+  {
+   "file": "US-legacy.ppt",
+   "format": "ppt",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "legacy PowerPoint 97 (hand-built OLE2 record stream)",
+   "expectedKeys": [
+    "US-3306",
+    "Thornbury",
+    "Penhallow"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "synthetic minimal record stream, not written by PowerPoint",
+   "phoneKind": null
+  },
+  {
+   "file": "IN-textutil.doc",
+   "format": "doc",
+   "country": "India",
+   "countryCode": "IN",
+   "language": "hi",
+   "variant": "legacy Word 97 .doc (textutil)",
+   "expectedKeys": [
+    "IN-4417",
+    "भुगतान",
+    "सुनीता"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "DE-textutil.doc",
+   "format": "doc",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "legacy Word 97 .doc (textutil)",
+   "expectedKeys": [
+    "DE-5582",
+    "Überweisungsbeleg",
+    "Schröder"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "BR-textutil.odt",
+   "format": "odt",
+   "country": "Brazil",
+   "countryCode": "BR",
+   "language": "pt",
+   "variant": "OpenDocument text (textutil)",
+   "expectedKeys": [
+    "BR-7729",
+    "Comprovante de pagamento",
+    "Conceição"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "DE-textutil.rtf",
+   "format": "rtf",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "RTF (textutil)",
+   "expectedKeys": [
+    "DE-5582",
+    "Überweisungsbeleg",
+    "Schröder"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "JP-textutil.rtf",
+   "format": "rtf",
+   "country": "Japan",
+   "countryCode": "JP",
+   "language": "ja",
+   "variant": "RTF (textutil)",
+   "expectedKeys": [
+    "JP-6613",
+    "請求書",
+    "佐藤花子"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "SA-textutil.doc",
+   "format": "doc",
+   "country": "Saudi Arabia / UAE",
+   "countryCode": "SA",
+   "language": "ar",
+   "variant": "legacy Word 97 .doc (textutil)",
+   "expectedKeys": [
+    "SA-9241",
+    "إيصال دفع",
+    "العتيبي"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "BR-planilha.ods",
+   "format": "ods",
+   "country": "Brazil",
+   "countryCode": "BR",
+   "language": "pt",
+   "variant": "OpenDocument spreadsheet (hand-built)",
+   "expectedKeys": [
+    "BR-7729",
+    "Comprovante de pagamento",
+    "Conceição"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "CN-book.epub",
+   "format": "epub",
+   "country": "China",
+   "countryCode": "CN",
+   "language": "zh-Hans",
+   "variant": "EPUB 3 book (hand-built)",
+   "expectedKeys": [
+    "CN-8834",
+    "付款凭证",
+    "李娜"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "IN-note.txt",
+   "format": "txt",
+   "country": "India",
+   "countryCode": "IN",
+   "language": "hi",
+   "variant": "UTF-8 text",
+   "expectedKeys": [
+    "IN-4417",
+    "भुगतान",
+    "सुनीता"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "DE-note.txt",
+   "format": "txt",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "UTF-8 text",
+   "expectedKeys": [
+    "DE-5582",
+    "Überweisungsbeleg",
+    "Schröder"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "JP-note.txt",
+   "format": "txt",
+   "country": "Japan",
+   "countryCode": "JP",
+   "language": "ja",
+   "variant": "UTF-8 text",
+   "expectedKeys": [
+    "JP-6613",
+    "請求書",
+    "佐藤花子"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "BR-note.txt",
+   "format": "txt",
+   "country": "Brazil",
+   "countryCode": "BR",
+   "language": "pt",
+   "variant": "UTF-8 text",
+   "expectedKeys": [
+    "BR-7729",
+    "Comprovante de pagamento",
+    "Conceição"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "CN-note.txt",
+   "format": "txt",
+   "country": "China",
+   "countryCode": "CN",
+   "language": "zh-Hans",
+   "variant": "UTF-8 text",
+   "expectedKeys": [
+    "CN-8834",
+    "付款凭证",
+    "李娜"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "SA-note.txt",
+   "format": "txt",
+   "country": "Saudi Arabia / UAE",
+   "countryCode": "SA",
+   "language": "ar",
+   "variant": "UTF-8 text",
+   "expectedKeys": [
+    "SA-9241",
+    "إيصال دفع",
+    "العتيبي"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "US-note.txt",
+   "format": "txt",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "UTF-8 text",
+   "expectedKeys": [
+    "US-3306",
+    "Remittance advice",
+    "Thornbury"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "SA-note-utf16.txt",
+   "format": "txt",
+   "country": "Saudi Arabia / UAE",
+   "countryCode": "SA",
+   "language": "ar",
+   "variant": "UTF-16 text with BOM (Arabic)",
+   "expectedKeys": [
+    "SA-9241",
+    "إيصال دفع",
+    "العتيبي"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "JP-register-shiftjis.csv",
+   "format": "csv",
+   "country": "Japan",
+   "countryCode": "JP",
+   "language": "ja",
+   "variant": "CSV in Shift_JIS (legacy Japanese encoding)",
+   "expectedKeys": [
+    "JP-6613",
+    "請求書",
+    "佐藤花子"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "DE-buchung-cp1252.csv",
+   "format": "csv",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "CSV in Windows-1252, semicolon-separated, € and umlauts",
+   "expectedKeys": [
+    "DE-5582",
+    "Überweisungsbeleg",
+    "Schröder"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "IN-payments.csv",
+   "format": "csv",
+   "country": "India",
+   "countryCode": "IN",
+   "language": "hi",
+   "variant": "UTF-8 CSV with Devanagari and ₹ (Indian digit grouping)",
+   "expectedKeys": [
+    "IN-4417",
+    "भुगतान",
+    "सुनीता"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "CN-payments.csv",
+   "format": "csv",
+   "country": "China",
+   "countryCode": "CN",
+   "language": "zh-Hans",
+   "variant": "UTF-8 CSV (Simplified Chinese)",
+   "expectedKeys": [
+    "CN-8834",
+    "付款凭证",
+    "李娜"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "CN-page.html",
+   "format": "html",
+   "country": "China",
+   "countryCode": "CN",
+   "language": "zh-Hans",
+   "variant": "HTML page",
+   "expectedKeys": [
+    "CN-8834",
+    "付款凭证",
+    "李娜"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "SA-page.html",
+   "format": "html",
+   "country": "Saudi Arabia / UAE",
+   "countryCode": "SA",
+   "language": "ar",
+   "variant": "HTML page (right-to-left)",
+   "expectedKeys": [
+    "SA-9241",
+    "إيصال دفع",
+    "العتيبي"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "US-notes.md",
+   "format": "markdown",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "Markdown",
+   "expectedKeys": [
+    "US-3306",
+    "Remittance",
+    "Thornbury"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "JP-record.json",
+   "format": "json",
+   "country": "Japan",
+   "countryCode": "JP",
+   "language": "ja",
+   "variant": "JSON object (Japanese keys and values)",
+   "expectedKeys": [
+    "JP-6613",
+    "請求書",
+    "佐藤花子"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "US-events.jsonl",
+   "format": "json",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "JSON Lines",
+   "expectedKeys": [
+    "US-3306",
+    "Remittance",
+    "Thornbury"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "DE-akte.xml",
+   "format": "xml",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "XML record (attributes carry the names)",
+   "expectedKeys": [
+    "DE-5582",
+    "Überweisungsbeleg",
+    "Schröder"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "US-settings.plist",
+   "format": "plist",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "XML property list",
+   "expectedKeys": [
+    "US-3306",
+    "Remittance",
+    "Thornbury"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "US-server.log",
+   "format": "log",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "application log",
+   "expectedKeys": [
+    "US-3306",
+    "Remittance",
+    "Thornbury"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "IN-ledger.sqlite",
+   "format": "sqlite",
+   "country": "India",
+   "countryCode": "IN",
+   "language": "hi",
+   "variant": "SQLite database (one table)",
+   "expectedKeys": [
+    "IN-4417",
+    "भुगतान",
+    "सुनीता"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "WhatsApp Chat - Ravi Menon.txt",
+   "format": "chatExport",
+   "country": "India",
+   "countryCode": "IN",
+   "language": "hi",
+   "variant": "WhatsApp export (Android, DD/MM/YYYY, Hindi + English)",
+   "expectedKeys": [
+    "IN-4417",
+    "भुगतान",
+    "सुनीता"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "_chat.txt",
+   "format": "chatExport",
+   "country": "Brazil",
+   "countryCode": "BR",
+   "language": "pt",
+   "variant": "WhatsApp iPhone export, unzipped (_chat.txt, [DD/MM/YY, HH:MM:SS])",
+   "expectedKeys": [
+    "BR-7729",
+    "Comprovante de pagamento",
+    "Conceição"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "BR-WhatsApp-export.zip",
+   "format": "zip",
+   "country": "Brazil",
+   "countryCode": "BR",
+   "language": "pt",
+   "variant": "WhatsApp iPhone export (_chat.txt inside a ZIP)",
+   "expectedKeys": [
+    "BR-7729",
+    "Comprovante de pagamento",
+    "Conceição"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "IN-mail.eml",
+   "format": "eml",
+   "country": "India",
+   "countryCode": "IN",
+   "language": "hi",
+   "variant": "e-mail (body in the country's language, UTF-8)",
+   "expectedKeys": [
+    "IN-4417",
+    "भुगतान",
+    "सुनीता"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "DE-mail.eml",
+   "format": "eml",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "e-mail (body in the country's language, UTF-8)",
+   "expectedKeys": [
+    "DE-5582",
+    "Überweisungsbeleg",
+    "Schröder"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "JP-mail.eml",
+   "format": "eml",
+   "country": "Japan",
+   "countryCode": "JP",
+   "language": "ja",
+   "variant": "e-mail (body in the country's language, UTF-8)",
+   "expectedKeys": [
+    "JP-6613",
+    "請求書",
+    "佐藤花子"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "BR-mail.eml",
+   "format": "eml",
+   "country": "Brazil",
+   "countryCode": "BR",
+   "language": "pt",
+   "variant": "e-mail (body in the country's language, UTF-8)",
+   "expectedKeys": [
+    "BR-7729",
+    "Comprovante de pagamento",
+    "Conceição"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "CN-mail.eml",
+   "format": "eml",
+   "country": "China",
+   "countryCode": "CN",
+   "language": "zh-Hans",
+   "variant": "e-mail (body in the country's language, UTF-8)",
+   "expectedKeys": [
+    "CN-8834",
+    "付款凭证",
+    "李娜"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "SA-mail.eml",
+   "format": "eml",
+   "country": "Saudi Arabia / UAE",
+   "countryCode": "SA",
+   "language": "ar",
+   "variant": "e-mail (body in the country's language, UTF-8)",
+   "expectedKeys": [
+    "SA-9241",
+    "إيصال دفع",
+    "العتيبي"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "US-mail.eml",
+   "format": "eml",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "e-mail (body in the country's language, UTF-8)",
+   "expectedKeys": [
+    "US-3306",
+    "Remittance advice",
+    "Thornbury"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "IN-mail-with-attachments.eml",
+   "format": "eml",
+   "country": "India",
+   "countryCode": "IN",
+   "language": "hi",
+   "variant": "e-mail with a scanned PDF, a Word letter and a photo attached",
+   "expectedKeys": [
+    "IN-4417",
+    "भुगतान",
+    "सुनीता"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "the scan and photo attachments need a person's check",
+   "phoneKind": null
+  },
+  {
+   "file": "SA-mail-with-attachments.eml",
+   "format": "eml",
+   "country": "Saudi Arabia / UAE",
+   "countryCode": "SA",
+   "language": "ar",
+   "variant": "Arabic e-mail with a scanned PDF and a picture attached",
+   "expectedKeys": [
+    "SA-9241",
+    "إيصال دفع",
+    "العتيبي"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "UK-mailbox.mbox",
+   "format": "mbox",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "mbox with three messages (English, German, Japanese)",
+   "expectedKeys": [
+    "US-3306",
+    "DE-5582",
+    "JP-6613",
+    "Thornbury",
+    "Schröder",
+    "佐藤花子"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "DE-message.emlx",
+   "format": "appleMail",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "Apple Mail .emlx",
+   "expectedKeys": [
+    "DE-5582",
+    "Überweisungsbeleg",
+    "Schröder"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "US-outlook.msg",
+   "format": "msg",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "Outlook .msg (hand-built OLE2, with a text attachment)",
+   "expectedKeys": [
+    "US-3306",
+    "Thornbury",
+    "Penhallow"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "MIX-nested.zip",
+   "format": "zip",
+   "country": "MIX",
+   "countryCode": "MIX",
+   "language": "mixed",
+   "variant": "ZIP with a Word file, text, a picture and a nested ZIP (text + Japanese scan)",
+   "expectedKeys": [
+    "DE-5582",
+    "US-3306",
+    "BR-7729",
+    "CN-8834",
+    "JP-6613"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "JP-archive.7z",
+   "format": "sevenZip",
+   "country": "Japan",
+   "countryCode": "JP",
+   "language": "ja",
+   "variant": "7-Zip archive (bsdtar) with text and Word",
+   "expectedKeys": [
+    "JP-6613",
+    "請求書",
+    "佐藤花子"
+   ],
+   "expectedOutcome": "read",
+   "humanCheckExpected": false,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "US-encrypted-member.zip",
+   "format": "zip",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "ZIP with one password-protected member and one plain member",
+   "expectedKeys": [
+    "US-3306"
+   ],
+   "expectedOutcome": "partly read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "secret.txt is marked encrypted",
+   "phoneKind": null
+  },
+  {
+   "file": "US-truncated.pdf",
+   "format": "pdf",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "PDF cut to a third of its bytes",
+   "expectedKeys": [],
+   "expectedOutcome": "not read+reason",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "DE-truncated.docx",
+   "format": "docx",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "Word file cut in half (broken ZIP)",
+   "expectedKeys": [],
+   "expectedOutcome": "not read+reason",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "BR-garbage.xlsx",
+   "format": "xlsx",
+   "country": "Brazil",
+   "countryCode": "BR",
+   "language": "pt",
+   "variant": "random bytes named .xlsx",
+   "expectedKeys": [],
+   "expectedOutcome": "not read+reason",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "JP-truncated.jpg",
+   "format": "jpg",
+   "country": "Japan",
+   "countryCode": "JP",
+   "language": "ja",
+   "variant": "JPEG cut in half (top half decodes)",
+   "expectedKeys": [],
+   "expectedOutcome": "partly read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "photo"
+  },
+  {
+   "file": "EMPTY-zero.pdf",
+   "format": "pdf",
+   "country": "MIX",
+   "countryCode": "MIX",
+   "language": "mixed",
+   "variant": "zero-byte file",
+   "expectedKeys": [],
+   "expectedOutcome": "not read+reason",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "EMPTY-zero.docx",
+   "format": "docx",
+   "country": "MIX",
+   "countryCode": "MIX",
+   "language": "mixed",
+   "variant": "zero-byte file",
+   "expectedKeys": [],
+   "expectedOutcome": "not read+reason",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "EMPTY-zero.txt",
+   "format": "txt",
+   "country": "MIX",
+   "countryCode": "MIX",
+   "language": "mixed",
+   "variant": "zero-byte file",
+   "expectedKeys": [],
+   "expectedOutcome": "not read+reason",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "EMPTY-zero.jpg",
+   "format": "jpg",
+   "country": "MIX",
+   "countryCode": "MIX",
+   "language": "mixed",
+   "variant": "zero-byte file",
+   "expectedKeys": [],
+   "expectedOutcome": "not read+reason",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "file"
+  },
+  {
+   "file": "US-password.docx",
+   "format": "docx",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "password-protected Word file (Office encryption envelope)",
+   "expectedKeys": [],
+   "expectedOutcome": "not read+reason",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "hand-built OLE2 EncryptionInfo + EncryptedPackage; content random",
+   "phoneKind": "file"
+  },
+  {
+   "file": "BR-password.xlsx",
+   "format": "xlsx",
+   "country": "Brazil",
+   "countryCode": "BR",
+   "language": "pt",
+   "variant": "password-protected Excel file (Office encryption envelope)",
+   "expectedKeys": [],
+   "expectedOutcome": "not read+reason",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "MIX-unknown.xyz",
+   "format": "unknown",
+   "country": "MIX",
+   "countryCode": "MIX",
+   "language": "mixed",
+   "variant": "a file type the app does not know",
+   "expectedKeys": [],
+   "expectedOutcome": "kept, not read",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": "IN-voice.m4a",
+   "format": "m4a",
+   "country": "India",
+   "countryCode": "IN",
+   "language": "hi",
+   "variant": "voice note in hi (say -v Lekha)",
+   "expectedKeys": [
+    "भुगतान"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "audio"
+  },
+  {
+   "file": "DE-voice.m4a",
+   "format": "m4a",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "voice note in de (say -v Anna)",
+   "expectedKeys": [
+    "Bäckerei"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "audio"
+  },
+  {
+   "file": "JP-voice.m4a",
+   "format": "m4a",
+   "country": "Japan",
+   "countryCode": "JP",
+   "language": "ja",
+   "variant": "voice note in ja (say -v Kyoko)",
+   "expectedKeys": [
+    "山田"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "audio"
+  },
+  {
+   "file": "BR-voice.m4a",
+   "format": "m4a",
+   "country": "Brazil",
+   "countryCode": "BR",
+   "language": "pt",
+   "variant": "voice note in pt (say -v Luciana)",
+   "expectedKeys": [
+    "Construtora"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "audio"
+  },
+  {
+   "file": "CN-voice.m4a",
+   "format": "m4a",
+   "country": "China",
+   "countryCode": "CN",
+   "language": "zh-Hans",
+   "variant": "voice note in zh-Hans (say -v Tingting)",
+   "expectedKeys": [
+    "王伟"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "audio"
+  },
+  {
+   "file": "SA-voice.m4a",
+   "format": "m4a",
+   "country": "Saudi Arabia / UAE",
+   "countryCode": "SA",
+   "language": "ar",
+   "variant": "voice note in ar (say -v Majed)",
+   "expectedKeys": [
+    "النخيل"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "audio"
+  },
+  {
+   "file": "US-voice.m4a",
+   "format": "m4a",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "voice note in en (say -v Samantha (English (US)))",
+   "expectedKeys": [
+    "Riverside"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "audio"
+  },
+  {
+   "file": "US-voice.wav",
+   "format": "wav",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "WAV 16 kHz",
+   "expectedKeys": [
+    "Riverside"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "audio"
+  },
+  {
+   "file": "US-voice.aiff",
+   "format": "aiff",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "AIFF (say)",
+   "expectedKeys": [
+    "Riverside"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "audio"
+  },
+  {
+   "file": "US-voice.caf",
+   "format": "caf",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "CAF (AAC)",
+   "expectedKeys": [
+    "Riverside"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "audio"
+  },
+  {
+   "file": "US-voice.flac",
+   "format": "flac",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "FLAC",
+   "expectedKeys": [
+    "Riverside"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "audio"
+  },
+  {
+   "file": "US-voice.aac",
+   "format": "aac",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "raw AAC (ADTS)",
+   "expectedKeys": [
+    "Riverside"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "audio"
+  },
+  {
+   "file": "US-voice.3gp",
+   "format": "threegp",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "3GPP voice note",
+   "expectedKeys": [
+    "Riverside"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "audio"
+  },
+  {
+   "file": "US-clip.mov",
+   "format": "mov",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "QuickTime movie with English speech",
+   "expectedKeys": [
+    "Riverside"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "video"
+  },
+  {
+   "file": "US-clip.mp4",
+   "format": "mp4",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "MP4 movie with English speech",
+   "expectedKeys": [
+    "Riverside"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "video"
+  },
+  {
+   "file": "DE-clip.mp4",
+   "format": "mp4",
+   "country": "Germany",
+   "countryCode": "DE",
+   "language": "de",
+   "variant": "MP4 movie with German speech",
+   "expectedKeys": [
+    "Bäckerei"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "video"
+  },
+  {
+   "file": "US-clip.avi",
+   "format": "avi",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "AVI (hand-built RIFF: Motion-JPEG + PCM, English speech)",
+   "expectedKeys": [
+    "Riverside"
+   ],
+   "expectedOutcome": "read+review",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": "video"
+  },
+  {
+   "file": "US-clip.mkv",
+   "format": "mkv",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "Matroska header only (EBML + tracks, no frames)",
+   "expectedKeys": [],
+   "expectedOutcome": "kept, not read",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "macOS cannot open Matroska; the app should keep it and say the sound was not read",
+   "phoneKind": null
+  },
+  {
+   "file": "US-clip.webm",
+   "format": "webm",
+   "country": "United States / United Kingdom",
+   "countryCode": "US",
+   "language": "en",
+   "variant": "WebM header only (EBML + tracks, no frames)",
+   "expectedKeys": [],
+   "expectedOutcome": "kept, not read",
+   "humanCheckExpected": true,
+   "generated": true,
+   "note": "",
+   "phoneKind": null
+  },
+  {
+   "file": null,
+   "format": "mp3",
+   "country": "-",
+   "countryCode": "-",
+   "language": "-",
+   "variant": "not generated",
+   "expectedKeys": [],
+   "expectedOutcome": "not generated",
+   "humanCheckExpected": false,
+   "generated": false,
+   "note": "no MP3 encoder ships with macOS (afconvert cannot write MP3)"
+  },
+  {
+   "file": null,
+   "format": "pst",
+   "country": "-",
+   "countryCode": "-",
+   "language": "-",
+   "variant": "not generated",
+   "expectedKeys": [],
+   "expectedOutcome": "not generated",
+   "humanCheckExpected": false,
+   "generated": false,
+   "note": "no PST writer available; the NDB B-trees are not synthesizable (see CAPABILITY_MATRIX)"
+  },
+  {
+   "file": null,
+   "format": "rar",
+   "country": "-",
+   "countryCode": "-",
+   "language": "-",
+   "variant": "not generated",
+   "expectedKeys": [],
+   "expectedOutcome": "not generated",
+   "humanCheckExpected": false,
+   "generated": false,
+   "note": "no RAR writer; KalsmritikoshTests/Fixtures/Archives/homebrew-container.rar covers reading"
+  },
+  {
+   "file": null,
+   "format": "keynote",
+   "country": "-",
+   "countryCode": "-",
+   "language": "-",
+   "variant": "not generated",
+   "expectedKeys": [],
+   "expectedOutcome": "not generated",
+   "humanCheckExpected": false,
+   "generated": false,
+   "note": "a .key package needs Keynote driven through Automation permission (not granted to agents)"
+  },
+  {
+   "file": null,
+   "format": "pages/numbers",
+   "country": "-",
+   "countryCode": "-",
+   "language": "-",
+   "variant": "not generated",
+   "expectedKeys": [],
+   "expectedOutcome": "not generated",
+   "humanCheckExpected": false,
+   "generated": false,
+   "note": "not claimed by the app (no SourceType); generating one needs Pages/Numbers Automation"
+  },
+  {
+   "file": null,
+   "format": "nsf",
+   "country": "-",
+   "countryCode": "-",
+   "language": "-",
+   "variant": "not generated",
+   "expectedKeys": [],
+   "expectedOutcome": "not generated",
+   "humanCheckExpected": false,
+   "generated": false,
+   "note": "no Lotus Notes writer"
+  }
+ ]
+}

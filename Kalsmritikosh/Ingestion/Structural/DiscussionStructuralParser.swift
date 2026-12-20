@@ -54,7 +54,10 @@ public nonisolated struct DiscussionStructuralParser: StructuralParser {
         func document(_ status: ExtractionStatus) -> ParsedDocument {
             ParsedDocument(
                 id: documentID, logicalSourceID: logicalSourceID, sourceVersionID: sourceVersionID,
-                filename: filename, detectedType: .discussionExport,
+                // Format coverage 2026-12-21: a chat export (WhatsApp "_chat.txt" / "WhatsApp Chat - X.txt") keeps its own
+                // type — the parser executor refuses a document whose type differs from the request's (sourceTypeMismatch),
+                // so every WhatsApp export failed to read.
+                filename: filename, detectedType: type == .chatExport ? .chatExport : .discussionExport,
                 mimeType: "application/vnd.kalsmritikosh.discussion-export",
                 contentHash: hash, blocks: blocks, warnings: warnings, extractionStatus: status)
         }
