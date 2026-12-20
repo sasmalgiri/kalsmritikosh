@@ -29,7 +29,7 @@ typealias MigrationFaultHook = @Sendable (MigrationFaultPoint) async throws -> V
 
 public enum SchemaMigrations {
 
-    public static let latestVersion = 238   // Evidence reading W7 (owner 2026-12-20): transcription_page_outcomes (what a hold decision of a scanned page recorded beyond a reason: "No readable text on this page" — checked, no text approved — or "Request a better copy" with the case evidence request it made, so a received copy is offered for review; written in the decision's savepoint, append-only). v237: Evidence reading W2 (owner 2026-12-18): transcription_raw_readings (each machine reading kept verbatim, empty and uncertain outcomes included, apart from retry markers), transcription_occurrences (one case's page or time span of one source version and part, with the original's digest, a generation and the current-approval pointer), transcription_revisions (immutable reading revisions: exact text + SHA-256, parent, method, edits), transcription_decisions (append-only approve / hold / withdraw, one per generation, idempotent by operation id), transcription_rebuild_work (what an approval or withdrawal must rebuild), transcription_legacy_readings (earlier AI page readings, OCR pages and AI transcription documents marked legacy unverified). v236: iOS C03 (owner 2026-12-13): case_disclosure_events (a case package's disclosure history — one stable issue id per package; prepared before it is made available, then exported or failed, later sent or received as a person records it; UTC time, actor, recipient, purpose, the approved source versions and omissions, package format, approval revision, manifest digest and outcome; append-only, sealed under caseAction). v235: CS4 (owner 2026-12-10): case_procedure_records (a case's procedure-pack records — matter references such as a CNR, hearings, orders, enquiries, their dispositions and reopenings, the decision log, cross-border overlap decisions — append-only, each with the pack id and version it was recorded under) + case_procedure_dates (a SUPPLIED date, a CALCULATED reminder with its basis and a CONFIRMED deadline kept as three kinds; a correction of a calculated reminder is a new row with its reason; only a person confirms). v234: CS2 (owner 2026-12-10): case_context_revisions (each case's professional context — profession, assignment, country, jurisdictions, procedure pack and version, terminology — as append-only numbered revisions; the current context is the newest; written with the case in one transaction; removed only with the case or a full erase; the reason is cleared by a person erasure that names the person, its digest kept) + audit_chain rebuilt with caseContext. v233: CS1 (owner 2026-12-10): work_center_documents.def_revision/operation_id/case_id/case_context_revision/continues_run_id (runs pinned to a definition revision, steps known by operation id, optional case binding) + work_center_run_steps (the versioned sequence-to-operation mapping, append-only). v232: Case workflow (owner 2026-12-10): workflow_templates + workflow_template_states (the person's own templates, every version kept, withdrawn not deleted), case_workflow_template_uses (which template version a case used and what it added), case_task_order (the order of a case's tasks, every change kept), audit_chain rebuilt with workflowTemplate. v231: Map history (owner 2026-12-10): case_map_layout_events (every move, pin, arrangement, reset and restore of the map's cards, append-only), case_checkpoints.parent_id/trigger_json/version_digest/layout_mark (each version names the one before it and what made it), audit_chain rebuilt with mapVersion/mapLayout/mapLineDismissal/autofillRun and made append-only itself. v230: Map story P8 (2026-12-10): case_map_links rebuilt with parentOf and spouseOf (the family tree). v229: Map story P4 (2026-12-10): case_map_links rebuilt (source passage + label columns, the wider drawable link types) + case_map_link_dismissals. v228: Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
+    public static let latestVersion = 239   // Format coverage D4 (owner 2026-12-21): chunks_cjk_fts (Chinese, Japanese, Korean, Thai and Lao runs of each passage as overlapping character pairs, so a word inside a sentence is found; kept by triggers on chunks, filled from the existing passages; deletes need no function). v238: Evidence reading W7 (owner 2026-12-20): transcription_page_outcomes (what a hold decision of a scanned page recorded beyond a reason: "No readable text on this page" — checked, no text approved — or "Request a better copy" with the case evidence request it made, so a received copy is offered for review; written in the decision's savepoint, append-only). v237: Evidence reading W2 (owner 2026-12-18): transcription_raw_readings (each machine reading kept verbatim, empty and uncertain outcomes included, apart from retry markers), transcription_occurrences (one case's page or time span of one source version and part, with the original's digest, a generation and the current-approval pointer), transcription_revisions (immutable reading revisions: exact text + SHA-256, parent, method, edits), transcription_decisions (append-only approve / hold / withdraw, one per generation, idempotent by operation id), transcription_rebuild_work (what an approval or withdrawal must rebuild), transcription_legacy_readings (earlier AI page readings, OCR pages and AI transcription documents marked legacy unverified). v236: iOS C03 (owner 2026-12-13): case_disclosure_events (a case package's disclosure history — one stable issue id per package; prepared before it is made available, then exported or failed, later sent or received as a person records it; UTC time, actor, recipient, purpose, the approved source versions and omissions, package format, approval revision, manifest digest and outcome; append-only, sealed under caseAction). v235: CS4 (owner 2026-12-10): case_procedure_records (a case's procedure-pack records — matter references such as a CNR, hearings, orders, enquiries, their dispositions and reopenings, the decision log, cross-border overlap decisions — append-only, each with the pack id and version it was recorded under) + case_procedure_dates (a SUPPLIED date, a CALCULATED reminder with its basis and a CONFIRMED deadline kept as three kinds; a correction of a calculated reminder is a new row with its reason; only a person confirms). v234: CS2 (owner 2026-12-10): case_context_revisions (each case's professional context — profession, assignment, country, jurisdictions, procedure pack and version, terminology — as append-only numbered revisions; the current context is the newest; written with the case in one transaction; removed only with the case or a full erase; the reason is cleared by a person erasure that names the person, its digest kept) + audit_chain rebuilt with caseContext. v233: CS1 (owner 2026-12-10): work_center_documents.def_revision/operation_id/case_id/case_context_revision/continues_run_id (runs pinned to a definition revision, steps known by operation id, optional case binding) + work_center_run_steps (the versioned sequence-to-operation mapping, append-only). v232: Case workflow (owner 2026-12-10): workflow_templates + workflow_template_states (the person's own templates, every version kept, withdrawn not deleted), case_workflow_template_uses (which template version a case used and what it added), case_task_order (the order of a case's tasks, every change kept), audit_chain rebuilt with workflowTemplate. v231: Map history (owner 2026-12-10): case_map_layout_events (every move, pin, arrangement, reset and restore of the map's cards, append-only), case_checkpoints.parent_id/trigger_json/version_digest/layout_mark (each version names the one before it and what made it), audit_chain rebuilt with mapVersion/mapLayout/mapLineDismissal/autofillRun and made append-only itself. v230: Map story P8 (2026-12-10): case_map_links rebuilt with parentOf and spouseOf (the family tree). v229: Map story P4 (2026-12-10): case_map_links rebuilt (source passage + label columns, the wider drawable link types) + case_map_link_dismissals. v228: Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
 
     /// True when the registered migration list is internally consistent: a
     /// gap-free `1...latestVersion` sequence whose head equals `latestVersion`.
@@ -147,6 +147,16 @@ public enum SchemaMigrations {
         return re.matches(in: sql, range: NSRange(location: 0, length: ns.length))
             .map { ns.substring(with: $0.range(at: 1)) }
             .filter { !$0.hasSuffix("__new") && !$0.contains("__v") }
+    }
+
+    /// The virtual tables (full-text indexes) a migration creates — the self-heal sentinel checks them for the newest
+    /// migration too (v239, 2026-12-21).
+    static func createdVirtualTables(inMigration version: Int) -> [String] {
+        guard let sql = migrationSQL(for: version),
+              let re = try? NSRegularExpression(pattern: #"CREATE\s+VIRTUAL\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([A-Za-z_][A-Za-z0-9_]*)"#,
+                                                options: [.caseInsensitive]) else { return [] }
+        let ns = sql as NSString
+        return re.matches(in: sql, range: NSRange(location: 0, length: ns.length)).map { ns.substring(with: $0.range(at: 1)) }
     }
 
     /// The (table, column) pairs a migration adds with `ALTER TABLE … ADD COLUMN …` — so a migration that
@@ -687,6 +697,11 @@ public enum SchemaMigrations {
             guard !rows.isEmpty else { return false }
         }
         // …and every column it adds (a column-only newest migration has no table to check).
+        // …and every full-text index it creates (`CREATE VIRTUAL TABLE` is not a `CREATE TABLE`; v239's chunks_cjk_fts).
+        for table in createdVirtualTables(inMigration: latestVersion) {
+            let rows = try await database.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?;", [.text(table)])
+            guard !rows.isEmpty else { return false }
+        }
         for (table, column) in addedColumns(inMigration: latestVersion) {
             let rows = try await database.query("PRAGMA table_info(\(table));", [])
             guard rows.contains(where: { $0.string(1) == column }) else { return false }
@@ -979,7 +994,8 @@ public enum SchemaMigrations {
         (235, v235),  // CS4 (owner 2026-12-10): procedure-pack records and the three kinds of date (supplied, calculated, confirmed), append-only.
         (236, v236),  // iOS C03 (owner 2026-12-13): the case's disclosure history — what left the case, to whom, prepared → exported / failed → sent → received.
         (237, v237),  // Evidence reading W2 (owner 2026-12-18): scanned/transcribed text is case text only once a person approved that exact transcription.
-        (238, v238)   // Evidence reading W7 (owner 2026-12-20): a held page's outcome — no readable text, or a better copy requested (with its evidence request).
+        (238, v238),  // Evidence reading W7 (owner 2026-12-20): a held page's outcome — no readable text, or a better copy requested (with its evidence request).
+        (239, v239)   // Format coverage D4 (owner 2026-12-21): CJK words inside a sentence are found (character-pair index over chunks).
     ]
 
     // MARK: - v1 — initial 11-table schema + FTS5
@@ -13905,5 +13921,42 @@ public enum SchemaMigrations {
     BEGIN SELECT RAISE(ABORT, 'transcription_page_outcomes is append-only'); END;
     INSERT OR IGNORE INTO append_only_logs (table_name, since_version, exceptions) VALUES
         ('transcription_page_outcomes', 238, 'removed only by a full erase or the erasure of its case');
+    """
+
+    // MARK: - v239 — Format coverage D4 (owner 2026-12-21): CJK words inside a sentence are found
+    //
+    // `chunks_fts` (unicode61) makes a whole run of Chinese, Japanese, Korean or Thai characters one token, so a word
+    // inside a sentence never matched. `chunks_cjk_fts` holds, for each live passage with such characters, its runs as
+    // overlapping character pairs (`CJKSearchGrams.grams`, made by the SQL function `kals_cjk_grams` the `Database` actor
+    // registers on its connection). Contentless with `contentless_delete` and `secure-delete`: no passage text is stored
+    // in it, and a deleted passage's pairs are removed from the index itself. Only passages holding such characters are
+    // indexed (a ledger without them pays nothing). Kept by triggers on `chunks` exactly like `chunks_fts` (a live
+    // passage is indexed; a superseded or deleted one is not); the delete trigger calls no function, so an erasure never
+    // depends on it. The existing live passages are indexed here.
+    private static let v239: String = """
+    CREATE VIRTUAL TABLE IF NOT EXISTS chunks_cjk_fts USING fts5(
+        grams,
+        content='',
+        contentless_delete=1,
+        tokenize="unicode61 remove_diacritics 0 categories 'L* N* Co M*'"
+    );
+    INSERT INTO chunks_cjk_fts(chunks_cjk_fts, rank) VALUES('secure-delete', 1);
+    CREATE TRIGGER IF NOT EXISTS chunks_cjk_fts_ai AFTER INSERT ON chunks
+    WHEN new.superseded_by_run IS NULL AND new.text GLOB '\(CJKSearchGrams.globPattern)'
+    BEGIN
+        INSERT INTO chunks_cjk_fts(rowid, grams) VALUES (new.rowid, kals_cjk_grams(new.text));
+    END;
+    CREATE TRIGGER IF NOT EXISTS chunks_cjk_fts_ad AFTER DELETE ON chunks BEGIN
+        DELETE FROM chunks_cjk_fts WHERE rowid = old.rowid;
+    END;
+    CREATE TRIGGER IF NOT EXISTS chunks_cjk_fts_au AFTER UPDATE OF text, superseded_by_run ON chunks BEGIN
+        DELETE FROM chunks_cjk_fts WHERE rowid = old.rowid;
+        INSERT INTO chunks_cjk_fts(rowid, grams) SELECT new.rowid, kals_cjk_grams(new.text)
+        WHERE new.superseded_by_run IS NULL AND new.text GLOB '\(CJKSearchGrams.globPattern)';
+    END;
+    INSERT INTO chunks_cjk_fts(rowid, grams)
+    SELECT rowid, kals_cjk_grams(text) FROM chunks
+    WHERE superseded_by_run IS NULL AND text GLOB '\(CJKSearchGrams.globPattern)'
+      AND rowid NOT IN (SELECT rowid FROM chunks_cjk_fts);
     """
 }

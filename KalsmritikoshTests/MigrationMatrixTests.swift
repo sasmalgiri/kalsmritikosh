@@ -136,6 +136,8 @@ struct MigrationMatrixTests {
         }
         // v238 (evidence reading W7) — a held page's outcome: no readable text, or a better copy requested.
         #expect(try await MigrationFixtureBuilder.tableExists(db, "transcription_page_outcomes"), "v238 transcription_page_outcomes table missing")
+        // v239 (format coverage D4) — the CJK character-pair search index over chunks.
+        #expect(try await MigrationFixtureBuilder.tableExists(db, "chunks_cjk_fts"), "v239 chunks_cjk_fts index missing")
         // v117 — the phase-artifact ledger is case-bound: revision + scope
         // fingerprint columns must exist after a full migrate.
         let cpaCols = try await db.query("PRAGMA table_info(case_phase_artifacts);", [])
@@ -161,7 +163,7 @@ struct MigrationMatrixTests {
     @Test("The migration list is gap-free and a fresh database reaches the latest schema")
     func freshDatabaseReachesLatest() async throws {
         #expect(SchemaMigrations.migrationListIsConsistent)     // 1...latestVersion, gap-free
-        #expect(SchemaMigrations.latestVersion == 238)          // v238 transcription_page_outcomes (evidence reading W7, 2026-12-20: a held page's outcome — no readable text, or a better copy requested with its evidence request) · v237 transcription review (evidence reading W2, 2026-12-18: raw readings, occurrences, immutable revisions, append-only decisions, current-approval pointer, rebuild work, legacy marks) · v236 case_disclosure_events (iOS C03, 2026-12-13: a case package's disclosure history — prepared before it is made available, then exported or failed, sent, received; one stable issue id; append-only, sealed under caseAction) · v235 case_procedure_records + case_procedure_dates (CS4, 2026-12-10: procedure-pack records; supplied / calculated / confirmed dates kept apart)
+        #expect(SchemaMigrations.latestVersion == 239)          // v239 chunks_cjk_fts (format coverage D4, 2026-12-21: CJK words inside a sentence are found — character pairs, trigger-kept) · v238 transcription_page_outcomes (evidence reading W7, 2026-12-20: a held page's outcome — no readable text, or a better copy requested with its evidence request) · v237 transcription review (evidence reading W2, 2026-12-18: raw readings, occurrences, immutable revisions, append-only decisions, current-approval pointer, rebuild work, legacy marks) · v236 case_disclosure_events (iOS C03, 2026-12-13: a case package's disclosure history — prepared before it is made available, then exported or failed, sent, received; one stable issue id; append-only, sealed under caseAction) · v235 case_procedure_records + case_procedure_dates (CS4, 2026-12-10: procedure-pack records; supplied / calculated / confirmed dates kept apart)
         let db = try await MigrationFixtureBuilder.database(atVersion: 0)   // unmigrated
         #expect(try await userVersion(db) == 0)
         try await SchemaMigrations.migrate(db)                  // full migrate

@@ -83,4 +83,32 @@ public enum FTSQuerySanitizer {
         guard !tokens.isEmpty else { return "" }
         return "\"" + tokens.joined(separator: " ") + "\""
     }
+
+    // MARK: Format coverage D4 (2026-12-21) — the CJK index (`chunks_cjk_fts`, v239)
+
+    /// The CJK-index expression for a recall search: every character pair of every run of Chinese, Japanese, Korean or
+    /// Thai characters in `query`, each a quoted term, ORed (a one-character run is a prefix: "李" *). "" when the query
+    /// has no such characters. Pairs are made exactly as the index makes them, so no pair can carry an operator.
+    public static func cjkAny(_ query: String) -> String {
+        var seen = Set<String>()
+        var terms: [String] = []
+        for run in CJKSearchGrams.runs(query) {
+            let pairs = CJKSearchGrams.pairs(run)
+            for p in pairs where seen.insert(p).inserted {
+                terms.append(run.count == 1 ? "\"\(p)\" *" : "\"\(p)\"")
+            }
+        }
+        return terms.joined(separator: " OR ")
+    }
+
+    /// The CJK-index expression for a phrase: each run of such characters in `text` as a phrase of its character pairs
+    /// (adjacent, in order — the run appears as written), the runs ANDed. "" when the text has no such characters.
+    public static func cjkPhrase(_ text: String) -> String {
+        var parts: [String] = []
+        for run in CJKSearchGrams.runs(text) {
+            let pairs = CJKSearchGrams.pairs(run)
+            parts.append(run.count == 1 ? "\"\(pairs[0])\" *" : "\"" + pairs.joined(separator: " ") + "\"")
+        }
+        return parts.joined(separator: " AND ")
+    }
 }

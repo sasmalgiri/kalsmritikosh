@@ -312,7 +312,67 @@ public actor ChunksRepository {
             }
             if out.count >= limit { break }
         }
+        // D4 — Chinese, Japanese, Korean or Thai words inside a sentence, through the CJK index (same scope, inside the query).
+        let cjk = FTSQuerySanitizer.cjkAny(query)
+        if !cjk.isEmpty {
+            var extra: [Chunk] = []
+            for start in stride(from: 0, to: ids.count, by: 400) {
+                let slice = Array(ids[start..<min(start + 400, ids.count)])
+                for r in await cjkRows(cjk, limit: limit, versions: slice) {
+                    guard let c = decode(r) else { continue }
+                    extra.append(r.uuid(12).map { c.withSourceVersion($0) } ?? c)
+                }
+                if extra.count >= limit { break }
+            }
+            out = Self.interleaved(out, extra, limit: limit)
+        }
         return try await hydrateLineage(Array(out.prefix(limit)))
+    }
+
+    /// D4 — the live, unrejected passages the CJK index (`chunks_cjk_fts`, v239) matches for `match` (an expression from
+    /// `FTSQuerySanitizer.cjkAny` / `cjkPhrase`), best first, optionally only of `versions`. Columns as the FTS searches
+    /// select them (the source version at 12). A ledger without the index (or a failed read) gives none, logged — the
+    /// ordinary keyword lane still answers.
+    private func cjkRows(_ match: String, limit: Int, versions: [UUID]?) async -> [SQLRow] {
+        var sql = """
+        SELECT c.id, c.object_id, c.ordinal, c.text, c.char_start, c.char_end, c.page_number, c.created_at, c.context_prefix, c.context_prefix_source, c.evidence_block_id, c.block_kind, c.source_version_id
+        FROM chunks c
+        JOIN chunks_cjk_fts ON chunks_cjk_fts.rowid = c.rowid
+        WHERE chunks_cjk_fts.grams MATCH ? AND c.review_status IS NULL AND c.superseded_by_run IS NULL
+        """
+        var binds: [SQLValue] = [.text(match)]
+        if let versions {
+            guard !versions.isEmpty else { return [] }
+            sql += " AND c.source_version_id IN (\(versions.map { _ in "?" }.joined(separator: ",")))"
+            binds += versions.map { .uuid($0) }
+        }
+        sql += "\nORDER BY rank\nLIMIT ?;"
+        binds.append(.integer(Int64(limit)))
+        do {
+            return try await database.query(sql, binds)
+        } catch {
+            KalsmritikoshLog.storage.error("CJK keyword search failed; the ordinary keyword search stands: \(error.localizedDescription, privacy: .public)")
+            return []
+        }
+    }
+
+    /// D4 — two ranked lists taken in turn (first, second, first, …), each passage once, at most `limit`: neither the
+    /// ordinary keyword hits nor the CJK hits crowd the other out of a mixed query.
+    nonisolated static func interleaved(_ a: [Chunk], _ b: [Chunk], limit: Int) -> [Chunk] {
+        var out: [Chunk] = []
+        var seen = Set<Chunk.ID>()
+        var i = 0, j = 0
+        while out.count < limit && (i < a.count || j < b.count) {
+            if i < a.count {
+                if seen.insert(a[i].id).inserted { out.append(a[i]) }
+                i += 1
+            }
+            if out.count < limit, j < b.count {
+                if seen.insert(b[j].id).inserted { out.append(b[j]) }
+                j += 1
+            }
+        }
+        return out
     }
 
     /// N2 — passages containing `text` as a phrase (words adjacent, in order), through
@@ -348,6 +408,27 @@ public actor ChunksRepository {
         } else {
             collect(try await database.query(select + "\nORDER BY rank\nLIMIT ?;", [.text(match), .integer(Int64(limit))]))
         }
+        // D4 — a phrase with Chinese, Japanese, Korean or Thai characters: each run found inside a sentence too.
+        let cjk = FTSQuerySanitizer.cjkPhrase(text)
+        if !cjk.isEmpty {
+            var extra: [Chunk] = []
+            if let sourceVersionIDs {
+                let ids = sourceVersionIDs.sorted { $0.uuidString < $1.uuidString }
+                for start in stride(from: 0, to: ids.count, by: 400) {
+                    for r in await cjkRows(cjk, limit: limit, versions: Array(ids[start..<min(start + 400, ids.count)])) {
+                        guard let c = decode(r) else { continue }
+                        extra.append(r.uuid(12).map { c.withSourceVersion($0) } ?? c)
+                    }
+                    if extra.count >= limit { break }
+                }
+            } else {
+                for r in await cjkRows(cjk, limit: limit, versions: nil) {
+                    guard let c = decode(r) else { continue }
+                    extra.append(r.uuid(12).map { c.withSourceVersion($0) } ?? c)
+                }
+            }
+            out = Self.interleaved(out, extra, limit: limit)
+        }
         return try await hydrateLineage(Array(out.prefix(limit)))
     }
 
@@ -373,7 +454,11 @@ public actor ChunksRepository {
         ORDER BY rank
         LIMIT ?;
         """, [.text(match), .integer(Int64(limit))])
-        return try await hydrateLineage(rows.compactMap(decode))
+        // D4 — Chinese, Japanese, Korean or Thai words inside a sentence, through the CJK index.
+        let cjk = FTSQuerySanitizer.cjkAny(query)
+        guard !cjk.isEmpty else { return try await hydrateLineage(rows.compactMap(decode)) }
+        let extra = await cjkRows(cjk, limit: limit, versions: nil).compactMap(decode)
+        return try await hydrateLineage(Self.interleaved(rows.compactMap(decode), extra, limit: limit))
     }
 
     /// W1-1 — run a search compiled by `AdvancedSearchCompiler`. The FTS

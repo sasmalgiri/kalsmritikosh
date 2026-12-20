@@ -287,6 +287,10 @@ public actor Database {
         try? Self.execRaw(handle: db, sql: "PRAGMA mmap_size=268435456;")
         try? Self.execRaw(handle: db, sql: "PRAGMA cache_size=-20000;")
         try? Self.execRaw(handle: db, sql: "PRAGMA temp_store=MEMORY;")
+        // Format coverage D4 (2026-12-21) — the CJK search index's pair function, used by the v239 triggers on `chunks`.
+        if !CJKSearchGrams.register(on: db) {
+            KalsmritikoshLog.storage.error("The CJK search function could not be registered: \(String(cString: sqlite3_errmsg(db)), privacy: .public)")
+        }
     }
 
     deinit {
