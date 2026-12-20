@@ -281,7 +281,7 @@ public nonisolated struct SpatialGlyphPart: Sendable {
     public let unlit: Bool
 }
 
-/// Owner 2026-12-18: the app's violet/blue family (SpatialBrand); the names keep their roles (account, money, reference,
+/// Owner 2026-12-18: the app's colour family (SpatialBrand; blue/ocean since the app theme of 2026-12-20); the names keep their roles (account, money, reference,
 /// evidence, attention …), not their former hues.
 public nonisolated enum SpatialPalette {
     public static let blue = SpatialBrand.accountBlue

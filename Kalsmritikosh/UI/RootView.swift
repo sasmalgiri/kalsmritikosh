@@ -691,6 +691,7 @@ public struct RootView: View {
                         columnVisibility = .all
                     }
                 }
+                .background(Theme.background)   // app theme (owner 2026-12-20): the window is the theme's cream
         }
         .navigationSplitViewStyle(.balanced)
         .tint(Theme.brand)
@@ -1002,6 +1003,7 @@ public struct RootView: View {
                 colors: [Theme.brand.opacity(0.07), Color.clear],
                 startPoint: .top, endPoint: .bottom
             )
+            .background(Theme.background)   // app theme (owner 2026-12-20): the sidebar is the theme's cream
             .ignoresSafeArea()
         )
         .navigationSplitViewColumnWidth(min: 220, ideal: 244, max: 320)

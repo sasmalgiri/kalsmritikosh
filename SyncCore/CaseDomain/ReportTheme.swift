@@ -7,6 +7,10 @@
 //  everything else is white paper with blue headings and accents; body text stays near-black for reading and printing.
 //  Status colours (green, red, amber) are not part of this palette and stay as each document has them.
 //
+//  App theme 2026-12-20 (owner: "blue and white and creme and ocean"): the colours below are read from the app's one theme
+//  (AppTheme.oceanBlue, SyncCore/AppTheme.swift) — the blue band stays; the theme's ocean (#0E7490, 5.4:1 on white) is the
+//  secondary accent for third-level headings. Cream is a screen colour and is not used in print: paper stays white.
+//
 //  Contrast (WCAG 2.x, sRGB):
 //  • white on #3B6BE6 ≈ 4.7:1 — just above the AA line (4.5:1), so by the owner's rule it carries only text of 14 pt
 //    bold or more (a document title band);
@@ -31,6 +35,8 @@ public nonisolated enum ReportTheme {
         public let green: UInt8
         public let blue: UInt8
         public init(_ red: UInt8, _ green: UInt8, _ blue: UInt8) { self.red = red; self.green = green; self.blue = blue }
+        /// A theme colour (sRGB).
+        public init(_ c: AppTheme.RGB) { self.init(c.red, c.green, c.blue) }
         /// "3B6BE6" — the OOXML spelling.
         public var hex: String { String(format: "%02X%02X%02X", red, green, blue) }
         /// "#3B6BE6" — the CSS spelling.
@@ -41,12 +47,15 @@ public nonisolated enum ReportTheme {
         }
     }
 
-    /// The app's current blue (Theme.brandAlt, light): title bands (text ≥ 14 pt bold), headings and accents.
-    public static let primary = Colour(0x3B, 0x6B, 0xE6)
-    /// The darker shade for any smaller white text on blue (table header rows, running page headers) and for links.
-    public static let primaryDark = Colour(0x2F, 0x56, 0xC0)
+    /// The theme's blue (AppTheme primary, Light, #3B6BE6): title bands (text ≥ 14 pt bold), headings and accents.
+    public static let primary = Colour(AppTheme.current.palette.primary.light)
+    /// The darker shade (AppTheme primaryDeep, #2F56C0) for any smaller white text on blue (table header rows, running
+    /// page headers) and for links.
+    public static let primaryDark = Colour(AppTheme.current.palette.primaryDeep.light)
+    /// The theme's ocean (AppTheme secondary, Light, #0E7490; 5.4:1 on white): the secondary accent — third-level headings.
+    public static let secondary = Colour(AppTheme.current.palette.secondary.light)
     /// Text on a blue band.
-    public static let onPrimary = Colour(0xFF, 0xFF, 0xFF)
+    public static let onPrimary = Colour(AppTheme.current.palette.onPrimary.light)
     /// The light blue tint of alternate table rows.
     public static let zebra = Colour(0xEE, 0xF3, 0xFD)
     /// Body text where a document sets one (near-black: readable and prints as black).
@@ -121,13 +130,13 @@ public nonisolated enum ReportTheme {
 
     // MARK: HTML
 
-    /// The theme's CSS: the page title (h1) a blue band with white text, section headings blue, table header cells
+    /// The theme's CSS: the page title (h1) a blue band with white text, section headings blue (h3 ocean), table header cells
     /// dark blue with white text, links dark blue, and colours kept when printed. `zebra` tints alternate rows that carry
     /// no class of their own (a row's status class keeps its status colour).
     public static func css(zebra: Bool = true) -> String {
         var s = "body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}"
         s += "h1{background:\(primary.css);color:\(onPrimary.css);padding:10px 14px;border-radius:6px}"
-        s += "h2,h3{color:\(primary.css)}"
+        s += "h2{color:\(primary.css)}h3{color:\(secondary.css)}"
         s += "th{background:\(primaryDark.css);color:\(onPrimary.css)}"
         s += "a{color:\(primaryDark.css)}"
         if zebra { s += "tr:nth-child(even):not([class]) td{background:\(self.zebra.css)}" }

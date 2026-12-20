@@ -14,6 +14,7 @@ struct KalsmritikoshViewerApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .tint(AppTheme.primary)   // app theme (owner 2026-12-20): the theme's blue is the accent (also AccentColor)
         }
     }
 }

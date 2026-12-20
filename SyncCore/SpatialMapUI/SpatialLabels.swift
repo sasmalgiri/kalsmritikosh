@@ -375,7 +375,7 @@ struct SpatialOverlay: View {
     }
 
     /// Label colours per appearance (owner 2026-12-18: the map follows the app's Light/Dark). Dark: the reference's
-    /// navy capsules with pale ink; Light: white capsules with the app's deep ink and violet edges.
+    /// navy capsules with pale ink; Light: white capsules with the app's deep navy ink and blue-grey edges.
     struct Ink {
         let calloutFill, labelFill, labelEdge, labelInk: Color
         /// A record's tint as text on these capsules (darkened in Light mode so it stays readable).
@@ -389,14 +389,12 @@ struct SpatialOverlay: View {
                            labelInk: Color(.sRGB, red: 0.88, green: 0.94, blue: 1),
                            tint: { $0.swiftUI })
             case .light:
-                return Ink(calloutFill: Color(.sRGB, red: 0.95, green: 0.93, blue: 1),
+                // App theme 2026-12-20: cream callouts, blue-grey edges and deep navy ink (were lilac / violet).
+                return Ink(calloutFill: Color(.sRGB, red: 0.996, green: 0.976, blue: 0.933),
                            labelFill: Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.94),
-                           labelEdge: Color(.sRGB, red: 0.80, green: 0.77, blue: 0.95),
-                           labelInk: Color(.sRGB, red: 0.13, green: 0.11, blue: 0.24),
-                           tint: { c in
-                               var h = SpatialBrand.hsl(c.srgb); h.z = min(h.z, 0.42)
-                               return SpatialColor(srgb: SpatialBrand.rgb(h)).swiftUI
-                           })
+                           labelEdge: Color(.sRGB, red: 0.76, green: 0.82, blue: 0.93),
+                           labelInk: Color(.sRGB, red: 0.10, green: 0.14, blue: 0.24),
+                           tint: { c in SpatialBrand.lightInk(c).swiftUI })
             }
         }
     }

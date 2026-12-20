@@ -82,7 +82,7 @@ struct PrivacyCover: View {
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(uiColor: .systemBackground))
+        .background(AppTheme.background)   // app theme (owner 2026-12-20): the theme's cream
     }
 }
 

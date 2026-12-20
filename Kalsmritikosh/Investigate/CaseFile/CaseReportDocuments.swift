@@ -242,7 +242,7 @@ public nonisolated enum CaseReportDocumentRenderer {
                 if level == 1 {
                     add(t, size: 18, bold: true, after: 10, color: ReportTheme.onPrimary.cgColor, before: 8, band: .title)
                 } else {
-                    add(t, size: level == 2 ? 14 : 12, bold: true, after: 6, color: ReportTheme.primary.cgColor)
+                    add(t, size: level == 2 ? 14 : 12, bold: true, after: 6, color: (level == 2 ? ReportTheme.primary : ReportTheme.secondary).cgColor)   // app theme: level 3 ocean
                 }
                 // Form standards §C — a heading is kept with what follows it (never left alone at the foot of a page).
                 out.addAttribute(headingKey, value: true, range: NSRange(location: from, length: out.length - from))
@@ -503,7 +503,7 @@ public nonisolated enum CaseReportDocumentRenderer {
                 body += level == 1
                     ? bandXML(paragraphXML(t, size: 36, bold: true, afterTwips: 0, color: ReportTheme.onPrimary.hex, keepNext: true, keepLines: inside),
                               fill: ReportTheme.primary.hex)
-                    : paragraphXML(t, size: level == 2 ? 28 : 24, bold: true, afterTwips: 120, color: ReportTheme.primary.hex, keepNext: true, keepLines: inside)
+                    : paragraphXML(t, size: level == 2 ? 28 : 24, bold: true, afterTwips: 120, color: (level == 2 ? ReportTheme.primary : ReportTheme.secondary).hex, keepNext: true, keepLines: inside)
             case .bullet(let level, let t): body += paragraphXML("• " + t, size: 21, indentTwips: 360 + level * 280, keepNext: next, keepLines: inside)
             case .quote(let t): body += paragraphXML(t, size: 21, bold: true, afterTwips: 120, color: "4D4D4D", keepNext: next, keepLines: inside)
             case .paragraph(let t): body += paragraphXML(t, size: 21, keepNext: next, keepLines: inside)
