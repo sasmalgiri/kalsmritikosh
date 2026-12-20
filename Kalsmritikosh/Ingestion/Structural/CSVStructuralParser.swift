@@ -30,7 +30,10 @@ public nonisolated struct CSVStructuralParser: StructuralParser {
     ) async throws -> ParsedDocument {
         let documentID = UUID()
         let hash = StructuralDigest.sha256(data)   // Speed PERF-24 (owner 2026-11-23) — not tested yet: the intake digest when these are its bytes
-        let text = String(decoding: data, as: UTF8.self)
+        // D9: the shared decoder (BOM / UTF-8 / UTF-16 / Shift_JIS / GB 18030 / EUC-KR / Windows-1252), not lossy UTF-8.
+        let decoded = TextEncodingDecoder.decode(data)
+        var text = decoded.text
+        if text.hasPrefix("\u{FEFF}") { text.removeFirst() }
         let rows = Self.parseCSV(text)
         let sheetName = (filename as NSString).deletingPathExtension
 
@@ -38,7 +41,7 @@ public nonisolated struct CSVStructuralParser: StructuralParser {
             return ParsedDocument(
                 id: documentID, logicalSourceID: logicalSourceID, sourceVersionID: sourceVersionID,
                 filename: filename, detectedType: .csv, mimeType: "text/csv", contentHash: hash,
-                blocks: [], extractionStatus: .empty
+                metadata: decoded.provenanceMetadata, blocks: [], extractionStatus: .empty
             )
         }
 
@@ -83,7 +86,9 @@ public nonisolated struct CSVStructuralParser: StructuralParser {
         return ParsedDocument(
             id: documentID, logicalSourceID: logicalSourceID, sourceVersionID: sourceVersionID,
             filename: filename, detectedType: .csv, mimeType: "text/csv", contentHash: hash,
-            blocks: blocks, extractionStatus: .complete
+            metadata: decoded.provenanceMetadata, blocks: blocks,
+            warnings: decoded.encodingWarning.map { [$0] } ?? [],
+            extractionStatus: decoded.adjusted(.complete)
         )
     }
 

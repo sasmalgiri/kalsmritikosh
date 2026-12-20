@@ -29,7 +29,10 @@ public nonisolated struct StructuredTextStructuralParser: StructuralParser {
         logicalSourceID: UUID, sourceVersionID: UUID
     ) async throws -> ParsedDocument {
         let documentID = UUID()
-        let text = String(decoding: data, as: UTF8.self)
+        // D9: the shared decoder, not lossy UTF-8 (XML still goes through XMLParser on the bytes, which honours the
+        // declared encoding; JSON through JSONSerialization).
+        let decoded = TextEncodingDecoder.decode(data)
+        let text = decoded.text
         let hash = StructuralDigest.sha256(data)   // Speed PERF-24 (owner 2026-11-23) — not tested yet: the intake digest when these are its bytes
 
         var blocks: [EvidenceBlock] = []
@@ -107,13 +110,24 @@ public nonisolated struct StructuredTextStructuralParser: StructuralParser {
             break
         }
 
+        // The decoded text is used only by the HTML scanner, malformed-XML recovery and logs; a guessed encoding
+        // matters there (well-formed XML / JSON / a journal read the bytes themselves).
+        let usedDecodedText: Bool
+        switch type {
+        case .html: usedDecodedText = true
+        case .xml: usedDecodedText = warnings.contains { $0.code == "xml.malformed" }
+        case .log: usedDecodedText = !JournaldReader.isJournal(data)
+        default: usedDecodedText = false
+        }
+        if usedDecodedText, !blocks.isEmpty, let w = decoded.encodingWarning { warnings.append(w) }
         let status: ExtractionStatus = blocks.isEmpty
             ? (warnings.isEmpty ? .empty : .partial)
             : (warnings.isEmpty ? .complete : .partial)
         return ParsedDocument(
             id: documentID, logicalSourceID: logicalSourceID, sourceVersionID: sourceVersionID,
             filename: filename, detectedType: type, mimeType: Self.mime(for: type),
-            contentHash: hash, blocks: blocks, warnings: warnings, extractionStatus: status)
+            contentHash: hash, metadata: usedDecodedText ? decoded.provenanceMetadata : [:],
+            blocks: blocks, warnings: warnings, extractionStatus: status)
     }
 
     private nonisolated static func mime(for type: SourceType) -> String {

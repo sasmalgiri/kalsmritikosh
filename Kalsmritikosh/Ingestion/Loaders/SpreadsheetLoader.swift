@@ -66,23 +66,31 @@ public nonisolated struct SpreadsheetLoader: Ingestor {
         do { data = try Data(contentsOf: url, options: .mappedIfSafe) } catch {
             throw IngestorError.unreadable(url, underlying: error)
         }
-        let raw = String(decoding: data, as: UTF8.self)
+        // D9: the shared decoder (the same text the CSV structural parser reads), not lossy UTF-8.
+        let decoded = TextEncodingDecoder.decode(data)
+        let raw = decoded.text
         if raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             throw IngestorError.empty(url)
         }
         var normalized = raw
         if normalized.hasPrefix("\u{FEFF}") { normalized.removeFirst() }
         normalized = normalized.replacingOccurrences(of: "\r\n", with: "\n")
+        var metadata: [String: AnyCodable] = [
+            "filename": AnyCodable(.string(url.lastPathComponent)),
+            // F30 — count CSV records (CR / LF / CRLF, quoted newlines), not raw lines.
+            "rowCount": AnyCodable(.int(Int64(CSVRowReader.rows(normalized)
+                .filter { !($0.count == 1 && $0[0].isEmpty) }.count)))
+        ]
+        metadata.merge(decoded.provenanceMetadata) { _, new in new }
+        if decoded.isGuessed {
+            metadata["extractionStatus"] = AnyCodable(.string(ExtractionStatus.partial.rawValue))
+            metadata["extractionPartial"] = AnyCodable(.bool(true))
+        }
         return KnowledgeObject(
             sourceFile: url,
             sourceType: .csv,
             content: normalized,
-            metadata: [
-                "filename": AnyCodable(.string(url.lastPathComponent)),
-                // F30 — count CSV records (CR / LF / CRLF, quoted newlines), not raw lines.
-                "rowCount": AnyCodable(.int(Int64(CSVRowReader.rows(normalized)
-                    .filter { !($0.count == 1 && $0[0].isEmpty) }.count)))
-            ]
+            metadata: metadata
         )
     }
 
