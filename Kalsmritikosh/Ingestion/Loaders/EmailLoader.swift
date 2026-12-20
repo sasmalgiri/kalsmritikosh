@@ -990,45 +990,80 @@ public struct EmailLoader: StreamingIngestor {
                 }
             } else if let attachmentDir {
                 // Real attachment. Write to disk and record the URL.
-                // 2026-06-30 fix — prepend a short content-hash to the
-                // filename so two messages in the same mbox that
-                // attach files with identical filenames but DIFFERENT
-                // bytes don't overwrite each other's staged file.
-                // Identical bytes across multiple emails still produce
-                // the same on-disk filename (correct — T7's hash-first
-                // dedup folds them into one canonical KO downstream).
-                let raw = part.filename ?? "attachment-\(UUID().uuidString.prefix(8))"
-                var safe = sanitizeFilename(raw)
-                // If the attachment filename carries NO extension, derive one from
-                // the MIME Content-Type. Downstream routing (SourceType.detect) is
-                // extension-based, so an extensionless "image/jpeg" was falling to
-                // TextLoader and getting refused as binary. Giving it ".jpg" here
-                // routes it to the image parser (+ OCR) like any other image.
-                if (safe as NSString).pathExtension.isEmpty,
-                   let mimeExt = Self.fileExtension(forMIME: part.contentType) {
-                    safe += ".\(mimeExt)"
-                }
-                let hashTag = Self.shortContentHash(part.body)
-                let uniqueName: String = {
-                    if let dot = safe.lastIndex(of: ".") {
-                        return safe[safe.startIndex..<dot] + "-" + hashTag + safe[dot...]
-                    }
-                    return safe + "-" + hashTag
-                }()
-                if !didWriteAttachmentDir {
-                    try? FileManager.default.createDirectory(at: attachmentDir, withIntermediateDirectories: true)
-                    didWriteAttachmentDir = true
-                }
-                let url = attachmentDir.appendingPathComponent(uniqueName)
-                do {
-                    try part.body.write(to: url, options: .atomic)
+                if let url = stageAttachment(part.body, filename: part.filename, contentType: part.contentType,
+                                             in: attachmentDir, created: &didWriteAttachmentDir) {
                     attachmentURLs.append(url)
-                } catch {
-                    KalsmritikoshLog.ingestion.error("Attachment could not be staged (\(part.body.count, privacy: .public) bytes): \(error.localizedDescription, privacy: .public)")
                 }
             }
         }
         return (textPieces.joined(separator: "\n\n"), attachmentURLs)
+    }
+
+    /// Write one attachment's bytes into `dir` under a safe, unique name and return its URL (nil when it could not be
+    /// written — logged). Shared by the MIME path and the Outlook .msg path (format coverage D12).
+    static func stageAttachment(_ bytes: Data, filename: String?, contentType: String, in dir: URL, created: inout Bool) -> URL? {
+        // 2026-06-30 fix — prepend a short content-hash to the
+        // filename so two messages in the same mbox that
+        // attach files with identical filenames but DIFFERENT
+        // bytes don't overwrite each other's staged file.
+        // Identical bytes across multiple emails still produce
+        // the same on-disk filename (correct — T7's hash-first
+        // dedup folds them into one canonical KO downstream).
+        let raw = filename ?? "attachment-\(UUID().uuidString.prefix(8))"
+        var safe = sanitizeFilename(raw)
+        // If the attachment filename carries NO extension, derive one from
+        // the MIME Content-Type. Downstream routing (SourceType.detect) is
+        // extension-based, so an extensionless "image/jpeg" was falling to
+        // TextLoader and getting refused as binary. Giving it ".jpg" here
+        // routes it to the image parser (+ OCR) like any other image.
+        if (safe as NSString).pathExtension.isEmpty,
+           let mimeExt = Self.fileExtension(forMIME: contentType) {
+            safe += ".\(mimeExt)"
+        }
+        let hashTag = Self.shortContentHash(bytes)
+        let uniqueName: String = {
+            if let dot = safe.lastIndex(of: ".") {
+                return safe[safe.startIndex..<dot] + "-" + hashTag + safe[dot...]
+            }
+            return safe + "-" + hashTag
+        }()
+        if !created {
+            do { try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) } catch {
+                KalsmritikoshLog.ingestion.error("Attachment folder could not be made: \(error.localizedDescription, privacy: .public)")
+            }
+            created = true
+        }
+        let url = dir.appendingPathComponent(uniqueName)
+        do {
+            try bytes.write(to: url, options: .atomic)
+            return url
+        } catch {
+            KalsmritikoshLog.ingestion.error("Attachment could not be staged (\(bytes.count, privacy: .public) bytes): \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
+    }
+
+    /// Format coverage D12 (2026-12-21) — an Outlook .msg's attached files (`__attach_version1.0_*`, the bytes in
+    /// attachDataBinary 0x3701) are staged like a MIME message's, so each is read as its own document with the message as
+    /// its parent (they used to be listed by name only). An attached MESSAGE (0x3701 as an embedded message storage) and
+    /// an attachment whose bytes are not inside the message (a link) are not staged: MSGStructuralParser records them as
+    /// not read. Deterministic order (directory order).
+    static func stageMSGAttachments(_ ole2: OLE2Reader, for sourceURL: URL) -> [URL] {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("kalsmritikosh-email-attachments", isDirectory: true)
+            .appendingPathComponent(sourceURL.lastPathComponent + "-" + UUID().uuidString.prefix(8), isDirectory: true)
+        var created = false
+        var urls: [URL] = []
+        for storage in ole2.attachmentStorages() {
+            let props = ole2.readMAPIProperties(inStorageAt: storage.index)
+            guard ole2.embeddedMessageStorage(inAttachmentAt: storage.index) == nil,
+                  let bytes = props.binaryProperty(.attachDataBinary), !bytes.isEmpty else { continue }
+            if let url = stageAttachment(bytes, filename: MSGStructuralParser.attachmentName(from: props),
+                                         contentType: props.stringProperty(.attachMimeTag) ?? "", in: dir, created: &created) {
+                urls.append(url)
+            }
+        }
+        return urls
     }
 
     private static func stripHTML(_ s: String) -> String {
@@ -1378,6 +1413,10 @@ public struct EmailLoader: StreamingIngestor {
             : headerLines.joined(separator: "\n") + "\n\n" + cleanedBody
         if merged.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             throw IngestorError.empty(url)
+        }
+        // Format coverage D12 — the attached files, staged for recursive ingest exactly like a MIME message's.
+        if let json = Self.encodeAttachmentURLs(Self.stageMSGAttachments(ole2, for: url)) {
+            meta[Self.attachmentURLsMetaKey] = AnyCodable(.string(json))
         }
         let koID = UUID()
         let structured = Self.structuredEntities(from: headers, sourceObjectID: koID)

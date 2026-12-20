@@ -21,7 +21,10 @@ import CryptoKit
 public nonisolated struct MSGStructuralParser: StructuralParser {
     public nonisolated var supportedTypes: Set<SourceType> { [.msg] }
     public nonisolated var parserName: String { "msg" }
-    public nonisolated var parserVersion: String { "1" }
+    /// "2" — format coverage D12 (2026-12-21): attached files are read as their own documents (the loader stages them);
+    /// an attached message or a file not stored in the message is marked not read and the document is partial. A .msg
+    /// read before is read again once, so its attachments are taken in.
+    public nonisolated var parserVersion: String { "2" }
 
     public nonisolated init() {}
 
@@ -79,19 +82,46 @@ public nonisolated struct MSGStructuralParser: StructuralParser {
         }
 
         // One block per attachment, named like the EML path (filename only —
-        // the bytes are staged and ingested as a CHILD document by the loader).
-        for storage in ole2.attachmentStorages() {
+        // the bytes are staged and ingested as a CHILD document by the loader,
+        // EmailLoader.stageMSGAttachments, format coverage D12).
+        // An attached message (an embedded message storage) and an attachment whose bytes are not inside the message
+        // are not read: the block says so (`examination` unexamined, with the reason) and the document is partial.
+        var notRead = 0
+        for (k, storage) in ole2.attachmentStorages().enumerated() {
             let attachProps = ole2.readMAPIProperties(inStorageAt: storage.index)
-            guard let name = Self.attachmentName(from: attachProps) else { continue }
+            let embedded = ole2.embeddedMessageStorage(inAttachmentAt: storage.index)
+            let embeddedSubject = embedded.map { ole2.readMAPIProperties(inStorageAt: $0.index).stringProperty(.subject) } ?? nil
+            guard let name = Self.attachmentName(from: attachProps)
+                    ?? embeddedSubject.flatMap({ $0.isEmpty ? nil : $0 })
+                    ?? (embedded != nil ? "attached message \(k + 1)" : nil) else { continue }
             var attrs: [String: AnyCodable] = [:]
             if let mime = attachProps.stringProperty(.attachMimeTag) {
                 attrs["mimeType"] = AnyCodable(.string(mime))
             }
-            if let bytes = attachProps.binaryProperty(.attachDataBinary) {
+            let bytes = attachProps.binaryProperty(.attachDataBinary)
+            if let bytes {
                 attrs["byteCount"] = AnyCodable(.int(Int64(bytes.count)))
+            }
+            if embedded != nil {
+                attrs[OfficeEmbeddedImages.examinationKey] = AnyCodable(.string(OfficeEmbeddedImages.unexamined))
+                attrs[Self.notReadReasonKey] = AnyCodable(.string(Self.attachedMessage))
+                notRead += 1
+            } else if bytes?.isEmpty ?? true {
+                attrs[OfficeEmbeddedImages.examinationKey] = AnyCodable(.string(OfficeEmbeddedImages.unexamined))
+                attrs[Self.notReadReasonKey] = AnyCodable(.string(Self.notInsideMessage))
+                notRead += 1
+            } else {
+                attrs[OfficeEmbeddedImages.examinationKey] = AnyCodable(.string(Self.readAsOwnDocument))
             }
             add(.attachment, name,
                 SourceLocator(messageID: messageID, attachmentID: name), attrs)
+        }
+        var warnings: [ParserWarning] = []
+        if notRead > 0 {
+            warnings.append(ParserWarning(
+                severity: .warning, code: "msg.attachments_not_read",
+                message: notRead == 1 ? "1 attachment was not read (an attached message, or a file not stored in the message). Open the original in Outlook to see it."
+                    : "\(notRead) attachments were not read (attached messages, or files not stored in the message). Open the original in Outlook to see them."))
         }
 
         var metadata: [String: AnyCodable] = [:]
@@ -115,8 +145,16 @@ public nonisolated struct MSGStructuralParser: StructuralParser {
         return ParsedDocument(
             id: documentID, logicalSourceID: logicalSourceID, sourceVersionID: sourceVersionID,
             filename: filename, detectedType: .msg, mimeType: "application/vnd.ms-outlook",
-            contentHash: hash, metadata: metadata, blocks: blocks, extractionStatus: .complete)
+            contentHash: hash, metadata: metadata, blocks: blocks, warnings: warnings,
+            extractionStatus: notRead > 0 ? .partial : .complete)
     }
+
+    /// Format coverage D12 — why an attachment was not read (`notReadReason` on its block).
+    static let notReadReasonKey = "notReadReason"
+    static let attachedMessage = "attachedMessage"
+    static let notInsideMessage = "notStoredInMessage"
+    /// An attached file whose bytes were staged and read as its own document (the message is its parent).
+    static let readAsOwnDocument = "readAsOwnDocument"
 
     // MARK: - MAPI → RFC-822-ish fields (pure; shared shape with the loader)
 

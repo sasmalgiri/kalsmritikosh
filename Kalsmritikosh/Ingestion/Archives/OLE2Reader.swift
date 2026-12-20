@@ -390,6 +390,13 @@ extension OLE2Reader {
         rootChildren().filter { $0.name.hasPrefix("__attach_version1.0_") }
     }
 
+    /// Format coverage D12 — the embedded message inside an attachment storage, when the attachment is itself a message
+    /// (attachDataObject: the 0x3701 property stored as a sub-storage `__substg1.0_3701000D`, [MS-OXMSG] §2.2.2.1); nil
+    /// for an attached file.
+    public func embeddedMessageStorage(inAttachmentAt directoryIndex: Int) -> DirectoryEntry? {
+        childrenOf(directoryIndex: directoryIndex).first { $0.type == 1 && $0.name.uppercased() == "__SUBSTG1.0_3701000D" }
+    }
+
     private func readMAPIProperties(in entries: [DirectoryEntry]) -> MAPIPropertySet {
         var props = MAPIPropertySet()
         for entry in entries {
