@@ -7639,5 +7639,18 @@
  "search index could not be built": "l’index de recherche n’a pas pu être créé",
  "not searchable yet": "pas encore consultable par la recherche",
  "not fully ready for questions": "pas entièrement prêt pour les questions",
- "not ready for questions yet": "pas encore prêt pour les questions"
+ "not ready for questions yet": "pas encore prêt pour les questions",
+ "Another language": "Autre langue",
+ "Check a recording transcript": "Vérifier la transcription d’un enregistrement",
+ "Could not read it again: %@. The original and the reading shown are kept.": "Impossible de le relire : %@. L’original et la lecture affichée sont conservés.",
+ "Possibly read in the wrong language": "Peut-être lu dans la mauvaise langue",
+ "Possibly wrong language": "Langue peut-être erronée",
+ "Read again in %@": "Relire en %@",
+ "Read again in %@. Compare the new reading with the original before you approve it.": "Relu en %@. Comparez la nouvelle lecture avec l’original avant de l’approuver.",
+ "Read in: %@": "Lu en : %@",
+ "Reads the same original again on this Mac in this language. The original and the reading shown are kept; the new reading is a new draft to compare.": "Relit le même original sur ce Mac dans cette langue. L’original et la lecture affichée sont conservés ; la nouvelle lecture est un nouveau brouillon à comparer.",
+ "The first reading looked like the wrong language, so the page was read again; it was read in %@. Compare it with the original.": "La première lecture semblait être dans la mauvaise langue ; la page a donc été relue, en %@. Comparez-la avec l’original.",
+ "The recording's language was not stated, so it was transcribed in %@ (this Mac's language). If it is in another language, read it again in that language.": "La langue de l’enregistrement n’était pas indiquée ; il a donc été transcrit en %@ (la langue de ce Mac). S’il est dans une autre langue, relisez-le dans cette langue.",
+ "Transcribed in %@.": "Transcrit en %@.",
+ "The app isn't ready yet; nothing was read again.": "L’app n’est pas encore prête ; rien n’a été relu."
 }

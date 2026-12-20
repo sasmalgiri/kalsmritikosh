@@ -7639,5 +7639,18 @@
  "search index could not be built": "não foi possível criar o índice de pesquisa",
  "not searchable yet": "ainda não pesquisável",
  "not fully ready for questions": "ainda não totalmente pronto para perguntas",
- "not ready for questions yet": "ainda não pronto para perguntas"
+ "not ready for questions yet": "ainda não pronto para perguntas",
+ "Another language": "Outro idioma",
+ "Check a recording transcript": "Verificar a transcrição de uma gravação",
+ "Could not read it again: %@. The original and the reading shown are kept.": "Não foi possível ler novamente: %@. O original e a leitura exibida são mantidos.",
+ "Possibly read in the wrong language": "Possivelmente lido no idioma errado",
+ "Possibly wrong language": "Possível idioma errado",
+ "Read again in %@": "Ler novamente em %@",
+ "Read again in %@. Compare the new reading with the original before you approve it.": "Lido novamente em %@. Compare a nova leitura com o original antes de aprová-la.",
+ "Read in: %@": "Lido em: %@",
+ "Reads the same original again on this Mac in this language. The original and the reading shown are kept; the new reading is a new draft to compare.": "Lê o mesmo original novamente neste Mac neste idioma. O original e a leitura exibida são mantidos; a nova leitura é um novo rascunho para comparar.",
+ "The first reading looked like the wrong language, so the page was read again; it was read in %@. Compare it with the original.": "A primeira leitura parecia estar no idioma errado, então a página foi lida novamente; foi lida em %@. Compare-a com o original.",
+ "The recording's language was not stated, so it was transcribed in %@ (this Mac's language). If it is in another language, read it again in that language.": "O idioma da gravação não foi informado, então ela foi transcrita em %@ (o idioma deste Mac). Se estiver em outro idioma, leia-a novamente nesse idioma.",
+ "Transcribed in %@.": "Transcrito em %@.",
+ "The app isn't ready yet; nothing was read again.": "O app ainda não está pronto; nada foi lido novamente."
 }

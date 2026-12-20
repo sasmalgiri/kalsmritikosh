@@ -7219,5 +7219,18 @@
  "search index could not be built": "검색 색인을 만들 수 없음",
  "not searchable yet": "아직 검색할 수 없음",
  "not fully ready for questions": "질문에 답할 준비가 완전하지 않음",
- "not ready for questions yet": "아직 질문에 답할 준비가 되지 않음"
+ "not ready for questions yet": "아직 질문에 답할 준비가 되지 않음",
+ "Another language": "다른 언어",
+ "Check a recording transcript": "녹음 전사본 확인",
+ "Could not read it again: %@. The original and the reading shown are kept.": "다시 읽을 수 없습니다: %@. 원본과 표시된 판독 결과는 보존됩니다.",
+ "Possibly read in the wrong language": "잘못된 언어로 판독되었을 수 있음",
+ "Possibly wrong language": "잘못된 언어일 수 있음",
+ "Read again in %@": "%@(으)로 다시 읽기",
+ "Read again in %@. Compare the new reading with the original before you approve it.": "%@(으)로 다시 읽었습니다. 승인하기 전에 새 판독 결과를 원본과 비교하세요.",
+ "Read in: %@": "판독 언어: %@",
+ "Reads the same original again on this Mac in this language. The original and the reading shown are kept; the new reading is a new draft to compare.": "같은 원본을 이 Mac에서 이 언어로 다시 읽습니다. 원본과 표시된 판독 결과는 보존되며, 새 판독 결과는 비교할 새 초안이 됩니다.",
+ "The first reading looked like the wrong language, so the page was read again; it was read in %@. Compare it with the original.": "첫 판독 결과가 잘못된 언어로 보여 페이지를 다시 읽었습니다. %@(으)로 판독되었습니다. 원본과 비교하세요.",
+ "The recording's language was not stated, so it was transcribed in %@ (this Mac's language). If it is in another language, read it again in that language.": "녹음의 언어가 지정되지 않아 %@(이 Mac의 언어)(으)로 전사했습니다. 다른 언어라면 그 언어로 다시 읽으세요.",
+ "Transcribed in %@.": "%@(으)로 전사됨.",
+ "The app isn't ready yet; nothing was read again.": "앱이 아직 준비되지 않았습니다. 아무것도 다시 읽지 않았습니다."
 }

@@ -114,6 +114,11 @@ struct CaseScanReadingsSection: View {
                 defer { _ = SecureStaging.remove(resolved.cleanupDirectory) }
                 let data = try Data(contentsOf: resolved.snapshotURL, options: .mappedIfSafe)
                 return ScanReviewOriginal(data: Data(data), type: resolved.sourceType, fileName: resolved.identityURL.lastPathComponent)
+            },
+            caseLanguages: { caseID in await CaseDocumentAdder.readingLanguages(database: db, caseID: caseID) },
+            readAgain: { [weak appState] version, language in
+                guard let appState else { return String(localized: "The app isn't ready yet; nothing was read again.", bundle: L10n.bundle) }
+                return await appState.readAgain(sourceVersionID: version, inLanguage: language, caseID: caseID)
             })
         model.onOriginalShown = { version in
             await CaseAccessLog.note(db, caseID: caseID, kind: .originalOpened, subject: version, actor: InvestigatorProfile.name)
@@ -147,6 +152,11 @@ struct ScanReadingQueueRow: View {
             Text(row.documentName).lineLimit(1).truncationMode(.middle)
             Text(row.pageLabel).foregroundStyle(.secondary).monospacedDigit()
             Text(row.methodLabel).font(.caption).foregroundStyle(.secondary)
+            if row.possiblyWrongLanguage {
+                Label(String(localized: "Possibly wrong language", bundle: L10n.bundle), systemImage: "character.bubble")
+                    .font(.caption).foregroundStyle(.orange)
+                    .accessibilityIdentifier("case.scanReadings.wrongLanguage")
+            }
             Spacer()
             Text(row.state.label).font(.caption.weight(.semibold))
         }
@@ -190,7 +200,9 @@ struct ScanReadingReviewScreen: View {
     private var header: some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(String(localized: "Check a scan reading", bundle: L10n.bundle)).font(.title3.bold())
+                Text(model.selected?.isRecording == true
+                     ? String(localized: "Check a recording transcript", bundle: L10n.bundle)
+                     : String(localized: "Check a scan reading", bundle: L10n.bundle)).font(.title3.bold())
                 if let row = model.selected {
                     Text("\(row.documentName) · \(row.pageLabel)").font(.callout).foregroundStyle(.secondary).lineLimit(1)
                         .accessibilityIdentifier("scanReview.page")
@@ -281,6 +293,7 @@ struct ScanReadingReviewScreen: View {
                 Text(String(localized: "The reader returned no text for this page. Type the page's text from the original, or hold the page with a reason.", bundle: L10n.bundle))
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
+            languageBanner(row)
             if case .onHold(let reason) = row.state, !reason.isEmpty {
                 Text(String(localized: "On hold: \(reason)", bundle: L10n.bundle)).font(.caption).fixedSize(horizontal: false, vertical: true)
             }
@@ -311,6 +324,49 @@ struct ScanReadingReviewScreen: View {
             if !model.marks.isEmpty { marksList }
         }
         .padding(12)
+    }
+
+    /// D2 / D8 — what the reading was made in; "Possibly read in the wrong language" with "Read again in …".
+    @ViewBuilder
+    private func languageBanner(_ row: ScanReadingReviewModel.Row) -> some View {
+        let line = ScanReadingReviewModel.languageLine(row)
+        if row.possiblyWrongLanguage || line != nil {
+            VStack(alignment: .leading, spacing: 4) {
+                if row.possiblyWrongLanguage {
+                    Label(String(localized: "Possibly read in the wrong language", bundle: L10n.bundle), systemImage: "character.bubble")
+                        .font(.caption.weight(.semibold)).foregroundStyle(.orange)
+                        .accessibilityIdentifier("scanReview.wrongLanguage")
+                }
+                if let line {
+                    Text(line).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+                let choices = model.readAgainLanguages(row)
+                if row.possiblyWrongLanguage, model.canReadAgain, !closed, let first = choices.first {
+                    HStack(spacing: 8) {
+                        Button(String(localized: "Read again in \(EvidenceLanguage.languageName(first))", bundle: L10n.bundle)) {
+                            Task { await model.readAgain(in: first) }
+                        }
+                        .disabled(model.busy)
+                        .help(String(localized: "Reads the same original again on this Mac in this language. The original and the reading shown are kept; the new reading is a new draft to compare.", bundle: L10n.bundle))
+                        .accessibilityIdentifier("scanReview.readAgainIn")
+                        if choices.count > 1 {
+                            Menu(String(localized: "Another language", bundle: L10n.bundle)) {
+                                ForEach(choices.dropFirst(), id: \.self) { code in
+                                    Button(EvidenceLanguage.languageName(code)) { Task { await model.readAgain(in: code) } }
+                                }
+                            }
+                            .fixedSize()
+                            .disabled(model.busy)
+                        }
+                        if model.busy { ProgressView().controlSize(.small) }
+                    }
+                    .font(.caption)
+                }
+            }
+            .padding(6)
+            .background(RoundedRectangle(cornerRadius: 6).fill(.quaternary.opacity(0.4)))
+            .accessibilityElement(children: .contain)
+        }
     }
 
     @ViewBuilder

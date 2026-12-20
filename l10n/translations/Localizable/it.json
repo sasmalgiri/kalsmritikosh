@@ -7639,5 +7639,18 @@
  "search index could not be built": "impossibile creare l’indice di ricerca",
  "not searchable yet": "non ancora ricercabile",
  "not fully ready for questions": "non del tutto pronto per le domande",
- "not ready for questions yet": "non ancora pronto per le domande"
+ "not ready for questions yet": "non ancora pronto per le domande",
+ "Another language": "Altra lingua",
+ "Check a recording transcript": "Controlla la trascrizione di una registrazione",
+ "Could not read it again: %@. The original and the reading shown are kept.": "Impossibile rileggerlo: %@. L’originale e la lettura mostrata sono conservati.",
+ "Possibly read in the wrong language": "Forse letto nella lingua sbagliata",
+ "Possibly wrong language": "Forse lingua sbagliata",
+ "Read again in %@": "Rileggi in %@",
+ "Read again in %@. Compare the new reading with the original before you approve it.": "Riletto in %@. Confronta la nuova lettura con l’originale prima di approvarla.",
+ "Read in: %@": "Letto in: %@",
+ "Reads the same original again on this Mac in this language. The original and the reading shown are kept; the new reading is a new draft to compare.": "Rilegge lo stesso originale su questo Mac in questa lingua. L’originale e la lettura mostrata sono conservati; la nuova lettura è una nuova bozza da confrontare.",
+ "The first reading looked like the wrong language, so the page was read again; it was read in %@. Compare it with the original.": "La prima lettura sembrava nella lingua sbagliata, quindi la pagina è stata riletta; è stata letta in %@. Confrontala con l’originale.",
+ "The recording's language was not stated, so it was transcribed in %@ (this Mac's language). If it is in another language, read it again in that language.": "La lingua della registrazione non era indicata, quindi è stata trascritta in %@ (la lingua di questo Mac). Se è in un’altra lingua, rileggila in quella lingua.",
+ "Transcribed in %@.": "Trascritto in %@.",
+ "The app isn't ready yet; nothing was read again.": "L’app non è ancora pronta; non è stato riletto nulla."
 }

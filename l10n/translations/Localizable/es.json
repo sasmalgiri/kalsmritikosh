@@ -7639,5 +7639,18 @@
  "search index could not be built": "no se pudo crear el índice de búsqueda",
  "not searchable yet": "aún no se puede buscar",
  "not fully ready for questions": "aún no está del todo listo para preguntas",
- "not ready for questions yet": "aún no está listo para preguntas"
+ "not ready for questions yet": "aún no está listo para preguntas",
+ "Another language": "Otro idioma",
+ "Check a recording transcript": "Revisar la transcripción de una grabación",
+ "Could not read it again: %@. The original and the reading shown are kept.": "No se pudo volver a leer: %@. Se conservan el original y la lectura mostrada.",
+ "Possibly read in the wrong language": "Posiblemente leído en el idioma equivocado",
+ "Possibly wrong language": "Posible idioma equivocado",
+ "Read again in %@": "Volver a leer en %@",
+ "Read again in %@. Compare the new reading with the original before you approve it.": "Leído de nuevo en %@. Compare la nueva lectura con el original antes de aprobarla.",
+ "Read in: %@": "Leído en: %@",
+ "Reads the same original again on this Mac in this language. The original and the reading shown are kept; the new reading is a new draft to compare.": "Vuelve a leer el mismo original en este Mac en este idioma. Se conservan el original y la lectura mostrada; la nueva lectura es un nuevo borrador para comparar.",
+ "The first reading looked like the wrong language, so the page was read again; it was read in %@. Compare it with the original.": "La primera lectura parecía estar en el idioma equivocado, así que la página se leyó de nuevo; se leyó en %@. Compárela con el original.",
+ "The recording's language was not stated, so it was transcribed in %@ (this Mac's language). If it is in another language, read it again in that language.": "No se indicó el idioma de la grabación, así que se transcribió en %@ (el idioma de este Mac). Si está en otro idioma, vuelva a leerla en ese idioma.",
+ "Transcribed in %@.": "Transcrito en %@.",
+ "The app isn't ready yet; nothing was read again.": "La app aún no está lista; no se volvió a leer nada."
 }

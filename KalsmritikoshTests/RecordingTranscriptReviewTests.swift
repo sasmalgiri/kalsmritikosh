@@ -130,6 +130,9 @@ struct RecordingTranscriptReviewTests {
         #expect(row.revision?.method == .asr)
         #expect(row.state == .unverified)
         #expect(row.revision?.text.contains("सुनीता देवी") == true)
+        #expect(row.languageNote?.languages == ["hi-IN"])
+        #expect(row.languageNote?.languageKnown == true)
+        #expect(!row.possiblyWrongLanguage, "transcribed in the case's language: no warning")
 
         // Unapproved: the transcript is withheld from case text; approved: it is case text.
         let object = try #require(row.occurrence.objectID)
@@ -157,6 +160,13 @@ struct RecordingTranscriptReviewTests {
         #expect(snap.dimension(.transcription)?.state == .partial)
         let model = try await Self.model(run.rig)
         await model.load()
-        #expect(model.rows.contains { $0.occurrence.sourceVersionID == run.version && $0.occurrence.span.kind == .time })
+        let row = try #require(model.rows.first { $0.occurrence.sourceVersionID == run.version && $0.occurrence.span.kind == .time })
+        // The row says the language was not stated, offers "Read again in …" with the script's language first.
+        #expect(row.isRecording)
+        #expect(row.languageNote?.recording == true)
+        #expect(row.languageNote?.languageKnown == false)
+        #expect(row.possiblyWrongLanguage)
+        #expect(ScanReadingReviewModel.languageLine(row)?.isEmpty == false)
+        #expect(model.readAgainLanguages(row).first == "hi")
     }
 }

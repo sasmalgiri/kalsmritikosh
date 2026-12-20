@@ -55,6 +55,26 @@ extension AppState {
         }
     }
 
+    /// Format coverage D2 / D8 (2026-12-21) — "Read again in …" on a scan reading or recording transcript to check: the
+    /// language is confirmed for the source (E08), then the same original is read again on this Mac with that language
+    /// first (then the case's), scans and photos by Vision, recordings by transcription. The original and the earlier
+    /// reading are kept; the new reading becomes a new draft. Returns why not, or nil.
+    func readAgain(sourceVersionID: UUID, inLanguage language: String, caseID: UUID) async -> String? {
+        guard let ingest, let db = database else { return String(localized: "The app isn't ready yet; nothing was read again.", bundle: L10n.bundle) }
+        EvidenceLanguageStore.confirm(language, for: sourceVersionID)
+        let languages = [language] + (await CaseDocumentAdder.readingLanguages(database: db, caseID: caseID))
+        do {
+            try await ReadingLanguages.reading(in: languages) {
+                _ = try await ingest.ensureUpgrade(sourceVersionID: sourceVersionID, goal: .evidenceReady, execution: .foreground)
+                _ = try await ingest.reprocess(sourceVersionID: sourceVersionID, force: true)
+            }
+            return nil
+        } catch {
+            KalsmritikoshLog.app.error("Read again in a language failed: \(error.localizedDescription, privacy: .public)")
+            return String(localized: "Could not read it again: \(error.localizedDescription). The original and the reading shown are kept.", bundle: L10n.bundle)
+        }
+    }
+
     /// The files to read: each chosen file, and every regular file inside each chosen folder (recursively; hidden files and
     /// the insides of packages skipped), in a stable order.
     nonisolated static func expandingFolders(_ urls: [URL]) -> [URL] {

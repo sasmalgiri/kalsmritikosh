@@ -160,3 +160,66 @@ struct CaseReadingLanguageIntakeTests {
         #expect(langs.contains("hi-IN"), "the page records it was read in Hindi: \(langs)")
     }
 }
+
+/// D2 (c): the scan review row says "Possibly read in the wrong language" and "Read again in …" reads the page again in
+/// that language, as a new draft of the same page.
+@MainActor
+@Suite("D2 — the review row: possibly wrong language, Read again in …", .serialized)
+struct ScanReadingLanguageReviewTests {
+    @Test("A Japanese page read without a case language is flagged; Read again in Japanese gives a Japanese draft of the same page",
+          .enabled(if: FormatCorpus.visionReady, "Vision does not answer on this machine"))
+    func readAgainInLanguage() async throws {
+        let r = try await FormatCorpusTests.rig()
+        defer { try? FileManager.default.removeItem(at: r.dir) }
+        let input = r.dir.appendingPathComponent("in", isDirectory: true)
+        try FileManager.default.createDirectory(at: input, withIntermediateDirectories: true)
+        let url = input.appendingPathComponent("JP-photo-rotated-lowcontrast.jpg")
+        try FileManager.default.copyItem(at: FormatCorpus.folder.appendingPathComponent("JP-photo-rotated-lowcontrast.jpg"), to: url)
+        let coordinator = r.coordinator
+        // An English-only reader stands for a Mac whose languages are English and a case with no country.
+        _ = try await ReadingLanguages.reading(in: []) {
+            try await r.adder.add(caseID: r.caseID, urls: [url], actor: "Ada", at: Date()) { u in
+                let res = try await coordinator.ingest(fileAt: u, intent: .fullAvailable)
+                return (res.fileRecord.id, res.sourceVersionID, res.intakeOutcome)
+            }
+        }
+        let record = try #require(try await r.cases.fetch(caseID: r.caseID))
+        let scope = try await CaseRetrievalScopeResolver(evidence: EvidenceStore(database: r.db)).scope(for: record).authorizedSourceVersionIDs
+        let calls = LockedCount()
+        let model = ScanReadingReviewModel(caseID: r.caseID, actor: "Ada", database: r.db, scope: { _ in scope },
+                                           caseLanguages: { _ in [] },
+                                           readAgain: { version, language in
+            calls.add()
+            do {
+                try await ReadingLanguages.reading(in: [language]) {
+                    _ = try await coordinator.ensureUpgrade(sourceVersionID: version, goal: .evidenceReady, execution: .foreground)
+                    _ = try await coordinator.reprocess(sourceVersionID: version, force: true)
+                }
+                return nil
+            } catch { return "\(error)" }
+        })
+        await model.load()
+        let row = try #require(model.rows.first)
+        print("D2-ROW note=\(String(describing: row.languageNote)) text=\(row.revision?.text.prefix(80) ?? "")")
+        #expect(row.languageNote != nil, "the languages the page was read in are recorded")
+        #expect(row.possiblyWrongLanguage, "the review row says the reading may be in the wrong language")
+        let offered = model.readAgainLanguages(row)
+        #expect(offered.first == "ja", "the script of the text suggests Japanese first: \(offered)")
+        await model.select(row.id)
+        await model.readAgain(in: "ja")
+        #expect(calls.value == 1)
+        #expect(model.error == nil, "\(model.error ?? "")")
+        let again = try #require(model.rows.first { $0.id == row.id }, "the same page, a new draft")
+        print("D2-AGAIN note=\(String(describing: again.languageNote)) text=\(again.revision?.text.prefix(80) ?? "")")
+        #expect(again.languageNote?.languages.first == "ja-JP")
+        for key in ["JP-6613", "請求書", "佐藤花子"] { #expect(FormatCorpus.contains(again.revision?.text ?? "", key), "\(key)") }
+        #expect(model.notice != nil)
+    }
+}
+
+nonisolated final class LockedCount: @unchecked Sendable {
+    private let lock = NSLock()
+    private var n = 0
+    func add() { lock.lock(); n += 1; lock.unlock() }
+    var value: Int { lock.lock(); defer { lock.unlock() }; return n }
+}

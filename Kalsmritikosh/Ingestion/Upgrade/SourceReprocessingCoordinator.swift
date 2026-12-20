@@ -59,7 +59,9 @@ public nonisolated struct SourceReprocessingCoordinator: Sendable {
     }
 
     /// Parser-dependent, present dimensions whose stored producer version differs from `currentParserVersion`.
-    public func staleParserDimensions(sourceVersionID: UUID, currentParserVersion: String) async throws -> [SourceReadinessDimension] {
+    /// `force` (D2 / D8, a person's "Read again in …" / "Retry reading"): every parser dimension that was produced counts,
+    /// whatever version produced it — the same parser may read differently now (another reading language).
+    public func staleParserDimensions(sourceVersionID: UUID, currentParserVersion: String, force: Bool = false) async throws -> [SourceReadinessDimension] {
         let names = Self.parserDimensions.map { "'\($0.rawValue)'" }.joined(separator: ",")
         let rows = try await database.query("""
             SELECT dimension, producer_version, state FROM source_readiness_dimensions
@@ -69,7 +71,7 @@ public nonisolated struct SourceReprocessingCoordinator: Sendable {
             guard let dim = r.string(0).flatMap({ SourceReadinessDimension(rawValue: $0) }) else { return nil }
             let state = r.string(2) ?? ""
             guard state == "ready" || state == "partial" else { return nil }
-            return (r.string(1) != currentParserVersion) ? dim : nil
+            return (force || r.string(1) != currentParserVersion) ? dim : nil
         }.sorted { $0.ordinal < $1.ordinal }
     }
 
@@ -78,8 +80,8 @@ public nonisolated struct SourceReprocessingCoordinator: Sendable {
     /// unchanged for the same bytes). Custody + search readiness + unrelated work are preserved.
     /// Up-to-date → no-op. Throws `sourceBytesChanged` / `sourceUnavailable` for a changed/missing source.
     @discardableResult
-    public func reprocess(sourceVersionID: UUID, currentParserVersion: String, at now: Date) async throws -> Outcome {
-        let stale = try await staleParserDimensions(sourceVersionID: sourceVersionID, currentParserVersion: currentParserVersion)
+    public func reprocess(sourceVersionID: UUID, currentParserVersion: String, at now: Date, force: Bool = false) async throws -> Outcome {
+        let stale = try await staleParserDimensions(sourceVersionID: sourceVersionID, currentParserVersion: currentParserVersion, force: force)
         guard !stale.isEmpty else { return .upToDate }
 
         // §18/§40 — re-verify the EXACT bytes before touching anything. A changed / missing referenced

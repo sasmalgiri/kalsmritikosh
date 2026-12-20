@@ -74,7 +74,19 @@ final class ScanReadingReviewModel {
         var outcome: TranscriptionPageOutcome? = nil
         /// Copies received against the page's better-copy request (newest first).
         var receivedCopies: [TranscriptionDraftReader.ReceivedCopy] = []
+        /// D2 / D8 — what the reading was made in (nil: not recorded).
+        var languageNote: TranscriptionLanguageNote? = nil
         var id: UUID { occurrence.id }
+        /// A recording's transcript piece (else a page).
+        var isRecording: Bool { occurrence.span.kind == .time }
+        /// D2 / D8 — "Possibly read in the wrong language": the wrong-language re-read ran, the reading still looks wrong,
+        /// a recording was transcribed in a language nobody stated, or the text holds a script none of its languages writes.
+        var possiblyWrongLanguage: Bool {
+            if languageNote?.possiblyWrong == true { return true }
+            guard let note = languageNote, !note.languages.isEmpty, let text = revision?.text,
+                  let script = ReadingLanguages.scriptLanguage(of: text) else { return false }
+            return !note.languages.contains { ScanReadingReviewModel.sameLanguage($0, script) }
+        }
 
         var pageLabel: String { ScanReadingReviewModel.spanLabel(occurrence.span) }
         var methodLabel: String { ScanReadingReviewModel.methodLabel(revision?.method) }
@@ -91,6 +103,13 @@ final class ScanReadingReviewModel {
     private let original: (@Sendable (UUID) async throws -> ScanReviewOriginal)?
     /// Called once per original shown (the case's access log).
     var onOriginalShown: ((UUID) async -> Void)?
+    /// D2 / D8 — the case's reading languages (its country's), offered first by "Read again in …".
+    private let caseLanguages: (@Sendable (UUID) async -> [String])?
+    /// D2 / D8 — read a source version again with a language first; returns why not (nil: read again).
+    private let readAgainAction: (@Sendable (UUID, String) async -> String?)?
+    private(set) var caseReadingLanguages: [String] = []
+    /// "Read again in …" is offered (the screen was given a way to read again).
+    var canReadAgain: Bool { readAgainAction != nil }
 
     private(set) var rows: [Row] = []
     private(set) var loaded = false
@@ -153,7 +172,11 @@ final class ScanReadingReviewModel {
 
     init(caseID: UUID, actor: String, database: Database,
          scope: (@Sendable (UUID) async throws -> Set<UUID>)? = nil,
-         original: (@Sendable (UUID) async throws -> ScanReviewOriginal)? = nil) {
+         original: (@Sendable (UUID) async throws -> ScanReviewOriginal)? = nil,
+         caseLanguages: (@Sendable (UUID) async -> [String])? = nil,
+         readAgain: (@Sendable (UUID, String) async -> String?)? = nil) {
+        self.caseLanguages = caseLanguages
+        self.readAgainAction = readAgain
         self.caseID = caseID
         self.actor = actor
         self.review = TranscriptionReviewRepository(database: database)
@@ -223,6 +246,13 @@ final class ScanReadingReviewModel {
                 out.append(Row(occurrence: item.occurrence, revision: item.newestRevision, state: state, documentName: name, outcome: outcome,
                                receivedCopies: outcome?.kind == .betterCopyRequested ? copies[item.occurrence.id] ?? [] : []))
             }
+            do {
+                let notes = try await drafts.languageNotes(caseID: caseID, occurrences: out.map(\.occurrence), actor: actor)
+                for i in out.indices { out[i].languageNote = notes[out[i].id] }
+            } catch {
+                KalsmritikoshLog.ui.error("Scan review: reading languages unreadable: \(String(describing: error), privacy: .public)")
+            }
+            if let caseLanguages { caseReadingLanguages = await caseLanguages(caseID) }
             rows = out
             loadError = nil
         } catch {
@@ -434,6 +464,76 @@ final class ScanReadingReviewModel {
             return String(localized: "Better copy of \(row.documentName), page \(Int(span.start)) — the scan is unreadable", bundle: L10n.bundle)
         }
         return String(localized: "Better copy of \(row.documentName), \(row.pageLabel) — the scan is unreadable", bundle: L10n.bundle)
+    }
+
+    // MARK: Reading language (D2 / D8)
+
+    /// Two language codes name the same language ("hi-IN" and "hi"; "zh-Hans" and "zh-Hant" differ).
+    nonisolated static func sameLanguage(_ a: String, _ b: String) -> Bool {
+        let ba = ReadingLanguages.base(a), bb = ReadingLanguages.base(b)
+        guard ba == bb else { return false }
+        guard ba == "zh" else { return true }
+        return (ReadingLanguages.scriptCode(a) ?? "Hans") == (ReadingLanguages.scriptCode(b) ?? "Hans")
+    }
+
+    /// A reading language as a person's choice ("hi-Deva-IN" → "hi"; "zh-Hant-TW" → "zh-Hant").
+    nonisolated static func choiceCode(_ code: String) -> String {
+        let b = ReadingLanguages.base(code)
+        return b == "zh" ? "zh-" + (ReadingLanguages.scriptCode(code) ?? "Hans") : b
+    }
+
+    /// The languages "Read again in …" offers for a row: the one its text's script suggests, the case's, then the common
+    /// ones — never one it was already read in.
+    func readAgainLanguages(_ row: Row) -> [String] {
+        var out: [String] = []
+        let used = row.languageNote?.languages ?? []
+        func add(_ code: String) {
+            let c = Self.choiceCode(code)
+            guard !out.contains(c), !used.contains(where: { Self.sameLanguage($0, c) }) else { return }
+            out.append(c)
+        }
+        if let text = row.revision?.text, let s = ReadingLanguages.scriptLanguage(of: text) { add(s) }
+        for l in caseReadingLanguages { add(l) }
+        for l in CaseEvidenceLanguageSection.offered { add(l) }
+        return out
+    }
+
+    /// The languages a row was read in, by name ("Hindi, English").
+    static func languageNames(_ codes: [String]) -> String {
+        codes.map(EvidenceLanguage.languageName).joined(separator: ", ")
+    }
+
+    /// The row's language line: what it was read in and why it may be wrong.
+    static func languageLine(_ row: Row) -> String? {
+        guard let note = row.languageNote else { return nil }
+        let names = languageNames(note.languages)
+        if note.recording {
+            return note.languageKnown
+                ? String(localized: "Transcribed in \(names).", bundle: L10n.bundle)
+                : String(localized: "The recording's language was not stated, so it was transcribed in \(names) (this Mac's language). If it is in another language, read it again in that language.", bundle: L10n.bundle)
+        }
+        if note.retried && !note.suspect {
+            return String(localized: "The first reading looked like the wrong language, so the page was read again; it was read in \(names). Compare it with the original.", bundle: L10n.bundle)
+        }
+        return names.isEmpty ? nil : String(localized: "Read in: \(names)", bundle: L10n.bundle)
+    }
+
+    /// "Read again in …": the source read again on this Mac with `language` first (the language is also confirmed for the
+    /// source), then the queue is read again; the new reading is a new draft of the same page or piece.
+    func readAgain(in language: String) async {
+        guard let row = selected, let readAgainAction else { return }
+        busy = true
+        error = nil
+        notice = nil
+        let why = await readAgainAction(row.occurrence.sourceVersionID, language)
+        busy = false
+        if let why {
+            error = why
+            return
+        }
+        await load(register: true)
+        await select(row.id)
+        notice = String(localized: "Read again in \(EvidenceLanguage.languageName(language)). Compare the new reading with the original before you approve it.", bundle: L10n.bundle)
     }
 
     // MARK: Region marking

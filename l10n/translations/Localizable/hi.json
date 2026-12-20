@@ -7639,5 +7639,18 @@
  "search index could not be built": "खोज सूचकांक नहीं बन सका",
  "not searchable yet": "अभी खोजने योग्य नहीं",
  "not fully ready for questions": "प्रश्नों के लिए पूरी तरह तैयार नहीं",
- "not ready for questions yet": "अभी प्रश्नों के लिए तैयार नहीं"
+ "not ready for questions yet": "अभी प्रश्नों के लिए तैयार नहीं",
+ "Another language": "दूसरी भाषा",
+ "Check a recording transcript": "रिकॉर्डिंग का प्रतिलेख जाँचें",
+ "Could not read it again: %@. The original and the reading shown are kept.": "फिर से नहीं पढ़ा जा सका: %@। मूल और दिखाया गया पाठ सुरक्षित रखे गए हैं।",
+ "Possibly read in the wrong language": "संभवतः गलत भाषा में पढ़ा गया",
+ "Possibly wrong language": "संभवतः गलत भाषा",
+ "Read again in %@": "%@ में फिर से पढ़ें",
+ "Read again in %@. Compare the new reading with the original before you approve it.": "%@ में फिर से पढ़ा गया। स्वीकृत करने से पहले नए पाठ की तुलना मूल से करें।",
+ "Read in: %@": "पढ़ा गया: %@",
+ "Reads the same original again on this Mac in this language. The original and the reading shown are kept; the new reading is a new draft to compare.": "इसी मूल को इस Mac पर इस भाषा में फिर से पढ़ता है। मूल और दिखाया गया पाठ सुरक्षित रहते हैं; नया पाठ तुलना के लिए एक नया मसौदा है।",
+ "The first reading looked like the wrong language, so the page was read again; it was read in %@. Compare it with the original.": "पहला पाठ गलत भाषा में लगा, इसलिए पृष्ठ फिर से पढ़ा गया; इसे %@ में पढ़ा गया। इसकी तुलना मूल से करें।",
+ "The recording's language was not stated, so it was transcribed in %@ (this Mac's language). If it is in another language, read it again in that language.": "रिकॉर्डिंग की भाषा नहीं बताई गई थी, इसलिए इसे %@ (इस Mac की भाषा) में लिखा गया। यदि यह किसी दूसरी भाषा में है, तो इसे उस भाषा में फिर से पढ़ें।",
+ "Transcribed in %@.": "%@ में प्रतिलेखित।",
+ "The app isn't ready yet; nothing was read again.": "ऐप अभी तैयार नहीं है; कुछ भी फिर से नहीं पढ़ा गया।"
 }

@@ -7219,5 +7219,18 @@
  "search index could not be built": "検索インデックスを作成できませんでした",
  "not searchable yet": "まだ検索できません",
  "not fully ready for questions": "質問への回答の準備が完全ではありません",
- "not ready for questions yet": "まだ質問に回答できる状態ではありません"
+ "not ready for questions yet": "まだ質問に回答できる状態ではありません",
+ "Another language": "別の言語",
+ "Check a recording transcript": "録音の書き起こしを確認",
+ "Could not read it again: %@. The original and the reading shown are kept.": "もう一度読み取れませんでした: %@。原本と表示中の読み取り結果は保持されます。",
+ "Possibly read in the wrong language": "誤った言語で読み取られた可能性があります",
+ "Possibly wrong language": "言語が誤っている可能性",
+ "Read again in %@": "%@で読み直す",
+ "Read again in %@. Compare the new reading with the original before you approve it.": "%@で読み直しました。承認する前に、新しい読み取り結果を原本と照合してください。",
+ "Read in: %@": "読み取り言語: %@",
+ "Reads the same original again on this Mac in this language. The original and the reading shown are kept; the new reading is a new draft to compare.": "同じ原本をこのMacでこの言語で読み直します。原本と表示中の読み取り結果は保持され、新しい読み取り結果は比較用の新しい下書きになります。",
+ "The first reading looked like the wrong language, so the page was read again; it was read in %@. Compare it with the original.": "最初の読み取り結果が誤った言語のように見えたため、ページを読み直しました（%@で読み取り）。原本と照合してください。",
+ "The recording's language was not stated, so it was transcribed in %@ (this Mac's language). If it is in another language, read it again in that language.": "録音の言語が指定されていなかったため、%@（このMacの言語）で書き起こしました。別の言語の場合は、その言語で読み直してください。",
+ "Transcribed in %@.": "%@で書き起こし済み。",
+ "The app isn't ready yet; nothing was read again.": "アプリの準備がまだできていません。何も読み直していません。"
 }

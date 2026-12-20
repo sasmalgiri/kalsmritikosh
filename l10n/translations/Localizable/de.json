@@ -7639,5 +7639,18 @@
  "search index could not be built": "Suchindex konnte nicht erstellt werden",
  "not searchable yet": "noch nicht durchsuchbar",
  "not fully ready for questions": "noch nicht vollständig für Fragen bereit",
- "not ready for questions yet": "noch nicht für Fragen bereit"
+ "not ready for questions yet": "noch nicht für Fragen bereit",
+ "Another language": "Andere Sprache",
+ "Check a recording transcript": "Aufnahme-Transkript prüfen",
+ "Could not read it again: %@. The original and the reading shown are kept.": "Konnte nicht erneut gelesen werden: %@. Das Original und die angezeigte Lesung bleiben erhalten.",
+ "Possibly read in the wrong language": "Möglicherweise in der falschen Sprache gelesen",
+ "Possibly wrong language": "Möglicherweise falsche Sprache",
+ "Read again in %@": "Erneut lesen auf %@",
+ "Read again in %@. Compare the new reading with the original before you approve it.": "Erneut auf %@ gelesen. Vergleichen Sie die neue Lesung mit dem Original, bevor Sie sie freigeben.",
+ "Read in: %@": "Gelesen auf: %@",
+ "Reads the same original again on this Mac in this language. The original and the reading shown are kept; the new reading is a new draft to compare.": "Liest dasselbe Original auf diesem Mac erneut in dieser Sprache. Das Original und die angezeigte Lesung bleiben erhalten; die neue Lesung ist ein neuer Entwurf zum Vergleichen.",
+ "The first reading looked like the wrong language, so the page was read again; it was read in %@. Compare it with the original.": "Die erste Lesung schien in der falschen Sprache zu sein, daher wurde die Seite erneut gelesen; sie wurde auf %@ gelesen. Vergleichen Sie sie mit dem Original.",
+ "The recording's language was not stated, so it was transcribed in %@ (this Mac's language). If it is in another language, read it again in that language.": "Die Sprache der Aufnahme war nicht angegeben, daher wurde sie auf %@ transkribiert (die Sprache dieses Macs). Ist sie in einer anderen Sprache, lesen Sie sie in dieser Sprache erneut.",
+ "Transcribed in %@.": "Transkribiert auf %@.",
+ "The app isn't ready yet; nothing was read again.": "Die App ist noch nicht bereit; nichts wurde erneut gelesen."
 }

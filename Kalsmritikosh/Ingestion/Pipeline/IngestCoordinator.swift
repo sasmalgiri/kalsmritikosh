@@ -646,7 +646,9 @@ public actor IngestCoordinator {
     /// structural upgrade. Custody + search readiness + unrelated accepted work are preserved; an
     /// up-to-date version is a no-op.
     @discardableResult
-    public func reprocess(sourceVersionID: UUID, execution: SourceUpgradeExecutionMode = .foreground) async throws -> SourceReprocessingCoordinator.Outcome {
+    /// `force` (D2 / D8, 2026-12-21): a person asked to read the source again (another reading language, a retry) — it is
+    /// re-parsed even when its parser version is current, and the new reading replaces the old only when it differs.
+    public func reprocess(sourceVersionID: UUID, execution: SourceUpgradeExecutionMode = .foreground, force: Bool = false) async throws -> SourceReprocessingCoordinator.Outcome {
         guard let reprocessing, let db = upgradeDatabase else { return .upToDate }
         guard let typeRaw = try await db.query("SELECT detected_type FROM source_versions WHERE id = ? LIMIT 1;", [.uuid(sourceVersionID)]).first?.string(0) else {
             throw SourceUpgradeError.sourceVersionMissing(sourceVersionID)
@@ -654,7 +656,7 @@ public actor IngestCoordinator {
         let type = SourceType(rawValue: typeRaw) ?? .unknown
         let parserVersion = universalExecutor.registry.plugin(for: type)?.pluginVersion ?? "1"
         _ = execution   // reprocessing runs synchronously: bytes verified, re-parsed, activated if changed, re-stamped
-        return try await reprocessing.reprocess(sourceVersionID: sourceVersionID, currentParserVersion: parserVersion, at: Date())
+        return try await reprocessing.reprocess(sourceVersionID: sourceVersionID, currentParserVersion: parserVersion, at: Date(), force: force)
     }
 
     /// Unified path SRC-11 / IN-24 (owner 2026-11-22, round 2) — not tested yet. Source versions whose structure was made by

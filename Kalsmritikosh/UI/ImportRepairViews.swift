@@ -35,9 +35,14 @@ extension CaseFileModel {
         busy = true
         Task {
             defer { busy = false }
+            // D2 / D8 — read again in the language confirmed for this source (E08), then the case's reading languages.
+            var languages = EvidenceLanguageStore.confirmed(version).map { [$0] } ?? []
+            if let db = app.database { languages += await CaseDocumentAdder.readingLanguages(database: db, caseID: caseID) }
             do {
-                _ = try await ingest.ensureUpgrade(sourceVersionID: version, goal: .evidenceReady, execution: .foreground)
-                _ = try await ingest.reprocess(sourceVersionID: version)
+                try await ReadingLanguages.reading(in: languages) {
+                    _ = try await ingest.ensureUpgrade(sourceVersionID: version, goal: .evidenceReady, execution: .foreground)
+                    _ = try await ingest.reprocess(sourceVersionID: version, force: true)
+                }
             } catch {
                 KalsmritikoshLog.ui.error("Repair: reading again failed: \(error.localizedDescription, privacy: .public)")
                 repairNotice = String(format: CaseContextText.text("repair.retry.failed", "Could not read it again: %@. The original and everything read before are kept."),

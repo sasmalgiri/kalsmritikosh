@@ -208,6 +208,28 @@ public nonisolated struct TranscriptionLineRegion: Sendable, Hashable, Identifia
     }
 }
 
+/// Format coverage D2 / D8 (2026-12-21) — what one occurrence's machine reading was made in (from its evidence blocks).
+public nonisolated struct TranscriptionLanguageNote: Sendable, Hashable {
+    /// The languages it was read or transcribed in (Vision / speech codes), the main one first.
+    public let languages: [String]
+    /// The first reading looked read in the wrong language and the page was read again in other scripts.
+    public let retried: Bool
+    /// The reading kept still looks read in the wrong language.
+    public let suspect: Bool
+    /// A recording's transcript (else a page's reading).
+    public let recording: Bool
+    /// A recording: the language came from the case or the person, not only this Mac's.
+    public let languageKnown: Bool
+
+    public init(languages: [String], retried: Bool, suspect: Bool, recording: Bool, languageKnown: Bool) {
+        self.languages = languages; self.retried = retried; self.suspect = suspect; self.recording = recording; self.languageKnown = languageKnown
+    }
+
+    /// Show "Possibly read in the wrong language": the re-read ran, the reading still looks wrong, or a recording was
+    /// transcribed in a language nobody stated.
+    public var possiblyWrong: Bool { retried || suspect || (recording && !languageKnown) }
+}
+
 /// What a hold decision recorded beyond its reason (v238).
 public nonisolated enum TranscriptionPageOutcomeKind: String, Sendable, Codable {
     case noReadableText, betterCopyRequested
@@ -1058,6 +1080,58 @@ public final class TranscriptionDraftReader: Sendable {
                 out.append(TranscriptionLineRegion(id: id, text: text, box: b, space: .normalizedBottomLeft))
             } else if let b = box(4) {
                 out.append(TranscriptionLineRegion(id: id, text: text, box: b, space: .pagePointsBottomLeft))
+            }
+        }
+        return out
+    }
+
+    /// Format coverage D2 / D8 (2026-12-21) — what each occurrence's machine reading was made in, from its blocks: the
+    /// languages a page was read in (and whether a wrong-language re-read ran or the reading still looks wrong), or the
+    /// language a recording piece was transcribed in and whether it was known. Occurrences with no such record are left
+    /// out. Reviewer-only.
+    public func languageNotes(caseID: UUID, occurrences: [TranscriptionOccurrence], actor: String?) async throws -> [UUID: TranscriptionLanguageNote] {
+        try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .review)
+        var out: [UUID: TranscriptionLanguageNote] = [:]
+        var byObject: [UUID: [TranscriptionOccurrence]] = [:]
+        for o in occurrences where o.caseID == caseID { if let object = o.objectID { byObject[object, default: []].append(o) } }
+        for (object, occs) in byObject {
+            let rows = try await database.query("""
+                SELECT b.extraction_method,
+                       COALESCE(CASE WHEN json_valid(b.locator) THEN CAST(json_extract(b.locator, '$.page') AS INTEGER) END, 1),
+                       CASE WHEN json_valid(b.locator) THEN CAST(json_extract(b.locator, '$.transcriptStart') AS REAL) END,
+                       CASE WHEN json_valid(b.attributes) THEN json_extract(b.attributes, '$.\(OCRLanguageReport.languagesKey)') END,
+                       CASE WHEN json_valid(b.attributes) THEN json_extract(b.attributes, '$.\(OCRLanguageReport.retriedKey)') END,
+                       CASE WHEN json_valid(b.attributes) THEN json_extract(b.attributes, '$.\(OCRLanguageReport.suspectKey)') END,
+                       b.language,
+                       CASE WHEN json_valid(b.attributes) THEN json_extract(b.attributes, '$.\(TranscriptHandOff.languageKnownKey)') END
+                FROM evidence_blocks b JOIN evidence_block_objects o ON o.evidence_block_id = b.id
+                WHERE o.knowledge_object_id = ? AND b.superseded_by_run IS NULL AND b.extraction_method IN ('ocr','vision','asr')
+                ORDER BY b.ordinal, b.rowid;
+                """, [.uuid(object)])
+            for occ in occs {
+                var languages: [String] = []
+                var retried = false, suspect = false, recording = false, known = true, any = false
+                for r in rows {
+                    let speech = r.string(0) == "asr"
+                    if occ.span.kind == .time {
+                        guard speech, let t = r.double(2), t >= occ.span.start, t < max(occ.span.end, occ.span.start + 0.001) else { continue }
+                        recording = true
+                        if let l = r.string(6), !languages.contains(l) { languages.append(l) }
+                        if r.int(7) != 1 { known = false }
+                        any = true
+                    } else {
+                        guard !speech, occ.span.pages.contains(Int(r.int(1) ?? 1)) else { continue }
+                        if let raw = r.string(3), let list = try? JSONDecoder().decode([String].self, from: Data(raw.utf8)) {
+                            for l in list where !languages.contains(l) { languages.append(l) }
+                            any = true
+                        }
+                        if r.int(4) == 1 { retried = true }
+                        if r.int(5) == 1 { suspect = true }
+                    }
+                }
+                guard any else { continue }
+                out[occ.id] = TranscriptionLanguageNote(languages: languages, retried: retried, suspect: suspect,
+                                                        recording: recording, languageKnown: recording ? known : true)
             }
         }
         return out

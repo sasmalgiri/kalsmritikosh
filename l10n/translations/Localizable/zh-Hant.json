@@ -7219,5 +7219,18 @@
  "search index could not be built": "無法建立搜尋索引",
  "not searchable yet": "尚不可搜尋",
  "not fully ready for questions": "尚未完全準備好回答問題",
- "not ready for questions yet": "尚未準備好回答問題"
+ "not ready for questions yet": "尚未準備好回答問題",
+ "Another language": "其他語言",
+ "Check a recording transcript": "檢查錄音逐字稿",
+ "Could not read it again: %@. The original and the reading shown are kept.": "無法重新讀取：%@。原件和目前顯示的讀取結果均保留。",
+ "Possibly read in the wrong language": "可能以錯誤的語言讀取",
+ "Possibly wrong language": "可能語言錯誤",
+ "Read again in %@": "以%@重新讀取",
+ "Read again in %@. Compare the new reading with the original before you approve it.": "已以%@重新讀取。核准前請將新的讀取結果與原件對照。",
+ "Read in: %@": "讀取語言：%@",
+ "Reads the same original again on this Mac in this language. The original and the reading shown are kept; the new reading is a new draft to compare.": "在這台 Mac 上以此語言重新讀取同一原件。原件和目前顯示的讀取結果均保留；新的讀取結果是供對照的新草稿。",
+ "The first reading looked like the wrong language, so the page was read again; it was read in %@. Compare it with the original.": "第一次讀取看起來語言有誤，因此重新讀取了該頁；以%@讀取。請與原件對照。",
+ "The recording's language was not stated, so it was transcribed in %@ (this Mac's language). If it is in another language, read it again in that language.": "未註明錄音的語言，因此以%@（這台 Mac 的語言）轉寫。如果是其他語言，請以該語言重新讀取。",
+ "Transcribed in %@.": "已以%@轉寫。",
+ "The app isn't ready yet; nothing was read again.": "App 尚未就緒；沒有重新讀取任何內容。"
 }
