@@ -1627,5 +1627,6 @@
  "transcription.error.sourceChanged": "L’originale è cambiato da quando l’hai confrontato. Confronta di nuovo la lettura con l’originale attuale.",
  "transcription.error.sourceMissing": "L’originale non è più nel registro, quindi la lettura non può essere approvata.",
  "transcription.error.stale": "Qualcuno ha deciso su questa pagina da quando l’hai aperta. Rivedi di nuovo la lettura attuale.",
- "transcription.error.unresolved": "Risolvi prima i segni rimasti su questa pagina (%lld)."
+ "transcription.error.unresolved": "Risolvi prima i segni rimasti su questa pagina (%lld).",
+ "transcription.error.caseClosed": "Questo caso è chiuso. Non è stato richiesto né deciso nulla."
 }

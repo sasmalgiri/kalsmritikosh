@@ -1627,5 +1627,6 @@
  "transcription.error.sourceChanged": "Das Original hat sich geändert, seit Sie es verglichen haben. Vergleichen Sie die Lesung erneut mit dem aktuellen Original.",
  "transcription.error.sourceMissing": "Das Original ist nicht mehr im Register, daher kann die Lesung nicht genehmigt werden.",
  "transcription.error.stale": "Jemand hat über diese Seite entschieden, seit Sie sie geöffnet haben. Prüfen Sie die aktuelle Lesung erneut.",
- "transcription.error.unresolved": "Klären Sie zuerst die auf dieser Seite verbliebenen Markierungen (%lld)."
+ "transcription.error.unresolved": "Klären Sie zuerst die auf dieser Seite verbliebenen Markierungen (%lld).",
+ "transcription.error.caseClosed": "Dieser Fall ist abgeschlossen. Es wurde nichts angefordert oder entschieden."
 }

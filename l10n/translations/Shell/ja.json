@@ -1538,5 +1538,6 @@
  "transcription.error.sourceChanged": "照合後に原本が変更されました。読み取りを現在の原本ともう一度照合してください。",
  "transcription.error.sourceMissing": "原本が台帳にもうないため、読み取りを承認できません。",
  "transcription.error.stale": "このページを開いた後、別の人が判断しました。現在の読み取りをもう一度レビューしてください。",
- "transcription.error.unresolved": "先にこのページに残っているマークを解決してください（%lld）。"
+ "transcription.error.unresolved": "先にこのページに残っているマークを解決してください（%lld）。",
+ "transcription.error.caseClosed": "この案件は終了しています。何も依頼・決定されていません。"
 }

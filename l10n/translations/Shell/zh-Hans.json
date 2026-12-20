@@ -1538,5 +1538,6 @@
  "transcription.error.sourceChanged": "您比对后原件已更改。请将读取结果与当前原件重新比对。",
  "transcription.error.sourceMissing": "原件已不在记录库中，因此无法批准该读取结果。",
  "transcription.error.stale": "自您打开此页后，已有人对其作出决定。请重新审阅当前的读取结果。",
- "transcription.error.unresolved": "请先处理此页上遗留的标记（%lld）。"
+ "transcription.error.unresolved": "请先处理此页上遗留的标记（%lld）。",
+ "transcription.error.caseClosed": "此案件已结案。未提出任何请求，也未作出任何决定。"
 }

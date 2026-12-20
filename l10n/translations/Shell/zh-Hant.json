@@ -1538,5 +1538,6 @@
  "transcription.error.sourceChanged": "您比對後原件已變更。請將讀取結果與目前原件重新比對。",
  "transcription.error.sourceMissing": "原件已不在紀錄庫中，因此無法核准該讀取結果。",
  "transcription.error.stale": "自您開啟此頁後，已有人對其作出決定。請重新審閱目前的讀取結果。",
- "transcription.error.unresolved": "請先處理此頁上遺留的標記（%lld）。"
+ "transcription.error.unresolved": "請先處理此頁上遺留的標記（%lld）。",
+ "transcription.error.caseClosed": "此案件已結案。未提出任何請求，也未作出任何決定。"
 }

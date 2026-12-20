@@ -106102,6 +106102,78 @@
         }
       }
     },
+    "transcription.error.caseClosed" : {
+      "comment" : "Scan review: a better copy cannot be requested in a closed case.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dieser Fall ist abgeschlossen. Es wurde nichts angefordert oder entschieden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This case is closed. Nothing was requested or decided."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este caso está cerrado. No se solicitó ni se decidió nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette affaire est close. Rien n’a été demandé ni décidé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "यह केस बंद है। कुछ भी माँगा या तय नहीं किया गया।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Questo caso è chiuso. Non è stato richiesto né deciso nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この案件は終了しています。何も依頼・決定されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 사건은 종결되었습니다. 아무것도 요청되거나 결정되지 않았습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este caso está encerrado. Nada foi solicitado nem decidido."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此案件已结案。未提出任何请求，也未作出任何决定。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此案件已結案。未提出任何請求，也未作出任何決定。"
+          }
+        }
+      }
+    },
     "transcription.error.empty" : {
       "comment" : "Scan review: an empty reading cannot be approved as text.",
       "extractionState" : "extracted_with_value",

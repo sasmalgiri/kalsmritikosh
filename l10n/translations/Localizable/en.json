@@ -1402,5 +1402,9 @@
  "and %lld more — open Review next to go through them all.": {
   "one": "and %lld more — open Review next to go through them all.",
   "other": "and %lld more — open Review next to go through them all."
+ },
+ "%lld pages checked: no readable text (not used in the case).": {
+  "one": "%lld page checked: no readable text (not used in the case).",
+  "other": "%lld pages checked: no readable text (not used in the case)."
  }
 }

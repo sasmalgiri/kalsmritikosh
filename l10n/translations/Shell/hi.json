@@ -1627,5 +1627,6 @@
  "transcription.error.sourceChanged": "आपके मिलान के बाद मूल बदल गया है। रीडिंग को वर्तमान मूल से फिर से मिलाएँ।",
  "transcription.error.sourceMissing": "मूल अब रिकॉर्ड में नहीं है, इसलिए रीडिंग अनुमोदित नहीं की जा सकती।",
  "transcription.error.stale": "आपके खोलने के बाद किसी ने इस पृष्ठ पर निर्णय ले लिया है। वर्तमान रीडिंग की फिर से समीक्षा करें।",
- "transcription.error.unresolved": "पहले इस पृष्ठ पर बचे चिह्नों को हल करें (%lld)।"
+ "transcription.error.unresolved": "पहले इस पृष्ठ पर बचे चिह्नों को हल करें (%lld)।",
+ "transcription.error.caseClosed": "यह केस बंद है। कुछ भी माँगा या तय नहीं किया गया।"
 }

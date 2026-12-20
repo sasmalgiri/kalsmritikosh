@@ -1538,5 +1538,6 @@
  "transcription.error.sourceChanged": "비교한 이후 원본이 변경되었습니다. 판독을 현재 원본과 다시 비교하세요.",
  "transcription.error.sourceMissing": "원본이 더 이상 원장에 없어 판독을 승인할 수 없습니다.",
  "transcription.error.stale": "이 페이지를 연 이후 다른 사람이 결정했습니다. 현재 판독을 다시 검토하세요.",
- "transcription.error.unresolved": "먼저 이 페이지에 남은 표시를 해결하세요(%lld)."
+ "transcription.error.unresolved": "먼저 이 페이지에 남은 표시를 해결하세요(%lld).",
+ "transcription.error.caseClosed": "이 사건은 종결되었습니다. 아무것도 요청되거나 결정되지 않았습니다."
 }
