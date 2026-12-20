@@ -2654,7 +2654,7 @@ struct CaseChronologyTab: View {
     }
 
     static func eventDate(_ e: StudioCaseEvent) -> String {
-        let day = ExportDateStyle.day(e.date)
+        let day = ExportDateStyle.day(e.date, zone: e.zone())   // D9: in the document's own zone when it states one
         return e.isUncertain ? "about " + day : day
     }
 
@@ -2662,7 +2662,8 @@ struct CaseChronologyTab: View {
         let caseID = model.caseID, actor = model.actor
         model.run(appState) { svc in
             _ = try await PassageChronology.add(caseID: caseID, objectID: ref.objectID, sourceVersionID: ref.sourceVersionID, quote: quote,
-                                                text: e.title, eventDate: e.date, datePrecision: e.precision, caseFiles: svc, actor: actor)
+                                                text: e.title, eventDate: e.date, datePrecision: e.precision, timeZoneID: e.timeZoneID,
+                                                caseFiles: svc, actor: actor)
         }
     }
 

@@ -25,11 +25,20 @@ struct NewCaseDraft: Equatable {
     /// Labels of another profession whose values the person chose to keep.
     private(set) var keptLabels: Set<String> = []
 
-    /// A new draft: the usual profile's profession, assignment and subject, as before — until the person changes them.
+    /// A new draft: the usual profile's profession, assignment and subject, as before — until the person changes them. The
+    /// country is the person's CONFIRMED usual country, else "not stated" (D9, nine-persona run 2026-12-19: every case
+    /// created with ⇧⌘N and a title took this Mac's region — India — as its legal country: an English contract case got
+    /// the Indian court-linked procedure and a Canadian "$2.1 million" was grouped "21,00,000"). This Mac's region is only
+    /// offered in the sheet, never applied unseen.
     static func start(defaults d: UserDefaults = AppDefaults.store) -> NewCaseDraft {
-        var context = CaseContextProposal.forNewWork(persona: nil, d)
-        if WorkingCountry.confirmed(d) == nil, let s = WorkingCountry.suggestion() { context.country = s }
-        return NewCaseDraft(context: context, templateID: WorkProfile.subject(d) ?? "")
+        NewCaseDraft(context: CaseContextProposal.forNewWork(persona: nil, d), templateID: WorkProfile.subject(d) ?? "")
+    }
+
+    /// The country this Mac's region suggests, offered (never applied) while the case's country is not stated and the
+    /// person has no confirmed usual country.
+    static func offeredCountry(for context: CaseContextProposal, defaults d: UserDefaults = AppDefaults.store, locale: Locale = .current) -> String? {
+        guard WorkingCountry.confirmed(d) == nil, context.country == CaseCountry.unspecified else { return nil }
+        return WorkingCountry.suggestion(locale)
     }
 
     // MARK: What the profession decides

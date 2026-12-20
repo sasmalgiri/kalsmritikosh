@@ -238,8 +238,17 @@ public nonisolated struct StudioCaseEvent: Sendable, Hashable {
     public let refs: [StudioEvidenceRef]
     public let endDate: Date?
     public let precision: DatePrecision
-    public init(date: Date, title: String, refs: [StudioEvidenceRef], endDate: Date? = nil, precision: DatePrecision = .day) {
+    /// D9 (nine-persona run 2026-12-19) — the zone the document itself states for this time (an e-mail's "Date:" header
+    /// offset, "GMT-0500"): the day and time are shown as the sender wrote them, never moved to this Mac's zone.
+    public var timeZoneID: String? = nil
+    public init(date: Date, title: String, refs: [StudioEvidenceRef], endDate: Date? = nil, precision: DatePrecision = .day,
+                timeZoneID: String? = nil) {
         self.date = date; self.title = title; self.refs = refs; self.endDate = endDate; self.precision = precision
+        self.timeZoneID = timeZoneID
+    }
+    /// The zone the event's day is read in: its own stated zone, else `assumed` (this Mac's).
+    public func zone(assuming assumed: TimeZone = .current) -> TimeZone {
+        timeZoneID.flatMap(TimeZone.init(identifier:)) ?? assumed
     }
     /// True when the document does not date the event to one day (coarser precision, or a range).
     public var isUncertain: Bool { endDate != nil || precision.rawValue < DatePrecision.day.rawValue }
@@ -461,13 +470,21 @@ public actor StudioCaseFactsReader {
             .compactMapValues { $0.sorted { $0.uuidString < $1.uuidString }.first }
         let rawEvents = try await events.forSourceVersions(sourceVersionIDs, limit: StudioCaseFacts.eventLimit)
         let eventsTruncated = rawEvents.count >= StudioCaseFacts.eventLimit
-        let caseEvents = rawEvents
-            .filter(\.hasTrustworthyDate)
-            .sorted { $0.date < $1.date }
+        let trusted = rawEvents.filter(\.hasTrustworthyDate).sorted { $0.date < $1.date }
+        // D9: an e-mail's header date keeps the sender's own offset ("Thu, 12 Feb 2026 14:30:00 -0500" is 12 Feb, not the
+        // 13 Feb it is in Asia/Kolkata).
+        var senderZone: [UUID: String] = [:]
+        for objectID in Set(trusted.filter { $0.kind == .emailReceived && $0.datePrecision.rawValue >= DatePrecision.minute.rawValue }.map(\.sourceObjectID)) {
+            guard let ko = try? await objects.load(id: objectID), case .string(let header)? = ko.metadata["date"]?.value,
+                  let stated = CaseQuoteDate.headerDate(in: header) else { continue }
+            senderZone[objectID] = stated.zone
+        }
+        let caseEvents = trusted
             .map { StudioCaseEvent(date: $0.date, title: $0.title,
                                    refs: [StudioEvidenceRef(sourceVersionID: versionOf[$0.sourceObjectID], objectID: $0.sourceObjectID,
                                                             quote: String(($0.summary ?? $0.title).prefix(200)))],
-                                   endDate: $0.endDate, precision: $0.datePrecision) }
+                                   endDate: $0.endDate, precision: $0.datePrecision,
+                                   timeZoneID: $0.kind == .emailReceived ? senderZone[$0.sourceObjectID] : nil) }
 
         let names = try await objects.sourceFilenames(for: objectIDs)
         let documents = objectIDs.sorted { (names[$0] ?? "") < (names[$1] ?? "") }

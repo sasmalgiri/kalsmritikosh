@@ -587,10 +587,11 @@ public nonisolated enum CaseFileDocuments {
     /// still open. Counts only — the findings themselves, with their quotes, follow.
     /// GUI walk 2026-12-09: a template's starter issue never written over ("[Person] [did what] between [date] and [date]")
     /// is not a finding — it was printed in the signed report with its brackets. Left out only while it is still the
-    /// template's own words, undecided and with nothing linked to it; the report says how many are waiting.
+    /// template's own words (or still holds one of its placeholders) and undecided; the report says how many are waiting.
+    /// D4 (nine-persona run 2026-12-19): passages linked to it no longer make it "written" — Auto-fill's AI links made the
+    /// p3 and p5 reports print "[Respondent] [conduct] … [date]" as an allegation and a red flag with "3 supporting passages".
     static func isUnwrittenTemplateIssue(_ a: CaseAllegation, in s: CaseFileSnapshot) -> Bool {
-        a.disposition == .pending && !s.grid.contains { $0.allegationID == a.id }
-            && CaseTemplate.all.contains { $0.allegationPrompts.contains(a.text) }
+        a.disposition == .pending && CaseTemplate.isUnfilledPrompt(a.text)
     }
 
     static func unwrittenTemplateNote(_ s: CaseFileSnapshot, lang: PersonaLanguage) -> String {
@@ -690,7 +691,7 @@ public nonisolated enum CaseFileDocuments {
     /// Every allegation with documentary passages on both sides: both sides, each with its source — never averaged away.
     static func conflictingEvidence(_ s: CaseFileSnapshot, references refs: inout CaseReportReferences) -> String {
         var blocks: [String] = []
-        for a in s.allegations {
+        for a in s.allegations where !isUnwrittenTemplateIssue(a, in: s) {   // D4: a template's unfilled prompt is not case content
             let ev = s.grid.filter { $0.allegationID == a.id && $0.isDocumentary }
             let pro = ev.filter { $0.stance == .supports }, con = ev.filter { $0.stance == .contradicts }
             guard !pro.isEmpty, !con.isEmpty else { continue }
@@ -718,7 +719,7 @@ public nonisolated enum CaseFileDocuments {
         for e in events.prefix(100) {
             guard let ref = e.refs.first, let version = ref.sourceVersionID else { continue }
             let cite = refs.cite(evidenceRef: version.uuidString, block: ref.blockID, object: ref.objectID)
-            let day = ExportDateStyle.day(e.date)
+            let day = ExportDateStyle.day(e.date, zone: e.zone())   // D9: the day the document states, in its own zone
             let when = e.isUncertain ? CaseReportText.format("report.dates.about", "about %@", day) : day
             o += "- " + when + ": " + e.title + " [\(cite)]\n"
         }
@@ -795,7 +796,7 @@ public nonisolated enum CaseFileDocuments {
                       CaseReportText.text("report.claims.decidedOn", "Decided on"), CaseReportText.text("report.claims.why", "Why")]
         let noneRecorded = CaseReportText.text("report.findings.noResponse", "none recorded")
         var rows = [header]
-        for a in s.allegations {
+        for a in s.allegations where !isUnwrittenTemplateIssue(a, in: s) {   // D4: a template's unfilled prompt is not a claim
             var reply = noneRecorded
             if let note = a.exceptionNote { reply = CaseReportText.format("report.claims.none", "none — %@", note) }
             if let said = a.response { reply = said }

@@ -93,6 +93,23 @@ extension AppState {
         defaults.set(ids.sorted(), forKey: autoFillOnNewDocumentsKey)
     }
 
+    /// D4 — whether Auto-fill asks the AI to link passages to this issue: written by the person (not a template's unfilled
+    /// prompt) and still undecided.
+    nonisolated static func autoFillLinksIssue(_ a: CaseAllegation) -> Bool {
+        a.disposition == .pending && !CaseTemplate.isUnfilledPrompt(a.text)
+    }
+
+    /// D3 — the numeric date order a case document's own dates establish (nil: none, or both orders appear).
+    func documentNumericOrder(caseID: UUID, objectID: UUID, files: CaseFileService) async -> CaseQuoteDate.NumericOrder? {
+        do {
+            guard let version = try await files.file.sourceVersionToCite(objectID: objectID, caseID: caseID) else { return nil }
+            return CaseQuoteDate.numericOrder(evidence: try await files.file.moneyDocumentText(caseID: caseID, document: version))
+        } catch {
+            KalsmritikoshLog.app.error("Auto-fill: a document's date order was not read: \(String(describing: error), privacy: .public)")
+            return nil
+        }
+    }
+
     /// Run "Auto-fill this case". `trigger` is "button" or "newDocuments".
     func autoFillCase(caseID: UUID, actor: String, trigger: String = "button") async -> Result<CaseAutoFillReceipt, CaseDocumentsAddFailure> {
         guard let db = database, let files = caseFiles else { return .failure(.init(reason: "The ledger isn't ready yet; nothing was added.")) }
@@ -137,12 +154,22 @@ extension AppState {
                 return !added.contains(q)
             }
             if !events.isEmpty {
+                // D3 (nine-persona run 2026-12-19): each entry carries the date its quote states — numeric dates in the order
+                // the quote, its document or the case's country establishes; never one the quote does not state.
+                let country = (try? await CaseContextService(database: db).resolve(caseID: caseID))?.context?.country
+                var documentOrder: [UUID: CaseQuoteDate.NumericOrder?] = [:]
                 for e in events.prefix(Self.autoFillLimit) {
                     guard let quote = e.quote, let object = e.document else { continue }
+                    if documentOrder[object] == nil {
+                        documentOrder[object] = .some(await documentNumericOrder(caseID: caseID, objectID: object, files: files))
+                    }
+                    let order = (documentOrder[object] ?? nil) ?? CaseQuoteDate.numericOrder(country: country)
+                    let stated = CaseQuoteDate.stated(quote: quote, hint: e.dateText, order: order)
                     do {
                         let r = try await PassageChronology.add(caseID: caseID, objectID: object, quote: quote, text: e.text,
-                                                                eventDate: e.dateText.flatMap(PassageChronology.suggestedDate(in:)),
-                                                                dateText: e.dateText, caseFiles: files, actor: who)
+                                                                eventDate: stated?.date, datePrecision: stated?.precision,
+                                                                dateText: e.dateText, dateQualifier: stated?.qualifier,
+                                                                timeZoneID: stated?.timeZoneID, caseFiles: files, actor: who)
                         added.insert(quote.trimmingCharacters(in: .whitespacesAndNewlines))
                         receipt.chronology += 1
                         await log(.chronology, r.entryID, e.text)
@@ -160,7 +187,7 @@ extension AppState {
                     do {
                         let r = try await PassageChronology.add(caseID: caseID, objectID: ref.objectID, sourceVersionID: ref.sourceVersionID,
                                                                 quote: quote, text: e.title, eventDate: e.date, datePrecision: e.precision,
-                                                                caseFiles: files, actor: who)
+                                                                timeZoneID: e.timeZoneID, caseFiles: files, actor: who)
                         receipt.chronology += 1
                         await log(.chronology, r.entryID, e.title)
                     } catch PassageChronologyError.alreadyInChronology {
@@ -365,7 +392,9 @@ extension AppState {
         // grid, supporting or contrary, marked not reviewed. Only when the case has issues and the AI may read it.
         if let answers = investigationAnswers, OneAI.isSetUp {
             do {
-                let allegations = try await files.file.allegations(caseID: caseID)
+                // D4: only issues the person has written and not yet decided — never a template's unfilled starter prompt
+                // ("[Respondent] [conduct] … [date]"), which is a prompt to fill in, not a claim to find passages for.
+                let allegations = try await files.file.allegations(caseID: caseID).filter(Self.autoFillLinksIssue)
                 let usable = records.filter { ($0.kind == .fact || $0.kind == .event) && $0.quote?.isEmpty == false && $0.document != nil }
                 if !allegations.isEmpty, !usable.isEmpty {
                     let issues = allegations.map { (label: $0.label, text: $0.text) }

@@ -57,7 +57,8 @@ extension AppState {
         }
         var done = 0
         for r in open {
-            guard let raw = CaseAIUnderstanding.classification(amount: r.amountText, document: r.sourceVersionID.flatMap { objectOf[$0] }, in: records),
+            guard let raw = CaseAIUnderstanding.classification(amount: r.amountText, document: r.sourceVersionID.flatMap { objectOf[$0] },
+                                                               quote: r.quote, in: records),
                   let kind = CaseMoneyKind(rawValue: raw), kind != .unclassified else { continue }
             do {
                 try await files.file.classifyMoney(caseID: caseID, id: r.id, kind: kind, actor: Self.aiActor)

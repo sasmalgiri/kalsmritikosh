@@ -911,13 +911,28 @@ public nonisolated enum CaseAIUnderstanding {
         return money.count == 1 ? money[0].role : nil
     }
 
-    public static func classification(amount: String, document: UUID?, in records: [CaseAIRecord]) -> String? {
+    /// D8 (nine-persona run 2026-12-19): a statement's refund credit of 118,000 was classified "payment (money out)" — the
+    /// document held three AI money records of 118,000 (two payments and the refund) and the first one won. Several AI
+    /// records of the same amount in one document now decide only through the record's own quote (the AI record whose quote
+    /// is the same passage, or contains it, or is contained by it); when they still disagree the record stays unclassified.
+    public static func classification(amount: String, document: UUID?, quote: String? = nil, in records: [CaseAIRecord]) -> String? {
         guard let a = CaseAgent.amount(amount) else { return nil }
-        return records.first { r in
+        let money = records.filter { r in
             guard r.kind == .fact, r.entityType == CaseAIRecord.moneyType, r.document == document || document == nil,
                   let b = r.relation.flatMap(CaseAgent.amount) else { return false }
             return b.value == a.value && (a.currency == nil || b.currency == nil || a.currency == b.currency)
-        }?.role
+        }
+        func agreed(_ rs: [CaseAIRecord]) -> String? {
+            let roles = Set(rs.compactMap(\.role))
+            return roles.count == 1 ? roles.first : nil
+        }
+        if let role = agreed(money) { return role }
+        guard money.count > 1, let q = quote.map(key), !q.isEmpty else { return nil }
+        let same = money.filter { r in
+            let k = key(r.quote ?? "")
+            return !k.isEmpty && (k == q || k.contains(q) || q.contains(k))
+        }
+        return agreed(same)
     }
 
     // MARK: - Merge decisions (the app proposes, the AI decides)

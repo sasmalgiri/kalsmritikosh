@@ -90,6 +90,7 @@ public nonisolated enum PassageChronology {
     @discardableResult
     public static func add(caseID: UUID, objectID: UUID?, sourceVersionID: UUID? = nil, blockID: UUID? = nil, quote: String,
                            text: String, eventDate: Date?, datePrecision: DatePrecision? = nil, dateText: String? = nil,
+                           dateQualifier: CaseTimeQualifier? = nil, timeZoneID: String? = nil,
                            caseFiles: CaseFileService,
                            actor: String, at date: Date = Date()) async throws -> PassageChronologyResult {
         try PaidUse.require("edit the case file")
@@ -125,6 +126,8 @@ public nonisolated enum PassageChronology {
                                                          citations: [citation], support: verification.support,
                                                          // TIME-02: a passage's date is a calendar day (the sheet picks a day).
                                                          datePrecision: eventDate == nil ? nil : (datePrecision ?? .day), dateText: dateText,
+                                                         // D3/D9: a qualifier ("c. 1891") and the sender's own zone travel with the date.
+                                                         dateQualifier: dateQualifier, timeZoneID: timeZoneID,
                                                          actor: actor, at: date)
             return PassageChronologyResult(entryID: id, sourceVersionID: version, citation: citation, support: verification.support)
         } catch CaseFileError.alreadyCarried(_) {

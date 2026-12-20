@@ -197,7 +197,13 @@ struct AgentSplitX3Tests {
         // per-party flows replace it (AccuracyF2Tests).
         #expect(fig["Net outflow (paid + fees − returned)"] == nil)
         // The ledger's unclassified amount in the same document takes the AI's kind; another document's does not.
-        #expect(CaseAIUnderstanding.classification(amount: "50000.00 INR", document: doc, in: recs) == "payment")
+        // D8 (nine-persona run 2026-12-19): the document holds two payments and a refund of INR 50,000 — the amount alone no
+        // longer decides (the first record used to win, so a refund credit became money out); the record's own quote does.
+        #expect(CaseAIUnderstanding.classification(amount: "50000.00 INR", document: doc, in: recs) == nil)
+        #expect(CaseAIUnderstanding.classification(amount: "50000.00 INR", document: doc,
+                                                   quote: "12 Mar 2026: debit INR 50,000 to Kestrova Supplies, ref KS-77985", in: recs) == "payment")
+        #expect(CaseAIUnderstanding.classification(amount: "INR 50,000", document: doc,
+                                                   quote: "Credit note. 19 Mar 2026: INR 50,000 refunded by Kestrova Supplies to the company.", in: recs) == "refund")
         #expect(CaseAIUnderstanding.classification(amount: "INR 50,000", document: UUID(), in: recs) == nil)
         // A bad classification is rejected with its reason.
         let tools = CaseAgentTools(documents: [CaseReader.Document(objectID: doc, text: Self.bank)])

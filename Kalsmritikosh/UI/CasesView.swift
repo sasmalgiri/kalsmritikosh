@@ -391,9 +391,14 @@ struct NewCaseSheet: View {
                 Section("How this case is worked") {
                     CaseContextFields(proposal: $draft.context, professionFixed: profession != nil,
                                       onProfessionChange: { requestProfession($0) })
-                    if WorkingCountry.confirmed() == nil, let s = WorkingCountry.suggestion(), draft.context.country == s {
-                        Text("The country is suggested from this Mac's region setting — check it. Set your usual one in Settings ▸ Your work.")
+                    // D9: this Mac's region is offered, never applied unseen — a case with no country follows no country's
+                    // procedure and keeps each amount in its own currency.
+                    if let s = NewCaseDraft.offeredCountry(for: draft.context) {
+                        Text("No country is set for this case: no country's procedure applies, and dates and amounts are kept as the documents write them. Set your usual country in Settings ▸ Your work.")
                             .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        Button("Use \(CaseCountry.label(s)) (this Mac's region)") { draft.context.country = s }
+                            .buttonStyle(.link)
+                            .accessibilityIdentifier("caseContext.useMacRegion")
                     }
                 }
                 if profession == nil {

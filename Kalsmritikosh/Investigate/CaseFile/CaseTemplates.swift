@@ -31,6 +31,36 @@ public nonisolated struct CaseTemplate: Identifiable, Sendable, Equatable {
 
     public static func template(id: String?) -> CaseTemplate? { all.first { $0.id == id } }
 
+    /// D4 (nine-persona run 2026-12-19) — the placeholders of the built-in starter wording, lower-cased and without their
+    /// brackets ("respondent", "date", "did not happen as described / was exaggerated").
+    public static let placeholders: Set<String> = {
+        var out = Set<String>()
+        for p in all.flatMap(\.allegationPrompts) { out.formUnion(bracketed(p)) }
+        return out
+    }()
+
+    static func bracketed(_ text: String) -> [String] {
+        guard text.contains("[") else { return [] }
+        var out: [String] = []
+        var rest = Substring(text)
+        while let open = rest.firstIndex(of: "["), let close = rest[open...].firstIndex(of: "]") {
+            let inner = rest[rest.index(after: open)..<close].trimmingCharacters(in: .whitespaces).lowercased()
+            if !inner.isEmpty, inner.count <= 80, !inner.contains("\n") { out.append(inner) }
+            rest = rest[rest.index(after: close)...]
+        }
+        return out
+    }
+
+    /// D4 — whether an issue's wording is still a template's unfilled starter prompt: the prompt itself, or wording that still
+    /// holds one of its placeholders ("Raj [conduct] towards Mei on [date]"). Such wording is a prompt to fill in, never case
+    /// content: reports leave it out and Auto-fill does not ask the AI to link passages to it. "[sic]" or "[R1]" are not
+    /// placeholders.
+    public static func isUnfilledPrompt(_ text: String) -> Bool {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if all.contains(where: { $0.allegationPrompts.contains(t) }) { return true }
+        return bracketed(t).contains { placeholders.contains($0) }
+    }
+
     /// The subject's name in the interface language (GUI walk 2026-12-12: the first-run chooser's "What it is about" showed
     /// "Internal misconduct or an incident" in English under German, Hindi and Chinese headings). `title` stays the English
     /// record (written into plans and templates); screens show this.
