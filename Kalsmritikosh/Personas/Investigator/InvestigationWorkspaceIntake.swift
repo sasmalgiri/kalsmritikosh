@@ -620,8 +620,19 @@ public nonisolated enum CaseIntakeStages {
                 if let words = limitationWords(limitation), !what.contains(words) { what.append(words) }
             }
             return (.partial, what.isEmpty ? nil : what.joined(separator: ", "))
-        case .encrypted: return (.passwordNeeded, nil)
-        case .corrupt: return (.damaged, nil)
+        // Format coverage D5: the reader's failure kind (ParserFailureKind) adds what is particular about it.
+        case .encrypted:
+            let kind = ParserFailureKind.fromDetail(s.blockers.first { $0.condition == .encrypted }?.detail)
+            return (.passwordNeeded, kind == .protectedCannotOpen
+                    ? String(localized: "protected in a way this app cannot open; an unprotected copy is needed", bundle: L10n.bundle,
+                             comment: "Case intake list: why a password-protected document cannot be opened here (an encrypted Word, Excel or PowerPoint file).")
+                    : nil)
+        case .corrupt:
+            let kind = ParserFailureKind.fromDetail(s.blockers.first { $0.condition == .corrupt }?.detail)
+            return (.damaged, kind == .empty
+                    ? String(localized: "the file is empty", bundle: L10n.bundle,
+                             comment: "Case intake list: why a document could not be read — the file has no content at all (zero bytes).")
+                    : nil)
         case .unsupported: return (.unsupported, nil)
         // GUI walk D5 — plain words from UnreadSourceReason (never an internal step name such as "metadataExtraction").
         case .failed: return (.failed, UnreadSourceReason.failureDetail(dimension: s.limitations.first?.dimension))

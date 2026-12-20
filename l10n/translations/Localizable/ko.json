@@ -7232,5 +7232,22 @@
  "The first reading looked like the wrong language, so the page was read again; it was read in %@. Compare it with the original.": "첫 판독 결과가 잘못된 언어로 보여 페이지를 다시 읽었습니다. %@(으)로 판독되었습니다. 원본과 비교하세요.",
  "The recording's language was not stated, so it was transcribed in %@ (this Mac's language). If it is in another language, read it again in that language.": "녹음의 언어가 지정되지 않아 %@(이 Mac의 언어)(으)로 전사했습니다. 다른 언어라면 그 언어로 다시 읽으세요.",
  "Transcribed in %@.": "%@(으)로 전사됨.",
- "The app isn't ready yet; nothing was read again.": "앱이 아직 준비되지 않았습니다. 아무것도 다시 읽지 않았습니다."
+ "The app isn't ready yet; nothing was read again.": "앱이 아직 준비되지 않았습니다. 아무것도 다시 읽지 않았습니다.",
+ "%@ is not in an open case, so no request was made. Add a fresh copy with Add Folder….": "%@은(는) 열린 사건에 없으므로 요청하지 않았습니다. '폴더 추가…'로 새 사본을 추가하십시오.",
+ "Add a fresh copy with Add Folder….": "'폴더 추가…'로 새 사본을 추가하십시오.",
+ "Ask whoever supplied it for a readable copy: the request is added to each open case that holds this file. The original is kept unchanged.": "제공한 사람에게 읽을 수 있는 사본을 요청합니다. 요청은 이 파일이 있는 각 열린 사건에 추가됩니다. 원본은 변경 없이 보관됩니다.",
+ "Enter its password, or ask whoever supplied it for an unprotected copy.": "암호를 입력하거나 제공한 사람에게 보호되지 않은 사본을 요청하십시오.",
+ "Enter password…": "암호 입력…",
+ "Please supply a readable copy of “%@”: %@. The copy we hold is kept unchanged.": "“%1$@”의 읽을 수 있는 사본을 제공해 주십시오: %2$@. 보유한 사본은 변경 없이 보관됩니다.",
+ "protected in a way this app cannot open; an unprotected copy is needed": "이 앱이 열 수 없는 방식으로 보호되어 있습니다. 보호되지 않은 사본이 필요합니다",
+ "Reading it again will not help. Ask for a fresh copy and add it; the damaged original is kept.": "다시 읽어도 도움이 되지 않습니다. 새 사본을 요청해 추가하십시오. 손상된 원본은 보관됩니다.",
+ "Request a copy": "사본 요청",
+ "Requested a copy of %@. The request is in the evidence requests of each open case that holds it.": "%@의 사본을 요청했습니다. 요청은 이를 포함한 각 열린 사건의 증거 요청에 있습니다.",
+ "The file has no content at all. Ask for a complete copy and add it.": "파일에 내용이 전혀 없습니다. 완전한 사본을 요청해 추가하십시오.",
+ "the file is empty": "파일이 비어 있음",
+ "The request could not be saved. Try again.": "요청을 저장할 수 없습니다. 다시 시도하십시오.",
+ "This app cannot open password-protected Word, Excel or PowerPoint files. Ask for an unprotected copy, or save one from the app that made it, and add it.": "이 앱은 암호로 보호된 Word, Excel, PowerPoint 파일을 열 수 없습니다. 보호되지 않은 사본을 요청하거나 만든 앱에서 저장해 추가하십시오.",
+ "This file was not taken in.": "이 파일은 받아들이지 않았습니다.",
+ "This kind of file is kept but not read. Add a PDF or text copy beside it.": "이 종류의 파일은 보관되지만 읽히지 않습니다. PDF나 텍스트 사본을 함께 추가하십시오.",
+ "Type the file's password. A readable copy is made and linked to the original; the password is not kept.": "파일 암호를 입력하십시오. 읽을 수 있는 사본이 만들어져 원본에 연결되며, 암호는 보관되지 않습니다."
 }

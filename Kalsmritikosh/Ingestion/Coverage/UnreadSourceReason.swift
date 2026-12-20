@@ -94,14 +94,63 @@ public nonisolated enum UnreadSourceReason {
     }
 
     static func failureDetail(stage: String?, detail: String?) -> String {
+        // Format coverage D5: the kind the reader's failure was classified as at ingest says it first.
+        switch ParserFailureKind.fromDetail(detail) {
+        case .passwordNeeded?: return "it needs a password"
+        case .protectedCannotOpen?: return "it is password-protected in a way this app cannot open"
+        case .damaged?: return "the file is damaged"
+        case .empty?: return "the file is empty"
+        case .unsupported?: return "this kind of file is not supported"
+        case nil: break
+        }
         let text = (detail ?? "").lowercased()
         let step = (stage ?? "").lowercased()
         if text.contains("timeout") || text.contains("timed out") { return "it took longer than the time allowed" }
         if text.contains("password") || text.contains("encrypted") { return "it needs a password" }
-        if text.contains("corrupt") || text.contains("damaged") { return "the file is damaged" }
-        if step == "router" || text.contains("unsupported") { return "this kind of file is not supported" }
+        if text.contains("corrupt") || text.contains("damaged") || text.contains("notazip") { return "the file is damaged" }
+        if step == "router" || text.contains("unsupported") || text.contains("generic-text-fallback") { return "this kind of file is not supported" }
         if text.contains("ocr") || text.contains("vision") || text.contains("recogni") { return failureDetail(dimension: .ocr) }
         if text.contains("transcri") { return failureDetail(dimension: .transcription) }
+        // A reader that could not open the bytes at all (an attempt recorded before D5 classified it).
+        if text.contains("unreadable(") { return "the file is damaged" }
         return noTextRead
+    }
+
+    /// Format coverage D5 — what a person can do about a failed reading in Sources ▸ Needs attention. "Read again" and
+    /// "Read with AI" are offered only where they can help (a reader failure on a readable file); a locked, damaged, empty
+    /// or unsupported file gets its own remedy instead.
+    public enum Remedy: String, Sendable, Equatable, CaseIterable {
+        /// Open the password sheet for the exact version (a PDF, a RAR / 7z archive).
+        case enterPassword
+        /// Ask whoever supplied it for a copy (a better, unprotected or readable one), as a case evidence request.
+        case requestCopy
+        case readAgain
+        case readWithAI
+    }
+
+    /// The file types "Read with AI" can send as page pictures.
+    public static let pictureReadableExtensions: Set<String> = ["pdf", "png", "jpg", "jpeg", "tif", "tiff", "heic", "gif", "bmp", "webp"]
+
+    /// The remedies for one failed attempt, in the order they are shown. Pure.
+    public static func remedies(stage: String?, detail: String?, fileExtension: String, hasVersion: Bool) -> [Remedy] {
+        switch failureKind(stage: stage, detail: detail) {
+        case .passwordNeeded?: return hasVersion ? [.enterPassword, .requestCopy] : [.requestCopy]
+        case .protectedCannotOpen?, .damaged?, .empty?, .unsupported?: return [.requestCopy]
+        case nil:
+            var out: [Remedy] = [.readAgain]
+            if pictureReadableExtensions.contains(fileExtension.lowercased()) { out.append(.readWithAI) }
+            return out
+        }
+    }
+
+    /// The failure's kind: as classified at ingest, else inferred from the words of an older attempt's detail.
+    public static func failureKind(stage: String?, detail: String?) -> ParserFailureKind? {
+        if let kind = ParserFailureKind.fromDetail(detail) { return kind }
+        switch failureDetail(stage: stage, detail: detail) {
+        case "it needs a password": return .passwordNeeded
+        case "the file is damaged": return .damaged
+        case "this kind of file is not supported": return .unsupported
+        default: return nil
+        }
     }
 }

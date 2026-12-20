@@ -33,6 +33,14 @@ public struct SourcesView: View {
     @State private var failedAttempts: [IngestAttemptsRepository.Attempt] = []
     @State private var readingAgain: String?
     @State private var readAgainResult: String?
+    /// Format coverage D5 — the password prompt open for one failed file's exact version.
+    @State private var unlockTarget: UnlockTarget?
+
+    struct UnlockTarget: Identifiable, Hashable {
+        let sourceVersionID: UUID
+        let filename: String
+        var id: UUID { sourceVersionID }
+    }
     @State private var rootPendingRemoval: BookmarkStore.Root?
     @State private var rootPendingRemovalCount: Int = 0
     @State private var holdBlock: String?
@@ -105,6 +113,10 @@ public struct SourcesView: View {
             }
         }
         .sheet(isPresented: $showOnlineTools) { OnlineToolsView().modifier(ConsentSheets(nested: true)) }
+        .sheet(item: $unlockTarget) { target in
+            ProtectedSourceUnlockSheet(sourceVersionID: target.sourceVersionID, filename: target.filename,
+                                       onUnlocked: { _ in Task { await refresh() } })
+        }
         .alert("Legal hold", isPresented: Binding(get: { holdBlock != nil }, set: { if !$0 { holdBlock = nil } })) {
             Button("OK", role: .cancel) { holdBlock = nil }
         } message: {
@@ -363,6 +375,70 @@ public struct SourcesView: View {
         return String(localized: "Technical details", bundle: L10n.bundle)
     }
 
+    /// Format coverage D5 — the remedies Needs attention offers for one failed attempt (UnreadSourceReason.remedies).
+    static func remedies(_ a: IngestAttemptsRepository.Attempt) -> [UnreadSourceReason.Remedy] {
+        let ext = URL(string: a.url)?.pathExtension ?? (a.url as NSString).pathExtension
+        return UnreadSourceReason.remedies(stage: a.stage, detail: a.detail, fileExtension: ext, hasVersion: a.sourceVersionID != nil)
+    }
+
+    /// Format coverage D5 — one plain sentence when reading the file again cannot help (nil otherwise).
+    static func remedyNote(_ a: IngestAttemptsRepository.Attempt) -> String? {
+        remedyNote(UnreadSourceReason.failureKind(stage: a.stage, detail: a.detail))
+    }
+
+    static func remedyNote(_ kind: ParserFailureKind?) -> String? {
+        let b = L10n.bundle
+        switch kind {
+        case .passwordNeeded?:
+            return String(localized: "Enter its password, or ask whoever supplied it for an unprotected copy.", bundle: b,
+                          comment: "Sources ▸ Needs attention: what to do about a password-protected file")
+        case .protectedCannotOpen?:
+            return String(localized: "This app cannot open password-protected Word, Excel or PowerPoint files. Ask for an unprotected copy, or save one from the app that made it, and add it.", bundle: b,
+                          comment: "Sources ▸ Needs attention: what to do about an encrypted Office file")
+        case .damaged?:
+            return String(localized: "Reading it again will not help. Ask for a fresh copy and add it; the damaged original is kept.", bundle: b,
+                          comment: "Sources ▸ Needs attention: what to do about a damaged file")
+        case .empty?:
+            return String(localized: "The file has no content at all. Ask for a complete copy and add it.", bundle: b,
+                          comment: "Sources ▸ Needs attention: what to do about an empty (zero-byte) file")
+        case .unsupported?:
+            return String(localized: "This kind of file is kept but not read. Add a PDF or text copy beside it.", bundle: b,
+                          comment: "Sources ▸ Needs attention: what to do about a file type the app does not read")
+        case nil:
+            return nil
+        }
+    }
+
+    /// Format coverage D5 / D13 — "Request a copy": an evidence request in each open case that holds the file.
+    @ViewBuilder
+    private func copyRequestButton(sourceVersionID: UUID?, filename: String, reason: String, key: String) -> some View {
+        Button(String(localized: "Request a copy", bundle: L10n.bundle, comment: "Sources ▸ Needs attention: makes an evidence request for a readable copy of a file that cannot be read")) {
+            guard let version = sourceVersionID, let db = appState.database else { return }
+            Task {
+                readingAgain = key
+                defer { readingAgain = nil }
+                do {
+                    let made = try await UnreadSourceCopyRequest(database: db)
+                        .request(sourceVersionID: version, filename: filename, reason: reason, actor: InvestigatorProfile.name)
+                    readAgainResult = made.isEmpty
+                        ? String(localized: "\(filename) is not in an open case, so no request was made. Add a fresh copy with Add Folder….", bundle: L10n.bundle,
+                                 comment: "Sources ▸ Needs attention: a copy request could not be made because the file belongs to no open case; the argument is the file name")
+                        : String(localized: "Requested a copy of \(filename). The request is in the evidence requests of each open case that holds it.", bundle: L10n.bundle,
+                                 comment: "Sources ▸ Needs attention: a copy request was made; the argument is the file name")
+                } catch {
+                    KalsmritikoshLog.ui.error("Copy request failed: \(String(describing: error), privacy: .public)")
+                    readAgainResult = String(localized: "The request could not be saved. Try again.", bundle: L10n.bundle)
+                }
+            }
+        }
+        .controlSize(.small)
+        .disabled(reason: sourceVersionID == nil ? String(localized: "This file was not taken in.", bundle: L10n.bundle)
+                    : (readingAgain != nil ? String(localized: "Another file is being read.", bundle: L10n.bundle) : nil),
+                  remedy: sourceVersionID == nil ? String(localized: "Add a fresh copy with Add Folder….", bundle: L10n.bundle) : String(localized: "Wait for it to finish.", bundle: L10n.bundle),
+                  help: String(localized: "Ask whoever supplied it for a readable copy: the request is added to each open case that holds this file. The original is kept unchanged.", bundle: L10n.bundle))
+        .accessibilityIdentifier("sources.requestCopy")
+    }
+
     /// D-2 — every file that could not be read, named, with the stage that failed and the reason.
     @ViewBuilder
     private var failedSection: some View {
@@ -401,13 +477,30 @@ public struct SourcesView: View {
                             Text(UnreadSourceReason.failureReason(stage: a.stage, detail: a.detail))
                                 .font(.caption).foregroundStyle(.secondary).lineLimit(2)
                                 .help(Self.technicalDetails(a))
+                            // Format coverage D5: what can be done when reading again cannot help.
+                            if let note = Self.remedyNote(a) {
+                                Text(note).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                            }
                             Text(a.attemptedAt.formatted(date: .abbreviated, time: .shortened)).font(.caption2).foregroundStyle(.secondary)   // M17: .tertiary was below 4.5:1
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 6) {
                             Text("unreadable").font(.caption2.weight(.semibold)).padding(.horizontal, 6).padding(.vertical, 2)
                                 .background(.orange.opacity(0.18), in: Capsule())
-                            if let url = URL(string: a.url), url.isFileURL {
+                            let remedies = Self.remedies(a)
+                            if remedies.contains(.enterPassword), let version = a.sourceVersionID {
+                                Button(String(localized: "Enter password…", bundle: L10n.bundle, comment: "Sources ▸ Needs attention: opens the password prompt for a password-protected file")) {
+                                    unlockTarget = UnlockTarget(sourceVersionID: version, filename: URL(string: a.url)?.lastPathComponent ?? a.url)
+                                }
+                                .controlSize(.small)
+                                .help(String(localized: "Type the file's password. A readable copy is made and linked to the original; the password is not kept.", bundle: L10n.bundle))
+                                .accessibilityIdentifier("sources.enterPassword")
+                            }
+                            if remedies.contains(.requestCopy) {
+                                copyRequestButton(sourceVersionID: a.sourceVersionID, filename: URL(string: a.url)?.lastPathComponent ?? a.url,
+                                                  reason: UnreadSourceReason.failureDetail(stage: a.stage, detail: a.detail), key: a.url)
+                            }
+                            if let url = URL(string: a.url), url.isFileURL, remedies.contains(.readAgain) {
                                 Button("Read again") {
                                     Task {
                                         readingAgain = a.url
@@ -421,7 +514,7 @@ public struct SourcesView: View {
                                           help: String(localized: "Read this file again. A scan whose text recognition failed while the Mac was busy is often read the second time.", bundle: L10n.bundle))
                                 .accessibilityIdentifier("sources.readAgain")
                                 // A4 — scans the Mac could not read, read by the Online AI with consent.
-                                if ["pdf", "png", "jpg", "jpeg", "tif", "tiff", "heic", "gif", "bmp", "webp"].contains(url.pathExtension.lowercased()) {
+                                if remedies.contains(.readWithAI) {
                                     Button("Read with AI…") {
                                         Task {
                                             readingAgain = a.url

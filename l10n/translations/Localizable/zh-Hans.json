@@ -7232,5 +7232,22 @@
  "The first reading looked like the wrong language, so the page was read again; it was read in %@. Compare it with the original.": "第一次读取看起来语言有误，因此重新读取了该页；以%@读取。请与原件对照。",
  "The recording's language was not stated, so it was transcribed in %@ (this Mac's language). If it is in another language, read it again in that language.": "未注明录音的语言，因此以%@（这台 Mac 的语言）转写。如果是其他语言，请以该语言重新读取。",
  "Transcribed in %@.": "已以%@转写。",
- "The app isn't ready yet; nothing was read again.": "应用尚未就绪；没有重新读取任何内容。"
+ "The app isn't ready yet; nothing was read again.": "应用尚未就绪；没有重新读取任何内容。",
+ "%@ is not in an open case, so no request was made. Add a fresh copy with Add Folder….": "%@ 不在任何未结案件中，因此未发出请求。请用“添加文件夹…”添加新副本。",
+ "Add a fresh copy with Add Folder….": "请用“添加文件夹…”添加新副本。",
+ "Ask whoever supplied it for a readable copy: the request is added to each open case that holds this file. The original is kept unchanged.": "向提供者索取可读副本：请求会添加到包含此文件的每个未结案件中。原件保持不变。",
+ "Enter its password, or ask whoever supplied it for an unprotected copy.": "输入其密码，或向提供者索取未加密的副本。",
+ "Enter password…": "输入密码…",
+ "Please supply a readable copy of “%@”: %@. The copy we hold is kept unchanged.": "请提供“%1$@”的可读副本：%2$@。我们持有的副本保持不变。",
+ "protected in a way this app cannot open; an unprotected copy is needed": "其保护方式本应用无法打开；需要未加密的副本",
+ "Reading it again will not help. Ask for a fresh copy and add it; the damaged original is kept.": "重新读取无济于事。请索取新副本并添加；损坏的原件会保留。",
+ "Request a copy": "索取副本",
+ "Requested a copy of %@. The request is in the evidence requests of each open case that holds it.": "已索取 %@ 的副本。请求位于包含它的每个未结案件的证据请求中。",
+ "The file has no content at all. Ask for a complete copy and add it.": "该文件没有任何内容。请索取完整副本并添加。",
+ "the file is empty": "文件为空",
+ "The request could not be saved. Try again.": "无法保存请求。请重试。",
+ "This app cannot open password-protected Word, Excel or PowerPoint files. Ask for an unprotected copy, or save one from the app that made it, and add it.": "本应用无法打开受密码保护的 Word、Excel 或 PowerPoint 文件。请索取未加密的副本，或在创建它的应用中另存一份，然后添加。",
+ "This file was not taken in.": "此文件未被接收。",
+ "This kind of file is kept but not read. Add a PDF or text copy beside it.": "此类文件会保留但不会读取。请在旁边添加 PDF 或文本副本。",
+ "Type the file's password. A readable copy is made and linked to the original; the password is not kept.": "输入文件的密码。将生成可读副本并链接到原件；密码不会保存。"
 }

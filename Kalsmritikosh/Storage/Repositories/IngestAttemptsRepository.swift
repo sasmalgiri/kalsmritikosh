@@ -44,6 +44,8 @@ public actor IngestAttemptsRepository {
         public let stage: String?
         public let detail: String?
         public let attemptedAt: Date
+        /// The exact version the attempt read, when intake got that far (format coverage D5: the password sheet opens it).
+        public var sourceVersionID: UUID? = nil
     }
 
     /// Record an attempt outcome. Best-effort; swallows errors. USF-001 — once intake
@@ -149,7 +151,7 @@ public actor IngestAttemptsRepository {
     /// The most recent failed attempts (latest per URL), newest first.
     public func recentFailures(limit: Int = 100) async -> [Attempt] {
         let rows = (try? await database.query("""
-        SELECT id, url, content_hash, status, stage, detail, attempted_at FROM (
+        SELECT id, url, content_hash, status, stage, detail, attempted_at, source_version_id FROM (
             SELECT *, ROW_NUMBER() OVER (PARTITION BY url ORDER BY attempted_at DESC) AS rn
             FROM ingest_file_attempts WHERE status IN \(Self.processingOutcomes)
         ) WHERE rn = 1 AND status = 'failed'
@@ -161,7 +163,7 @@ public actor IngestAttemptsRepository {
             return Attempt(
                 id: id, url: url, contentHash: row.string(2), status: status,
                 stage: row.string(4), detail: row.string(5),
-                attemptedAt: Date(timeIntervalSince1970: at)
+                attemptedAt: Date(timeIntervalSince1970: at), sourceVersionID: row.uuid(7)
             )
         }
     }

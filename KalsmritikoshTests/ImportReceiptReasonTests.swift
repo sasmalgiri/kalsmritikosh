@@ -48,7 +48,8 @@ struct ImportReceiptReasonTests {
                       error: "notAZIP(/var/folders/aa/T/kalsmritikosh-staging/intake-1/a.docx)"),
             reading: nil, active: false)
         #expect(item.outcome == .failed)
-        #expect(item.reason == UnreadSourceReason.noTextRead)
+        // Format coverage D5: a file that is not the ZIP its type says is damaged, not "no text could be read".
+        #expect(item.reason == "the file is damaged")
         #expect(item.technicalDetail == "notAZIP(a.docx)")
         // No error recorded: still a plain reason, nothing technical.
         let bare = ImportReceipt.classify(Self.line("/in/b.pdf", outcome: .failed, state: "failed"), reading: nil, active: false)

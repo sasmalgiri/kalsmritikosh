@@ -1800,10 +1800,19 @@ public actor IngestCoordinator {
         catch {
             // Loader / structural / identity failure — custody preserved; text failed (honest). A
             // parser-hash mismatch surfaces here as contentHashMismatch, so NO canonical artifacts land.
+            // Format coverage D5 (2026-12-21): a password, a damaged or empty file and an unsupported kind are told apart
+            // (blocked / encrypted, blocked / corrupt, unsupported), so the case list says "Needs a password" / "Damaged" /
+            // "Unsupported file type" with their remedies; the attempt's detail starts with the same plain words.
+            let raw = String(describing: error)
+            if let kind = ParserFailureKind.classify(error: error, type: type, sizeBytes: handle.sizeBytes, snapshotURL: processURL) {
+                KalsmritikoshLog.ingestion.info("Reader failure classified as \(kind.rawValue, privacy: .public) for a \(type.rawValue, privacy: .public) file")
+                await advanceReadiness(handle.sourceVersionID, [kind.textReadinessUpdate])
+                return skipResult(.failed, stage: "parser", detail: kind.detail(raw: String(raw.prefix(240))))
+            }
             await advanceReadiness(handle.sourceVersionID, [
                 SourceReadinessDimensionUpdate(dimension: .textExtraction, state: .failed, action: .fail,
-                                               detail: String(describing: error).prefix(120).description)])
-            return skipResult(.failed, stage: "parser", detail: String(describing: error).prefix(300).description)
+                                               detail: raw.prefix(120).description)])
+            return skipResult(.failed, stage: "parser", detail: raw.prefix(300).description)
         }
         await pipelineMetrics?.record(.parse, seconds: Date().timeIntervalSince(started))
 

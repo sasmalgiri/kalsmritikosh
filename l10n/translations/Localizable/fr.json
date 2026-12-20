@@ -7652,5 +7652,22 @@
  "The first reading looked like the wrong language, so the page was read again; it was read in %@. Compare it with the original.": "La première lecture semblait être dans la mauvaise langue ; la page a donc été relue, en %@. Comparez-la avec l’original.",
  "The recording's language was not stated, so it was transcribed in %@ (this Mac's language). If it is in another language, read it again in that language.": "La langue de l’enregistrement n’était pas indiquée ; il a donc été transcrit en %@ (la langue de ce Mac). S’il est dans une autre langue, relisez-le dans cette langue.",
  "Transcribed in %@.": "Transcrit en %@.",
- "The app isn't ready yet; nothing was read again.": "L’app n’est pas encore prête ; rien n’a été relu."
+ "The app isn't ready yet; nothing was read again.": "L’app n’est pas encore prête ; rien n’a été relu.",
+ "%@ is not in an open case, so no request was made. Add a fresh copy with Add Folder….": "%@ n’appartient à aucun dossier ouvert ; aucune demande n’a été faite. Ajoutez une nouvelle copie avec « Ajouter un dossier… ».",
+ "Add a fresh copy with Add Folder….": "Ajoutez une nouvelle copie avec « Ajouter un dossier… ».",
+ "Ask whoever supplied it for a readable copy: the request is added to each open case that holds this file. The original is kept unchanged.": "Demandez une copie lisible à la personne qui l’a fourni : la demande est ajoutée à chaque dossier ouvert qui contient ce fichier. L’original est conservé tel quel.",
+ "Enter its password, or ask whoever supplied it for an unprotected copy.": "Saisissez son mot de passe ou demandez une copie non protégée à la personne qui l’a fourni.",
+ "Enter password…": "Saisir le mot de passe…",
+ "Please supply a readable copy of “%@”: %@. The copy we hold is kept unchanged.": "Veuillez fournir une copie lisible de « %1$@ » : %2$@. La copie que nous détenons est conservée telle quelle.",
+ "protected in a way this app cannot open; an unprotected copy is needed": "protégé d’une manière que cette app ne peut pas ouvrir ; une copie non protégée est nécessaire",
+ "Reading it again will not help. Ask for a fresh copy and add it; the damaged original is kept.": "Le relire n’aidera pas. Demandez une nouvelle copie et ajoutez-la ; l’original endommagé est conservé.",
+ "Request a copy": "Demander une copie",
+ "Requested a copy of %@. The request is in the evidence requests of each open case that holds it.": "Copie de %@ demandée. La demande figure dans les demandes de pièces de chaque dossier ouvert qui le contient.",
+ "The file has no content at all. Ask for a complete copy and add it.": "Le fichier n’a aucun contenu. Demandez une copie complète et ajoutez-la.",
+ "the file is empty": "le fichier est vide",
+ "The request could not be saved. Try again.": "La demande n’a pas pu être enregistrée. Réessayez.",
+ "This app cannot open password-protected Word, Excel or PowerPoint files. Ask for an unprotected copy, or save one from the app that made it, and add it.": "Cette app ne peut pas ouvrir les fichiers Word, Excel ou PowerPoint protégés par mot de passe. Demandez une copie non protégée, ou enregistrez-en une depuis l’app qui l’a créé, et ajoutez-la.",
+ "This file was not taken in.": "Ce fichier n’a pas été intégré.",
+ "This kind of file is kept but not read. Add a PDF or text copy beside it.": "Ce type de fichier est conservé mais pas lu. Ajoutez une copie PDF ou texte à côté.",
+ "Type the file's password. A readable copy is made and linked to the original; the password is not kept.": "Saisissez le mot de passe du fichier. Une copie lisible est créée et liée à l’original ; le mot de passe n’est pas conservé."
 }

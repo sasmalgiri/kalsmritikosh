@@ -7652,5 +7652,22 @@
  "The first reading looked like the wrong language, so the page was read again; it was read in %@. Compare it with the original.": "पहला पाठ गलत भाषा में लगा, इसलिए पृष्ठ फिर से पढ़ा गया; इसे %@ में पढ़ा गया। इसकी तुलना मूल से करें।",
  "The recording's language was not stated, so it was transcribed in %@ (this Mac's language). If it is in another language, read it again in that language.": "रिकॉर्डिंग की भाषा नहीं बताई गई थी, इसलिए इसे %@ (इस Mac की भाषा) में लिखा गया। यदि यह किसी दूसरी भाषा में है, तो इसे उस भाषा में फिर से पढ़ें।",
  "Transcribed in %@.": "%@ में प्रतिलेखित।",
- "The app isn't ready yet; nothing was read again.": "ऐप अभी तैयार नहीं है; कुछ भी फिर से नहीं पढ़ा गया।"
+ "The app isn't ready yet; nothing was read again.": "ऐप अभी तैयार नहीं है; कुछ भी फिर से नहीं पढ़ा गया।",
+ "%@ is not in an open case, so no request was made. Add a fresh copy with Add Folder….": "%@ किसी खुले मामले में नहीं है, इसलिए कोई अनुरोध नहीं किया गया। “फ़ोल्डर जोड़ें…” से नई प्रति जोड़ें।",
+ "Add a fresh copy with Add Folder….": "“फ़ोल्डर जोड़ें…” से नई प्रति जोड़ें।",
+ "Ask whoever supplied it for a readable copy: the request is added to each open case that holds this file. The original is kept unchanged.": "देने वाले से पढ़ने योग्य प्रति माँगें: अनुरोध हर उस खुले मामले में जोड़ा जाता है जिसमें यह फ़ाइल है। मूल फ़ाइल बिना बदलाव के रखी जाती है।",
+ "Enter its password, or ask whoever supplied it for an unprotected copy.": "इसका पासवर्ड डालें, या देने वाले से बिना सुरक्षा वाली प्रति माँगें।",
+ "Enter password…": "पासवर्ड डालें…",
+ "Please supply a readable copy of “%@”: %@. The copy we hold is kept unchanged.": "कृपया “%1$@” की पढ़ने योग्य प्रति दें: %2$@। हमारे पास की प्रति बिना बदलाव के रखी गई है।",
+ "protected in a way this app cannot open; an unprotected copy is needed": "इस तरह सुरक्षित है कि यह ऐप इसे नहीं खोल सकता; बिना सुरक्षा वाली प्रति चाहिए",
+ "Reading it again will not help. Ask for a fresh copy and add it; the damaged original is kept.": "दोबारा पढ़ने से मदद नहीं मिलेगी। नई प्रति माँगें और जोड़ें; खराब मूल फ़ाइल रखी जाती है।",
+ "Request a copy": "प्रति माँगें",
+ "Requested a copy of %@. The request is in the evidence requests of each open case that holds it.": "%@ की प्रति माँगी गई। अनुरोध हर उस खुले मामले के साक्ष्य अनुरोधों में है जिसमें यह है।",
+ "The file has no content at all. Ask for a complete copy and add it.": "फ़ाइल में कोई सामग्री नहीं है। पूरी प्रति माँगें और जोड़ें।",
+ "the file is empty": "फ़ाइल खाली है",
+ "The request could not be saved. Try again.": "अनुरोध सहेजा नहीं जा सका। फिर से कोशिश करें।",
+ "This app cannot open password-protected Word, Excel or PowerPoint files. Ask for an unprotected copy, or save one from the app that made it, and add it.": "यह ऐप पासवर्ड से सुरक्षित Word, Excel या PowerPoint फ़ाइलें नहीं खोल सकता। बिना सुरक्षा वाली प्रति माँगें, या उसे बनाने वाले ऐप से एक प्रति सहेजें, और जोड़ें।",
+ "This file was not taken in.": "यह फ़ाइल ली नहीं गई।",
+ "This kind of file is kept but not read. Add a PDF or text copy beside it.": "इस तरह की फ़ाइल रखी जाती है पर पढ़ी नहीं जाती। इसके साथ PDF या टेक्स्ट प्रति जोड़ें।",
+ "Type the file's password. A readable copy is made and linked to the original; the password is not kept.": "फ़ाइल का पासवर्ड टाइप करें। पढ़ने योग्य प्रति बनाकर मूल से जोड़ी जाती है; पासवर्ड रखा नहीं जाता।"
 }

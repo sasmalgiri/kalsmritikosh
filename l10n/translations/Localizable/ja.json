@@ -7232,5 +7232,22 @@
  "The first reading looked like the wrong language, so the page was read again; it was read in %@. Compare it with the original.": "最初の読み取り結果が誤った言語のように見えたため、ページを読み直しました（%@で読み取り）。原本と照合してください。",
  "The recording's language was not stated, so it was transcribed in %@ (this Mac's language). If it is in another language, read it again in that language.": "録音の言語が指定されていなかったため、%@（このMacの言語）で書き起こしました。別の言語の場合は、その言語で読み直してください。",
  "Transcribed in %@.": "%@で書き起こし済み。",
- "The app isn't ready yet; nothing was read again.": "アプリの準備がまだできていません。何も読み直していません。"
+ "The app isn't ready yet; nothing was read again.": "アプリの準備がまだできていません。何も読み直していません。",
+ "%@ is not in an open case, so no request was made. Add a fresh copy with Add Folder….": "%@ は開いている案件に含まれていないため、依頼は作成されませんでした。「フォルダを追加…」で新しいコピーを追加してください。",
+ "Add a fresh copy with Add Folder….": "「フォルダを追加…」で新しいコピーを追加してください。",
+ "Ask whoever supplied it for a readable copy: the request is added to each open case that holds this file. The original is kept unchanged.": "提供者に読めるコピーを依頼します。依頼はこのファイルを含む開いている各案件に追加されます。原本は変更されずに保管されます。",
+ "Enter its password, or ask whoever supplied it for an unprotected copy.": "パスワードを入力するか、提供者に保護されていないコピーを依頼してください。",
+ "Enter password…": "パスワードを入力…",
+ "Please supply a readable copy of “%@”: %@. The copy we hold is kept unchanged.": "「%1$@」の読めるコピーをご提供ください：%2$@。当方のコピーは変更せずに保管しています。",
+ "protected in a way this app cannot open; an unprotected copy is needed": "このアプリでは開けない方法で保護されています。保護されていないコピーが必要です",
+ "Reading it again will not help. Ask for a fresh copy and add it; the damaged original is kept.": "読み直しても解決しません。新しいコピーを依頼して追加してください。破損した原本は保管されます。",
+ "Request a copy": "コピーを依頼",
+ "Requested a copy of %@. The request is in the evidence requests of each open case that holds it.": "%@ のコピーを依頼しました。依頼は、これを含む開いている各案件の証拠依頼にあります。",
+ "The file has no content at all. Ask for a complete copy and add it.": "このファイルには内容がまったくありません。完全なコピーを依頼して追加してください。",
+ "the file is empty": "ファイルが空です",
+ "The request could not be saved. Try again.": "依頼を保存できませんでした。もう一度お試しください。",
+ "This app cannot open password-protected Word, Excel or PowerPoint files. Ask for an unprotected copy, or save one from the app that made it, and add it.": "このアプリはパスワードで保護された Word、Excel、PowerPoint ファイルを開けません。保護されていないコピーを依頼するか、作成したアプリで保存して追加してください。",
+ "This file was not taken in.": "このファイルは取り込まれていません。",
+ "This kind of file is kept but not read. Add a PDF or text copy beside it.": "この種類のファイルは保管されますが読み取られません。PDF またはテキストのコピーを並べて追加してください。",
+ "Type the file's password. A readable copy is made and linked to the original; the password is not kept.": "ファイルのパスワードを入力してください。読めるコピーが作成され原本にリンクされます。パスワードは保存されません。"
 }
