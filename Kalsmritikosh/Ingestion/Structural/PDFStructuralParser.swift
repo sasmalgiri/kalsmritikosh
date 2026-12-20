@@ -114,6 +114,7 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
                     attrs["readingRole"] = AnyCodable(.string(line.nativeText == nil ? "recognizedRegion" : "conflictingReading"))
                     if let n = line.nativeText { attrs["nativeReading"] = AnyCodable(.string(n)) }
                     if let o = line.orientation { attrs["orientation"] = AnyCodable(.string(o)) }
+                    attrs.merge(read.languageAttributes) { a, _ in a }
                     blocks.append(EvidenceBlock(
                         documentID: documentID, sourceVersionID: sourceVersionID, ordinal: ordinal,
                         kind: .paragraph, rawText: line.text,
@@ -131,6 +132,9 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
             #if canImport(AppKit)
             let ocrText = read.ocrText
             let ocrGrid = read.ocrGrid
+            // D2 (2026-12-21) — the languages the page was read in (and a wrong-language suspicion) on its OCR blocks.
+            var ocrFixed = fixed
+            ocrFixed.merge(read.languageAttributes) { a, _ in a }
             if !ocrText.isEmpty || !ocrGrid.isEmpty {
                 ocrPages += 1
                 for (p, para) in Self.paragraphize(ocrText).enumerated() {
@@ -139,7 +143,7 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
                         kind: .paragraph, rawText: para,
                         locator: SourceLocator(page: pageNumber, paragraphIndex: p),
                         extractionMethod: .ocr, extractionConfidence: ReadingConfidenceBasis.pdfRecognizedPage,
-                        attributes: fixed
+                        attributes: ocrFixed
                     ))
                     ordinal += 1
                 }
@@ -150,7 +154,7 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
                     let columnCount = ocrGrid.map(\.count).max() ?? 0
                     var tableAttributes: [String: AnyCodable] = ["rowCount": AnyCodable(.int(Int64(ocrGrid.count))),
                                                                  "columnCount": AnyCodable(.int(Int64(columnCount)))]
-                    tableAttributes.merge(fixed) { a, _ in a }
+                    tableAttributes.merge(ocrFixed) { a, _ in a }
                     // Unified path IN-15 (owner 2026-11-22, round 2) — not tested yet. Logistics forms (Type-1 / Type-2) in
                     // scanned PDF pages carry their labelled, merged-column-filled rows too, as images already do.
                     if let mapped = LogisticsTableMapper.map(ocrGrid) {
@@ -172,7 +176,7 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
                         let padded = row + Array(repeating: "", count: max(0, columnCount - row.count))
                         var rowAttributes: [String: AnyCodable] = ["row": AnyCodable(.int(Int64(r))),
                                                                    "cells": AnyCodable(.array(padded.map { .string($0) }))]
-                        rowAttributes.merge(fixed) { a, _ in a }
+                        rowAttributes.merge(ocrFixed) { a, _ in a }
                         blocks.append(EvidenceBlock(
                             documentID: documentID, sourceVersionID: sourceVersionID,
                             parentBlockID: tableBlock.id,
@@ -250,6 +254,8 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
         var outcome: PageReadingOutcome = .nativeText
         var methods: [String] = ["native"]
         var detail: String?
+        /// D2 — what the page's recognised text was read in (`OCRLanguageReport.attributes`; empty when nothing was).
+        var languageAttributes: [String: AnyCodable] = [:]
     }
 
     #if canImport(PDFKit)
@@ -275,7 +281,11 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
         #if canImport(AppKit)
         // N8 — this page's own recognitions, not the process-wide count.
         let pageTally = VisionPerform.Tally()
-        let result = await VisionPerform.tallying(pageTally) { await renderAndOCR(page: page, ocr: ocr) }
+        let languageReport = OCRLanguageReport()
+        let result = await OCRLanguageReport.collecting(languageReport) {
+            await VisionPerform.tallying(pageTally) { await renderAndOCR(page: page, ocr: ocr) }
+        }
+        read.languageAttributes = languageReport.attributes
         read.ocrText = result.text
         read.ocrGrid = result.grid
         read.recognitionFailed = pageTally.failed > 0
@@ -325,13 +335,16 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
         let tally = VisionPerform.Tally()
         var renderFailed = false, unreadPicture = false
         var kept: [RegionLine] = []
+        let languageReport = OCRLanguageReport()
         for region in regions {
             guard let png = PDFPageInspector.renderRegionPNG(page: page, region: region, dpi: dpi) else {
                 renderFailed = true
                 continue
             }
             defer { SecureStaging.remove(png.directory) }
-            let reading = await VisionPerform.tallying(tally) { await ocr.recognizeRegion(at: png.url) }
+            let reading = await OCRLanguageReport.collecting(languageReport) {
+                await VisionPerform.tallying(tally) { await ocr.recognizeRegion(at: png.url) }
+            }
             var regionHadText = false
             for (i, line) in reading.lines.enumerated() {
                 let text = line.text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -353,6 +366,7 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
             if !regionHadText, !sparseInk, PDFPageInspector.isSubstantial(region, pageBox: pageBox) { unreadPicture = true }
         }
         read.regionLines = kept
+        if !kept.isEmpty { read.languageAttributes = languageReport.attributes }
         read.recognitionFailed = tally.failed > 0
         if !kept.isEmpty { read.methods = ["native", "ocr"] }
         if tally.failed > 0 {

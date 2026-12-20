@@ -73,17 +73,24 @@ public actor VisionOCR: OCREngine {
     /// LANG (owner 2026-12-06: "yes" to other languages): English first, then each language this Mac is set to use
     /// (System Settings ▸ Language & Region) that Vision can read — e.g. Hindi. Languages are still pinned (never
     /// guessed), so a Latin scan does not drift into Cyrillic.
+    /// Format coverage D2 (2026-12-21): the case's reading languages (its country, or the language chosen with "Read again
+    /// in …" — `ReadingLanguages.caseLanguages`) come FIRST when a case's files are read, then English and the rest.
     public nonisolated static var defaultLanguages: [String] {
-        languages(system: InterfaceLanguage.systemLanguages, confirmed: EvidenceLanguageStore.confirmedLanguages(), supported: supportedLanguages)
+        languages(system: InterfaceLanguage.systemLanguages, confirmed: EvidenceLanguageStore.confirmedLanguages(), supported: supportedLanguages,
+                  caseLanguages: ReadingLanguages.caseLanguages)
     }
 
     /// Vision's own list on this Mac (read once).
     nonisolated static let supportedLanguages: Set<String> = Set((try? VNRecognizeTextRequest().supportedRecognitionLanguages()) ?? ["en-US"])
 
-    /// English first, then the Mac's languages, then the languages the person confirmed for a source (gap review E08) —
-    /// each only when Vision reads it, pinned, never guessed.
-    nonisolated static func languages(system: [String], confirmed: [String], supported: Set<String>) -> [String] {
-        var out = ["en-US"]
+    /// The case's reading languages Vision reads (first), then English, then the Mac's languages, then the languages the
+    /// person confirmed for a source (gap review E08) — each only when Vision reads it, pinned, never guessed.
+    nonisolated static func languages(system: [String], confirmed: [String], supported: Set<String>, caseLanguages: [String] = []) -> [String] {
+        var out: [String] = []
+        for lang in caseLanguages {
+            if let code = ReadingLanguages.visionCode(lang, supported: supported), !out.contains(code) { out.append(code) }
+        }
+        if !out.contains("en-US") { out.append("en-US") }
         // CS3: the Mac's own languages, never the app's interface language (choosing French for the menus must not change
         // which scripts a scan is read in; reading languages are declared separately — docs/localization/LANGUAGE_SUPPORT.md).
         for pref in system + confirmed {
@@ -94,9 +101,39 @@ public actor VisionOCR: OCREngine {
         return out
     }
 
-    public init(recognitionLanguages: [String]? = nil, customWords: [String] = []) {
+    /// D2 — when a page's reading looks read in the wrong language (`ReadingLanguages.looksWrong`, or text areas on the
+    /// page that no read line covers), read it again in the other scripts Vision reads and keep the best reading.
+    private let languageRetry: Bool
+
+    public init(recognitionLanguages: [String]? = nil, customWords: [String] = [], languageRetry: Bool = true) {
         self.explicitLanguages = recognitionLanguages
         self.customWords = customWords
+        self.languageRetry = languageRetry
+    }
+
+    /// A re-read in another language is kept only when its score (share of the page's text areas covered + mean recogniser
+    /// score) beats the first reading's by this much (fixed working value, not measured).
+    nonisolated static let retryMargin: Float = 0.05
+    /// Text areas on the page with no read line over them, at this share (of at least two areas), make the reading
+    /// suspect: Vision leaves a script it is not reading out instead of guessing it (measured 2026-12-21 on the corpus:
+    /// an English-only reading of a Hindi page kept only its English lines).
+    nonisolated static let uncoveredShare = 0.3
+    /// The languages a suspect page is read again in (each with English), in this order, when Vision reads them and they
+    /// were not already pinned: one per non-Latin script family.
+    nonisolated static let retryCandidates = ["zh-Hans", "ja-JP", "ko-KR", "ar-SA", "hi-IN", "ru-RU", "th-TH", "zh-Hant"]
+
+    /// What one reading was made in, for the page's `OCRLanguageReport`.
+    struct LanguageNote: Sendable {
+        var languages: [String]
+        var retried = false
+        var suspect = false
+        func report() { OCRLanguageReport.current?.note(languages: languages, retried: retried, suspect: suspect) }
+    }
+
+    /// The note of a reading taken from the content cache (whether a re-read ran is not kept there; the check is re-run).
+    nonisolated func cachedNote(_ lines: [String]) -> LanguageNote {
+        let langs = recognitionLanguages
+        return LanguageNote(languages: langs, suspect: ReadingLanguages.looksWrong(lines: lines, confidence: nil, languages: langs))
     }
 
     /// An upright read with at least this many lines at this mean confidence ends the
@@ -117,9 +154,11 @@ public actor VisionOCR: OCREngine {
         if let cache, let digest,
            let hit = await cache.lookup(digest: digest, kind: .ocr, producer: producerKey("printed"), origin: ContentResults.origin),
            let lines = Self.decodeLines(hit) {
+            cachedNote(lines.map(\.text)).report()
             return lines.map(\.text)
         }
-        let lines = await PipelineStages.withPermit(.ocr) { recognizePrintedNow(at: url) }
+        let (lines, note) = await PipelineStages.withPermit(.ocr) { recognizePrintedNow(at: url) }
+        if !lines.isEmpty { note.report() }
         if let cache, let digest, !lines.isEmpty {
             await cache.store(digest: digest, kind: .ocr, producer: producerKey("printed"),
                               payload: Self.encodeLines(lines.map { OCRLine(text: $0, confidence: -1, boundingBox: .zero) }),
@@ -130,7 +169,8 @@ public actor VisionOCR: OCREngine {
 
     /// Speed PERF-34 torrent (owner 2026-11-23) — not tested yet. The reader's cache key: engine, pass, version, languages
     /// and the custom words (a change to any of them recomputes).
-    static let producerVersion = "1"
+    /// "2" — D2 (2026-12-21): a page that looks read in the wrong language is read again (earlier cached readings are not).
+    static let producerVersion = "2"
     nonisolated func producerKey(_ pass: String) -> String {
         "\(engineID).\(pass).v\(Self.producerVersion)|\(recognitionLanguages.joined(separator: ","))|\(ContentFingerprint.fields(customWords).prefix(16))"
     }
@@ -164,11 +204,12 @@ public actor VisionOCR: OCREngine {
         }
     }
 
-    private nonisolated func recognizePrintedNow(at url: URL) -> [String] {
+    private nonisolated func recognizePrintedNow(at url: URL) -> ([String], LanguageNote) {
+        let langs = recognitionLanguages
         #if canImport(Vision) && canImport(AppKit)
         guard let image = NSImage(contentsOf: url),
               let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
-        else { return [] }
+        else { return ([], LanguageNote(languages: langs)) }
 
         // Run OCR on all four right-angle rotations and keep the
         // result with the highest mean confidence. Scanned docs
@@ -181,63 +222,133 @@ public actor VisionOCR: OCREngine {
         let orientations: [CGImagePropertyOrientation] = [.up, .right, .down, .left]
         var bestText: [String] = []
         var bestConfidence: Float = -1
+        var bestOrientation: CGImagePropertyOrientation = .up
+        var bestLines: [OCRLine] = []
         for orientation in orientations {
-            let (text, confidence) = recognize(
-                cgImage: cgImage,
-                orientation: orientation
-            )
+            let lines = recognizeObservations(cgImage: cgImage, orientation: orientation, correct: true)
+            let (text, confidence) = (lines.map(\.text), Self.mean(lines))
             if confidence > bestConfidence {
                 bestConfidence = confidence
                 bestText = text
+                bestLines = lines
+                bestOrientation = orientation
             }
             // Case bench 2026-10-20: a page that reads densely and confidently upright is
             // upright; the three other full passes only cost time (a scanned page took eight
             // "accurate" passes across this and the table reader).
             if orientation == .up, Self.readsUpright(lines: text.count, confidence: confidence) { break }
         }
-        return bestText
+        // D2 — the wrong-language check, and the re-read in other scripts when the reading looks wrong.
+        let checked = checkLanguage(cgImage: cgImage, orientation: bestOrientation, lines: bestLines, pinned: langs)
+        if checked.languages != nil { bestText = checked.lines.map(\.text) }
+        return (bestText, checked.note)
         #else
-        return []
+        return ([], LanguageNote(languages: langs))
         #endif
     }
 
+    /// A reading whose mean recogniser score is weak (unknown scores are not judged).
+    nonisolated static func weak(_ confidence: Float) -> Bool { confidence >= 0 && confidence < ReadingLanguages.weakConfidence }
+
+    /// Fewer read characters than this share of the character boxes the detector found in the page's text areas (of at
+    /// least `minimumCharacterBoxes`) make the reading suspect. Measured 2026-12-21 on the corpus pictures: Latin pages
+    /// read in their language 0.95–1.2; Chinese, Japanese and Arabic pages read in English 0.04–0.55.
+    nonisolated static let characterShare = 0.7
+    nonisolated static let minimumCharacterBoxes = 20
+
+    /// Whether the page's text areas are left uncovered by the read lines (`uncoveredShare` of at least two areas), or the
+    /// read lines hold far fewer characters than the areas do (`characterShare`).
+    nonisolated static func uncoveredLooksWrong(_ m: TextAreaMeasure) -> Bool {
+        if m.areas >= 2, Double(m.areas - m.covered) / Double(m.areas) >= uncoveredShare { return true }
+        return m.characterBoxes >= minimumCharacterBoxes && Double(m.characters) / Double(m.characterBoxes) < characterShare
+    }
+
+    /// The page's text areas (found without a language), how many a read line covers, the character boxes in them and the
+    /// characters the read lines hold.
+    struct TextAreaMeasure: Sendable, Equatable {
+        var areas = 0, covered = 0, characterBoxes = 0, characters = 0
+        /// Covered share + character share (each at most 1): how much of what the page holds the reading accounts for.
+        var accounted: Float {
+            let c = areas == 0 ? 1 : Float(covered) / Float(areas)
+            let k = characterBoxes == 0 ? 1 : min(1, Float(characters) / Float(characterBoxes))
+            return c + k
+        }
+    }
+
+    /// The languages a suspect page is read again in: each candidate Vision reads and that was not pinned.
+    nonisolated static func candidates(pinned: [String], supported: Set<String>) -> [String] {
+        let pinnedBases = Set(pinned.map(ReadingLanguages.base))
+        return retryCandidates.filter { supported.contains($0) && !pinned.contains($0)
+            && (ReadingLanguages.base($0) == "zh" || !pinnedBases.contains(ReadingLanguages.base($0))) }
+    }
+
     #if canImport(Vision)
-    /// One OCR pass at the requested orientation. Returns recognized
-    /// strings + mean confidence across all candidates, so the
-    /// caller can pick the best-scoring orientation.
-    private nonisolated func recognize(
-        cgImage: CGImage,
-        orientation: CGImagePropertyOrientation
-    ) -> (text: [String], confidence: Float) {
-        let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .accurate
-        // Pin the language so Vision doesn't drift into the user's
-        // locale fallbacks. Language correction stays on — it helps
-        // for in-language words; the wrong-language candidate
-        // problem above is fixed by the explicit language pin, not
-        // by disabling correction.
-        request.recognitionLanguages = recognitionLanguages
-        request.usesLanguageCorrection = true
-        if #available(macOS 13.0, *) {
-            request.automaticallyDetectsLanguage = false
-        }
-        guard VisionPerform.perform(request, cgImage: cgImage, orientation: orientation) else { return ([], 0) }
-        do {
-            let observations = request.results ?? []
-            var strings: [String] = []
-            var totalConfidence: Float = 0
-            var count = 0
-            for obs in observations {
-                guard let top = obs.topCandidates(1).first else { continue }
-                strings.append(top.string)
-                totalConfidence += top.confidence
-                count += 1
+    /// D2 — one orientation's reading checked for a wrong language: lines in a script the pinned languages do not write,
+    /// mostly symbols, a weak score, or text areas on the page no read line covers. A wrong-looking reading is read again
+    /// in each other script Vision reads (`candidates`, each with English) and the best by (covered share + mean score)
+    /// is kept when it beats the first by `retryMargin`. `languages` is non-nil when another language set was kept.
+    nonisolated func checkLanguage(cgImage: CGImage, orientation: CGImagePropertyOrientation, lines: [OCRLine],
+                                   pinned: [String]) -> (lines: [OCRLine], note: LanguageNote, languages: [String]?, orientation: CGImagePropertyOrientation) {
+        var note = LanguageNote(languages: pinned)
+        guard !lines.isEmpty else { return (lines, note, nil, orientation) }
+        let first = textAreaMeasure(cgImage: cgImage, orientation: orientation, lines: lines)
+        let confidence = Self.mean(lines)
+        let wrong = ReadingLanguages.looksWrong(lines: lines.map(\.text), confidence: confidence, languages: pinned)
+            || Self.uncoveredLooksWrong(first)
+        guard wrong else { return (lines, note, nil, orientation) }
+        note.suspect = true
+        guard languageRetry else { return (lines, note, nil, orientation) }
+        note.retried = true
+        func score(_ m: TextAreaMeasure, _ conf: Float) -> Float { m.accounted + conf }
+        var best: (lines: [OCRLine], score: Float, languages: [String]?, coverage: TextAreaMeasure, orientation: CGImagePropertyOrientation) =
+            (lines, score(first, confidence), nil, first, orientation)
+        // The orientation chosen by the wrong-language reading can itself be wrong (its garbage scored best turned), so an
+        // upright reading is tried too.
+        let turns: [CGImagePropertyOrientation] = orientation == .up ? [.up] : [orientation, .up]
+        for candidate in Self.candidates(pinned: pinned, supported: Self.supportedLanguages) {
+            let langs = [candidate, "en-US"]
+            for turn in turns {
+                let again = recognizeObservations(cgImage: cgImage, orientation: turn, correct: true, languages: langs)
+                guard !again.isEmpty else { continue }
+                let c = textAreaMeasure(cgImage: cgImage, orientation: turn, lines: again)
+                let s = score(c, Self.mean(again))
+                if s > best.score + (best.languages == nil ? Self.retryMargin : 0) { best = (again, s, langs, c, turn) }
             }
-            let mean = count > 0 ? totalConfidence / Float(count) : 0
-            return (strings, mean)
-        } catch {
-            return ([], 0)
         }
+        guard let kept = best.languages else { return (lines, note, nil, orientation) }
+        note.languages = kept
+        note.suspect = ReadingLanguages.looksWrong(lines: best.lines.map(\.text), confidence: Self.mean(best.lines), languages: kept)
+            || Self.uncoveredLooksWrong(best.coverage)
+        return (best.lines, note, kept, best.orientation)
+    }
+
+    /// The page's text areas (Vision's text-rectangle detector, which does not depend on the language), how many of them a
+    /// read line covers (at least 30 % of the area under one line's box), their character boxes and the characters the
+    /// read lines hold (spaces left out).
+    nonisolated func textAreaMeasure(cgImage: CGImage, orientation: CGImagePropertyOrientation, lines: [OCRLine]) -> TextAreaMeasure {
+        let request = VNDetectTextRectanglesRequest()
+        request.reportCharacterBoxes = true
+        guard VisionPerform.perform(request, cgImage: cgImage, orientation: orientation) else { return TextAreaMeasure() }
+        let found = (request.results ?? []).filter { $0.boundingBox.width > 0 && $0.boundingBox.height > 0 }
+        var covered = 0
+        for a in found.map(\.boundingBox) {
+            let area = a.width * a.height
+            if lines.contains(where: { let i = $0.boundingBox.intersection(a); return !i.isNull && i.width * i.height >= 0.3 * area }) {
+                covered += 1
+            }
+        }
+        var boxes = found.reduce(0) { $0 + ($1.characterBoxes?.count ?? 0) }
+        // The detector finds a page's characters upright; a reading turned another way (a wrong-language reading can score
+        // best turned) is compared with the upright count too.
+        if orientation != .up {
+            let upright = VNDetectTextRectanglesRequest()
+            upright.reportCharacterBoxes = true
+            if VisionPerform.perform(upright, cgImage: cgImage, orientation: .up) {
+                boxes = max(boxes, (upright.results ?? []).reduce(0) { $0 + ($1.characterBoxes?.count ?? 0) })
+            }
+        }
+        let characters = lines.reduce(0) { $0 + $1.text.unicodeScalars.filter { !CharacterSet.whitespaces.contains($0) }.count }
+        return TextAreaMeasure(areas: found.count, covered: covered, characterBoxes: boxes, characters: characters)
     }
     #endif
 
@@ -257,9 +368,11 @@ public actor VisionOCR: OCREngine {
         if let cache, let digest,
            let hit = await cache.lookup(digest: digest, kind: .ocr, producer: producerKey("lines"), origin: ContentResults.origin),
            let lines = Self.decodeLines(hit) {
+            cachedNote(lines.map(\.text)).report()
             return lines
         }
-        let lines = await PipelineStages.withPermit(.ocr) { recognizeLinesNow(at: url) }
+        let (lines, note) = await PipelineStages.withPermit(.ocr) { recognizeLinesNow(at: url) }
+        if !lines.isEmpty { note.report() }
         if let cache, let digest, !lines.isEmpty {
             await cache.store(digest: digest, kind: .ocr, producer: producerKey("lines"), payload: Self.encodeLines(lines),
                               origin: ContentResults.origin)
@@ -267,27 +380,32 @@ public actor VisionOCR: OCREngine {
         return lines
     }
 
-    private nonisolated func recognizeLinesNow(at url: URL) -> [OCRLine] {
+    private nonisolated func recognizeLinesNow(at url: URL) -> ([OCRLine], LanguageNote) {
+        let langs = recognitionLanguages
         #if canImport(Vision) && canImport(AppKit)
         guard let image = NSImage(contentsOf: url),
               let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
-        else { return [] }
+        else { return ([], LanguageNote(languages: langs)) }
 
         // Pick the best orientation by mean confidence (as recognizePrinted).
         let orientations: [CGImagePropertyOrientation] = [.up, .right, .down, .left]
-        var best: (lines: [OCRLine], confidence: Float) = ([], -1)
+        var best: (lines: [OCRLine], confidence: Float, orientation: CGImagePropertyOrientation) = ([], -1, .up)
         for orientation in orientations {
             let corrected = recognizeObservations(cgImage: cgImage, orientation: orientation, correct: true)
-            let mean = corrected.isEmpty ? 0 : corrected.map(\.confidence).reduce(0, +) / Float(corrected.count)
-            if mean > best.confidence { best = (corrected, mean) }
+            let mean = Self.mean(corrected)
+            if mean > best.confidence { best = (corrected, mean, orientation) }
             if orientation == .up, Self.readsUpright(lines: corrected.count, confidence: mean) { break }
         }
-        var lines = best.lines
-        guard lines.contains(where: { OCRTextPolicy.isIdentifierShaped($0.text) }) else { return lines }
+        // D2 — the wrong-language check, and the re-read in other scripts when the reading looks wrong.
+        let checked = checkLanguage(cgImage: cgImage, orientation: best.orientation, lines: best.lines, pinned: langs)
+        let note = checked.note
+        var lines = checked.lines
+        guard lines.contains(where: { OCRTextPolicy.isIdentifierShaped($0.text) }) else { return (lines, note) }
 
         // Pass B — correction OFF — only to rescue identifier-shaped lines.
         // Match by bounding-box overlap; keep pass-B text where it differs.
-        let rawPass = recognizeObservations(cgImage: cgImage, orientation: .up, correct: false)
+        let rawPass = recognizeObservations(cgImage: cgImage, orientation: checked.languages == nil ? .up : checked.orientation, correct: false,
+                                            languages: checked.languages)
         for i in lines.indices where OCRTextPolicy.isIdentifierShaped(lines[i].text) {
             if let raw = rawPass.max(by: { overlap($0.boundingBox, lines[i].boundingBox)
                                           < overlap($1.boundingBox, lines[i].boundingBox) }),
@@ -295,10 +413,15 @@ public actor VisionOCR: OCREngine {
                 lines[i] = OCRLine(text: raw.text, confidence: raw.confidence, boundingBox: lines[i].boundingBox)
             }
         }
-        return lines
+        return (lines, note)
         #else
-        return []
+        return ([], LanguageNote(languages: langs))
         #endif
+    }
+
+    /// The mean recogniser score of lines (0 for none).
+    nonisolated static func mean(_ lines: [OCRLine]) -> Float {
+        lines.isEmpty ? 0 : lines.map(\.confidence).reduce(0, +) / Float(lines.count)
     }
 
     /// W3 (2026-12-18) — a line read in another orientation than the region's main one is kept only at or above this
@@ -315,9 +438,11 @@ public actor VisionOCR: OCREngine {
         if let cache, let digest,
            let hit = await cache.lookup(digest: digest, kind: .ocr, producer: producerKey("regions"), origin: ContentResults.origin),
            let lines = Self.decodeLines(hit) {
+            cachedNote(lines.map(\.text)).report()
             return OCRRegionReading(lines: lines, boxesKnown: true)
         }
-        let reading = await PipelineStages.withPermit(.ocr) { recognizeRegionNow(at: url) }
+        let (reading, note) = await PipelineStages.withPermit(.ocr) { recognizeRegionNow(at: url) }
+        if !reading.lines.isEmpty { note.report() }
         if let cache, let digest, !reading.lines.isEmpty {
             await cache.store(digest: digest, kind: .ocr, producer: producerKey("regions"), payload: Self.encodeLines(reading.lines),
                               origin: ContentResults.origin)
@@ -325,20 +450,30 @@ public actor VisionOCR: OCREngine {
         return reading
     }
 
-    private nonisolated func recognizeRegionNow(at url: URL) -> OCRRegionReading {
+    private nonisolated func recognizeRegionNow(at url: URL) -> (OCRRegionReading, LanguageNote) {
+        let langs = recognitionLanguages
         #if canImport(Vision) && canImport(AppKit)
         guard let image = NSImage(contentsOf: url),
               let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
-        else { return .empty }
+        else { return (.empty, LanguageNote(languages: langs)) }
         let orientations: [CGImagePropertyOrientation] = [.up, .right, .down, .left]
         var passes: [CGImagePropertyOrientation: [OCRLine]] = [:]
         var main: (orientation: CGImagePropertyOrientation, confidence: Float) = (.up, -1)
         for orientation in orientations {
             let lines = recognizeObservations(cgImage: cgImage, orientation: orientation, correct: true)
             passes[orientation] = lines
-            let mean = lines.isEmpty ? 0 : lines.map(\.confidence).reduce(0, +) / Float(lines.count)
+            let mean = Self.mean(lines)
             if mean > main.confidence { main = (orientation, mean) }
             if orientation == .up, Self.readsUpright(lines: lines.count, confidence: mean) { break }
+        }
+        // D2 — the main orientation checked for a wrong language and, when it looks wrong, read again in the other scripts;
+        // the other orientations are then read in the languages kept.
+        let checked = checkLanguage(cgImage: cgImage, orientation: main.orientation, lines: passes[main.orientation] ?? [], pinned: langs)
+        let note = checked.note
+        let override = checked.languages
+        if override != nil {
+            main = (checked.orientation, Self.mean(checked.lines))
+            passes = [main.orientation: checked.lines]
         }
         var kept: [OCRLine] = (passes[main.orientation] ?? []).map {
             OCRLine(text: $0.text, confidence: $0.confidence, boundingBox: OrientedBox.storedFrame($0.boundingBox, orientation: main.orientation))
@@ -351,9 +486,10 @@ public actor VisionOCR: OCREngine {
         for orientation in orientations where orientation != main.orientation {
             var lines = passes[orientation]
             if lines == nil {
-                let probe = recognizeObservations(cgImage: cgImage, orientation: orientation, correct: false, level: .fast)
+                let probe = recognizeObservations(cgImage: cgImage, orientation: orientation, correct: false, level: .fast,
+                                                  languages: override)
                 guard probe.contains(where: { usable($0) && free(OrientedBox.storedFrame($0.boundingBox, orientation: orientation)) }) else { continue }
-                lines = recognizeObservations(cgImage: cgImage, orientation: orientation, correct: true)
+                lines = recognizeObservations(cgImage: cgImage, orientation: orientation, correct: true, languages: override)
             }
             for l in lines ?? [] where usable(l) {
                 let box = OrientedBox.storedFrame(l.boundingBox, orientation: orientation)
@@ -362,9 +498,9 @@ public actor VisionOCR: OCREngine {
                 names.append(OrientedBox.name(orientation))
             }
         }
-        return OCRRegionReading(lines: kept, boxesKnown: true, orientations: names)
+        return (OCRRegionReading(lines: kept, boxesKnown: true, orientations: names), note)
         #else
-        return .empty
+        return (.empty, LanguageNote(languages: langs))
         #endif
     }
 
@@ -382,11 +518,13 @@ public actor VisionOCR: OCREngine {
         cgImage: CGImage,
         orientation: CGImagePropertyOrientation,
         correct: Bool,
-        level: VNRequestTextRecognitionLevel = .accurate
+        level: VNRequestTextRecognitionLevel = .accurate,
+        languages: [String]? = nil
     ) -> [OCRLine] {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = level
-        request.recognitionLanguages = recognitionLanguages
+        // D2 — the pinned languages, or those a wrong-language re-read kept.
+        request.recognitionLanguages = languages ?? recognitionLanguages
         request.usesLanguageCorrection = correct
         if !customWords.isEmpty { request.customWords = customWords }
         if #available(macOS 13.0, *) { request.automaticallyDetectsLanguage = false }

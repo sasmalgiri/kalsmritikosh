@@ -89,8 +89,31 @@ public struct CaseDocumentAdder: Sendable {
     /// How many files are read at once (the parse stage's width, at most 4).
     static var readWidth: Int { max(1, min(4, ProcessInfo.processInfo.activeProcessorCount / 2)) }
 
+    /// Format coverage D2 / D8 (2026-12-21) — the languages a case's scans, photos and recordings are read in: the written
+    /// language of the case's recorded country (`ReadingLanguages.forCountry`); empty when the case names no country or its
+    /// context cannot be read (then the Mac's languages apply, as before).
+    public static func readingLanguages(database: Database, caseID: UUID) async -> [String] {
+        do {
+            let country = try await CaseContextService(database: database).resolve(caseID: caseID).context?.country
+            return ReadingLanguages.forCountry(country)
+        } catch {
+            KalsmritikoshLog.ingestion.error("Add documents: the case's country could not be read for its reading languages: \(String(describing: error), privacy: .public)")
+            return []
+        }
+    }
+
     /// Take `urls` into the case `caseID` in one step (see the file header for the order of the contracts).
+    /// D2 / D8 — the files are read in the case's reading languages first (scans, photos, recordings), unless the caller
+    /// already chose the reading languages (`ReadingLanguages.caseLanguages` set, e.g. "Read again in …").
     public func add(caseID: UUID, urls: [URL], actor: String, at date: Date, ingest: @escaping Ingest) async throws -> CaseDocumentsAddReceipt {
+        guard ReadingLanguages.caseLanguages.isEmpty else { return try await addNow(caseID: caseID, urls: urls, actor: actor, at: date, ingest: ingest) }
+        let languages = await Self.readingLanguages(database: database, caseID: caseID)
+        return try await ReadingLanguages.reading(in: languages) {
+            try await addNow(caseID: caseID, urls: urls, actor: actor, at: date, ingest: ingest)
+        }
+    }
+
+    private func addNow(caseID: UUID, urls: [URL], actor: String, at date: Date, ingest: @escaping Ingest) async throws -> CaseDocumentsAddReceipt {
         guard let record = try await cases.fetch(caseID: caseID) else { throw InvestigationCaseError.caseNotFound(caseID) }
         var receipt = CaseDocumentsAddReceipt()
         let millis = date.timeIntervalSince1970 * 1000

@@ -147,12 +147,19 @@ public nonisolated struct ImageStructuralParser: StructuralParser {
             // it reads best (W3: a rotated stamp on an upright scan is read too).
             let tally = VisionPerform.Tally()
             let readURL = url
-            let reading = await VisionPerform.tallying(tally) { await ocr.recognizeRegion(at: readURL) }
+            // D2 (2026-12-21) — the languages this frame was read in, and whether it looked read in the wrong language,
+            // are kept on its blocks for the review row ("Possibly read in the wrong language").
+            let languageReport = OCRLanguageReport()
+            let reading = await OCRLanguageReport.collecting(languageReport) {
+                await VisionPerform.tallying(tally) { await ocr.recognizeRegion(at: readURL) }
+            }
+            let languageAttributes = languageReport.attributes
             let readLines = reading.lines.enumerated().filter { !$0.element.text.trimmingCharacters(in: .whitespaces).isEmpty }
             let lines = readLines.map(\.element)
             for (i, entry) in readLines.enumerated() {
                 let line = entry.element
                 var attrs = ReadingConfidenceBasis.fixedAttribute
+                attrs.merge(languageAttributes) { a, _ in a }
                 if reading.boxesKnown {
                     let b = line.boundingBox
                     attrs["regionNormalized"] = AnyCodable(.array([.double(Double(b.minX)), .double(Double(b.minY)),
@@ -173,13 +180,16 @@ public nonisolated struct ImageStructuralParser: StructuralParser {
             }
 
             // Table pass — only when genuinely tabular (≥2 rows × ≥2 columns).
-            let grid = await VisionPerform.tallying(tally) { await ocr.recognizeTable(at: readURL) }
+            let grid = await OCRLanguageReport.collecting(languageReport) {
+                await VisionPerform.tallying(tally) { await ocr.recognizeTable(at: readURL) }
+            }
             let columnCount = grid.map(\.count).max() ?? 0
             let tabular = grid.count >= 2 && columnCount >= 2
             if tabular {
                 var tableAttributes: [String: AnyCodable] = ["rowCount": AnyCodable(.int(Int64(grid.count))),
                                                              "columnCount": AnyCodable(.int(Int64(columnCount)))]
                 tableAttributes.merge(ReadingConfidenceBasis.fixedAttribute) { a, _ in a }
+                tableAttributes.merge(languageAttributes) { a, _ in a }
                 // Unified path IN-15 (owner 2026-11-22) — not tested yet. A table whose headers are one of
                 // the known logistics forms (Type-1 / Type-2) also carries its labelled, merged-column-filled
                 // rows beside the raw grid; the raw OCR rows below are kept unchanged as the evidence.
@@ -203,6 +213,7 @@ public nonisolated struct ImageStructuralParser: StructuralParser {
                     var rowAttributes: [String: AnyCodable] = ["row": AnyCodable(.int(Int64(r))),
                                                                "cells": AnyCodable(.array(padded.map { .string($0) }))]
                     rowAttributes.merge(ReadingConfidenceBasis.fixedAttribute) { a, _ in a }
+                    rowAttributes.merge(languageAttributes) { a, _ in a }
                     blocks.append(EvidenceBlock(
                         documentID: documentID, sourceVersionID: sourceVersionID, parentBlockID: tableBlock.id,
                         ordinal: ordinal, kind: .tableRow, rawText: padded.joined(separator: " | "),
