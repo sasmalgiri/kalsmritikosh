@@ -117,6 +117,18 @@ struct CaseMapWorkspaceView: View {
         // S3 — a saved view that opened into its frames puts the frame's positions up.
         .onChange(of: map.activeFrameKey) { _, _ in Task { await map.syncFramePlacements(service) } }
         .sheet(isPresented: $savingView) { saveViewSheet }
+        // Case toolbar 2026-12-20 — the case window's Saved views menu and Tools menu ask; the sheets are this workspace's.
+        .onChange(of: map.saveViewRequested) { _, asked in
+            if asked { newViewName = ""; savingView = true; map.saveViewRequested = false }
+        }
+        .onChange(of: map.savedViewRemovalRequested) { _, id in
+            guard let id else { return }
+            map.savedViewRemovalRequested = nil
+            if let repository { Task { await map.deleteSavedView(id, repository: repository) } }
+        }
+        .onChange(of: map.toolRequested) { _, t in
+            if let t { tools = t; map.toolRequested = nil }
+        }
         // Map story P5 — "Draw the story" and what it drew.
         .sheet(isPresented: Binding(get: { drawPhase != nil }, set: { if !$0 { drawPhase = nil } })) {
             if let phase = drawPhase {
@@ -329,15 +341,10 @@ struct CaseMapWorkspaceView: View {
                     // CS3 (2026-12-10 renders): a long translated label ("Geschichte des Mandats zeichnen") was cut mid-word;
                     // the buttons keep their whole words, and fall back to their icons (VoiceOver still reads the words)
                     // when the row has no room for them.
+                    // Case toolbar 2026-12-20: the case's Tools menu is in the case header above (one menu, not two).
                     ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 8) {
-                            drawStoryButton.fixedSize()
-                            toolsMenu
-                        }
-                        HStack(spacing: 8) {
-                            drawStoryButton.labelStyle(.iconOnly)
-                            toolsMenu.labelStyle(.iconOnly)
-                        }
+                        drawStoryButton.fixedSize()
+                        drawStoryButton.labelStyle(.iconOnly)
                     }
                     .buttonStyle(.bordered).controlSize(.small)
                 }
@@ -386,27 +393,6 @@ struct CaseMapWorkspaceView: View {
             .caseMapControlHelp("Draw the story")
             .disabled(reason: map.isHistorical ? "A recorded state is read-only." : (map.liveProjection == nil ? "The map has not been read yet." : nil))
             .accessibilityIdentifier("case.map.drawStory.button")
-    }
-
-    private var toolsMenu: some View {
-        // S12 — the case's services that had no screen, reachable by keyboard (⌃⌘T) and VoiceOver.
-        // L2 (2026-12-08): the case persona's everyday tools first, every other tool one step away under
-        // "More tools" — the same split as the tools sheet's list (it showed all nineteen in one flat menu).
-        let persona = WorkProfile.persona(forCase: model.caseID)
-        return Menu {
-            ForEach(CaseMapTool.everyday(for: persona)) { t in
-                Button { tools = t } label: { Label(t.title, systemImage: t.symbol) }
-            }
-            Divider()
-            Menu("More tools") {
-                ForEach(CaseMapTool.more(for: persona)) { t in
-                    Button { tools = t } label: { Label(t.title, systemImage: t.symbol) }
-                }
-            }
-        } label: { Label(words.toolsMenuLabel, systemImage: "wrench.and.screwdriver") }
-            .fixedSize()
-            .caseMapControlHelp("Case tools")
-            .accessibilityIdentifier("case.map.tools")
     }
 
     private var openToolsShortcut: some View {
@@ -468,16 +454,8 @@ struct CaseMapWorkspaceView: View {
                     .help("The state of the work — questions, evidence, review, requests, findings and tasks. No percentage.")
                 Button { map.briefAnchor = nil; map.briefRequested = true } label: { Label("Brief", systemImage: "doc.richtext") }
                     .help("The case brief: purpose, scope, the recorded position, what is unresolved, contrary material, changes and next work — each opens on the map. Also your own brief, briefings and what changed since you were here.")
-                Button { nextAction() } label: { Label("Next action", systemImage: "arrow.right.circle") }
-                    .disabled(reason: model.glance?.nextStep == nil ? "No next step is recorded for this case." : nil)
-                Menu {
-                    Button("Find on this map") { findFocused = true }
-                        .help("Finds items of this whole case on the map by their words, including collapsed groups. It does not look inside documents.")
-                    Button(words.searchCaseLabel) { map.searchEvidenceRequested = true }
-                        .help("Searches the text and recorded details of this case's documents, and says what it could not search.")
-                } label: { Label(words.searchMenuLabel, systemImage: "magnifyingglass") }
-                    .fixedSize()
-                    .help("Choose: find items on this map, or search the case's documents.")
+                // Case toolbar 2026-12-20: "Next action" is the line above (one control, not two); searching the case's
+                // documents is the window toolbar's magnifier and "Find on this map" is the field in the strip below.
                 Button { map.returnToOverview() } label: { Label("Return to overview", systemImage: "house") }
                 Button {
                     methodReview = CaseMethodReviewTarget(caseID: model.caseID, question: nil, title: map.projection?.title ?? "This case")
@@ -486,7 +464,6 @@ struct CaseMapWorkspaceView: View {
                     .caseMapControlHelp("What haven't we considered?")
                     .accessibilityIdentifier("case.map.methodReview")
                 drawStoryButton
-                toolsMenu
                 openToolsShortcut
             }
             .buttonStyle(.bordered).controlSize(.small)
@@ -502,12 +479,6 @@ struct CaseMapWorkspaceView: View {
             .accessibilityHint(CaseMapSpoken.countHint())
     }
 
-    private func nextAction() {
-        guard let step = model.glance?.nextStep else { return }
-        // The step is done in the case sections; the map is kept where it was (Back returns to it — gap review E05).
-        CaseNextNavigator.openChecked(step, model: model, app: appState, fromMap: true)
-    }
-
     // MARK: View strip, breadcrumb, Back
 
     private var strip: some View {
@@ -519,7 +490,9 @@ struct CaseMapWorkspaceView: View {
                     .help("Previous view (⌃⌘←)")
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 4) {
-                        let refs = map.strip
+                        // Case toolbar 2026-12-20: the built-in views; the person's saved views are the window toolbar's
+                        // Saved views menu (one place each).
+                        let refs = map.strip.filter { if case .saved = $0 { return false }; return true }
                         ForEach(Array(refs.enumerated()), id: \.element) { index, ref in
                             let selected = ref == map.view
                             Button { map.go(to: ref) } label: {
@@ -532,11 +505,6 @@ struct CaseMapWorkspaceView: View {
                             .accessibilityLabel(CaseMapSpoken.stripLabel(map.title(ref)))
                             .accessibilityValue(CaseMapSpoken.stripValue(index: index, count: refs.count, selected: selected))
                             .accessibilityAddTraits(selected ? [.isSelected] : [])
-                            .contextMenu {
-                                if case .saved(let id) = ref, let repository {
-                                    Button("Remove this saved view") { Task { await map.deleteSavedView(id, repository: repository) } }
-                                }
-                            }
                         }
                     }
                 }
@@ -544,13 +512,8 @@ struct CaseMapWorkspaceView: View {
                     .labelStyle(.iconOnly)
                     .keyboardShortcut(.rightArrow, modifiers: [.command, .control])
                     .help("Next view (⌃⌘→)")
-                Button("Save view…") { newViewName = ""; savingView = true }.controlSize(.small)
-                Picker("Show as", selection: Binding(get: { map.presentation }, set: { map.showAs($0) })) {
-                    ForEach(CaseMapWorkspaceModel.Presentation.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
-                }
-                .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 300)
-                .accessibilityLabel("Show as map, list, table or timeline")
-                .help("The same records, selection and chosen range as a map, a list, a table or a timeline.")
+                // Case toolbar 2026-12-20: "Save view…" (Saved views menu) and Show as (2D / 3D Orbit / List / Table /
+                // Timeline) are in the window toolbar.
             }
             HStack(spacing: 6) {
                 Button { map.goBack() } label: { Label("Back", systemImage: "arrow.uturn.backward") }
@@ -675,23 +638,17 @@ struct CaseMapWorkspaceView: View {
                                 .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity)
                             // Release gaps 2026-12-18: the details column appears with a selection; with nothing selected
                             // the map has the whole width (an empty inspector only said "Choose an item…").
-                            if !drawer && map.selection != nil {
+                            // Case toolbar 2026-12-20: the window toolbar's inspector switch (⌃⌘I) can hide it; the
+                            // selection, zoom and Back are kept.
+                            if !drawer && map.selection != nil && !map.inspectorHidden {
                                 Divider()
                                 inspector(p).frame(width: CaseMapWorkspaceLayout.inspectorWidth)
                             }
                         }
+                        // Narrow window: the details are a drawer over the map, opened by the same toolbar switch.
                         if drawer {
-                            Button { setDrawer(!map.drawerOpen) } label: {
-                                Label(map.drawerOpen ? "Hide details" : "Show details", systemImage: "sidebar.trailing")
-                            }
-                            .keyboardShortcut("i", modifiers: [.command, .control])
-                            .help("Shows the inspector for the selected item over the map (⌃⌘I). The window is too narrow to show it beside the map.")
-                            .accessibilityIdentifier("case.map.showDetails")
-                            .padding(8)
-                            .zIndex(2)
                             if map.drawerOpen {
                                 VStack(spacing: 0) {
-                                    Color.clear.frame(height: 40)
                                     inspector(p)
                                 }
                                 .frame(width: CaseMapWorkspaceLayout.drawerWidth(for: geo.size.width), height: geo.size.height)
@@ -704,6 +661,9 @@ struct CaseMapWorkspaceView: View {
                         }
                     }
                     .frame(width: geo.size.width, height: geo.size.height)
+                    // The toolbar's switch opens and closes the drawer; it slides unless Reduce Motion is on.
+                    .animation(CaseMapMotion.animation(reduceMotion: reduceMotion), value: map.drawerOpen)
+                    .onChange(of: drawer, initial: true) { _, d in map.inspectorIsDrawer = d }
                 }
             }
         } else {
@@ -768,10 +728,6 @@ struct CaseMapWorkspaceView: View {
         CaseMapInspector(model: model, s: s, projection: p, repository: repository,
                          reload: { await reload() }, openSource: { open($0) },
                          openFrame: { id in Task { await map.openFrame(id, service: service) } })
-    }
-
-    private func setDrawer(_ open: Bool) {
-        if let a = CaseMapMotion.animation(reduceMotion: reduceMotion) { withAnimation(a) { map.drawerOpen = open } } else { map.drawerOpen = open }
     }
 
     /// The first-use explanation: once, above the map, dismissible; the person can work while it shows.

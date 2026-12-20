@@ -59,24 +59,17 @@ struct MacSpatialMapRegion<Canvas: View>: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if !fullScreen {
+            // Case toolbar 2026-12-20: the 2D / 3D Orbit choice is in the case window's toolbar, with List, Table and Timeline
+            // (CaseDisplayChoice) — one display control, not two. Full screen stays with the 3D stage it opens.
+            if !fullScreen && mode == SpatialMapFeature.Mode.orbit.rawValue {
                 HStack {
-                    Picker(String(localized: "Map drawing", bundle: L10n.bundle, comment: "3D map: label of the 2D / 3D Orbit switch"),
-                           selection: $mode) {
-                        Text(String(localized: "2D", bundle: L10n.bundle, comment: "3D map: the flat map drawing")).tag(SpatialMapFeature.Mode.flat.rawValue)
-                        Text(String(localized: "3D Orbit", bundle: L10n.bundle, comment: "3D map: the perspective map drawing you can orbit"))
-                            .tag(SpatialMapFeature.Mode.orbit.rawValue)
-                    }
-                    .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 180)
                     Spacer()
-                    if mode == SpatialMapFeature.Mode.orbit.rawValue {
-                        Button { openFullScreen() } label: {
-                            Label(MacSpatialText.t("map3d.fullScreen", "Full screen"), systemImage: "arrow.up.left.and.arrow.down.right")
-                        }
-                        .help(MacSpatialText.t("map3d.fullScreen.help", "Open the 3D map in its own full-screen window (Esc to leave)"))
-                        .accessibilityIdentifier("map3d.fullScreen")
-                        .disabled(map.spatialFullScreen)
+                    Button { openFullScreen() } label: {
+                        Label(MacSpatialText.t("map3d.fullScreen", "Full screen"), systemImage: "arrow.up.left.and.arrow.down.right")
                     }
+                    .help(MacSpatialText.t("map3d.fullScreen.help", "Open the 3D map in its own full-screen window (Esc to leave)"))
+                    .accessibilityIdentifier("map3d.fullScreen")
+                    .disabled(map.spatialFullScreen)
                 }
                 .padding(.horizontal, 8).padding(.vertical, 4)
             }

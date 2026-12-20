@@ -117,7 +117,7 @@ import Testing
             }
         }
         for used in ["Label(words.newLabel", "Label(caseWords.autoFillLabel", "Label(caseWords.searchCaseLabel", "Label(caseWords.askCaseLabel",
-                     "Button(words.searchCaseLabel)", "Label(words.autoFillLabel"] {
+                     "Label(words.autoFillLabel"] {
             #expect(Self.uiSources.contains(used), "\(used)")
         }
     }

@@ -112,6 +112,9 @@ struct CaseContextFields: View {
 struct CaseContextStrip: View {
     @Environment(AppState.self) private var appState
     let caseID: UUID
+    /// Case toolbar 2026-12-20 — on the Mac case window, Change…/Confirm… and History are items of the case header's Case
+    /// menu (CaseFileView); the line then shows the context only.
+    var showsActions = true
     @State private var changing = false
     @State private var showHistory = false
     @State private var history: [CaseProfessionalContext] = []
@@ -134,6 +137,7 @@ struct CaseContextStrip: View {
                             .accessibilityIdentifier("caseContext.termsStatus")
                     }
                 }
+                if showsActions {
                 Button(r.isLegacy ? "Confirm…" : "Change…") { changing = true }
                     .buttonStyle(.link).font(.caption)
                     .help(r.isLegacy
@@ -144,6 +148,7 @@ struct CaseContextStrip: View {
                     .buttonStyle(.link).font(.caption)
                     .help("Every professional context this case has had, with who recorded it, when and why.")
                     .popover(isPresented: $showHistory) { historyList }
+                }
             } else {
                 Text("Reading the case's professional context…").font(.caption).foregroundStyle(.secondary)
             }
@@ -171,14 +176,16 @@ struct CaseContextStrip: View {
         return String(localized: "\(line) (\(provenance))", bundle: L10n.bundle, comment: "Context history line, then where a suggestion came from (as recorded)")
     }
 
-    private var historyList: some View {
+    private var historyList: some View { Self.historyList(history) }
+
+    static func historyList(_ history: [CaseProfessionalContext]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Professional context history").font(.headline)
             if history.isEmpty { Text("No context has been recorded for this case yet.").font(.callout).foregroundStyle(.secondary) }
             ForEach(history.reversed()) { c in
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Change \(c.revision): \(c.summary)").font(.callout)
-                    Text(Self.historyLine(c))
+                    Text(historyLine(c))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -199,6 +206,36 @@ struct CaseContextStrip: View {
         do { history = try await contexts.history(caseID: caseID); showHistory = true } catch {
             KalsmritikoshLog.app.error("Case context: history not read: \(error.localizedDescription, privacy: .public)")
             self.error = String(localized: "The history could not be read.", bundle: L10n.bundle)
+        }
+    }
+}
+
+/// Case toolbar 2026-12-20 — the professional context history opened from the case header's Case menu (a sheet: a menu
+/// item has no place to anchor the strip's popover). The same list and lines as the strip's History.
+struct CaseContextHistorySheet: View {
+    @Environment(AppState.self) private var appState
+    let caseID: UUID
+    let done: () -> Void
+    @State private var history: [CaseProfessionalContext] = []
+    @State private var error: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ScrollView { CaseContextStrip.historyList(history) }
+            if let error { Text(error).font(.caption).foregroundStyle(.red).padding(.horizontal, 14) }
+            HStack {
+                Spacer()
+                Button("Done", action: done).keyboardShortcut(.cancelAction)
+            }
+            .padding(12)
+        }
+        .frame(minHeight: 220, idealHeight: 360)
+        .task(id: caseID) {
+            guard let contexts = appState.caseContexts else { return }
+            do { history = try await contexts.history(caseID: caseID); error = nil } catch {
+                KalsmritikoshLog.app.error("Case context: history not read: \(error.localizedDescription, privacy: .public)")
+                self.error = String(localized: "The history could not be read.", bundle: L10n.bundle)
+            }
         }
     }
 }

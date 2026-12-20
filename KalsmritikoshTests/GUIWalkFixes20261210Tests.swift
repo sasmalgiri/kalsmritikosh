@@ -36,11 +36,15 @@ struct GUIWalkFixes20261210Tests {
         #expect(CaseMapZoomDetail.level(CaseMapCanvas.openingMinScale - 0.2) == .outline)
     }
 
-    @Test("A short window folds the map's header; Draw the story and Case tools stay in the one row; the details open again")
+    @Test("A short window folds the map's header; Draw the story stays in the one row (Case tools is the case header's menu); the details open again")
     func shortWindowFoldsTheHeader() throws {
         let view = try Self.source("Kalsmritikosh/UI/CaseMapWorkspaceView.swift")
         #expect(CaseMapWorkspaceView.shortWorkspaceHeight >= 800)
-        #expect(view.contains("if compactChrome {") && view.contains("drawStoryButton") && view.contains("toolsMenu"))
+        #expect(view.contains("if compactChrome {") && view.contains("drawStoryButton"))
+        // Case toolbar 2026-12-20: one Tools menu, in the case header, at every window height.
+        let file = try Self.source("Kalsmritikosh/UI/CaseFileView.swift")
+        #expect(file.contains("private var toolsMenu: some View") && file.contains("accessibilityIdentifier(\"case.map.tools\")"))
+        #expect(!view.contains("accessibilityIdentifier(\"case.map.tools\")"), "no second Tools menu in the map's header")
         #expect(view.contains("\"Case details\"") && view.contains("accessibilityIdentifier(\"case.map.details\")"))
         #expect(view.contains("if firstUse && !compactChrome { firstUseCard }"))
     }

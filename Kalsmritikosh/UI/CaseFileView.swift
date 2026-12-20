@@ -714,6 +714,13 @@ public struct CaseFileView: View {
     @State private var askDraft = ""
     /// Living case map — the reversible "Case maps" switch (on by default since 2026-11-15; a person's OFF is kept).
     @AppStorage(CaseMapPreview.key, store: AppDefaults.store) private var mapPreview = CaseMapPreview.defaultOn
+    /// Case toolbar 2026-12-20 — the map's 2D / 3D Orbit drawing, chosen in the window toolbar (the same preference the 3D
+    /// map region reads).
+    @AppStorage(SpatialMapFeature.modeKey) private var spatialMode = SpatialMapFeature.Mode.flat.rawValue
+    /// The Case menu's sheets (Change professional context…, its history, Procedure…).
+    @State private var changingContext = false
+    @State private var showingContextHistory = false
+    @State private var showingProcedure = false
     let onBack: () -> Void
 
     /// `openCase` opens another case from this one (N1 deconfliction); `openableCases` are those it can open.
@@ -755,82 +762,34 @@ public struct CaseFileView: View {
                     StageChip(stage: s.caseHeader.status == .closed ? .closed : s.profile.stage, words: caseWords)
                         .fixedSize()
                 }
-                Spacer()
+                Spacer(minLength: 8)
                 if model.busy { ProgressView().controlSize(.small) }
-                // How the case is shown (map or sections) sits with the case's name; the actions row below is for work.
-                Toggle("Case maps", isOn: $mapPreview)
-                    .toggleStyle(.switch).controlSize(.small)
-                    .fixedSize()
-                    .help("Shows each case as a map of its questions, evidence and decisions, with a list beside it. On by default; turning it off returns every case to its sections and changes nothing in any case.")
-                    .accessibilityIdentifier("case.map.preview")
-                if mapPreview {
-                    Button(model.showsMap(previewOn: true) ? "Case sections" : "Case map") {
-                        var m = model.workspace.state.map ?? CaseMapWorkspaceMemory()
-                        m.showsSections = model.showsMap(previewOn: true)
-                        model.workspace.state.map = m
-                    }
-                    .buttonStyle(.borderless)
-                    .fixedSize()
-                    .accessibilityIdentifier("case.map.switch")
+                // Case toolbar 2026-12-20 (owner: group the case's actions the way Apple apps do) — the three everyday
+                // actions stay visible as one compact group beside the case's name; the rest are in the Case and Tools
+                // menus. How the case is shown (Case map / Case sections, 2D / 3D Orbit / List / Table / Timeline), search,
+                // saved views and the inspector switch are in the window toolbar (`caseToolbar`).
+                ViewThatFits(in: .horizontal) {
+                    primaryActions(iconOnly: false)
+                    primaryActions(iconOnly: true)
                 }
+                // The actions keep their words first; the title (also the window's title) is shortened before them.
+                .layoutPriority(1)
+                caseMenu
+                if model.showsMap(previewOn: mapPreview) { toolsMenu }
             }
             .padding(.horizontal, 20).padding(.top, 12)
-            // CS2 (owner 2026-12-10) — the case's own professional context, from the ledger, compactly, with Change….
+            // CS2 (owner 2026-12-10) — the case's own professional context, from the ledger, compactly.
             // CS4 (owner 2026-12-10) — the case's procedure: the pilot pack it follows, or the general workflow and why.
-            // CS6 (Deep Engineering §8.1) — one line: the context names the procedure; "Procedure…" beside it opens it.
+            // CS6 (Deep Engineering §8.1) — one line: the context names the procedure. Case toolbar 2026-12-20: Change…,
+            // History and Procedure… are items of the Case menu; the line keeps the context, the procedure's icon and any
+            // "Decision needed".
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                CaseContextStrip(caseID: model.caseID)
-                CaseProcedureLine(caseID: model.caseID, compact: true)
+                CaseContextStrip(caseID: model.caseID, showsActions: false)
+                CaseProcedureLine(caseID: model.caseID, compact: true, showsOpenButton: false)
                     .layoutPriority(1)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 20).padding(.top, 4)
-            // Persona walk 2026-12-07 — the case's actions on their own line: on one line with the title they squeezed it
-            // to "Was the supp…" and broke their own labels ("Add document / s…") at an ordinary window width.
-            HStack(spacing: 14) {
-                // P1-A — the source last opened in this case, one click away after a relaunch too.
-                if let last = model.workspace.state.lastSource {
-                    Button { reopen(last) } label: {
-                        Label("Return to the last source" + (model.sourceName(last.objectID).map { " — \($0)" } ?? ""), systemImage: "arrow.uturn.backward.circle")
-                            .lineLimit(1)
-                    }
-                    .buttonStyle(.borderless)
-                    .accessibilityIdentifier("case.returnToSource")
-                }
-                // Ease fixes B — files straight into this case, in one step, through the intake contracts.
-                Button { model.addDocuments(appState) } label: { Label("Add documents…", systemImage: "doc.badge.plus") }
-                    .buttonStyle(.borderless)
-                    .fixedSize()
-                    .disabled(model.busy)
-                    .caseMapControlHelp("Add documents…")
-                    .accessibilityIdentifier("case.addDocuments")
-                // Owner 2026-12-06: everything found in the case's documents goes where it belongs in one press.
-                // Persona walk follow-up 2026-12-08 — the case's actions in the persona's word ("Auto-fill this matter",
-                // "Search the story's sources", "Ask about my file"); Help names the investigator's ones and says them so too.
-                Button { model.autoFill(appState) } label: { Label(caseWords.autoFillLabel, systemImage: "wand.and.stars") }
-                    .buttonStyle(.borderless)
-                    .fixedSize()
-                    .disabled(model.busy)
-                    .caseMapControlHelp("Auto-fill this case")
-                    .accessibilityIdentifier("case.autoFill")
-                Button { searchingEvidence = true } label: { Label(caseWords.searchCaseLabel, systemImage: "doc.text.magnifyingglass") }
-                    .buttonStyle(.borderless)
-                    .fixedSize()
-                    .help("Searches the text and recorded details of this case's documents only, and says what it could not search.")
-                    // CS6 (Deep Engineering §8.2) — not "Find on this map": VoiceOver says which one this is.
-                    .accessibilityHint(CaseContextText.text("workspace.search.a11y.hint", "Searches inside this case's documents. Find on this map only finds items drawn on the map."))
-                    .accessibilityIdentifier("case.search.open")
-                // Navigation merge (scope §3): Ask lives in the case's context. L2 (owner 2026-12-06): it opens over the
-                // case, scoped to it, so the map stays where it was; "Open in Search" there gives the full screen.
-                Button { askingHere = true } label: { Label(caseWords.askCaseLabel, systemImage: "bubble.left.and.text.bubble.right") }
-                    .buttonStyle(.borderless)
-                    .fixedSize()
-                    .help("Asks a question about this case without leaving it: answers come only from this case's documents, each with its source.")
-                    .accessibilityIdentifier("case.ask.open")
-                Spacer(minLength: 0)
-            }
-            .lineLimit(1)
-            .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 12)
+            .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 10)
             if !model.showsMap(previewOn: mapPreview) {
                 Picker("Section", selection: Binding(get: { model.tab }, set: { model.tab = $0 })) {
                     ForEach(CaseFileTab.allCases) { Label($0.title(PersonaLanguage.for(WorkProfile.persona(forCase: model.caseID))), systemImage: $0.icon).tag($0) }
@@ -903,6 +862,16 @@ public struct CaseFileView: View {
             }
         }
         .environment(model)
+        .toolbar { caseToolbar }
+        .sheet(isPresented: $changingContext) {
+            CaseContextChangeSheet(caseID: model.caseID) { changingContext = false }.environment(appState)
+        }
+        .sheet(isPresented: $showingContextHistory) {
+            CaseContextHistorySheet(caseID: model.caseID) { showingContextHistory = false }.environment(appState)
+        }
+        .sheet(isPresented: $showingProcedure) {
+            CaseProcedurePanel(caseID: model.caseID) { showingProcedure = false }.environment(appState)
+        }
         .task {
             await model.load(appState)
             try? await appState.caseFiles?.file.logAction(caseID: model.caseID, action: "viewed", detail: nil, actor: model.actor)
@@ -977,6 +946,193 @@ public struct CaseFileView: View {
             model.addDocuments(appState, urls: files)
             return true
         }
+    }
+
+    // MARK: Case toolbar 2026-12-20 — the window toolbar, the primary group and the menus
+
+    /// Add documents…, Auto-fill this case and Ask about this case: the case's everyday actions, always visible. In a narrow
+    /// window they keep their icons (VoiceOver and the help still say their words).
+    private func primaryActions(iconOnly: Bool) -> some View {
+        HStack(spacing: 8) {
+            // Ease fixes B — files straight into this case, in one step, through the intake contracts.
+            Button { model.addDocuments(appState) } label: { Label("Add documents…", systemImage: "doc.badge.plus") }
+                .disabled(model.busy)
+                .caseMapControlHelp("Add documents…")
+                .accessibilityIdentifier("case.addDocuments")
+            // Owner 2026-12-06: everything found in the case's documents goes where it belongs in one press.
+            // Persona walk follow-up 2026-12-08 — the case's actions in the persona's word ("Auto-fill this matter",
+            // "Ask about my file"); Help names the investigator's ones and says them so too.
+            Button { model.autoFill(appState) } label: { Label(caseWords.autoFillLabel, systemImage: "wand.and.stars") }
+                .disabled(model.busy)
+                .caseMapControlHelp("Auto-fill this case")
+                .accessibilityIdentifier("case.autoFill")
+            // Navigation merge (scope §3): Ask lives in the case's context. L2 (owner 2026-12-06): it opens over the
+            // case, scoped to it, so the map stays where it was; "Open in Search" there gives the full screen.
+            Button { askingHere = true } label: { Label(caseWords.askCaseLabel, systemImage: "bubble.left.and.text.bubble.right") }
+                .help("Asks a question about this case without leaving it: answers come only from this case's documents, each with its source.")
+                .accessibilityIdentifier("case.ask.open")
+        }
+        .labelStyle(CaseToolbarLabelStyle(iconOnly: iconOnly))
+        .buttonStyle(.bordered)
+        .controlSize(.regular)
+        .fixedSize()
+    }
+
+    /// The Case menu: the case's own records and settings, each one step away (nothing removed from the case).
+    private var caseMenu: some View {
+        let resolution = CaseContextBook.shared.resolution(for: model.caseID)
+        return Menu {
+            // P1-A — the source last opened in this case, one click away after a relaunch too.
+            if let last = model.workspace.state.lastSource {
+                Button { reopen(last) } label: {
+                    Label("Return to the last source" + (model.sourceName(last.objectID).map { " — \($0)" } ?? ""), systemImage: "arrow.uturn.backward.circle")
+                }
+                .accessibilityIdentifier("case.returnToSource")
+                Divider()
+            }
+            // CS2 — the case's professional context: change (or confirm, for a case opened before contexts were kept) and
+            // its history.
+            Button { changingContext = true } label: {
+                Label(resolution?.isLegacy == true ? "Confirm professional context…" : "Change professional context…", systemImage: "briefcase")
+            }
+            .disabled(resolution == nil)
+            .help(resolution?.isLegacy == true
+                  ? "This case was opened before the app kept each case's professional context. Confirm its profession, assignment and country once; nothing else changes."
+                  : "Change this case's profession, assignment, country or procedure. You see what it affects first, and the change is recorded with your reason.")
+            .accessibilityIdentifier("caseContext.change")
+            Button { showingContextHistory = true } label: { Label("Professional context history", systemImage: "clock") }
+                .help("Every professional context this case has had, with who recorded it, when and why.")
+                .accessibilityIdentifier("caseContext.history")
+            // CS4 — the case's procedure: its rules, and the records and dates it keeps.
+            Button { showingProcedure = true } label: { Label(CaseContextText.text("procedure.open", "Procedure…"), systemImage: "list.bullet.rectangle") }
+                .help(CaseContextText.text("procedure.open.help", "The case's procedure: its rules, and the records and dates it keeps."))
+                .accessibilityIdentifier("caseProcedure.open")
+            Divider()
+            // Living case map — the reversible "Case maps" switch for every case (on by default since 2026-11-15).
+            Toggle("Case maps", isOn: $mapPreview)
+                .help("Shows each case as a map of its questions, evidence and decisions, with a list beside it. On by default; turning it off returns every case to its sections and changes nothing in any case.")
+                .accessibilityIdentifier("case.map.preview")
+        } label: {
+            Label(String(localized: "Case", bundle: L10n.bundle, comment: "Mac case window: the menu holding the case's context, history, procedure and the Case maps switch."),
+                  systemImage: "folder")
+        }
+        .menuStyle(.button)
+        .buttonStyle(.bordered)
+        .fixedSize()
+        .help(String(localized: "The case's professional context and its history, its procedure, the last source opened and the Case maps switch.", bundle: L10n.bundle, comment: "Mac case window: help of the Case menu."))
+        .accessibilityIdentifier("case.menu.case")
+    }
+
+    /// S12 — the case's services that had no screen, reachable by keyboard (⌃⌘T, kept in the map's header) and VoiceOver.
+    /// L2 (2026-12-08): the case persona's everyday tools first, every other tool one step away under "More tools". Case
+    /// toolbar 2026-12-20: moved from the map's header to the case header (one Tools menu); the map opens the chosen tool.
+    private var toolsMenu: some View {
+        let persona = WorkProfile.persona(forCase: model.caseID)
+        return Menu {
+            ForEach(CaseMapTool.everyday(for: persona)) { t in
+                Button { model.map.toolRequested = t } label: { Label(t.title, systemImage: t.symbol) }
+            }
+            Divider()
+            Menu("More tools") {
+                ForEach(CaseMapTool.more(for: persona)) { t in
+                    Button { model.map.toolRequested = t } label: { Label(t.title, systemImage: t.symbol) }
+                }
+            }
+        } label: { Label(caseWords.toolsMenuLabel, systemImage: "wrench.and.screwdriver") }
+            .menuStyle(.button)
+            .buttonStyle(.bordered)
+            .fixedSize()
+            .caseMapControlHelp("Case tools")
+            .accessibilityIdentifier("case.map.tools")
+    }
+
+    /// The window toolbar's part from the case: how it is shown (centre), then search, saved views and the inspector.
+    @ToolbarContentBuilder private var caseToolbar: some ToolbarContent {
+        if model.snapshot != nil {
+            ToolbarItem(placement: .principal) {
+                HStack(spacing: 10) {
+                    if mapPreview {
+                        Picker(String(localized: "Show the case as", bundle: L10n.bundle, comment: "Mac case window toolbar: label of the Case map / Case sections switch."),
+                               selection: Binding(get: { model.showsMap(previewOn: true) }, set: { showMap in
+                                   var m = model.workspace.state.map ?? CaseMapWorkspaceMemory()
+                                   m.showsSections = !showMap
+                                   model.workspace.state.map = m
+                               })) {
+                            // Words, not symbols: a toolbar draws a Label's icon only, and the segment must say (and be
+                            // read as) what it shows.
+                            Text("Case map").tag(true)
+                            Text("Case sections").tag(false)
+                        }
+                        .pickerStyle(.segmented).labelsHidden().fixedSize()
+                        .help("The same case as a map of its questions, evidence and decisions, or as its sections. Nothing in the case changes.")
+                        .accessibilityIdentifier("case.map.switch")
+                    }
+                    if model.showsMap(previewOn: mapPreview) {
+                        Picker("Show as", selection: displayChoice) {
+                            ForEach(CaseDisplayChoice.offered(spatial: SpatialMapFeature.isEnabled())) { c in
+                                Text(c.title(spatial: SpatialMapFeature.isEnabled())).tag(c)
+                            }
+                        }
+                        .pickerStyle(.segmented).labelsHidden().fixedSize()
+                        .accessibilityLabel("Show as map, list, table or timeline")
+                        .help("The same records, selection and chosen range as a map (2D or 3D Orbit), a list, a table or a timeline.")
+                        .accessibilityIdentifier("case.map.showAs")
+                    }
+                }
+            }
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button { searchingEvidence = true } label: { Label(caseWords.searchCaseLabel, systemImage: "doc.text.magnifyingglass") }
+                    .help("Searches the text and recorded details of this case's documents only, and says what it could not search.")
+                    // CS6 (Deep Engineering §8.2) — not "Find on this map": VoiceOver says which one this is.
+                    .accessibilityHint(CaseContextText.text("workspace.search.a11y.hint", "Searches inside this case's documents. Find on this map only finds items drawn on the map."))
+                    .accessibilityIdentifier("case.search.open")
+                if model.showsMap(previewOn: mapPreview) {
+                    savedViewsMenu
+                    Button { model.map.toggleInspector() } label: {
+                        Label(model.map.inspectorShown && model.map.selection != nil ? "Hide details" : "Show details", systemImage: "sidebar.trailing")
+                    }
+                    .keyboardShortcut("i", modifiers: [.command, .control])
+                    .help("Shows or hides the details of the selected item (⌃⌘I). In a narrow window they open over the map. The selection, zoom and Back are kept.")
+                    .disabled(reason: model.map.selection == nil ? "Select an item to see its details." : nil)
+                    .accessibilityIdentifier("case.map.showDetails")
+                }
+            }
+        }
+    }
+
+    /// Saved views: open one, save the current view under a name, or remove one (no case record is copied or changed).
+    private var savedViewsMenu: some View {
+        let map = model.map
+        return Menu {
+            ForEach(map.savedViews, id: \.id) { v in
+                Toggle(map.title(.saved(v.id)), isOn: Binding(get: { map.view == .saved(v.id) }, set: { on in if on { map.go(to: .saved(v.id)) } }))
+            }
+            if !map.savedViews.isEmpty { Divider() }
+            Button("Save view…") { map.saveViewRequested = true }
+                .accessibilityIdentifier("case.map.saveView")
+            if !map.savedViews.isEmpty {
+                Menu("Remove a saved view") {
+                    ForEach(map.savedViews, id: \.id) { v in
+                        Button(map.title(.saved(v.id))) { map.savedViewRemovalRequested = v.id }
+                    }
+                }
+            }
+        } label: {
+            Label(String(localized: "Saved views", bundle: L10n.bundle, comment: "Mac case window toolbar: the menu of the map's saved views."),
+                  systemImage: "bookmark")
+        }
+        .help(String(localized: "Open a view you saved, save this view under a name, or remove one. A saved view keeps its kinds, filters, hidden items and frames; it copies no case record.", bundle: L10n.bundle, comment: "Mac case window toolbar: help of the Saved views menu."))
+        .accessibilityIdentifier("case.map.savedViews")
+    }
+
+    /// 2D / 3D Orbit / List / Table / Timeline — the map's presentation and its drawing in one choice.
+    private var displayChoice: Binding<CaseDisplayChoice> {
+        Binding(get: {
+            CaseDisplayChoice.current(model.map.presentation, orbit: SpatialMapFeature.isEnabled() && spatialMode == SpatialMapFeature.Mode.orbit.rawValue)
+        }, set: { c in
+            if let mode = c.spatialMode { spatialMode = mode.rawValue }
+            model.map.showAs(c.presentation)
+        })
     }
 
     private func reopen(_ last: CaseSourcePosition) {
@@ -3340,6 +3496,65 @@ struct CaseOutputsRow: View {
         case .claimTable:
             // Export language (CS5 follow-up): the claim table is issued in the export language through the output service.
             model.exportDocument(appState, kind: .findingsReport, name: "Claims - \(s.caseHeader.title)", ext: "csv", persona: persona)
+        }
+    }
+}
+
+
+// MARK: - Case toolbar 2026-12-20
+
+/// The map's presentation and its drawing, as the window toolbar offers them: 2D and 3D Orbit when the 3D map is on (one
+/// "Map" otherwise), then List, Table and Timeline. List, Table and Timeline need no Metal.
+enum CaseDisplayChoice: String, CaseIterable, Identifiable, Hashable {
+    case flat, orbit, list, table, timeline
+    var id: String { rawValue }
+
+    static func offered(spatial: Bool) -> [CaseDisplayChoice] { spatial ? allCases : allCases.filter { $0 != .orbit } }
+
+    static func current(_ p: CaseMapWorkspaceModel.Presentation, orbit: Bool) -> CaseDisplayChoice {
+        switch p {
+        case .map: return orbit ? .orbit : .flat
+        case .list: return .list
+        case .table: return .table
+        case .timeline: return .timeline
+        }
+    }
+
+    var presentation: CaseMapWorkspaceModel.Presentation {
+        switch self {
+        case .flat, .orbit: return .map
+        case .list: return .list
+        case .table: return .table
+        case .timeline: return .timeline
+        }
+    }
+
+    /// The drawing this choice sets (nil: the drawing is kept for the next time the map is shown).
+    var spatialMode: SpatialMapFeature.Mode? {
+        switch self {
+        case .flat: return .flat
+        case .orbit: return .orbit
+        default: return nil
+        }
+    }
+
+    func title(spatial: Bool) -> String {
+        switch self {
+        case .flat: return spatial ? String(localized: "2D", bundle: L10n.bundle, comment: "3D map: the flat map drawing") : presentation.title
+        case .orbit: return String(localized: "3D Orbit", bundle: L10n.bundle, comment: "3D map: the perspective map drawing you can orbit")
+        default: return presentation.title
+        }
+    }
+}
+
+/// The case header's actions: title and icon, or the icon alone in a narrow window (VoiceOver still reads the title).
+struct CaseToolbarLabelStyle: LabelStyle {
+    let iconOnly: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        if iconOnly {
+            Label(configuration).labelStyle(.iconOnly)
+        } else {
+            Label(configuration).labelStyle(.titleAndIcon)
         }
     }
 }

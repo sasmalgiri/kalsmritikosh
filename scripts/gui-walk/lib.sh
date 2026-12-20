@@ -57,6 +57,11 @@ menu_id() {   # menu_id <identifier> <item title>
   if [ -n "$AXQ" ]; then r=$("$AXQ" menu "$1" "$2" 2>/dev/null); else r=$(osascript "$GW_HERE/axmenu.applescript" "$@" 2>/dev/null); fi
   [ "$r" = "chosen" ] || { echo "  (menu $1: $r)"; return 1; }
 }
+# Case toolbar 2026-12-20 — the case window: "Case map | Case sections" is a segmented control in the window toolbar
+# (case.map.switch, shown while Case maps is on); the Case maps switch itself is an item of the header's Case menu
+# (case.menu.case). case_view <"Case map"|"Case sections">; case_maps_on turns Case maps on when it is off.
+case_view() { segment_id case.map.switch "$1"; }
+case_maps_on() { texts | grep -q "|case.map.switch$" && return 0; menu_id case.menu.case "Case maps" && sleep 2; }
 # Controls without an identifier (axq only): by exact title / description; the n-th when several share it.
 press() { front; [ "$("$AXQ" press "$@" 2>/dev/null)" = "clicked" ]; }                 # press <id|label> [n]
 ctx() { front; local r; r=$("$AXQ" ctx "$1" "$2" 2>/dev/null); [ "$r" = chosen ] || { echo "  (ctx $1: $r)"; keycode 53 0.5; return 1; }; }

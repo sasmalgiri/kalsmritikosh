@@ -70,10 +70,11 @@ struct CaseMapAccessibilityTests {
         #expect(view.components(separatedBy: "CaseMapInspector(").count == 2, "one inspector for map and list")
         // Keyboard: the strip, Back, Return to current, details drawer.
         for key in [".keyboardShortcut(.leftArrow, modifiers: [.command, .control])", ".keyboardShortcut(.rightArrow, modifiers: [.command, .control])",
-                    ".keyboardShortcut(\"[\", modifiers: [.command, .control])", ".keyboardShortcut(.escape, modifiers: [.command])",
-                    ".keyboardShortcut(\"i\", modifiers: [.command, .control])"] {
+                    ".keyboardShortcut(\"[\", modifiers: [.command, .control])", ".keyboardShortcut(.escape, modifiers: [.command])"] {
             #expect(view.contains(key), "\(key)")
         }
+        // Case toolbar 2026-12-20: the details switch (⌃⌘I) is the case window's toolbar button (beside or drawer).
+        #expect(source("Kalsmritikosh/UI/CaseFileView.swift").contains(".keyboardShortcut(\"i\", modifiers: [.command, .control])"))
         // The pin is in the inspector too (so the list path can pin).
         #expect(source("Kalsmritikosh/UI/CaseMapInspector.swift").contains("Button(pinned ? \"Unpin\" : \"Pin\")"))
     }

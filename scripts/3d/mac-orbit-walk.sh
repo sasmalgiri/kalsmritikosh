@@ -52,7 +52,7 @@ open_case() {   # open_case <read the folders first: yes|no>
   for _ in $(seq 1 10); do [ "$(sheets)" = "0" ] && break; sleep 1; done
   sleep 2; t=$(title)
   echo "$t" | grep -q "supplier paid twice" && pass "case created from the question (title: $t)" || fail "case created from the question (title: $t)"
-  texts | grep -q "|0|case.map.preview" && click_id case.map.preview && sleep 2
+  case_maps_on
   texts | grep -q "case.map.export" && pass "the case opens on its map" || fail "the case opens on its map"
 }
 add_documents() {

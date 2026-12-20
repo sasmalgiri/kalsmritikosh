@@ -93,7 +93,7 @@ persona_of() {
 approve_scans() {   # approve_scans <id> <file>: Overview ▸ Scan readings to check ▸ Review next; tick the whole-page check, Approve, next page
   local id="$1" file="$2" n=0 tries=0
   # the case opens on its map: the sections (with Overview) are one switch away
-  texts | grep -q "Case sections" && { click_id case.map.switch || press "Case sections"; sleep 3; }
+  texts | grep -q "case.map.switch" && { case_view "Case sections" || press "Case sections"; sleep 3; }
   segment_id case.section "Overview" || echo "  (Overview tab not selected)"; sleep 2
   click_id case.scanReadings.refresh || true; sleep 4
   echo "- scan queue before: $(texts | grep -oE '[0-9]+ pages? waiting for your check[^|]*|No page is waiting for your check[^|]*' | head -1)" >> "$file"
@@ -139,7 +139,7 @@ e2e_work() {   # e2e_work <id> <file>: the persona's work after the questions
   local id="$1" file="$2" ex="$OUT/$1/exports" state rows f rn
   mkdir -p "$ex"
   echo >> "$file"; echo "## The rest of the work" >> "$file"
-  texts | grep -q "Case sections" && { click_id case.map.switch || press "Case sections"; sleep 3; }
+  texts | grep -q "case.map.switch" && { case_view "Case sections" || press "Case sections"; sleep 3; }
   segment_id case.section "Overview" || true; sleep 2
   # 1. Find contradictions: the AI look (the rule finder is off), after its estimate
   if click_id case.contradictions.find; then
@@ -195,7 +195,7 @@ for cid in "${CASES[@]}"; do
   key 1 2; front; osascript -e 'tell application "System Events" to keystroke "n" using {command down, shift down}' >/dev/null; sleep 2
   typed "$title"; keycode 36 1
   for _ in $(seq 1 10); do [ "$(sheets)" = "0" ] && break; sleep 1; done; sleep 2
-  texts | grep -q "|0|case.map.preview" && click_id case.map.preview && sleep 2
+  case_maps_on
   click_id case.addDocuments || { echo "FAIL $cid: Add documents"; quit_app; continue; }
   for _ in $(seq 1 10); do [ "$(windows)" -ge 2 ] 2>/dev/null && break; sleep 1; done
   front; osascript -e 'tell application "System Events" to keystroke "g" using {command down, shift down}' >/dev/null; sleep 1.5
@@ -243,7 +243,7 @@ for cid in "${CASES[@]}"; do
   e2e_work "$cid" "$file"
   # the money report, when the case has money figures (the rule export; AI not involved)
   mkdir -p "$OUT/$cid/exports"
-  texts | grep -q "Case map" && { click_id case.map.switch; sleep 3; }
+  texts | grep -q "case.map.switch" && { case_view "Case map"; sleep 3; }
   if menu_id case.map.export "Export the money report…" 2>/dev/null; then save_into "$OUT/$cid/exports" >/dev/null 2>&1 || true; fi
   key 9 3; click_id settings.group.online; sleep 1
   echo >> "$file"; echo "- spend after this case (Settings ▸ Online): $(texts | grep -o 'This month: about [^(]*' | head -1)" >> "$file"

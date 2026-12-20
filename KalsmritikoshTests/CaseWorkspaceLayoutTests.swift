@@ -43,7 +43,11 @@ struct CaseWorkspaceChromeTests {
         #expect(body.contains("if !compactChrome {"), "the Preview note is with the case details, not in the folded row")
         let file = try cs6Source("Kalsmritikosh/UI/CaseFileView.swift")
         #expect(file.contains("accessibilityIdentifier(\"case.title\")") && file.contains(".accessibilityAddTraits(.isHeader)"))
-        #expect(file.contains("CaseProcedureLine(caseID: model.caseID, compact: true)"), "the procedure, compactly, on the context line")
+        #expect(file.contains("CaseProcedureLine(caseID: model.caseID, compact: true, showsOpenButton: false)"), "the procedure, compactly, on the context line")
+        // Case toolbar 2026-12-20: Change…, History and Procedure… are items of the header's Case menu.
+        #expect(file.contains("CaseContextStrip(caseID: model.caseID, showsActions: false)"))
+        #expect(file.contains("accessibilityIdentifier(\"case.menu.case\")") && file.contains("accessibilityIdentifier(\"caseContext.change\")")
+                && file.contains("accessibilityIdentifier(\"caseProcedure.open\")"))
     }
 
     @Test("Search case records and Find on this map: different icons, places, identifiers and VoiceOver hints")
@@ -152,7 +156,8 @@ struct CaseWorkspaceLinkPathTests {
         #expect(canvas.contains("map.startLinkFromDrag(from: from, to: to, anchor: v.location)"))
         let map = try cs6Source("Kalsmritikosh/UI/CaseMapWorkspaceView.swift")
         #expect(map.contains(".keyboardShortcut(\"z\", modifiers: [.command, .control])"))
-        #expect(map.contains(".keyboardShortcut(\"i\", modifiers: [.command, .control])"))
+        // Case toolbar 2026-12-20: ⌃⌘I (the details) is the case window's toolbar switch.
+        #expect(try cs6Source("Kalsmritikosh/UI/CaseFileView.swift").contains(".keyboardShortcut(\"i\", modifiers: [.command, .control])"))
         let replay = try cs6Source("Kalsmritikosh/UI/CaseMapStoryViews.swift")
         #expect(replay.components(separatedBy: ".keyboardShortcut(\"r\", modifiers: [.command, .control])").count == 3, "start and stop")
         // No other control takes the new keys.
@@ -351,5 +356,79 @@ struct CaseWorkspaceRenderTests {
         for (name, ink) in drawn { #expect(ink > 4_000, "\(name) drew almost nothing (\(ink))") }
         #expect(drawn.count == 20)
         await rig.state.shutdown()
+    }
+}
+
+// MARK: - Case toolbar 2026-12-20 (owner: group the case's actions the way Apple apps do)
+
+@MainActor
+@Suite("Case toolbar 2026-12-20 — the window toolbar, the primary group and the menus")
+struct CaseToolbarGroupingTests {
+
+    @Test("The window toolbar holds the display modes, search, saved views and the inspector switch; each keeps its identifier and key")
+    func toolbarHoldsTheViewControls() throws {
+        let file = try cs6Source("Kalsmritikosh/UI/CaseFileView.swift")
+        let start = try #require(file.range(of: "@ToolbarContentBuilder private var caseToolbar: some ToolbarContent {"))
+        let end = try #require(file.range(of: "private var savedViewsMenu: some View", range: start.upperBound..<file.endIndex))
+        let toolbar = String(file[start.upperBound..<end.lowerBound])
+        for id in ["case.map.switch", "case.map.showAs", "case.search.open", "case.map.showDetails"] {
+            #expect(toolbar.contains("accessibilityIdentifier(\"\(id)\")"), "\(id) is in the window toolbar")
+        }
+        #expect(toolbar.contains("savedViewsMenu") && file.contains("accessibilityIdentifier(\"case.map.savedViews\")"))
+        #expect(toolbar.contains(".keyboardShortcut(\"i\", modifiers: [.command, .control])"), "⌃⌘I stays the inspector's key")
+        // One display control each: the map's strip no longer has Show as / Save view…, the 3D region no longer has 2D / 3D.
+        let map = try cs6Source("Kalsmritikosh/UI/CaseMapWorkspaceView.swift")
+        #expect(!map.contains("Picker(\"Show as\"") && !map.contains("Button(\"Save view…\")"))
+        #expect(!map.contains("accessibilityIdentifier(\"case.map.showDetails\")"), "no second inspector switch over the map")
+        let spatial = try cs6Source("Kalsmritikosh/UI/MacSpatialAdapter.swift")
+        #expect(!spatial.contains("selection: $mode"), "the 2D / 3D Orbit choice is the toolbar's")
+        #expect(spatial.contains("accessibilityIdentifier(\"map3d.fullScreen\")"), "Full screen stays with the 3D stage")
+    }
+
+    @Test("Add documents…, Auto-fill and Ask stay visible together; the Case and Tools menus hold the rest; keys kept")
+    func primaryGroupAndMenus() throws {
+        let file = try cs6Source("Kalsmritikosh/UI/CaseFileView.swift")
+        let start = try #require(file.range(of: "private func primaryActions(iconOnly: Bool) -> some View {"))
+        let end = try #require(file.range(of: "private var caseMenu: some View {", range: start.upperBound..<file.endIndex))
+        let group = String(file[start.upperBound..<end.lowerBound])
+        for id in ["case.addDocuments", "case.autoFill", "case.ask.open"] { #expect(group.contains("accessibilityIdentifier(\"\(id)\")")) }
+        let menuEnd = try #require(file.range(of: "private var toolsMenu: some View {", range: end.upperBound..<file.endIndex))
+        let caseMenu = String(file[end.upperBound..<menuEnd.lowerBound])
+        for id in ["case.returnToSource", "caseContext.change", "caseContext.history", "caseProcedure.open", "case.map.preview", "case.menu.case"] {
+            #expect(caseMenu.contains("accessibilityIdentifier(\"\(id)\")"), "\(id) is in the Case menu")
+        }
+        #expect(file.contains(".keyboardShortcut(\"[\", modifiers: [.command, .option])"), "⌥⌘[ back to the list is kept")
+        let map = try cs6Source("Kalsmritikosh/UI/CaseMapWorkspaceView.swift")
+        #expect(map.contains(".keyboardShortcut(\"t\", modifiers: [.command, .control])"), "⌃⌘T still opens the case tools")
+        #expect(map.contains(".keyboardShortcut(\"u\", modifiers: [.command, .control])"))
+    }
+
+    @Test("2D / 3D Orbit / List / Table / Timeline: one choice over the map's presentation and drawing; no 3D without the 3D map")
+    func displayChoice() {
+        #expect(CaseDisplayChoice.offered(spatial: true) == [.flat, .orbit, .list, .table, .timeline])
+        #expect(CaseDisplayChoice.offered(spatial: false) == [.flat, .list, .table, .timeline], "List works without the 3D map (no Metal)")
+        #expect(CaseDisplayChoice.current(.map, orbit: true) == .orbit && CaseDisplayChoice.current(.map, orbit: false) == .flat)
+        #expect(CaseDisplayChoice.current(.list, orbit: true) == .list && CaseDisplayChoice.current(.timeline, orbit: false) == .timeline)
+        #expect(CaseDisplayChoice.orbit.presentation == .map && CaseDisplayChoice.orbit.spatialMode == .orbit)
+        #expect(CaseDisplayChoice.list.spatialMode == nil, "choosing List keeps the drawing for the next time the map shows")
+        L10n.withLanguage(.en) {
+            #expect(CaseDisplayChoice.flat.title(spatial: true) == "2D" && CaseDisplayChoice.orbit.title(spatial: true) == "3D Orbit")
+            #expect(CaseDisplayChoice.flat.title(spatial: false) == "Map")
+        }
+    }
+
+    @Test("The inspector switch: hides the details column (selection kept), or opens the drawer in a narrow window")
+    func inspectorSwitch() {
+        let holder = CaseWorkspaceHolder(caseID: UUID(), defaults: UserDefaults(suiteName: "case-toolbar-\(UUID().uuidString)")!)
+        let map = CaseMapWorkspaceModel(caseID: holder.caseID, workspace: holder)
+        #expect(map.inspectorShown)
+        map.toggleInspector()
+        #expect(map.inspectorHidden && !map.inspectorShown)
+        map.toggleInspector()
+        #expect(map.inspectorShown)
+        map.inspectorIsDrawer = true
+        #expect(!map.inspectorShown, "the drawer starts closed")
+        map.toggleInspector()
+        #expect(map.drawerOpen && map.inspectorShown && !map.inspectorHidden)
     }
 }

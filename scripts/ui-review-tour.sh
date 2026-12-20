@@ -50,7 +50,7 @@ front; osascript -e 'tell application "System Events" to keystroke "n" using {co
 typed "$QUESTION"; keycode 36 1
 for _ in $(seq 1 10); do [ "$(sheets)" = "0" ] && break; sleep 1; done
 sleep 2
-texts | grep -q "|0|case.map.preview" && click_id case.map.preview && sleep 2
+case_maps_on
 click_id case.addDocuments && pass "Add documents… opens" || fail "Add documents… opens"
 for _ in $(seq 1 10); do [ "$(windows)" -ge 2 ] 2>/dev/null && break; sleep 1; done
 front; osascript -e 'tell application "System Events" to keystroke "g" using {command down, shift down}' >/dev/null; sleep 1.5

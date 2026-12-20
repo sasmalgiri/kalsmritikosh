@@ -43,6 +43,20 @@ final class CaseMapWorkspaceModel {
     /// S3 (BRIEF-01) — the brief panel was asked for, for the case (nil) or for a branch anchored on a record.
     var briefRequested = false
     var briefAnchor: CaseMapNodeID?
+    /// Case toolbar 2026-12-20 — the case window's toolbar and menus ask; the workspace (which owns the sheets) carries out:
+    /// "Save view…" from the Saved views menu, a tool from the Tools menu.
+    var saveViewRequested = false
+    var savedViewRemovalRequested: UUID?
+    var toolRequested: CaseMapTool?
+    /// The toolbar's inspector switch. Hidden keeps the selection, the zoom and Back; only the details column is not drawn.
+    var inspectorHidden = false
+    /// Measured by the workspace: below the threshold the details are a drawer over the map (the switch opens the drawer).
+    var inspectorIsDrawer = false
+    /// The toolbar's inspector switch: the drawer when the window is narrow, otherwise the details column.
+    var inspectorShown: Bool { inspectorIsDrawer ? drawerOpen : !inspectorHidden }
+    func toggleInspector() {
+        if inspectorIsDrawer { drawerOpen.toggle() } else { inspectorHidden.toggle() }
+    }
     /// S3 (GRAPH-06) — the whole case's stores reconciled with the map (read on demand; nil: not read yet).
     var coverage: CaseMapCoverage?
     var awaitingOnly = false

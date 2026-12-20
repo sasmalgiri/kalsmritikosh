@@ -210,7 +210,8 @@ struct PersonaWalkCaseTests {
         #expect(view.contains("FoldedUnless(open: words.takesInReports, title: \"Whether to take it on (optional)\""))
         #expect(view.contains("FoldedUnless(open: words.takesInReports, title: \"Where it started (optional)\""))
         #expect(view.contains("Picker(words.severityTitle, selection: $triage.severity)"))
-        #expect(try src("Kalsmritikosh/UI/CaseMapWorkspaceView.swift").contains("Button(words.searchCaseLabel) { map.searchEvidenceRequested = true }"))
+        // Case toolbar 2026-12-20: searching the case's documents is the case window's toolbar button, in the persona's word.
+        #expect(try src("Kalsmritikosh/UI/CaseFileView.swift").contains("Button { searchingEvidence = true } label: { Label(caseWords.searchCaseLabel"))
         // Task dates: the same neutral words for every profession.
         #expect(CaseDateBasis.target.label == "Your target (not a legal deadline)")
         // Money: the figures first, the entry form below them.

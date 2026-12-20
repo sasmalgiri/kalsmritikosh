@@ -168,9 +168,11 @@ struct SmartMapS12Tests {
         #expect(CaseMapKeyboard.lines.contains { $0.contains("⌃⌘T") })
         let view = s12Source("Kalsmritikosh/UI/CaseMapWorkspaceView.swift")
         // L2 (2026-12-08): the header's menu lists the case persona's everyday tools, the rest under "More tools" (every
-        // tool still listed: LovableProgramTests.l2SurfaceCounts pins everyday + more == all).
+        // tool still listed: LovableProgramTests.l2SurfaceCounts pins everyday + more == all). Case toolbar 2026-12-20: the
+        // menu is in the case header (CaseFileView); ⌃⌘T stays with the map.
+        let caseHeader = s12Source("Kalsmritikosh/UI/CaseFileView.swift")
         #expect(view.contains(".keyboardShortcut(\"t\", modifiers: [.command, .control])")
-                && view.contains("ForEach(CaseMapTool.everyday(for: persona))") && view.contains("ForEach(CaseMapTool.more(for: persona))"))
+                && caseHeader.contains("ForEach(CaseMapTool.everyday(for: persona))") && caseHeader.contains("ForEach(CaseMapTool.more(for: persona))"))
         let commands = s12Source("Kalsmritikosh/UI/CaseMapWorkCommands.swift")
         #expect(commands.contains(".keyboardShortcut(.return, modifiers: [.command, .control])"))
     }
@@ -212,10 +214,12 @@ struct SmartMapS12Tests {
             #expect(HelpRegistry.topic(t.helpTopic) != nil, "\(t): help topic \(t.helpTopic)")
             #expect(!t.title.isEmpty)
         }
-        let view = s12Source("Kalsmritikosh/UI/CaseMapWorkspaceView.swift")
-        let header = view.components(separatedBy: "private var header: some View").last?.components(separatedBy: "private func countButton").first ?? ""
+        // Case toolbar 2026-12-20: the Tools menu is in the case's always-visible header (CaseFileView), shown with the map.
+        let file = s12Source("Kalsmritikosh/UI/CaseFileView.swift")
+        let header = file.components(separatedBy: "private var toolsMenu: some View").last?.components(separatedBy: "@ToolbarContentBuilder").first ?? ""
         #expect(header.contains("ForEach(CaseMapTool.everyday(for: persona))") && header.contains("ForEach(CaseMapTool.more(for: persona))"),
                 "the tools are in the always-visible header (everyday first, the rest under More tools)")
+        #expect(file.contains("if model.showsMap(previewOn: mapPreview) { toolsMenu }"))
         #expect(HelpRegistry.search("case tools").contains { $0.id == "task-case-tools" })
     }
 

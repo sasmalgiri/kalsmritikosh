@@ -752,9 +752,11 @@ extension LovableProgramTests {
         let panel = try Self.source("Kalsmritikosh/UI/CaseMapToolsPanel.swift")
         #expect(panel.contains("@State private var showMore = false"), "More tools starts folded")
         let mapHeader = try Self.source("Kalsmritikosh/UI/CaseMapWorkspaceView.swift")
-        #expect(mapHeader.contains("ForEach(CaseMapTool.everyday(for: persona))") && mapHeader.contains("Menu(\"More tools\")"),
-                "the map header's Case tools menu has the same split")
-        #expect(!mapHeader.contains("ForEach(CaseMapTool.allCases)"), "no flat menu of every tool")
+        // Case toolbar 2026-12-20: the Case tools menu is in the case header (CaseFileView), with the same split.
+        let caseHeader = try Self.source("Kalsmritikosh/UI/CaseFileView.swift")
+        #expect(caseHeader.contains("ForEach(CaseMapTool.everyday(for: persona))") && caseHeader.contains("Menu(\"More tools\")"),
+                "the case header's Case tools menu has the same split")
+        #expect(!caseHeader.contains("ForEach(CaseMapTool.allCases)") && !mapHeader.contains("ForEach(CaseMapTool.allCases)"), "no flat menu of every tool")
         #expect(mapHeader.contains("tools = CaseMapTool.everyday(for: persona).first"), "⌃⌘T opens on an everyday tool")
 
         // The sidebar: four areas, then Everything else, Settings and Help; two fixed shortcuts under the profession.

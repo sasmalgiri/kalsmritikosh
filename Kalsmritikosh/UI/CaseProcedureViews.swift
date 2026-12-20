@@ -26,6 +26,9 @@ struct CaseProcedureLine: View {
     /// CS6 (Deep Engineering §8.1) — beside the case's context line, which already names the procedure: the icon, any decision
     /// needed and "Procedure…"; the whole statement is in the help and read by VoiceOver.
     var compact = false
+    /// Case toolbar 2026-12-20 — on the Mac case window "Procedure…" is an item of the case header's Case menu; the line
+    /// keeps the procedure's icon (its statement in the help and for VoiceOver) and any "Decision needed".
+    var showsOpenButton = true
     @State private var state: CaseProcedureState?
     @State private var showPanel = false
 
@@ -44,10 +47,12 @@ struct CaseProcedureLine: View {
             if let s = state, !s.resolution.undecidedOverlaps.isEmpty {
                 Text(CaseContextText.text("procedure.overlap.badge", "Decision needed")).font(.caption.bold()).foregroundStyle(.orange)
             }
-            Button(CaseContextText.text("procedure.open", "Procedure…")) { showPanel = true }
-                .buttonStyle(.link).font(.caption).fixedSize()
-                .help(compact ? (state?.statement ?? "") : CaseContextText.text("procedure.open.help", "The case's procedure: its rules, and the records and dates it keeps."))
-                .accessibilityIdentifier("caseProcedure.open")
+            if showsOpenButton {
+                Button(CaseContextText.text("procedure.open", "Procedure…")) { showPanel = true }
+                    .buttonStyle(.link).font(.caption).fixedSize()
+                    .help(compact ? (state?.statement ?? "") : CaseContextText.text("procedure.open.help", "The case's procedure: its rules, and the records and dates it keeps."))
+                    .accessibilityIdentifier("caseProcedure.open")
+            }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(CaseContextText.text("procedure.gate.a11y", "Procedure: %@").replacingOccurrences(of: "%@", with: state?.statement ?? ""))

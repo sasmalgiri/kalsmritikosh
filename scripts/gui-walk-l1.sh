@@ -72,7 +72,7 @@ for _ in $(seq 1 10); do [ "$(sheets)" = "0" ] && break; sleep 1; done
 sleep 2; t=$(title)
 echo "$t" | grep -q "supplier paid twice" && pass "case created from the question (title: $t)" || fail "case created from the question (title: $t)"
 # The "Case maps" switch is a stored preference (an earlier walk may have left it off): the walk wants the map.
-texts | grep -q "|0|case.map.preview" && click_id case.map.preview && sleep 2
+case_maps_on
 texts | grep -q "case.map.export" && pass "the case opens on its map" || fail "the case opens on its map"
 
 click_id case.addDocuments && pass "Add documents… opens" || fail "Add documents… opens"
@@ -170,7 +170,7 @@ else
 fi
 
 # 1–4 — Log & exports (the sections view)
-click_id case.map.switch; sleep 2
+case_view "Case sections"; sleep 2
 segment_id case.section "Log" && pass "Log & exports tab (case.section)" || fail "Log & exports tab (case.section)"
 sleep 2
 marker; click_id caseFile.export.caseFileReport; file_route 1 "Case file report… (Markdown)" ".md" r01-report-md
@@ -189,14 +189,14 @@ if click_id case.autoFill; then
   pass "ACCEPT Auto-fill this case runs: $(texts | grep -iE '\|[^|]*(added|filled|found)[^|]*\|' | head -1 | cut -d'|' -f4 | cut -c1-160)"
   keycode 53 1; close_sheets
 else fail "ACCEPT Auto-fill this case can be pressed (case.autoFill)"; fi
-mkdir -p "$EXPORTS/accept"; click_id case.map.switch; sleep 3
+mkdir -p "$EXPORTS/accept"; case_view "Case map"; sleep 3
 marker; menu_id case.map.export "Export the money report…" && save_into "$EXPORTS/accept"; sleep 3
 money=$(find "$EXPORTS/accept" -name "Money — *.md" -newer "$OUT/.mark" | head -1)
 if [ -n "$money" ] && grep -q "10,000" "$money" && grep -q "2,000" "$money"; then pass "ACCEPT the money report holds the ₹10,000 debit and the ₹2,000 refund"
 elif [ -n "$money" ] && grep -q "not yet classified" "$money"; then
   limit "ACCEPT money without AI: the money report keeps the amount Auto-fill found as \"not yet classified: $(grep -o 'not yet classified: [0-9]*' "$money" | grep -o '[0-9]*$')\" and shows no paid/refunded figure until it is classified (AI or a person) — said plainly, nothing invented"
 else fail "ACCEPT the money report holds the ₹10,000 debit and the ₹2,000 refund (it reads: $(grep -v '^$' "${money:-/dev/null}" | sed -n 3,6p | tr '\n' ' ' | cut -c1-200))"; fi
-click_id case.map.switch; sleep 3
+case_view "Case sections"; sleep 3
 ask_case() {   # ask_case <question> <regex of documents it must cite> <shot>
   click_id case.ask.open || { fail "ACCEPT ask: $1 (no Ask button)"; return; }
   sleep 2; focus_id ask.question; typed "$1"; keycode 36 2

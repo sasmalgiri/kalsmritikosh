@@ -64,7 +64,7 @@ key 1 2
 front; osascript -e 'tell application "System Events" to keystroke "n" using {command down, shift down}' >/dev/null; sleep 2
 typed "Was the supplier paid twice, and who approved it?"; keycode 36 1
 for _ in $(seq 1 10); do [ "$(sheets)" = "0" ] && break; sleep 1; done; sleep 2
-texts | grep -q "|0|case.map.preview" && click_id case.map.preview && sleep 2
+case_maps_on
 click_id case.addDocuments
 for _ in $(seq 1 10); do [ "$(windows)" -ge 2 ] 2>/dev/null && break; sleep 1; done
 front; osascript -e 'tell application "System Events" to keystroke "g" using {command down, shift down}' >/dev/null; sleep 1.5
@@ -225,7 +225,7 @@ fi
 
 # ---------- Case sections: People & interviews (6), Log & exports (5, report table), Evidence (7, 8) ----------
 if want sections; then
-click_id case.map.switch; sleep 2
+case_view "Case sections"; sleep 2
 segment_id case.section "People"; sleep 2
 fill "Name" "Asha Rao"; press "Add"; sleep 3
 press "Plan interview"; sleep 3; press "Open"; sleep 3
