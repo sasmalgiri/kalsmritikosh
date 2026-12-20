@@ -134,16 +134,32 @@ public actor SpeechTranscriber: AudioTranscribing {
         #endif
     }
 
-    #if canImport(Speech)
-    /// LANG (owner 2026-12-06): the first language this Mac is set to use that can be transcribed ON this Mac; English
-    /// otherwise (recognition never leaves the Mac).
-    nonisolated static func recognizer() -> SFSpeechRecognizer? {
+    /// Format coverage D8 (2026-12-21) — the languages a recording may be transcribed in, in order: the case's reading
+    /// languages (its country, or the language the person chose with "Read again in …" — `ReadingLanguages.caseLanguages`),
+    /// marked known; then this Mac's languages and English, marked not known (the recording's language was not stated).
+    nonisolated static func languageCandidates(caseLanguages: [String] = ReadingLanguages.caseLanguages,
+                                               system: [String] = InterfaceLanguage.systemLanguages) -> [(identifier: String, known: Bool)] {
+        var out: [(identifier: String, known: Bool)] = []
+        func add(_ id: String, _ known: Bool) { if !out.contains(where: { $0.identifier == id }) { out.append((id, known)) } }
+        for l in caseLanguages { add(ReadingLanguages.speechLocaleIdentifier(l), true) }
         // CS3: the Mac's own languages, never the app's interface language (declared separately from the interface).
-        for pref in InterfaceLanguage.systemLanguages {
-            if let r = SFSpeechRecognizer(locale: Locale(identifier: pref)), r.supportsOnDeviceRecognition { return r }
-        }
-        return SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
+        for l in system { add(l, false) }
+        add("en-US", false)
+        return out
     }
+
+    #if canImport(Speech)
+    /// LANG (owner 2026-12-06): the first language that can be transcribed ON this Mac — D8: the case's language first,
+    /// then this Mac's languages; English otherwise (recognition never leaves the Mac). `known`: the language came from
+    /// the case or the person.
+    nonisolated static func recognizerChoice() -> (recognizer: SFSpeechRecognizer?, known: Bool) {
+        for c in languageCandidates() {
+            if let r = SFSpeechRecognizer(locale: Locale(identifier: c.identifier)), r.supportsOnDeviceRecognition { return (r, c.known) }
+        }
+        return (SFSpeechRecognizer(locale: Locale(identifier: "en-US")), false)
+    }
+
+    nonisolated static func recognizer() -> SFSpeechRecognizer? { recognizerChoice().recognizer }
     #endif
 
     public func transcribe(audioAt url: URL) async throws -> String {
@@ -161,10 +177,11 @@ public actor SpeechTranscriber: AudioTranscribing {
         //    be present (see NSSpeechRecognitionUsageDescription).
         try await Self.ensureAuthorized()
 
-        let recognizer = Self.recognizer()
-        guard let recognizer, recognizer.isAvailable else {
+        let choice = Self.recognizerChoice()
+        guard let recognizer = choice.recognizer, recognizer.isAvailable else {
             throw ASRError(Self.recognizerUnavailableMessage)
         }
+        TranscriptHandOff.current?.noteLanguage(recognizer.locale.identifier, known: choice.known)
 
         let request = SFSpeechURLRecognitionRequest(url: url)
         // 2. Privacy-first (U-0): audio stays ON DEVICE in every build —
@@ -198,10 +215,11 @@ public actor SpeechTranscriber: AudioTranscribing {
             }
         }
         try await Self.ensureAuthorized()
-        let recognizer = Self.recognizer()
-        guard let recognizer, recognizer.isAvailable else {
+        let choice = Self.recognizerChoice()
+        guard let recognizer = choice.recognizer, recognizer.isAvailable else {
             throw ASRError(Self.recognizerUnavailableMessage)
         }
+        TranscriptHandOff.current?.noteLanguage(recognizer.locale.identifier, known: choice.known)
         let request = SFSpeechURLRecognitionRequest(url: url)
         if recognizer.supportsOnDeviceRecognition {
             request.requiresOnDeviceRecognition = true
@@ -258,15 +276,19 @@ public actor SpeechTranscriber: AudioTranscribing {
     }
 
     /// L9 — the recording read by Apple's newer on-device recogniser (SpeechAnalyzer with its transcriber module): one
-    /// timecoded line per result, with the recogniser's own confidence. The language is the one the older recogniser would
-    /// use (the Mac's preferred language when it is supported on the device, else English). Its language model is part of
-    /// macOS and is installed by macOS if missing; the recording itself never leaves this Mac.
+    /// timecoded line per result, with the recogniser's own confidence. D8 — the language is the first of
+    /// `languageCandidates` this recogniser supports (the case's language first, then this Mac's, then English). Its
+    /// language model is part of macOS and is installed by macOS if missing; the recording itself never leaves this Mac.
     @available(macOS 26, *)
     static func analyzerSegments(_ url: URL) async throws -> [ASRSegment] {
-        let wanted = recognizer()?.locale ?? Locale(identifier: "en-US")
-        guard let locale = await Speech.SpeechTranscriber.supportedLocale(equivalentTo: wanted) else {
+        var chosen: (locale: Locale, known: Bool)?
+        for c in languageCandidates() {
+            if let l = await Speech.SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: c.identifier)) { chosen = (l, c.known); break }
+        }
+        guard let (locale, known) = chosen else {
             throw ASRError(languageAssetsMissingMessage)
         }
+        TranscriptHandOff.current?.noteLanguage(locale.identifier(.bcp47), known: known)
         let module = Speech.SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [],
                                               attributeOptions: [.transcriptionConfidence])
         if let request = try await AssetInventory.assetInstallationRequest(supporting: [module]) {

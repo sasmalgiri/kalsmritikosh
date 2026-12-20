@@ -915,6 +915,7 @@ public actor IngestCoordinator {
             updates.append(SourceReadinessDimensionUpdate(dimension: .ocr, state: .ready, action: .satisfy,
                 applicability: .conditional, completedUnits: receipt.ocrBlockCount, totalUnits: receipt.ocrBlockCount, basis: runBasis))
         }
+        if let t = Self.transcriptionReadinessUpdate(receipt, basis: runBasis) { updates.append(t) }
         // USF-010 — stamp the EXACT parser version as the producer version so a later parser upgrade can
         // detect this structure as stale (producer version < current) and reprocess only what changed.
         await advanceReadiness(svid, updates, producerID: "usf-m3.structural", producerVersion: result.pluginVersion)
@@ -2506,7 +2507,24 @@ public actor IngestCoordinator {
                                                           applicability: .conditional,
                                                           completedUnits: r.ocrBlockCount, totalUnits: r.ocrBlockCount, basis: runBasis))
         }
+        if let t = transcriptionReadinessUpdate(r, basis: runBasis) { updates.append(t) }
         return updates
+    }
+
+    /// Format coverage D8 (2026-12-21) — a recording's transcription readiness from its COMMITTED speech blocks: ready when
+    /// every line was transcribed in a known language (the case's or the person's), partial when some were transcribed in
+    /// this Mac's language only (the recording's language was not stated). As for OCR, ready = extraction done; the
+    /// person's check and case use are the transcription review's (v237 tables). Nil when the receipt holds no speech.
+    nonisolated static func transcriptionReadinessUpdate(_ r: StructuralPersistenceReceipt, basis: SourceReadinessBasis) -> SourceReadinessDimensionUpdate? {
+        guard r.asrBlockCount > 0 else { return nil }
+        let known = r.asrBlockCount - r.asrLanguageUnknownCount
+        if r.asrLanguageUnknownCount == 0 {
+            return SourceReadinessDimensionUpdate(dimension: .transcription, state: .ready, action: .satisfy, applicability: .required,
+                                                  completedUnits: r.asrBlockCount, totalUnits: r.asrBlockCount, basis: basis)
+        }
+        return SourceReadinessDimensionUpdate(dimension: .transcription, state: .partial, action: .partiallySatisfy, applicability: .required,
+                                              completedUnits: known, totalUnits: r.asrBlockCount, basis: basis,
+                                              detail: "transcribed in this Mac's language; the recording's language was not stated")
     }
 
     /// Search dimensions (loader-produced) from the exact per-version FTS coverage — default

@@ -916,23 +916,35 @@ public final class TranscriptionReviewRepository: Sendable {
         let part = objectID.uuidString
         var known = try await rawReadings(sourceVersionID: sourceVersionID, partKeys: [part, ""])
         let knownKeys = Set(known.map { "\($0.partKey)|\($0.span.start)|\($0.method.rawValue)|\($0.textSHA256)" })
-        // OCR / vision / speech pages of the object's blocks (a block with no page is page 1).
+        // OCR / vision pages of the object's blocks (a block with no page is page 1); speech lines by time (D8).
         let blockRows = try await database.query("""
-            SELECT b.raw_text, b.extraction_method, COALESCE(CASE WHEN json_valid(b.locator) THEN CAST(json_extract(b.locator, '$.page') AS INTEGER) END, 1)
+            SELECT b.raw_text, b.extraction_method, COALESCE(CASE WHEN json_valid(b.locator) THEN CAST(json_extract(b.locator, '$.page') AS INTEGER) END, 1),
+                   CASE WHEN json_valid(b.locator) THEN CAST(json_extract(b.locator, '$.transcriptStart') AS REAL) END,
+                   CASE WHEN json_valid(b.locator) THEN CAST(json_extract(b.locator, '$.transcriptEnd') AS REAL) END
             FROM evidence_blocks b JOIN evidence_block_objects o ON o.evidence_block_id = b.id
             WHERE o.knowledge_object_id = ? AND b.superseded_by_run IS NULL AND b.extraction_method IN ('ocr','vision','asr')
             ORDER BY b.ordinal;
             """, [.uuid(objectID)])
         var byPage: [Int: (method: String, lines: [String])] = [:]
+        var speech: [(start: Double, end: Double, text: String)] = []
         for r in blockRows {
+            if r.string(1) == TranscriptionMethod.asr.rawValue, let start = r.double(3) {
+                speech.append((start, max(start, r.double(4) ?? start), r.string(0) ?? ""))
+                continue
+            }
             let page = Int(r.int(2) ?? 1)
             byPage[page, default: (r.string(1) ?? "ocr", [])].lines.append(r.string(0) ?? "")
         }
-        for (page, value) in byPage.sorted(by: { $0.key < $1.key }) {
-            let text = value.lines.joined(separator: "\n")
-            let method = TranscriptionMethod(rawValue: value.method) ?? .ocr
-            guard !knownKeys.contains("\(part)|\(Double(page))|\(method.rawValue)|\(Self.sha256(text))") else { continue }
-            known.append(try await recordRawReading(sourceVersionID: sourceVersionID, objectID: objectID, span: .page(page), method: method,
+        var readings: [(span: TranscriptionSpan, method: TranscriptionMethod, text: String)] = byPage.sorted(by: { $0.key < $1.key }).map {
+            (TranscriptionSpan.page($0.key), TranscriptionMethod(rawValue: $0.value.method) ?? .ocr, $0.value.lines.joined(separator: "\n"))
+        }
+        // D8 (2026-12-21) — a recording's timecoded lines, in pieces of `speechWindow` seconds, each one reading of its time
+        // range (the locator kept on every line), checked like a scanned page.
+        for w in Self.speechWindows(speech) { readings.append((w.span, .asr, w.text)) }
+        for reading in readings {
+            let (span, method, text) = reading
+            guard !knownKeys.contains("\(part)|\(span.start)|\(method.rawValue)|\(Self.sha256(text))") else { continue }
+            known.append(try await recordRawReading(sourceVersionID: sourceVersionID, objectID: objectID, span: span, method: method,
                                                     engine: method == .asr ? "Speech recognition" : "Apple Vision", origin: .ingest, text: text))
         }
         // AI page readings of the version (v224) — the same id, so each is copied once.
@@ -956,6 +968,21 @@ public final class TranscriptionReviewRepository: Sendable {
             if rev != nil { added += 1 }
         }
         return added
+    }
+
+    /// D8 — a recording's review pieces: its lines in windows of this many seconds (by each line's start).
+    nonisolated static let speechWindow: Double = 300
+
+    /// The time windows of a recording's lines (in time order): window k spans [k·window, (k+1)·window) — fixed bounds, so
+    /// a reading made again (another language, a retry) is a new draft of the SAME piece, never a new piece — its text the
+    /// lines starting in it, in order.
+    nonisolated static func speechWindows(_ lines: [(start: Double, end: Double, text: String)]) -> [(span: TranscriptionSpan, text: String)] {
+        var groups: [Int: [(start: Double, end: Double, text: String)]] = [:]
+        for l in lines { groups[Int(max(0, l.start) / speechWindow), default: []].append(l) }
+        return groups.keys.sorted().compactMap { k in
+            guard let g = groups[k]?.sorted(by: { $0.start < $1.start }), !g.isEmpty else { return nil }
+            return (.time(Double(k) * speechWindow, Double(k + 1) * speechWindow), g.map(\.text).joined(separator: "\n"))
+        }
     }
 
     nonisolated static func json<T: Encodable>(_ edits: [T]) -> String {

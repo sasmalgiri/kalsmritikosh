@@ -44,6 +44,12 @@ public nonisolated struct AudioLoader: Ingestor {
                 content = segments.timecodedTranscript()
                 meta["transcriptTimecoded"] = AnyCodable(.bool(true))
                 meta["segmentCount"] = AnyCodable(.int(Int64(segments.count)))
+                // D8 (2026-12-21) — the same segments become the recording's `asr` evidence blocks (no second recognition).
+                TranscriptHandOff.current?.deposit(segments)
+            }
+            if let handOff = TranscriptHandOff.current, let language = handOff.language {
+                meta["transcriptLanguage"] = AnyCodable(.string(language))
+                meta["transcriptLanguageKnown"] = AnyCodable(.bool(handOff.languageKnown))
             }
             confidence = content.isEmpty ? .low : .high
         } catch {

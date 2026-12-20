@@ -62,11 +62,13 @@ public enum UniversalParserRegistryBuilder {
                 // Transcription ON → the real ASR loader transcribes on-device and
                 // the recording becomes searchable, citable text. OFF → recognized,
                 // custody kept, interpretation deferred, exactly as before.
+                // Format coverage D8 (2026-12-21) — the transcript also becomes timecoded `asr` evidence blocks (from the
+                // same recognition), so it is offered for a person's check like a scanned page ("2": blocks added).
                 if let l = realLoader(t) {
                     plugins.append(ExistingParserPluginAdapter(
-                        pluginID: "media.\(t.rawValue)", pluginVersion: "1", supportedTypes: [t],
-                        executionMode: .immediate, loader: l, structural: nil,
-                        declaredSurfaces: [.text, .metadata]))
+                        pluginID: "media.\(t.rawValue)", pluginVersion: "2", supportedTypes: [t],
+                        executionMode: .immediate, loader: l, structural: MediaTranscriptStructuralParser(),
+                        declaredSurfaces: [.text, .structure, .metadata]))
                 } else {
                     plugins.append(PreservedOnlyPlugin(pluginID: "media.\(t.rawValue)", supportedTypes: [t], executionMode: .deferred))
                 }

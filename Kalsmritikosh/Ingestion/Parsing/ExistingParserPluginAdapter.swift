@@ -112,6 +112,15 @@ public nonisolated struct ExistingParserPluginAdapter: UniversalParserPlugin {
     }
 
     public func execute(_ request: UniversalParserRequest) async throws -> UniversalParserResult {
+        // Format coverage D8 (2026-12-21) — a recording's loader leaves its timecoded segments in a fresh hand-off and the
+        // media structural parser turns the same segments into `asr` blocks (one recognition, never two).
+        if request.sourceType.category == .audio || request.sourceType.category == .video {
+            return try await TranscriptHandOff.around { try await executeNow(request) }
+        }
+        return try await executeNow(request)
+    }
+
+    private func executeNow(_ request: UniversalParserRequest) async throws -> UniversalParserResult {
         // Read ONLY the immutable snapshot — never the mutable original.
         guard FileManager.default.isReadableFile(atPath: request.processingSnapshotURL.path) else {
             throw UniversalParserError.snapshotUnreadable(pluginID: pluginID)

@@ -152,9 +152,12 @@ public final class ApprovedTextResolver: Sendable {
             wholeObjectNeedsReview = TranscriptionReviewPolicy.requiresReview(sourceTypeWithoutBlocks: type)
         }
         var approvals: [ApprovedTranscription] = []
+        // D8 (2026-12-21) — a recording's transcript is approved by time piece; those approvals stand in for its speech lines.
+        var timeApprovals: [ApprovedTranscription] = []
         if let caseID, let sourceVersionID {
-            approvals = try await approved(caseID: caseID, sourceVersionID: sourceVersionID, partKey: objectID.uuidString)
-                .filter { $0.span.kind == .page }
+            let all = try await approved(caseID: caseID, sourceVersionID: sourceVersionID, partKey: objectID.uuidString)
+            approvals = all.filter { $0.span.kind == .page }
+            timeApprovals = all.filter { $0.span.kind == .time }
         }
         // Born-digital: no review-required content — the existing path, unchanged (approved pages of a page the Mac could
         // not read at all are added after it).
@@ -169,23 +172,35 @@ public final class ApprovedTextResolver: Sendable {
         var approvedByPage: [Int: ApprovedTranscription] = [:]
         for a in approvals { for p in a.span.pages where approvedByPage[p] == nil { approvedByPage[p] = a } }
         if wholeObjectNeedsReview {
-            let text = approvals.map(\.text).joined(separator: "\n\n")
-            return CaseTextResolution(text: text, reviewRequired: true, withheldPages: approvals.isEmpty ? [1] : [],
-                                      approvals: approvals, quarantinedTranscript: false)
+            let all = approvals + timeApprovals
+            let text = all.map(\.text).joined(separator: "\n\n")
+            return CaseTextResolution(text: text, reviewRequired: true, withheldPages: all.isEmpty ? [1] : [],
+                                      approvals: all, quarantinedTranscript: false)
         }
         let blocks = try await database.query("""
-            SELECT b.raw_text, b.extraction_method, CASE WHEN json_valid(b.locator) THEN CAST(json_extract(b.locator, '$.page') AS INTEGER) END
+            SELECT b.raw_text, b.extraction_method, CASE WHEN json_valid(b.locator) THEN CAST(json_extract(b.locator, '$.page') AS INTEGER) END,
+                   CASE WHEN json_valid(b.locator) THEN CAST(json_extract(b.locator, '$.transcriptStart') AS REAL) END
             FROM evidence_blocks b JOIN evidence_block_objects o ON o.evidence_block_id = b.id
             WHERE o.knowledge_object_id = ? AND b.superseded_by_run IS NULL
             ORDER BY b.ordinal, b.rowid;
             """, [.uuid(objectID)])
-        // A page holding any review-required block is reviewed as a whole page (mixed pages included).
-        let reviewPages = Set(blocks.filter { TranscriptionReviewPolicy.requiresReview(extractionMethod: $0.string(1) ?? "native") }
+        func isSpeech(_ b: SQLRow) -> Bool { b.string(1) == "asr" && b.double(3) != nil }
+        // A page holding any review-required block is reviewed as a whole page (mixed pages included); a recording's
+        // timed speech lines are reviewed by time piece instead.
+        let reviewPages = Set(blocks.filter { !isSpeech($0) && TranscriptionReviewPolicy.requiresReview(extractionMethod: $0.string(1) ?? "native") }
             .map { Int($0.int(2) ?? 1) })
         var parts: [String] = []
         var used: Set<UUID> = []
         var withheld: Set<Int> = []
         for b in blocks {
+            if isSpeech(b), let t = b.double(3) {
+                if let a = timeApprovals.first(where: { t >= $0.span.start && t < max($0.span.end, $0.span.start + 0.001) }) {
+                    if !used.contains(a.occurrenceID) { parts.append(a.text); used.insert(a.occurrenceID) }
+                } else {
+                    withheld.insert(1)   // the recording (it has no pages): its unchecked transcript is left out
+                }
+                continue
+            }
             let page = Int(b.int(2) ?? 1)
             if !reviewPages.contains(page) {
                 if let t = b.string(0), !t.isEmpty { parts.append(t) }
@@ -199,7 +214,7 @@ public final class ApprovedTextResolver: Sendable {
         }
         // Approved pages with no block at all (a page the Mac read as nothing), in page order.
         for a in approvals where !used.contains(a.occurrenceID) { parts.append(a.text); used.insert(a.occurrenceID) }
-        let included = approvals.filter { used.contains($0.occurrenceID) }
+        let included = (approvals + timeApprovals).filter { used.contains($0.occurrenceID) }
         return CaseTextResolution(text: ReaderTextCleaner.clean(parts.joined(separator: "\n\n")), reviewRequired: true,
                                   withheldPages: withheld.sorted(), approvals: included, quarantinedTranscript: false)
     }

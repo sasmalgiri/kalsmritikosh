@@ -44,10 +44,23 @@ public struct StructuralPersistenceReceipt: Sendable, Hashable {
     public let substantiveBlockCount: Int
     public let locatedSubstantiveBlockCount: Int
     public let ocrBlockCount: Int
+    /// D8 (2026-12-21) — speech-transcript blocks, and those transcribed in a language that was not known (this Mac's).
+    public var asrBlockCount = 0
+    public var asrLanguageUnknownCount = 0
     public let extractionStatus: ExtractionStatus
     public let warningCount: Int
     public let parserID: String
     public let parserVersion: String
+
+    /// D8 — the transcript counts of `blocks` (speech blocks, and those whose language was not known).
+    static func asrCounts(_ blocks: [EvidenceBlock]) -> (asr: Int, unknown: Int) {
+        let asr = blocks.filter { $0.extractionMethod == .asr }
+        let unknown = asr.filter { b in
+            if case .bool(let known)? = b.attributes[TranscriptHandOff.languageKnownKey]?.value { return !known }
+            return true
+        }
+        return (asr.count, unknown.count)
+    }
 
     /// Structural extraction is fully ready only when the parser reported COMPLETE and every
     /// substantive block is located. A `.partial` parse (or a missing locator) is never ready.
@@ -94,6 +107,8 @@ public actor EvidenceStore: EvidenceBlockResolving {
             blockCount: doc.blocks.count, substantiveBlockCount: substantive.count,
             locatedSubstantiveBlockCount: substantive.filter { $0.locator.isResolvable }.count,
             ocrBlockCount: doc.blocks.filter { $0.extractionMethod == .ocr }.count,
+            asrBlockCount: StructuralPersistenceReceipt.asrCounts(doc.blocks).asr,
+            asrLanguageUnknownCount: StructuralPersistenceReceipt.asrCounts(doc.blocks).unknown,
             extractionStatus: doc.extractionStatus, warningCount: doc.warnings.count,
             parserID: parser, parserVersion: parserVersion)
         let sp = "es_attach_\(doc.sourceVersionID.uuidString.prefix(8))"
@@ -371,6 +386,8 @@ public actor EvidenceStore: EvidenceBlockResolving {
                 blockCount: activated.count, substantiveBlockCount: substantive.count,
                 locatedSubstantiveBlockCount: substantive.filter { $0.locator.isResolvable }.count,
                 ocrBlockCount: activated.filter { $0.extractionMethod == .ocr }.count,
+            asrBlockCount: StructuralPersistenceReceipt.asrCounts(activated).asr,
+            asrLanguageUnknownCount: StructuralPersistenceReceipt.asrCounts(activated).unknown,
                 extractionStatus: fresh.extractionStatus, warningCount: fresh.warnings.count,
                 parserID: parser, parserVersion: parserVersion)
             return DerivationActivation(receipt: receipt, activated: activated, supersededCount: superseded, unownedCount: unowned)
@@ -396,6 +413,8 @@ public actor EvidenceStore: EvidenceBlockResolving {
             blockCount: active.count, substantiveBlockCount: substantive.count,
             locatedSubstantiveBlockCount: substantive.filter { $0.locator.isResolvable }.count,
             ocrBlockCount: active.filter { $0.extractionMethod == .ocr }.count,
+            asrBlockCount: StructuralPersistenceReceipt.asrCounts(active).asr,
+            asrLanguageUnknownCount: StructuralPersistenceReceipt.asrCounts(active).unknown,
             extractionStatus: run.string(3).flatMap(ExtractionStatus.init(rawValue:)) ?? .partial,
             warningCount: Int(run.int(4) ?? 0), parserID: run.string(1) ?? "", parserVersion: run.string(2) ?? "")
     }
