@@ -111,4 +111,48 @@ struct FormatCoverageFailureKindTests {
         // A version in no open case: nothing is written.
         #expect(try await service.request(sourceVersionID: UUID(), filename: "x", reason: "y", actor: "Ada").isEmpty)
     }
+    // MARK: - D5 follow-up: a file that failed before D5 is re-classified when read again
+
+    @Test("Re-read of a file that failed before D5: text extraction goes failed → running (invalidated, with a reason) → blocked/corrupt")
+    func failedBeforeD5IsReclassified() async throws {
+        // The rules: a terminal state is left only by an explicit invalidation to running; the steps say so.
+        let blocked = ParserFailureKind.damaged.textReadinessUpdate
+        #expect(IngestCoordinator.reclassificationSteps(from: .failed, to: blocked).map(\.state) == [.running, .blocked])
+        #expect(IngestCoordinator.reclassificationSteps(from: .failed, to: blocked).first?.action == .invalidate)
+        #expect(IngestCoordinator.reclassificationSteps(from: .running, to: blocked) == [blocked])
+        #expect(IngestCoordinator.reclassificationSteps(from: .blocked, to: blocked) == [blocked])
+        #expect(IngestCoordinator.reclassificationSteps(from: .ready, to: ParserFailureKind.unsupported.textReadinessUpdate).count == 2)
+        #expect(IngestCoordinator.reclassificationSteps(from: nil, to: blocked) == [blocked])
+
+        let r = try await FormatCorpusTests.rig()
+        defer { try? FileManager.default.removeItem(at: r.dir) }
+        let url = r.dir.appendingPathComponent("BR-garbage.xlsx")
+        try FileManager.default.copyItem(at: FormatCorpus.folder.appendingPathComponent("BR-garbage.xlsx"), to: url)
+        let first = try await r.coordinator.ingest(fileAt: url, intent: .fullAvailable)
+        let version = try #require(first.sourceVersionID)
+        let readiness = SourceReadinessRepository(database: r.db)
+        func text() async throws -> SourceReadinessDimensionRecord? {
+            try await readiness.snapshot(sourceVersionID: version).dimensions.first { $0.dimension == .textExtraction }
+        }
+        #expect(try await text()?.state == .blocked)
+        // As before D5: the generic failure.
+        var snap = try await readiness.snapshot(sourceVersionID: version)
+        _ = try await readiness.apply(SourceReadinessUpdatePlan(sourceVersionID: version, expectedRevision: snap.aggregateRevision,
+            updates: [SourceReadinessDimensionUpdate(dimension: .textExtraction, state: .failed, action: .fail, detail: "notAZIP")],
+            producerID: "usf-002.pipeline", producerVersion: "1", occurredAt: Date()))
+        #expect(try await text()?.state == .failed)
+        // The classified state alone is refused from failed (the rule this follow-up honours) …
+        snap = try await readiness.snapshot(sourceVersionID: version)
+        await #expect(throws: SourceReadinessError.self) {
+            _ = try await readiness.apply(SourceReadinessUpdatePlan(sourceVersionID: version, expectedRevision: snap.aggregateRevision,
+                updates: [blocked], producerID: "test", producerVersion: "1", occurredAt: Date()))
+        }
+        // … and reading the file again re-classifies it through the invalidation.
+        _ = try await r.coordinator.ingest(fileAt: url, intent: .fullAvailable)
+        let after = try #require(try await text())
+        #expect(after.state == .blocked && after.condition == .corrupt, "\(after.state) \(String(describing: after.condition))")
+        let events = try await SourceReadinessLedgerInspector(database: r.db).events(sourceVersionID: version)
+            .filter { $0.dimension == .textExtraction }
+        #expect(events.contains { $0.action == .invalidate && $0.fromState == .failed && $0.toState == .running }, "\(events.map { "\($0.action) \(String(describing: $0.fromState))→\($0.toState)" })")
+    }
 }

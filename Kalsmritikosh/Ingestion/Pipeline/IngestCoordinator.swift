@@ -1380,6 +1380,42 @@ public actor IngestCoordinator {
         }
     }
 
+    /// Format coverage D5 follow-up (2026-12-21) — the steps that put one dimension into a classified state on a re-read.
+    /// A file that failed before D5 keeps text extraction `failed`; the readiness rules let a terminal state (ready,
+    /// unsupported, failed) be left only by an explicit invalidation to running with a reason, so the re-read records
+    /// that invalidation first and then the classified state (blocked / encrypted or corrupt, unsupported). Any other
+    /// starting state takes the update directly. Pure; deterministic.
+    static func reclassificationSteps(from current: SourceReadinessDimensionState?,
+                                      to update: SourceReadinessDimensionUpdate) -> [SourceReadinessDimensionUpdate] {
+        guard let current, current != update.state, [.ready, .unsupported, .failed].contains(current) else { return [update] }
+        let invalidate = SourceReadinessDimensionUpdate(
+            dimension: update.dimension, state: .running, action: .invalidate,
+            detail: "read again: the reader's failure is now told apart (\(update.state.rawValue))")
+        return [invalidate, update]
+    }
+
+    /// The producer version of a classified reader failure (D5): newer than the pipeline's "1" that recorded the generic
+    /// failure, so the re-read's invalidation genuinely changes something.
+    static let failureKindProducerVersion = "2-failure-kind"
+
+    /// Apply a classified reader failure to one dimension (D5), invalidating an earlier terminal state first.
+    private func reclassifyReadiness(_ sourceVersionID: UUID, _ update: SourceReadinessDimensionUpdate) async {
+        guard let readiness else { return }
+        let current: SourceReadinessDimensionState?
+        do {
+            current = try await readiness.snapshot(sourceVersionID: sourceVersionID).dimensions.first { $0.dimension == update.dimension }?.state
+        } catch {
+            KalsmritikoshLog.ingestion.error("Readiness snapshot failed for \(sourceVersionID.uuidString.prefix(8), privacy: .public): \(String(describing: error), privacy: .public)")
+            current = nil
+        }
+        // One plan per step: the invalidation is committed before the new state (each under its own revision check). An
+        // invalidation must change the producer version (USF-002.1); the failure classification is a newer producer of
+        // the text-extraction state than the generic failure recorded before it.
+        for step in Self.reclassificationSteps(from: current, to: update) {
+            await advanceReadiness(sourceVersionID, [step], producerVersion: Self.failureKindProducerVersion)
+        }
+    }
+
     /// USF-001.2 — return `ko` with its `sourceFile` rebound to `url`. The loader reads the
     /// temporary processing snapshot, so its KOs carry the snapshot path; downstream identity
     /// (retrieval, citations, the file row) must reference the ORIGINAL source location.
@@ -1806,7 +1842,7 @@ public actor IngestCoordinator {
             let raw = String(describing: error)
             if let kind = ParserFailureKind.classify(error: error, type: type, sizeBytes: handle.sizeBytes, snapshotURL: processURL) {
                 KalsmritikoshLog.ingestion.info("Reader failure classified as \(kind.rawValue, privacy: .public) for a \(type.rawValue, privacy: .public) file")
-                await advanceReadiness(handle.sourceVersionID, [kind.textReadinessUpdate])
+                await reclassifyReadiness(handle.sourceVersionID, kind.textReadinessUpdate)
                 return skipResult(.failed, stage: "parser", detail: kind.detail(raw: String(raw.prefix(240))))
             }
             await advanceReadiness(handle.sourceVersionID, [
