@@ -4,6 +4,187 @@
 different scripts? When a file fails to parse, or is complex, a scan, a photo or handwriting, does the app actually ask a
 person to check it?
 
+This file has two parts:
+
+- **After the fixes** (run 2026-12-21, 06:32–06:49 IST). This is the current state.
+- **Before the fixes** (run 2026-12-21, 00:29–00:45 IST). This is the original record. It is kept unchanged below, with
+  its defect list D1–D16.
+
+## After the fixes
+
+### Short answer
+
+- **Yes, a person is now asked to check every machine reading.** Each scan, photo, handwriting page and picture inside an
+  Office file goes to "Scan readings to check". Each recording transcript and each Hindi/Arabic PDF with a broken text
+  layer goes there too. Before the fixes, recordings, broken PDF layers and Office pictures were never sent.
+- **Failed files now say the right thing.** Each of the 12 failed files (password, damaged, empty, unknown type) is
+  listed under Needs attention with the right reason. Each gets a button that can help: "Enter password…" for a
+  password PDF, "Request a copy" for the others. "Read again" is no longer offered where it cannot help.
+- **Scans in Hindi, Arabic, Japanese and Chinese are now read correctly**: 12 of 12 files, all keys. This works in a case
+  of that country. It also works in a case with no country on an English Mac: the app sees the wrong-language reading
+  and reads the page again. That page is flagged "possibly wrong language" for the reviewer.
+- **Search finds every stored key.** This includes Chinese and Japanese words inside a sentence, and UTF-16 text.
+- **One new defect was found (D17).** On this Mac the newer speech recogniser refused a sixth language. Portuguese and
+  Chinese voice notes were then transcribed by the English recogniser, but labelled as Portuguese and Chinese. The
+  transcript is unchecked and is in the review queue. But its row does **not** say "possibly wrong language", so a
+  reviewer is not warned. Details below.
+
+### What changed in the check
+
+- The same 131 files went through the same "Add documents…" path, on HEAD 6677f2c1 plus the suite update 008a6d19.
+- **The case's country is now set to the file's country.** For example, an Indian file goes into an Indian case. The
+  case's reading languages come from that country (D2/D8).
+- The 12 non-Latin scans, photos and pictures are read a second time **in a case with no country**. This shows what an
+  English Mac does without help (D2 b).
+- The suite now **asserts each fix** where the fix should hold (`FormatCorpusExpectations` in
+  `KalsmritikoshTests/FormatCorpusTests.swift`). A regression fails the group. Each row is still recorded first.
+- All 7 tests passed. The media group passed with one known issue (D17, below).
+- The longest file was the 62-page scan: 98 s. There were no timeouts.
+- Mac language en-IN. Vision answered. No network.
+- `rows.json` and `matrix.md` are rebuilt from this run.
+
+### Totals, before and after
+
+Both columns are counted the same way from `rows.json`. "Keys" means the expected key texts of a file.
+
+| | Before | After |
+|---|---|---|
+| All keys stored | 83 | **108** |
+| Some keys stored | 19 | **2** (the .xlsx formula total, which is expected; the XML attributes) |
+| No keys stored | 12 | **5** (4 voice notes, see D8/D17; the narrow strip, skipped for its size, with "Read anyway") |
+| Failed to read (all expected: password, damaged, empty, unknown) | 12 (incl. `_chat.txt`) | **12** (all expected; `_chat.txt` now reads) |
+| Files without expected keys (blank page, cut JPEG, .mkv/.webm, …) | 5 | 4 |
+| All keys stored but not all found by search | 15 | **0** |
+| Review queue: rows / files | 96 / 31 | **118 / 53** |
+| Needs attention: files | 12 | **13** (12 failed files + 1 protected file inside a ZIP) |
+| Import receipt "unreadable" | 37 | **12** (only the 12 failed files) |
+| Import receipt "fully read" / "needs review" | 63 / 31 | 86 / 33 |
+| Phone reader: all keys | 59 | **77** |
+
+The 22 new review rows are:
+
+- 17 recordings (each transcript, as a time piece);
+- 3 pictures inside Word, Excel and PowerPoint files;
+- 2 Hindi/Arabic born-digital PDFs, read from the page picture;
+- 1 Arabic recording among the 17 is flagged "possibly wrong language".
+
+### Each defect after the fixes
+
+"Held" means the suite's assertion for that defect passed on the corpus in this run.
+
+| Defect | Status | Commit(s) | What the run showed |
+|---|---|---|---|
+| D1 chat exports fail | **Fixed, held** | 43005c1b | The Android export reads 3/3 keys and the receipt says fully read. |
+| D2 non-Latin scans read as English | **Fixed, held** | b87316d1, 788c0ed9, 20f345d7 | (a) In a case of the file's country, all 12 files read 3/3 keys, and each page records its language (hi-IN, ja-JP, zh-Hans, ar-SA). (b) With no country, all 12 still read 3/3. 11 of them were re-read and flagged "possibly wrong language" on the review row. One exception: the Hindi scan PDF read correctly but its row says en-US with no flag (see "Still open"). |
+| D3 broken Hindi/Arabic PDF text layer | **Fixed, held** | 5cdbe058 | IN-native.pdf and SA-native.pdf read 3/3 from the page picture. The native layer is kept and marked `brokenTextLayer`. Each page is in the review queue and the receipt says needs review. |
+| D4 CJK words inside a sentence not searchable | **Fixed, held** | 0603e98b | Every stored key in all 131 files is found by keyword search (it was 15 files short). |
+| D5 wrong failure reasons and buttons | **Fixed, held** | 35aae090, ee53f6c3 | Password PDFs: "it needs a password", with Enter password… and Request a copy. Encrypted .docx/.xlsx: "password-protected in a way this app cannot open", with Request a copy. Damaged, empty and unknown files each get their own reason and Request a copy. No file gets Read again or Read with AI where those cannot help. The case list says "Needs a password", "Damaged" or "Unsupported file type". |
+| D6 read files called "unreadable" | **Fixed, held** | 607a9bf1 | Archives, .ppt, .jsonl and every recording with a transcript: the receipt says fully read. Only the 12 failed files say unreadable. |
+| D7 pictures "waiting to be read" forever | **Fixed, held** | 3688b184, 6677f2c1 | The blank page says "Kept, no text read". The narrow strip says "not read: the picture was skipped …; use Read anyway", with page outcome `recognitionSkipped`. The zero-byte JPEG fails as "the file is empty". |
+| D8 recordings in the wrong language, not reviewed | **Partly fixed** | 46cfd0cf, 788c0ed9 | Every recording now has `asr` blocks, a review row and transcription ready/partial, and its receipt says fully read. German, Japanese and English are right. Hindi is transcribed in hi-IN but written in Latin letters ("Maamla sankhya … bhugtan"), so the Devanagari key is missing. **Portuguese and Chinese did not hold (D17).** Arabic: this Mac has no Arabic transcriber, so it fell back to en-IN, marked partial and flagged "possibly wrong language", which is correct. |
+| D9 legacy encodings | **Fixed, held** | eea00ddc | The Shift_JIS CSV, the Windows-1252 CSV and the UTF-16 note read 3/3 keys, all found by search. |
+| D10 short chat exports fail | **Fixed, held** | 2d49259f | `_chat.txt` and the WhatsApp ZIP read 3/3. |
+| D11 pictures in Office files not read | **Fixed, held** | ae38b5ab, 59b996a2 | In all three files, PIC-4040 is read from "<file> picture 1.png", an embedded child document, and offered for review. |
+| D12 .msg attachments not read | **Fixed, held** | 3e0e1a6e | "Penhallow" from the attachment is stored and found by search. The attachment is a child document. |
+| D13 protected file in a ZIP not shown | **Fixed, held** | 1ee5f392 (receipt since 607a9bf1) | Receipt: "needs review — 1 file inside is password-protected: secret.txt". The case list says the same. Needs attention lists secret.txt. |
+| D14 internal step names on the case list | **Fixed, held** | 83b97ee4 | No internal names on any of the 131 lines. Example: "Partly read — text not read yet, recording not transcribed yet" for .mkv/.webm. |
+| D15 phone reader coverage | **Fixed as scoped, held** | 99d9ee8c (D3 part in 5cdbe058) | Read on the phone: WebP, GIF and BMP pictures, Shift_JIS, Windows-1252 and UTF-16 text, every .eml, RTF, .xlsx and .pptx (all keys except the picture and formula keys). A photo's reading needs review. .doc, .xls, .ppt, .msg, .odt, .ods, .epub, ZIP, 7z and SQLite say "read on the Mac". |
+| D16 raw errors and staging paths in reasons | **Fixed, held** | 1bd8d632 (names decoded: d1dadd23) | No receipt or Needs-attention reason holds a file URL, a path or a raw reader error. |
+
+### New defect found by this run
+
+**D17 — S1. After five speech languages, a recording is transcribed by the English recogniser but labelled with the
+case's language, and the reviewer is not warned.**
+
+- **Seen.** BR-voice.m4a was labelled `pt-BR`, known, with transcription "ready". Its transcript reads "Process Subah Hi
+  Sach Mata rahi". CN-voice.m4a was labelled `zh-CN` and reads "MP housing Ennachi MPN". The review rows show no
+  "possibly wrong language".
+- **Log.** Each of those two recordings logged: `Newer speech recogniser unavailable, using the older one:
+  SFSpeechErrorDomain Code=11 "Too many allocated locales, 5 maximum"`.
+- **Root cause 1: the locale limit.**
+  - The newer recogniser (`SpeechTranscriber.analyzerSegments`) installs a language model for each language through
+    `AssetInventory`, and the app never releases those reservations.
+  - Apple's documentation says an app may hold only `AssetInventory.maximumReservedLocales` reservations, and that
+    `AssetInventory.release(reservedLocale:)` frees one.
+  - In this run, English, Hindi, German and Japanese had already been used, so a sixth language was refused.
+  - This affects the shipped app the same way, on any Mac whose user has used about five speech languages over time.
+- **Root cause 2: the wrong label.**
+  - `analyzerSegments` records its language in the transcript hand-off (`TranscriptHandOff.noteLanguage`, where the
+    first note wins) **before** the analysis runs.
+  - When the analysis then fails, the older recogniser transcribes in another language. That is `SFSpeechRecognizer` in
+    this Mac's language, because no on-device pt-BR/zh-CN recogniser exists for it.
+  - The block keeps the first, wrong label and "known: true". So readiness says ready, and the review row is not
+    flagged.
+- **Proposed fix (not made here; it is outside this task):**
+  - Note the language only after a recogniser has produced the transcript, or let the fallback overwrite the note.
+  - Release reservations (`AssetInventory.release(reservedLocale:)`) for languages not in use. Or check
+    `AssetInventory.reservedLocales` against `maximumReservedLocales` before choosing the newer recogniser.
+- **In the suite.** The suite marks the language check as a known issue (`withKnownIssue`, intermittent, since it depends
+  on this Mac's reservations). It also asserts that a recording **not** labelled in the case's language is flagged. That
+  check held for Arabic. It cannot catch the D17 mislabel itself, because the label is wrong.
+
+### Still open (known limits)
+
+- **Search.** CJK search covers keyword and phrase search. Two places still use the old index and miss a CJK word inside
+  a sentence: the advanced search syntax, and the whole-document fallback (`knowledge_objects_fts`).
+- **Bengali and Tamil PDFs.** A broken Bengali or Tamil text layer is marked garbled ("garbled, unresolved"), but it is
+  not read from the picture and not queued. Vision on this Mac reads Devanagari but not Bengali or Tamil.
+- **Phone reader.**
+  - An e-mail's attachments are listed but not read ("open them on the Mac").
+  - .odt, .ods and .epub are Mac-only.
+  - So are .doc, .xls, .ppt, .msg, archives and SQLite.
+  - The phone has no speech reader in this Mac host, so recordings were not measured on the phone.
+  - In the mbox, the phone missed "Schröder".
+- **.msg.** A message attached inside a .msg is recorded as not read. It is not expanded.
+- **Office pictures.** EMF, WMF and SVG pictures inside Office files are recorded as "not read", and the receipt says so.
+- **Speech quality per language is not measured.** The suite checks the language label, the review row and the
+  readiness. It does not check accuracy. Hindi comes out in Latin letters. Portuguese and Chinese are not right on this
+  Mac (D17).
+- **XML attribute values.** DE-akte.xml stores only the element text: 1 of 3 keys. The two names in attributes are lost.
+  This was in the first summary table but has no defect number. It is still open.
+- **Case list vs receipt.** For .ppt, .jsonl and the archives, the case list says "Partly read" while the receipt says
+  "fully read". The words are plain now (D14), but the two screens disagree.
+- **Hindi scan PDF, no-country case.** The page was read correctly in Devanagari. But its review row says it was read in
+  en-US, with no re-read and no flag. The content reader and the page's OCR block appear to have used different
+  languages. This was not investigated further.
+- **The formula total** of an .xlsx not saved by Excel is not computed. This is expected.
+- **Real-world inputs.** The corpus is synthetic. Real cursive handwriting and real Word/Chrome Indic PDFs are not
+  measured.
+
+### Is a person really asked to check? (after the fixes)
+
+| Situation | Asked? | How |
+|---|---|---|
+| Scanned PDF page, phone photo, picture, TIFF frame, handwriting; a scan or photo inside an e-mail, ZIP, .msg or Office file | **Yes**, every page with text | "Scan readings to check", one row per page, OCR, unverified. The import receipt says needs review. |
+| Scan or photo read in the wrong language first (no case country) | **Yes, with a warning** | The page is read again in the script's language. The row says "possibly wrong language", with "Read again in …". |
+| Born-digital PDF with a broken Hindi or Arabic text layer | **Yes** | Read from the page picture. A review row, and the receipt says needs review. |
+| Picture inside a Word, Excel or PowerPoint file | **Yes** | A child document "<file> picture n", with a review row |
+| Recording (audio or video) | **Yes**, every transcript | A "Check a recording transcript" row per five-minute piece. A transcript not made in the case's language is flagged. **Exception: D17**, where the label is wrong and the flag is missing. |
+| Password-protected, damaged, empty or unknown file | **Yes** | Sources ▸ Needs attention, with the right reason and a remedy that can help (Enter password… / Request a copy). The case list says "Needs a password", "Damaged" or "Unsupported file type". |
+| Password-protected file inside a ZIP | **Yes** | Needs attention names it. The receipt and the case list say "1 file inside is password-protected: secret.txt". |
+| Picture with no text, or skipped for its size | **Told, not queued** | The case list says "Kept, no text read". For a skipped picture it adds "use Read anyway". There is nothing to review. |
+| Text in a guessed encoding | Told | Marked partly read, with the encoding recorded. Not queued; these 3 files read correctly. |
+
+**Plain answer:** Yes. After the fixes, every machine reading the corpus produced goes to a person before it counts:
+scans, photos, handwriting, pictures inside files, broken PDF layers and recording transcripts. Every file that could not
+be read is listed with the right reason and a useful next step. The one gap found is D17. On a Mac that has used five
+speech languages, a Portuguese or Chinese recording is still queued for review, but its row does not warn that it may be
+in the wrong language.
+
+### Files of this pass
+
+- Suite: `KalsmritikoshTests/FormatCorpusTests.swift`. Report script: `scripts/eval/format_corpus_report.py` (both
+  008a6d19).
+- Evidence: this file, `matrix.md` and `rows.json`, rebuilt from the six group logs of this run.
+- `TestScratchSweep` was run afterwards.
+
+---
+
+# Before the fixes (record of the 2026-12-21 morning run, 00:29–00:45 IST)
+
+This is the original report, unchanged. Its "not committed" notes refer to that moment: D1 and the corpus were committed
+in 43005c1b.
+
 **Short answer.**
 
 - Born-digital documents in every claimed format were read, in all seven countries.
