@@ -79,7 +79,7 @@ public enum FileIndexStatus: String, Sendable, Equatable {
         switch t {
         case .pdf, .docx, .doc, .txt, .markdown, .rtf, .odt, .epub,
              .html, .json, .xml, .log, .sqlite, .plist, .registryHive, .knowledgeC, .custodyManifest, .extractionManifest, .eventLog, .loginRecord, .shellHistory, .shellLink, .amcache, .masterFileTable, .jumpList, .prefetch,
-             .xlsx, .xls, .csv, .ods, .pptx, .ppt, .keynote,
+             .xlsx, .xls, .csv, .ods, .pptx, .ppt, .keynote, .pages, .numbers,
              .mbox, .pst, .eml, .msg, .appleMail, .nsf, .olm,
              .imessage, .safariHistory, .chromeHistory, .chatExport, .discussionExport:
             return .textLike

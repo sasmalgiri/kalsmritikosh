@@ -58472,67 +58472,67 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dokumente hinzufügen. Öffnen Sie Beweismittel ▸ Quellen und klicken Sie auf „Ordner hinzufügen…“. Dateien werden dort gelesen, wo sie liegen; nichts wird verschoben oder kopiert. Unterstützt werden: PDF, Word (DOCX), Text und Markdown, RTF, ODT, EPUB, Excel (XLSX), CSV, ODS, PowerPoint (PPTX), E-Mail (EML, EMLX, MBOX), HTML, Bilder und Scans (PNG, JPG, HEIC, TIFF, WebP – per OCR gelesen), Audio und Video (beim Import auf Ihrem Mac transkribiert, solange „Audio & Video transkribieren“ unter Einstellungen ▸ Module eingeschaltet ist, was standardmäßig der Fall ist) sowie ZIP-Archive. Ältere Office-Formate (DOC, XLS; PPT teilweise), Outlook-Dateien (MSG, PST) sowie RAR- und 7z-Archive werden ebenfalls gelesen; Chat-Exporte (WhatsApp, Signal, Slack) und Kopien von Nachrichten-Datenbanken und Browserverläufen werden als Unterhaltungen und Besuche gelesen. Die Anzeige lautet „Bereit“, sobald jede Datei verarbeitet ist; eine Anzahl „konnte nicht gelesen werden – siehe Handlungsbedarf“ listet die fehlgeschlagenen Dateien und den Grund auf."
+            "value" : "Dokumente hinzufügen. Öffnen Sie Beweismittel ▸ Quellen und klicken Sie auf „Ordner hinzufügen…“. Dateien werden dort gelesen, wo sie liegen; nichts wird verschoben oder kopiert. Unterstützt werden: PDF, Word (DOCX), Text und Markdown, RTF, ODT, EPUB, Excel (XLSX), CSV, ODS, PowerPoint (PPTX), E-Mail (EML, EMLX, MBOX), HTML, Bilder und Scans (PNG, JPG, HEIC, TIFF, WebP – per OCR gelesen), Audio und Video (beim Import auf Ihrem Mac transkribiert, solange „Audio & Video transkribieren“ unter Einstellungen ▸ Module eingeschaltet ist, was standardmäßig der Fall ist) sowie ZIP-Archive. Ältere Office-Formate (DOC, XLS; PPT teilweise), Outlook-Dateien (MSG, PST, OST), Outlook-für-Mac-Archive (OLM), Lotus-Notes-Datenbanken (NSF) sowie RAR- und 7z-Archive werden ebenfalls gelesen, und der Text von Keynote-, Pages- und Numbers-Dateien, wenn „Weitere Dateitypen“ in Einstellungen ▸ Module eingeschaltet ist; Chat-Exporte (WhatsApp, Signal, Slack) und Kopien von Nachrichten-Datenbanken und Browserverläufen werden als Unterhaltungen und Besuche gelesen. Die Anzeige lautet „Bereit“, sobald jede Datei verarbeitet ist; eine Anzahl „konnte nicht gelesen werden – siehe Handlungsbedarf“ listet die fehlgeschlagenen Dateien und den Grund auf."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add documents. Open Evidence ▸ Sources and press “Add Folder…”. Files are read where they are; nothing is moved or copied. Supported: PDF, Word (DOCX), text and Markdown, RTF, ODT, EPUB, Excel (XLSX), CSV, ODS, PowerPoint (PPTX), email (EML, EMLX, MBOX), HTML, images and scans (PNG, JPG, HEIC, TIFF, WebP — read by OCR), audio and video (transcribed on your Mac while importing while “Transcribe audio & video” is on in Settings ▸ Modules, which it is by default), and ZIP archives. Older Office formats (DOC, XLS; PPT partly), Outlook files (MSG, PST) and RAR and 7z archives are read too; chat exports (WhatsApp, Signal, Slack) and copies of Messages databases and browser histories are read as conversations and visits. The indicator reads “Ready” when every file has been processed; a count “could not be read — see Needs attention” lists the files that failed and why."
+            "value" : "Add documents. Open Evidence ▸ Sources and press “Add Folder…”. Files are read where they are; nothing is moved or copied. Supported: PDF, Word (DOCX), text and Markdown, RTF, ODT, EPUB, Excel (XLSX), CSV, ODS, PowerPoint (PPTX), email (EML, EMLX, MBOX), HTML, images and scans (PNG, JPG, HEIC, TIFF, WebP — read by OCR), audio and video (transcribed on your Mac while importing while “Transcribe audio & video” is on in Settings ▸ Modules, which it is by default), and ZIP archives. Older Office formats (DOC, XLS; PPT partly), Outlook files (MSG, PST, OST), Outlook for Mac archives (OLM), Lotus Notes databases (NSF) and RAR and 7z archives are read too, and the text of Keynote, Pages and Numbers files when “More file types” is on in Settings ▸ Modules; chat exports (WhatsApp, Signal, Slack) and copies of Messages databases and browser histories are read as conversations and visits. The indicator reads “Ready” when every file has been processed; a count “could not be read — see Needs attention” lists the files that failed and why."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Añade documentos. Abre Pruebas ▸ Fuentes y pulsa «Añadir carpeta…». Los archivos se leen donde están; no se mueve ni se copia nada. Formatos compatibles: PDF, Word (DOCX), texto y Markdown, RTF, ODT, EPUB, Excel (XLSX), CSV, ODS, PowerPoint (PPTX), correo electrónico (EML, EMLX, MBOX), HTML, imágenes y escaneos (PNG, JPG, HEIC, TIFF, WebP, leídos mediante OCR), audio y vídeo (transcritos en tu Mac durante la importación mientras «Transcribir audio y vídeo» esté activado en Ajustes ▸ Módulos, como lo está de forma predeterminada) y archivos ZIP. También se leen formatos antiguos de Office (DOC, XLS; PPT en parte), archivos de Outlook (MSG, PST) y archivos RAR y 7z; las exportaciones de chats (WhatsApp, Signal, Slack) y las copias de bases de datos de Mensajes y de historiales de navegación se leen como conversaciones y visitas. El indicador muestra «Listo» cuando se han procesado todos los archivos; un recuento «no se pudieron leer: consulta Requiere atención» enumera los archivos que fallaron y por qué."
+            "value" : "Añade documentos. Abre Pruebas ▸ Fuentes y pulsa «Añadir carpeta…». Los archivos se leen donde están; no se mueve ni se copia nada. Formatos compatibles: PDF, Word (DOCX), texto y Markdown, RTF, ODT, EPUB, Excel (XLSX), CSV, ODS, PowerPoint (PPTX), correo electrónico (EML, EMLX, MBOX), HTML, imágenes y escaneos (PNG, JPG, HEIC, TIFF, WebP, leídos mediante OCR), audio y vídeo (transcritos en tu Mac durante la importación mientras «Transcribir audio y vídeo» esté activado en Ajustes ▸ Módulos, como lo está de forma predeterminada) y archivos ZIP. También se leen formatos antiguos de Office (DOC, XLS; PPT en parte), archivos de Outlook (MSG, PST, OST), archivos de Outlook para Mac (OLM), bases de datos de Lotus Notes (NSF) y archivos RAR y 7z, y el texto de los archivos de Keynote, Pages y Numbers cuando «Más tipos de archivo» está activado en Ajustes ▸ Módulos; las exportaciones de chats (WhatsApp, Signal, Slack) y las copias de bases de datos de Mensajes y de historiales de navegación se leen como conversaciones y visitas. El indicador muestra «Listo» cuando se han procesado todos los archivos; un recuento «no se pudieron leer: consulta Requiere atención» enumera los archivos que fallaron y por qué."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ajoutez des documents. Ouvrez Preuves ▸ Sources et appuyez sur « Ajouter un dossier… ». Les fichiers sont lus là où ils se trouvent ; rien n’est déplacé ni copié. Formats pris en charge : PDF, Word (DOCX), texte et Markdown, RTF, ODT, EPUB, Excel (XLSX), CSV, ODS, PowerPoint (PPTX), e-mail (EML, EMLX, MBOX), HTML, images et numérisations (PNG, JPG, HEIC, TIFF, WebP — lues par OCR), audio et vidéo (transcrits sur votre Mac pendant l’importation tant que « Transcrire l’audio et la vidéo » est activé dans Réglages ▸ Modules, ce qui est le cas par défaut), et archives ZIP. Les anciens formats Office (DOC, XLS ; PPT en partie), les fichiers Outlook (MSG, PST) et les archives RAR et 7z sont également lus ; les exports de messageries (WhatsApp, Signal, Slack) ainsi que les copies de bases de données Messages et d’historiques de navigation sont lus comme des conversations et des visites. L’indicateur affiche « Prêt » lorsque tous les fichiers ont été traités ; un compteur « illisibles — voir À traiter » liste les fichiers en échec et la raison."
+            "value" : "Ajoutez des documents. Ouvrez Preuves ▸ Sources et appuyez sur « Ajouter un dossier… ». Les fichiers sont lus là où ils se trouvent ; rien n’est déplacé ni copié. Formats pris en charge : PDF, Word (DOCX), texte et Markdown, RTF, ODT, EPUB, Excel (XLSX), CSV, ODS, PowerPoint (PPTX), e-mail (EML, EMLX, MBOX), HTML, images et numérisations (PNG, JPG, HEIC, TIFF, WebP — lues par OCR), audio et vidéo (transcrits sur votre Mac pendant l’importation tant que « Transcrire l’audio et la vidéo » est activé dans Réglages ▸ Modules, ce qui est le cas par défaut), et archives ZIP. Les anciens formats Office (DOC, XLS ; PPT en partie), les fichiers Outlook (MSG, PST, OST), les archives Outlook pour Mac (OLM), les bases Lotus Notes (NSF) et les archives RAR et 7z sont également lus, ainsi que le texte des fichiers Keynote, Pages et Numbers lorsque « Autres types de fichiers » est activé dans Réglages ▸ Modules ; les exports de messageries (WhatsApp, Signal, Slack) ainsi que les copies de bases de données Messages et d’historiques de navigation sont lus comme des conversations et des visites. L’indicateur affiche « Prêt » lorsque tous les fichiers ont été traités ; un compteur « illisibles — voir À traiter » liste les fichiers en échec et la raison."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "दस्तावेज़ जोड़ें। साक्ष्य ▸ स्रोत खोलें और “फ़ोल्डर जोड़ें…” दबाएँ। फ़ाइलें वहीं पढ़ी जाती हैं जहाँ वे हैं; कुछ भी स्थानांतरित या कॉपी नहीं होता। समर्थित: PDF, Word (DOCX), टेक्स्ट और Markdown, RTF, ODT, EPUB, Excel (XLSX), CSV, ODS, PowerPoint (PPTX), ईमेल (EML, EMLX, MBOX), HTML, इमेज और स्कैन (PNG, JPG, HEIC, TIFF, WebP — OCR से पढ़े जाते हैं), ऑडियो और वीडियो (इम्पोर्ट करते समय आपके Mac पर ट्रांसक्राइब होते हैं, जब सेटिंग्ज़ ▸ मॉड्यूल में “ऑडियो और वीडियो ट्रांसक्राइब करें” चालू हो, जो डिफ़ॉल्ट रूप से चालू है), और ZIP आर्काइव। पुराने Office फ़ॉर्मेट (DOC, XLS; PPT आंशिक रूप से), Outlook फ़ाइलें (MSG, PST) और RAR तथा 7z आर्काइव भी पढ़े जाते हैं; चैट एक्सपोर्ट (WhatsApp, Signal, Slack) और Messages डेटाबेस तथा ब्राउज़र इतिहास की प्रतियाँ बातचीत और विज़िट के रूप में पढ़ी जाती हैं। जब हर फ़ाइल प्रोसेस हो जाती है तो संकेतक “तैयार” दिखाता है; “पढ़ी नहीं जा सकीं — ध्यान देने की आवश्यकता देखें” वाली गिनती विफल फ़ाइलों और उनके कारणों की सूची देती है।"
+            "value" : "दस्तावेज़ जोड़ें। साक्ष्य ▸ स्रोत खोलें और “फ़ोल्डर जोड़ें…” दबाएँ। फ़ाइलें वहीं पढ़ी जाती हैं जहाँ वे हैं; कुछ भी स्थानांतरित या कॉपी नहीं होता। समर्थित: PDF, Word (DOCX), टेक्स्ट और Markdown, RTF, ODT, EPUB, Excel (XLSX), CSV, ODS, PowerPoint (PPTX), ईमेल (EML, EMLX, MBOX), HTML, इमेज और स्कैन (PNG, JPG, HEIC, TIFF, WebP — OCR से पढ़े जाते हैं), ऑडियो और वीडियो (इम्पोर्ट करते समय आपके Mac पर ट्रांसक्राइब होते हैं, जब सेटिंग्ज़ ▸ मॉड्यूल में “ऑडियो और वीडियो ट्रांसक्राइब करें” चालू हो, जो डिफ़ॉल्ट रूप से चालू है), और ZIP आर्काइव। पुराने Office फ़ॉर्मेट (DOC, XLS; PPT आंशिक रूप से), Outlook फ़ाइलें (MSG, PST, OST), Mac के लिए Outlook आर्काइव (OLM), Lotus Notes डेटाबेस (NSF) और RAR तथा 7z आर्काइव भी पढ़े जाते हैं, और Keynote, Pages तथा Numbers फ़ाइलों का पाठ तब पढ़ा जाता है जब सेटिंग्स ▸ मॉड्यूल में “और फ़ाइल प्रकार” चालू हो; चैट एक्सपोर्ट (WhatsApp, Signal, Slack) और Messages डेटाबेस तथा ब्राउज़र इतिहास की प्रतियाँ बातचीत और विज़िट के रूप में पढ़ी जाती हैं। जब हर फ़ाइल प्रोसेस हो जाती है तो संकेतक “तैयार” दिखाता है; “पढ़ी नहीं जा सकीं — ध्यान देने की आवश्यकता देखें” वाली गिनती विफल फ़ाइलों और उनके कारणों की सूची देती है।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aggiungi documenti. Apri Prove ▸ Fonti e premi “Aggiungi cartella…”. I file vengono letti dove si trovano; nulla viene spostato o copiato. Formati supportati: PDF, Word (DOCX), testo e Markdown, RTF, ODT, EPUB, Excel (XLSX), CSV, ODS, PowerPoint (PPTX), email (EML, EMLX, MBOX), HTML, immagini e scansioni (PNG, JPG, HEIC, TIFF, WebP — lette con OCR), audio e video (trascritti sul tuo Mac durante l'importazione quando “Trascrivi audio e video” è attivo in Impostazioni ▸ Moduli, come avviene per impostazione predefinita) e archivi ZIP. Vengono letti anche i vecchi formati Office (DOC, XLS; PPT in parte), i file di Outlook (MSG, PST) e gli archivi RAR e 7z; le esportazioni di chat (WhatsApp, Signal, Slack) e le copie dei database di Messaggi e delle cronologie dei browser vengono lette come conversazioni e visite. L'indicatore mostra “Pronto” quando ogni file è stato elaborato; un conteggio “non leggibili — vedi Richiede attenzione” elenca i file non riusciti e il motivo."
+            "value" : "Aggiungi documenti. Apri Prove ▸ Fonti e premi “Aggiungi cartella…”. I file vengono letti dove si trovano; nulla viene spostato o copiato. Formati supportati: PDF, Word (DOCX), testo e Markdown, RTF, ODT, EPUB, Excel (XLSX), CSV, ODS, PowerPoint (PPTX), email (EML, EMLX, MBOX), HTML, immagini e scansioni (PNG, JPG, HEIC, TIFF, WebP — lette con OCR), audio e video (trascritti sul tuo Mac durante l'importazione quando “Trascrivi audio e video” è attivo in Impostazioni ▸ Moduli, come avviene per impostazione predefinita) e archivi ZIP. Vengono letti anche i vecchi formati Office (DOC, XLS; PPT in parte), i file di Outlook (MSG, PST, OST), gli archivi di Outlook per Mac (OLM), i database di Lotus Notes (NSF) e gli archivi RAR e 7z, e il testo dei file Keynote, Pages e Numbers quando «Altri tipi di file» è attivo in Impostazioni ▸ Moduli; le esportazioni di chat (WhatsApp, Signal, Slack) e le copie dei database di Messaggi e delle cronologie dei browser vengono lette come conversazioni e visite. L'indicatore mostra “Pronto” quando ogni file è stato elaborato; un conteggio “non leggibili — vedi Richiede attenzione” elenca i file non riusciti e il motivo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "書類を追加します。「証拠 ▸ ソース」を開き、「フォルダを追加…」を押します。ファイルはその場所のまま読み取られ、移動もコピーもされません。対応形式：PDF、Word（DOCX）、テキストとMarkdown、RTF、ODT、EPUB、Excel（XLSX）、CSV、ODS、PowerPoint（PPTX）、メール（EML、EMLX、MBOX）、HTML、画像とスキャン（PNG、JPG、HEIC、TIFF、WebP — OCRで読み取り）、音声と動画（「設定 ▸ モジュール」で「音声と動画を文字起こし」がオンの間は、読み込み中にMac上で文字起こしされます。既定でオンです）、ZIPアーカイブ。古いOffice形式（DOC、XLS、PPTは一部）、Outlookファイル（MSG、PST）、RARと7zのアーカイブも読み取れます。チャットの書き出し（WhatsApp、Signal、Slack）と、メッセージのデータベースやブラウザ履歴のコピーは、会話と訪問履歴として読み取られます。すべてのファイルが処理されると、インジケータに「準備完了」と表示されます。「読み取れませんでした — 要対応を参照」の件数には、失敗したファイルとその理由が一覧表示されます。"
+            "value" : "書類を追加します。「証拠 ▸ ソース」を開き、「フォルダを追加…」を押します。ファイルはその場所のまま読み取られ、移動もコピーもされません。対応形式：PDF、Word（DOCX）、テキストとMarkdown、RTF、ODT、EPUB、Excel（XLSX）、CSV、ODS、PowerPoint（PPTX）、メール（EML、EMLX、MBOX）、HTML、画像とスキャン（PNG、JPG、HEIC、TIFF、WebP — OCRで読み取り）、音声と動画（「設定 ▸ モジュール」で「音声と動画を文字起こし」がオンの間は、読み込み中にMac上で文字起こしされます。既定でオンです）、ZIPアーカイブ。古いOffice形式（DOC、XLS、PPTは一部）、Outlookファイル（MSG、PST、OST）、Outlook for Macのアーカイブ（OLM）、Lotus Notesのデータベース（NSF）、RARと7zのアーカイブも読み取れます。Keynote、Pages、Numbersのファイルのテキストは、「設定 ▸ モジュール」で「その他のファイル形式」がオンのときに読み取られます。チャットの書き出し（WhatsApp、Signal、Slack）と、メッセージのデータベースやブラウザ履歴のコピーは、会話と訪問履歴として読み取られます。すべてのファイルが処理されると、インジケータに「準備完了」と表示されます。「読み取れませんでした — 要対応を参照」の件数には、失敗したファイルとその理由が一覧表示されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "문서를 추가하세요. 증거 ▸ 소스를 열고 ‘폴더 추가…’를 누르세요. 파일은 원래 위치에서 읽히며, 아무것도 이동하거나 복사하지 않습니다. 지원 형식: PDF, Word(DOCX), 텍스트와 Markdown, RTF, ODT, EPUB, Excel(XLSX), CSV, ODS, PowerPoint(PPTX), 이메일(EML, EMLX, MBOX), HTML, 이미지와 스캔(PNG, JPG, HEIC, TIFF, WebP — OCR로 읽음), 오디오와 비디오(설정 ▸ 모듈에서 ‘오디오 및 비디오 전사’가 켜져 있으면 가져오는 동안 Mac에서 전사되며, 기본적으로 켜져 있음), ZIP 아카이브. 이전 Office 형식(DOC, XLS, PPT는 일부), Outlook 파일(MSG, PST), RAR 및 7z 아카이브도 읽습니다. 채팅 내보내기(WhatsApp, Signal, Slack)와 메시지 데이터베이스 및 브라우저 기록의 사본은 대화와 방문 기록으로 읽습니다. 모든 파일이 처리되면 표시기에 ‘준비됨’이 나타나며, ‘읽을 수 없음 — 확인 필요 참조’ 개수는 실패한 파일과 그 이유를 나열합니다."
+            "value" : "문서를 추가하세요. 증거 ▸ 소스를 열고 ‘폴더 추가…’를 누르세요. 파일은 원래 위치에서 읽히며, 아무것도 이동하거나 복사하지 않습니다. 지원 형식: PDF, Word(DOCX), 텍스트와 Markdown, RTF, ODT, EPUB, Excel(XLSX), CSV, ODS, PowerPoint(PPTX), 이메일(EML, EMLX, MBOX), HTML, 이미지와 스캔(PNG, JPG, HEIC, TIFF, WebP — OCR로 읽음), 오디오와 비디오(설정 ▸ 모듈에서 ‘오디오 및 비디오 전사’가 켜져 있으면 가져오는 동안 Mac에서 전사되며, 기본적으로 켜져 있음), ZIP 아카이브. 이전 Office 형식(DOC, XLS, PPT는 일부), Outlook 파일(MSG, PST, OST), Mac용 Outlook 아카이브(OLM), Lotus Notes 데이터베이스(NSF), RAR 및 7z 아카이브도 읽으며, Keynote, Pages, Numbers 파일의 텍스트는 설정 ▸ 모듈에서 ‘추가 파일 유형’이 켜져 있을 때 읽습니다. 채팅 내보내기(WhatsApp, Signal, Slack)와 메시지 데이터베이스 및 브라우저 기록의 사본은 대화와 방문 기록으로 읽습니다. 모든 파일이 처리되면 표시기에 ‘준비됨’이 나타나며, ‘읽을 수 없음 — 확인 필요 참조’ 개수는 실패한 파일과 그 이유를 나열합니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Acrescente documentos. Abra Evidências ▸ Fontes e pressione “Adicionar pasta…”. Os arquivos são lidos onde estão; nada é movido nem copiado. Formatos aceitos: PDF, Word (DOCX), texto e Markdown, RTF, ODT, EPUB, Excel (XLSX), CSV, ODS, PowerPoint (PPTX), e-mail (EML, EMLX, MBOX), HTML, imagens e digitalizações (PNG, JPG, HEIC, TIFF, WebP — lidos por OCR), áudio e vídeo (transcritos no seu Mac durante a importação enquanto “Transcrever áudio e vídeo” estiver ativado em Ajustes ▸ Módulos, o que acontece por padrão) e arquivos ZIP. Formatos mais antigos do Office (DOC, XLS; PPT em parte), arquivos do Outlook (MSG, PST) e arquivos RAR e 7z também são lidos; exportações de chat (WhatsApp, Signal, Slack) e cópias de bancos de dados do Mensagens e de históricos de navegação são lidas como conversas e visitas. O indicador mostra “Pronto” quando todos os arquivos foram processados; uma contagem “não foi possível ler — veja Requer atenção” lista os arquivos que falharam e o motivo."
+            "value" : "Acrescente documentos. Abra Evidências ▸ Fontes e pressione “Adicionar pasta…”. Os arquivos são lidos onde estão; nada é movido nem copiado. Formatos aceitos: PDF, Word (DOCX), texto e Markdown, RTF, ODT, EPUB, Excel (XLSX), CSV, ODS, PowerPoint (PPTX), e-mail (EML, EMLX, MBOX), HTML, imagens e digitalizações (PNG, JPG, HEIC, TIFF, WebP — lidos por OCR), áudio e vídeo (transcritos no seu Mac durante a importação enquanto “Transcrever áudio e vídeo” estiver ativado em Ajustes ▸ Módulos, o que acontece por padrão) e arquivos ZIP. Formatos mais antigos do Office (DOC, XLS; PPT em parte), arquivos do Outlook (MSG, PST, OST), arquivos do Outlook para Mac (OLM), bancos de dados do Lotus Notes (NSF) e arquivos RAR e 7z também são lidos, assim como o texto de arquivos do Keynote, Pages e Numbers quando “Mais tipos de arquivo” está ativado em Ajustes ▸ Módulos; exportações de chat (WhatsApp, Signal, Slack) e cópias de bancos de dados do Mensagens e de históricos de navegação são lidas como conversas e visitas. O indicador mostra “Pronto” quando todos os arquivos foram processados; uma contagem “não foi possível ler — veja Requer atenção” lista os arquivos que falharam e o motivo."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "添加文稿。打开“证据 ▸ 来源”，然后按「添加文件夹…」。文件在原位置读取；不会移动或拷贝任何内容。支持的格式：PDF、Word（DOCX）、文本和 Markdown、RTF、ODT、EPUB、Excel（XLSX）、CSV、ODS、PowerPoint（PPTX）、电子邮件（EML、EMLX、MBOX）、HTML、图像和扫描件（PNG、JPG、HEIC、TIFF、WebP——通过 OCR 读取）、音频和视频（当“设置 ▸ 模块”中的“转录音频和视频”开启时——默认开启——会在导入时于你的 Mac 上转录），以及 ZIP 压缩包。较旧的 Office 格式（DOC、XLS；PPT 部分支持）、Outlook 文件（MSG、PST）以及 RAR 和 7z 压缩包也能读取；聊天导出（WhatsApp、Signal、Slack）以及“信息”数据库和浏览器历史记录的副本会被读取为对话和访问记录。所有文件处理完毕后，指示器会显示「就绪」；“无法读取——请查看‘需要注意’”的计数会列出失败的文件及原因。"
+            "value" : "添加文稿。打开“证据 ▸ 来源”，然后按「添加文件夹…」。文件在原位置读取；不会移动或拷贝任何内容。支持的格式：PDF、Word（DOCX）、文本和 Markdown、RTF、ODT、EPUB、Excel（XLSX）、CSV、ODS、PowerPoint（PPTX）、电子邮件（EML、EMLX、MBOX）、HTML、图像和扫描件（PNG、JPG、HEIC、TIFF、WebP——通过 OCR 读取）、音频和视频（当“设置 ▸ 模块”中的“转录音频和视频”开启时——默认开启——会在导入时于你的 Mac 上转录），以及 ZIP 压缩包。较旧的 Office 格式（DOC、XLS；PPT 部分支持）、Outlook 文件（MSG、PST、OST）、Outlook for Mac 归档（OLM）、Lotus Notes 数据库（NSF）以及 RAR 和 7z 压缩包也能读取；在“设置 ▸ 模块”中开启“更多文件类型”时，还会读取 Keynote、Pages 和 Numbers 文件中的文本；聊天导出（WhatsApp、Signal、Slack）以及“信息”数据库和浏览器历史记录的副本会被读取为对话和访问记录。所有文件处理完毕后，指示器会显示「就绪」；“无法读取——请查看‘需要注意’”的计数会列出失败的文件及原因。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "加入文件。開啟「證據 ▸ 來源」並按「加入資料夾…」。檔案會在原處讀取；不會移動或拷貝任何內容。支援的格式：PDF、Word（DOCX）、純文字與 Markdown、RTF、ODT、EPUB、Excel（XLSX）、CSV、ODS、PowerPoint（PPTX）、電子郵件（EML、EMLX、MBOX）、HTML、影像與掃描檔（PNG、JPG、HEIC、TIFF、WebP——以 OCR 讀取）、音訊與影片（當「設定 ▸ 模組」中的「轉寫音訊與影片」開啟時——預設為開啟——會在匯入時於您的 Mac 上轉寫），以及 ZIP 壓縮檔。較舊的 Office 格式（DOC、XLS；PPT 部分支援）、Outlook 檔案（MSG、PST）以及 RAR 與 7z 壓縮檔也能讀取；聊天匯出檔（WhatsApp、Signal、Slack）以及「訊息」資料庫與瀏覽器歷史記錄的副本，會被讀取為對話與造訪紀錄。當每個檔案都處理完畢時，指示器會顯示「就緒」；「無法讀取——請參閱需要注意」的數量會列出失敗的檔案及原因。"
+            "value" : "加入文件。開啟「證據 ▸ 來源」並按「加入資料夾…」。檔案會在原處讀取；不會移動或拷貝任何內容。支援的格式：PDF、Word（DOCX）、純文字與 Markdown、RTF、ODT、EPUB、Excel（XLSX）、CSV、ODS、PowerPoint（PPTX）、電子郵件（EML、EMLX、MBOX）、HTML、影像與掃描檔（PNG、JPG、HEIC、TIFF、WebP——以 OCR 讀取）、音訊與影片（當「設定 ▸ 模組」中的「轉寫音訊與影片」開啟時——預設為開啟——會在匯入時於您的 Mac 上轉寫），以及 ZIP 壓縮檔。較舊的 Office 格式（DOC、XLS；PPT 部分支援）、Outlook 檔案（MSG、PST、OST）、Outlook for Mac 封存檔（OLM）、Lotus Notes 資料庫（NSF）以及 RAR 與 7z 壓縮檔也能讀取；在「設定 ▸ 模組」中開啟「更多檔案類型」時，也會讀取 Keynote、Pages 與 Numbers 檔案中的文字；聊天匯出檔（WhatsApp、Signal、Slack）以及「訊息」資料庫與瀏覽器歷史記錄的副本，會被讀取為對話與造訪紀錄。當每個檔案都處理完畢時，指示器會顯示「就緒」；「無法讀取——請參閱需要注意」的數量會列出失敗的檔案及原因。"
           }
         }
       }
@@ -114128,67 +114128,67 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Öffnen Sie „Handlungsbedarf“, um den Grund für die Datei zu sehen: beschädigte oder passwortgeschützte Datei, ein nicht unterstütztes Format (PPT wird aufbewahrt, aber nicht gelesen; DOC, XLS, MSG, PST, RAR und 7z werden gelesen), ein passwortgeschütztes Archivelement (als nicht gelesen genannt), ein Scan mit zu wenig Text für OCR oder eine Aufnahme, die nicht transkribiert werden konnte."
+            "value" : "Öffnen Sie „Handlungsbedarf“, um den Grund für die Datei zu sehen: beschädigte oder passwortgeschützte Datei, ein nicht unterstütztes Format (PPT wird nur als Text gelesen, ohne Folienstruktur; DOC, XLS, MSG, PST, OST, OLM, NSF, RAR und 7z werden gelesen; Keynote, Pages und Numbers nur mit eingeschaltetem „Weitere Dateitypen“), ein passwortgeschütztes Archivelement (als nicht gelesen genannt), ein Scan mit zu wenig Text für OCR oder eine Aufnahme, die nicht transkribiert werden konnte."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Needs attention for the file’s reason: corrupt or password-protected file, an unsupported format (PPT is kept but not read; DOC, XLS, MSG, PST, RAR and 7z are read), a password-protected archive member (named as not read), a scan with too little text for OCR, or a recording that could not be transcribed."
+            "value" : "Open Needs attention for the file’s reason: corrupt or password-protected file, an unsupported format (PPT is read as text only, without its slide structure; DOC, XLS, MSG, PST, OST, OLM, NSF, RAR and 7z are read; Keynote, Pages and Numbers only with “More file types” on), a password-protected archive member (named as not read), a scan with too little text for OCR, or a recording that could not be transcribed."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abre Requiere atención para ver el motivo del archivo: archivo dañado o protegido con contraseña, un formato no admitido (PPT se conserva pero no se lee; DOC, XLS, MSG, PST, RAR y 7z sí se leen), un elemento de un archivo comprimido protegido con contraseña (nombrado como no leído), un escaneo con demasiado poco texto para el OCR o una grabación que no se pudo transcribir."
+            "value" : "Abre Requiere atención para ver el motivo del archivo: archivo dañado o protegido con contraseña, un formato no admitido (PPT se lee solo como texto, sin la estructura de las diapositivas; DOC, XLS, MSG, PST, OST, OLM, NSF, RAR y 7z sí se leen; Keynote, Pages y Numbers solo con «Más tipos de archivo» activado), un elemento de un archivo comprimido protegido con contraseña (nombrado como no leído), un escaneo con demasiado poco texto para el OCR o una grabación que no se pudo transcribir."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ouvrez À traiter pour connaître la raison concernant le fichier : fichier corrompu ou protégé par mot de passe, format non pris en charge (PPT est conservé mais pas lu ; DOC, XLS, MSG, PST, RAR et 7z sont lus), élément d’archive protégé par mot de passe (nommé comme non lu), numérisation contenant trop peu de texte pour l’OCR, ou enregistrement qui n’a pas pu être transcrit."
+            "value" : "Ouvrez À traiter pour connaître la raison concernant le fichier : fichier corrompu ou protégé par mot de passe, format non pris en charge (PPT est lu comme texte seulement, sans la structure des diapositives ; DOC, XLS, MSG, PST, OST, OLM, NSF, RAR et 7z sont lus ; Keynote, Pages et Numbers seulement avec « Autres types de fichiers » activé), élément d’archive protégé par mot de passe (nommé comme non lu), numérisation contenant trop peu de texte pour l’OCR, ou enregistrement qui n’a pas pu être transcrit."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "फ़ाइल का कारण जानने के लिए ध्यान देने की आवश्यकता खोलें: क्षतिग्रस्त या पासवर्ड से सुरक्षित फ़ाइल, असमर्थित फ़ॉर्मेट (PPT रखा जाता है पर पढ़ा नहीं जाता; DOC, XLS, MSG, PST, RAR और 7z पढ़े जाते हैं), पासवर्ड से सुरक्षित आर्काइव सदस्य (नहीं पढ़ा गया के रूप में नामित), OCR के लिए बहुत कम टेक्स्ट वाला स्कैन, या ऐसी रिकॉर्डिंग जिसे ट्रांसक्राइब नहीं किया जा सका।"
+            "value" : "फ़ाइल का कारण जानने के लिए ध्यान देने की आवश्यकता खोलें: क्षतिग्रस्त या पासवर्ड से सुरक्षित फ़ाइल, असमर्थित फ़ॉर्मेट (PPT केवल पाठ के रूप में पढ़ा जाता है, स्लाइड की संरचना के बिना; DOC, XLS, MSG, PST, OST, OLM, NSF, RAR और 7z पढ़े जाते हैं; Keynote, Pages और Numbers केवल “और फ़ाइल प्रकार” चालू होने पर), पासवर्ड से सुरक्षित आर्काइव सदस्य (नहीं पढ़ा गया के रूप में नामित), OCR के लिए बहुत कम टेक्स्ट वाला स्कैन, या ऐसी रिकॉर्डिंग जिसे ट्रांसक्राइब नहीं किया जा सका।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Apri Richiede attenzione per il motivo relativo al file: file danneggiato o protetto da password, un formato non supportato (PPT viene conservato ma non letto; DOC, XLS, MSG, PST, RAR e 7z vengono letti), un elemento di un archivio protetto da password (indicato come non letto), una scansione con troppo poco testo per l'OCR o una registrazione che non è stato possibile trascrivere."
+            "value" : "Apri Richiede attenzione per il motivo relativo al file: file danneggiato o protetto da password, un formato non supportato (PPT viene letto solo come testo, senza la struttura delle diapositive; DOC, XLS, MSG, PST, OST, OLM, NSF, RAR e 7z vengono letti; Keynote, Pages e Numbers solo con «Altri tipi di file» attivo), un elemento di un archivio protetto da password (indicato come non letto), una scansione con troppo poco testo per l'OCR o una registrazione che non è stato possibile trascrivere."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ファイルの理由を見るには「要対応」を開きます：破損したファイルやパスワードで保護されたファイル、未対応の形式（PPTは保持されますが読み込まれません。DOC、XLS、MSG、PST、RAR、7zは読み込まれます）、パスワードで保護されたアーカイブ内のファイル（読み込まれていないものとして名前が示されます）、OCRには文字が少なすぎるスキャン、文字起こしできなかった録音です。"
+            "value" : "ファイルの理由を見るには「要対応」を開きます：破損したファイルやパスワードで保護されたファイル、未対応の形式（PPTはテキストのみ読み込まれ、スライドの構成は読み込まれません。DOC、XLS、MSG、PST、OST、OLM、NSF、RAR、7zは読み込まれます。Keynote、Pages、Numbersは「その他のファイル形式」がオンのときのみ）、パスワードで保護されたアーカイブ内のファイル（読み込まれていないものとして名前が示されます）、OCRには文字が少なすぎるスキャン、文字起こしできなかった録音です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "파일의 이유를 보려면 확인 필요를 여세요. 손상되었거나 암호로 보호된 파일, 지원되지 않는 형식(PPT는 보관되지만 읽지 않음, DOC, XLS, MSG, PST, RAR, 7z는 읽음), 암호로 보호된 아카이브 구성 항목(읽지 않음으로 표시), OCR을 하기에 텍스트가 너무 적은 스캔, 받아쓰기할 수 없었던 녹음이 있습니다."
+            "value" : "파일의 이유를 보려면 확인 필요를 여세요. 손상되었거나 암호로 보호된 파일, 지원되지 않는 형식(PPT는 슬라이드 구조 없이 텍스트로만 읽음, DOC, XLS, MSG, PST, OST, OLM, NSF, RAR, 7z는 읽음, Keynote, Pages, Numbers는 ‘추가 파일 유형’이 켜져 있을 때만), 암호로 보호된 아카이브 구성 항목(읽지 않음으로 표시), OCR을 하기에 텍스트가 너무 적은 스캔, 받아쓰기할 수 없었던 녹음이 있습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abra Requer atenção para ver o motivo do arquivo: arquivo corrompido ou protegido por senha, um formato não suportado (PPT é mantido, mas não lido; DOC, XLS, MSG, PST, RAR e 7z são lidos), um item de arquivo compactado protegido por senha (indicado como não lido), uma digitalização com texto insuficiente para OCR, ou uma gravação que não pôde ser transcrita."
+            "value" : "Abra Requer atenção para ver o motivo do arquivo: arquivo corrompido ou protegido por senha, um formato não suportado (PPT é lido apenas como texto, sem a estrutura dos slides; DOC, XLS, MSG, PST, OST, OLM, NSF, RAR e 7z são lidos; Keynote, Pages e Numbers apenas com “Mais tipos de arquivo” ativado), um item de arquivo compactado protegido por senha (indicado como não lido), uma digitalização com texto insuficiente para OCR, ou uma gravação que não pôde ser transcrita."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "打开“需要注意”查看文件的原因：文件损坏或受密码保护、不支持的格式（PPT 会被保留但不会被读取；DOC、XLS、MSG、PST、RAR 和 7z 会被读取）、受密码保护的压缩包成员（列为未读取）、文字太少无法进行 OCR 的扫描件，或无法转写的录音。"
+            "value" : "打开“需要注意”查看文件的原因：文件损坏或受密码保护、不支持的格式（PPT 仅读取文本，不含幻灯片结构；DOC、XLS、MSG、PST、OST、OLM、NSF、RAR 和 7z 会被读取；Keynote、Pages 和 Numbers 仅在开启“更多文件类型”时读取）、受密码保护的压缩包成员（列为未读取）、文字太少无法进行 OCR 的扫描件，或无法转写的录音。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "開啟「需要注意」查看檔案的原因：檔案損毀或受密碼保護、不支援的格式（PPT 會保留但不讀取；DOC、XLS、MSG、PST、RAR 與 7z 會讀取）、受密碼保護的壓縮檔成員（列名為未讀取）、文字太少而無法進行 OCR 的掃描檔，或無法轉錄的錄音。"
+            "value" : "開啟「需要注意」查看檔案的原因：檔案損毀或受密碼保護、不支援的格式（PPT 僅讀取文字，不含投影片結構；DOC、XLS、MSG、PST、OST、OLM、NSF、RAR 與 7z 會讀取；Keynote、Pages 與 Numbers 僅在開啟「更多檔案類型」時讀取）、受密碼保護的壓縮檔成員（列名為未讀取）、文字太少而無法進行 OCR 的掃描檔，或無法轉錄的錄音。"
           }
         }
       }

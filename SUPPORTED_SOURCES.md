@@ -77,7 +77,8 @@ Coverage states (from the locked product contract):
 | mp3, wav, m4a, aac, aiff, caf, flac, 3gp | audio | PARTIAL (ASR) / DEFERRED | apple-speech | 1 |
 | mp4, m4v, mov, avi | video | PARTIAL (ASR) / DEFERRED | apple-speech | 1 |
 | mkv, webm | video | kept with the container's own facts (kind, length, tracks) and the line "its sound could not be read on this Mac" — macOS cannot open these containers (owner 2026-12-12) / DEFERRED | video-header (MatroskaInfo) | 1 |
-| ppt, keynote | presentation | PRESERVED-ONLY | — | — |
+| ppt | presentation | TEXT (slide text searchable; slide structure with “More file types” on) | ppt-lean-ole2 | 1 |
+| keynote, pages, numbers | presentation / document / spreadsheet | PARTIAL (text, by object type) with “More file types” on, else PRESERVED-ONLY — real Keynote, Pages and Numbers files measured (ClaimListCheckTests) | keynote-iwa | 2 |
 | chatExport (WhatsApp/Signal/Slack) | chat | FULL when opted in, else PRESERVED-ONLY | discussion-export | 1 |
 | imessage | chat | PRESERVED-ONLY | — | — |
 | safariHistory, chromeHistory | browserHistory | PRESERVED-ONLY | — | — |
@@ -135,7 +136,7 @@ when this copy is stale.
 | jpg | structured (exact locators) | opens in another app | images | hash + size + type recorded; copy kept in managed mode | PARTIAL |
 | json | structured (exact locators) | text in the app | none | hash + size + type recorded; copy kept in managed mode | FULL |
 | jumpList | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
-| keynote | text only | opens in another app | none | hash + size + type recorded; copy kept in managed mode | TEXT-ONLY |
+| keynote | none | opens in another app | none | hash + size + type recorded; copy kept in managed mode | PRESERVED-ONLY |
 | knowledgeC | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
 | log | structured (exact locators) | text in the app | none | hash + size + type recorded; copy kept in managed mode | FULL |
 | loginRecord | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
@@ -149,9 +150,11 @@ when this copy is stale.
 | mp4 | none | opens in another app | none | hash + size + type recorded; copy kept in managed mode | DEFERRED |
 | msg | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
 | nsf | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
+| numbers | none | opens in another app | none | hash + size + type recorded; copy kept in managed mode | PRESERVED-ONLY |
 | ods | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
 | odt | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
 | olm | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
+| pages | none | opens in another app | none | hash + size + type recorded; copy kept in managed mode | PRESERVED-ONLY |
 | pdf | structured (exact locators) | PDF pages in the app | scanned pages | hash + size + type recorded; copy kept in managed mode | PARTIAL |
 | plist | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
 | png | structured (exact locators) | opens in another app | images | hash + size + type recorded; copy kept in managed mode | PARTIAL |
@@ -179,7 +182,7 @@ when this copy is stale.
 | zip | none | opens in another app | none | hash + size + type recorded; copy kept in managed mode | CONTAINER |
 | any other file (unrecognised, e.g. an arbitrary attachment) | text only, when the bytes are text | opens in another app | none | hash + size + type recorded; copy kept in managed mode | UNSUPPORTED — kept and listed; read only if it is plain text |
 
-_Generated from the universal parser registry: 3 CONTAINER · 13 DEFERRED · 37 FULL · 7 PARTIAL · 4 PRESERVED-ONLY · 2 TEXT-ONLY · 1 UNSUPPORTED._
+_Generated from the universal parser registry: 3 CONTAINER · 13 DEFERRED · 37 FULL · 7 PARTIAL · 7 PRESERVED-ONLY · 1 TEXT-ONLY · 1 UNSUPPORTED._
 <!-- processing-matrix:end -->
 
 ## Caveats (honest limits)

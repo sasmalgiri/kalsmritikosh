@@ -30,6 +30,7 @@ public struct LoaderRegistry: Sendable {
         r.register(DocxLoader())
         r.register(SpreadsheetLoader())
         r.register(PresentationLoader())
+        r.register(IWorkLoader())
         r.register(EpubLoader())
         r.register(EmailLoader())
         r.register(ImageLoader(ocr: VisionOCR()))

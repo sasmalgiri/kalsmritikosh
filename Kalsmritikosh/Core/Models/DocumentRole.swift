@@ -86,7 +86,7 @@ public enum DocumentRoleClassifier {
 
         // Source-type fallbacks
         switch sourceType {
-        case .xlsx, .xls, .csv, .ods: add(.spreadsheetData)
+        case .xlsx, .xls, .csv, .ods, .numbers: add(.spreadsheetData)
         case .pptx, .ppt, .keynote:   add(.presentation)
         default: break
         }

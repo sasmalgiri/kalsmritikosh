@@ -296,7 +296,7 @@ struct AllDomainSyntheticMatrixTests {
             return nil
 
         // No parser by design — preserved-only or deferred.
-        case .ppt, .keynote, .zip, .rar, .sevenZip,
+        case .ppt, .keynote, .pages, .numbers, .zip, .rar, .sevenZip,
              .mp3, .wav, .m4a, .aac, .aiff, .caf, .flac, .threegp, .mp4, .mov, .avi, .mkv, .webm,
              .imessage, .safariHistory, .chromeHistory, .unknown:
             return nil
@@ -336,6 +336,7 @@ struct AllDomainSyntheticMatrixTests {
     /// Types with no structural parser BY DESIGN — asserted to stay uncovered.
     private static let intentionallyUnparsed: Set<SourceType> = [
         .ppt, .keynote,                                   // legacy Office, no reader
+        .pages, .numbers,                                 // iWork behind "More file types" (off): IWorkTextTests
         .rar, .sevenZip,                                  // proprietary compression (3rd-party)
         .zip,                                             // container lane, not structural
         .mp3, .wav, .m4a, .aac, .aiff, .caf, .flac, .threegp, .mp4, .mov, .avi, .mkv, .webm,   // media deferred

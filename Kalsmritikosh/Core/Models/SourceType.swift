@@ -97,6 +97,9 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
 
     // Presentations
     case pptx, ppt, keynote
+    /// Apple Pages and Numbers (iWork 2013+ single-file documents) — read by IWorkText behind "More file types" (release
+    /// list A2, 2026-12-21); before, a .pages / .numbers file was sniffed as a ZIP and unpacked as an archive.
+    case pages, numbers
 
     // Email
     case mbox, pst, eml, msg, appleMail, nsf
@@ -286,6 +289,8 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         case "pptx": return .pptx
         case "ppt": return .ppt
         case "key": return .keynote
+        case "pages": return .pages
+        case "numbers": return .numbers
         case "mbox": return .mbox
         // E-mail and attachments (2026-12-21): an Outlook offline store (.ost) is the same NDB/LTP format as a .pst —
         // including Outlook 2013's 4 KiB-page variant, which MSPSTSpecReader reads (ported from mailin).
@@ -457,13 +462,17 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         case "epub": return .epub
         // An Outlook for Mac archive is a ZIP: read as a mailbox, never expanded as an archive.
         case "olm":  return .olm
+        // iWork documents are ZIPs too: read as the document they are (or kept, with "More file types" off), never unpacked.
+        case "key":  return .keynote
+        case "pages": return .pages
+        case "numbers": return .numbers
         default:     return .zip
         }
     }
 
     public nonisolated var category: Category {
         switch self {
-        case .pdf, .docx, .doc, .txt, .markdown, .rtf, .odt, .epub,
+        case .pdf, .docx, .doc, .txt, .markdown, .rtf, .odt, .epub, .pages,
              .html, .json, .xml, .log, .sqlite, .plist, .custodyManifest: return .document
         case .registryHive, .knowledgeC, .extractionManifest, .eventLog,
              .loginRecord, .shellHistory, .shellLink, .amcache,
@@ -471,7 +480,7 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         // People talking — the same ontological shape as a chat thread, which is
         // what FactTypeClassifier already treats as a conversation between people.
         case .discussionExport: return .chat
-        case .xlsx, .xls, .csv, .ods: return .spreadsheet
+        case .xlsx, .xls, .csv, .ods, .numbers: return .spreadsheet
         case .pptx, .ppt, .keynote: return .presentation
         case .mbox, .pst, .eml, .msg, .appleMail, .nsf, .olm: return .email
         case .png, .jpg, .heic, .tiff, .webp: return .image

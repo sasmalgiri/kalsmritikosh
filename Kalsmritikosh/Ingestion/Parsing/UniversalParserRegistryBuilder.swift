@@ -30,6 +30,9 @@ public enum UniversalParserRegistryBuilder {
             SQLiteLoader(), DiscussionExportLoader(), CustodyManifestLoader(),
             EVTXLoader(), UtmpLoader(), ShellLinkLoader(), AmcacheLoader(), MFTLoader(), JumpListLoader(), PrefetchLoader()
         ]
+        // Release list A2: Keynote, Pages and Numbers are read only with "More file types" on; off, no loader — they are
+        // kept with custody, not read (preserved-only), as the module says.
+        if ProductModuleFlags.isEnabled(.extraParsers) { loaders.append(IWorkLoader()) }
         if iMessageEnabled { loaders.append(IMessageLoader()) }
         if browserHistoryEnabled { loaders.append(BrowserHistoryLoader()) }
         // DISC-6 — when the gate is open, the DISCUSSION loader owns chat exports:

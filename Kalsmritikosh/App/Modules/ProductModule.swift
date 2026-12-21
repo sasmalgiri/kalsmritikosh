@@ -385,7 +385,7 @@ nonisolated public enum ProductModule: String, CaseIterable, Sendable, Identifia
                         implemented: true, defaultEnabled: true)
         case .extraParsers:
             return Spec(planID: "W4-2", group: "Reading files", title: String(localized: "module.extraParsers.title", defaultValue: "More file types", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
-                        detail: "Reads Messages history, Safari and Chrome history, PowerPoint 97–2003 (.ppt) and Keynote text (partial). Takes effect the next time the app starts.",
+                        detail: "Reads Messages history, Safari and Chrome history, PowerPoint 97–2003 (.ppt) slide by slide, and the text of Keynote, Pages and Numbers files (partial). Takes effect the next time the app starts.",
                         whenOff: "These files are kept but not read.",
                         implemented: true)
         case .mailRecovery:
