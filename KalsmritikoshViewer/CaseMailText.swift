@@ -8,8 +8,13 @@
 //  declared character set (the shared `TextEncodingDecoder` when none is declared or it is unknown). Before this the phone
 //  stored "=?utf-8?b?6KuL5rGC5pu4?=" and base64 lines, so a non-ASCII word in a message was never found.
 //
-//  Attached files are listed by name and NOT read on this device (they are read on the Mac, each as its own document):
-//  the part is then partly read with the reason, so an attachment is never taken as examined.
+//  Attached files: each is given a place of its own after the message's last row, and the reader (CaseLocalReader)
+//  reads it there as the kind of file it is — a PDF, a picture (a draft for a person to approve), a Word / Excel /
+//  PowerPoint file, text, a message — owner 2026-12-21, release list A1 "e-mail all formats and attachments, Mac and
+//  phone". One this device does not read (an archive, an Outlook data file) stays listed with its reason, so an attachment
+//  is never taken as examined. With the shared readers (SyncCore/MailAttachmentReaders, CMSContent): the detached
+//  signature (smime.p7s) is not a document; the content of an S/MIME signed message is read; winmail.dat (TNEF) gives its
+//  text and its files (a message attached inside it as "<subject>.eml"); file names in RFC 2231 / 2047 are decoded.
 //
 //  Rows are numbered from 1 in reading order: the headers, then the body's lines.
 //
@@ -21,8 +26,14 @@ import Foundation
 
 nonisolated enum CaseMailText {
 
-    /// The reading of an e-mail message, or nil when the bytes do not start with a message's headers.
-    static func read(_ data: Data) -> CaseReadResult? {
+    /// An attached file: its name and its bytes (transfer encoding undone).
+    nonisolated struct Attachment: Sendable, Equatable {
+        let name: String
+        let data: Data
+    }
+
+    /// The message the bytes hold (Apple Mail's .emlx unwrapped), or nil when they do not start with a message's headers.
+    static func message(_ data: Data) -> Part? {
         // Byte-preserving (one byte, one character); line ends as "\n" ("\r\n" is one Character in Swift).
         guard var raw = String(data: data, encoding: .isoLatin1)?.replacingOccurrences(of: "\r\n", with: "\n") else { return nil }
         // Apple Mail's .emlx: the message's byte count on the first line, the message, then a property list.
@@ -31,13 +42,27 @@ nonisolated enum CaseMailText {
             raw = String(body.prefix(count))
         }
         guard isMessage(raw) else { return nil }
-        let message = Part(raw)
+        return Part(raw)
+    }
+
+    /// A message's attached files, in the order `read` lists them (the same walk).
+    static func attachments(_ data: Data) -> [Attachment] {
+        guard let message = message(data) else { return [] }
+        var files: [Attachment] = []
+        _ = bodyText(message, attachments: &files)
+        return files
+    }
+
+    /// The reading of an e-mail message, or nil when the bytes do not start with a message's headers.
+    static func read(_ data: Data) -> CaseReadResult? {
+        guard let message = message(data) else { return nil }
         var rows: [String] = []
         for name in ["From", "To", "Cc", "Date", "Subject"] {
             if let value = message.header(name).map(decodeWords), !value.isEmpty { rows.append("\(name): \(value)") }
         }
-        var attachments: [String] = []
-        let body = bodyText(message, attachments: &attachments)
+        var files: [Attachment] = []
+        let body = bodyText(message, attachments: &files)
+        let attachments = files.map(\.name)
         for line in body.components(separatedBy: .newlines) {
             let t = line.trimmingCharacters(in: .whitespaces)
             if !t.isEmpty { rows.append(t) }
@@ -110,9 +135,14 @@ nonisolated enum CaseMailText {
 
         var contentType: String { let t = field("Content-Type").value; return t.isEmpty ? "text/plain" : t }
 
-        /// The attachment's name (Content-Disposition filename, else Content-Type name), decoded.
+        /// The attachment's name (Content-Disposition filename, else Content-Type name), decoded — RFC 2231
+        /// (`filename*=UTF-8''…`, continuations) and RFC 2047 encoded words, by the shared MailHeaderParameter.
         var filename: String? {
-            (field("Content-Disposition").params["filename"] ?? field("Content-Type").params["name"]).map(CaseMailText.decodeWords)
+            for (name, key) in [("Content-Disposition", "filename"), ("Content-Type", "name")] {
+                if let raw = header(name), let v = MailHeaderParameter.value(raw, key),
+                   !v.trimmingCharacters(in: .whitespaces).isEmpty { return v.trimmingCharacters(in: .whitespacesAndNewlines) }
+            }
+            return (field("Content-Disposition").params["filename"] ?? field("Content-Type").params["name"]).map(CaseMailText.decodeWords)
         }
 
         var isAttachment: Bool {
@@ -150,27 +180,54 @@ nonisolated enum CaseMailText {
         }
     }
 
-    /// The text of a message or part (text/plain first, text/html as text otherwise); attachments' names are collected.
-    static func bodyText(_ part: Part, attachments: inout [String]) -> String {
+    /// Nesting of signed content and winmail.dat followed at most this deep (deeper is listed as a file).
+    static let maxDepth = 6
+
+    /// The text of a message or part (text/plain first, text/html as text otherwise); attached files are collected.
+    static func bodyText(_ part: Part, attachments: inout [Attachment], depth: Int = 0) -> String {
         let type = part.contentType
+        let lowerName = part.filename?.lowercased() ?? ""
+        // The detached signature of a signed message: not a document.
+        if type == "application/pkcs7-signature" || type == "application/x-pkcs7-signature" || lowerName.hasSuffix(".p7s") { return "" }
+        // An S/MIME signed message: the message it signs is read (an encrypted one stays a file, read on the Mac).
+        if depth < maxDepth, type == "application/pkcs7-mime" || type == "application/x-pkcs7-mime" || lowerName.hasSuffix(".p7m"),
+           case .signed(let content) = CMSContent.read(part.decodedBytes) {
+            return bodyText(Part(String(data: content, encoding: .isoLatin1) ?? ""), attachments: &attachments, depth: depth + 1)
+        }
+        // winmail.dat (TNEF): its text joins the message; each file inside it (and each message, as .eml) is a file.
+        if depth < maxDepth, type == "application/ms-tnef" || type == "application/vnd.ms-tnef" || lowerName == "winmail.dat",
+           let tnef = TNEFReader.read(part.decodedBytes) {
+            for a in tnef.attachments {
+                if let inner = a.message {
+                    let subject = (inner.subject ?? "").isEmpty ? "attached message" : (inner.subject ?? "")
+                    attachments.append(Attachment(name: String(subject.prefix(80)) + ".eml", data: rebuilt(inner, depth: depth).emlData()))
+                } else if let d = a.data, !d.isEmpty {
+                    attachments.append(Attachment(name: a.name ?? "attachment", data: d))
+                }
+            }
+            if let b = tnef.body, !b.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return b }
+            return tnef.html.map(htmlText) ?? ""
+        }
         if type.hasPrefix("multipart/") {
             let children = part.children
             if type == "multipart/alternative" {
-                for child in children where child.isAttachment { attachments.append(child.filename ?? child.contentType) }
+                for child in children where child.isAttachment {
+                    attachments.append(Attachment(name: child.filename ?? child.contentType, data: child.decodedBytes))
+                }
                 let texts = children.filter { !$0.isAttachment }
                 if let plain = texts.first(where: { $0.contentType == "text/plain" }) { return plain.text }
                 if let html = texts.first(where: { $0.contentType == "text/html" }) { return htmlText(html.text) }
-                return texts.map { bodyText($0, attachments: &attachments) }.first { !$0.isEmpty } ?? ""
+                return texts.map { bodyText($0, attachments: &attachments, depth: depth) }.first { !$0.isEmpty } ?? ""
             }
             var out: [String] = []
             for child in children {
-                let t = bodyText(child, attachments: &attachments)
+                let t = bodyText(child, attachments: &attachments, depth: depth)
                 if !t.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { out.append(t) }
             }
             return out.joined(separator: "\n")
         }
         if part.isAttachment || !(type.hasPrefix("text/") || type == "message/rfc822") {
-            attachments.append(part.filename ?? type)
+            attachments.append(Attachment(name: part.filename ?? type, data: part.decodedBytes))
             return ""
         }
         if type == "message/rfc822" {
@@ -178,10 +235,28 @@ nonisolated enum CaseMailText {
             let inner = Part(String(data: part.decodedBytes, encoding: .isoLatin1) ?? "")
             var lines: [String] = []
             for name in ["From", "Date", "Subject"] { if let v = inner.header(name).map(decodeWords) { lines.append("\(name): \(v)") } }
-            lines.append(bodyText(inner, attachments: &attachments))
+            lines.append(bodyText(inner, attachments: &attachments, depth: depth))
             return lines.joined(separator: "\n")
         }
         return type == "text/html" ? htmlText(part.text) : part.text
+    }
+
+    /// A message attached inside winmail.dat as an e-mail of its own (its files and attached messages included).
+    static func rebuilt(_ m: TNEFReader.Message, depth: Int) -> RebuiltEmail {
+        var r = RebuiltEmail()
+        r.from = m.from ?? ""
+        r.to = m.to ?? ""
+        r.cc = m.cc ?? ""
+        r.subject = m.subject ?? ""
+        r.date = m.sent
+        r.messageID = m.messageID
+        r.body = m.body ?? m.html.map(htmlText) ?? ""
+        r.origin = "a message attached inside winmail.dat (TNEF)"
+        for a in m.attachments {
+            if let inner = a.message, depth < RebuiltEmail.maxDepth { r.messages.append(rebuilt(inner, depth: depth + 1)) }
+            else if let d = a.data { r.files.append(.init(name: a.name ?? "attachment", mimeType: a.mimeType ?? "application/octet-stream", data: d)) }
+        }
+        return r
     }
 
     // MARK: Decoding

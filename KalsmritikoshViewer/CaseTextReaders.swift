@@ -56,7 +56,8 @@ nonisolated enum CaseReadReason: String, Sendable, Codable, Equatable {
     /// Format coverage D15: a text file without a stated character set, decoded by a guess (Shift_JIS, Windows-1252,
     /// UTF-16 without a mark …): its words are read, and the lines with letters outside plain ASCII are to be checked.
     case encodingGuessed
-    /// Format coverage D15: an e-mail's own text was read; its attached files were listed, not read (the Mac reads them).
+    /// Format coverage D15: an e-mail's own text was read; some of its attached files were not read on this device (each
+    /// is read at its own place when this device can — release list A1, 2026-12-21; the Mac reads every one).
     case attachmentsNotRead
 }
 
@@ -94,7 +95,8 @@ nonisolated struct CaseReadResult: Sendable, Equatable {
     var needsReview: Bool = false
     /// Pictures inside the part that were listed where they sit but not read (a Word file's embedded pictures).
     var unexaminedPictures: [CaseUnexaminedPicture] = []
-    /// Format coverage D15: the names of an e-mail's attached files, listed but not read on this device.
+    /// Format coverage D15: the names of an e-mail's attached files, each at its place (`unreadPages`, in order) until its
+    /// own reading speaks for that place.
     var unreadAttachments: [String] = []
 
     static func notRead(_ method: String, _ reason: CaseReadReason) -> CaseReadResult {
@@ -128,6 +130,9 @@ nonisolated protocol CaseSpeechTranscriber: Sendable {
 nonisolated struct CaseLocalReader: CaseTextReader {
     var pages: (any CasePageRecognizer)?
     var speech: (any CaseSpeechTranscriber)?
+    /// How many messages deep this reader is (an attachment of an attachment); a deeper one is listed, not read.
+    var depth = 0
+    static let maxAttachmentDepth = 4
 
     /// The readers this device has (Vision text recognition; on iPhone and iPad, on-device speech recognition).
     static func device() -> CaseLocalReader {
@@ -227,9 +232,83 @@ nonisolated struct CaseLocalReader: CaseTextReader {
             if kind != .audio, kind != .video, Self.isImage(data), Self.frameCount(data) > 1 {
                 return await frameReadings(data, language: language, only: only)
             }
-            return [await read(file, kind: kind, language: language)]
+            let base = await read(file, kind: kind, language: language)
+            // An e-mail with attached files: each is read at its own place (release list A1, 2026-12-21).
+            if !base.unreadAttachments.isEmpty {
+                return await mailReadings(base, files: CaseMailText.attachments(data), language: language, only: only)
+            }
+            return [base]
         }
         return await pdfReadings(data, language: language, only: only)
+    }
+
+    /// Release list A1 (owner 2026-12-21: "e-mail all formats and attachments, Mac and phone") — the message's own reading,
+    /// then one reading per attached file at the place the message gave it (after its last row): the file read as the
+    /// kind it is by this same reader (a PDF with its scanned pages, a picture, a Word / Excel / PowerPoint file, text, a
+    /// message with its own attachments), its name first, then its text, every passage at that place. A picture read by
+    /// recognition makes that attachment a draft for a person, as a picture on its own is. One this device does not read
+    /// keeps its place unread with its reason. `only` (a retry) reads only the attachments at those places.
+    func mailReadings(_ base: CaseReadResult, files: [CaseMailText.Attachment], language: String, only: [Int]?) async -> [CaseReadResult] {
+        var out: [CaseReadResult] = only == nil ? [base] : []
+        for (i, file) in files.enumerated() where i < base.unreadPages.count {
+            let slot = base.unreadPages[i]
+            if let only, !only.contains(slot) { continue }
+            out.append(await attachmentReading(file, slot: slot, language: language))
+        }
+        return out
+    }
+
+    func attachmentReading(_ file: CaseMailText.Attachment, slot: Int, language: String) async -> CaseReadResult {
+        let place = Double(slot)
+        let name = CaseReadSegment(locator: .row, start: place, end: place, text: file.name)
+        func unread(_ reason: CaseReadReason) -> CaseReadResult {
+            var r = CaseReadResult(method: "plainText", status: .notRead, reason: reason, segments: [])
+            r.pages = [slot]
+            r.unreadPages = [slot]
+            return r
+        }
+        guard depth < Self.maxAttachmentDepth else { return unread(.attachmentsNotRead) }
+        let ext = (file.name as NSString).pathExtension.lowercased()
+        let temp = FileManager.default.temporaryDirectory
+            .appendingPathComponent("case-attachment-\(UUID().uuidString)" + (ext.isEmpty ? "" : ".\(ext)"))
+        defer { try? FileManager.default.removeItem(at: temp) }
+        guard (try? file.data.write(to: temp)) != nil else { return unread(.failed) }
+        var nested = self
+        nested.depth += 1
+        let results = await nested.readings(temp, kind: Self.kind(forExtension: ext), language: language, pages: nil)
+        var segments = [name]
+        var uncertain: [Int] = []
+        var needsReview = false, complete = true
+        var reason: CaseReadReason?
+        for r in results {
+            for (j, seg) in r.segments.enumerated() {
+                if r.uncertain.contains(j) { uncertain.append(segments.count) }
+                segments.append(CaseReadSegment(locator: .row, start: place, end: place, text: seg.text))
+            }
+            needsReview = needsReview || r.needsReview
+            if r.status != .read || !r.unreadPages.isEmpty {
+                complete = false
+                reason = reason ?? r.reason ?? .failed
+            }
+        }
+        guard segments.count > 1 else { return unread(reason ?? .noTextFound) }
+        var r = CaseReadResult(method: results.first { $0.needsReview }?.method ?? results.first?.method ?? "plainText",
+                               status: complete ? .read : .partlyRead, reason: complete ? nil : reason, segments: segments)
+        r.pages = [slot]
+        r.unreadPages = complete ? [] : [slot]
+        r.uncertain = uncertain
+        r.needsReview = needsReview
+        return r
+    }
+
+    /// The kind an attached file is read as, from its name's extension (sound and film are transcribed or said; anything
+    /// else is read as a file — its bytes decide how).
+    static func kind(forExtension ext: String) -> EvidenceKind {
+        switch ext {
+        case "m4a", "mp3", "wav", "aac", "aif", "aiff", "caf", "flac", "3gp", "amr", "ogg", "opus": return .audio
+        case "mov", "mp4", "m4v", "avi", "mkv", "webm": return .video
+        default: return .file
+        }
     }
 
     /// OCR pack 2026-12-20 (input 08) — every frame of a multi-frame picture (a two-page TIFF fax or scan), each read on
