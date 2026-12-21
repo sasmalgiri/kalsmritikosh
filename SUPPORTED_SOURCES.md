@@ -53,6 +53,7 @@ Coverage states (from the locked product contract):
 | msg | email | FULL | msg | 1 |
 | pst | email | FULL | pst | 1 |
 | nsf | email | FULL | nsf | 1 |
+| olm (Outlook for Mac) | email | FULL | olm | 1 |
 | plist | document | FULL | plist | 1 |
 | registryHive | hostArtifact | FULL | windows-registry-regf | 1 |
 | loginRecord (utmp/wtmp/btmp) | hostArtifact | FULL | linux-login-accounting-utmp | 1 |
@@ -150,6 +151,7 @@ when this copy is stale.
 | nsf | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
 | ods | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
 | odt | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
+| olm | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
 | pdf | structured (exact locators) | PDF pages in the app | scanned pages | hash + size + type recorded; copy kept in managed mode | PARTIAL |
 | plist | structured (exact locators) | opens in another app | none | hash + size + type recorded; copy kept in managed mode | FULL |
 | png | structured (exact locators) | opens in another app | images | hash + size + type recorded; copy kept in managed mode | PARTIAL |
@@ -177,7 +179,7 @@ when this copy is stale.
 | zip | none | opens in another app | none | hash + size + type recorded; copy kept in managed mode | CONTAINER |
 | any other file (unrecognised, e.g. an arbitrary attachment) | text only, when the bytes are text | opens in another app | none | hash + size + type recorded; copy kept in managed mode | UNSUPPORTED — kept and listed; read only if it is plain text |
 
-_Generated from the universal parser registry: 3 CONTAINER · 13 DEFERRED · 36 FULL · 7 PARTIAL · 4 PRESERVED-ONLY · 2 TEXT-ONLY · 1 UNSUPPORTED._
+_Generated from the universal parser registry: 3 CONTAINER · 13 DEFERRED · 37 FULL · 7 PARTIAL · 4 PRESERVED-ONLY · 2 TEXT-ONLY · 1 UNSUPPORTED._
 <!-- processing-matrix:end -->
 
 ## Caveats (honest limits)

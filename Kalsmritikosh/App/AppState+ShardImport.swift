@@ -302,7 +302,7 @@ extension AppState {
         if let run { await Self.setRunFileState(runs, run: run, path: fileURL.path, state: .running) }
         return await withIngestActivity(file: fileURL.lastPathComponent) { () async -> IngestCoordinator.Result? in
             let ext = fileURL.pathExtension.lowercased()
-            let budget: Double = ["mbox", "pst", "ost", "nsf", "zip", "mbx", "rar", "7z"].contains(ext) ? 3600
+            let budget: Double = ["mbox", "pst", "ost", "olm", "nsf", "zip", "mbx", "rar", "7z"].contains(ext) ? 3600
                 : await PiecedTranscriber.ingestBudget(for: fileURL, fallback: 180)   // P2: recordings by length
             do {
                 let result = try await Self.withFileTimeout(budget) { try await coordinator.ingest(fileAt: fileURL) }

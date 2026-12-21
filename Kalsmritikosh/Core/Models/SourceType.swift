@@ -100,6 +100,8 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
 
     // Email
     case mbox, pst, eml, msg, appleMail, nsf
+    /// Outlook for Mac archive (a ZIP of per-message XML records) — mailin's OLM reader, ported 2026-12-21.
+    case olm
 
     // Images
     case png, jpg, heic, tiff, webp
@@ -292,6 +294,7 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         case "msg": return .msg
         case "emlx": return .appleMail
         case "nsf": return .nsf
+        case "olm": return .olm
         // E-mail and attachments (2026-12-21): a calendar invitation (iCalendar, text/calendar) and a contact card
         // (vCard) are plain text with a vocabulary of their own — read as text, their lines cited by row.
         case "ics", "vcs", "ifb", "vcf": return .txt
@@ -452,6 +455,8 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         case "odt":  return .odt
         case "ods":  return .ods
         case "epub": return .epub
+        // An Outlook for Mac archive is a ZIP: read as a mailbox, never expanded as an archive.
+        case "olm":  return .olm
         default:     return .zip
         }
     }
@@ -468,7 +473,7 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         case .discussionExport: return .chat
         case .xlsx, .xls, .csv, .ods: return .spreadsheet
         case .pptx, .ppt, .keynote: return .presentation
-        case .mbox, .pst, .eml, .msg, .appleMail, .nsf: return .email
+        case .mbox, .pst, .eml, .msg, .appleMail, .nsf, .olm: return .email
         case .png, .jpg, .heic, .tiff, .webp: return .image
         case .mp3, .wav, .m4a, .aac, .aiff, .caf, .flac, .threegp: return .audio
         case .mp4, .mov, .avi, .mkv, .webm: return .video
@@ -511,7 +516,7 @@ public extension SourceType {
         // Presentations (incl. legacy .ppt — partial; Keynote omitted, stub)
         "pptx", "ppt",
         // Email (incl. Outlook .msg / .pst)
-        "mbox", "eml", "emlx", "msg", "pst", "ost",
+        "mbox", "eml", "emlx", "msg", "pst", "ost", "olm",
         // Images
         "png", "jpg", "jpeg", "heic", "tiff", "tif", "webp", "gif", "bmp",
         // Audio
@@ -532,5 +537,5 @@ public extension SourceType {
 
     /// One-line, human-readable summary of the supported formats for tooltips.
     nonisolated static let attachableSummary =
-        "PDF, Word (.doc/.docx), Excel (.xls/.xlsx), CSV, PowerPoint (.ppt/.pptx), RTF, ODT, EPUB, HTML, JSON, XML, text & logs, SQLite, email (.mbox/.eml/.msg/.pst/.ost), images, audio and video, ZIP, RAR and 7z archives and Cellebrite .ufdr reports."
+        "PDF, Word (.doc/.docx), Excel (.xls/.xlsx), CSV, PowerPoint (.ppt/.pptx), RTF, ODT, EPUB, HTML, JSON, XML, text & logs, SQLite, email (.mbox/.eml/.msg/.pst/.ost/.olm), images, audio and video, ZIP, RAR and 7z archives and Cellebrite .ufdr reports."
 }

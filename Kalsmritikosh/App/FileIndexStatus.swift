@@ -80,7 +80,7 @@ public enum FileIndexStatus: String, Sendable, Equatable {
         case .pdf, .docx, .doc, .txt, .markdown, .rtf, .odt, .epub,
              .html, .json, .xml, .log, .sqlite, .plist, .registryHive, .knowledgeC, .custodyManifest, .extractionManifest, .eventLog, .loginRecord, .shellHistory, .shellLink, .amcache, .masterFileTable, .jumpList, .prefetch,
              .xlsx, .xls, .csv, .ods, .pptx, .ppt, .keynote,
-             .mbox, .pst, .eml, .msg, .appleMail, .nsf,
+             .mbox, .pst, .eml, .msg, .appleMail, .nsf, .olm,
              .imessage, .safariHistory, .chromeHistory, .chatExport, .discussionExport:
             return .textLike
         case .png, .jpg, .heic, .tiff, .webp:

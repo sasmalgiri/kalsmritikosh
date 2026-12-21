@@ -3478,7 +3478,7 @@ public actor IngestCoordinator {
         mapping: [Entity.ID: Entity.ID]
     ) async -> Tier1RelationshipExtractor.EmailParticipants? {
         guard let entities,
-              [SourceType.eml, .appleMail, .mbox, .msg, .nsf, .pst].contains(object.sourceType) else {
+              [SourceType.eml, .appleMail, .mbox, .msg, .nsf, .pst, .olm].contains(object.sourceType) else {
             return nil
         }
 

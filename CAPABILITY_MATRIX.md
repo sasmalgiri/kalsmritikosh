@@ -52,6 +52,7 @@ real-world variant of it parses. English is the only language measured (see SUPP
 | nsf | email | FULL | FULL | fixture: complete, 4 blocks, 4/4 located, sentinel kept |
 | ods | spreadsheet | FULL | FULL | fixture: complete, 2 blocks, 2/2 located, sentinel kept |
 | odt | document | FULL | FULL | fixture: complete, 1 blocks, 1/1 located, sentinel kept |
+| olm | email | FULL | FULL | fixture: complete, 3 blocks, 3/3 located, sentinel kept |
 | pdf | document | PARTIAL | PARTIAL | fixture: complete, 1 blocks, 1/1 located, sentinel kept |
 | plist | document | FULL | FULL | fixture: complete, 2 blocks, 2/2 located, sentinel kept |
 | png | image | PARTIAL | PARTIAL | fixture measured in ImageParserTests (stub-OCR fixture) |
@@ -78,4 +79,4 @@ real-world variant of it parses. English is the only language measured (see SUPP
 | xml | document | FULL | FULL | fixture: complete, 1 blocks, 1/1 located, sentinel kept |
 | zip | archive | PRESERVED-ONLY | CONTAINER | members expanded and each parsed by its own type (ContainerIngestIntegrationTests); limits: depth 8, 20000 entries and 4 GiB per archive, 1 GiB per member, 200000 members and 16 GiB per root, 256 nested archives, 200:1 ratio; beyond a limit a member is recorded as blocked, never read |
 
-_Measured: 3 CONTAINER · 13 DEFERRED · 37 FULL · 7 PARTIAL · 5 PRESERVED-ONLY._
+_Measured: 3 CONTAINER · 13 DEFERRED · 38 FULL · 7 PARTIAL · 5 PRESERVED-ONLY._

@@ -19,7 +19,7 @@ import CryptoKit
 import os
 
 public struct EmailLoader: StreamingIngestor {
-    public let supportedTypes: Set<SourceType> = [.eml, .mbox, .pst, .msg, .appleMail, .nsf]
+    public let supportedTypes: Set<SourceType> = [.eml, .mbox, .pst, .msg, .appleMail, .nsf, .olm]
     // .eml + .msg = cheap CPU MIME parsing. .pst / .nsf are rare and
     // big but still single-file workloads — they don't benefit from
     // parallel scheduling against themselves. Pick .cpu since that's
@@ -91,6 +91,16 @@ public struct EmailLoader: StreamingIngestor {
             // G4.9 — Lotus Notes NSF: same many-per-file shape as PST,
             // same legacy single-KO fallback strategy.
             return try ingestNSFConcatenated(at: url)
+        case .olm:
+            // Outlook for Mac archive: many messages per file, like PST — the single-KO entry point joins them.
+            let messages = try ingestOLMAsMessages(at: url)
+            guard !messages.isEmpty else { throw IngestorError.empty(url) }
+            return KnowledgeObject(sourceFile: url, sourceType: .olm,
+                                   content: messages.map(\.content).joined(separator: "\n\n---\n\n"),
+                                   metadata: ["filename": AnyCodable(.string(url.lastPathComponent)),
+                                              "loader": AnyCodable(.string("olm-concatenated")),
+                                              "messageCount": AnyCodable(.int(Int64(messages.count)))],
+                                   confidence: .high)
         default:
             return try binaryStub(at: url, type: type)
         }
@@ -114,6 +124,9 @@ public struct EmailLoader: StreamingIngestor {
         if type == .nsf {
             return try ingestNSFAsMessages(at: url)
         }
+        if type == .olm {
+            return try ingestOLMAsMessages(at: url)
+        }
         return [try await ingest(fileAt: url, type: type)]
     }
 
@@ -121,7 +134,7 @@ public struct EmailLoader: StreamingIngestor {
     /// header-only grouping pass, then one thread's bodies at a time), PST and NSF (one message /
     /// note parsed at a time from the mapped file).
     public nonisolated func streamsRecords(type: SourceType) -> Bool {
-        type == .mbox || type == .pst || type == .nsf
+        type == .mbox || type == .pst || type == .nsf || type == .olm
     }
 
     /// F01 — the per-message mbox path, one message at a time: the file stays memory-mapped,
@@ -172,6 +185,20 @@ public struct EmailLoader: StreamingIngestor {
                 let ko = autoreleasepool { buildKO(fromNSFNote: note, source: url) }
                 if let ko, let batch = batcher.add(ko) { try await emit(batch) }
             }
+            if let rest = batcher.drain() { try await emit(rest) }
+            return
+        case .olm:
+            // One message record at a time out of the archive (mailin's OLM reader); each rebuilt message is read
+            // exactly like one message of an .mbox, its `messageIndex` the one OLMStructuralParser stamps.
+            var index = 0
+            var pending: [KnowledgeObject] = []
+            try Self.readOLM(at: url) { message in
+                if let ko = autoreleasepool(invoking: { perMessageKO(from: Self.olmEnvelope + message.rfc822, index: index, url: url, sourceType: .olm) }) {
+                    pending.append(ko)
+                }
+                index += 1
+            }
+            for ko in pending { if let batch = batcher.add(ko) { try await emit(batch) } }
             if let rest = batcher.drain() { try await emit(rest) }
             return
         default:
@@ -812,18 +839,18 @@ public struct EmailLoader: StreamingIngestor {
 
     /// One mbox message → its KO (nil when it carries no text). `index` is the message's position
     /// among the archive's non-blank pieces — the `messageIndex` both paths stamp. F01.
-    private func perMessageKO(from message: String, index: Int, url: URL) -> KnowledgeObject? {
+    private func perMessageKO(from message: String, index: Int, url: URL, sourceType: SourceType = .mbox) -> KnowledgeObject? {
         // Envelope line dropped, headers split, multipart decoded (attachments staged), quoted regions stripped — the
         // same decode the thread path uses (Speed PERF-35: one decode, so a kept decode builds the same record).
-        perMessageKO(decoded: decodeMboxMessage(message, url: url, stageAttachments: true), index: index, url: url)
+        perMessageKO(decoded: decodeMboxMessage(message, url: url, stageAttachments: true), index: index, url: url, sourceType: sourceType)
     }
 
-    private func perMessageKO(decoded: DecodedMboxMessage, index: Int, url: URL) -> KnowledgeObject? {
+    private func perMessageKO(decoded: DecodedMboxMessage, index: Int, url: URL, sourceType: SourceType = .mbox) -> KnowledgeObject? {
         let headers = decoded.headers
 
         var meta: [String: AnyCodable] = [
             "filename": AnyCodable(.string(url.lastPathComponent)),
-            "loader": AnyCodable(.string("mbox-per-message")),
+            "loader": AnyCodable(.string(sourceType == .olm ? "olm-per-message" : "mbox-per-message")),
             "messageIndex": AnyCodable(.int(Int64(index)))
         ]
         for (key, value) in headers { meta[key] = AnyCodable(.string(value)) }
@@ -861,10 +888,11 @@ public struct EmailLoader: StreamingIngestor {
         if let json = Self.encodeStructuredEntities(structuredEntities) {
             meta[Self.structuredEntitiesMetaKey] = AnyCodable(.string(json))
         }
+        if let folder = headers["x-kalsmritikosh-folder"] { meta["folderPath"] = AnyCodable(.string(folder)) }
         return KnowledgeObject(
             id: koID,
             sourceFile: url,
-            sourceType: .mbox,
+            sourceType: sourceType,
             content: merged,
             metadata: meta,
             confidence: .high
@@ -1469,6 +1497,37 @@ public struct EmailLoader: StreamingIngestor {
     /// in chronological-ish order (whatever ordering the NDB walk
     /// produces, which is approximately insertion order). Used only
     /// by callers that don't iterate via ingestMany.
+    /// Outlook for Mac (.olm): one KO per message, in archive order — the same `messageIndex` OLMStructuralParser stamps.
+    private func ingestOLMAsMessages(at url: URL) throws -> [KnowledgeObject] {
+        var out: [KnowledgeObject] = []
+        var index = 0
+        try Self.readOLM(at: url) { message in
+            if let ko = autoreleasepool(invoking: { perMessageKO(from: Self.olmEnvelope + message.rfc822, index: index, url: url, sourceType: .olm) }) {
+                out.append(ko)
+            }
+            index += 1
+        }
+        return out
+    }
+
+    /// The mbox message decode drops its first line (the "From " envelope); a rebuilt OLM message has none, so one is
+    /// put before it — its own From: header is then read.
+    nonisolated static let olmEnvelope = "From olm-record\n"
+
+    /// Every message of an Outlook for Mac archive (mailin's OLM reader). A file that is not an OLM — no message
+    /// records and not a ZIP — is said as unreadable, never an empty success.
+    nonisolated static func readOLM(at url: URL, each: (OLMParser.Rebuilt) throws -> Void) throws {
+        do {
+            let outcome = try OLMParser.read(fileURL: url, each: each)
+            if outcome.failed > 0 || !outcome.categories.isEmpty {
+                KalsmritikoshLog.ingestion.notice("OLM: \(outcome.parsed, privacy: .public) message(s) read, \(outcome.failed, privacy: .public) not; \(outcome.categories.map { "\($0.key)=\($0.value)" }.sorted().joined(separator: ","), privacy: .public)")
+            }
+        } catch {
+            KalsmritikoshLog.ingestion.error("OLM: the archive could not be read: \(String(describing: error), privacy: .public)")
+            throw IngestorError.unreadable(url, underlying: error)
+        }
+    }
+
     private func ingestPSTConcatenated(at url: URL) throws -> KnowledgeObject {
         let messages = try loadPSTMessages(at: url)
         guard !messages.isEmpty else { throw IngestorError.empty(url) }

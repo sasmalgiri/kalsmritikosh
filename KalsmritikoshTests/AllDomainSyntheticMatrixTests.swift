@@ -136,6 +136,17 @@ struct AllDomainSyntheticMatrixTests {
 
             \(s).
             """.utf8)
+        case .olm:
+            // Outlook for Mac archive: a ZIP holding one message record (mailin's OLM reader).
+            var z = ZIPArchiveWriter()
+            z.addFile(path: "Local/com.microsoft.__Messages/Inbox/message_00000.xml", text: """
+            <?xml version="1.0" encoding="UTF-8"?><emails><email>\
+            <OPFMessageCopySubject>Grant</OPFMessageCopySubject>\
+            <OPFMessageCopyFromAddresses><emailAddress OPFContactEmailAddressAddress="riyaz@example.com" \
+            OPFContactEmailAddressName="Riyaz Ahmed"/></OPFMessageCopyFromAddresses>\
+            <OPFMessageCopyBody>\(s).</OPFMessageCopyBody></email></emails>
+            """)
+            return z.build()
         case .mbox:
             return Data("""
             From riyaz@example.com Mon Jan 01 00:00:00 2024
