@@ -18,7 +18,9 @@ public nonisolated struct XLSXStructuralParser: StructuralParser {
     public nonisolated var parserName: String { "xlsx-ooxml" }
     /// "2" — F31: native cell/row positions, workbook-relationship sheet order, cached value ≠ formula.
     /// "3" — W3 (2026-12-18): pictures on sheets inventoried with their anchor cell, marked unexamined.
-    public nonisolated var parserVersion: String { "3" }
+    /// "4" — format coverage D11 (2026-12-21): sheet pictures are read as their own documents (the loader takes them out,
+    /// OfficeEmbeddedImages.plan); only those not read stay unexamined. An .xlsx read before is read again once.
+    public nonisolated var parserVersion: String { "4" }
 
     public nonisolated init() {}
 
@@ -57,7 +59,12 @@ public nonisolated struct XLSXStructuralParser: StructuralParser {
 
         do {
             let zip = try ZIPReader(url: tmp)
-            let entries = try zip.entries().map(\.name)
+            let zipEntries = try zip.entries()
+            let entries = zipEntries.map(\.name)
+            // D11 — which pictures are read as their own documents (the same plan the content loader stages).
+            let sizes = Dictionary(zipEntries.map { ($0.name, $0.uncompressedSize) }) { a, _ in a }
+            let picturePlan = OfficeEmbeddedImages.plan(pictures: OfficeEmbeddedImages.mediaPictures(entries: entries, mediaPrefix: "xl/media/"),
+                                                        size: { sizes[$0] }, read: { try zip.read($0) })
 
             var shared: [String] = []
             if entries.contains("xl/sharedStrings.xml") {
@@ -115,19 +122,23 @@ public nonisolated struct XLSXStructuralParser: StructuralParser {
                 // W3 — the sheet's drawing(s): each picture with its anchor cell.
                 for picture in try Self.sheetPictures(sheetPath: sheet.path, entries: entries, read: { try zip.read($0) }) {
                     if let target = picture.target { placed.insert(target) }
-                    pictures += 1
+                    let disposition = picture.target.flatMap { picturePlan[$0] }
+                    if OfficeEmbeddedImages.countsAsNotRead(disposition) { pictures += 1 }
                     let cell = picture.anchor.map { Self.cellName(column: $0.column, row: $0.row) }
                     add(.image, "", SourceLocator(row: picture.anchor.map { $0.row + 1 }, column: cell.map { String($0.prefix { $0.isLetter }) },
                                                   cellRange: cell, sheet: name),
                         OfficeEmbeddedImages.attributes(target: picture.target ?? "", part: picture.drawing, relationID: picture.relationID,
-                                                        placement: cell.map { "sheet \(name), cell \($0)" } ?? "sheet \(name)"))
+                                                        placement: cell.map { "sheet \(name), cell \($0)" } ?? "sheet \(name)",
+                                                        disposition: disposition, parent: filename))
                 }
             }
             for path in OfficeEmbeddedImages.unplacedMedia(entries: entries, mediaPrefix: "xl/media/", placed: placed)
                 where OfficeEmbeddedImages.mime(path).hasPrefix("image/") {
-                pictures += 1
+                let disposition = picturePlan[path]
+                if OfficeEmbeddedImages.countsAsNotRead(disposition) { pictures += 1 }
                 add(.image, "", SourceLocator(archiveMemberPath: path),
-                    OfficeEmbeddedImages.attributes(target: path, part: "", relationID: nil, placement: "not placed on a sheet"))
+                    OfficeEmbeddedImages.attributes(target: path, part: "", relationID: nil, placement: "not placed on a sheet",
+                                                    disposition: disposition, parent: filename))
             }
         } catch {
             return Self.empty(documentID, logicalSourceID, sourceVersionID, filename, hash, [

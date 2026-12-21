@@ -2727,9 +2727,12 @@ public actor IngestCoordinator {
         tally.lastObject = processed.object
         // Attachments — each ingested with THIS message's version as parent, so the
         // version relation is recorded (atomically, in intake) even if the child parse fails.
-        if let value = processed.object.metadata[EmailLoader.attachmentURLsMetaKey],
-           case .string(let json) = value.value {
-            let attachParent = SourceParentReference(parentSourceVersionID: sourceVersionID, relation: .attachment)
+        // Format coverage D11 — the pictures inside an Office file (OfficeEmbeddedImages) are read the same way, with the
+        // relation `embedded`.
+        for (key, relation) in [(EmailLoader.attachmentURLsMetaKey, SourceRelationsRepository.Relation.attachment),
+                                (OfficeEmbeddedImages.embeddedPartURLsMetaKey, .embedded)] {
+            guard let value = processed.object.metadata[key], case .string(let json) = value.value else { continue }
+            let attachParent = SourceParentReference(parentSourceVersionID: sourceVersionID, relation: relation)
             for attachmentURL in EmailLoader.decodeAttachmentURLs(from: json) {
                 // P1.2 (F-4) — an email ATTACHMENT that fails to ingest
                 // was silently absent, indistinguishable from an email
@@ -2737,7 +2740,7 @@ public actor IngestCoordinator {
                 // must not fail the email) but recorded.
                 do {
                     let attachmentResult = try await runIngest(fileAt: attachmentURL, parentVersion: attachParent)
-                    await sourceRelations?.record(parent: fileRecord.id, child: attachmentResult.fileRecord.id, relation: .attachment)
+                    await sourceRelations?.record(parent: fileRecord.id, child: attachmentResult.fileRecord.id, relation: relation)
                     tally.chunks += attachmentResult.chunkCount; tally.entities += attachmentResult.entityCount; tally.events += attachmentResult.eventCount
                     tally.note(attachmentResult.invalidations)
                 } catch {

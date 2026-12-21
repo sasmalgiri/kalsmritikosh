@@ -119,7 +119,8 @@ public nonisolated struct PresentationLoader: Ingestor {
                 "slideCount": AnyCodable(.int(Int64(slideNames.count))),
                 "slidesWithNotes": AnyCodable(.int(Int64(slidesWithNotes))),
                 "binarySize": AnyCodable(.int(size))
-            ]
+            ].merging(OfficeEmbeddedImages.stagedMetadata(zip: zip, entries: entries, mediaPrefix: "ppt/media/",
+                                                          parent: url.lastPathComponent)) { a, _ in a }   // D11 — the pictures inside
         )
     }
 

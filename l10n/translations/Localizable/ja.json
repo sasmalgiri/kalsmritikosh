@@ -7260,5 +7260,9 @@
  "Enter the archive's password to read the files inside it, or ask for an unprotected copy.": "アーカイブのパスワードを入力して中のファイルを読み取るか、保護されていないコピーを依頼してください。",
  "Inside %@: it needs a password, so it was not read.": "%@ の中：パスワードが必要なため読み取られていません。",
  "it is password-protected inside %@": "%@ の中でパスワードで保護されています",
- "This app cannot open password-protected files inside a ZIP archive. Ask whoever supplied it for an unprotected copy and add it.": "このアプリは ZIP アーカイブ内のパスワード保護されたファイルを開けません。提供者に保護されていないコピーを依頼して追加してください。"
+ "This app cannot open password-protected files inside a ZIP archive. Ask whoever supplied it for an unprotected copy and add it.": "このアプリは ZIP アーカイブ内のパスワード保護されたファイルを開けません。提供者に保護されていないコピーを依頼して追加してください。",
+ "1 picture inside was not read": "中の画像 1 件は読み取られていません",
+ "%lld pictures inside were not read": "中の画像 %lld 件は読み取られていません",
+ "1 attachment was not read": "添付ファイル 1 件は読み取られていません",
+ "%lld attachments were not read": "添付ファイル %lld 件は読み取られていません"
 }

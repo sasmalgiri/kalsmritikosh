@@ -8,8 +8,22 @@
 //  and picture, sheet and anchor cell) and marked UNEXAMINED — their content has not been read, and the document says
 //  so — rather than counted as covered. Pure OOXML relationship parsing; no third-party code.
 //
+//  Format coverage D11 (2026-12-21) — the pictures are now READ. Each picture file in the package's media folder
+//  (word/media, xl/media, ppt/media) that text recognition can read is taken out by the content loader and read as its
+//  own document, with the Office file as its parent (relation `embedded`, like an email's attachment): the same picture
+//  reader as a scan or photo (Vision, in the case's reading languages, the wrong-language re-read, the size policy with
+//  "Read anyway", the page account), and its recognised lines go to "Scan readings to check". One `plan` decides, for the
+//  loader and the structural parser alike (same bytes, same answer), which pictures are read: a picture text recognition
+//  cannot read (EMF, WMF, SVG, bytes no picture decoder opens), and every picture past the first `maxPicturesRead`, stays
+//  unexamined and is counted as "not read"; a tiny decorative one (below the size read automatically: a logo, a bullet)
+//  is not taken out and is recorded as skipped for its size.
+//
 
 import Foundation
+import os
+#if canImport(ImageIO)
+import ImageIO
+#endif
 
 nonisolated enum OfficeEmbeddedImages {
     /// The attribute naming whether an embedded image's content was read.
@@ -86,6 +100,155 @@ nonisolated enum OfficeEmbeddedImages {
         return ids
     }
 
+    // MARK: - D11: which pictures are read
+
+    /// An embedded picture read as its own document.
+    static let readAsOwnDocument = "readAsOwnDocument"
+    /// An embedded picture below the size read automatically (not taken out; a decorative logo or bullet).
+    static let skippedTooSmall = "skippedTooSmall"
+    /// Why an unexamined picture was not read (`notReadReason`).
+    static let notReadReasonKey = "notReadReason"
+    /// The name of the document a picture was read as (`readAs`).
+    static let readAsKey = "readAs"
+    /// Picture kinds text recognition reads (the image reader's formats).
+    static let readableExtensions: Set<String> = ["png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff", "heic", "webp"]
+    /// At most this many pictures of one file are read (the rest stay unexamined, counted as not read).
+    static let maxPicturesRead = 40
+    /// A picture larger than this is not taken out (counted as not read).
+    static let maxPictureBytes = 50_000_000
+
+    /// What becomes of one picture file of the package.
+    enum Disposition: Equatable, Sendable {
+        /// Read as its own document, the `n`th picture read (1-based).
+        case read(Int)
+        /// Below the size read automatically.
+        case tooSmall
+        /// Not read: a kind text recognition does not read, bytes no picture decoder opens, too large, or past the limit.
+        case notRead(reason: String)
+
+        static let kindNotRead = "kindNotRead"
+        static let couldNotOpen = "couldNotOpen"
+        static let tooLarge = "tooLarge"
+        static let overLimit = "overLimit"
+    }
+
+    /// The picture files of a package (entries under `mediaPrefix` that are pictures), sorted.
+    static func mediaPictures(entries: [String], mediaPrefix: String) -> [String] {
+        Array(Set(entries.filter { $0.hasPrefix(mediaPrefix) && !$0.hasSuffix("/") && mime($0).hasPrefix("image/") })).sorted()
+    }
+
+    /// The disposition of every picture file (`pictures`, sorted), deterministic for the same bytes. `size` gives an
+    /// entry's uncompressed size (nil: unknown); `read` its bytes.
+    static func plan(pictures: [String], size: (String) -> Int?, read: (String) throws -> Data) -> [String: Disposition] {
+        var out: [String: Disposition] = [:]
+        var n = 0
+        for path in pictures.sorted() {
+            guard readableExtensions.contains((path as NSString).pathExtension.lowercased()) else {
+                out[path] = .notRead(reason: Disposition.kindNotRead); continue
+            }
+            if let bytes = size(path), bytes > maxPictureBytes { out[path] = .notRead(reason: Disposition.tooLarge); continue }
+            guard n < maxPicturesRead else { out[path] = .notRead(reason: Disposition.overLimit); continue }
+            let data: Data
+            do { data = try read(path) } catch {
+                KalsmritikoshLog.ingestion.error("An embedded picture could not be taken out: \(String(describing: error), privacy: .public)")
+                out[path] = .notRead(reason: Disposition.couldNotOpen); continue
+            }
+            guard let (w, h) = pixelSize(data) else { out[path] = .notRead(reason: Disposition.couldNotOpen); continue }
+            if ImageOCRPolicy.tooSmall(width: w, height: h) { out[path] = .tooSmall; continue }
+            n += 1
+            out[path] = .read(n)
+        }
+        return out
+    }
+
+    /// A picture's pixel size from its header (nil: no picture decoder opens it).
+    static func pixelSize(_ data: Data) -> (Int, Int)? {
+        #if canImport(ImageIO)
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil), CGImageSourceGetCount(source) > 0,
+              let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any],
+              let w = props[kCGImagePropertyPixelWidth as String] as? Int,
+              let h = props[kCGImagePropertyPixelHeight as String] as? Int else { return nil }
+        return (w, h)
+        #else
+        return nil
+        #endif
+    }
+
+    /// The name of the document the `n`th read picture becomes ("letter.docx picture 1.png").
+    static func childFilename(parent: String, index: Int, path: String) -> String {
+        let ext = (path as NSString).pathExtension.lowercased()
+        return SafeFilename.sanitize("\(parent) picture \(index).\(ext.isEmpty ? "png" : ext)")
+    }
+
+    /// The content loader's part: take out the pictures the plan reads into a fresh staging folder; their URLs, in
+    /// plan order, go under `embeddedPartURLsMetaKey` (the ingest reads each as a child document).
+    static func stagePictures(zip: ZIPReader, entries: [ZIPEntry], mediaPrefix: String, parent: String) -> [URL] {
+        let sizes = Dictionary(entries.map { ($0.name, $0.uncompressedSize) }) { a, _ in a }
+        let plan = plan(pictures: mediaPictures(entries: entries.map(\.name), mediaPrefix: mediaPrefix),
+                        size: { sizes[$0] }, read: { try zip.read($0) })
+        let reads = plan.compactMap { path, d -> (Int, String)? in if case .read(let n) = d { return (n, path) }; return nil }.sorted { $0.0 < $1.0 }
+        guard !reads.isEmpty else { return [] }
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("kalsmritikosh-embedded-pictures", isDirectory: true)
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        do { try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) } catch {
+            KalsmritikoshLog.ingestion.error("Embedded pictures folder could not be made: \(error.localizedDescription, privacy: .public)")
+            return []
+        }
+        var urls: [URL] = []
+        for (n, path) in reads {
+            let url = dir.appendingPathComponent(childFilename(parent: parent, index: n, path: path))
+            do { try zip.read(path).write(to: url, options: .atomic); urls.append(url) } catch {
+                KalsmritikoshLog.ingestion.error("An embedded picture could not be staged: \(String(describing: error), privacy: .public)")
+            }
+        }
+        return urls
+    }
+
+    /// The content loader's metadata for the pictures it staged (empty when none).
+    static func stagedMetadata(zip: ZIPReader, entries: [ZIPEntry], mediaPrefix: String, parent: String) -> [String: AnyCodable] {
+        guard let json = EmailLoader.encodeAttachmentURLs(stagePictures(zip: zip, entries: entries, mediaPrefix: mediaPrefix, parent: parent))
+        else { return [:] }
+        return [embeddedPartURLsMetaKey: AnyCodable(.string(json))]
+    }
+
+    /// Metadata key under which a content loader lists the embedded parts it staged (read as child documents with the
+    /// relation `embedded`).
+    static let embeddedPartURLsMetaKey = "d11_embeddedPartURLs"
+
+    /// The attributes an embedded picture's block carries: unexamined (not read, with the reason), read as its own
+    /// document (with that document's name), or skipped for its size.
+    static func attributes(target: String, part: String, relationID: String?, placement: String,
+                           disposition: Disposition?, parent: String) -> [String: AnyCodable] {
+        var a = attributes(target: target, part: part, relationID: relationID, placement: placement)
+        switch disposition {
+        case .read(let n)?:
+            a[examinationKey] = AnyCodable(.string(readAsOwnDocument))
+            a[readAsKey] = AnyCodable(.string(childFilename(parent: parent, index: n, path: target)))
+        case .tooSmall?:
+            a[examinationKey] = AnyCodable(.string(skippedTooSmall))
+        case .notRead(let reason)?:
+            a[notReadReasonKey] = AnyCodable(.string(reason))
+        case nil:
+            a[notReadReasonKey] = AnyCodable(.string(target.isEmpty ? Disposition.couldNotOpen : Disposition.kindNotRead))
+        }
+        return a
+    }
+
+    /// Whether a picture with this disposition stays unexamined (not read): no disposition (not in the media folder) or
+    /// not read.
+    static func countsAsNotRead(_ d: Disposition?) -> Bool {
+        switch d {
+        case .read?, .tooSmall?: return false
+        case .notRead?, nil: return true
+        }
+    }
+
+    /// Whether a picture block counts as "not read" (unexamined).
+    static func isUnexamined(_ attributes: [String: AnyCodable]) -> Bool {
+        attributes[examinationKey] == AnyCodable(.string(unexamined))
+    }
+
     /// The attributes an unexamined image block carries.
     static func attributes(target: String, part: String, relationID: String?, placement: String) -> [String: AnyCodable] {
         var a: [String: AnyCodable] = [
@@ -125,6 +288,6 @@ nonisolated enum OfficeEmbeddedImages {
         guard total > 0 else { return nil }
         let noun = total == 1 ? "1 embedded picture was" : "\(total) embedded pictures were"
         return ParserWarning(severity: bodyCount > 0 ? .warning : .info, code: "\(prefix).embedded_images_unexamined",
-                             message: "\(noun) not examined: their content has not been read. Open the original to look at them.")
+                             message: "\(noun) not read (a kind of picture this app does not read, or more pictures than are read per file). Open the original to look at them.")
     }
 }

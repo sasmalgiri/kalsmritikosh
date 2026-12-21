@@ -16,7 +16,9 @@ public nonisolated struct DocxStructuralParser: StructuralParser {
     public nonisolated var supportedTypes: Set<SourceType> { [.docx] }
     public nonisolated var parserName: String { "docx-ooxml" }
     /// "2" — W3 (2026-12-18): embedded pictures inventoried, marked unexamined.
-    public nonisolated var parserVersion: String { "2" }
+    /// "3" — format coverage D11 (2026-12-21): embedded pictures are read as their own documents (the loader takes them
+    /// out, OfficeEmbeddedImages.plan); only those not read stay unexamined. A .docx read before is read again once.
+    public nonisolated var parserVersion: String { "3" }
 
     public nonisolated init() {}
 
@@ -44,11 +46,16 @@ public nonisolated struct DocxStructuralParser: StructuralParser {
         // W3 (2026-12-18) — embedded pictures: raw block index → (part, relationship id, resolved package path).
         var pictures: [Int: (part: String, relationID: String, target: String?)] = [:]
         var entryNames: [String] = []
+        var picturePlan: [String: OfficeEmbeddedImages.Disposition] = [:]
 
         do {
             let zip = try ZIPReader(url: tmp)
             let entries = try zip.entries()
             entryNames = entries.map(\.name)
+            // D11 — which pictures are read as their own documents (the same plan the content loader stages).
+            let sizes = Dictionary(entries.map { ($0.name, $0.uncompressedSize) }) { a, _ in a }
+            picturePlan = OfficeEmbeddedImages.plan(pictures: OfficeEmbeddedImages.mediaPictures(entries: entryNames, mediaPrefix: "word/media/"),
+                                                    size: { sizes[$0] }, read: { try zip.read($0) })
             let parts = entries.map(\.name).filter { name in
                 name == "word/document.xml" ||
                 name.hasPrefix("word/header") || name.hasPrefix("word/footer") ||
@@ -103,16 +110,18 @@ public nonisolated struct DocxStructuralParser: StructuralParser {
             if kind == .documentTitle {
                 if sawTitle { kind = .sectionHeading } else { sawTitle = true }
             }
-            // W3 — an embedded picture: listed where it sits, its content marked unexamined (not read).
+            // W3 — an embedded picture: listed where it sits; D11 — read as its own document, or marked unexamined.
             if kind == .image, let picture = pictures[i] {
-                if rb.boilerplate { decorativePictures += 1 } else { bodyPictures += 1 }
+                let disposition = picture.target.flatMap { picturePlan[$0] }
+                if OfficeEmbeddedImages.countsAsNotRead(disposition) { if rb.boilerplate { decorativePictures += 1 } else { bodyPictures += 1 } }
                 if let t = picture.target { placed.insert(t) }
                 blocks.append(EvidenceBlock(
                     documentID: documentID, sourceVersionID: sourceVersionID, ordinal: i, kind: .image, rawText: "",
                     locator: SourceLocator(sectionPath: rb.section.isEmpty ? nil : rb.section, paragraphIndex: i),
                     extractionMethod: .native, extractionConfidence: 1.0,
                     attributes: OfficeEmbeddedImages.attributes(target: picture.target ?? "", part: picture.part, relationID: picture.relationID,
-                                                                placement: rb.boilerplate ? "page header or footer" : "paragraph \(i)")
+                                                                placement: rb.boilerplate ? "page header or footer" : "paragraph \(i)",
+                                                                disposition: disposition, parent: filename)
                 ))
                 continue
             }
@@ -132,11 +141,13 @@ public nonisolated struct DocxStructuralParser: StructuralParser {
         // W3 — media in the package no picture places is listed too (unexamined, placement unknown).
         var ordinal = blocks.count
         for path in OfficeEmbeddedImages.unplacedMedia(entries: entryNames, mediaPrefix: "word/media/", placed: placed) {
-            bodyPictures += 1
+            let disposition = picturePlan[path]
+            if OfficeEmbeddedImages.countsAsNotRead(disposition) { bodyPictures += 1 }
             blocks.append(EvidenceBlock(
                 documentID: documentID, sourceVersionID: sourceVersionID, ordinal: ordinal, kind: .image, rawText: "",
                 locator: SourceLocator(archiveMemberPath: path), extractionMethod: .native,
-                attributes: OfficeEmbeddedImages.attributes(target: path, part: "", relationID: nil, placement: "not placed in the document")))
+                attributes: OfficeEmbeddedImages.attributes(target: path, part: "", relationID: nil, placement: "not placed in the document",
+                                                            disposition: disposition, parent: filename)))
             ordinal += 1
         }
         if let w = OfficeEmbeddedImages.warning(prefix: "docx", bodyCount: bodyPictures, decorativeCount: decorativePictures) { warnings.append(w) }

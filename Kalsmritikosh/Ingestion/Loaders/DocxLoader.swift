@@ -79,16 +79,20 @@ public nonisolated struct DocxLoader: Ingestor {
         let content = pieces.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
         if content.isEmpty { throw IngestorError.empty(url) }
 
+        var metadata: [String: AnyCodable] = [
+            "filename": AnyCodable(.string(url.lastPathComponent)),
+            "loader": AnyCodable(.string("docx-ooxml")),
+            "binarySize": AnyCodable(.int(size)),
+            "partsParsed": AnyCodable(.int(Int64(candidates.count)))
+        ]
+        // Format coverage D11 — the pictures inside, taken out to be read as their own documents.
+        metadata.merge(OfficeEmbeddedImages.stagedMetadata(zip: zip, entries: entries, mediaPrefix: "word/media/",
+                                                           parent: url.lastPathComponent)) { a, _ in a }
         return KnowledgeObject(
             sourceFile: url,
             sourceType: .docx,
             content: content,
-            metadata: [
-                "filename": AnyCodable(.string(url.lastPathComponent)),
-                "loader": AnyCodable(.string("docx-ooxml")),
-                "binarySize": AnyCodable(.int(size)),
-                "partsParsed": AnyCodable(.int(Int64(candidates.count)))
-            ]
+            metadata: metadata
         )
     }
 

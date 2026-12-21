@@ -559,10 +559,13 @@ struct OCRAcceptancePackTests {
         OCRPack.verdict([
             ("paragraph 'Fictional payment review' read", OCRPack.contains(row.nativeText, "Fictional payment review")),
             ("embedded picture listed with its place", images.count == 1 && images.first?.locator.paragraphIndex != nil && attr(images[0], "target") == "word/media/image1.png"),
-            ("picture marked unexamined (not counted as read)", images.first.flatMap { attr($0, "examination") } == "unexamined"),
-            ("the heading alone is not 'complete'", doc.extractionStatus == .partial && doc.warnings.contains { $0.code == "docx.embedded_images_unexamined" })
+            // Format coverage D11 (2026-12-21): the picture is taken out by the loader and read as its own document.
+            ("picture read as its own document", images.first.flatMap { attr($0, "examination") } == OfficeEmbeddedImages.readAsOwnDocument
+                && images.first.flatMap { attr($0, "readAs") } == "\(name) picture 1.png"),
+            ("the loader takes the picture out to be read", ko.metadata[OfficeEmbeddedImages.embeddedPartURLsMetaKey] != nil),
+            ("no picture left unexamined", doc.extractionStatus == .complete && !doc.warnings.contains { $0.code == "docx.embedded_images_unexamined" })
         ], into: &row)
-        row.notes = "Expected (task): listed unexamined, or read with a locator. The picture's own content (R-928) is readable when read as a picture."
+        row.notes = "Expected (task): listed unexamined, or read with a locator. D11: the picture is read as its own document (child of the Word file)."
         OCRPack.record(row)
     }
 

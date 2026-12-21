@@ -7680,5 +7680,9 @@
  "Enter the archive's password to read the files inside it, or ask for an unprotected copy.": "Inserisci la password dell’archivio per leggerne i file, o chiedi una copia non protetta.",
  "Inside %@: it needs a password, so it was not read.": "In %@: serve una password, quindi non è stato letto.",
  "it is password-protected inside %@": "è protetto da password in %@",
- "This app cannot open password-protected files inside a ZIP archive. Ask whoever supplied it for an unprotected copy and add it.": "Questa app non può aprire file protetti da password in un archivio ZIP. Chiedi una copia non protetta a chi l’ha fornito e aggiungila."
+ "This app cannot open password-protected files inside a ZIP archive. Ask whoever supplied it for an unprotected copy and add it.": "Questa app non può aprire file protetti da password in un archivio ZIP. Chiedi una copia non protetta a chi l’ha fornito e aggiungila.",
+ "1 picture inside was not read": "1 immagine all’interno non è stata letta",
+ "%lld pictures inside were not read": "%lld immagini all’interno non sono state lette",
+ "1 attachment was not read": "1 allegato non è stato letto",
+ "%lld attachments were not read": "%lld allegati non sono stati letti"
 }

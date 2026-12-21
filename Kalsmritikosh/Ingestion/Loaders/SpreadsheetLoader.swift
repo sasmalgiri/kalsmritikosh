@@ -141,7 +141,8 @@ public nonisolated struct SpreadsheetLoader: Ingestor {
                 "filename": AnyCodable(.string(url.lastPathComponent)),
                 "loader": AnyCodable(.string("xlsx-ooxml-v3")),
                 "sheetCount": AnyCodable(.int(Int64(sheets.count)))
-            ]
+            ].merging(OfficeEmbeddedImages.stagedMetadata(zip: zip, entries: entries, mediaPrefix: "xl/media/",
+                                                          parent: url.lastPathComponent)) { a, _ in a }   // D11 — the pictures inside
         )
     }
 

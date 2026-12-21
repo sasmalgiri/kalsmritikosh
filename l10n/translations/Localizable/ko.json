@@ -7260,5 +7260,9 @@
  "Enter the archive's password to read the files inside it, or ask for an unprotected copy.": "안의 파일을 읽으려면 압축 파일의 암호를 입력하거나 보호되지 않은 사본을 요청하십시오.",
  "Inside %@: it needs a password, so it was not read.": "%@ 안: 암호가 필요해 읽지 못했습니다.",
  "it is password-protected inside %@": "%@ 안에서 암호로 보호되어 있음",
- "This app cannot open password-protected files inside a ZIP archive. Ask whoever supplied it for an unprotected copy and add it.": "이 앱은 ZIP 압축 파일 안의 암호로 보호된 파일을 열 수 없습니다. 제공한 사람에게 보호되지 않은 사본을 요청해 추가하십시오."
+ "This app cannot open password-protected files inside a ZIP archive. Ask whoever supplied it for an unprotected copy and add it.": "이 앱은 ZIP 압축 파일 안의 암호로 보호된 파일을 열 수 없습니다. 제공한 사람에게 보호되지 않은 사본을 요청해 추가하십시오.",
+ "1 picture inside was not read": "안에 있는 그림 1개를 읽지 못했습니다",
+ "%lld pictures inside were not read": "안에 있는 그림 %lld개를 읽지 못했습니다",
+ "1 attachment was not read": "첨부 파일 1개를 읽지 못했습니다",
+ "%lld attachments were not read": "첨부 파일 %lld개를 읽지 못했습니다"
 }

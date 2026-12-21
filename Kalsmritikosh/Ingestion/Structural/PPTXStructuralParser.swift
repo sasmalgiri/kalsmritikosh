@@ -18,7 +18,9 @@ public nonisolated struct PPTXStructuralParser: StructuralParser {
     public nonisolated var supportedTypes: Set<SourceType> { [.pptx] }
     public nonisolated var parserName: String { "pptx-ooxml" }
     /// "2" — W3 (2026-12-18): slide pictures inventoried, marked unexamined.
-    public nonisolated var parserVersion: String { "2" }
+    /// "3" — format coverage D11 (2026-12-21): slide pictures are read as their own documents (the loader takes them out,
+    /// OfficeEmbeddedImages.plan); only those not read stay unexamined. A .pptx read before is read again once.
+    public nonisolated var parserVersion: String { "3" }
 
     public nonisolated init() {}
 
@@ -54,10 +56,17 @@ public nonisolated struct PPTXStructuralParser: StructuralParser {
             ordinal += 1
         }
 
+        var picturePlan: [String: OfficeEmbeddedImages.Disposition] = [:]
+
         do {
             let zip = try ZIPReader(url: tmp)
-            let entries = try zip.entries().map(\.name)
+            let zipEntries = try zip.entries()
+            let entries = zipEntries.map(\.name)
             entryNames = entries
+            // D11 — which pictures are read as their own documents (the same plan the content loader stages).
+            let sizes = Dictionary(zipEntries.map { ($0.name, $0.uncompressedSize) }) { a, _ in a }
+            picturePlan = OfficeEmbeddedImages.plan(pictures: OfficeEmbeddedImages.mediaPictures(entries: entries, mediaPrefix: "ppt/media/"),
+                                                    size: { sizes[$0] }, read: { try zip.read($0) })
             let slidePaths = entries
                 .filter { $0.hasPrefix("ppt/slides/slide") && $0.hasSuffix(".xml") }
                 .sorted { Self.ordinal($0, "ppt/slides/slide") < Self.ordinal($1, "ppt/slides/slide") }
@@ -103,10 +112,12 @@ public nonisolated struct PPTXStructuralParser: StructuralParser {
                     for (k, rid) in pictureIDs.enumerated() {
                         let target = rels[rid].flatMap { $0.external ? nil : OfficeEmbeddedImages.resolve(target: $0.target, from: path) }
                         if let target { placed.insert(target) }
-                        pictures += 1
+                        let disposition = target.flatMap { picturePlan[$0] }
+                        if OfficeEmbeddedImages.countsAsNotRead(disposition) { pictures += 1 }
                         add(.image, "", SourceLocator(slide: slideNum, shape: "picture\(k + 1)"),
                             OfficeEmbeddedImages.attributes(target: target ?? "", part: path, relationID: rid,
-                                                            placement: "slide \(slideNum), picture \(k + 1)"))
+                                                            placement: "slide \(slideNum), picture \(k + 1)",
+                                                            disposition: disposition, parent: filename))
                     }
                 }
                 if let notes = notesBySlide[slideNum], !notes.isEmpty {
@@ -121,9 +132,11 @@ public nonisolated struct PPTXStructuralParser: StructuralParser {
 
         for path in OfficeEmbeddedImages.unplacedMedia(entries: entryNames, mediaPrefix: "ppt/media/", placed: placed)
             where OfficeEmbeddedImages.mime(path).hasPrefix("image/") {
-            pictures += 1
+            let disposition = picturePlan[path]
+            if OfficeEmbeddedImages.countsAsNotRead(disposition) { pictures += 1 }
             add(.image, "", SourceLocator(archiveMemberPath: path),
-                OfficeEmbeddedImages.attributes(target: path, part: "", relationID: nil, placement: "not placed on a slide"))
+                OfficeEmbeddedImages.attributes(target: path, part: "", relationID: nil, placement: "not placed on a slide",
+                                                disposition: disposition, parent: filename))
         }
         var warnings: [ParserWarning] = []
         if let w = OfficeEmbeddedImages.warning(prefix: "pptx", bodyCount: pictures, decorativeCount: 0) { warnings.append(w) }

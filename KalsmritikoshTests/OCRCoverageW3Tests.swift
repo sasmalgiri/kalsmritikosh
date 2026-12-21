@@ -354,7 +354,7 @@ struct OCRCoverageW3Tests {
 
     // MARK: 5. Office pictures
 
-    @Test("A picture in a Word file is listed with its place and marked unexamined")
+    @Test("A picture in a Word file is listed with its place and read as its own document (D11); an EMF stays unexamined")
     func docxPictureUnexamined() async throws {
         var z = ZIPArchiveWriter()
         z.addFile(path: "[Content_Types].xml", text: #"<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>"#)
@@ -378,12 +378,39 @@ struct OCRCoverageW3Tests {
         let images = doc.blocks.filter { $0.kind == .image }
         #expect(images.count == 1, "placed once, not again as unplaced media")
         let image = try #require(images.first)
-        if case .string(let e)? = image.attributes["examination"]?.value { #expect(e == "unexamined") } else { Issue.record("no examination mark") }
+        // Format coverage D11 (2026-12-21): the picture is read as its own document (the loader takes it out).
+        if case .string(let e)? = image.attributes["examination"]?.value { #expect(e == OfficeEmbeddedImages.readAsOwnDocument) } else { Issue.record("no examination mark") }
+        if case .string(let r)? = image.attributes["readAs"]?.value { #expect(r == "letter.docx picture 1.png") } else { Issue.record("no readAs") }
         if case .string(let t)? = image.attributes["target"]?.value { #expect(t == "word/media/image1.png") } else { Issue.record("no target") }
         #expect(image.locator.paragraphIndex != nil)
         #expect(doc.blocks.contains { $0.rawText == "Receipt attached below." })
-        #expect(doc.warnings.contains { $0.code == "docx.embedded_images_unexamined" && $0.severity == .warning })
-        #expect(doc.extractionStatus == .partial)
+        #expect(!doc.warnings.contains { $0.code == "docx.embedded_images_unexamined" })
+        #expect(doc.extractionStatus == .complete)
+
+        // The same place holding an EMF (a kind text recognition does not read): unexamined, counted, partial.
+        var e = ZIPArchiveWriter()
+        e.addFile(path: "[Content_Types].xml", text: #"<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>"#)
+        e.addFile(path: "word/document.xml", text: """
+        <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" \
+        xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" \
+        xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>\
+        <w:p><w:r><w:t>Receipt attached below.</w:t></w:r></w:p>\
+        <w:p><w:r><w:drawing><a:graphic><a:graphicData><a:blip r:embed="rId7"/></a:graphicData></a:graphic></w:drawing></w:r></w:p>\
+        </w:body></w:document>
+        """)
+        e.addFile(path: "word/_rels/document.xml.rels", text: """
+        <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\
+        <Relationship Id="rId7" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.emf"/>\
+        </Relationships>
+        """)
+        e.addFile(path: "word/media/image1.emf", data: Data(repeating: 1, count: 300))
+        let emf = try await DocxStructuralParser().parse(data: e.build(), filename: "letter.docx", type: .docx,
+                                                         logicalSourceID: UUID(), sourceVersionID: UUID())
+        let emfImage = try #require(emf.blocks.first { $0.kind == .image })
+        #expect(emfImage.attributes["examination"] == AnyCodable(.string("unexamined")))
+        #expect(emfImage.attributes["notReadReason"] == AnyCodable(.string(OfficeEmbeddedImages.Disposition.kindNotRead)))
+        #expect(emf.warnings.contains { $0.code == "docx.embedded_images_unexamined" && $0.severity == .warning })
+        #expect(emf.extractionStatus == .partial)
     }
 
     @Test("Sheet pictures are found through the drawing with their anchor cell")

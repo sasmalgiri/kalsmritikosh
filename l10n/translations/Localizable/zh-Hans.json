@@ -7260,5 +7260,9 @@
  "Enter the archive's password to read the files inside it, or ask for an unprotected copy.": "输入压缩包的密码以读取其中的文件，或索取未加密的副本。",
  "Inside %@: it needs a password, so it was not read.": "位于 %@ 中：需要密码，因此未读取。",
  "it is password-protected inside %@": "它在 %@ 中受密码保护",
- "This app cannot open password-protected files inside a ZIP archive. Ask whoever supplied it for an unprotected copy and add it.": "本应用无法打开 ZIP 压缩包中受密码保护的文件。请向提供者索取未加密的副本并添加。"
+ "This app cannot open password-protected files inside a ZIP archive. Ask whoever supplied it for an unprotected copy and add it.": "本应用无法打开 ZIP 压缩包中受密码保护的文件。请向提供者索取未加密的副本并添加。",
+ "1 picture inside was not read": "其中 1 张图片未读取",
+ "%lld pictures inside were not read": "其中 %lld 张图片未读取",
+ "1 attachment was not read": "1 个附件未读取",
+ "%lld attachments were not read": "%lld 个附件未读取"
 }

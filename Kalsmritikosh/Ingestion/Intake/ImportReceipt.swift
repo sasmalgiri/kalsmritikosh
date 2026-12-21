@@ -111,6 +111,32 @@ public nonisolated struct ImportVersionReading: Sendable, Equatable {
     public var objects = 1
     /// Format coverage D6 / D13: for an archive, what became of the files inside (read, not read, password-protected).
     public var members: ContainerReadingSummary? = nil
+    /// Format coverage D11 / D12: pictures inside the document (Word, Excel, PowerPoint) and attachments of a message that
+    /// were not read — the structural reader marked them unexamined (a kind of picture this app does not read, more than
+    /// are read per file, an attached message).
+    public var picturesNotRead = 0
+    public var attachmentsNotRead = 0
+
+    /// The plain sentence for the parts not read ("1 picture inside was not read"), nil when none.
+    public var partsNotReadLine: String? {
+        let b = L10n.bundle
+        var out: [String] = []
+        if picturesNotRead == 1 {
+            out.append(String(localized: "1 picture inside was not read", bundle: b,
+                              comment: "Import receipt: one picture inside a Word, Excel or PowerPoint file could not be read (open the original to look at it)."))
+        } else if picturesNotRead > 1 {
+            out.append(String(localized: "\(picturesNotRead) pictures inside were not read", bundle: b,
+                              comment: "Import receipt: pictures inside a Word, Excel or PowerPoint file could not be read; the argument is the count."))
+        }
+        if attachmentsNotRead == 1 {
+            out.append(String(localized: "1 attachment was not read", bundle: b,
+                              comment: "Import receipt: one attachment of an email (an attached message, or a file not stored in it) was not read."))
+        } else if attachmentsNotRead > 1 {
+            out.append(String(localized: "\(attachmentsNotRead) attachments were not read", bundle: b,
+                              comment: "Import receipt: attachments of an email were not read; the argument is the count."))
+        }
+        return out.isEmpty ? nil : out.joined(separator: "; ")
+    }
 
     public init(processingFailed: Bool = false, deferred: Bool = false, detail: String? = nil, stage: String? = nil, notRead: Bool = false,
                 pageCount: Int? = nil, attentionPages: [ImportReceiptPage] = [], objects: Int = 1) {
@@ -204,10 +230,14 @@ public nonisolated struct ImportReceipt: Sendable, Equatable, Identifiable {
             if r.notRead, r.attentionPages.isEmpty {
                 return item(.unreadable, r.detail ?? "no text was read", pages: r.pageCount, children: children)
             }
-            // A page outcome per page; the file's bucket by precedence.
-            let pageOutcomes: [ImportItemOutcome] = r.attentionPages.isEmpty ? [.fullyRead] : r.attentionPages.map { _ in .needsReview }
+            // A page outcome per page; the file's bucket by precedence. D11 / D12 — pictures or attachments inside that were
+            // not read put the file in "needs review", named.
+            let parts = r.partsNotReadLine
+            var pageOutcomes: [ImportItemOutcome] = r.attentionPages.isEmpty ? [.fullyRead] : r.attentionPages.map { _ in .needsReview }
+            if parts != nil { pageOutcomes.append(.needsReview) }
             let bucket = ImportItemOutcome.combined(pageOutcomes) ?? .fullyRead
-            return item(bucket, bucket == .fullyRead ? nil : r.detail, pages: r.pageCount, attention: r.attentionPages, children: children)
+            let reason = bucket == .fullyRead ? nil : ([r.attentionPages.isEmpty ? nil : r.detail, parts].compactMap { $0 }.joined(separator: "; "))
+            return item(bucket, reason.flatMap { $0.isEmpty ? nil : $0 }, pages: r.pageCount, attention: r.attentionPages, children: children)
         }
     }
 
@@ -270,6 +300,14 @@ public nonisolated struct ImportReceiptLoader: Sendable {
             out.pageCount = report.pageCount
             out.notRead = report.limit == .notRead
             out.members = await ContainerReadingSummary.load(database: database, sourceVersionID: version)
+            for row in try await database.query("""
+                SELECT kind, COUNT(*) FROM evidence_blocks
+                 WHERE source_version_id = ? AND superseded_by_run IS NULL AND kind IN ('image', 'attachment')
+                   AND json_extract(attributes, '$.examination') = 'unexamined'
+                 GROUP BY kind;
+                """, [.uuid(version)]) {
+                if row.string(0) == "image" { out.picturesNotRead = Int(row.int(1) ?? 0) } else { out.attachmentsNotRead = Int(row.int(1) ?? 0) }
+            }
             out.attentionPages = report.uncertainOrUnread.map {
                 ImportReceiptPage(page: $0.page, finding: $0.state == .noTextFound ? .noTextDetected : .lowCertainty)
             }
