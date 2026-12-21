@@ -2389,5 +2389,8 @@
  "map3d.setting.note.touch": "Zeigt „3D-Karte öffnen“ unter der Kartenübersicht eines Falls. Ausschalten entfernt die 3D-Karte von diesem Gerät; Übersicht und Liste bleiben.",
  "map3d.menu": "Aktionen",
  "map3d.close": "Schließen",
- "map3d.done": "Fertig"
+ "map3d.done": "Fertig",
+ "reason.readOnMac": "Diese Art von Datei wird auf dem Mac gelesen. Sie ist hier gespeichert; öffnen Sie sie auf dem Mac, um sie zu lesen, oder tippen Sie ab, was darin steht.",
+ "reason.encodingGuessed": "Die Datei gibt nicht an, wie ihre Zeichen gespeichert sind; das wurde daher ermittelt. Prüfen Sie die Zeilen mit Akzenten oder anderen Schriften am Original.",
+ "reason.attachmentsNotRead": "Die Nachricht wurde gelesen. Ihre Anhänge wurden aufgelistet, aber hier nicht gelesen; öffnen Sie sie auf dem Mac oder tippen Sie ab, was darin steht."
 }

@@ -13,11 +13,19 @@
 //
 
 import Foundation
+#if canImport(Kalsmritikosh)
+@testable import Kalsmritikosh
+#endif
 #if canImport(PDFKit)
 import PDFKit
 #endif
 import CoreGraphics
 import ImageIO
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 #if canImport(Vision)
 import Vision
 #endif
@@ -42,6 +50,14 @@ nonisolated enum CaseReadReason: String, Sendable, Codable, Equatable {
     case needsMac
     /// OCR pack 2026-12-20 (input 09): a Word file's text was read, but the pictures inside it were listed, not read.
     case picturesNotRead
+    /// Format coverage D15: a kind of file this device does not read (an older Office file, an OpenDocument file, an
+    /// e-book, an Outlook message, an archive, a database) — it is read on the Mac.
+    case readOnMac
+    /// Format coverage D15: a text file without a stated character set, decoded by a guess (Shift_JIS, Windows-1252,
+    /// UTF-16 without a mark …): its words are read, and the lines with letters outside plain ASCII are to be checked.
+    case encodingGuessed
+    /// Format coverage D15: an e-mail's own text was read; its attached files were listed, not read (the Mac reads them).
+    case attachmentsNotRead
 }
 
 /// A picture inside a document that the reader listed where it sits but did not read (its content is unexamined).
@@ -78,6 +94,8 @@ nonisolated struct CaseReadResult: Sendable, Equatable {
     var needsReview: Bool = false
     /// Pictures inside the part that were listed where they sit but not read (a Word file's embedded pictures).
     var unexaminedPictures: [CaseUnexaminedPicture] = []
+    /// Format coverage D15: the names of an e-mail's attached files, listed but not read on this device.
+    var unreadAttachments: [String] = []
 
     static func notRead(_ method: String, _ reason: CaseReadReason) -> CaseReadResult {
         CaseReadResult(method: method, status: .notRead, reason: reason, segments: [])
@@ -140,12 +158,64 @@ nonisolated struct CaseLocalReader: CaseTextReader {
             if Self.frameCount(data) > 1 { return Self.merged(await frameReadings(data, language: language, only: nil)) }
             var r = await pages.recognize(file, language: language)
             r.partPages = 1
+            // Format coverage D15 — a photo or picture read by recognition is a draft for a person to approve, exactly as a
+            // scanned PDF page read here: never case text until checked against the picture.
+            r.needsReview = !r.segments.isEmpty
             return r
         }
         // OCR pack 2026-12-20 (input 09) — a Word file: its paragraphs, each at its paragraph; its pictures listed, not read.
         if let word = CaseWordText.read(data) { return word }
-        if !data.contains(0), let text = String(data: data, encoding: .utf8) { return Self.rows(text) }
-        return .notRead("plainText", .unsupportedType)
+        // Format coverage D15 — an Excel workbook and a PowerPoint deck: their cells and slide text; their pictures listed.
+        if let office = CaseOfficeText.read(data) { return office }
+        // The kinds read only on the Mac are said plainly (as a video is), never as an unknown type.
+        if Self.readOnMac(data) { return .notRead("plainText", .readOnMac) }
+        if data.starts(with: Data("{\\rtf".utf8)) { return Self.richText(data) }
+        // An e-mail message: its headers and text, decoded; its attachments listed.
+        if let mail = CaseMailText.read(data) { return mail }
+        return Self.plainText(data)
+    }
+
+    /// Format coverage D15 — plain text in any encoding the shared decoder knows (UTF-8, UTF-16, Shift_JIS, GB 18030,
+    /// EUC-KR, Windows-1252, Latin-1). A guessed encoding is said (`encodingGuessed`) and the rows holding letters outside
+    /// ASCII — the ones a wrong guess would change — are left to be checked (the part is partly read; its text is still
+    /// case text). Bytes that decode only lossily (a binary file) are not text: "cannot be read here".
+    static func plainText(_ data: Data) -> CaseReadResult {
+        let decoded = TextEncodingDecoder.decode(data)
+        guard !decoded.isLossy else { return .notRead("plainText", .unsupportedType) }
+        let r = rows(decoded.text)
+        guard decoded.isGuessed, r.status == .read else { return r }
+        var guessed = CaseReadResult(method: r.method, status: .read, reason: .encodingGuessed, segments: r.segments)
+        guessed.unreadPages = r.segments.filter { $0.text.unicodeScalars.contains { !$0.isASCII } }.map { Int($0.start) }
+        return guessed
+    }
+
+    /// Format coverage D15 — an RTF document's text (Apple's RTF reader; RTF needs no main thread and loads nothing), one
+    /// row per non-empty line.
+    static func richText(_ data: Data) -> CaseReadResult {
+        do {
+            let text = try NSAttributedString(data: data, options: [.documentType: NSAttributedString.DocumentType.rtf],
+                                              documentAttributes: nil).string
+            let r = rows(text)
+            return CaseReadResult(method: "plainText", status: r.status, reason: r.reason, segments: r.segments)
+        } catch {
+            return .notRead("plainText", .failed)
+        }
+    }
+
+    /// Format coverage D15 — the kinds this device keeps but does not read; the Mac reads them: an older Office file or an
+    /// Outlook message (OLE2 compound file), any other ZIP package (OpenDocument, EPUB, a ZIP archive — a Word file,
+    /// workbook or deck was tried before), 7z, RAR, gzip, an SQLite database and an Outlook data file.
+    static func readOnMac(_ d: Data) -> Bool {
+        let signatures: [[UInt8]] = [
+            [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1],   // OLE2: .doc .xls .ppt .msg (and an encrypted Office file)
+            [0x50, 0x4B, 0x03, 0x04], [0x50, 0x4B, 0x05, 0x06],    // ZIP (and an empty ZIP)
+            [0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C],                  // 7z
+            [0x52, 0x61, 0x72, 0x21, 0x1A, 0x07],                  // RAR
+            [0x1F, 0x8B],                                          // gzip
+            Array("SQLite format 3".utf8) + [0],
+            Array("!BDN".utf8)                                     // Outlook .pst / .ost
+        ]
+        return signatures.contains { d.starts(with: $0) }
     }
 
     /// W1: a PDF gives its own text for the pages that have it; every page with no text or suspect text is rendered here
@@ -186,6 +256,8 @@ nonisolated struct CaseLocalReader: CaseTextReader {
                 r = CaseReadResult(method: "ocr", status: read.status, reason: read.reason,
                                    segments: read.segments.map { CaseReadSegment(locator: .page, start: Double(n), end: Double(n), text: $0.text) })
                 r.uncertain = read.uncertain
+                // D15 — each frame read by recognition is a draft for a person, as a scanned PDF page is.
+                r.needsReview = !r.segments.isEmpty
             } else {
                 r = .notRead("ocr", .failed)
             }
@@ -220,6 +292,7 @@ nonisolated struct CaseLocalReader: CaseTextReader {
         let status: CaseReadStatus = segments.isEmpty ? .notRead : (allRead ? .read : .partlyRead)
         let reason = allRead ? nil : (results.first { $0.status != .read }?.reason ?? .noTextFound)
         var r = CaseReadResult(method: "ocr", status: status, reason: reason, segments: segments)
+        r.needsReview = results.contains { $0.needsReview } && !segments.isEmpty
         r.unreadPages = unread
         r.partPages = results.compactMap(\.partPages).max()
         var offset = 0
@@ -371,7 +444,12 @@ nonisolated struct CaseLocalReader: CaseTextReader {
         // OCR pack 2026-12-20 (input 08) — TIFF, little-endian "II*\0" or big-endian "MM\0*" (both hold a zero byte, so
         // never plain text).
         let tiff = d.starts(with: [0x49, 0x49, 0x2A, 0x00]) || d.starts(with: [0x4D, 0x4D, 0x00, 0x2A])
-        return jpeg || png || heic || tiff
+        // Format coverage D15 — WebP ("RIFF" … "WEBP"), GIF ("GIF87a"/"GIF89a") and BMP ("BM" with a known header size);
+        // ImageIO decodes all three on iPhone, iPad and Mac.
+        let webp = d.count > 12 && d.starts(with: Array("RIFF".utf8)) && d.subdata(in: (d.startIndex + 8)..<(d.startIndex + 12)) == Data("WEBP".utf8)
+        let gif = d.starts(with: Array("GIF87a".utf8)) || d.starts(with: Array("GIF89a".utf8))
+        let bmp = d.count > 18 && d.starts(with: [0x42, 0x4D]) && [12, 40, 52, 56, 64, 108, 124].contains(Int(d[d.startIndex + 14]) | Int(d[d.startIndex + 15]) << 8)
+        return jpeg || png || heic || tiff || webp || gif || bmp
     }
 
     /// Plain text: one passage per non-empty row, located by row number.

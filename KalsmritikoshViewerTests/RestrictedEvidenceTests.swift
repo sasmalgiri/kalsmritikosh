@@ -62,6 +62,7 @@ struct RestrictedEvidenceTests {
         _ = await store.setEvidenceLanguage(scanned.id, "en", as: f.owner)
         let reader = CaseLocalReader(pages: ScriptedPages(lines: [SyncCrypto.sha256Hex(page): ["Dr Iyer: Meera's asthma worsened by damp at home"]]), speech: nil)
         _ = await store.readEvidence(scanned.id, with: reader, as: f.owner)
+        await SliceFixture.approveDrafts(store, scanned.id, as: f.owner)   // D15: a page read on the device is checked first
         let scan = try #require(await store.evidence(scanned.id, as: f.owner).value)
         #expect(scan.derivatives.contains { $0.kind == "ocrText" }, "the page text is kept as a derivative")
         let birth = try await f.source("Birth certificate — Meera", ["Meera Rao born 2015-08-12, daughter of Asha Rao"], in: c.id)

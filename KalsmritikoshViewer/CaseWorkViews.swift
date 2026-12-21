@@ -153,6 +153,9 @@ enum CasePlaceWords {
         case .awaitingReview?: return ViewerText.text("reason.awaitingReview", "A transcription waits for your check against the source; it is not case text until you approve it.")
         case .needsMac?: return ViewerText.text("reason.needsMac", "A video is read on the Mac. On this device, type what it says with its time range.")
         case .picturesNotRead?: return ViewerText.text("reason.picturesNotRead", "The file's text was read. The pictures in it were listed but not read; look at them in the original, or type what they say.")
+        case .readOnMac?: return ViewerText.text("reason.readOnMac", "This kind of file is read on the Mac. It is kept here; open it on the Mac to read it, or type what it says.")
+        case .encodingGuessed?: return ViewerText.text("reason.encodingGuessed", "The file does not say how its letters are stored, so this was worked out. Check the rows with accents or other scripts against the original.")
+        case .attachmentsNotRead?: return ViewerText.text("reason.attachmentsNotRead", "The message was read. Its attached files were listed but not read here; open them on the Mac, or type what they say.")
         case nil: return raw
         }
     }

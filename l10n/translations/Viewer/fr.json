@@ -2389,5 +2389,8 @@
  "map3d.setting.note.touch": "Affiche « Ouvrir la carte 3D » sous le résumé de carte d’un dossier. Désactivez-la pour retirer la carte 3D de cet appareil ; le résumé et sa liste restent.",
  "map3d.menu": "Actions",
  "map3d.close": "Fermer",
- "map3d.done": "OK"
+ "map3d.done": "OK",
+ "reason.readOnMac": "Ce type de fichier est lu sur le Mac. Il est conservé ici ; ouvrez-le sur le Mac pour le lire, ou saisissez ce qu'il contient.",
+ "reason.encodingGuessed": "Le fichier n'indique pas comment ses caractères sont enregistrés ; cela a donc été déduit. Vérifiez sur l'original les lignes avec des accents ou d'autres écritures.",
+ "reason.attachmentsNotRead": "Le message a été lu. Ses pièces jointes ont été listées mais pas lues ici ; ouvrez-les sur le Mac, ou saisissez ce qu'elles contiennent."
 }

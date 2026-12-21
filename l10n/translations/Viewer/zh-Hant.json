@@ -2389,5 +2389,8 @@
  "map3d.setting.note.touch": "在案件地圖摘要下方顯示「打開 3D 地圖」。關閉後會從此裝置移除 3D 地圖;摘要及其列表保留。",
  "map3d.menu": "操作",
  "map3d.close": "關閉",
- "map3d.done": "完成"
+ "map3d.done": "完成",
+ "reason.readOnMac": "此類檔案在 Mac 上讀取。它保存在這裡；請在 Mac 上打開以讀取，或輸入其中的內容。",
+ "reason.encodingGuessed": "該檔案未說明其字元的儲存方式，因此是推斷得出的。請對照原件檢查含重音符號或其他文字的列。",
+ "reason.attachmentsNotRead": "郵件已讀取。其附件已列出，但未在此讀取；請在 Mac 上打開，或輸入其中的內容。"
 }

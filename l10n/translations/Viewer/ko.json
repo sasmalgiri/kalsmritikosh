@@ -2389,5 +2389,8 @@
  "map3d.setting.note.touch": "사건 지도 요약 아래에 ‘3D 지도 열기’를 표시합니다. 끄면 이 기기에서 3D 지도가 제거되며, 요약과 목록은 그대로 남습니다.",
  "map3d.menu": "작업",
  "map3d.close": "닫기",
- "map3d.done": "완료"
+ "map3d.done": "완료",
+ "reason.readOnMac": "이 종류의 파일은 Mac에서 읽습니다. 여기에 보관되어 있으니 Mac에서 열어 읽거나 내용을 입력하세요.",
+ "reason.encodingGuessed": "파일에 문자가 저장된 방식이 적혀 있지 않아 추정했습니다. 악센트나 다른 문자가 있는 행을 원본과 대조해 확인하세요.",
+ "reason.attachmentsNotRead": "메시지를 읽었습니다. 첨부 파일은 목록에 올렸지만 여기서는 읽지 않았습니다. Mac에서 열거나 내용을 입력하세요."
 }

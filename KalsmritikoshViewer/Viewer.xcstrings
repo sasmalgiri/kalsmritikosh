@@ -171864,6 +171864,222 @@
           }
         }
       }
+    },
+    "reason.readOnMac" : {
+      "comment" : "Evidence reading / phone readers (2026-12-20)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Art von Datei wird auf dem Mac gelesen. Sie ist hier gespeichert; öffnen Sie sie auf dem Mac, um sie zu lesen, oder tippen Sie ab, was darin steht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This kind of file is read on the Mac. It is kept here; open it on the Mac to read it, or type what it says."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este tipo de archivo se lee en el Mac. Se guarda aquí; ábralo en el Mac para leerlo o escriba lo que dice."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ce type de fichier est lu sur le Mac. Il est conservé ici ; ouvrez-le sur le Mac pour le lire, ou saisissez ce qu'il contient."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इस प्रकार की फ़ाइल Mac पर पढ़ी जाती है। यह यहाँ रखी गई है; इसे पढ़ने के लिए Mac पर खोलें, या इसमें जो लिखा है उसे टाइप करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Questo tipo di file viene letto sul Mac. È conservato qui; aprilo sul Mac per leggerlo, oppure digita ciò che contiene."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この種類のファイルは Mac で読み取ります。ここには保管されています。読むには Mac で開くか、内容を入力してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 종류의 파일은 Mac에서 읽습니다. 여기에 보관되어 있으니 Mac에서 열어 읽거나 내용을 입력하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este tipo de arquivo é lido no Mac. Ele fica guardado aqui; abra-o no Mac para lê-lo ou digite o que ele diz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此类文件在 Mac 上读取。它保存在这里；请在 Mac 上打开以读取，或输入其中的内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此類檔案在 Mac 上讀取。它保存在這裡；請在 Mac 上打開以讀取，或輸入其中的內容。"
+          }
+        }
+      }
+    },
+    "reason.encodingGuessed" : {
+      "comment" : "Evidence reading / phone readers (2026-12-20)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Datei gibt nicht an, wie ihre Zeichen gespeichert sind; das wurde daher ermittelt. Prüfen Sie die Zeilen mit Akzenten oder anderen Schriften am Original."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file does not say how its letters are stored, so this was worked out. Check the rows with accents or other scripts against the original."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El archivo no indica cómo se guardan sus letras, así que se dedujo. Compruebe con el original las filas con acentos u otras escrituras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le fichier n'indique pas comment ses caractères sont enregistrés ; cela a donc été déduit. Vérifiez sur l'original les lignes avec des accents ou d'autres écritures."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "फ़ाइल यह नहीं बताती कि उसके अक्षर कैसे सहेजे गए हैं, इसलिए इसका अनुमान लगाया गया। मात्राओं या अन्य लिपियों वाली पंक्तियों को मूल से मिलाकर जाँचें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Il file non indica come sono memorizzati i suoi caratteri, quindi è stato dedotto. Controlla sull'originale le righe con accenti o altre scritture."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このファイルは文字の保存方式を示していないため、推定しました。アクセント記号や他の文字を含む行を原本と照らして確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "파일에 문자가 저장된 방식이 적혀 있지 않아 추정했습니다. 악센트나 다른 문자가 있는 행을 원본과 대조해 확인하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O arquivo não informa como suas letras estão gravadas, então isso foi deduzido. Confira no original as linhas com acentos ou outras escritas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "该文件未说明其字符的存储方式，因此是推断得出的。请对照原件检查含重音符号或其他文字的行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "該檔案未說明其字元的儲存方式，因此是推斷得出的。請對照原件檢查含重音符號或其他文字的列。"
+          }
+        }
+      }
+    },
+    "reason.attachmentsNotRead" : {
+      "comment" : "Evidence reading / phone readers (2026-12-20)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Nachricht wurde gelesen. Ihre Anhänge wurden aufgelistet, aber hier nicht gelesen; öffnen Sie sie auf dem Mac oder tippen Sie ab, was darin steht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The message was read. Its attached files were listed but not read here; open them on the Mac, or type what they say."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se leyó el mensaje. Sus archivos adjuntos se enumeraron, pero no se leyeron aquí; ábralos en el Mac o escriba lo que dicen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le message a été lu. Ses pièces jointes ont été listées mais pas lues ici ; ouvrez-les sur le Mac, ou saisissez ce qu'elles contiennent."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "संदेश पढ़ा गया। उसकी संलग्न फ़ाइलें सूचीबद्ध की गईं, पर यहाँ पढ़ी नहीं गईं; उन्हें Mac पर खोलें, या उनमें जो लिखा है उसे टाइप करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Il messaggio è stato letto. I suoi allegati sono stati elencati ma non letti qui; aprili sul Mac, oppure digita ciò che contengono."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "メッセージは読み取りました。添付ファイルは一覧にしましたが、ここでは読み取っていません。Mac で開くか、内容を入力してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "메시지를 읽었습니다. 첨부 파일은 목록에 올렸지만 여기서는 읽지 않았습니다. Mac에서 열거나 내용을 입력하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A mensagem foi lida. Os arquivos anexos foram listados, mas não lidos aqui; abra-os no Mac ou digite o que eles dizem."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "邮件已读取。其附件已列出，但未在此读取；请在 Mac 上打开，或输入其中的内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "郵件已讀取。其附件已列出，但未在此讀取；請在 Mac 上打開，或輸入其中的內容。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

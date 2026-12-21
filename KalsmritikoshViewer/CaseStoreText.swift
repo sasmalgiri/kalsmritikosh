@@ -291,6 +291,9 @@ extension CaseStore {
             for result in results {
                 let stored: CaseOutcome<Void>
                 if result.needsReview, !result.segments.isEmpty {
+                    // The machine's reading is kept as an encrypted derivative of the part (as a reading that needs no
+                    // approval is), so a picture read here keeps its OCR text even before a person checks it (D15).
+                    _ = keepMachineText(result, evidenceID: evidenceID, part: p, actor: actor, at: date)
                     stored = storeMachineDraft(result, evidenceID: evidenceID, caseID: prepared.caseID, version: prepared.version, part: p,
                                                language: prepared.language, actor: actor, at: date)
                 } else {
@@ -338,19 +341,22 @@ extension CaseStore {
         }
     }
 
+    /// OCR text and transcripts are also kept as encrypted derivatives of the exact source part (nil: not a machine
+    /// reading, nothing read, or the derivative could not be kept).
+    private func keepMachineText(_ result: CaseReadResult, evidenceID: UUID, part: (part: Int, rowID: UUID, sha: String, object: String),
+                                 actor: CaseActor, at date: Date) -> UUID? {
+        guard ["ocr", "speech"].contains(result.method), !result.segments.isEmpty else { return nil }
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("case-derived-\(UUID().uuidString).txt")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let body = result.segments.map(\.text).joined(separator: "\n")
+        guard (try? Data(body.utf8).write(to: file)) != nil else { return nil }
+        return addDerivative(result.method == "ocr" ? "ocrText" : "transcript", from: file, of: evidenceID,
+                             sourceVersionID: part.rowID, as: actor, at: date).value?.id
+    }
+
     private func storeText(_ result: CaseReadResult, evidenceID: UUID, caseID: UUID, version: Int, part: (part: Int, rowID: UUID, sha: String, object: String),
                            language: String, actor: CaseActor, at date: Date) -> CaseOutcome<Void> {
-        // OCR text and transcripts are also kept as encrypted derivatives of the exact source part.
-        var derivativeID: UUID?
-        if ["ocr", "speech"].contains(result.method), !result.segments.isEmpty {
-            let file = FileManager.default.temporaryDirectory.appendingPathComponent("case-derived-\(UUID().uuidString).txt")
-            defer { try? FileManager.default.removeItem(at: file) }
-            let body = result.segments.map(\.text).joined(separator: "\n")
-            if (try? Data(body.utf8).write(to: file)) != nil {
-                derivativeID = addDerivative(result.method == "ocr" ? "ocrText" : "transcript", from: file, of: evidenceID,
-                                             sourceVersionID: part.rowID, as: actor, at: date).value?.id
-            }
-        }
+        let derivativeID = keepMachineText(result, evidenceID: evidenceID, part: part, actor: actor, at: date)
         return outcome(evidenceID.uuidString) {
             let role = try require(.work, actor, caseID)
             let db = try ledger()

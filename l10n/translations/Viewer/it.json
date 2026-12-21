@@ -2389,5 +2389,8 @@
  "map3d.setting.note.touch": "Mostra «Apri mappa 3D» sotto il riepilogo della mappa di un caso. Disattivala per rimuovere la mappa 3D da questo dispositivo; il riepilogo e il suo elenco restano.",
  "map3d.menu": "Azioni",
  "map3d.close": "Chiudi",
- "map3d.done": "Fine"
+ "map3d.done": "Fine",
+ "reason.readOnMac": "Questo tipo di file viene letto sul Mac. È conservato qui; aprilo sul Mac per leggerlo, oppure digita ciò che contiene.",
+ "reason.encodingGuessed": "Il file non indica come sono memorizzati i suoi caratteri, quindi è stato dedotto. Controlla sull'originale le righe con accenti o altre scritture.",
+ "reason.attachmentsNotRead": "Il messaggio è stato letto. I suoi allegati sono stati elencati ma non letti qui; aprili sul Mac, oppure digita ciò che contengono."
 }

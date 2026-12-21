@@ -2389,5 +2389,8 @@
  "map3d.setting.note.touch": "Mostra “Abrir mapa 3D” abaixo do resumo do mapa de um caso. Desative para remover o mapa 3D deste dispositivo; o resumo e sua lista permanecem.",
  "map3d.menu": "Ações",
  "map3d.close": "Fechar",
- "map3d.done": "OK"
+ "map3d.done": "OK",
+ "reason.readOnMac": "Este tipo de arquivo é lido no Mac. Ele fica guardado aqui; abra-o no Mac para lê-lo ou digite o que ele diz.",
+ "reason.encodingGuessed": "O arquivo não informa como suas letras estão gravadas, então isso foi deduzido. Confira no original as linhas com acentos ou outras escritas.",
+ "reason.attachmentsNotRead": "A mensagem foi lida. Os arquivos anexos foram listados, mas não lidos aqui; abra-os no Mac ou digite o que eles dizem."
 }

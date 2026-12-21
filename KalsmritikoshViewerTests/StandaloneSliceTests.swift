@@ -43,6 +43,14 @@ nonisolated enum SliceFixture {
         return (store, root, keyring)
     }
 
+    /// Format coverage D15: a page or photo read by recognition on the device is a draft; a person approves every
+    /// transcription of the source that waits (checked against the page).
+    static func approveDrafts(_ store: CaseStore, _ evidenceID: UUID, as actor: CaseActor) async {
+        for d in await store.readingDrafts(of: evidenceID, as: actor).value ?? [] {
+            _ = await store.approveReading(d.id, digest: d.digest, operation: UUID(), as: actor)
+        }
+    }
+
     static func text(_ s: String, _ dir: URL) throws -> URL { try CaseStoreFixture.file(s, in: dir, UUID().uuidString + ".txt") }
 
     static func data(_ d: Data, _ dir: URL, _ ext: String) throws -> URL {
@@ -98,6 +106,10 @@ struct StandaloneSliceTests {
         #expect(await store.setEvidenceScope(memo.id, inScope: false, reason: "", as: asha).unavailable?.reason == .incomplete, "a reason is required")
         #expect(await store.setEvidenceScope(memo.id, inScope: false, reason: "Not about payments", as: asha).value != nil)
         for id in [scan.id, interview.id, photo.id] { _ = await store.readEvidence(id, with: reader, as: asha) }
+        // D15: the scan's pages read on the device wait for a person's check before they are case text.
+        #expect(await store.readingDrafts(of: scan.id, as: asha).value?.count == 3)
+        #expect(await store.findPassages("überweisung", in: c.id, as: asha).value?.hits.isEmpty == true, "a draft is never case text")
+        await SliceFixture.approveDrafts(store, scan.id, as: asha)
 
         let cov = try #require(await store.coverage(of: c.id, as: asha).value)
         let status = Dictionary(uniqueKeysWithValues: cov.entries.map { ($0.evidenceID, $0.status) })
@@ -151,6 +163,7 @@ struct StandaloneSliceTests {
                                                         reason: "Bank sent a corrected page 2", as: asha).value)
         #expect(rev.version == 2 && rev.flagged.count == 2)
         _ = await store.readEvidence(scan.id, with: reader, as: asha)
+        await SliceFixture.approveDrafts(store, scan.id, as: asha)
         let flags = try #require(await store.reviewFlags(in: c.id, as: asha).value)
         #expect(Set(flags.map(\.ownerID)) == [fA, conflict])
         let flagA = try #require(flags.first { $0.ownerID == fA })

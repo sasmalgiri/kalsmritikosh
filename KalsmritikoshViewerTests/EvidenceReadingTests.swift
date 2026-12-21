@@ -105,7 +105,10 @@ struct EvidenceReadingTests {
         // The same bytes read differently on the two attempts: part 1 not read, part 2 read.
         let pages = SequencedPages([.notRead("ocr", .noTextFound), ReadingFixture.ocr(["Receipt R-19 paid 5,000"])])
         _ = await f.store.setEvidenceLanguage(scan.id, "en", as: f.owner)
-        let entry = try #require(await f.store.readEvidence(scan.id, with: CaseLocalReader(pages: pages, speech: nil), as: f.owner).value)
+        _ = await f.store.readEvidence(scan.id, with: CaseLocalReader(pages: pages, speech: nil), as: f.owner)
+        // D15: part 2's reading is a draft until a person checks it; approved, it is part 2's case text alone.
+        await SliceFixture.approveDrafts(f.store, scan.id, as: f.owner)
+        let entry = try #require(await f.store.coverage(of: c.id, as: f.owner).value?.entries.first { $0.evidenceID == scan.id })
         #expect(entry.status == .partlyRead && entry.partsRead == 1 && entry.unreadParts == [1], "not 'read' for both (the old part-hash lookup)")
         let hits = try #require(await f.store.findPassages("R-19", in: c.id, as: f.owner).value?.hits)
         #expect(hits.map(\.part) == [2])
@@ -236,7 +239,8 @@ struct EvidenceReadingTests {
                                                          to: c.id, as: f.owner).value)
         let unsure = SequencedPages([ReadingFixture.ocr(["Received from A. Rao", "Rs 5,0?0"], status: .partlyRead, uncertain: [1])])
         let entry = try #require(await f.store.readEvidence(photo.id, with: CaseLocalReader(pages: unsure, speech: nil), as: f.owner, at: at(1)).value)
-        #expect(entry.status == .partlyRead && entry.reason == CaseReadReason.awaitingReview.rawValue && entry.awaitingReview == [1])
+        // D15: a photo's reading is a draft like a scanned page's: the photo is not read until a person approves it.
+        #expect(entry.status == .inaccessible && entry.reason == CaseReadReason.awaitingReview.rawValue && entry.awaitingReview == [1])
         #expect(await f.store.findPassages("Rao", in: c.id, as: f.owner).value?.hits.isEmpty == true, "partial text is not searched")
         #expect(await f.store.board(c.id, as: f.owner).value != nil)
         let drafts = try #require(await f.store.readingDrafts(of: photo.id, as: f.owner).value)
