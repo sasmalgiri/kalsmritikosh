@@ -19,14 +19,16 @@
 //    • the case intake list's stage and the unread reason (UnreadSourceReason);
 //    • the review prompt — "Scan readings to check" (ScanReadingReviewModel.load, which registers the case's machine
 //      readings exactly as the Mac review screen does).
-//  For the non-Latin scans and photos the same file is also read with the language confirmed (the remedy the app offers:
-//  the evidence language), to tell a reader limit from a language setting.
 //  The phone reader (KalsmritikoshViewer CaseLocalReader + VisionPageRecognizer, in this Mac host — not a device) reads
 //  every file too.
 //
-//  This is a MEASUREMENT suite: nothing here asserts a product outcome (the findings are the deliverable,
-//  docs/evidence/format-coverage-2026-12-21/RESULTS.md). Each row is written as JSON to build/format-corpus (or the host's
-//  temporary folder) and printed on a line starting "FMTCORPUS ". Gated on Vision answering (Vision stalls CI runners).
+//  This is a MEASUREMENT suite first (the findings are the deliverable, docs/evidence/format-coverage-2026-12-21/RESULTS.md).
+//  Each row is written as JSON to build/format-corpus (or the host's temporary folder) and printed on a line starting
+//  "FMTCORPUS ". Gated on Vision answering (Vision stalls CI runners).
+//  After the fixes of 2026-12-21 (D1–D16) each file goes into a case whose country is the file's country (the case's
+//  reading languages, D2 / D8); the non-Latin scans and photos are read a second time in a case with no country (an
+//  English Mac: the wrong-language re-read, D2 b). `FormatCorpusExpectations` then holds each fix where it is expected to
+//  hold, so a regression fails the group, while every row is still recorded first.
 //
 
 import Foundation
@@ -95,10 +97,23 @@ nonisolated struct FormatCorpusRow: Codable, Sendable {
     var reviewError: String?
     var containerMembers: [String] = []
     var allFailures: [String] = []
-    // Remedy (evidence language confirmed) for non-Latin scans
-    var remedyLanguages: [String]?
-    var remedyKeyInText: [String: Bool]?
-    var remedySample: String?
+    // After the fixes (2026-12-21): the case's country, how a failure is classified, the parts read as their own
+    // documents, the languages a reading was made in.
+    var caseCountry: String?
+    var failureKind: String?
+    var intakeRemedies: [String] = []
+    var protectedMembers: [String] = []
+    var children: [String] = []
+    var ocrLanguages: [String] = []
+    var ocrRetried = 0
+    var ocrSuspect = 0
+    var readingRoles: [String: Int] = [:]
+    var asrLanguages: [String] = []
+    var reviewWrongLanguage = 0
+    // The same file in a case with no country (an English-only Mac), for non-Latin scans and photos (D2 b)
+    var noCountryKeyInText: [String: Bool]?
+    var noCountryReviewRows: [String]?
+    var noCountrySample: String?
     // Phone reader
     var phoneKind: String?
     var phoneResults: [String] = []
@@ -214,9 +229,14 @@ struct FormatCorpusTests {
         let coordinator: IngestCoordinator
     }
 
-    /// A throwaway ledger with one workspace and one case, wired as AppState wires "Add documents…".
-    static func rig(ocr: (any OCREngine)? = nil) async throws -> Rig {
+    /// A throwaway ledger with one workspace and one case, wired as AppState wires "Add documents…". `country`, when
+    /// given, is recorded as the case's country (its reading languages come from it, D2 / D8).
+    static func rig(ocr: (any OCREngine)? = nil, country: String? = nil) async throws -> Rig {
         let f = try await CaseFileTests.fixture(title: "Format corpus case")
+        if let country {
+            _ = try await CaseContextService(database: f.db).confirmLegacy(
+                caseID: f.caseID, proposal: CaseContextProposal(personaID: "lawyer", assignmentID: "lawyer.litigation", country: country), actor: "Ada")
+        }
         let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("fmtcorpus-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let vault = EvidenceVault(root: dir.appendingPathComponent("vault", isDirectory: true))
@@ -255,11 +275,12 @@ struct FormatCorpusTests {
     }
 
     /// Take one corpus file into a case and record everything a person would be shown.
-    static func measure(_ e: FormatCorpusEntry, ocr: (any OCREngine)? = nil, timeout: Double = 420) async throws -> FormatCorpusRow {
+    static func measure(_ e: FormatCorpusEntry, ocr: (any OCREngine)? = nil, country: String? = nil, timeout: Double = 420) async throws -> FormatCorpusRow {
         let name = try #require(e.file)
         var row = FormatCorpusRow(file: name, format: e.format, country: e.countryCode, variant: e.variant,
                                   expectedOutcome: e.expectedOutcome, keys: e.expectedKeys)
-        let r = try await rig(ocr: ocr)
+        row.caseCountry = country
+        let r = try await rig(ocr: ocr, country: country)
         defer { try? FileManager.default.removeItem(at: r.dir) }
         let input = r.dir.appendingPathComponent("in", isDirectory: true)
         try FileManager.default.createDirectory(at: input, withIntermediateDirectories: true)
@@ -302,6 +323,24 @@ struct FormatCorpusTests {
         for m in try await db.query("SELECT extraction_method, COUNT(*) FROM evidence_blocks WHERE superseded_by_run IS NULL GROUP BY 1;", []) {
             row.blockMethods[m.string(0) ?? "?"] = Int(m.int(1) ?? 0)
         }
+        // D2 / D3 / D8 — what each reading was made in, re-read for a wrong language, still suspect, a broken text layer.
+        for m in try await db.query("""
+            SELECT json_extract(attributes, '$.ocrLanguages'), json_extract(attributes, '$.ocrLanguageRetried'),
+                   json_extract(attributes, '$.ocrLanguageSuspect'), json_extract(attributes, '$.readingRole'),
+                   json_extract(attributes, '$.asrLanguage')
+              FROM evidence_blocks WHERE superseded_by_run IS NULL;
+            """, []) {
+            if let l = m.string(0), !row.ocrLanguages.contains(l) { row.ocrLanguages.append(l) }
+            if (m.int(1) ?? 0) != 0 { row.ocrRetried += 1 }
+            if (m.int(2) ?? 0) != 0 { row.ocrSuspect += 1 }
+            if let role = m.string(3) { row.readingRoles[role, default: 0] += 1 }
+            if let l = m.string(4), !row.asrLanguages.contains(l) { row.asrLanguages.append(l) }
+        }
+        // D11 / D12 — the parts read as their own documents (an Office file's pictures, a message's attachments).
+        row.children = try await db.query("""
+            SELECT sv.filename, r.relation FROM source_version_relations r
+              JOIN source_versions sv ON upper(sv.id) = upper(r.child_source_version_id) ORDER BY sv.filename;
+            """, []).map { "\($0.string(0) ?? "?") (\($0.string(1) ?? "?"))" }
         let text = try await ledgerText(db)
         row.textSample = String(text.replacingOccurrences(of: "\n", with: " ⏎ ").prefix(420))
         let chunks = ChunksRepository(database: db)
@@ -333,6 +372,12 @@ struct FormatCorpusTests {
             let hasText = row.chunks > 0
             let (stage, detail) = CaseIntakeStages.stage(snapshot: snapshot, hasLedgerText: hasText)
             row.intakeStage = stage.label + (detail.map { " — \($0)" } ?? "")
+            // The case list's own line (it adds what became of the files inside an archive, D13).
+            let intake = InvestigationWorkspaceIntake(cases: r.cases, workspaces: WorkspaceRepository(database: db), coverage: CaseCoverageRepository(database: db))
+            if let entry = try? await intake.intakeList(caseID: r.caseID).first(where: { $0.sourceVersionID == root }) {
+                row.intakeStage = entry.stage.label + (entry.stageDetail.map { " — \($0)" } ?? "")
+                row.intakeRemedies = entry.remedies.map { "\($0)" }
+            }
             if !hasText { row.unreadReason = UnreadSourceReason.text(snapshot: snapshot) }
             if let reading = await ImportReceiptLoader(database: db).versionReading(root) {
                 let line = IntakeBatchLine(path: url.path, state: "done", outcome: .received, channel: nil, sourceVersionID: root, intakeOutcome: nil, error: nil)
@@ -349,15 +394,20 @@ struct FormatCorpusTests {
             row.receiptReason = item.reason
             row.receiptAttentionPages = item.attentionPages.map { "p\($0.page):\($0.finding.rawValue)" }
         }
-        // Sources ▸ Needs attention (SourcesView.failedSection: recentFailures, the plain reason, Read again / Read with AI).
+        // Sources ▸ Needs attention (SourcesView.failedSection: recentFailures, the plain reason, and the remedies the view
+        // shows — SourcesView.remedies: Enter password…, Request a copy, Read again, Read with AI…).
         let failures = await IngestAttemptsRepository(database: db).recentFailures(limit: 50)
         if let f = failures.first(where: { URL(string: $0.url)?.lastPathComponent == name || $0.url.hasSuffix(name) }) {
             row.needsAttention = true
             row.needsAttentionReason = UnreadSourceReason.failureReason(stage: f.stage, detail: f.detail)
+            row.failureKind = UnreadSourceReason.failureKind(stage: f.stage, detail: f.detail).map { "\($0)" }
+            let remedies = SourcesView.remedies(f)
             var actions = ["Add Folder…"]
-            if let u = URL(string: f.url), u.isFileURL {
+            if remedies.contains(.enterPassword), f.sourceVersionID != nil { actions.append("Enter password…") }
+            if remedies.contains(.requestCopy) { actions.append("Request a copy") }
+            if let u = URL(string: f.url), u.isFileURL, remedies.contains(.readAgain) {
                 actions.append("Read again")
-                if ["pdf", "png", "jpg", "jpeg", "tif", "tiff", "heic", "gif", "bmp", "webp"].contains(u.pathExtension.lowercased()) { actions.append("Read with AI…") }
+                if remedies.contains(.readWithAI) { actions.append("Read with AI…") }
             }
             row.needsAttentionActions = actions
         } else if !failures.isEmpty {
@@ -366,6 +416,8 @@ struct FormatCorpusTests {
         row.allFailures = failures.map { "\(URL(string: $0.url)?.lastPathComponent ?? $0.url): \(UnreadSourceReason.failureReason(stage: $0.stage, detail: $0.detail)) [\(($0.detail ?? "").prefix(160))]" }
         row.containerMembers = try await db.query("SELECT member_path, disposition, COALESCE(detail,'') FROM container_members ORDER BY ordinal;", [])
             .map { "\($0.string(0) ?? "?"): \($0.string(1) ?? "?") \($0.string(2) ?? "")" }
+        // D13 — the password-protected files inside an archive that Needs attention lists.
+        row.protectedMembers = await ContainerReadingSummary.protectedMembers(database: db).map { "\($0.containerName): \($0.memberName)" }
         // "Scan readings to check" — the review screen's own load (it registers the case's machine readings first).
         let record = try await r.cases.fetch(caseID: r.caseID)
         let scope: Set<UUID>
@@ -374,7 +426,13 @@ struct FormatCorpusTests {
         let model = ScanReadingReviewModel(caseID: r.caseID, actor: "Ada", database: db, scope: { _ in scope })
         await model.load()
         row.reviewError = model.loadError
-        row.reviewRows = model.rows.map { "\($0.documentName) \($0.pageLabel) \($0.methodLabel) \($0.state)" }
+        row.reviewRows = model.rows.map { r in
+            var line = "\(r.documentName) \(r.pageLabel) \(r.methodLabel) \(r.state)"
+            if let note = r.languageNote { line += " [\(note.languages.joined(separator: ","))\(note.retried ? " re-read" : "")]" }
+            if r.possiblyWrongLanguage { line += " possibly-wrong-language" }
+            return line
+        }
+        row.reviewWrongLanguage = model.rows.filter(\.possiblyWrongLanguage).count
         return row
     }
 
@@ -409,20 +467,21 @@ struct FormatCorpusTests {
     }
 
     static func run(_ e: FormatCorpusEntry) async throws {
-        var row = try await measure(e, timeout: e.file == "US-scan-62-pages.pdf" ? 900 : 420)
+        // The case's country is the file's country (an Indian case's documents, a Japanese case's …).
+        let country = FormatCorpus.visionLanguage[e.countryCode] == nil ? nil : e.countryCode
+        var row = try await measure(e, country: country, timeout: e.file == "US-scan-62-pages.pdf" ? 900 : 420)
         await Self.phone(e, into: &row)
-        // The remedy: the evidence language confirmed, for scans and photos in a non-Latin script (and German/Portuguese).
-        let scanLike = ["images", "pdf"].contains(FormatCorpus.group(of: e)) && e.variant.range(of: "born-digital|password|cut|zero|PDF cut", options: .regularExpression) == nil
-        if scanLike, e.countryCode != "US", e.countryCode != "MIX", let lang = FormatCorpus.visionLanguage[e.countryCode],
-           row.keyInText.values.contains(false) {
-            let langs = [lang, "en-US"]
-            if let remedy = try? await measure(e, ocr: VisionOCR(recognitionLanguages: langs), timeout: 300) {
-                row.remedyLanguages = langs
-                row.remedyKeyInText = remedy.keyInText
-                row.remedySample = remedy.textSample
+        // D2 (b): a non-Latin scan or photo in a case with no country, read by an English-only Mac (the wrong-language
+        // check and re-read).
+        if FormatCorpusExpectations.nonLatinScan(e) {
+            if let bare = try? await measure(e, timeout: 300) {
+                row.noCountryKeyInText = bare.keyInText
+                row.noCountryReviewRows = bare.reviewRows
+                row.noCountrySample = bare.textSample
             }
         }
         FormatCorpus.record(row)
+        FormatCorpusExpectations.check(e, row)
     }
 
     static func runGroup(_ g: String) async throws {
@@ -460,4 +519,154 @@ struct FormatCorpusTests {
 
     @Test("Audio and video in seven languages", .enabled(if: FormatCorpus.visionReady, "Vision does not answer on this machine"))
     func media() async throws { try await Self.runGroup("media") }
+}
+
+/// The fixes of 2026-12-21 (RESULTS.md D1–D16), held per corpus file where each is expected to hold. Called after the row
+/// is recorded, so a failure still leaves the measurement behind it. Each message names the defect.
+@MainActor
+enum FormatCorpusExpectations {
+    static let nonLatinCountries: Set<String> = ["IN", "JP", "CN", "SA"]
+
+    /// A scan, photo or page picture whose key words are in a non-Latin script (D2).
+    nonisolated static func nonLatinScan(_ e: FormatCorpusEntry) -> Bool {
+        ["images", "pdf"].contains(FormatCorpus.group(of: e)) && nonLatinCountries.contains(e.countryCode)
+            && e.variant.range(of: "born-digital|password|cut|zero|mixed|page 1 born", options: .regularExpression) == nil
+            && !e.expectedKeys.isEmpty
+    }
+
+    static let internalNames = ["metadataExtraction", "textExtraction", "notStarted", "parsing blocked", "parsing partial",
+                                "transcription blocked", "transcription partial", "rawValue"]
+
+    static func check(_ e: FormatCorpusEntry, _ row: FormatCorpusRow) {
+        let name = row.file
+        let group = FormatCorpus.group(of: e)
+        let all = { (d: [String: Bool], keys: [String]) in keys.allSatisfy { d[$0] == true } }
+        let keysIn = all(row.keyInText, e.expectedKeys)
+        let ctx = "\(name): text=\(row.textSample.prefix(160)) stage=\(row.intakeStage ?? "nil") receipt=\(row.receiptOutcome ?? "nil") \(row.receiptReason ?? "")"
+
+        // D1 / D10 — WhatsApp / Signal / Slack exports read, also with one or two messages, loose or in a ZIP.
+        if ["WhatsApp Chat - Ravi Menon.txt", "_chat.txt", "BR-WhatsApp-export.zip"].contains(name) {
+            #expect(row.status != "failed" && row.thrown == nil, "D1/D10 \(ctx) thrown=\(row.thrown ?? "nil")")
+            #expect(keysIn, "D1/D10 every key read: \(ctx)")
+        }
+        // D2 (a) — a non-Latin scan or photo in a case of its country is read in its language; (b) in a case with no country
+        // the English-only reading is caught and read again.
+        if nonLatinScan(e) {
+            #expect(keysIn, "D2 (a) read in the case's language: \(row.keyInText) \(ctx)")
+            let lang = ReadingLanguages.forCountry(e.countryCode).first.map(ReadingLanguages.base) ?? "?"
+            #expect(row.ocrLanguages.contains { $0.contains("\"\(lang)") }, "D2 (a) the page records it was read in \(lang): \(row.ocrLanguages)")
+            if let bare = row.noCountryKeyInText {
+                #expect(all(bare, e.expectedKeys), "D2 (b) no country: the wrong-language reading is read again: \(bare) \(row.noCountrySample?.prefix(160) ?? "")")
+            }
+        }
+        // D3 — born-digital Hindi and Arabic PDFs with a broken text layer are read from the page picture and go to review.
+        if ["IN-native.pdf", "SA-native.pdf"].contains(name) {
+            #expect(keysIn, "D3 read from the page picture: \(row.keyInText) \(ctx)")
+            #expect(row.readingRoles["brokenTextLayer", default: 0] > 0, "D3 the native layer is marked broken: \(row.readingRoles)")
+            #expect(!row.reviewRows.isEmpty, "D3 the page reading goes to review")
+        }
+        // D4 (and D9 for UTF-16) — every key the app stored is found by keyword search, CJK words inside a sentence included.
+        for key in e.expectedKeys where row.keyInText[key] == true {
+            #expect(row.keyFTS[key] == true, "D4 stored but not found by search: \(key) in \(name)")
+        }
+        // D5 — a failure is told apart, with the remedy that can help.
+        let kinds: [String: String] = [
+            "DE-password.pdf": "passwordNeeded", "US-password.pdf": "passwordNeeded",
+            "US-password.docx": "protectedCannotOpen", "BR-password.xlsx": "protectedCannotOpen",
+            "US-truncated.pdf": "damaged", "DE-truncated.docx": "damaged", "BR-garbage.xlsx": "damaged",
+            "EMPTY-zero.pdf": "empty", "EMPTY-zero.docx": "empty", "EMPTY-zero.txt": "empty", "EMPTY-zero.jpg": "empty",
+            "MIX-unknown.xyz": "unsupported",
+        ]
+        if let kind = kinds[name] {
+            #expect(row.needsAttention, "D5/D7 listed under Needs attention: \(ctx)")
+            #expect(row.failureKind == kind, "D5/D7 \(name) is \(kind), not \(row.failureKind ?? "an ordinary failure"): \(row.needsAttentionReason ?? "")")
+            if kind == "passwordNeeded" {
+                #expect(row.needsAttentionActions.contains("Enter password…"), "D5 Enter password…: \(row.needsAttentionActions)")
+            } else {
+                #expect(row.needsAttentionActions.contains("Request a copy"), "D5 Request a copy: \(row.needsAttentionActions)")
+            }
+            #expect(!row.needsAttentionActions.contains("Read again") && !row.needsAttentionActions.contains("Read with AI…"),
+                    "D5 reading again cannot help: \(row.needsAttentionActions)")
+        }
+        // D6 — a file that was read is never "unreadable — no text was read".
+        let isMedia = group == "media" && !["mkv", "webm"].contains(e.format)
+        if ["MIX-nested.zip", "JP-archive.7z", "BR-WhatsApp-export.zip", "US-legacy.ppt", "US-events.jsonl"].contains(name) || (isMedia && row.chunks > 0) {
+            #expect(row.receiptOutcome != ImportItemOutcome.unreadable.rawValue && row.receiptOutcome != ImportItemOutcome.failed.rawValue,
+                    "D6 read, not unreadable: \(ctx)")
+        }
+        // D7 — no picture waits to be read forever; a picture skipped for its size offers Read anyway.
+        if ["US-narrow-strip.png", "US-blank-page.png"].contains(name) {
+            #expect(!(row.intakeStage ?? "").contains("waiting to be read"), "D7 a final state: \(ctx)")
+        }
+        if name == "US-narrow-strip.png" {
+            #expect(row.pageOutcomes.joined().contains("recognitionSkipped"), "D7 skipped, not 'no text': \(row.pageOutcomes)")
+            #expect((row.intakeStage ?? "").contains("Read anyway"), "D7 Read anyway: \(ctx)")
+        }
+        // D8 — a recording is transcribed in the case's language, its transcript is `asr` blocks that go to review, and
+        // transcription is no longer left blocked.
+        if isMedia && row.chunks > 0 {
+            #expect(row.blockMethods["asr", default: 0] > 0, "D8 transcript blocks: \(row.blockMethods)")
+            #expect(!row.reviewRows.isEmpty, "D8 the transcript goes to review: \(ctx)")
+            #expect((row.transcriptionState ?? "").hasPrefix("ready") || (row.transcriptionState ?? "").hasPrefix("partial"),
+                    "D8 transcription advanced: \(row.transcriptionState ?? "nil")")
+            let lang = ReadingLanguages.forCountry(e.countryCode).first.map(ReadingLanguages.base) ?? "?"
+            // D17 (open, found by this run 2026-12-21): the newer recogniser refuses a sixth language for the app ("Too
+            // many allocated locales, 5 maximum": AssetInventory reservations are never released), and the older one then
+            // transcribes in this Mac's language — so on a Mac that has already used five speech languages this can fail.
+            withKnownIssue("D17: speech locale reservations exhausted on this Mac", isIntermittent: true) {
+                #expect(row.asrLanguages.contains { ReadingLanguages.base($0) == lang }, "D8 transcribed in the case's language \(lang): \(row.asrLanguages)")
+            }
+            if !row.asrLanguages.contains(where: { ReadingLanguages.base($0) == lang }) {
+                #expect(row.reviewWrongLanguage > 0, "D8 a transcript not made in the case's language is flagged on the review row: \(row.reviewRows)")
+            }
+        }
+        if isMedia && e.countryCode == "US" {
+            #expect(keysIn, "D8 English speech still transcribed: \(ctx)")
+        }
+        // D9 — legacy encodings decoded.
+        if ["JP-register-shiftjis.csv", "DE-buchung-cp1252.csv", "SA-note-utf16.txt"].contains(name) {
+            #expect(keysIn, "D9 decoded: \(ctx)")
+            #expect(all(row.keyFTS, e.expectedKeys), "D9 found by search: \(row.keyFTS)")
+        }
+        // D11 — the picture inside a Word, Excel or PowerPoint file is read as its own document and offered for review.
+        if ["DE-word-with-picture.docx", "DE-sheet-with-picture.xlsx", "JP-slides-with-picture.pptx"].contains(name) {
+            #expect(row.keyInText["PIC-4040"] == true, "D11 the picture's text: \(ctx)")
+            #expect(row.children.contains { $0.hasSuffix("(embedded)") }, "D11 the picture is a child document: \(row.children)")
+            #expect(row.reviewRows.contains { $0.contains("picture 1") }, "D11 offered for review: \(row.reviewRows)")
+        }
+        // D12 — an Outlook .msg's attachment is read.
+        if name == "US-outlook.msg" {
+            #expect(row.keyInText["Penhallow"] == true && row.keyFTS["Penhallow"] == true, "D12 the attachment is read: \(ctx)")
+            #expect(row.children.contains { $0.hasSuffix("(attachment)") }, "D12 the attachment is a child document: \(row.children)")
+        }
+        // D13 — a password-protected file inside a ZIP is shown to a person.
+        if name == "US-encrypted-member.zip" {
+            #expect(row.receiptOutcome == ImportItemOutcome.needsReview.rawValue && (row.receiptReason ?? "").contains("secret.txt"), "D13 receipt: \(ctx)")
+            #expect((row.intakeStage ?? "").contains("secret.txt"), "D13 case list: \(ctx)")
+            #expect(row.protectedMembers.contains { $0.hasSuffix("secret.txt") }, "D13 Needs attention: \(row.protectedMembers)")
+        }
+        // D14 — no internal step names on the case list.
+        for internalName in internalNames {
+            #expect(!(row.intakeStage ?? "").contains(internalName), "D14 internal name on the case list: \(ctx)")
+        }
+        // D16 — no raw reader error or staging path in a reason a person reads.
+        for reason in [row.receiptReason, row.needsAttentionReason].compactMap({ $0 }) {
+            #expect(!reason.contains("file://") && !reason.contains("/Users/") && !reason.contains("loaderFailure(") && !reason.contains("pluginID"),
+                    "D16 raw detail in a reason: \(name): \(reason)")
+        }
+        // D15 — the phone reader (iPhone code in this Mac host).
+        let phoneKeys = e.expectedKeys.filter { $0 != "PIC-4040" && $0 != "15550.5" }
+        let phoneText = row.phoneResults.joined(separator: " | ")
+        if ["BR-page.bmp", "CN-page.gif", "JP-page.webp", "JP-register-shiftjis.csv", "DE-buchung-cp1252.csv", "SA-note-utf16.txt",
+            "DE-textutil.rtf", "JP-textutil.rtf", "BR-ledger-formulas.xlsx", "DE-sheet-with-picture.xlsx", "JP-slides.pptx", "SA-slides.pptx"].contains(name)
+            || (e.format == "eml") {
+            #expect(all(row.phoneKeyInText, phoneKeys), "D15 phone reads \(name): \(row.phoneKeyInText) \(phoneText)")
+        }
+        if ["doc", "xls", "ppt", "msg", "odt", "ods", "epub", "zip", "sevenZip", "sqlite"].contains(e.format) {
+            #expect(phoneText.contains("readOnMac"), "D15 the phone says it is read on the Mac: \(name): \(phoneText)")
+        }
+        if group == "images", row.phoneResults.contains(where: { !$0.contains("segs=0") }) {
+            #expect(phoneText.contains("needsReview"), "D15 a phone photo's reading needs review: \(name): \(phoneText)")
+        }
+    }
 }

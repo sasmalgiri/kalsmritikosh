@@ -42,18 +42,25 @@ def main(logs):
             return "—"
         return f"{sum(1 for k in keys if d.get(k))}/{len(keys)}"
 
-    lines = ["| File | Format | Ctry | Variant | Read (status) | Keys in text | Keys by search | Remedy (language set) | Human prompted — how | Import receipt | Phone reader |",
+    lines = ["| File | Format | Ctry | Variant | Read (status) | Keys in text | Keys by search | No case country (D2 b) | Human prompted — how | Import receipt | Phone reader |",
              "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in ordered:
         keys = r["keys"]
+        children = r.get("children") or []
         status = "FAILED" if r.get("status") == "failed" else ("timed out" if r.get("timedOut") else f"read, {r['chunks']} chunk(s)")
         if r.get("status") != "failed" and r["chunks"] == 0:
             status = "no text"
+        if children:
+            status += f"; {len(children)} part(s) read as own documents"
         prompts = []
         if r.get("reviewRows"):
-            prompts.append(f"Scan readings to check: {len(r['reviewRows'])} page(s)")
+            wrong = r.get("reviewWrongLanguage") or 0
+            prompts.append(f"Scan readings to check: {len(r['reviewRows'])} row(s)" + (f", {wrong} flagged possibly wrong language" if wrong else ""))
+        if r.get("protectedMembers"):
+            prompts.append("Needs attention (inside the archive): " + ", ".join(r["protectedMembers"]))
         if r.get("needsAttention"):
-            prompts.append(f"Needs attention: “{r.get('needsAttentionReason')}” [{', '.join(r.get('needsAttentionActions', []))}]")
+            kind = f" ({r['failureKind']})" if r.get("failureKind") else ""
+            prompts.append(f"Needs attention{kind}: “{r.get('needsAttentionReason')}” [{', '.join(r.get('needsAttentionActions', []))}]")
         stage = r.get("intakeStage") or ""
         if stage and stage != "Read":
             prompts.append(f"case list: “{stage}”")
@@ -65,7 +72,9 @@ def main(logs):
             receipt += " (" + ", ".join(ap[:3]) + (f" +{len(ap) - 3}" if len(ap) > 3 else "") + ")"
         elif r.get("receiptReason") and receipt != "fullyRead":
             receipt += f" (“{r['receiptReason'][:60]}”)"
-        remedy = frac(r.get("remedyKeyInText") or {}, keys) if r.get("remedyKeyInText") else ""
+        # After the fixes: the same file in a case with no country (older rows: the language-set remedy).
+        nc = r.get("noCountryKeyInText") or r.get("remedyKeyInText")
+        remedy = frac(nc, keys) if nc else ""
         phone = "; ".join(x.split(" segs")[0] for x in r.get("phoneResults", []))[:60]
         pk = frac(r.get("phoneKeyInText", {}), keys)
         lines.append(f"| {r['file']} | {r['format']} | {r['country']} | {r['variant']} | {status} | {frac(r.get('keyInText', {}), keys)} | "
