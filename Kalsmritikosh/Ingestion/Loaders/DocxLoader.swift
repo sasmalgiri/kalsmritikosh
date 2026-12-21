@@ -77,7 +77,13 @@ public nonisolated struct DocxLoader: Ingestor {
             pieces.append(extractText(from: xml))
         }
         let content = pieces.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
-        if content.isEmpty { throw IngestorError.empty(url) }
+        // Format coverage D11 — the pictures inside, taken out to be read as their own documents.
+        let pictures = OfficeEmbeddedImages.stagedMetadata(zip: zip, entries: entries, mediaPrefix: "word/media/",
+                                                           parent: url.lastPathComponent)
+        // A Word file with no text of its own but pictures to read (a scanned letter pasted into Word) is kept: its body
+        // has no text (the structural parser says partial) and its pictures are read as their own documents. With no
+        // text and no picture to read it is empty, as before.
+        if content.isEmpty, pictures.isEmpty { throw IngestorError.empty(url) }
 
         var metadata: [String: AnyCodable] = [
             "filename": AnyCodable(.string(url.lastPathComponent)),
@@ -85,9 +91,8 @@ public nonisolated struct DocxLoader: Ingestor {
             "binarySize": AnyCodable(.int(size)),
             "partsParsed": AnyCodable(.int(Int64(candidates.count)))
         ]
-        // Format coverage D11 — the pictures inside, taken out to be read as their own documents.
-        metadata.merge(OfficeEmbeddedImages.stagedMetadata(zip: zip, entries: entries, mediaPrefix: "word/media/",
-                                                           parent: url.lastPathComponent)) { a, _ in a }
+        if content.isEmpty { metadata["bodyHasNoText"] = AnyCodable(.bool(true)) }
+        metadata.merge(pictures) { a, _ in a }
         return KnowledgeObject(
             sourceFile: url,
             sourceType: .docx,

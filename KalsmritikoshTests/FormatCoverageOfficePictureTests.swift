@@ -130,4 +130,65 @@ struct FormatCoverageOfficePictureTests {
         let versions = try await r.db.query("SELECT COUNT(*) FROM source_versions;", []).first?.int(0)
         #expect(versions == 1, "an EMF is not taken out")
     }
+    /// A Word package with no text: one paragraph holding a picture (`picture`: its bytes, nil for none).
+    static func pictureOnlyDocx(picture: Data?) throws -> Data {
+        var z = ZIPArchiveWriter()
+        z.addFile(path: "[Content_Types].xml", text: #"<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>"#)
+        z.addFile(path: "word/document.xml", text: """
+        <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" \
+        xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" \
+        xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>\
+        <w:p><w:r><w:drawing><a:graphic><a:graphicData><a:blip r:embed="rId7"/></a:graphicData></a:graphic></w:drawing></w:r></w:p>\
+        </w:body></w:document>
+        """)
+        if let picture {
+            z.addFile(path: "word/_rels/document.xml.rels", text: """
+            <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\
+            <Relationship Id="rId7" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/>\
+            </Relationships>
+            """)
+            z.addFile(path: "word/media/image1.png", data: picture)
+        }
+        return z.build()
+    }
+
+    @Test("A Word file whose only content is a picture (a scan pasted into Word) is kept and its picture read; with no picture either it is not read")
+    func pictureOnlyWordFile() async throws {
+        let r = try await FormatCorpusTests.rig(ocr: NoTextOCR())
+        defer { try? FileManager.default.removeItem(at: r.dir) }
+        let input = r.dir.appendingPathComponent("in", isDirectory: true)
+        try FileManager.default.createDirectory(at: input, withIntermediateDirectories: true)
+        let scan = input.appendingPathComponent("pasted-scan.docx")
+        try Self.pictureOnlyDocx(picture: Self.png(width: 600, height: 400)).write(to: scan)
+        let nothing = input.appendingPathComponent("no-text.docx")
+        try Self.pictureOnlyDocx(picture: nil).write(to: nothing)
+
+        // The content loader keeps the document (no body text) and stages its picture.
+        let ko = try await DocxLoader().ingest(fileAt: scan, type: .docx)
+        #expect(ko.content.isEmpty && ko.metadata[OfficeEmbeddedImages.embeddedPartURLsMetaKey] != nil)
+        await #expect(throws: IngestorError.self) { _ = try await DocxLoader().ingest(fileAt: nothing, type: .docx) }
+
+        let coordinator = r.coordinator
+        let added = try await r.adder.add(caseID: r.caseID, urls: [scan, nothing], actor: "Ada", at: Date()) { u in
+            let res = try await coordinator.ingest(fileAt: u, intent: .fullAvailable)
+            return (res.fileRecord.id, res.sourceVersionID, res.intakeOutcome)
+        }
+        let run = try #require(added.runID)
+        let receipt = try #require(try await ImportReceiptLoader(database: r.db).receipt(run: run))
+        let kept = try #require(receipt.items.first { $0.name == "pasted-scan.docx" })
+        #expect(kept.outcome != .failed && !(kept.reason ?? "").contains("empty"), "\(kept.outcome) \(kept.reason ?? "nil")")
+        let empty = try #require(receipt.items.first { $0.name == "no-text.docx" })
+        // A Word file with neither text nor a picture is unchanged: not read (a zero-byte file is "the file is empty", D5).
+        #expect(empty.outcome == .unreadable || empty.outcome == .failed, "\(empty.outcome) \(empty.reason ?? "nil")")
+        let children = try await r.db.query("SELECT COUNT(*) FROM source_version_relations;", []).first?.int(0)
+        #expect(children == 1, "the picture is read as its own document")
+    }
+}
+
+/// Recognises nothing (a blank picture), without Vision.
+private nonisolated struct NoTextOCR: OCREngine {
+    nonisolated var engineID: String { "no-text-stub" }
+    func recognizePrinted(at url: URL) async -> [String] { [] }
+    func recognizeHandwritten(at url: URL) async -> [String] { [] }
+    func recognizeTable(at url: URL) async -> [[String]] { [] }
 }
