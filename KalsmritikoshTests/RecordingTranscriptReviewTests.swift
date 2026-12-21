@@ -36,6 +36,21 @@ nonisolated final class FakeLanguageTranscriber: AudioTranscribing, @unchecked S
     }
 }
 
+/// D17 — a transcriber whose newer recogniser fails the way the speech-language limit makes it fail, and whose older
+/// recogniser reads in this Mac's language (en-IN), not the case's; the production `SpeechTranscriber.recognise` decides
+/// what the hand-off records.
+nonisolated final class LimitFallbackTranscriber: AudioTranscribing, @unchecked Sendable {
+    let engineID = "fake-asr-fallback"
+    var segmentsAreAuthoritative: Bool { true }
+    func transcribe(audioAt url: URL) async throws -> String { try await transcribeSegments(audioAt: url).map(\.text).joined(separator: " ") }
+    func transcribeSegments(audioAt url: URL) async throws -> [ASRSegment] {
+        try await SpeechTranscriber.recognise(
+            newer: { throw NSError(domain: "SFSpeechErrorDomain", code: 11, userInfo: [NSLocalizedDescriptionKey: "Too many allocated locales, 5 maximum"]) },
+            older: { SpeechTranscriber.Recognition(segments: [ASRSegment(start: 0.5, end: 2, text: "Process Subah Hi Sach", confidence: 0.4)],
+                                                    language: "en-IN", known: false) })
+    }
+}
+
 @MainActor
 @Suite("D8 — recordings: case language, asr blocks by time, readiness, review, approval", .serialized)
 struct RecordingTranscriptReviewTests {
@@ -67,16 +82,20 @@ struct RecordingTranscriptReviewTests {
     }
 
     static func ingestRecording(country: String?) async throws -> Run {
+        try await ingestRecording(country: country, transcriber: FakeLanguageTranscriber())
+    }
+
+    static func ingestRecording<T: AudioTranscribing>(country: String?, transcriber: T) async throws -> Run {
         let r = try await FormatCorpusTests.rig()
         if let country {
             var proposal = CaseContextTests.contextA
             proposal.country = country
             _ = try await CaseContextService(database: r.db).confirmLegacy(caseID: r.caseID, proposal: proposal, actor: "Ada")
         }
-        let fake = FakeLanguageTranscriber()
+        let fake = (transcriber as? FakeLanguageTranscriber) ?? FakeLanguageTranscriber()
         let vault = EvidenceVault(root: r.dir.appendingPathComponent("vault-media", isDirectory: true))
         let coordinator = IngestCoordinator(
-            universalRegistry: try UniversalParserRegistryBuilder.standard(ocr: VisionOCR(), mediaTranscriptionEnabled: true, transcriber: fake),
+            universalRegistry: try UniversalParserRegistryBuilder.standard(ocr: VisionOCR(), mediaTranscriptionEnabled: true, transcriber: transcriber),
             entityExtractor: NLEntityExtractor(), entityLinker: EntityLinker(), eventExtractor: RuleEventExtractor(),
             files: FilesRepository(database: r.db), objects: KnowledgeObjectRepository(database: r.db),
             chunks: ChunksRepository(database: r.db), evidenceStore: EvidenceStore(database: r.db),
@@ -168,5 +187,96 @@ struct RecordingTranscriptReviewTests {
         #expect(row.possiblyWrongLanguage)
         #expect(ScanReadingReviewModel.languageLine(row)?.isEmpty == false)
         #expect(model.readAgainLanguages(row).first == "hi")
+    }
+
+    // MARK: D17 — the language of the recogniser that produced the transcript
+
+    @Test("D17: the language is recorded only after a transcript exists, from the recogniser that made it")
+    func languageAfterTranscript() async throws {
+        let handOff = TranscriptHandOff()
+        let lines = try await TranscriptHandOff.$current.withValue(handOff) {
+            try await SpeechTranscriber.recognise(
+                newer: {
+                    // Nothing recorded before the newer recogniser produced anything.
+                    #expect(TranscriptHandOff.current?.language == nil)
+                    throw NSError(domain: "SFSpeechErrorDomain", code: 11)
+                },
+                older: { SpeechTranscriber.Recognition(segments: [ASRSegment(start: 0, end: 1, text: "x", confidence: 0.5)],
+                                                        language: "en-IN", known: false) })
+        }
+        #expect(lines.count == 1)
+        #expect(handOff.language == "en-IN")
+        #expect(handOff.languageKnown == false)
+
+        // The newer recogniser that works records its own language, known.
+        let ok = TranscriptHandOff()
+        _ = try await TranscriptHandOff.$current.withValue(ok) {
+            try await SpeechTranscriber.recognise(
+                newer: { SpeechTranscriber.Recognition(segments: [], language: "pt-BR", known: true) },
+                older: { Issue.record("the older recogniser must not run"); return SpeechTranscriber.Recognition(segments: [], language: "en-IN", known: false) })
+        }
+        #expect(ok.language == "pt-BR")
+        #expect(ok.languageKnown == true)
+
+        // Both fail: nothing recorded, the error goes up.
+        let none = TranscriptHandOff()
+        await #expect(throws: (any Error).self) {
+            try await TranscriptHandOff.$current.withValue(none) {
+                try await SpeechTranscriber.recognise(newer: { throw ASRError("a") }, older: { throw ASRError("b") })
+            }
+        }
+        #expect(none.language == nil)
+    }
+
+    @Test("D17: pieces of one recording read in different languages make the transcript not known")
+    func mixedPieces() {
+        let h = TranscriptHandOff()
+        h.noteLanguage("pt-BR", known: true)
+        h.noteLanguage("pt_BR", known: true)
+        #expect(h.language == "pt-BR")
+        #expect(h.languageKnown)
+        h.noteLanguage("en-IN", known: false)
+        #expect(h.language == "pt-BR", "the first label stays")
+        #expect(!h.languageKnown)
+    }
+
+    @Test("D17: speech-language reservations released to make room — never one in use, this Mac's languages last")
+    func reservations() {
+        let five = ["en-US", "hi-IN", "de-DE", "ja-JP", "en-IN"]
+        // Room left, or already reserved: nothing released.
+        #expect(SpeechLocaleReservations.toRelease(reserved: Array(five.prefix(4)), needed: "pt-BR", maximum: 5, inUse: [], keepLast: []).isEmpty)
+        #expect(SpeechLocaleReservations.toRelease(reserved: five, needed: "de_DE", maximum: 5, inUse: [], keepLast: []).isEmpty)
+        // At the limit: one goes — not the one in use, not this Mac's language while another can go.
+        let one = SpeechLocaleReservations.toRelease(reserved: five, needed: "pt-BR", maximum: 5, inUse: ["en-US"], keepLast: ["en-IN", "en-US"])
+        #expect(one == ["hi-IN"])
+        // Over the limit (the maximum shrank with storage): enough go to fit one more.
+        let three = SpeechLocaleReservations.toRelease(reserved: five, needed: "zh-CN", maximum: 3, inUse: ["hi-IN"], keepLast: ["en-IN"])
+        #expect(three == ["en-US", "de-DE", "ja-JP"])
+        // Only this Mac's languages are free: they go last, but they go.
+        #expect(SpeechLocaleReservations.toRelease(reserved: ["en-IN", "hi-IN"], needed: "pt-BR", maximum: 2, inUse: ["hi-IN"], keepLast: ["en-IN"]) == ["en-IN"])
+        // All in use: nothing can go (the newer recogniser then fails and the older one reads, flagged).
+        #expect(SpeechLocaleReservations.toRelease(reserved: ["en-IN", "hi-IN"], needed: "pt-BR", maximum: 2, inUse: ["hi-IN", "en-IN"], keepLast: []).isEmpty)
+    }
+
+    @Test("D17: a Brazilian case's recording the newer recogniser could not read — labelled en-IN, not known, partial, flagged")
+    func fallbackRecordingIsFlagged() async throws {
+        let run = try await Self.ingestRecording(country: "BR", transcriber: LimitFallbackTranscriber())
+        defer { try? FileManager.default.removeItem(at: run.rig.dir) }
+        let db = run.rig.db
+        let blocks = try await db.query("""
+            SELECT language, json_extract(attributes, '$.asrLanguage'), json_extract(attributes, '$.asrLanguageKnown')
+            FROM evidence_blocks WHERE extraction_method = 'asr' AND superseded_by_run IS NULL;
+            """, [])
+        #expect(blocks.count == 1)
+        #expect(blocks.first?.string(1) == "en-IN", "the language the transcript was made in, not the case's")
+        #expect(blocks.first?.int(2) == 0)
+        let snap = try await SourceReadinessRepository(database: db).snapshot(sourceVersionID: run.version)
+        #expect(snap.dimension(.transcription)?.state == .partial)
+        let model = try await Self.model(run.rig)
+        await model.load()
+        let row = try #require(model.rows.first { $0.occurrence.sourceVersionID == run.version && $0.occurrence.span.kind == .time })
+        #expect(row.languageNote?.languages == ["en-IN"])
+        #expect(row.languageNote?.languageKnown == false)
+        #expect(row.possiblyWrongLanguage, "the reviewer is warned")
     }
 }

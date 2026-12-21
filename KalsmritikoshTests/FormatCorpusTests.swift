@@ -33,6 +33,9 @@
 
 import Foundation
 import Testing
+#if canImport(Speech)
+import Speech
+#endif
 @testable import Kalsmritikosh
 
 /// One file of the corpus manifest.
@@ -481,7 +484,8 @@ struct FormatCorpusTests {
             }
         }
         FormatCorpus.record(row)
-        FormatCorpusExpectations.check(e, row)
+        let speech = FormatCorpus.group(of: e) == "media" ? await FormatCorpusExpectations.newerRecogniserSupports(e.countryCode) : false
+        FormatCorpusExpectations.check(e, row, newerRecogniserSupportsCaseLanguage: speech)
     }
 
     static func runGroup(_ g: String) async throws {
@@ -537,7 +541,19 @@ enum FormatCorpusExpectations {
     static let internalNames = ["metadataExtraction", "textExtraction", "notStarted", "parsing blocked", "parsing partial",
                                 "transcription blocked", "transcription partial", "rawValue"]
 
-    static func check(_ e: FormatCorpusEntry, _ row: FormatCorpusRow) {
+    /// D17 — this Mac's newer speech recogniser can transcribe the country's first reading language.
+    nonisolated static func newerRecogniserSupports(_ country: String) async -> Bool {
+        #if canImport(Speech)
+        guard #available(macOS 26, *), let first = ReadingLanguages.forCountry(country).first else { return false }
+        let id = ReadingLanguages.speechLocaleIdentifier(first)
+        guard let l = await Speech.SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: id)) else { return false }
+        return ReadingLanguages.base(l.identifier(.bcp47)) == ReadingLanguages.base(id)
+        #else
+        return false
+        #endif
+    }
+
+    static func check(_ e: FormatCorpusEntry, _ row: FormatCorpusRow, newerRecogniserSupportsCaseLanguage: Bool = false) {
         let name = row.file
         let group = FormatCorpus.group(of: e)
         let all = { (d: [String: Bool], keys: [String]) in keys.allSatisfy { d[$0] == true } }
@@ -610,11 +626,12 @@ enum FormatCorpusExpectations {
             #expect((row.transcriptionState ?? "").hasPrefix("ready") || (row.transcriptionState ?? "").hasPrefix("partial"),
                     "D8 transcription advanced: \(row.transcriptionState ?? "nil")")
             let lang = ReadingLanguages.forCountry(e.countryCode).first.map(ReadingLanguages.base) ?? "?"
-            // D17 (open, found by this run 2026-12-21): the newer recogniser refuses a sixth language for the app ("Too
-            // many allocated locales, 5 maximum": AssetInventory reservations are never released), and the older one then
-            // transcribes in this Mac's language — so on a Mac that has already used five speech languages this can fail.
-            withKnownIssue("D17: speech locale reservations exhausted on this Mac", isIntermittent: true) {
-                #expect(row.asrLanguages.contains { ReadingLanguages.base($0) == lang }, "D8 transcribed in the case's language \(lang): \(row.asrLanguages)")
+            // D17 (fixed 2026-12-21): the newer recogniser refused a sixth language for the app ("Too many allocated
+            // locales, 5 maximum") and the older one's transcript in this Mac's language kept the case's label. Now a
+            // reservation the app no longer needs is released first, so every case language this Mac's newer recogniser
+            // supports is transcribed in it; and the label is the language the transcript was really made in.
+            if newerRecogniserSupportsCaseLanguage {
+                #expect(row.asrLanguages.contains { ReadingLanguages.base($0) == lang }, "D8/D17 transcribed in the case's language \(lang): \(row.asrLanguages)")
             }
             if !row.asrLanguages.contains(where: { ReadingLanguages.base($0) == lang }) {
                 #expect(row.reviewWrongLanguage > 0, "D8 a transcript not made in the case's language is flagged on the review row: \(row.reviewRows)")

@@ -35,9 +35,13 @@ public nonisolated final class TranscriptHandOff: @unchecked Sendable {
         _segments = (_segments ?? []) + segments
     }
 
+    /// Called by the transcriber once a recogniser has PRODUCED a transcript (D17), with that recogniser's language. The
+    /// first language stays the label; a piece of the same recording read by a recogniser in another language, or not in
+    /// a known language, makes the whole transcript "not known" (so its review row warns).
     public func noteLanguage(_ identifier: String, known: Bool) {
         lock.lock(); defer { lock.unlock() }
-        if _language == nil { _language = identifier; _languageKnown = known }
+        guard let current = _language else { _language = identifier; _languageKnown = known; return }
+        if !known || !SpeechLocaleReservations.same(current, identifier) { _languageKnown = false }
     }
 
     /// Run `body` with a fresh hand-off.
