@@ -84,6 +84,11 @@ struct PhoneCaseBlock: View {
                                                    originalsFolder: folder, actor: actor)
             let kept = r.originals.filter { !$0.alreadyPresent }.count
             notice = String(localized: "Originals kept: \(kept) (already there: \(r.originals.count - kept)).", bundle: L10n.bundle) + " " + r.exchange.summary
+        } catch PhoneCaseImportError.macLocked {
+            KalsmritikoshLog.ui.error("Phone case import refused: the Mac is locked")
+            notice = String(localized: "Nothing was imported: the Mac is locked, so the originals could not be written safely. Unlock the Mac and try again.",
+                            bundle: L10n.bundle,
+                            comment: "Importing a case from an iPhone or iPad on the Mac: the Mac's screen is locked, so the protected copies of the original files could not be written. The person unlocks the Mac and imports again.")
         } catch {
             KalsmritikoshLog.ui.error("Phone case import refused: \(String(describing: error), privacy: .public)")
             notice = String(localized: "Nothing was imported: \(error.localizedDescription)", bundle: L10n.bundle)

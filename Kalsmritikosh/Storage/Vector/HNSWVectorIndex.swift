@@ -259,7 +259,13 @@ public actor HNSWVectorIndex {
             try sealed.write(to: checkpoint.url, options: [.atomic, .completeFileProtection])
             try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: checkpoint.url.path)
         } catch {
-            KalsmritikoshLog.storage.error("HNSW: partial-build save failed → \(String(describing: error), privacy: .private)")
+            // Locked-Mac handling (2026-12-21): the sealed file is written with complete protection, which a locked Mac
+            // refuses — said as that (no content in the line); the build goes on in memory.
+            if CompanionPackage.completeProtectionRefusedNow() {
+                KalsmritikoshLog.storage.error("HNSW: partial build not saved: the Mac is locked")
+            } else {
+                KalsmritikoshLog.storage.error("HNSW: partial-build save failed → \(String(describing: error), privacy: .private)")
+            }
         }
     }
 
@@ -327,7 +333,12 @@ public actor HNSWVectorIndex {
             KalsmritikoshLog.storage.info("HNSW: persisted \(self.ids.count, privacy: .public) vectors to \(url.lastPathComponent, privacy: .private) (\(data.count, privacy: .public) bytes)")
             return true
         } catch {
-            KalsmritikoshLog.storage.error("HNSW: persist failed → \(String(describing: error), privacy: .public)")
+            // Locked-Mac handling (2026-12-21): see saveCheckpoint; the graph stays in memory (no file is written).
+            if CompanionPackage.completeProtectionRefusedNow() {
+                KalsmritikoshLog.storage.error("HNSW: index not saved: the Mac is locked")
+            } else {
+                KalsmritikoshLog.storage.error("HNSW: persist failed → \(String(describing: error), privacy: .public)")
+            }
             return false
         }
     }

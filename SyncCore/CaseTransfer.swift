@@ -147,6 +147,9 @@ nonisolated struct CaseTransferReceipt: Codable, Sendable, Equatable {
 
 nonisolated enum CaseTransferError: Error, Equatable, Sendable {
     case notAPackage, unsupportedVersion(Int), wrongPassphrase, badSignature, damaged(String), objectMissing(String), objectChanged(String)
+    /// Locked-Mac handling (2026-12-21): the device is locked, so the protected copy of an original could not be written;
+    /// the package is fine — unlock and try again.
+    case deviceLocked
 }
 
 /// Writing and opening packages. No database here: rows come in and go out as `CaseTransferRow`s.
@@ -227,7 +230,11 @@ nonisolated enum CaseTransferPackage {
     static func extract(_ object: CaseTransferObject, from folder: URL, key: SymmetricKey, to destination: URL) throws {
         let src = folder.appendingPathComponent(CaseTransferFormat.objectsFolder).appendingPathComponent(object.file)
         guard FileManager.default.fileExists(atPath: src.path) else { throw CaseTransferError.objectMissing(object.file) }
-        do { try CompanionPackage.decryptFile(src, to: destination, key: key) } catch { throw CaseTransferError.objectChanged(object.file) }
+        do { try CompanionPackage.decryptFile(src, to: destination, key: key) } catch CompanionPackage.Failure.deviceLocked {
+            throw CaseTransferError.deviceLocked
+        } catch {
+            throw CaseTransferError.objectChanged(object.file)
+        }
         guard try sha256(of: destination) == object.sha256 else {
             try? FileManager.default.removeItem(at: destination)
             throw CaseTransferError.objectChanged(object.file)

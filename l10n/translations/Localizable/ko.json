@@ -7264,5 +7264,6 @@
  "1 picture inside was not read": "안에 있는 그림 1개를 읽지 못했습니다",
  "%lld pictures inside were not read": "안에 있는 그림 %lld개를 읽지 못했습니다",
  "1 attachment was not read": "첨부 파일 1개를 읽지 못했습니다",
- "%lld attachments were not read": "첨부 파일 %lld개를 읽지 못했습니다"
+ "%lld attachments were not read": "첨부 파일 %lld개를 읽지 못했습니다",
+ "Nothing was imported: the Mac is locked, so the originals could not be written safely. Unlock the Mac and try again.": "아무것도 가져오지 않았습니다. Mac이 잠겨 있어 원본을 안전하게 쓸 수 없었습니다. Mac의 잠금을 해제한 후 다시 시도하십시오."
 }

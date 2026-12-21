@@ -629,7 +629,8 @@ struct SpeedVectorTests {
     }
 
     @Test("An interrupted HNSW build resumes from its sealed checkpoint and ends with every vector; a changed ledger starts over (needs an unlocked Mac)",
-          .enabled(if: SpeedVectorTests.completeProtectionWritable()))
+          .enabled(if: SpeedVectorTests.completeProtectionWritable(),
+                   "the Mac is locked: complete file protection refuses the checkpoint write"))
     func hnswResume() async throws {
         let (db, store, all) = try await Self.store(3_200)
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("sph-\(UUID().uuidString)", isDirectory: true)

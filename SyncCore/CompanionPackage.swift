@@ -22,6 +22,7 @@
 
 import Foundation
 import CryptoKit
+import os
 
 nonisolated enum CompanionPackage {
     static let format = 2
@@ -67,9 +68,12 @@ nonisolated enum CompanionPackage {
     }
 
     enum Failure: Error, Equatable, LocalizedError {
-        case wrongPassphrase, damaged(String), newerFormat(Int)
+        /// `deviceLocked`: the decrypted copy must be written with complete file protection, and the device (the Mac) is
+        /// locked, so the protected write is refused — nothing is wrong with the package.
+        case wrongPassphrase, damaged(String), newerFormat(Int), deviceLocked
         var errorDescription: String? {
             switch self {
+            case .deviceLocked: return "The device is locked, so the protected copy could not be written. Unlock it and try again."
             case .wrongPassphrase: return "That passphrase does not open this snapshot."
             case .damaged(let what): return "The snapshot is damaged: \(what)."
             case .newerFormat(let v): return "This snapshot was made by a newer version of Investigations Made Easy (package format \(v)). Update the app to open it."
@@ -197,7 +201,41 @@ nonisolated enum CompanionPackage {
             guard sawLast else { throw Failure.damaged("an original file is cut short") }
         } catch {
             try? fm.removeItem(at: destination)
+            // Locked-Mac handling (2026-12-21): a refused protected write while the device is locked is said as that, not
+            // as a changed or damaged file. File protection itself is unchanged.
+            if !(error is Failure), completeProtectionRefusedNow() {
+                lockLog.error("Decrypted copy not written: the device is locked (complete file protection refused the write)")
+                throw Failure.deviceLocked
+            }
+            lockLog.error("Decrypted copy not written: \(String(describing: error), privacy: .public)")
             throw error
+        }
+    }
+
+    /// For a test: what the probe answers (nil: probe this device). A device cannot be locked from a test.
+    @TaskLocal static var lockedForTest: Bool?
+
+    private static let lockLog = Logger(subsystem: "ecosanskritiinnovation.Kalsmritikosh", category: "fileProtection")
+
+    /// Whether a file with complete file protection cannot be written right now (the device is locked) while an ordinary
+    /// one can: a one-byte probe in the temporary folder, removed at once. Nothing about any document is written.
+    static func completeProtectionRefusedNow() -> Bool {
+        if let answer = lockedForTest { return answer }
+        let fm = FileManager.default
+        let probe = fm.temporaryDirectory.appendingPathComponent("kprot-probe-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: probe) }
+        do {
+            try Data([1]).write(to: probe, options: [.atomic, .completeFileProtection])
+            return false
+        } catch {
+            lockLog.info("Complete file protection refused a probe write: \(String(describing: error), privacy: .public)")
+            do {
+                try Data([1]).write(to: probe, options: .atomic)
+                return true
+            } catch {
+                lockLog.error("Ordinary probe write refused too (not a locked device): \(String(describing: error), privacy: .public)")
+                return false
+            }
         }
     }
 

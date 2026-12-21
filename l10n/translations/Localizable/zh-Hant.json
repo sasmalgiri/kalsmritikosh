@@ -7264,5 +7264,6 @@
  "1 picture inside was not read": "其中 1 張圖片未讀取",
  "%lld pictures inside were not read": "其中 %lld 張圖片未讀取",
  "1 attachment was not read": "1 個附件未讀取",
- "%lld attachments were not read": "%lld 個附件未讀取"
+ "%lld attachments were not read": "%lld 個附件未讀取",
+ "Nothing was imported: the Mac is locked, so the originals could not be written safely. Unlock the Mac and try again.": "未匯入任何內容：Mac 已鎖定，因此無法安全地寫入原件。請解鎖 Mac 後再試一次。"
 }

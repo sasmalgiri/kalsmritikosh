@@ -7684,5 +7684,6 @@
  "1 picture inside was not read": "1 imagen del interior no se leyó",
  "%lld pictures inside were not read": "%lld imágenes del interior no se leyeron",
  "1 attachment was not read": "1 adjunto no se leyó",
- "%lld attachments were not read": "%lld adjuntos no se leyeron"
+ "%lld attachments were not read": "%lld adjuntos no se leyeron",
+ "Nothing was imported: the Mac is locked, so the originals could not be written safely. Unlock the Mac and try again.": "No se importó nada: el Mac está bloqueado, así que los originales no se pudieron escribir de forma segura. Desbloquee el Mac e inténtelo de nuevo."
 }

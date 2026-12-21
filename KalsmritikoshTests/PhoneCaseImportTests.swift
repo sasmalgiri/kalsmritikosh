@@ -63,4 +63,44 @@ struct PhoneCaseImportTests {
         // The package itself is unchanged.
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.appendingPathComponent(CaseTransferFormat.objectsFolder).path).sorted() == before)
     }
+
+    @Test("Locked Mac: an original whose protected copy is refused says 'the Mac is locked', not 'changed'; nothing is kept; unlocked, it imports")
+    func lockedMac() async throws {
+        let (phone, pr, _) = try await SliceFixture.store("mac-import-locked"); defer { try? FileManager.default.removeItem(at: pr) }
+        let dir = try CaseStoreFixture.root("mac-import-locked-files"); defer { try? FileManager.default.removeItem(at: dir) }
+        let (caseID, _, _) = try await ContinuityFixture.completedCase(phone, dir)
+        let folder = dir.appendingPathComponent("phone.kcase")
+        _ = try #require(await phone.sendCase(caseID, purpose: .ownDevice, passphrase: ContinuityFixture.pass, to: folder, as: asha, rounds: ContinuityFixture.rounds).value)
+        let f = try await CaseFileTests.fixture(title: "Locked Mac")
+        // The originals folder refuses the write (as complete file protection does on a locked Mac).
+        let originals = dir.appendingPathComponent("originals")
+        try FileManager.default.createDirectory(at: originals, withIntermediateDirectories: true)
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: originals.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: originals.path) }
+
+        await #expect(throws: PhoneCaseImportError.macLocked) {
+            try await CompanionPackage.$lockedForTest.withValue(true) {
+                _ = try await f.file.importPhoneCase(caseID: f.caseID, package: folder, passphrase: ContinuityFixture.pass, phoneCaseID: caseID,
+                                                     originalsFolder: originals, actor: "Ada")
+            }
+        }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: originals.path).isEmpty, "nothing kept")
+        // Not locked: the same refusal is not called a lock.
+        do {
+            try await CompanionPackage.$lockedForTest.withValue(false) {
+                _ = try await f.file.importPhoneCase(caseID: f.caseID, package: folder, passphrase: ContinuityFixture.pass, phoneCaseID: caseID,
+                                                     originalsFolder: originals, actor: "Ada")
+            }
+            Issue.record("a refused write must stop the import")
+        } catch let e as PhoneCaseImportError {
+            #expect(e != .macLocked)
+        }
+        // Unlocked and writable: it imports.
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: originals.path)
+        let r = try await f.file.importPhoneCase(caseID: f.caseID, package: folder, passphrase: ContinuityFixture.pass, phoneCaseID: caseID,
+                                                 originalsFolder: originals, actor: "Ada")
+        #expect(!r.originals.isEmpty)
+        // The probe itself: on this (unlocked) test Mac a protected write is allowed.
+        if SpeedVectorTests.completeProtectionWritable() { #expect(!CompanionPackage.completeProtectionRefusedNow()) }
+    }
 }

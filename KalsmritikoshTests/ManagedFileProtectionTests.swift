@@ -33,7 +33,11 @@ struct ManagedFileProtectionTests {
         return (index, 20)
     }
 
-    @Test("The vector cache is sealed on disk, opens only with its key, and is never written without one")
+    /// The cache is written with NSFileProtectionComplete, which a locked Mac refuses: the test needs an unlocked Mac (the
+    /// same probe as SpeedVectorTests.hnswResume) and is skipped, with this reason, otherwise.
+    @Test("The vector cache is sealed on disk, opens only with its key, and is never written without one (needs an unlocked Mac)",
+          .enabled(if: SpeedVectorTests.completeProtectionWritable(),
+                   "the Mac is locked: complete file protection refuses the cache write and read-back"))
     func sealedCache() async throws {
         let (index, count) = try await builtIndex()
         let dir = try scratch()

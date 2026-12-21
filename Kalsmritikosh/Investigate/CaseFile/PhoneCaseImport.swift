@@ -18,6 +18,7 @@
 
 import Foundation
 import CryptoKit
+import os
 
 public nonisolated struct PhoneCaseOriginal: Sendable, Equatable {
     public let evidenceTitle: String
@@ -40,6 +41,9 @@ public nonisolated struct PhoneCaseImportReceipt: Sendable, Equatable {
 
 public nonisolated enum PhoneCaseImportError: Error, Equatable, Sendable {
     case package(String), caseNotInPackage, originalChanged(String)
+    /// Locked-Mac handling (2026-12-21): the Mac is locked, so an original could not be written with its file protection
+    /// (nothing is wrong with the package; unlock the Mac and import again).
+    case macLocked
 }
 
 extension CaseFileRepository {
@@ -89,8 +93,13 @@ extension CaseFileRepository {
                     continue
                 }
                 let temp = destination.appendingPathComponent(".\(UUID().uuidString).partial")
-                do { try CaseTransferPackage.extract(o, from: folder, key: key, to: temp) } catch {
+                do { try CaseTransferPackage.extract(o, from: folder, key: key, to: temp) } catch CaseTransferError.deviceLocked {
                     try? fm.removeItem(at: temp)
+                    KalsmritikoshLog.ui.error("Phone case import stopped: the Mac is locked (an original's protected copy was refused)")
+                    throw PhoneCaseImportError.macLocked
+                } catch {
+                    try? fm.removeItem(at: temp)
+                    KalsmritikoshLog.ui.error("Phone case import: an original did not open or match: \(String(describing: error), privacy: .public)")
                     throw PhoneCaseImportError.originalChanged(p.file)
                 }
                 try fm.moveItem(at: temp, to: target)
