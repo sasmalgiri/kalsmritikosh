@@ -10,7 +10,11 @@ on CI until A10.
 | A3 Risk-based review of machine readings | Done | 36ffb41b, 33eb0147 (disclosures) | MachineReadingRiskTests, review suites (118 + 10) |
 | A4 Online AI check of machine readings | Partly by A3 (printed / handwritten judgement) | 36ffb41b | parse + rule tests; the live send needs Online with a key |
 | A5 Real handwritten scans | Done | this record | HandwritingScanTests (below) |
-| A6–A10 | Open | — | — |
+| A6 36 world cases | Open | — | — |
+| A7 SVG, EMF/WMF wording, phone locked message, CJK advanced search | Open | — | — |
+| A8 Disclosures in 10 languages | Partly (A3 disclosures translated, 33eb0147) | — | — |
+| A9 Release checker: "82 passed, 2 failed" must not pass | Done earlier | c64004ab (2026-12-18) | scripts/tests/test_release_check.py 25/25 on 2026-12-22: OPEN, exit 1 |
+| A10 Push, CI, walks, OCR pack, persona rerun, freeze | Open — push to be confirmed | — | — |
 
 ## A5 — real handwritten scans (2026-12-22)
 
