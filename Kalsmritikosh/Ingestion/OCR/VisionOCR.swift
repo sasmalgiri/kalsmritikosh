@@ -130,8 +130,11 @@ public actor VisionOCR: OCREngine {
         func report() { OCRLanguageReport.current?.note(languages: languages, retried: retried, suspect: suspect) }
     }
 
-    /// The note of a reading taken from the content cache (whether a re-read ran is not kept there; the check is re-run).
-    nonisolated func cachedNote(_ lines: [String]) -> LanguageNote {
+    /// The note of a reading taken from the content cache: the languages the kept reading was made in, whether the
+    /// wrong-language re-read ran and whether it still looks wrong, as recorded with it. An entry cached before these were
+    /// recorded gives the pinned languages and the check run again on its lines.
+    nonisolated func cachedNote(_ lines: [String], payload: String? = nil) -> LanguageNote {
+        if let payload, let note = Self.decodeNote(payload) { return note }
         let langs = recognitionLanguages
         return LanguageNote(languages: langs, suspect: ReadingLanguages.looksWrong(lines: lines, confidence: nil, languages: langs))
     }
@@ -154,14 +157,14 @@ public actor VisionOCR: OCREngine {
         if let cache, let digest,
            let hit = await cache.lookup(digest: digest, kind: .ocr, producer: producerKey("printed"), origin: ContentResults.origin),
            let lines = Self.decodeLines(hit) {
-            cachedNote(lines.map(\.text)).report()
+            cachedNote(lines.map(\.text), payload: hit).report()
             return lines.map(\.text)
         }
         let (lines, note) = await PipelineStages.withPermit(.ocr) { recognizePrintedNow(at: url) }
         if !lines.isEmpty { note.report() }
         if let cache, let digest, !lines.isEmpty {
             await cache.store(digest: digest, kind: .ocr, producer: producerKey("printed"),
-                              payload: Self.encodeLines(lines.map { OCRLine(text: $0, confidence: -1, boundingBox: .zero) }),
+                              payload: Self.encodeLines(lines.map { OCRLine(text: $0, confidence: -1, boundingBox: .zero) }, note: note),
                               origin: ContentResults.origin)
         }
         return lines
@@ -177,15 +180,30 @@ public actor VisionOCR: OCREngine {
 
     /// OCR lines as the cache keeps them: text, confidence (−1 = not recorded) and the box inside the image (normalised,
     /// origin bottom-left — the image's own coordinates, independent of the document it is in).
-    nonisolated static func encodeLines(_ lines: [OCRLine]) -> String {
-        let rows: [[String: Any]] = lines.map { l in
+    /// Hindi scan, no-country case (2026-12-21): `note` — what the kept reading was made in (kept on the first row: "L"
+    /// languages, "R" re-read, "S" still suspect), so a reading taken from the cache says the languages it was really read
+    /// in, not the languages first pinned.
+    nonisolated static func encodeLines(_ lines: [OCRLine], note: LanguageNote? = nil) -> String {
+        var rows: [[String: Any]] = lines.map { l in
             ["t": l.text, "c": Double(l.confidence),
              "b": [Double(l.boundingBox.minX), Double(l.boundingBox.minY), Double(l.boundingBox.width), Double(l.boundingBox.height)]]
+        }
+        if let note, !rows.isEmpty {
+            rows[0]["L"] = note.languages
+            rows[0]["R"] = note.retried
+            rows[0]["S"] = note.suspect
         }
         do { return String(data: try JSONSerialization.data(withJSONObject: rows), encoding: .utf8) ?? "[]" } catch {
             KalsmritikoshLog.ingestion.error("OCR cache entry not encoded: \(String(describing: error), privacy: .public)")
             return "[]"
         }
+    }
+
+    /// The language note kept with a cached reading (nil: not recorded with it).
+    nonisolated static func decodeNote(_ payload: String) -> LanguageNote? {
+        guard let rows = try? JSONSerialization.jsonObject(with: Data(payload.utf8)) as? [[String: Any]],
+              let first = rows.first, let languages = first["L"] as? [String], !languages.isEmpty else { return nil }
+        return LanguageNote(languages: languages, retried: (first["R"] as? Bool) ?? false, suspect: (first["S"] as? Bool) ?? false)
     }
 
     nonisolated static func decodeLines(_ payload: String) -> [OCRLine]? {
@@ -275,6 +293,18 @@ public actor VisionOCR: OCREngine {
         }
     }
 
+    /// A line box Vision gave for an image read in `orientation` (normalised, origin bottom-left, in the turned image),
+    /// in the upright image's normalised coordinates. Measured 2026-12-21 on the corpus Hindi scan: the same line read
+    /// upright at (0.072, 0.701, 0.823, 0.026) and turned right at (0.702, 0.107, 0.026, 0.819).
+    nonisolated static func uprightBox(_ r: CGRect, readAt orientation: CGImagePropertyOrientation) -> CGRect {
+        switch orientation {
+        case .right: return CGRect(x: 1 - r.minY - r.height, y: r.minX, width: r.height, height: r.width)
+        case .left: return CGRect(x: r.minY, y: 1 - r.minX - r.width, width: r.height, height: r.width)
+        case .down: return CGRect(x: 1 - r.minX - r.width, y: 1 - r.minY - r.height, width: r.width, height: r.height)
+        default: return r
+        }
+    }
+
     /// The languages a suspect page is read again in: each candidate Vision reads and that was not pinned.
     nonisolated static func candidates(pinned: [String], supported: Set<String>) -> [String] {
         let pinnedBases = Set(pinned.map(ReadingLanguages.base))
@@ -325,18 +355,17 @@ public actor VisionOCR: OCREngine {
     /// The page's text areas (Vision's text-rectangle detector, which does not depend on the language), how many of them a
     /// read line covers (at least 30 % of the area under one line's box), their character boxes and the characters the
     /// read lines hold (spaces left out).
+    /// Hindi scan, case with no country (2026-12-21): at 300 dpi a turned reading (Vision reads a page's lines turned too)
+    /// can score best because it simply leaves the Hindi lines out, and the detector finds no text areas turned — so
+    /// nothing was "uncovered" and the English-only reading passed the check. When the detector finds more text areas
+    /// upright than in the reading's orientation, the reading's lines are measured against the upright areas (their boxes
+    /// turned back to the upright page).
     nonisolated func textAreaMeasure(cgImage: CGImage, orientation: CGImagePropertyOrientation, lines: [OCRLine]) -> TextAreaMeasure {
         let request = VNDetectTextRectanglesRequest()
         request.reportCharacterBoxes = true
         guard VisionPerform.perform(request, cgImage: cgImage, orientation: orientation) else { return TextAreaMeasure() }
-        let found = (request.results ?? []).filter { $0.boundingBox.width > 0 && $0.boundingBox.height > 0 }
-        var covered = 0
-        for a in found.map(\.boundingBox) {
-            let area = a.width * a.height
-            if lines.contains(where: { let i = $0.boundingBox.intersection(a); return !i.isNull && i.width * i.height >= 0.3 * area }) {
-                covered += 1
-            }
-        }
+        var found = (request.results ?? []).filter { $0.boundingBox.width > 0 && $0.boundingBox.height > 0 }
+        var lineBoxes = lines.map(\.boundingBox)
         var boxes = found.reduce(0) { $0 + ($1.characterBoxes?.count ?? 0) }
         // The detector finds a page's characters upright; a reading turned another way (a wrong-language reading can score
         // best turned) is compared with the upright count too.
@@ -344,7 +373,19 @@ public actor VisionOCR: OCREngine {
             let upright = VNDetectTextRectanglesRequest()
             upright.reportCharacterBoxes = true
             if VisionPerform.perform(upright, cgImage: cgImage, orientation: .up) {
-                boxes = max(boxes, (upright.results ?? []).reduce(0) { $0 + ($1.characterBoxes?.count ?? 0) })
+                let uprightFound = (upright.results ?? []).filter { $0.boundingBox.width > 0 && $0.boundingBox.height > 0 }
+                boxes = max(boxes, uprightFound.reduce(0) { $0 + ($1.characterBoxes?.count ?? 0) })
+                if uprightFound.count > found.count {
+                    found = uprightFound
+                    lineBoxes = lineBoxes.map { Self.uprightBox($0, readAt: orientation) }
+                }
+            }
+        }
+        var covered = 0
+        for a in found.map(\.boundingBox) {
+            let area = a.width * a.height
+            if lineBoxes.contains(where: { let i = $0.intersection(a); return !i.isNull && i.width * i.height >= 0.3 * area }) {
+                covered += 1
             }
         }
         let characters = lines.reduce(0) { $0 + $1.text.unicodeScalars.filter { !CharacterSet.whitespaces.contains($0) }.count }
@@ -368,13 +409,13 @@ public actor VisionOCR: OCREngine {
         if let cache, let digest,
            let hit = await cache.lookup(digest: digest, kind: .ocr, producer: producerKey("lines"), origin: ContentResults.origin),
            let lines = Self.decodeLines(hit) {
-            cachedNote(lines.map(\.text)).report()
+            cachedNote(lines.map(\.text), payload: hit).report()
             return lines
         }
         let (lines, note) = await PipelineStages.withPermit(.ocr) { recognizeLinesNow(at: url) }
         if !lines.isEmpty { note.report() }
         if let cache, let digest, !lines.isEmpty {
-            await cache.store(digest: digest, kind: .ocr, producer: producerKey("lines"), payload: Self.encodeLines(lines),
+            await cache.store(digest: digest, kind: .ocr, producer: producerKey("lines"), payload: Self.encodeLines(lines, note: note),
                               origin: ContentResults.origin)
         }
         return lines
@@ -438,13 +479,13 @@ public actor VisionOCR: OCREngine {
         if let cache, let digest,
            let hit = await cache.lookup(digest: digest, kind: .ocr, producer: producerKey("regions"), origin: ContentResults.origin),
            let lines = Self.decodeLines(hit) {
-            cachedNote(lines.map(\.text)).report()
+            cachedNote(lines.map(\.text), payload: hit).report()
             return OCRRegionReading(lines: lines, boxesKnown: true)
         }
         let (reading, note) = await PipelineStages.withPermit(.ocr) { recognizeRegionNow(at: url) }
         if !reading.lines.isEmpty { note.report() }
         if let cache, let digest, !reading.lines.isEmpty {
-            await cache.store(digest: digest, kind: .ocr, producer: producerKey("regions"), payload: Self.encodeLines(reading.lines),
+            await cache.store(digest: digest, kind: .ocr, producer: producerKey("regions"), payload: Self.encodeLines(reading.lines, note: note),
                               origin: ContentResults.origin)
         }
         return reading

@@ -12,6 +12,8 @@
 
 import Foundation
 import Testing
+import CoreGraphics
+import ImageIO
 @testable import Kalsmritikosh
 
 @Suite("D2 — reading languages: the case's country, the wrong-language check, the re-read")
@@ -127,6 +129,66 @@ struct ReadingLanguageTests {
             print("D2-LATIN \(file) languages=\(r.languages) retried=\(r.retried) suspect=\(r.suspect)")
             #expect(!r.retried && !r.suspect, "\(file): a Latin page read in its language is left alone")
         }
+    }
+
+    // MARK: The Hindi scan PDF in a case with no country (2026-12-21)
+
+    @Test("A turned reading's line boxes are measured on the upright page")
+    func uprightBoxes() {
+        // Measured on the corpus Hindi scan: one line read upright and read turned right.
+        let upright = CGRect(x: 0.07201645, y: 0.70058140, width: 0.82304529, height: 0.02625946)
+        let turned = CGRect(x: 0.70203486, y: 0.10677620, width: 0.02616284, height: 0.81930183)
+        let back = VisionOCR.uprightBox(turned, readAt: .right)
+        #expect(abs(back.minX - upright.minX) < 0.01 && abs(back.minY - upright.minY) < 0.01)
+        #expect(abs(back.width - upright.width) < 0.01 && abs(back.height - upright.height) < 0.01)
+        // Turned left is turned right and then upside down; upright stays as it is.
+        let box = CGRect(x: 0.1, y: 0.2, width: 0.3, height: 0.05)
+        let down = VisionOCR.uprightBox(box, readAt: .down)
+        let twice = VisionOCR.uprightBox(down, readAt: .down)
+        #expect(abs(twice.minX - box.minX) < 1e-9 && abs(twice.minY - box.minY) < 1e-9)
+        let viaRight = VisionOCR.uprightBox(VisionOCR.uprightBox(box, readAt: .down), readAt: .right)
+        let left = VisionOCR.uprightBox(box, readAt: .left)
+        #expect(abs(viaRight.minX - left.minX) < 1e-9 && abs(viaRight.minY - left.minY) < 1e-9)
+        #expect(VisionOCR.uprightBox(box, readAt: .up).equalTo(box))
+    }
+
+    @Test("A reading taken from the content cache says the languages it was really read in")
+    func cachedReadingLanguages() {
+        let lines = [OCRLine(text: "भुगतान", confidence: 0.9, boundingBox: .zero)]
+        let note = VisionOCR.LanguageNote(languages: ["hi-IN", "en-US"], retried: true, suspect: false)
+        let payload = VisionOCR.encodeLines(lines, note: note)
+        #expect(VisionOCR.decodeLines(payload) == lines)
+        let ocr = VisionOCR(recognitionLanguages: ["en-US"])
+        let cached = ocr.cachedNote(lines.map(\.text), payload: payload)
+        #expect(cached.languages == ["hi-IN", "en-US"])
+        #expect(cached.retried)
+        #expect(!cached.suspect)
+        // An entry cached before the note was kept: the pinned languages, and the check run again (Devanagari read
+        // "in English" looks wrong).
+        let old = ocr.cachedNote(lines.map(\.text), payload: VisionOCR.encodeLines(lines))
+        #expect(old.languages == ["en-US"])
+        #expect(old.suspect)
+    }
+
+    @Test("The Hindi scan PDF with no case language: the page reading is re-read in Hindi and says so",
+          .enabled(if: FormatCorpus.visionReady, "Vision does not answer on this machine"))
+    func hindiScanPDFNoCountry() async throws {
+        let data = try Data(contentsOf: FormatCorpus.folder.appendingPathComponent("IN-scan.pdf"))
+        let doc = try await ReadingLanguages.reading(in: []) {
+            try await PDFStructuralParser(ocr: VisionOCR(recognitionLanguages: ["en-US"])).parse(
+                data: data, filename: "IN-scan.pdf", type: .pdf, logicalSourceID: UUID(), sourceVersionID: UUID())
+        }
+        let ocrBlocks = doc.blocks.filter { $0.extractionMethod == .ocr }
+        let text = ocrBlocks.map(\.rawText).joined(separator: "\n")
+        let block = try #require(ocrBlocks.first { $0.attributes[OCRLanguageReport.languagesKey] != nil })
+        var languages: [String] = []
+        if case .array(let items)? = block.attributes[OCRLanguageReport.languagesKey]?.value {
+            for case .string(let l) in items { languages.append(l) }
+        }
+        print("HINDI-PDF languages=\(languages) retried=\(block.attributes[OCRLanguageReport.retriedKey] != nil) text=\(text.prefix(200).replacingOccurrences(of: "\n", with: " ⏎ "))")
+        #expect(["IN-4417", "भुगतान", "सुनीता"].allSatisfy { FormatCorpus.contains(text, $0) }, "the page's own reading holds the Hindi lines")
+        #expect(languages.first.map(ReadingLanguages.base) == "hi", "the languages of the reading kept: \(languages)")
+        #expect(block.attributes[OCRLanguageReport.retriedKey] != nil, "the re-read is recorded, so the review row warns")
     }
 }
 
