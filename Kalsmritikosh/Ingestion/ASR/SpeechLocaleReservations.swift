@@ -32,10 +32,13 @@ public nonisolated enum SpeechLocaleReservations {
     public static func toRelease(reserved: [String], needed: String, maximum: Int,
                                  inUse: [String], keepLast: [String]) -> [String] {
         guard !reserved.contains(where: { same($0, needed) }), maximum > 0, reserved.count >= maximum else { return [] }
+        return Array(releaseOrder(reserved: reserved, inUse: inUse, keepLast: keepLast).prefix(reserved.count - maximum + 1))
+    }
+
+    /// Every reservation that may be released, in the order they are tried: never one `inUse`, this Mac's languages last.
+    static func releaseOrder(reserved: [String], inUse: [String], keepLast: [String]) -> [String] {
         let free = reserved.filter { r in !inUse.contains { same($0, r) } }
-        let others = free.filter { r in !keepLast.contains { same($0, r) } }
-        let mine = free.filter { r in keepLast.contains { same($0, r) } }
-        return Array((others + mine).prefix(reserved.count - maximum + 1))
+        return free.filter { r in !keepLast.contains { same($0, r) } } + free.filter { r in keepLast.contains { same($0, r) } }
     }
 
     // MARK: Languages in use
@@ -61,21 +64,35 @@ public nonisolated enum SpeechLocaleReservations {
     @available(macOS 26, iOS 26, *)
     static func makeRoom(for locale: Locale) async {
         let needed = locale.identifier(.bcp47)
-        let reserved = await AssetInventory.reservedLocales.map { $0.identifier(.bcp47) }
+        // The reserved locales themselves are released (a locale rebuilt from its identifier is not the same reservation:
+        // measured 2026-12-21, release(reservedLocale: Locale(identifier: "ja-JP")) answered "not reserved").
+        let reservedLocales = await AssetInventory.reservedLocales
+        let reserved = reservedLocales.map { $0.identifier(.bcp47) }
         let maximum = AssetInventory.maximumReservedLocales
         KalsmritikoshLog.ingestion.info("Speech languages reserved: \(reserved.count, privacy: .public) of \(maximum, privacy: .public) (\(reserved.joined(separator: ", "), privacy: .public)); needed: \(needed, privacy: .public)")
-        let release = toRelease(reserved: reserved, needed: needed, maximum: maximum,
-                                inUse: languagesInUse, keepLast: InterfaceLanguage.systemLanguages)
-        if reserved.count >= maximum, !reserved.contains(where: { same($0, needed) }), release.isEmpty {
+        guard reserved.count >= maximum, !reserved.contains(where: { same($0, needed) }) else { return }
+        var toFree = reserved.count - maximum + 1
+        let order = releaseOrder(reserved: reserved, inUse: languagesInUse, keepLast: InterfaceLanguage.systemLanguages)
+        if order.isEmpty {
             KalsmritikoshLog.ingestion.error("Speech languages: no reservation can be released for \(needed, privacy: .public) (all in use)")
         }
-        for id in release {
-            let done = await AssetInventory.release(reservedLocale: Locale(identifier: id))
+        // Tried in order until enough are freed (one the system will not release is passed over).
+        for id in order where toFree > 0 {
+            guard let reservedLocale = reservedLocales.first(where: { $0.identifier(.bcp47) == id }) else { continue }
+            var done = await AssetInventory.release(reservedLocale: reservedLocale)
+            if !done {
+                // A variant of the locale reserved may be listed; its plain identifier is tried once.
+                done = await AssetInventory.release(reservedLocale: Locale(identifier: reservedLocale.identifier))
+            }
             if done {
+                toFree -= 1
                 KalsmritikoshLog.ingestion.info("Speech language reservation released: \(id, privacy: .public) (to make room for \(needed, privacy: .public))")
             } else {
-                KalsmritikoshLog.ingestion.error("Speech language reservation \(id, privacy: .public) was not released (it was not reserved)")
+                KalsmritikoshLog.ingestion.error("Speech language reservation \(id, privacy: .public) (\(reservedLocale.identifier, privacy: .public)) was not released (the system says it was not reserved)")
             }
+        }
+        if toFree > 0 {
+            KalsmritikoshLog.ingestion.error("Speech languages: still at the limit for \(needed, privacy: .public); the older recogniser will read it (marked not known)")
         }
     }
     #endif
