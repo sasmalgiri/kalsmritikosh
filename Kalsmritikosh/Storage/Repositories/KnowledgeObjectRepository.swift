@@ -327,7 +327,11 @@ public actor KnowledgeObjectRepository {
         var out: [KnowledgeObject.ID: String] = [:]
         for row in rows {
             guard let id = row.uuid(0), let urlString = row.string(1) else { continue }
-            let filename = URL(fileURLWithPath: urlString).lastPathComponent
+            // A stored file URL ("file:///…/my%20scan.png") is read as a URL, so the name is "my scan.png", not the
+            // percent-encoded form (format coverage D11: shown in "Scan readings to check").
+            let filename = urlString.hasPrefix("file:")
+                ? (URL(string: urlString)?.lastPathComponent ?? "")
+                : URL(fileURLWithPath: urlString).lastPathComponent
             let resolved = filename.isEmpty
                 ? URL(string: urlString)?.lastPathComponent ?? urlString
                 : filename
