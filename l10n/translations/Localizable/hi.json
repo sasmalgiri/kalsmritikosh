@@ -7531,7 +7531,6 @@
  "Unverified": "असत्यापित",
  "Scan reading text": "स्कैन रीडिंग का पाठ",
  "Scan readings to check": "जाँचने के लिए स्कैन रीडिंग",
- "Scanned pages, pictures, OCR text, AI page readings and typed text are used in this case only after a person compares them with the original and approves them.": "स्कैन किए गए पृष्ठ, चित्र, OCR पाठ, AI पृष्ठ रीडिंग और टाइप किया गया पाठ इस केस में तभी उपयोग होते हैं जब कोई व्यक्ति उनकी तुलना मूल से करके उन्हें अनुमोदित करता है।",
  "Size": "आकार",
  "Speech transcript": "वाणी का ट्रांसक्रिप्ट",
  "The original cannot be opened now.": "मूल अभी नहीं खोला जा सकता।",
@@ -7719,5 +7718,8 @@
  "The recording was not recognised clearly.": "रिकॉर्डिंग स्पष्ट रूप से पहचानी नहीं गई।",
  "The recording's language was not known.": "रिकॉर्डिंग की भाषा ज्ञात नहीं थी।",
  "This case checks every machine reading.": "यह मामला हर मशीन पठन की जाँच करता है।",
- "Why a person checks it:": "एक व्यक्ति इसे क्यों जाँचता है:"
+ "Why a person checks it:": "एक व्यक्ति इसे क्यों जाँचता है:",
+ "AI page readings, typed text and risky machine readings (handwriting, unclear or wrong-language readings, readings a finding cites) are used in this case only after a person compares them with the original and approves them. Other readings of scans, photos and recordings are used at once, labelled “Machine read, not checked”.": "AI के पृष्ठ पठन, टाइप किया गया पाठ और जोखिम वाले मशीन पठन (हस्तलेख, अस्पष्ट या गलत भाषा वाले पठन, वे पठन जिनका कोई निष्कर्ष हवाला देता है) इस मामले में तभी उपयोग होते हैं जब कोई व्यक्ति उन्हें मूल से मिलाकर स्वीकृत कर दे। स्कैन, फ़ोटो और रिकॉर्डिंग के अन्य पठन तुरंत उपयोग होते हैं, “मशीन द्वारा पढ़ा गया, जाँचा नहीं गया” लेबल के साथ।",
+ "On Highest Precision every answer is read a second time in a separate AI reading (and, where the two differ, an AI decides), and every page of these documents that are PDFs or pictures is also sent as a page image so the AI can read it directly and say whether it is printed or handwritten. These run in the background; their status is shown under the answer and in the activity list.": "उच्चतम सटीकता पर हर उत्तर एक अलग AI पठन में दूसरी बार पढ़ा जाता है (और जहाँ दोनों में अंतर हो, वहाँ एक AI निर्णय करता है), और इन दस्तावेज़ों का हर पृष्ठ जो PDF या चित्र है, पृष्ठ-चित्र के रूप में भी भेजा जाता है ताकि AI उसे सीधे पढ़ सके और बता सके कि वह छपा है या हस्तलिखित। ये पृष्ठभूमि में चलते हैं; इनकी स्थिति उत्तर के नीचे और गतिविधि सूची में दिखती है।",
+ "Some answers (for example where figures are compared or the first reading found nothing) are read a second time in a separate AI reading; pages the Mac could not read well are sent as page images so the AI can read them directly; and every page the Mac read from a scan or photo is sent as a page image so the AI can say whether it is printed or handwritten (only a printed page is used without a person's check). These run in the background; their status is shown under the answer and in the activity list.": "कुछ उत्तर (उदाहरण के लिए जहाँ आँकड़ों की तुलना होती है या पहले पठन में कुछ नहीं मिला) एक अलग AI पठन में दूसरी बार पढ़े जाते हैं; जिन पृष्ठों को Mac ठीक से नहीं पढ़ सका, वे पृष्ठ-चित्र के रूप में भेजे जाते हैं ताकि AI उन्हें सीधे पढ़ सके; और Mac ने जो भी पृष्ठ किसी स्कैन या फ़ोटो से पढ़ा, वह पृष्ठ-चित्र के रूप में भेजा जाता है ताकि AI बता सके कि वह छपा है या हस्तलिखित (केवल छपा पृष्ठ ही किसी व्यक्ति की जाँच के बिना उपयोग होता है)। ये पृष्ठभूमि में चलते हैं; इनकी स्थिति उत्तर के नीचे और गतिविधि सूची में दिखती है।"
 }

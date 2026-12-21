@@ -29,7 +29,7 @@ struct CaseScanReadingsSection: View {
 
     var body: some View {
         CaseSection(title: "\(String(localized: "Scan readings to check", bundle: L10n.bundle))",
-                    subtitle: "\(String(localized: "Scanned pages, pictures, OCR text, AI page readings and typed text are used in this case only after a person compares them with the original and approves them.", bundle: L10n.bundle))") {
+                    subtitle: "\(String(localized: "AI page readings, typed text and risky machine readings (handwriting, unclear or wrong-language readings, readings a finding cites) are used in this case only after a person compares them with the original and approves them. Other readings of scans, photos and recordings are used at once, labelled “Machine read, not checked”.", bundle: L10n.bundle))") {
             if let model {
                 content(model)
             } else {

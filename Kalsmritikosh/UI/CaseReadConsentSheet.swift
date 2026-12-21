@@ -104,10 +104,11 @@ struct CaseReadConsentSheet: View {
 
 extension CaseReadConsentSheet {
     /// Owner decision 2026-11-30 — what else reading the case sends: the second AI check re-reads the same documents, and
-    /// pages the Mac read poorly (every page on Highest Precision) are sent as page images.
+    /// pages the Mac read poorly (every page on Highest Precision) are sent as page images. Release list A3 (2026-12-21): and
+    /// every page the Mac read from a picture is sent as a page image so the AI can say whether it is printed or handwritten.
     static func checksNote(full: Bool) -> String {
         full
-            ? "On Highest Precision every answer is read a second time in a separate AI reading (and, where the two differ, an AI decides), and every page of these documents that are PDFs or pictures is also sent as a page image so the AI can read it directly. These run in the background; their status is shown under the answer and in the activity list."
-            : "Some answers (for example where figures are compared or the first reading found nothing) are read a second time in a separate AI reading, and pages the Mac could not read well are sent as page images so the AI can read them directly. These run in the background; their status is shown under the answer and in the activity list."
+            ? String(localized: "On Highest Precision every answer is read a second time in a separate AI reading (and, where the two differ, an AI decides), and every page of these documents that are PDFs or pictures is also sent as a page image so the AI can read it directly and say whether it is printed or handwritten. These run in the background; their status is shown under the answer and in the activity list.", bundle: L10n.bundle)
+            : String(localized: "Some answers (for example where figures are compared or the first reading found nothing) are read a second time in a separate AI reading; pages the Mac could not read well are sent as page images so the AI can read them directly; and every page the Mac read from a scan or photo is sent as a page image so the AI can say whether it is printed or handwritten (only a printed page is used without a person's check). These run in the background; their status is shown under the answer and in the activity list.", bundle: L10n.bundle)
     }
 }

@@ -7112,7 +7112,6 @@
  "Unverified": "未核实",
  "Scan reading text": "扫描识读文本",
  "Scan readings to check": "待核对的扫描识读",
- "Scanned pages, pictures, OCR text, AI page readings and typed text are used in this case only after a person compares them with the original and approves them.": "扫描页、图片、OCR 文本、AI 页面识读和输入的文本，只有在有人将其与原件比对并批准后，才会用于此案件。",
  "Size": "大小",
  "Speech transcript": "语音转写稿",
  "The original cannot be opened now.": "目前无法打开原件。",
@@ -7299,5 +7298,8 @@
  "The recording was not recognised clearly.": "录音未被清楚识别。",
  "The recording's language was not known.": "录音的语言未知。",
  "This case checks every machine reading.": "此案件检查每项机器识读。",
- "Why a person checks it:": "为何需要人工检查:"
+ "Why a person checks it:": "为何需要人工检查:",
+ "AI page readings, typed text and risky machine readings (handwriting, unclear or wrong-language readings, readings a finding cites) are used in this case only after a person compares them with the original and approves them. Other readings of scans, photos and recordings are used at once, labelled “Machine read, not checked”.": "AI 页面识读、键入的文本和有风险的机器识读(手写、不清楚或语言错误的识读、被发现引用的识读)只有在有人将其与原件比对并批准后,才会在此案件中使用。扫描件、照片和录音的其他识读会立即使用,并标注“机器识读,未检查”。",
+ "On Highest Precision every answer is read a second time in a separate AI reading (and, where the two differ, an AI decides), and every page of these documents that are PDFs or pictures is also sent as a page image so the AI can read it directly and say whether it is printed or handwritten. These run in the background; their status is shown under the answer and in the activity list.": "在“最高精度”下,每个回答都会在另一次独立的 AI 识读中再读一遍(两者不同时由 AI 决定),这些文档中属于 PDF 或图片的每一页也会作为页面图像发送,以便 AI 直接识读并判断其为印刷还是手写。这些在后台运行;其状态显示在回答下方和活动列表中。",
+ "Some answers (for example where figures are compared or the first reading found nothing) are read a second time in a separate AI reading; pages the Mac could not read well are sent as page images so the AI can read them directly; and every page the Mac read from a scan or photo is sent as a page image so the AI can say whether it is printed or handwritten (only a printed page is used without a person's check). These run in the background; their status is shown under the answer and in the activity list.": "部分回答(例如比较数字时,或第一次识读未找到任何内容时)会在另一次独立的 AI 识读中再读一遍;Mac 未能读好的页面会作为页面图像发送,以便 AI 直接识读;Mac 从扫描件或照片中识读的每一页都会作为页面图像发送,以便 AI 判断其为印刷还是手写(只有印刷页面才会在未经人工检查的情况下使用)。这些在后台运行;其状态显示在回答下方和活动列表中。"
 }

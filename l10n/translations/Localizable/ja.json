@@ -7112,7 +7112,6 @@
  "Unverified": "未確認",
  "Scan reading text": "スキャン読み取りのテキスト",
  "Scan readings to check": "確認待ちのスキャン読み取り",
- "Scanned pages, pictures, OCR text, AI page readings and typed text are used in this case only after a person compares them with the original and approves them.": "スキャンしたページ、画像、OCRテキスト、AIによるページ読み取り、入力したテキストは、人が原本と照合して承認した後にのみ、この案件で使われます。",
  "Size": "サイズ",
  "Speech transcript": "音声の文字起こし",
  "The original cannot be opened now.": "原本を現在開けません。",
@@ -7299,5 +7298,8 @@
  "The recording was not recognised clearly.": "録音ははっきり認識されませんでした。",
  "The recording's language was not known.": "録音の言語は不明でした。",
  "This case checks every machine reading.": "この案件はすべての機械読み取りを確認します。",
- "Why a person checks it:": "人が確認する理由:"
+ "Why a person checks it:": "人が確認する理由:",
+ "AI page readings, typed text and risky machine readings (handwriting, unclear or wrong-language readings, readings a finding cites) are used in this case only after a person compares them with the original and approves them. Other readings of scans, photos and recordings are used at once, labelled “Machine read, not checked”.": "AI によるページ読み取り、入力されたテキスト、リスクのある機械読み取り(手書き、不明瞭または誤った言語の読み取り、所見が引用する読み取り)は、人が原本と照合して承認した後にのみこの案件で使われます。スキャン、写真、録音のその他の読み取りはすぐに使われ、「機械読み取り・未確認」と表示されます。",
+ "On Highest Precision every answer is read a second time in a separate AI reading (and, where the two differ, an AI decides), and every page of these documents that are PDFs or pictures is also sent as a page image so the AI can read it directly and say whether it is printed or handwritten. These run in the background; their status is shown under the answer and in the activity list.": "最高精度では、すべての回答が別の AI 読み取りでもう一度読まれ(両者が異なる場合は AI が判断します)、これらの文書のうち PDF や画像であるもののすべてのページがページ画像としても送られ、AI が直接読み取って印刷か手書きかを判定します。これらはバックグラウンドで実行され、状況は回答の下とアクティビティ一覧に表示されます。",
+ "Some answers (for example where figures are compared or the first reading found nothing) are read a second time in a separate AI reading; pages the Mac could not read well are sent as page images so the AI can read them directly; and every page the Mac read from a scan or photo is sent as a page image so the AI can say whether it is printed or handwritten (only a printed page is used without a person's check). These run in the background; their status is shown under the answer and in the activity list.": "一部の回答(数値を比較する場合や最初の読み取りで何も見つからなかった場合など)は別の AI 読み取りでもう一度読まれます。Mac がうまく読めなかったページは AI が直接読めるようページ画像として送られます。また、Mac がスキャンや写真から読み取ったすべてのページは、AI が印刷か手書きかを判定できるようページ画像として送られます(人の確認なしに使われるのは印刷と判定されたページだけです)。これらはバックグラウンドで実行され、状況は回答の下とアクティビティ一覧に表示されます。"
 }
