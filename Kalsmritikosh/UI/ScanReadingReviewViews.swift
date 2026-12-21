@@ -66,6 +66,19 @@ struct CaseScanReadingsSection: View {
             .disabled(model.rows.isEmpty || model.loading)
             .accessibilityIdentifier("case.scanReadings.reviewNext")
         }
+        // Release list A3 (owner 2026-12-21): the case's review rule, and what the rule let through.
+        Toggle(String(localized: "Check every machine reading", bundle: L10n.bundle), isOn: Binding(
+            get: { model.checksEveryReading },
+            set: { on in Task { await model.setChecksEveryReading(on) } }))
+            .toggleStyle(.checkbox)
+            .disabled(closed || model.loading)
+            .help(String(localized: "On: every scan, photo and recording reading waits for a person's check. Off: only risky readings wait (handwriting, unclear or wrong-language readings, readings a finding cites); the others are used at once, labelled “Machine read, not checked”.", bundle: L10n.bundle))
+            .accessibilityIdentifier("case.scanReadings.checkEvery")
+        if model.uncheckedCount > 0 {
+            Text(String(localized: "\(model.uncheckedCount) readings are used without a check, labelled “Machine read, not checked”. You can still check them.", bundle: L10n.bundle))
+                .font(.caption).foregroundStyle(.secondary)
+                .accessibilityIdentifier("case.scanReadings.unchecked")
+        }
         let noText = model.rows.filter { $0.state == .noReadableText }.count
         if noText > 0 {
             Text(String(localized: "\(noText) pages checked: no readable text (not used in the case).", bundle: L10n.bundle))
@@ -147,7 +160,7 @@ struct ScanReadingQueueRow: View {
     let row: ScanReadingReviewModel.Row
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: row.state.symbol).foregroundStyle(row.state.awaiting ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+            Image(systemName: row.displaySymbol).foregroundStyle(row.state.awaiting && row.needsPerson ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
                 .accessibilityHidden(true)
             Text(row.documentName).lineLimit(1).truncationMode(.middle)
             Text(row.pageLabel).foregroundStyle(.secondary).monospacedDigit()
@@ -158,7 +171,7 @@ struct ScanReadingQueueRow: View {
                     .accessibilityIdentifier("case.scanReadings.wrongLanguage")
             }
             Spacer()
-            Text(row.state.label).font(.caption.weight(.semibold))
+            Text(row.displayLabel).font(.caption.weight(.semibold))
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -293,6 +306,7 @@ struct ScanReadingReviewScreen: View {
                 Text(String(localized: "The reader returned no text for this page. Type the page's text from the original, or hold the page with a reason.", bundle: L10n.bundle))
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
+            riskBanner(row)
             languageBanner(row)
             if case .onHold(let reason) = row.state, !reason.isEmpty {
                 Text(String(localized: "On hold: \(reason)", bundle: L10n.bundle)).font(.caption).fixedSize(horizontal: false, vertical: true)
@@ -324,6 +338,27 @@ struct ScanReadingReviewScreen: View {
             if !model.marks.isEmpty { marksList }
         }
         .padding(12)
+    }
+
+    /// Release list A3 — why this reading waits for a person, or that it is in use unchecked.
+    @ViewBuilder
+    private func riskBanner(_ row: ScanReadingReviewModel.Row) -> some View {
+        if row.state.awaiting && row.assessed {
+            VStack(alignment: .leading, spacing: 2) {
+                if row.reasons.isEmpty {
+                    Label(String(localized: "Machine read, not checked — in use in the case. Approve it to confirm it.", bundle: L10n.bundle),
+                          systemImage: "text.viewfinder").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                } else {
+                    Text(String(localized: "Why a person checks it:", bundle: L10n.bundle)).font(.caption.weight(.semibold))
+                    ForEach(row.reasons, id: \.self) { r in
+                        Text("• " + ScanReadingReviewModel.reasonText(r)).font(.caption).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("scanReview.risk")
+        }
     }
 
     /// D2 / D8 — what the reading was made in; "Possibly read in the wrong language" with "Read again in …".

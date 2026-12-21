@@ -153,17 +153,25 @@ struct RecordingTranscriptReviewTests {
         #expect(row.languageNote?.languageKnown == true)
         #expect(!row.possiblyWrongLanguage, "transcribed in the case's language: no warning")
 
-        // Unapproved: the transcript is withheld from case text; approved: it is case text.
+        // Release list A3 (risk-based review): a confident transcript in a known language is usable unchecked, labelled; a
+        // case that checks every machine reading withholds it until approved; approved, it is case text without the label.
+        #expect(!row.needsPerson && row.usableUnchecked, "\(row.reasons)")
         let object = try #require(row.occurrence.objectID)
         let resolver = ApprovedTextResolver(database: db)
+        let unchecked = try await resolver.caseText(caseID: run.rig.caseID, objectID: object, sourceVersionID: run.version, ownText: "")
+        #expect(unchecked.text.contains("सुनीता") && unchecked.text.contains(MachineReadingRisk.uncheckedLabel))
+        #expect(unchecked.uncheckedSpeech)
+        try await MachineReadingRiskRepository(database: db).setChecksEveryReading(caseID: run.rig.caseID, true, actor: "Ada")
         let before = try await resolver.caseText(caseID: run.rig.caseID, objectID: object, sourceVersionID: run.version, ownText: "")
         #expect(!before.text.contains("सुनीता"))
+        await model.load()
+        #expect(model.rows.first { $0.occurrence.sourceVersionID == run.version }?.reasons.contains(.strictCase) == true)
         await model.select(row.id)
         model.confirmed = true
         await model.approve()
         #expect(model.error == nil)
         let after = try await resolver.caseText(caseID: run.rig.caseID, objectID: object, sourceVersionID: run.version, ownText: "")
-        #expect(after.text.contains("सुनीता देवी"))
+        #expect(after.text.contains("सुनीता देवी") && !after.text.contains(MachineReadingRisk.uncheckedLabel))
         #expect(after.approvals.count == 1)
     }
 

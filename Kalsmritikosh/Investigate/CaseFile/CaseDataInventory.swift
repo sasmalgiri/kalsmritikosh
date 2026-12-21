@@ -91,6 +91,9 @@ public nonisolated enum CaseDataInventory {
         // copy requested (with the case's evidence request); removed with the case.
         e("transcription_page_outcomes", "Evidence and source occurrences", "TranscriptionReviewRepository", .caseID,
           "not shown: the case's scan review (checked: no readable text; better copy requested)"),
+        // v240 (release list A3, owner 2026-12-21) — a case's "Check every machine reading" switch; removed with the case.
+        e("case_reading_policies", "Governance and protection", "MachineReadingRiskRepository", .caseID,
+          "not shown: the case's review rule (risk-based, or every machine reading checked)"),
         e("transcription_rebuild_work", "Derived and operational records", "TranscriptionReviewRepository", .caseID,
           "not shown: work an approval or withdrawal requires (Approved · indexing)"),
         e("transcription_raw_readings", "Evidence and source occurrences", "TranscriptionReviewRepository",

@@ -127,4 +127,77 @@ extension AppState {
         }
         return stored.withLock { $0 }
     }
+
+    /// Release list A3 (owner 2026-12-21: "With Online on and the user's key, Claude looks at each picture and says printed
+    /// or handwritten (A4 path, consent and credits apply). Without Online, pictures stay in the to-check queue.") — the
+    /// pages of these versions the Mac read from a picture, judged by the online AI, under the same case permission and
+    /// clearance as the page reading above. Each judgement is stored (v240 machine_reading_kinds) and only a page judged
+    /// PRINTED can be used unchecked (MachineReadingRisk). Returns how many pages were judged.
+    @discardableResult
+    func classifyCasePagesWithAI(caseID: UUID, clearance: CloudSourceClearance, versions: Set<UUID>) async -> Int {
+        guard OnlineSettings.cloudAllowed, !PrivacyGate.shared.offlineNoLLM,
+              let db = database, let provider = onlineProvider, await provider.isAvailable() else { return 0 }
+        let permitted = CaseReadPermittedSet(caseID: caseID, versions: clearance.versions)
+        guard CaseReadPermissionStore.live.isGranted(caseID: caseID, fingerprint: permitted.fingerprint) else { return 0 }
+        let risk = MachineReadingRiskRepository(database: db)
+        let resolver = SourceVersionByteResolver(database: db, vault: evidenceVault)
+        var jobs: [(object: UUID, version: UUID, pages: [Int])] = []
+        for (object, permittedVersions) in clearance.versions.sorted(by: { $0.key.uuidString < $1.key.uuidString }) {
+            for version in permittedVersions.intersection(versions).sorted(by: { $0.uuidString < $1.uuidString }) {
+                let pages: [Int]
+                do { pages = try await risk.pagesToJudge(objectID: object, sourceVersionID: version) } catch {
+                    KalsmritikoshLog.app.error("Page kinds: pages to judge unreadable: \(String(describing: error), privacy: .public)")
+                    continue
+                }
+                if !pages.isEmpty { jobs.append((object, version, pages)) }
+            }
+        }
+        let planned = jobs.reduce(0) { $0 + $1.pages.count }
+        guard planned > 0 else { return 0 }
+        let activity = BackgroundActivity.begin("AI judging \(planned) page picture\(planned == 1 ? "" : "s"): printed or handwritten", total: planned)
+        defer { BackgroundActivity.finish(activity) }
+        let done = OSAllocatedUnfairLock(initialState: 0)
+        let stored = OSAllocatedUnfairLock(initialState: 0)
+        let model = OnlineSnapshot.current().model
+        for job in jobs {
+            if Task.isCancelled { break }
+            guard CaseReadPermissionStore.live.isGranted(caseID: caseID, fingerprint: permitted.fingerprint) else { break }
+            let resolved: SourceVersionByteResolver.Resolved
+            do { resolved = try await resolver.resolve(sourceVersionID: job.version, at: Date()) } catch {
+                KalsmritikoshLog.app.error("Page kinds: document bytes not available: \(error.localizedDescription, privacy: .public)")
+                continue
+            }
+            defer { try? FileManager.default.removeItem(at: resolved.cleanupDirectory) }
+            let isPDF = resolved.sourceType == .pdf
+            guard isPDF || [.png, .jpg, .heic, .tiff, .webp].contains(resolved.sourceType),
+                  let bytes = try? Data(contentsOf: resolved.snapshotURL, options: .mappedIfSafe) else { continue }
+            let pages = job.pages
+            let images = await Task.detached(priority: .utility) { ScanRescue.pageImages(bytes: bytes, isPDF: isPDF, pages: pages) }.value
+            if Task.isCancelled { break }
+            let batches = stride(from: 0, to: images.count, by: AIPageReadingPlan.pagesPerRequest).map {
+                Array(images[$0..<min($0 + AIPageReadingPlan.pagesPerRequest, images.count)])
+            }
+            let fileName = resolved.identityURL.lastPathComponent
+            let results = await CaseReadPermittedSet.$current.withValue(permitted) {
+                await AdaptiveConcurrency.mapResults(batches, cap: min(4, AdaptiveConcurrency.aiCap())) { batch in
+                    let reply = try await provider.classifyPageKinds(batch.map(\.image), fileName: fileName, clearance: clearance)
+                    let kinds = MachineReadingRisk.parseKinds(reply, labels: batch.map(\.image.label))
+                    for item in batch {
+                        try Task.checkCancellation()
+                        // A picture the reply does not answer is not stored: it stays to check, and is asked again next time.
+                        guard let kind = kinds[item.image.label] else { continue }
+                        try await risk.recordKind(sourceVersionID: job.version, partKey: job.object.uuidString, page: item.page,
+                                                  kind: kind, model: model, imageSHA256: item.sha256)
+                        stored.withLock { $0 += 1 }
+                    }
+                    BackgroundActivity.update(activity, done: done.withLock { $0 += batch.count; return $0 })
+                    return kinds.count
+                }
+            }
+            for case .failure(let error) in results where !(error is CancellationError) {
+                KalsmritikoshLog.app.error("Page kinds: a batch failed (asked again next time): \(OnlineFailure.scrubbed(String(describing: error)), privacy: .public)")
+            }
+        }
+        return stored.withLock { $0 }
+    }
 }

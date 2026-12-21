@@ -84,6 +84,8 @@ extension AppState {
         await service.setPageReader { [weak self] caseID, clearance, versions, level in
             guard let self else { return }
             await self.readCasePagesWithAI(caseID: caseID, clearance: clearance, versions: versions, level: level)
+            // Release list A3: and each page picture judged printed / handwritten, so a printed page can be used unchecked.
+            await self.classifyCasePagesWithAI(caseID: caseID, clearance: clearance, versions: versions)
         }
         await service.setCheckSink { [weak self] status in
             await MainActor.run { AnswerCheckCenter.shared.apply(status, app: self) }

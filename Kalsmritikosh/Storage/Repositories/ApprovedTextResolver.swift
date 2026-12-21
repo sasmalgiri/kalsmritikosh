@@ -78,6 +78,11 @@ public nonisolated struct CaseTextResolution: Sendable, Hashable {
     public let approvals: [ApprovedTranscription]
     /// A document that is an imported AI transcription (quarantined whole).
     public let quarantinedTranscript: Bool
+    /// Release list A3 (2026-12-21): pages whose unchecked machine reading the risk rule let through — in `text`, each
+    /// under "[Machine read, not checked]".
+    public var uncheckedPages: [Int] = []
+    /// A recording's unchecked transcript lines included the same way (clear recording, risk-based case).
+    public var uncheckedSpeech = false
 }
 
 public final class ApprovedTextResolver: Sendable {
@@ -185,6 +190,42 @@ public final class ApprovedTextResolver: Sendable {
             ORDER BY b.ordinal, b.rowid;
             """, [.uuid(objectID)])
         func isSpeech(_ b: SQLRow) -> Bool { b.string(1) == "asr" && b.double(3) != nil }
+        // Release list A3 (owner 2026-12-21): an unapproved machine reading is left out only when it is risky; one the rule
+        // lets through (a page the online AI judged printed with no other risk sign, a clear recording — in a case that does
+        // not check every reading) is included under its label. Assessed once per page / recording window.
+        let risk = MachineReadingRiskRepository(database: database)
+        var strict = true
+        var kinds: [String: MachineReadingRisk.PageKind] = [:]
+        if let caseID, let sourceVersionID {
+            strict = try await risk.checksEveryReading(caseID: caseID)
+            kinds = try await risk.kinds(sourceVersionID: sourceVersionID)
+        }
+        var pageVerdict: [Int: Bool] = [:]
+        var windowVerdict: [Int: Bool] = [:]
+        func usable(page: Int) async throws -> Bool {
+            if let v = pageVerdict[page] { return v }
+            guard let caseID, let sourceVersionID, !strict else { pageVerdict[page] = false; return false }
+            let text = blocks.filter { !isSpeech($0) && Int($0.int(2) ?? 1) == page }.compactMap { $0.string(0) }.joined(separator: "\n")
+            let v = try await !risk.assess(caseID: caseID, objectID: objectID, sourceVersionID: sourceVersionID, span: .page(page),
+                                           text: text, method: nil, strict: strict, kinds: kinds).needsPerson
+            pageVerdict[page] = v
+            return v
+        }
+        func usable(speechAt t: Double) async throws -> Bool {
+            let window = TranscriptionReviewRepository.speechWindow
+            let w = Int(max(0, t) / window)
+            if let v = windowVerdict[w] { return v }
+            guard let caseID, let sourceVersionID, !strict else { windowVerdict[w] = false; return false }
+            let span = TranscriptionSpan.time(Double(w) * window, Double(w + 1) * window)
+            let text = blocks.filter { isSpeech($0) && Int(max(0, $0.double(3) ?? 0) / window) == w }.compactMap { $0.string(0) }.joined(separator: "\n")
+            let v = try await !risk.assess(caseID: caseID, objectID: objectID, sourceVersionID: sourceVersionID, span: span,
+                                           text: text, method: "asr", strict: strict, kinds: kinds).needsPerson
+            windowVerdict[w] = v
+            return v
+        }
+        var uncheckedPages: Set<Int> = []
+        var uncheckedSpeech = false
+        let label = "[\(MachineReadingRisk.uncheckedLabel)]"
         // A page holding any review-required block is reviewed as a whole page (mixed pages included); a recording's
         // timed speech lines are reviewed by time piece instead.
         let reviewPages = Set(blocks.filter { !isSpeech($0) && TranscriptionReviewPolicy.requiresReview(extractionMethod: $0.string(1) ?? "native") }
@@ -196,6 +237,9 @@ public final class ApprovedTextResolver: Sendable {
             if isSpeech(b), let t = b.double(3) {
                 if let a = timeApprovals.first(where: { t >= $0.span.start && t < max($0.span.end, $0.span.start + 0.001) }) {
                     if !used.contains(a.occurrenceID) { parts.append(a.text); used.insert(a.occurrenceID) }
+                } else if try await usable(speechAt: t), let text = b.string(0), !text.isEmpty {
+                    parts.append(uncheckedSpeech ? text : label + "\n" + text)
+                    uncheckedSpeech = true
                 } else {
                     withheld.insert(1)   // the recording (it has no pages): its unchecked transcript is left out
                 }
@@ -208,6 +252,11 @@ public final class ApprovedTextResolver: Sendable {
             }
             if let a = approvedByPage[page] {
                 if !used.contains(a.occurrenceID) { parts.append(a.text); used.insert(a.occurrenceID) }
+            } else if try await usable(page: page) {
+                if let t = b.string(0), !t.isEmpty {
+                    parts.append(uncheckedPages.contains(page) ? t : label + "\n" + t)
+                    uncheckedPages.insert(page)
+                }
             } else {
                 withheld.insert(page)
             }
@@ -215,7 +264,10 @@ public final class ApprovedTextResolver: Sendable {
         // Approved pages with no block at all (a page the Mac read as nothing), in page order.
         for a in approvals where !used.contains(a.occurrenceID) { parts.append(a.text); used.insert(a.occurrenceID) }
         let included = (approvals + timeApprovals).filter { used.contains($0.occurrenceID) }
-        return CaseTextResolution(text: ReaderTextCleaner.clean(parts.joined(separator: "\n\n")), reviewRequired: true,
-                                  withheldPages: withheld.sorted(), approvals: included, quarantinedTranscript: false)
+        var resolution = CaseTextResolution(text: ReaderTextCleaner.clean(parts.joined(separator: "\n\n")), reviewRequired: true,
+                                            withheldPages: withheld.subtracting(uncheckedPages).sorted(), approvals: included, quarantinedTranscript: false)
+        resolution.uncheckedPages = uncheckedPages.sorted()
+        resolution.uncheckedSpeech = uncheckedSpeech
+        return resolution
     }
 }

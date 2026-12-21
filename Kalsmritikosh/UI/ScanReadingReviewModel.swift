@@ -88,6 +88,18 @@ final class ScanReadingReviewModel {
             return !note.languages.contains { ScanReadingReviewModel.sameLanguage($0, script) }
         }
 
+        /// Release list A3 (owner 2026-12-21): why a person checks this reading (empty: the risk rule lets it be used now,
+        /// labelled "Machine read, not checked"). Not yet assessed: it waits, as before.
+        var reasons: [MachineReadingRisk.Reason] = []
+        var assessed = false
+        var needsPerson: Bool { !assessed || !reasons.isEmpty }
+        /// Unapproved but usable now under the risk rule — still offered for a check.
+        var usableUnchecked: Bool { state.awaiting && !needsPerson }
+        var displayLabel: String {
+            usableUnchecked ? String(localized: "Machine read, not checked", bundle: L10n.bundle) : state.label
+        }
+        var displaySymbol: String { usableUnchecked ? "text.viewfinder" : state.symbol }
+
         var pageLabel: String { ScanReadingReviewModel.spanLabel(occurrence.span) }
         var methodLabel: String { ScanReadingReviewModel.methodLabel(revision?.method) }
     }
@@ -96,6 +108,9 @@ final class ScanReadingReviewModel {
     let actor: String
     private let review: TranscriptionReviewRepository
     private let drafts: TranscriptionDraftReader
+    private let risk: MachineReadingRiskRepository
+    /// The case's rule: every machine reading waits for a person (true) or only risky ones (false, the default).
+    private(set) var checksEveryReading = false
     private let objects: KnowledgeObjectRepository
     /// The case's authorised source versions (nil: read nothing new for the queue, list what is registered).
     private let scope: (@Sendable (UUID) async throws -> Set<UUID>)?
@@ -181,6 +196,7 @@ final class ScanReadingReviewModel {
         self.actor = actor
         self.review = TranscriptionReviewRepository(database: database)
         self.drafts = TranscriptionDraftReader(database: database)
+        self.risk = MachineReadingRiskRepository(database: database)
         self.objects = KnowledgeObjectRepository(database: database)
         self.scope = scope
         self.original = original
@@ -188,8 +204,11 @@ final class ScanReadingReviewModel {
 
     // MARK: The queue
 
-    /// Pages waiting for a person's check (unverified or legacy unverified).
-    var pendingCount: Int { rows.filter { $0.state.awaiting }.count }
+    /// Pages waiting for a person's check: unverified or legacy unverified, and risky under the case's rule (release list
+    /// A3: a reading the rule lets through is usable now, labelled, and still offered — it is not counted as waiting).
+    var pendingCount: Int { rows.filter { $0.state.awaiting && $0.needsPerson }.count }
+    /// Readings in use without a check (the risk rule let them through).
+    var uncheckedCount: Int { rows.filter(\.usableUnchecked).count }
     var selected: Row? { rows.first { $0.id == selectedID } }
     private var selectedIndex: Int? { rows.firstIndex { $0.id == selectedID } }
     var hasPrevious: Bool { (selectedIndex ?? 0) > 0 }
@@ -253,6 +272,7 @@ final class ScanReadingReviewModel {
                 KalsmritikoshLog.ui.error("Scan review: reading languages unreadable: \(String(describing: error), privacy: .public)")
             }
             if let caseLanguages { caseReadingLanguages = await caseLanguages(caseID) }
+            await assessRisk(&out)
             rows = out
             loadError = nil
         } catch {
@@ -290,7 +310,61 @@ final class ScanReadingReviewModel {
 
     /// The first page waiting for review (or the first page).
     func reviewNext() async {
-        await select((rows.first { $0.state.awaiting } ?? rows.first)?.id)
+        await select((rows.first { $0.state.awaiting && $0.needsPerson } ?? rows.first { $0.state.awaiting } ?? rows.first)?.id)
+    }
+
+    // MARK: The risk rule (release list A3)
+
+    /// Each reading still waiting is assessed under the case's rule; an unreadable assessment leaves it waiting.
+    private func assessRisk(_ out: inout [Row]) async {
+        do { checksEveryReading = try await risk.checksEveryReading(caseID: caseID) } catch {
+            KalsmritikoshLog.ui.error("Scan review: the case's review rule is unreadable: \(String(describing: error), privacy: .public)")
+            checksEveryReading = true
+        }
+        var kindsByVersion: [UUID: [String: MachineReadingRisk.PageKind]] = [:]
+        for i in out.indices where out[i].state.awaiting {
+            guard let object = out[i].occurrence.objectID else { continue }
+            let version = out[i].occurrence.sourceVersionID
+            do {
+                if kindsByVersion[version] == nil { kindsByVersion[version] = try await risk.kinds(sourceVersionID: version) }
+                let a = try await risk.assess(caseID: caseID, objectID: object, sourceVersionID: version, span: out[i].occurrence.span,
+                                              text: out[i].revision?.text, method: out[i].revision?.method.rawValue,
+                                              strict: checksEveryReading, kinds: kindsByVersion[version])
+                out[i].reasons = a.reasons
+                out[i].assessed = true
+            } catch {
+                KalsmritikoshLog.ui.error("Scan review: a reading's risk is unreadable (it waits): \(String(describing: error), privacy: .public)")
+            }
+        }
+    }
+
+    /// Switch the case between checking every machine reading and the risk-based rule; the queue is read again.
+    func setChecksEveryReading(_ on: Bool) async {
+        do {
+            try await risk.setChecksEveryReading(caseID: caseID, on, actor: actor)
+            await load(register: false)
+        } catch {
+            KalsmritikoshLog.ui.error("Scan review: the case's review rule was not changed: \(String(describing: error), privacy: .public)")
+            self.error = Self.message(error)
+        }
+    }
+
+    /// Why a person checks a reading, in the reviewer's words.
+    nonisolated static func reasonText(_ r: MachineReadingRisk.Reason) -> String {
+        switch r {
+        case .strictCase: return String(localized: "This case checks every machine reading.", bundle: L10n.bundle)
+        case .usedInFinding: return String(localized: "A finding cites this reading.", bundle: L10n.bundle)
+        case .uncertainMarks: return String(localized: "The reader marked words it could not read.", bundle: L10n.bundle)
+        case .wrongLanguage: return String(localized: "It may have been read in the wrong language.", bundle: L10n.bundle)
+        case .textLayerDisagrees: return String(localized: "The PDF's own text disagrees with what was recognised.", bundle: L10n.bundle)
+        case .handwritten: return String(localized: "The AI judged the page handwritten.", bundle: L10n.bundle)
+        case .mixedHandwriting: return String(localized: "The AI judged the page partly handwritten.", bundle: L10n.bundle)
+        case .kindUnsure: return String(localized: "The AI could not tell whether the page is printed or handwritten.", bundle: L10n.bundle)
+        case .notClassified: return String(localized: "Not judged printed or handwritten yet (this needs Online with your own key or plan).", bundle: L10n.bundle)
+        case .lowSpeechConfidence: return String(localized: "The recording was not recognised clearly.", bundle: L10n.bundle)
+        case .speechLanguageUnknown: return String(localized: "The recording's language was not known.", bundle: L10n.bundle)
+        case .otherReading: return String(localized: "An AI's or a typed reading is always checked by a person.", bundle: L10n.bundle)
+        }
     }
 
     func previous() async {

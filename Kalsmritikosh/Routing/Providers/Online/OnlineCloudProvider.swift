@@ -210,6 +210,24 @@ public actor OnlineCloudProvider: @preconcurrency ModelProvider {
                               images: images, imagesCoveredByCase: clearance != nil)
     }
 
+    /// Release list A3 (owner 2026-12-21) — say what each page picture holds: printed, handwritten, mixed or unsure (Apple's
+    /// recogniser cannot tell handwriting from print). A document send like `readPageImages` — eligible, confirmed provider
+    /// only, under the case's clearance; the reply is one short line per picture (`MachineReadingRisk.parseKinds`).
+    public func classifyPageKinds(_ images: [OutboundImage], fileName: String, clearance: CloudSourceClearance? = nil) async throws -> String {
+        try await requireAvailable("classifyPageKinds")
+        let s = seams.settings()
+        if let why = OnlineDocumentEligibility.refusal(kind: s.kind, confirmedTermsVersion: s.confirmedDocumentTerms) {
+            await log(s.kind, s.model, "", 0, 0, nil, "blocked", "provider not eligible for documents")
+            throw await fail(OnlineError.notEligibleForDocuments(why))
+        }
+        guard !images.isEmpty else { return "" }
+        let prompt = """
+        These are page images of “\(fileName)”, labelled in order: \(images.map(\.label).joined(separator: ", ")). For each image, say whether its writing is printed (typed or typeset only), handwritten (handwriting only), mixed (printed and handwritten writing both, e.g. a filled-in form, notes in a margin, a signed letter with handwritten text) or unsure. Answer with exactly one line per image, “<label>: printed”, “<label>: handwritten”, “<label>: mixed” or “<label>: unsure”, and nothing else. Do not transcribe anything.
+        """
+        return try await send(prompt: prompt, options: GenerationOptions(maxTokens: 40 + 16 * images.count, sourceClearance: clearance),
+                              carriesDocuments: true, images: images, imagesCoveredByCase: clearance != nil)
+    }
+
     /// A11 — transcribe a recording with speaker labels and timecodes (AI Included, AI Pro or Highest Precision). A document
     /// send: eligible, confirmed provider only; always previewed.
     public func transcribeRecording(_ audio: OutboundImage, fileName: String) async throws -> String {
