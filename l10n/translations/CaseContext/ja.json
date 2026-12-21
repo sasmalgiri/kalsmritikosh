@@ -1960,5 +1960,6 @@
   "terms.generic.identifier": "識別番号",
   "terms.generic.accountNumber": "口座番号",
   "repair.readAnyway": "それでも読み取る",
-  "repair.readAnyway.help": "スキップされた画像（非常に小さいか、取り込み時の認識がオフ）を文字認識で読み取ります。原本は保管されます。"
+  "repair.readAnyway.help": "スキップされた画像（非常に小さいか、取り込み時の認識がオフ）を文字認識で読み取ります。原本は保管されます。",
+  "report.coverage.reason.skippedPicture": "未読：画像はスキップされました（非常に小さいか、取り込み時の文字認識がオフです）。「それでも読み取る」を使ってください"
 }

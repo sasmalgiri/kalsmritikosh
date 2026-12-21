@@ -1960,5 +1960,6 @@
   "terms.generic.identifier": "識別號碼",
   "terms.generic.accountNumber": "帳號",
   "repair.readAnyway": "仍然讀取",
-  "repair.readAnyway.help": "用文字辨識讀取這張被略過的圖片（太小，或匯入時辨識已關閉）。原件會保留。"
+  "repair.readAnyway.help": "用文字辨識讀取這張被略過的圖片（太小，或匯入時辨識已關閉）。原件會保留。",
+  "report.coverage.reason.skippedPicture": "未讀取：圖片已略過（太小，或匯入時文字辨識已關閉）；請使用「仍然讀取」"
 }

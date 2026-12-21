@@ -1960,5 +1960,6 @@
   "terms.generic.identifier": "Numero identificativo",
   "terms.generic.accountNumber": "Numero di conto",
   "repair.readAnyway": "Leggi comunque",
-  "repair.readAnyway.help": "Legge questa immagine con il riconoscimento del testo anche se era stata saltata (è molto piccola, o il riconoscimento è disattivato in importazione). L’originale viene conservato."
+  "repair.readAnyway.help": "Legge questa immagine con il riconoscimento del testo anche se era stata saltata (è molto piccola, o il riconoscimento è disattivato in importazione). L’originale viene conservato.",
+  "report.coverage.reason.skippedPicture": "non letto: l’immagine è stata saltata (è molto piccola, o il riconoscimento del testo è disattivato in importazione); usa «Leggi comunque»"
 }

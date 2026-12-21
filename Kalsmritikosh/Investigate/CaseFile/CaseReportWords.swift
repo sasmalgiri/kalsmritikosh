@@ -196,6 +196,8 @@ nonisolated enum CaseReportWords {
         switch english {
         case "no reading record": return CaseReportText.text("report.coverage.reason.noRecord", "no reading record")
         case "kept, but no text could be read from it": return CaseReportText.text("report.coverage.reason.noText", "kept, but no text could be read from it")
+        case "not read: the picture was skipped (it is very small, or text recognition is off for imports); use Read anyway":
+            return CaseReportText.text("report.coverage.reason.skippedPicture", "not read: the picture was skipped (it is very small, or text recognition is off for imports); use Read anyway")
         case "waiting to be read": return CaseReportText.text("report.coverage.reason.waiting", "waiting to be read")
         case "password-protected": return CaseReportText.text("report.coverage.reason.password", "password-protected")
         case "the file is damaged": return CaseReportText.text("report.coverage.reason.damaged", "the file is damaged")

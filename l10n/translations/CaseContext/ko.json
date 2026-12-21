@@ -1960,5 +1960,6 @@
   "terms.generic.identifier": "식별 번호",
   "terms.generic.accountNumber": "계좌 번호",
   "repair.readAnyway": "그래도 읽기",
-  "repair.readAnyway.help": "건너뛴 그림(매우 작거나 가져올 때 인식이 꺼져 있음)을 텍스트 인식으로 읽습니다. 원본은 보관됩니다."
+  "repair.readAnyway.help": "건너뛴 그림(매우 작거나 가져올 때 인식이 꺼져 있음)을 텍스트 인식으로 읽습니다. 원본은 보관됩니다.",
+  "report.coverage.reason.skippedPicture": "읽지 않음: 그림을 건너뛰었습니다(매우 작거나 가져올 때 텍스트 인식이 꺼져 있음). '그래도 읽기'를 사용하십시오"
 }

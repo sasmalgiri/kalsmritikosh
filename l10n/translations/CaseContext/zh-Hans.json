@@ -1960,5 +1960,6 @@
   "terms.generic.identifier": "识别号码",
   "terms.generic.accountNumber": "账号",
   "repair.readAnyway": "仍然读取",
-  "repair.readAnyway.help": "用文字识别读取这张被跳过的图片（太小，或导入时识别已关闭）。原件会保留。"
+  "repair.readAnyway.help": "用文字识别读取这张被跳过的图片（太小，或导入时识别已关闭）。原件会保留。",
+  "report.coverage.reason.skippedPicture": "未读取：图片已跳过（太小，或导入时文字识别已关闭）；请使用“仍然读取”"
 }

@@ -1960,5 +1960,6 @@
   "terms.generic.identifier": "Número de identificação",
   "terms.generic.accountNumber": "Número da conta",
   "repair.readAnyway": "Ler mesmo assim",
-  "repair.readAnyway.help": "Lê esta imagem com reconhecimento de texto, embora tenha sido ignorada (é muito pequena, ou o reconhecimento está desligado na importação). O original é mantido."
+  "repair.readAnyway.help": "Lê esta imagem com reconhecimento de texto, embora tenha sido ignorada (é muito pequena, ou o reconhecimento está desligado na importação). O original é mantido.",
+  "report.coverage.reason.skippedPicture": "não lido: a imagem foi ignorada (é muito pequena, ou o reconhecimento de texto está desligado na importação); use “Ler mesmo assim”"
 }

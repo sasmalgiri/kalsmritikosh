@@ -161,6 +161,10 @@ public nonisolated struct CaseCoverageReadout: Sendable, Equatable {
         return CaseCoverageReadout(read: read, entries: entries, notes: notes)
     }
 
+    /// The reason for a picture a policy skipped (too small, or recognition off for imports) — the same words as the case
+    /// intake list; "Read anyway" is the remedy that reads it.
+    static let skippedPicture = "not read: the picture was skipped (it is very small, or text recognition is off for imports); use Read anyway"
+
     /// The reason given for a case document the coverage record does not list (LS14).
     static let noReadingRecord = "no reading record"
 
@@ -172,7 +176,11 @@ public nonisolated struct CaseCoverageReadout: Sendable, Equatable {
             return (.partlyRead, partialReason(item))
         case .preservedOnly:
             // No readiness record (older ingestion) but the ledger holds its text: it was read.
-            return hasLedgerText ? (.read, nil) : (.notRead, "kept, but no text could be read from it")
+            if hasLedgerText { return (.read, nil) }
+            // Format coverage D7 follow-up: a picture skipped by policy was not read at all (never "no text could be read");
+            // the overview offers "Read anyway" for it (ImportRepair: the reason names the remedy).
+            if item.recognitionSkippedByPolicy { return (.notRead, Self.skippedPicture) }
+            return (.notRead, "kept, but no text could be read from it")
         case .deferred:   return (.notRead, "waiting to be read")
         case .encrypted:  return (.notRead, "password-protected")
         case .corrupt:    return (.notRead, "the file is damaged")

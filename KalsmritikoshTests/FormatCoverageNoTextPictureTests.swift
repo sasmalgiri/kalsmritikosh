@@ -113,5 +113,31 @@ struct FormatCoverageNoTextPictureTests {
         let label = PageReadingOutcome.recognitionSkipped.label
         let skipped = CaseIntakeStages.stage(snapshot: snapshot(textDetail: "page 1: " + label.prefix(1).lowercased() + label.dropFirst()), hasLedgerText: false)
         #expect(skipped.0 == .keptWithoutText && skipped.1?.contains("Read anyway") == true)
+        #expect(snapshot(textDetail: "page 1: " + label.prefix(1).lowercased() + label.dropFirst()).textRecognitionSkippedByPolicy)
+        #expect(!snapshot(textDetail: "page 1: no text detected").textRecognitionSkippedByPolicy)
+    }
+
+    @Test("The case overview: a skipped picture is 'not read: … skipped', repaired with Read anyway — never 'no text could be read'")
+    func overviewOffersReadAnyway() {
+        func item(skipped: Bool) -> CaseCoverageItem {
+            CaseCoverageItem(logicalSourceID: UUID(), sourceVersionID: UUID(), sourceType: .png, isDirectRoot: true, parentPaths: [],
+                             completionState: .preservedOnly, isSearchReady: false, isEvidenceReady: false, isAnalyticallyReady: false,
+                             limitations: [], blockers: [], custodyMode: "managed", preservationStatus: "preserved",
+                             recognitionSkippedByPolicy: skipped)
+        }
+        let strip = item(skipped: true), blank = item(skipped: false)
+        let manifest = PackageBTests.manifest([strip, blank])
+        let readout = CaseCoverageReadout.make(manifest: manifest, scope: nil,
+                                               labels: [strip.sourceVersionID: "strip.png", blank.sourceVersionID: "blank.png"], hasLedgerText: [])
+        let s = readout.entries.first { $0.name == "strip.png" }
+        #expect(s?.reason == CaseCoverageReadout.skippedPicture && s?.reason?.contains("no text could be read") == false)
+        let repair = s.flatMap { ImportRepair.item($0, excluded: []) }
+        #expect(repair?.problem == .skippedByPolicy && repair?.remedies.first == .readAnyway, "\(String(describing: repair))")
+        #expect(!(repair?.remedies.contains(.retryReading) ?? true), "Retry reading would not pass the size rule")
+        // A picture read with nothing found keeps its words and Retry reading.
+        let b = readout.entries.first { $0.name == "blank.png" }
+        #expect(b?.reason == "kept, but no text could be read from it")
+        #expect(b.flatMap { ImportRepair.item($0, excluded: []) }?.remedies.first == .retryReading)
+        #expect(CaseReportWords.coverageReason(CaseCoverageReadout.skippedPicture) == CaseCoverageReadout.skippedPicture, "English governs")
     }
 }

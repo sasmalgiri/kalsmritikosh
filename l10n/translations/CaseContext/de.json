@@ -1960,5 +1960,6 @@
   "terms.generic.identifier": "Kennnummer",
   "terms.generic.accountNumber": "Kontonummer",
   "repair.readAnyway": "Trotzdem lesen",
-  "repair.readAnyway.help": "Liest dieses Bild mit Texterkennung, obwohl es übersprungen wurde (es ist sehr klein, oder die Erkennung ist beim Import aus). Das Original bleibt erhalten."
+  "repair.readAnyway.help": "Liest dieses Bild mit Texterkennung, obwohl es übersprungen wurde (es ist sehr klein, oder die Erkennung ist beim Import aus). Das Original bleibt erhalten.",
+  "report.coverage.reason.skippedPicture": "nicht gelesen: das Bild wurde übersprungen (es ist sehr klein, oder die Texterkennung beim Import ist aus); verwenden Sie „Trotzdem lesen“"
 }

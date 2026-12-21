@@ -665,11 +665,7 @@ public nonisolated enum CaseIntakeStages {
 
     /// Format coverage D7 — the version's text was not read because a policy skipped its picture (PageReadingOutcome
     /// .recognitionSkipped, recorded in the text dimension's page account).
-    static func skippedByPolicy(_ s: SourceReadinessSnapshot) -> Bool {
-        let label = PageReadingOutcome.recognitionSkipped.label
-        let marker = label.prefix(1).lowercased() + label.dropFirst()
-        return s.dimension(.textExtraction)?.detail?.contains(marker) == true
-    }
+    static func skippedByPolicy(_ s: SourceReadinessSnapshot) -> Bool { s.textRecognitionSkippedByPolicy }
 
     static func activity(_ d: SourceReadinessDimension) -> String {
         switch d {

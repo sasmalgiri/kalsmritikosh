@@ -304,4 +304,12 @@ public nonisolated struct SourceReadinessSnapshot: Sendable, Hashable {
     public func dimension(_ d: SourceReadinessDimension) -> SourceReadinessDimensionRecord? {
         dimensions.first { $0.dimension == d }
     }
+
+    /// Format coverage D7 — the version's text was not read because a policy skipped its picture (PageReadingOutcome
+    /// .recognitionSkipped, recorded in the text dimension's page account): "Read anyway" reads it.
+    public var textRecognitionSkippedByPolicy: Bool {
+        let label = PageReadingOutcome.recognitionSkipped.label
+        let marker = label.prefix(1).lowercased() + label.dropFirst()
+        return dimension(.textExtraction)?.detail?.contains(marker) == true
+    }
 }
