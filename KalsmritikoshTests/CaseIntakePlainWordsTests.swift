@@ -74,4 +74,57 @@ struct CaseIntakePlainWordsTests {
         #expect(CaseIntakeStages.activity(.metadataExtraction) == "reading")
         #expect(CaseIntakeStages.activity(.ocr) == "text recognition (OCR)")
     }
+
+    // MARK: Case list vs import receipt (2026-12-21)
+
+    /// A snapshot evaluated from dimension states as the readiness ledger records them.
+    private func evaluated(_ states: [SourceReadinessDimension: (SourceReadinessDimensionState, Int?)]) -> SourceReadinessSnapshot {
+        let v = UUID()
+        let notApplicable: Set<SourceReadinessDimension> = [.ocr, .transcription]
+        let dims = SourceReadinessDimension.allCases.map { d -> SourceReadinessDimensionRecord in
+            let (state, total) = states[d] ?? (.notStarted, nil)
+            return SourceReadinessDimensionRecord(
+                sourceVersionID: v, dimension: d, state: state,
+                applicability: notApplicable.contains(d) ? .notApplicable : (d == .typedFieldExtraction ? .conditional : .required),
+                condition: nil, completedUnits: total, totalUnits: total, producerID: "test", producerVersion: "1",
+                basis: nil, detail: nil, revision: 1, updatedAt: Date())
+        }
+        return SourceReadinessEvaluator.evaluate(sourceVersionID: v, aggregateRevision: 1, dimensions: dims, updatedAt: Date())
+    }
+
+    @Test("Read without located blocks (a .ppt, a .jsonl, an archive's listing): 'Read', as the receipt's 'fully read'")
+    func readNotPagedIsRead() {
+        // Measured on the corpus .ppt / ZIP / 7z: text and search ready, no structural reader, file details partial.
+        let s = evaluated([.preservation: (.ready, nil), .metadataExtraction: (.partial, nil), .textExtraction: (.ready, 1),
+                           .ocr: (.ready, nil), .transcription: (.ready, nil), .indexing: (.ready, 1)])
+        #expect(s.completionState == .searchablePartial)
+        #expect(s.readWithoutStructure)
+        let (stage, detail) = CaseIntakeStages.stage(snapshot: s, hasLedgerText: true)
+        #expect(stage == .available)
+        #expect(detail == nil)
+        #expect(CaseIntakeStages.remedies(inclusion: .included, stage: stage).isEmpty)
+        // The case overview says the same.
+        let item = CaseCoverageItem(logicalSourceID: UUID(), sourceVersionID: s.sourceVersionID, sourceType: .zip, isDirectRoot: true,
+                                    parentPaths: [], completionState: s.completionState, isSearchReady: true, isEvidenceReady: false,
+                                    isAnalyticallyReady: false, limitations: [], blockers: [], custodyMode: "copy", preservationStatus: "ok",
+                                    readWithoutStructure: s.readWithoutStructure)
+        #expect(CaseCoverageReadout.classify(item, hasLedgerText: true).0 == .read)
+    }
+
+    @Test("Real gaps stay partly read: text in a guessed encoding, a recording partly transcribed, located blocks missing")
+    func realGapsStayPartial() {
+        // Encoding guessed: the text step is partial.
+        let guessed = evaluated([.preservation: (.ready, nil), .metadataExtraction: (.ready, nil), .textExtraction: (.partial, 1),
+                                 .ocr: (.ready, nil), .transcription: (.ready, nil), .indexing: (.ready, 1)])
+        #expect(!guessed.readWithoutStructure)
+        #expect(CaseIntakeStages.stage(snapshot: guessed, hasLedgerText: true).0 == .partial)
+        // A recording: structural and transcription partial.
+        let voice = evaluated([.preservation: (.ready, nil), .metadataExtraction: (.ready, nil), .textExtraction: (.ready, 1),
+                               .structuralExtraction: (.partial, 2), .transcription: (.partial, 2), .indexing: (.ready, 1)])
+        #expect(!voice.readWithoutStructure)
+        #expect(CaseIntakeStages.stage(snapshot: voice, hasLedgerText: true).0 == .partial)
+        // Not yet indexed: not read.
+        let unindexed = evaluated([.preservation: (.ready, nil), .textExtraction: (.ready, 1), .indexing: (.running, nil)])
+        #expect(!unindexed.readWithoutStructure)
+    }
 }

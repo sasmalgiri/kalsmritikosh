@@ -458,12 +458,18 @@ public struct InvestigationWorkspaceIntake: Sendable {
             let root = node?.rootVersion ?? v
             let inclusion: CaseIntakeInclusion = inScope[v.uuidString].map { $0 ? .included : .excluded } ?? .pendingReview
             let readinessNow = await readinessSnapshot(readiness, v)
-            let (stage, stageDetail) = CaseIntakeStages.stage(snapshot: readinessNow, hasLedgerText: withText.contains(v))
+            let (readStage, stageDetail) = CaseIntakeStages.stage(snapshot: readinessNow, hasLedgerText: withText.contains(v))
+            var stage = readStage
             // Format coverage D13: an archive says what became of the files inside it that were not read — a
             // password-protected one by name — and offers the password remedy.
             var detail = stageDetail
             var remedies = CaseIntakeStages.remedies(inclusion: inclusion, stage: stage)
             if let members = await ContainerReadingSummary.load(database: cases.intakeDatabase, sourceVersionID: v), members.needsAttention {
+                // A protected or unread file inside keeps the archive partly read (the receipt says "needs review").
+                if stage == .available {
+                    stage = .partial
+                    remedies = CaseIntakeStages.remedies(inclusion: inclusion, stage: stage)
+                }
                 detail = ([members.line] + [stageDetail]).compactMap { $0 }.joined(separator: "; ")
                 if !members.protected.isEmpty, inclusion != .excluded, !remedies.contains(.providePassword) { remedies.append(.providePassword) }
             }
@@ -627,6 +633,10 @@ public nonisolated enum CaseIntakeStages {
             for limitation in s.limitations {
                 if let words = limitationWords(limitation), !what.contains(words) { what.append(words) }
             }
+            // Case list vs import receipt (2026-12-21): a file whose reader keeps no page-located blocks (a legacy .ppt, a
+            // .jsonl file, an archive's own listing) has its text read and searchable and nothing missing — the receipt
+            // says "fully read", so the case list says "Read", not a bare "Partly read". A real gap keeps it partly read.
+            if what.isEmpty, s.readWithoutStructure { return (.available, nil) }
             return (.partial, what.isEmpty ? nil : what.joined(separator: ", "))
         // Format coverage D5: the reader's failure kind (ParserFailureKind) adds what is particular about it.
         case .encrypted:

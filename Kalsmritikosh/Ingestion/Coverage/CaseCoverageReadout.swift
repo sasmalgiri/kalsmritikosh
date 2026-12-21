@@ -173,6 +173,9 @@ public nonisolated struct CaseCoverageReadout: Sendable, Equatable {
         case .evidenceReady:
             return (.read, nil)
         case .searchablePartial:
+            // Case list vs import receipt (2026-12-21): read in full without located blocks is read (the receipt's
+            // "fully read"); the files inside an archive are listed on their own.
+            if item.readWithoutStructure { return (.read, nil) }
             return (.partlyRead, partialReason(item))
         case .preservedOnly:
             // No readiness record (older ingestion) but the ledger holds its text: it was read.

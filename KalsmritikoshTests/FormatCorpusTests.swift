@@ -610,6 +610,10 @@ enum FormatCorpusExpectations {
             #expect(row.receiptOutcome != ImportItemOutcome.unreadable.rawValue && row.receiptOutcome != ImportItemOutcome.failed.rawValue,
                     "D6 read, not unreadable: \(ctx)")
         }
+        // Case list vs receipt (2026-12-21): read without located blocks is "Read" on the case list, as on the receipt.
+        if ["MIX-nested.zip", "JP-archive.7z", "BR-WhatsApp-export.zip", "US-legacy.ppt", "US-events.jsonl"].contains(name) {
+            #expect(row.intakeStage == "Read", "case list agrees with the receipt: \(ctx)")
+        }
         // D7 — no picture waits to be read forever; a picture skipped for its size offers Read anyway.
         if ["US-narrow-strip.png", "US-blank-page.png"].contains(name) {
             #expect(!(row.intakeStage ?? "").contains("waiting to be read"), "D7 a final state: \(ctx)")

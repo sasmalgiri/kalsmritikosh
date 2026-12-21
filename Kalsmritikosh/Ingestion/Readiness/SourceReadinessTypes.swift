@@ -312,4 +312,15 @@ public nonisolated struct SourceReadinessSnapshot: Sendable, Hashable {
         let marker = label.prefix(1).lowercased() + label.dropFirst()
         return dimension(.textExtraction)?.detail?.contains(marker) == true
     }
+
+    /// Case list vs import receipt (2026-12-21) — "read, not paged": the version's text was read in full and is searchable,
+    /// no structural reader ran for its type (a legacy .ppt, a .jsonl file, an archive's own listing: no located blocks
+    /// that could be missing), and nothing else is limited but file details read in part. Such a version is read, not
+    /// partly read (the receipt's SourceReadingReport.readNotPaged).
+    public var readWithoutStructure: Bool {
+        guard isSearchReady, dimension(.textExtraction)?.state == .ready, dimension(.indexing)?.state == .ready,
+              let structural = dimension(.structuralExtraction),
+              structural.state == .notStarted || (structural.state == .ready && (structural.totalUnits ?? 0) == 0) else { return false }
+        return limitations.allSatisfy { $0.dimension == .metadataExtraction && $0.state == .partial }
+    }
 }

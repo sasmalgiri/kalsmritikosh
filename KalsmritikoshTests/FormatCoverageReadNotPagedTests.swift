@@ -29,6 +29,8 @@ struct FormatCoverageReadNotPagedTests {
         #expect(row.receiptOutcome == ImportItemOutcome.fullyRead.rawValue, "\(name): \(row.receiptOutcome ?? "nil") \(row.receiptReason ?? "")")
         #expect(row.readingLimit == nil, "\(name): \(row.readingLimit ?? "")")
         #expect(row.disclosure?.contains("was not read") != true, "\(name): \(row.disclosure ?? "")")
+        // Case list vs receipt (2026-12-21): the case list agrees with the receipt.
+        #expect(row.intakeStage == "Read", "\(name): the case list says \(row.intakeStage ?? "nil")")
     }
 
     @Test("A recording with a transcript is not 'unreadable'",
@@ -46,6 +48,8 @@ struct FormatCoverageReadNotPagedTests {
         let row = try await FormatCorpusTests.measure(try Self.entry("US-encrypted-member.zip"), timeout: 300)
         #expect(row.receiptOutcome == ImportItemOutcome.needsReview.rawValue, "\(row.receiptOutcome ?? "nil")")
         #expect(row.receiptReason?.hasPrefix("1 file inside is password-protected: secret.txt") == true, "\(row.receiptReason ?? "nil")")
+        // The case list keeps it partly read, naming the file.
+        #expect(row.intakeStage?.hasPrefix("Partly read — 1 file inside is password-protected: secret.txt") == true, "\(row.intakeStage ?? "nil")")
     }
 
     @Test("Classification: an archive is judged by its files; a version read without pages is fully read")
