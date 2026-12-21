@@ -52,10 +52,10 @@
 | US-photo-rotated-lowcontrast.jpg | jpg | US | phone photo (rotated 4°, low contrast, blurred) | read, 1 chunk(s) | 3/3 | 3/3 |  | Scan readings to check: 1 row(s) | needsReview (p1:lowCertainty) | ocr/read (3/3) |
 | US-photo-sideways.jpg | jpg | US | photo turned 90° (sideways) | read, 2 chunk(s) | 3/3 | 3/3 |  | Scan readings to check: 1 row(s); case list: “Partly read — some text not read” | needsReview (p1:lowCertainty) | ocr/read (3/3) |
 | JP-record.json | json | JP | JSON object (Japanese keys and values) | read, 1 chunk(s) | 3/3 | 3/3 |  | none | fullyRead | plainText/read (3/3) |
-| US-events.jsonl | json | US | JSON Lines | read, 1 chunk(s) | 3/3 | 3/3 |  | case list: “Partly read” | fullyRead | plainText/read (3/3) |
+| US-events.jsonl | json | US | JSON Lines | read, 1 chunk(s) | 3/3 | 3/3 |  | none | fullyRead | plainText/read (3/3) |
 | US-server.log | log | US | application log | read, 1 chunk(s) | 3/3 | 3/3 |  | none | fullyRead | plainText/read (3/3) |
-| BR-voice.m4a | m4a | BR | voice note in pt (say -v Luciana) | read, 1 chunk(s) | 0/1 | 0/1 |  | Scan readings to check: 1 row(s) | fullyRead | speech/notRead/readerUnavailable (0/1) |
-| CN-voice.m4a | m4a | CN | voice note in zh-Hans (say -v Tingting) | read, 1 chunk(s) | 0/1 | 0/1 |  | Scan readings to check: 1 row(s) | fullyRead | speech/notRead/readerUnavailable (0/1) |
+| BR-voice.m4a | m4a | BR | voice note in pt (say -v Luciana) | read, 1 chunk(s) | 1/1 | 1/1 |  | Scan readings to check: 1 row(s) | fullyRead | speech/notRead/readerUnavailable (0/1) |
+| CN-voice.m4a | m4a | CN | voice note in zh-Hans (say -v Tingting) | read, 1 chunk(s) | 1/1 | 1/1 |  | Scan readings to check: 1 row(s) | fullyRead | speech/notRead/readerUnavailable (0/1) |
 | DE-voice.m4a | m4a | DE | voice note in de (say -v Anna) | read, 1 chunk(s) | 1/1 | 1/1 |  | Scan readings to check: 1 row(s) | fullyRead | speech/notRead/readerUnavailable (0/1) |
 | IN-voice.m4a | m4a | IN | voice note in hi (say -v Lekha) | read, 1 chunk(s) | 0/1 | 0/1 |  | Scan readings to check: 1 row(s) | fullyRead | speech/notRead/readerUnavailable (0/1) |
 | JP-voice.m4a | m4a | JP | voice note in ja (say -v Kyoko) | read, 1 chunk(s) | 1/1 | 1/1 |  | Scan readings to check: 1 row(s) | fullyRead | speech/notRead/readerUnavailable (0/1) |
@@ -98,13 +98,13 @@
 | US-blank-page.png | png | US | blank page (no text at all) | no text | — | — |  | case list: “Kept, no text read — kept, but no text could be read from it” | needsReview (p1:noTextDetected) | ocr/notRead/noTextFound (—) |
 | US-handwriting.png | png | US | handwriting (Bradley Hand + synthetic pen wobble) | read, 1 chunk(s) | 3/3 | 3/3 |  | Scan readings to check: 1 row(s) | needsReview (p1:lowCertainty) | ocr/read (3/3) |
 | US-narrow-strip.png | png | US | narrow 600x60 strip (below the default size threshold) | no text | 0/1 | 0/1 |  | case list: “Kept, no text read — not read: the picture was skipped (it is very small, or text recognition is off for imports); use Read anyway” | needsReview (p1:noTextDetected) | ocr/notRead/noTextFound (0/1) |
-| US-legacy.ppt | ppt | US | legacy PowerPoint 97 (hand-built OLE2 record stream) | read, 1 chunk(s) | 3/3 | 3/3 |  | case list: “Partly read” | fullyRead | plainText/notRead/readOnMac (0/3) |
+| US-legacy.ppt | ppt | US | legacy PowerPoint 97 (hand-built OLE2 record stream) | read, 1 chunk(s) | 3/3 | 3/3 |  | none | fullyRead | plainText/notRead/readOnMac (0/3) |
 | JP-slides-with-picture.pptx | pptx | JP | slide whose key text is only in a picture | read, 2 chunk(s); 1 part(s) read as own documents | 2/2 | 2/2 |  | Scan readings to check: 1 row(s) | fullyRead | plainText/read/picturesNotRead (1/2) |
 | JP-slides.pptx | pptx | JP | PowerPoint presentation | read, 1 chunk(s) | 3/3 | 3/3 |  | none | fullyRead | plainText/read (3/3) |
 | SA-slides.pptx | pptx | SA | PowerPoint presentation | read, 1 chunk(s) | 3/3 | 3/3 |  | none | fullyRead | plainText/read (3/3) |
 | DE-textutil.rtf | rtf | DE | RTF (textutil) | read, 1 chunk(s) | 3/3 | 3/3 |  | none | fullyRead | plainText/read (3/3) |
 | JP-textutil.rtf | rtf | JP | RTF (textutil) | read, 1 chunk(s) | 3/3 | 3/3 |  | none | fullyRead | plainText/read (3/3) |
-| JP-archive.7z | sevenZip | JP | 7-Zip archive (bsdtar) with text and Word | read, 3 chunk(s); 2 part(s) read as own documents | 3/3 | 3/3 |  | case list: “Partly read” | fullyRead | plainText/notRead/readOnMac (0/3) |
+| JP-archive.7z | sevenZip | JP | 7-Zip archive (bsdtar) with text and Word | read, 3 chunk(s); 2 part(s) read as own documents | 3/3 | 3/3 |  | none | fullyRead | plainText/notRead/readOnMac (0/3) |
 | IN-ledger.sqlite | sqlite | IN | SQLite database (one table) | read, 1 chunk(s) | 3/3 | 3/3 |  | none | fullyRead | plainText/notRead/readOnMac (0/3) |
 | US-voice.3gp | threegp | US | 3GPP voice note | read, 1 chunk(s) | 1/1 | 1/1 |  | Scan readings to check: 1 row(s) | fullyRead | speech/notRead/readerUnavailable (0/1) |
 | DE-fax-2-frames.tiff | tiff | DE | two-frame TIFF fax | read, 1 chunk(s) | 3/3 | 3/3 |  | Scan readings to check: 2 row(s) | needsReview (p1:lowCertainty, p2:lowCertainty) | ocr/read; ocr/read (3/3) |
@@ -127,7 +127,7 @@
 | BR-ledger-formulas.xlsx | xlsx | BR | spreadsheet with a SUM formula (no cached value) | read, 1 chunk(s) | 3/4 | 3/4 |  | none | fullyRead | plainText/read (3/4) |
 | BR-password.xlsx | xlsx | BR | password-protected Excel file (Office encryption envelope) | FAILED | — | — |  | Needs attention (protectedCannotOpen): “reading failed (it is password-protected in a way this app cannot open)” [Add Folder…, Request a copy]; case list: “Needs a password — protected in a way this app cannot open; an unprotected copy is needed” | unreadable (“it is password-protected in a way this app cannot open”) | plainText/notRead/readOnMac (—) |
 | DE-sheet-with-picture.xlsx | xlsx | DE | spreadsheet with an embedded picture holding text | read, 2 chunk(s); 1 part(s) read as own documents | 2/2 | 2/2 |  | Scan readings to check: 1 row(s) | fullyRead | plainText/read/picturesNotRead (1/2) |
-| DE-akte.xml | xml | DE | XML record (attributes carry the names) | read, 1 chunk(s) | 1/3 | 1/3 |  | none | fullyRead | plainText/read (3/3) |
-| BR-WhatsApp-export.zip | zip | BR | WhatsApp iPhone export (_chat.txt inside a ZIP) | read, 3 chunk(s); 1 part(s) read as own documents | 3/3 | 3/3 |  | case list: “Partly read” | fullyRead | plainText/notRead/readOnMac (0/3) |
-| MIX-nested.zip | zip | MIX | ZIP with a Word file, text, a picture and a nested ZIP (text + Japanese scan) | read, 7 chunk(s); 6 part(s) read as own documents | 5/5 | 5/5 |  | Scan readings to check: 2 row(s), 1 flagged possibly wrong language; case list: “Partly read” | fullyRead | plainText/notRead/readOnMac (0/5) |
+| DE-akte.xml | xml | DE | XML record (attributes carry the names) | read, 1 chunk(s) | 3/3 | 3/3 |  | none | fullyRead | plainText/read (3/3) |
+| BR-WhatsApp-export.zip | zip | BR | WhatsApp iPhone export (_chat.txt inside a ZIP) | read, 3 chunk(s); 1 part(s) read as own documents | 3/3 | 3/3 |  | none | fullyRead | plainText/notRead/readOnMac (0/3) |
+| MIX-nested.zip | zip | MIX | ZIP with a Word file, text, a picture and a nested ZIP (text + Japanese scan) | read, 7 chunk(s); 6 part(s) read as own documents | 5/5 | 5/5 |  | Scan readings to check: 2 row(s), 1 flagged possibly wrong language | fullyRead | plainText/notRead/readOnMac (0/5) |
 | US-encrypted-member.zip | zip | US | ZIP with one password-protected member and one plain member | read, 2 chunk(s); 1 part(s) read as own documents | 1/1 | 1/1 |  | Needs attention (inside the archive): US-encrypted-member.zip: secret.txt; case list: “Partly read — 1 file inside is password-protected: secret.txt” | needsReview (“1 file inside is password-protected: secret.txt”) | plainText/notRead/readOnMac (0/1) |
