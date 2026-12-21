@@ -11,9 +11,12 @@
 //      were never reached; now it is staged as "<subject>.eml" and read as an e-mail, recursively;
 //    • Outlook's winmail.dat (application/ms-tnef) was staged as an unreadable .dat; now its text joins the message and
 //      each file inside it (and a message attached inside it) is staged;
-//    • an S/MIME signed message (smime.p7m) was an unreadable attachment; now the signed message inside it is read (the
-//      signature is not checked); the detached signature (smime.p7s) is no longer staged as a file; an ENCRYPTED message
-//      is recorded as not read — "encrypted e-mail" — never as an empty message;
+//    • an S/MIME signed message (smime.p7m) was an unreadable attachment; now the signed message inside it is read and
+//      its SIGNATURE CHECKED (opaque p7m, and multipart/signed against the exact signed entity — SMIMEReading, mailin's
+//      tested CMS reader and verdict rules); the detached signature (smime.p7s) is not staged as a file; an ENCRYPTED
+//      message is OPENED with the recipient's own key from this Mac's keychain (the key never leaves it) and read like
+//      any message; without that key it is recorded as not read — "encrypted e-mail", with the recipients it was
+//      encrypted for — never as an empty message;
 //    • files uuencoded inside the text ("begin 644 …") stayed as garbage in the body; now they are staged files;
 //    • a message whose whole body is one file (Content-Type: application/pdf at the top) gave its base64 as body text;
 //      now the file is staged;
@@ -42,10 +45,16 @@ extension EmailLoader {
         var text: String
         var attachments: [URL]
         var notRead: [NotReadAttachment]
-        /// The message (or a part of it) was S/MIME signed; the signed content was read, the signature not checked.
+        /// The message (or a part of it) was S/MIME signed; the signed content was read.
         var signed: Bool
         /// The message (or a part of it) is S/MIME encrypted and was not read.
         var encrypted: Bool
+        /// Each S/MIME signature met, checked (mailin's verdict rules; SMIMEReading).
+        var signatures: [SMIMEReading.Signature] = []
+        /// An encrypted part was opened with the recipient's key from the keychain and read.
+        var decrypted = false
+        /// Why each encrypted part that stayed locked was not opened.
+        var lockedReasons: [String] = []
     }
 
     nonisolated static let maxDepth = 6
@@ -58,6 +67,13 @@ extension EmailLoader {
         var notRead: [NotReadAttachment] = []
         var signed = false
         var encrypted = false
+        var signatures: [SMIMEReading.Signature] = []
+        var decrypted = false
+        var lockedReasons: [String] = []
+        /// The outermost message's From (a valid signature vouches for the sender only when its certificate names it).
+        var from: String?
+        /// nil: the identities in this Mac's keychain (searched only when an encrypted part is met).
+        var keyOperation: CMSPrivateKeyOperation?
         let dir: URL?
         var created = false
         var stagedBytes = 0
@@ -65,19 +81,21 @@ extension EmailLoader {
 
     /// The text of a message and its attachments (staged under a fresh folder when `stageAttachments`).
     nonisolated static func decodeBody(headers: [String: String], body: String, for sourceURL: URL,
-                                       stageAttachments: Bool = true) -> DecodedBody {
+                                       stageAttachments: Bool = true,
+                                       keyOperation: CMSPrivateKeyOperation? = nil) -> DecodedBody {
         let dir = stageAttachments
             ? FileManager.default.temporaryDirectory
                 .appendingPathComponent("kalsmritikosh-email-attachments", isDirectory: true)
                 .appendingPathComponent(sourceURL.lastPathComponent + "-" + UUID().uuidString.prefix(8), isDirectory: true)
             : nil
-        var acc = Accumulator(dir: dir)
+        var acc = Accumulator(from: headers["from"].map { EmailLoader.decodeRFC2047($0) }, keyOperation: keyOperation, dir: dir)
         decodeEntity(headers: headers, body: body, into: &acc, depth: 0)
         if !acc.notRead.isEmpty {
             KalsmritikoshLog.ingestion.notice("E-mail: \(acc.notRead.count, privacy: .public) attachment(s) not read (\(Set(acc.notRead.map(\.reason)).sorted().joined(separator: ","), privacy: .public))")
         }
         return DecodedBody(text: acc.pieces.joined(separator: "\n\n"), attachments: acc.attachments, notRead: acc.notRead,
-                           signed: acc.signed, encrypted: acc.encrypted)
+                           signed: acc.signed, encrypted: acc.encrypted, signatures: acc.signatures,
+                           decrypted: acc.decrypted, lockedReasons: acc.lockedReasons)
     }
 
     private nonisolated static func decodeEntity(headers: [String: String], body: String, into acc: inout Accumulator, depth: Int) {
@@ -88,7 +106,16 @@ extension EmailLoader {
                 acc.pieces.append(body)
                 return
             }
-            for part in MIMEParser.parseMultipart(body: body, boundary: boundary) {
+            let parts = MIMEParser.parseMultipart(body: body, boundary: boundary)
+            // multipart/signed: the signature checked against the first part exactly as it was signed.
+            if mime == "multipart/signed",
+               let sig = parts.first(where: { ["application/pkcs7-signature", "application/x-pkcs7-signature"].contains($0.contentType) }) {
+                acc.signed = true
+                acc.signatures.append(SMIMEReading.verify(signedData: sig.body,
+                                                          detachedContent: SMIMEReading.detachedSignedEntity(body: body, boundary: boundary),
+                                                          from: acc.from))
+            }
+            for part in parts {
                 handle(part, into: &acc, depth: depth)
             }
             return
@@ -117,18 +144,17 @@ extension EmailLoader {
             switch CMSContent.read(part.body) {
             case .signed(let content):
                 acc.signed = true
+                acc.signatures.append(SMIMEReading.verify(signedData: part.body, detachedContent: nil, from: acc.from))
                 let raw = String(data: content, encoding: .utf8) ?? String(decoding: content, as: UTF8.self)
                 let (h, b) = EmailStructuralParser.splitHeadersAndBody(raw)
                 decodeEntity(headers: h, body: b, into: &acc, depth: depth + 1)
                 return
             case .encrypted:
-                acc.encrypted = true
-                acc.notRead.append(NotReadAttachment(name: name ?? "smime.p7m", reason: notReadEncrypted))
+                openEncrypted(part, name: name, into: &acc, depth: depth)
                 return
             case .other:
                 if smimeType == "enveloped-data" || smimeType == "authenveloped-data" {
-                    acc.encrypted = true
-                    acc.notRead.append(NotReadAttachment(name: name ?? "smime.p7m", reason: notReadEncrypted))
+                    openEncrypted(part, name: name, into: &acc, depth: depth)
                     return
                 }
             }
@@ -159,6 +185,22 @@ extension EmailLoader {
             return
         }
         stage(part.body, name: name, mime: part.headers["content-type"] ?? type, into: &acc)
+    }
+
+    /// An S/MIME encrypted part: opened with the recipient's key and read like any message, or recorded as not read
+    /// with the reason.
+    private nonisolated static func openEncrypted(_ part: MIMEPart, name: String?, into acc: inout Accumulator, depth: Int) {
+        switch SMIMEReading.open(part.body, keyOperation: acc.keyOperation) {
+        case .content(let content, _):
+            acc.decrypted = true
+            let raw = String(data: content, encoding: .utf8) ?? String(decoding: content, as: UTF8.self)
+            let (h, b) = EmailStructuralParser.splitHeadersAndBody(raw)
+            decodeEntity(headers: h, body: b, into: &acc, depth: depth + 1)
+        case .locked(let reason):
+            acc.encrypted = true
+            acc.lockedReasons.append(reason)
+            acc.notRead.append(NotReadAttachment(name: name ?? "smime.p7m", reason: notReadEncrypted))
+        }
     }
 
     /// A text piece of the body; files uuencoded inside it are staged and taken out of the text.

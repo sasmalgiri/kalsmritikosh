@@ -1377,6 +1377,9 @@ public struct SettingsView: View {
                 .font(.caption).foregroundStyle(.secondary)
                 .task { vaultBytes = await appState.evidenceVault?.totalBytes() ?? 0 }
             Divider().padding(.vertical, 4)
+            // E-mail and attachments (2026-12-21): the S/MIME keys encrypted e-mail is opened with, and their import.
+            SMIMEKeysSection()
+            Divider().padding(.vertical, 4)
             Toggle("iMessage (chat.db)", isOn: Binding(
                 get: { FeatureFlags.shared.iMessageLoaderEnabled },
                 set: { FeatureFlags.shared.iMessageLoaderEnabled = $0 }

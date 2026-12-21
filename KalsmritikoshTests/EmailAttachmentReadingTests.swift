@@ -109,7 +109,7 @@ struct EmailAttachmentReadingTests {
         #expect(MailHeaderParameter.value("text/plain; charset=utf-8", "filename") == nil)
     }
 
-    @Test("S/MIME signed: the signed content is read (text and file), the message says it was signed; the signature is not checked")
+    @Test("S/MIME signed: the signed content is read (text and file), the message says it was signed (this fixture carries no signer, so its verdict is unverifiable; checked signatures: SMIMEPortableTests)")
     func signed() async throws {
         let eml = MailFixtureBytes.signedMessage(text: "Signed body SGN-1180", file: ("terms.txt", "text/plain", Data("Terms TRM-4402".utf8)))
         let (d, _) = Self.decode(eml)

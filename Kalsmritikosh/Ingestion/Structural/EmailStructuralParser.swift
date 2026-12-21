@@ -111,8 +111,13 @@ public nonisolated struct EmailStructuralParser: StructuralParser {
                  MSGStructuralParser.notReadReasonKey: AnyCodable(.string(n.reason))])
         }
         if decoded.encrypted {
+            let why = decoded.lockedReasons.isEmpty ? "" : " (" + decoded.lockedReasons.joined(separator: "; ") + ")"
             warnings.append(ParserWarning(severity: .warning, code: encryptedCode,
-                message: "Encrypted e-mail (S/MIME): its content cannot be read without the recipient's private key."))
+                message: "Encrypted e-mail (S/MIME): its content cannot be read without the recipient's private key\(why)."))
+        }
+        if decoded.decrypted {
+            warnings.append(ParserWarning(severity: .info, code: decryptedCode,
+                message: "Encrypted e-mail (S/MIME): opened with the recipient's private key from this Mac's keychain and read."))
         }
         let others = decoded.notRead.filter { $0.reason != EmailLoader.notReadEncrypted }.count
         if others > 0 {
@@ -120,13 +125,25 @@ public nonisolated struct EmailStructuralParser: StructuralParser {
                 message: others == 1 ? "1 attachment was not read (over the limits for one message, or it could not be prepared for reading)."
                     : "\(others) attachments were not read (over the limits for one message, or they could not be prepared for reading)."))
         }
-        if decoded.signed {
+        // Each signature's verdict (mailin's rules, SMIMEReading): an invalid one is a warning — the content was changed
+        // after signing, or the signature is wrong; the others are information.
+        for sig in decoded.signatures {
+            let signer = [sig.signerName, sig.signerEmail.map { "<\($0)>" }].compactMap { $0 }.joined(separator: " ")
+            let who = signer.isEmpty ? "" : " Signer: \(signer)."
+            let detail = sig.detail.map { " (\($0))" } ?? ""
+            warnings.append(ParserWarning(severity: sig.verdict == .invalid ? .warning : .info,
+                code: sig.verdict == .invalid ? signatureInvalidCode : "eml.signed",
+                message: "S/MIME signed e-mail — signature: \(sig.verdict.rawValue)\(detail).\(who)"))
+        }
+        if decoded.signed && decoded.signatures.isEmpty {
             warnings.append(ParserWarning(severity: .info, code: "eml.signed",
-                message: "S/MIME signed e-mail: the signed content was read; the signature was not checked."))
+                message: "S/MIME signed e-mail — signature: \(SMIMEReading.Verdict.unverifiable.rawValue) (no signature part found)."))
         }
         return (blocks, warnings, ordinal)
     }
 
+    static let decryptedCode = "eml.decrypted"
+    static let signatureInvalidCode = "eml.signature_invalid"
     static let encryptedCode = "eml.encrypted"
     static let unreadCode = "eml.attachments_not_read"
 
