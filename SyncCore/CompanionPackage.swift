@@ -207,7 +207,7 @@ nonisolated enum CompanionPackage {
                 lockLog.error("Decrypted copy not written: the device is locked (complete file protection refused the write)")
                 throw Failure.deviceLocked
             }
-            lockLog.error("Decrypted copy not written: \(String(describing: error), privacy: .public)")
+            lockLog.error("Decrypted copy not written: \(String(describing: error), privacy: .private)")
             throw error
         }
     }
@@ -228,12 +228,12 @@ nonisolated enum CompanionPackage {
             try Data([1]).write(to: probe, options: [.atomic, .completeFileProtection])
             return false
         } catch {
-            lockLog.info("Complete file protection refused a probe write: \(String(describing: error), privacy: .public)")
+            lockLog.info("Complete file protection refused a probe write: \(String(describing: error), privacy: .private)")
             do {
                 try Data([1]).write(to: probe, options: .atomic)
                 return true
             } catch {
-                lockLog.error("Ordinary probe write refused too (not a locked device): \(String(describing: error), privacy: .public)")
+                lockLog.error("Ordinary probe write refused too (not a locked device): \(String(describing: error), privacy: .private)")
                 return false
             }
         }

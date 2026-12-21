@@ -99,7 +99,7 @@ extension CaseFileRepository {
                     throw PhoneCaseImportError.macLocked
                 } catch {
                     try? fm.removeItem(at: temp)
-                    KalsmritikoshLog.ui.error("Phone case import: an original did not open or match: \(String(describing: error), privacy: .public)")
+                    KalsmritikoshLog.ui.error("Phone case import: an original did not open or match: \(String(describing: error), privacy: .private)")
                     throw PhoneCaseImportError.originalChanged(p.file)
                 }
                 try fm.moveItem(at: temp, to: target)
