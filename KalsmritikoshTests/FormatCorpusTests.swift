@@ -649,6 +649,11 @@ enum FormatCorpusExpectations {
             #expect(keysIn, "D9 decoded: \(ctx)")
             #expect(all(row.keyFTS, e.expectedKeys), "D9 found by search: \(row.keyFTS)")
         }
+        // XML attribute values (2026-12-21): the names and the case number held in attributes are read and found.
+        if name == "DE-akte.xml" {
+            #expect(keysIn, "XML attributes read: \(ctx)")
+            #expect(all(row.keyFTS, e.expectedKeys), "XML attributes found by search: \(row.keyFTS)")
+        }
         // D11 — the picture inside a Word, Excel or PowerPoint file is read as its own document and offered for review.
         if ["DE-word-with-picture.docx", "DE-sheet-with-picture.xlsx", "JP-slides-with-picture.pptx"].contains(name) {
             #expect(row.keyInText["PIC-4040"] == true, "D11 the picture's text: \(ctx)")

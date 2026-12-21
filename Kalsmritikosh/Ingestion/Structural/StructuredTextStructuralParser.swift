@@ -20,7 +20,8 @@ public nonisolated struct StructuredTextStructuralParser: StructuralParser {
     public nonisolated var parserName: String { "structured-text" }
     /// "2" — F32: XML via XMLParser (CDATA, entities, encodings), comment/CDATA-safe HTML scanner,
     /// malformed XML reported partial.
-    public nonisolated var parserVersion: String { "2" }
+    /// "3" — format coverage 2026-12-21: XML attribute values are read too (`attributeText`).
+    public nonisolated var parserVersion: String { "3" }
 
     public nonisolated init() {}
 
@@ -181,11 +182,52 @@ public nonisolated struct StructuredTextStructuralParser: StructuralParser {
         return (collector.out, nil)
     }
 
+    // MARK: XML attribute values (format coverage, 2026-12-21)
+    //
+    // An XML record often holds its facts in attributes (`<zahlung von="Jürgen Müller" an="Bäckerei Schröder GmbH"
+    // betrag="4.750,00 €"/>`); only element text was read, so the names and the amount were lost. Each element's attribute
+    // values are now one readable line, "von: Jürgen Müller · an: Bäckerei Schröder GmbH · betrag: 4.750,00 €", at the
+    // element's own path, before its text. Bounded: namespace declarations are left out, a value is cut at
+    // `maxAttributeValue` characters, an element gives at most `maxAttributesPerElement` values, and a document at most
+    // `maxAttributeCharacters` characters of them (the rest is not read; the element texts are unaffected).
+
+    static let maxAttributeValue = 1_000
+    static let maxAttributesPerElement = 64
+    static let maxAttributeCharacters = 1_000_000
+
+    /// The readable line for one element's attributes (nil: none worth reading). Ordered by attribute name when the order
+    /// is not known (XMLParser gives a dictionary), in document order otherwise.
+    static func attributeText(_ attributes: [(name: String, value: String)]) -> String? {
+        var parts: [String] = []
+        for (name, raw) in attributes where name != "xmlns" && !name.hasPrefix("xmlns:") {
+            let value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !value.isEmpty else { continue }
+            let cut = value.count > maxAttributeValue ? String(value.prefix(maxAttributeValue)) + "…" : value
+            parts.append("\(name): \(cut)")
+            if parts.count == maxAttributesPerElement { break }
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// The attributes written in a start tag's body (`zahlung von="a" an='b'`), in document order, entities decoded —
+    /// for the tolerant scanner (malformed XML).
+    static func attributes(inTag body: String) -> [(name: String, value: String)] {
+        guard let regex = try? NSRegularExpression(pattern: #"([A-Za-z_:][-A-Za-z0-9_.:]*)\s*=\s*("([^"]*)"|'([^']*)')"#) else { return [] }
+        let ns = body as NSString
+        return regex.matches(in: body, range: NSRange(location: 0, length: ns.length)).compactMap { m in
+            let name = ns.substring(with: m.range(at: 1))
+            let r = m.range(at: 3).location != NSNotFound ? m.range(at: 3) : m.range(at: 4)
+            guard r.location != NSNotFound else { return nil }
+            return (name, decodeEntities(ns.substring(with: r)))
+        }
+    }
+
     // Deep dive 2026-11-14 batch 1 — nonisolated like its parser: created and driven off the main thread.
     private nonisolated final class XMLTextCollector: NSObject, XMLParserDelegate {
         var out: [(path: [String], text: String)] = []
         private var stack: [String] = []
         private var buffer = ""
+        private var attributeCharacters = 0
 
         func flush() {
             let t = buffer.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -195,6 +237,11 @@ public nonisolated struct StructuredTextStructuralParser: StructuralParser {
         func parser(_ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?,
                     qualifiedName qName: String?, attributes attributeDict: [String: String] = [:]) {
             flush(); stack.append(elementName)
+            guard !attributeDict.isEmpty, attributeCharacters < StructuredTextStructuralParser.maxAttributeCharacters,
+                  let line = StructuredTextStructuralParser.attributeText(attributeDict.sorted { $0.key < $1.key }.map { ($0.key, $0.value) })
+            else { return }
+            attributeCharacters += line.count
+            out.append((stack, line))
         }
         func parser(_ parser: XMLParser, didEndElement elementName: String, namespaceURI: String?,
                     qualifiedName qName: String?) {
@@ -225,6 +272,7 @@ public nonisolated struct StructuredTextStructuralParser: StructuralParser {
         var i = xml.startIndex
         var textStart = xml.startIndex
         var pending = ""                       // text accumulated across CDATA sections
+        var attributeCharacters = 0
         func skipped() -> Bool { stack.last.map { skip.contains($0.lowercased()) } ?? false }
         func collect(upTo end: String.Index) {
             guard textStart < end, !skipped() else { return }
@@ -272,6 +320,12 @@ public nonisolated struct StructuredTextStructuralParser: StructuralParser {
                 let name = tagName(Substring(tagBody))
                 if !tagBody.hasSuffix("/"), !Self.voidHTMLTags.contains(name.lowercased()) || !isHTML {
                     if !tagBody.hasSuffix("/") { stack.append(name) }
+                }
+                // XML attribute values (format coverage 2026-12-21), at the element's path; HTML attributes are markup.
+                if !isHTML, attributeCharacters < Self.maxAttributeCharacters,
+                   let line = Self.attributeText(Self.attributes(inTag: String(tagBody.dropFirst(name.count)))) {
+                    attributeCharacters += line.count
+                    out.append((tagBody.hasSuffix("/") ? stack + [name] : stack, line))
                 }
             }
             i = gt.upperBound

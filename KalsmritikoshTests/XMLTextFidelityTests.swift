@@ -70,4 +70,45 @@ struct XMLTextFidelityTests {
         #expect(doc.extractionStatus == .partial)
         #expect(!doc.warnings.isEmpty)
     }
+
+    // MARK: Attribute values (format coverage 2026-12-21)
+
+    @Test("The corpus XML: attribute values are read — the names and the amount in <zahlung …/> are stored and found")
+    func corpusAttributes() async throws {
+        let data = try Data(contentsOf: FormatCorpus.folder.appendingPathComponent("DE-akte.xml"))
+        let doc = try await parse(data, .xml)
+        let all = texts(doc)
+        #expect(all.contains("id: DE-5582"))
+        #expect(all.contains("Überweisungsbeleg"))
+        let payment = try #require(doc.blocks.first { $0.rawText.contains("Schröder") })
+        #expect(payment.rawText == "an: Bäckerei Schröder GmbH · betrag: 4.750,00 € · datum: 03.02.2026 · von: Jürgen Müller")
+        #expect(payment.locator.sectionPath == ["akte", "zahlung"])
+        #expect(doc.extractionStatus == .complete)
+        // The readable text (the document's content, what search indexes) holds them too.
+        let content = TextLoader.readableMarkupText(decoded: String(decoding: data, as: UTF8.self), data: data, type: .xml)
+        for key in ["DE-5582", "Überweisungsbeleg", "Schröder", "Jürgen Müller"] { #expect(content.contains(key), "\(key)") }
+    }
+
+    @Test("Attributes are bounded: namespace declarations left out, a long value cut, at most 64 per element; HTML attributes stay markup")
+    func attributesBounded() async throws {
+        let long = String(repeating: "x", count: 5_000)
+        let many = (0..<100).map { "a\(String(format: "%03d", $0))=\"v\($0)\"" }.joined(separator: " ")
+        let doc = try await parse(Data("<r xmlns=\"urn:x\" xmlns:p=\"urn:p\" note=\"\(long)\"><e \(many)/></r>".utf8), .xml)
+        let lines = texts(doc)
+        let note = try #require(lines.first { $0.hasPrefix("note: ") })
+        #expect(note.count == "note: ".count + StructuredTextStructuralParser.maxAttributeValue + 1)
+        #expect(!lines.joined().contains("urn:"))
+        let e = try #require(lines.first { $0.hasPrefix("a000") })
+        #expect(e.components(separatedBy: " · ").count == StructuredTextStructuralParser.maxAttributesPerElement)
+        let html = try await parse(Data("<html><body><p class=\"c1\" title=\"t\">kept</p></body></html>".utf8), .html)
+        #expect(texts(html) == ["kept"])
+    }
+
+    @Test("Malformed XML: the tolerant scanner keeps attribute values too, in document order")
+    func malformedKeepsAttributes() async throws {
+        let doc = try await parse(Data("<r><z von='Ana &amp; Co' an=\"B\"/><a>kept</a><unclosed>".utf8), .xml)
+        #expect(doc.extractionStatus == .partial)
+        #expect(texts(doc).contains("von: Ana & Co · an: B"))
+        #expect(texts(doc).contains("kept"))
+    }
 }
