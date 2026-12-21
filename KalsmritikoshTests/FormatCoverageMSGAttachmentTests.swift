@@ -5,8 +5,8 @@
 //  Format coverage D12 (2026-12-21): an Outlook .msg's attachments were listed by name and never read ("Penhallow", only in
 //  the attached receipt.txt, was missing). Now each attached file (attachDataBinary 0x3701) is staged like a MIME
 //  message's attachment and read as its own document with the message as its parent; a scanned attachment goes to "Scan
-//  readings to check" like any scan; an attached message (0x3701 as an embedded message storage) is recorded as not read,
-//  and the message is partial.
+//  readings to check" like any scan. E-mail and attachments (2026-12-21): an attached message (0x3701 as an embedded
+//  message storage) is read too — staged as an .eml rebuilt from its own properties, with its own attachments.
 //
 
 import Foundation
@@ -96,12 +96,12 @@ struct FormatCoverageMSGAttachmentTests {
         }
         let root = try #require(try await r.db.query("SELECT id FROM source_versions WHERE filename = ? LIMIT 1;",
                                                      [.text("scan-mail.msg")]).first?.uuid(0))
-        // The picture is a child of the message, read by text recognition.
+        // The picture is a child of the message, read by text recognition (the attached message is the other child).
         let child = try #require(try await r.db.query("""
             SELECT r.child_source_version_id, sv.filename FROM source_version_relations r
               JOIN source_versions sv ON upper(sv.id) = upper(r.child_source_version_id)
              WHERE r.parent_source_version_id = ?;
-            """, [.uuid(root)]).first)
+            """, [.uuid(root)]).first { $0.string(1)?.hasSuffix(".png") == true })
         #expect(child.string(1)?.hasPrefix("receipt-scan") == true && child.string(1)?.hasSuffix(".png") == true, "\(child.string(1) ?? "nil")")
         let childID = try #require(child.uuid(0))
         let ocrBlocks = try await r.db.query("""
@@ -119,31 +119,49 @@ struct FormatCoverageMSGAttachmentTests {
         await model.load()
         #expect(model.rows.contains { $0.documentName.hasPrefix("receipt-scan") }, "\(model.rows.map(\.documentName))")
 
-        // The attached message: listed, marked not read, the message partial.
+        // The attached message (e-mail and attachments, 2026-12-21): listed as an attached message that is read as its own
+        // e-mail — a child ".eml" rebuilt from its properties, whose text is in the ledger and found by search.
         let attachment = try #require(try await r.db.query("""
-            SELECT raw_text, json_extract(attributes, '$.examination'), json_extract(attributes, '$.notReadReason')
+            SELECT raw_text, json_extract(attributes, '$.examination'), json_extract(attributes, '$.attachmentKind')
               FROM evidence_blocks WHERE source_version_id = ? AND kind = 'attachment' AND superseded_by_run IS NULL
              ORDER BY ordinal;
             """, [.uuid(root)]).last)
         #expect(attachment.string(0) == "Fwd: earlier remittance")
-        #expect(attachment.string(1) == OfficeEmbeddedImages.unexamined && attachment.string(2) == MSGStructuralParser.attachedMessage)
+        #expect(attachment.string(1) == MSGStructuralParser.readAsOwnDocument && attachment.string(2) == MSGStructuralParser.attachedMessage)
+        let children = try await r.db.query("""
+            SELECT sv.filename FROM source_version_relations r
+              JOIN source_versions sv ON upper(sv.id) = upper(r.child_source_version_id)
+             WHERE r.parent_source_version_id = ? ORDER BY sv.filename;
+            """, [.uuid(root)]).compactMap { $0.string(0) }
+        #expect(children.contains { $0.hasPrefix("Earlier remittance") && $0.hasSuffix(".eml") }, "\(children)")
+        let forwarded = try await ChunksRepository(database: r.db).searchFTSPhrase("Forwarded body", limit: 3)
+        #expect(!forwarded.isEmpty, "the attached message's text is searchable")
     }
 
-    @Test("The structural parser: an attached file is read as its own document, an attached message is not read")
+    @Test("The structural parser: an attached file and an attached message are both read as their own documents")
     func parserMarksAttachments() async throws {
         let doc = try await MSGStructuralParser().parse(data: try Self.msgWithScanAndMessage(), filename: "m.msg", type: .msg,
                                                         logicalSourceID: UUID(), sourceVersionID: UUID())
         let attachments = doc.blocks.filter { $0.kind == .attachment }
         #expect(attachments.map(\.rawText) == ["receipt-scan.png", "Fwd: earlier remittance"])
         #expect(attachments.first?.attributes[OfficeEmbeddedImages.examinationKey] == AnyCodable(.string(MSGStructuralParser.readAsOwnDocument)))
-        #expect(attachments.last?.attributes[MSGStructuralParser.notReadReasonKey] == AnyCodable(.string(MSGStructuralParser.attachedMessage)))
-        #expect(doc.extractionStatus == .partial)
-        #expect(doc.warnings.contains { $0.code == "msg.attachments_not_read" })
+        #expect(attachments.last?.attributes[OfficeEmbeddedImages.examinationKey] == AnyCodable(.string(MSGStructuralParser.readAsOwnDocument)))
+        #expect(attachments.last?.attributes[MSGStructuralParser.attachmentKindKey] == AnyCodable(.string(MSGStructuralParser.attachedMessage)))
+        #expect(attachments.last?.attributes[MSGStructuralParser.notReadReasonKey] == nil)
+        #expect(doc.extractionStatus == .complete)
+        #expect(!doc.warnings.contains { $0.code == "msg.attachments_not_read" })
 
-        // The loader stages only the attached file.
+        // The loader stages the attached file AND the attached message (as an .eml rebuilt from its properties).
         let ole2 = try OLE2Reader(data: try Self.msgWithScanAndMessage())
         let staged = EmailLoader.stageMSGAttachments(ole2, for: URL(fileURLWithPath: "/tmp/m.msg"))
         defer { if let d = staged.first?.deletingLastPathComponent() { try? FileManager.default.removeItem(at: d) } }
-        #expect(staged.count == 1 && staged.first?.pathExtension == "png")
+        #expect(staged.count == 2 && staged.map(\.pathExtension).sorted() == ["eml", "png"], "\(staged.map(\.lastPathComponent))")
+        let eml = try #require(staged.first { $0.pathExtension == "eml" })
+        #expect(eml.lastPathComponent.hasPrefix("Earlier remittance"))
+        let raw = try String(decoding: Data(contentsOf: eml), as: UTF8.self)
+        let (headers, body) = EmailStructuralParser.splitHeadersAndBody(raw)
+        #expect(EmailLoader.decodeRFC2047(headers["subject"] ?? "") == "Earlier remittance")
+        let decoded = EmailLoader.decodeBody(headers: headers, body: body, for: eml, stageAttachments: false)
+        #expect(decoded.text.contains("Forwarded body"), "\(decoded.text)")
     }
 }

@@ -19,7 +19,9 @@ import CryptoKit
 public nonisolated struct NSFStructuralParser: StructuralParser {
     public nonisolated var supportedTypes: Set<SourceType> { [.nsf] }
     public nonisolated var parserName: String { "nsf" }
-    public nonisolated var parserVersion: String { "1" }
+    /// "2" — e-mail and attachments (2026-12-21): a note's attached files are listed and marked not read (their bytes are
+    /// in the database's object store, which is not decoded); the database is then partial.
+    public nonisolated var parserVersion: String { "2" }
 
     public nonisolated init() {}
 
@@ -59,6 +61,7 @@ public nonisolated struct NSFStructuralParser: StructuralParser {
 
         var blocks: [EvidenceBlock] = []
         var ordinal = 0
+        var unread = 0
         for (index, note) in notes.enumerated() {
             var attrs: [String: AnyCodable] = ["noteIndex": AnyCodable(.int(Int64(index)))]
             if !note.categories.isEmpty {
@@ -81,11 +84,27 @@ public nonisolated struct NSFStructuralParser: StructuralParser {
             if !body.isEmpty {
                 add(.emailBody, body, SourceLocator(sectionPath: ["body"], messageID: messageID))
             }
+            for name in note.attachmentNames {
+                let keep = attrs
+                attrs[OfficeEmbeddedImages.examinationKey] = AnyCodable(.string(OfficeEmbeddedImages.unexamined))
+                attrs[MSGStructuralParser.notReadReasonKey] = AnyCodable(.string(Self.objectStore))
+                add(.attachment, name, SourceLocator(messageID: messageID, attachmentID: name))
+                attrs = keep
+                unread += 1
+            }
         }
 
         let metadata: [String: AnyCodable] = ["noteCount": AnyCodable(.int(Int64(notes.count)))]
-        return result(blocks, blocks.isEmpty ? .empty : .complete, [], metadata)
+        var warnings: [ParserWarning] = []
+        if unread > 0 {
+            warnings.append(ParserWarning(severity: .warning, code: "nsf.attachments_not_read",
+                message: "\(unread) attachment(s) were not read: Lotus Notes keeps attached files in the database's object store, which this reader does not decode. Open them in Notes."))
+        }
+        return result(blocks, blocks.isEmpty ? .empty : (unread > 0 ? .partial : .complete), warnings, metadata)
     }
+
+    /// `notReadReason` of a Notes attachment: its bytes are in the object store.
+    static let objectStore = "notesObjectStore"
 
     // MARK: - Notes field vocabulary → RFC-822 header names (pure)
 

@@ -337,7 +337,7 @@ extension AppState {
                 guard await ctx.control.checkpoint() else { break }
                 folder.renewClaim(swarmID: swarmID, piece: piece.index, member: ctx.link.memberID, key: key)
                 let ext = u.pathExtension.lowercased()
-                let budget: Double = ["mbox", "pst", "nsf", "zip", "mbx"].contains(ext) ? 3600 : 180
+                let budget: Double = ["mbox", "pst", "ost", "nsf", "zip", "mbx"].contains(ext) ? 3600 : 180
                 do {
                     _ = try await VolumeReadLanes.withRead(u) { try await AppState.withFileTimeout(budget) { try await coordinator.ingest(fileAt: u) } }
                     written += 1

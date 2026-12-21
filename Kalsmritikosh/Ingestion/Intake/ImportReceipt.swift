@@ -116,6 +116,8 @@ public nonisolated struct ImportVersionReading: Sendable, Equatable {
     /// are read per file, an attached message).
     public var picturesNotRead = 0
     public var attachmentsNotRead = 0
+    /// E-mail and attachments (2026-12-21): encrypted e-mail (S/MIME) whose content could not be read.
+    public var encryptedMessages = 0
 
     /// The plain sentence for the parts not read ("1 picture inside was not read"), nil when none.
     public var partsNotReadLine: String? {
@@ -134,6 +136,10 @@ public nonisolated struct ImportVersionReading: Sendable, Equatable {
         } else if attachmentsNotRead > 1 {
             out.append(String(localized: "\(attachmentsNotRead) attachments were not read", bundle: b,
                               comment: "Import receipt: attachments of an email were not read; the argument is the count."))
+        }
+        if encryptedMessages > 0 {
+            out.append(String(localized: "Encrypted e-mail: its content cannot be read without the recipient's key", bundle: b,
+                              comment: "Import receipt: an S/MIME encrypted e-mail was kept but its content could not be read (only the recipient's private key opens it)."))
         }
         return out.isEmpty ? nil : out.joined(separator: "; ")
     }
@@ -301,12 +307,15 @@ public nonisolated struct ImportReceiptLoader: Sendable {
             out.notRead = report.limit == .notRead
             out.members = await ContainerReadingSummary.load(database: database, sourceVersionID: version)
             for row in try await database.query("""
-                SELECT kind, COUNT(*) FROM evidence_blocks
+                SELECT kind, COALESCE(json_extract(attributes, '$.notReadReason'), '') = 'encrypted', COUNT(*) FROM evidence_blocks
                  WHERE source_version_id = ? AND superseded_by_run IS NULL AND kind IN ('image', 'attachment')
                    AND json_extract(attributes, '$.examination') = 'unexamined'
-                 GROUP BY kind;
+                 GROUP BY 1, 2;
                 """, [.uuid(version)]) {
-                if row.string(0) == "image" { out.picturesNotRead = Int(row.int(1) ?? 0) } else { out.attachmentsNotRead = Int(row.int(1) ?? 0) }
+                let n = Int(row.int(2) ?? 0)
+                if row.string(0) == "image" { out.picturesNotRead += n }
+                else if (row.int(1) ?? 0) != 0 { out.encryptedMessages += n }
+                else { out.attachmentsNotRead += n }
             }
             out.attentionPages = report.uncertainOrUnread.map {
                 ImportReceiptPage(page: $0.page, finding: $0.state == .noTextFound ? .noTextDetected : .lowCertainty)

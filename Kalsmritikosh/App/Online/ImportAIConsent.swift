@@ -109,7 +109,7 @@ public final class ImportAIConsent {
     nonisolated static func estimatedTextBytes(of urls: [URL]) -> Int64 {
         let textKinds: Set<String> = ["txt", "md", "markdown", "csv", "tsv", "json", "log", "eml", "emlx", "mbox", "rtf", "srt", "vtt", "ics", "vcf", "yaml", "yml"]
         let markupKinds: Set<String> = ["html", "htm", "xml", "xhtml"]
-        let packagedKinds: Set<String> = ["docx", "xlsx", "pptx", "odt", "ods", "odp", "pages", "numbers", "key", "epub", "doc", "xls", "ppt", "msg", "pst"]
+        let packagedKinds: Set<String> = ["docx", "xlsx", "pptx", "odt", "ods", "odp", "pages", "numbers", "key", "epub", "doc", "xls", "ppt", "msg", "pst", "ost"]
         let imageKinds: Set<String> = ["jpg", "jpeg", "png", "heic", "tif", "tiff", "gif", "bmp", "webp"]
         var total: Int64 = 0, pdfSampledBytes: Int64 = 0, pdfSampledText: Int64 = 0, pdfUnsampledBytes: Int64 = 0
         var pdfSampled = 0, seen = 0

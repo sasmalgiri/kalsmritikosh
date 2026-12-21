@@ -7265,5 +7265,6 @@
  "%lld pictures inside were not read": "中の画像 %lld 件は読み取られていません",
  "1 attachment was not read": "添付ファイル 1 件は読み取られていません",
  "%lld attachments were not read": "添付ファイル %lld 件は読み取られていません",
- "Nothing was imported: the Mac is locked, so the originals could not be written safely. Unlock the Mac and try again.": "何も取り込まれませんでした。Mac がロックされているため、原本を安全に書き込めませんでした。Mac のロックを解除して、もう一度お試しください。"
+ "Nothing was imported: the Mac is locked, so the originals could not be written safely. Unlock the Mac and try again.": "何も取り込まれませんでした。Mac がロックされているため、原本を安全に書き込めませんでした。Mac のロックを解除して、もう一度お試しください。",
+ "Encrypted e-mail: its content cannot be read without the recipient's key": "暗号化されたメール：受信者の鍵がないと内容を読むことはできません"
 }

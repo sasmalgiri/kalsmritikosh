@@ -16,7 +16,9 @@ import CryptoKit
 public nonisolated struct MBOXStructuralParser: StructuralParser {
     public nonisolated var supportedTypes: Set<SourceType> { [.mbox] }
     public nonisolated var parserName: String { "mbox" }
-    public nonisolated var parserVersion: String { "1" }
+    /// "2" — e-mail and attachments (2026-12-21): each message's attachments are read as EmailStructuralParser reads
+    /// them (forwarded messages, winmail.dat, S/MIME, uuencode); an unread one makes the mailbox partial.
+    public nonisolated var parserVersion: String { "2" }
 
     public nonisolated init() {}
 
@@ -43,13 +45,15 @@ public nonisolated struct MBOXStructuralParser: StructuralParser {
         }
 
         var blocks: [EvidenceBlock] = []
+        var warnings: [ParserWarning] = []
         var ordinal = 0
         for (i, message) in messages.enumerated() {
-            let (msgBlocks, _, next) = EmailStructuralParser.messageBlocks(
+            let (msgBlocks, msgWarnings, next) = EmailStructuralParser.messageBlocks(
                 raw: message, documentID: documentID, sourceVersionID: sourceVersionID,
                 filename: filename, ordinalStart: ordinal, messageIndex: i
             )
             blocks.append(contentsOf: msgBlocks)
+            warnings.append(contentsOf: msgWarnings.filter { w in !warnings.contains { $0.code == w.code } })
             ordinal = next
         }
 
@@ -58,7 +62,8 @@ public nonisolated struct MBOXStructuralParser: StructuralParser {
             filename: filename, detectedType: .mbox, mimeType: "application/mbox",
             contentHash: hash,
             metadata: ["messageCount": AnyCodable(.int(Int64(messages.count)))],
-            blocks: blocks, extractionStatus: blocks.isEmpty ? .empty : .complete
+            blocks: blocks, warnings: warnings,
+            extractionStatus: blocks.isEmpty ? .empty : (EmailStructuralParser.hasUnread(warnings) ? .partial : .complete)
         )
     }
 

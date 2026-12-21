@@ -5879,7 +5879,7 @@ public final class AppState {
                     // 180s (generous for a big PDF's OCR). A true hang still exceeds
                     // these and the loop moves on.
                     let ext = fileURL.pathExtension.lowercased()
-                    let isContainer = ["mbox", "pst", "nsf", "zip", "mbx", "rar", "7z"].contains(ext)
+                    let isContainer = ["mbox", "pst", "ost", "nsf", "zip", "mbx", "rar", "7z"].contains(ext)
                     // P2 (2026-12-06): a recording's budget grows with its length (an hour-long interview is not cut off).
                     let budget: Double = isContainer ? 3600 : await PiecedTranscriber.ingestBudget(for: fileURL, fallback: 180)
                     let result = try await Self.withFileTimeout(budget) { try await ingest.ingest(fileAt: fileURL) }

@@ -7265,5 +7265,6 @@
  "%lld pictures inside were not read": "其中 %lld 张图片未读取",
  "1 attachment was not read": "1 个附件未读取",
  "%lld attachments were not read": "%lld 个附件未读取",
- "Nothing was imported: the Mac is locked, so the originals could not be written safely. Unlock the Mac and try again.": "未导入任何内容：Mac 已锁定，因此无法安全地写入原件。请解锁 Mac 后重试。"
+ "Nothing was imported: the Mac is locked, so the originals could not be written safely. Unlock the Mac and try again.": "未导入任何内容：Mac 已锁定，因此无法安全地写入原件。请解锁 Mac 后重试。",
+ "Encrypted e-mail: its content cannot be read without the recipient's key": "加密电子邮件：没有收件人的密钥就无法读取其内容"
 }

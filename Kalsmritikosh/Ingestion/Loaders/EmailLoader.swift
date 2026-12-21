@@ -142,6 +142,17 @@ public struct EmailLoader: StreamingIngestor {
             // W0-1 — one autorelease pool per record (see streamMbox: the loop is one job).
             // P4 (owner 2026-12-06, torrent): the PST reader stays single-threaded — messages are pulled from it in
             // groups of 64 — and each group's records are built in parallel (as mbox does), then emitted in order.
+            // E-mail and attachments (2026-12-21): with the MS-PST reader on (the default), its messages — the ones the
+            // structural parser cites, by the same `messageIndex` — each with its attachments staged as child documents.
+            if let spec = specPSTItems(at: url) {
+                for (i, item) in spec.items.enumerated() {
+                    let ko = autoreleasepool { buildKO(fromPSTMessage: item.message, source: url, index: i,
+                                                       attachments: Self.stagePSTAttachments(spec.reader, item, for: url)) }
+                    if let ko, let batch = batcher.add(ko) { try await emit(batch) }
+                }
+                if let rest = batcher.drain() { try await emit(rest) }
+                return
+            }
             let width = max(1, await PipelineStages.currentWidth(.parse))
             let iterator = try pstMessageIterator(at: url)
             while true {
@@ -923,35 +934,18 @@ public struct EmailLoader: StreamingIngestor {
     /// attachments onto a single canonical KO with alias file rows).
     nonisolated static let attachmentURLsMetaKey = "t13_attachmentURLs"
 
-    /// Top-level helper called from each ingest path. If the message
-    /// is multipart, replaces the body with the decoded text and returns
-    /// the staged attachment URLs; otherwise passes the body through
-    /// unchanged with no attachments.
+    /// Top-level helper called from each ingest path: the message's decoded text and its staged attachments. E-mail and
+    /// attachments (2026-12-21): one decode for every MIME path (EmailAttachmentExpansion.swift) — multipart as before,
+    /// plus forwarded messages as .eml, winmail.dat expanded, S/MIME signed content read, uuencoded files, and a message
+    /// whose whole body is one file. Single-part text is still transfer-decoded (a QP soft break never splits a token).
     static func applyMultipartIfNeeded(
         headers: [String: String],
         body: String,
         for sourceURL: URL,
         stageAttachments: Bool = true
     ) -> (textBody: String, attachmentURLs: [URL]) {
-        guard let ct = headers["content-type"],
-              ct.lowercased().hasPrefix("multipart/") else {
-            // Single-part: transfer-decode quoted-printable / base64 bodies so a
-            // QP soft break can never leave a split email address (or any split
-            // token) in the stored text. All email paths (eml, emlx, mbox)
-            // funnel through here, so this one branch fixes the whole lane.
-            if let decoded = MIMEParser.decodeSinglePartBody(body, headers: headers) {
-                return (decoded, [])
-            }
-            return (body, [])
-        }
-        let baseDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("kalsmritikosh-email-attachments", isDirectory: true)
-            .appendingPathComponent(sourceURL.lastPathComponent + "-" + UUID().uuidString.prefix(8), isDirectory: true)
-        // F01 — a text-only re-decode (streamed coalescing, pass 2) writes nothing to disk.
-        guard let decoded = decodeMultipart(body: body, contentType: ct, attachmentDir: stageAttachments ? baseDir : nil) else {
-            return (body, [])
-        }
-        return (decoded.text, decoded.attachmentURLs)
+        let decoded = decodeBody(headers: headers, body: body, for: sourceURL, stageAttachments: stageAttachments)
+        return (decoded.text, decoded.attachments)
     }
 
     /// Decode a multipart body into (textBody, attachmentURLs) — the
@@ -1045,9 +1039,11 @@ public struct EmailLoader: StreamingIngestor {
 
     /// Format coverage D12 (2026-12-21) — an Outlook .msg's attached files (`__attach_version1.0_*`, the bytes in
     /// attachDataBinary 0x3701) are staged like a MIME message's, so each is read as its own document with the message as
-    /// its parent (they used to be listed by name only). An attached MESSAGE (0x3701 as an embedded message storage) and
-    /// an attachment whose bytes are not inside the message (a link) are not staged: MSGStructuralParser records them as
-    /// not read. Deterministic order (directory order).
+    /// its parent (they used to be listed by name only). An attachment whose bytes are not inside the message (a link) is
+    /// not staged: MSGStructuralParser records it as not read. Deterministic order (directory order).
+    /// E-mail and attachments (2026-12-21): an attached MESSAGE (0x3701 as an embedded message storage) is staged too, as
+    /// "<subject>.eml" rebuilt from its own properties with its own attachments (and the messages attached to it, to
+    /// `RebuiltEmail.maxDepth` levels), so it is read as an e-mail of its own.
     static func stageMSGAttachments(_ ole2: OLE2Reader, for sourceURL: URL) -> [URL] {
         let dir = FileManager.default.temporaryDirectory
             .appendingPathComponent("kalsmritikosh-email-attachments", isDirectory: true)
@@ -1056,8 +1052,16 @@ public struct EmailLoader: StreamingIngestor {
         var urls: [URL] = []
         for storage in ole2.attachmentStorages() {
             let props = ole2.readMAPIProperties(inStorageAt: storage.index)
-            guard ole2.embeddedMessageStorage(inAttachmentAt: storage.index) == nil,
-                  let bytes = props.binaryProperty(.attachDataBinary), !bytes.isEmpty else { continue }
+            if let embedded = ole2.embeddedMessageStorage(inAttachmentAt: storage.index) {
+                let message = rebuiltMSG(ole2, storageIndex: embedded.index, origin: "an Outlook message attached inside \(sourceURL.lastPathComponent)")
+                let name = String((message.subject.isEmpty ? (MSGStructuralParser.attachmentName(from: props) ?? "attached message") : message.subject).prefix(80))
+                if let url = stageAttachment(message.emlData(), filename: name.hasSuffix(".eml") ? name : name + ".eml",
+                                             contentType: "message/rfc822", in: dir, created: &created) {
+                    urls.append(url)
+                }
+                continue
+            }
+            guard let bytes = props.binaryProperty(.attachDataBinary), !bytes.isEmpty else { continue }
             if let url = stageAttachment(bytes, filename: MSGStructuralParser.attachmentName(from: props),
                                          contentType: props.stringProperty(.attachMimeTag) ?? "", in: dir, created: &created) {
                 urls.append(url)
@@ -1110,6 +1114,12 @@ public struct EmailLoader: StreamingIngestor {
         case "text/csv":                                                                    return "csv"
         case "text/plain":                                                                  return "txt"
         case "text/html":                                                                   return "html"
+        // E-mail and attachments (2026-12-21): a forwarded message is read as an e-mail, an invitation as text.
+        case "message/rfc822", "message/global":                                            return "eml"
+        case "text/calendar":                                                               return "ics"
+        case "application/vnd.ms-outlook":                                                  return "msg"
+        case "image/gif":                                                                   return "gif"
+        case "image/bmp":                                                                   return "bmp"
         default:                                                                            return nil
         }
     }
@@ -1440,6 +1450,11 @@ public struct EmailLoader: StreamingIngestor {
     /// inside PSTReader; here we just adapt each surviving PSTMessage
     /// into a KnowledgeObject.
     private func ingestPSTAsMessages(at url: URL) throws -> [KnowledgeObject] {
+        if let spec = specPSTItems(at: url) {
+            return spec.items.enumerated().compactMap { i, item in
+                buildKO(fromPSTMessage: item.message, source: url, index: i, attachments: Self.stagePSTAttachments(spec.reader, item, for: url))
+            }
+        }
         let messages = try loadPSTMessages(at: url)
         var out: [KnowledgeObject] = []
         out.reserveCapacity(messages.count)
@@ -1503,10 +1518,54 @@ public struct EmailLoader: StreamingIngestor {
         return reader.messageIterator()
     }
 
+    /// E-mail and attachments (2026-12-21) — the MS-PST reader's messages, when its module is on and it finds mail
+    /// (PSTStructuralParser makes the same choice, so a message's blocks and its object share one `messageIndex`); nil:
+    /// the earlier reader is used, as before.
+    private func specPSTItems(at url: URL) -> (reader: MSPSTSpecReader, items: [MSPSTSpecReader.Item])? {
+        guard ProductModuleFlags.isEnabled(.specPSTReader) else { return nil }
+        do {
+            let data = try Data(contentsOf: url, options: .mappedIfSafe)
+            guard data.count <= 2_000_000_000 else { return nil }
+            let reader = try MSPSTSpecReader(data: data)
+            let items = reader.items()
+            return items.isEmpty ? nil : (reader, items)
+        } catch {
+            KalsmritikoshLog.ingestion.error("PST: the MS-PST reader could not read the file; the earlier reader is used: \(String(describing: error), privacy: .public)")
+            return nil
+        }
+    }
+
+    /// One PST message's attachments staged for reading as its child documents: each attached file's bytes, and each
+    /// attached message rebuilt as "<subject>.eml" with its own attachments.
+    nonisolated static func stagePSTAttachments(_ reader: MSPSTSpecReader, _ item: MSPSTSpecReader.Item, for sourceURL: URL) -> [URL] {
+        guard !item.attachments.isEmpty else { return [] }
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("kalsmritikosh-email-attachments", isDirectory: true)
+            .appendingPathComponent(sourceURL.lastPathComponent + "-" + UUID().uuidString.prefix(8), isDirectory: true)
+        var created = false
+        var urls: [URL] = []
+        var bytes = 0
+        for a in item.attachments.prefix(maxAttachments) {
+            guard let c = reader.content(of: a) else {
+                KalsmritikoshLog.ingestion.notice("PST: an attachment's content could not be read (kept by name)")
+                continue
+            }
+            if let m = c.message {
+                let name = String((m.subject.isEmpty ? "attached message" : m.subject).prefix(80)) + ".eml"
+                if let u = stageAttachment(m.emlData(), filename: name, contentType: "message/rfc822", in: dir, created: &created) { urls.append(u) }
+            } else if let d = c.data, bytes + d.count <= maxStagedBytes {
+                bytes += d.count
+                if let u = stageAttachment(d, filename: a.name, contentType: a.mimeType, in: dir, created: &created) { urls.append(u) }
+            }
+        }
+        return urls
+    }
+
     /// Adapt one PSTMessage into a KnowledgeObject. Returns nil when
     /// the message has no displayable body and no headers worth
     /// keeping (which happens for placeholder NDB rows).
-    private func buildKO(fromPSTMessage msg: PSTReader.PSTMessage, source url: URL) -> KnowledgeObject? {
+    private func buildKO(fromPSTMessage msg: PSTReader.PSTMessage, source url: URL, index: Int? = nil,
+                         attachments: [URL] = []) -> KnowledgeObject? {
         let from: String
         if !msg.senderEmail.isEmpty && !msg.senderName.isEmpty {
             from = "\(msg.senderName) <\(msg.senderEmail)>"
@@ -1569,6 +1628,8 @@ public struct EmailLoader: StreamingIngestor {
         for (k, v) in headers {
             meta[k] = AnyCodable(.string(v))
         }
+        if let index { meta["messageIndex"] = AnyCodable(.int(Int64(index))) }
+        if let json = Self.encodeAttachmentURLs(attachments) { meta[Self.attachmentURLsMetaKey] = AnyCodable(.string(json)) }
 
         let koID = UUID()
         let structured = Self.structuredEntities(from: headers, sourceObjectID: koID)

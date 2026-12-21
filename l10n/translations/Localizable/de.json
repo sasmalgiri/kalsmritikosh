@@ -7685,5 +7685,6 @@
  "%lld pictures inside were not read": "%lld Bilder darin wurden nicht gelesen",
  "1 attachment was not read": "1 Anhang wurde nicht gelesen",
  "%lld attachments were not read": "%lld Anhänge wurden nicht gelesen",
- "Nothing was imported: the Mac is locked, so the originals could not be written safely. Unlock the Mac and try again.": "Nichts wurde importiert: Der Mac ist gesperrt, daher konnten die Originale nicht sicher geschrieben werden. Entsperren Sie den Mac und versuchen Sie es erneut."
+ "Nothing was imported: the Mac is locked, so the originals could not be written safely. Unlock the Mac and try again.": "Nichts wurde importiert: Der Mac ist gesperrt, daher konnten die Originale nicht sicher geschrieben werden. Entsperren Sie den Mac und versuchen Sie es erneut.",
+ "Encrypted e-mail: its content cannot be read without the recipient's key": "Verschlüsselte E-Mail: Ihr Inhalt kann ohne den Schlüssel des Empfängers nicht gelesen werden"
 }

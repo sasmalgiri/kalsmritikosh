@@ -22,9 +22,11 @@ public nonisolated struct MSGStructuralParser: StructuralParser {
     public nonisolated var supportedTypes: Set<SourceType> { [.msg] }
     public nonisolated var parserName: String { "msg" }
     /// "2" — format coverage D12 (2026-12-21): attached files are read as their own documents (the loader stages them);
-    /// an attached message or a file not stored in the message is marked not read and the document is partial. A .msg
-    /// read before is read again once, so its attachments are taken in.
-    public nonisolated var parserVersion: String { "2" }
+    /// a file not stored in the message is marked not read and the document is partial. A .msg read before is read again
+    /// once, so its attachments are taken in.
+    /// "3" — e-mail and attachments (2026-12-21): an attached message is read too (staged as an .eml rebuilt from its own
+    /// properties, with its own attachments); a .msg read before is read again once.
+    public nonisolated var parserVersion: String { "3" }
 
     public nonisolated init() {}
 
@@ -103,9 +105,9 @@ public nonisolated struct MSGStructuralParser: StructuralParser {
                 attrs["byteCount"] = AnyCodable(.int(Int64(bytes.count)))
             }
             if embedded != nil {
-                attrs[OfficeEmbeddedImages.examinationKey] = AnyCodable(.string(OfficeEmbeddedImages.unexamined))
-                attrs[Self.notReadReasonKey] = AnyCodable(.string(Self.attachedMessage))
-                notRead += 1
+                // E-mail and attachments (2026-12-21): read as an e-mail of its own (EmailLoader.stageMSGAttachments).
+                attrs[OfficeEmbeddedImages.examinationKey] = AnyCodable(.string(Self.readAsOwnDocument))
+                attrs[Self.attachmentKindKey] = AnyCodable(.string(Self.attachedMessage))
             } else if bytes?.isEmpty ?? true {
                 attrs[OfficeEmbeddedImages.examinationKey] = AnyCodable(.string(OfficeEmbeddedImages.unexamined))
                 attrs[Self.notReadReasonKey] = AnyCodable(.string(Self.notInsideMessage))
@@ -120,8 +122,8 @@ public nonisolated struct MSGStructuralParser: StructuralParser {
         if notRead > 0 {
             warnings.append(ParserWarning(
                 severity: .warning, code: "msg.attachments_not_read",
-                message: notRead == 1 ? "1 attachment was not read (an attached message, or a file not stored in the message). Open the original in Outlook to see it."
-                    : "\(notRead) attachments were not read (attached messages, or files not stored in the message). Open the original in Outlook to see them."))
+                message: notRead == 1 ? "1 attachment was not read (a file not stored in the message). Open the original in Outlook to see it."
+                    : "\(notRead) attachments were not read (files not stored in the message). Open the original in Outlook to see them."))
         }
 
         var metadata: [String: AnyCodable] = [:]
@@ -151,6 +153,8 @@ public nonisolated struct MSGStructuralParser: StructuralParser {
 
     /// Format coverage D12 — why an attachment was not read (`notReadReason` on its block).
     static let notReadReasonKey = "notReadReason"
+    /// An attachment block's kind when it is not a plain file (`attachedMessage`).
+    static let attachmentKindKey = "attachmentKind"
     static let attachedMessage = "attachedMessage"
     static let notInsideMessage = "notStoredInMessage"
     /// An attached file whose bytes were staged and read as its own document (the message is its parent).

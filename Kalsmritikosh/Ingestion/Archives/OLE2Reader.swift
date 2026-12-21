@@ -397,14 +397,26 @@ extension OLE2Reader {
         childrenOf(directoryIndex: directoryIndex).first { $0.type == 1 && $0.name.uppercased() == "__SUBSTG1.0_3701000D" }
     }
 
-    private func readMAPIProperties(in entries: [DirectoryEntry]) -> MAPIPropertySet {
+    /// E-mail and attachments (2026-12-21) — the `__attach_version1.0_*` storages of an attached message (its own
+    /// attachments, [MS-OXMSG] §2.2.2.1), in directory order.
+    public func attachmentStorages(inStorageAt directoryIndex: Int) -> [DirectoryEntry] {
+        childrenOf(directoryIndex: directoryIndex).filter { $0.name.hasPrefix("__attach_version1.0_") }
+    }
+
+    /// The MAPI properties of an attached message's storage: its property stream has a 24-byte header
+    /// ([MS-OXMSG] §2.4.1.2), not the top-level message's 32 — read with the right one so its dates are its own.
+    public func readMAPIProperties(inEmbeddedMessageAt directoryIndex: Int) -> MAPIPropertySet {
+        readMAPIProperties(in: childrenOf(directoryIndex: directoryIndex), fixedHeader: 24)
+    }
+
+    private func readMAPIProperties(in entries: [DirectoryEntry], fixedHeader: Int? = nil) -> MAPIPropertySet {
         var props = MAPIPropertySet()
         for entry in entries {
             if entry.name.hasPrefix("__substg1.0_") {
                 parseSubstgEntry(entry, into: &props)
             } else if entry.name.lowercased() == "__properties_version1.0" {
                 let streamData = readEntryData(entry)
-                Self.parseFixedProperties(from: streamData, into: &props)
+                Self.parseFixedProperties(from: streamData, into: &props, header: fixedHeader)
             }
         }
         return props
@@ -439,11 +451,11 @@ extension OLE2Reader {
         }
     }
 
-    private static func parseFixedProperties(from data: Data, into props: inout MAPIPropertySet) {
+    private static func parseFixedProperties(from data: Data, into props: inout MAPIPropertySet, header: Int? = nil) {
         // The fixed-property blob starts with a per-section preamble
-        // (8 or 32 bytes depending on the message context) followed by
-        // 16-byte property records: 2B type, 2B id, 4B flags, 8B value.
-        var offset = data.count >= 32 ? 32 : (data.count >= 8 ? 8 : 0)
+        // (8 or 32 bytes depending on the message context; 24 for an attached message)
+        // followed by 16-byte property records: 2B type, 2B id, 4B flags, 8B value.
+        var offset = header.map { min($0, data.count) } ?? (data.count >= 32 ? 32 : (data.count >= 8 ? 8 : 0))
         while offset + 16 <= data.count {
             let propType = readUInt16(data, offset: offset)
             let propID = readUInt16(data, offset: offset + 2)

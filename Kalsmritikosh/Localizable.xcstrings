@@ -175644,6 +175644,71 @@
         }
       }
     },
+    "Encrypted e-mail: its content cannot be read without the recipient's key" : {
+      "comment" : "Import receipt: an S/MIME encrypted e-mail was kept but its content could not be read (only the recipient's private key opens it).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verschlüsselte E-Mail: Ihr Inhalt kann ohne den Schlüssel des Empfängers nicht gelesen werden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Correo cifrado: su contenido no se puede leer sin la clave del destinatario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "E-mail chiffré : son contenu ne peut pas être lu sans la clé du destinataire"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "एन्क्रिप्टेड ई-मेल: प्राप्तकर्ता की कुंजी के बिना इसकी सामग्री नहीं पढ़ी जा सकती"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "E-mail cifrata: il suo contenuto non può essere letto senza la chiave del destinatario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "暗号化されたメール：受信者の鍵がないと内容を読むことはできません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "암호화된 이메일: 수신자의 키 없이는 내용을 읽을 수 없습니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "E-mail criptografado: o conteúdo não pode ser lido sem a chave do destinatário"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "加密电子邮件：没有收件人的密钥就无法读取其内容"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "加密電子郵件：沒有收件人的金鑰就無法讀取其內容"
+          }
+        }
+      }
+    },
     "Encrypting your ledger (one time — this can take a few minutes for a large archive)…" : {
       "localizations" : {
         "de" : {

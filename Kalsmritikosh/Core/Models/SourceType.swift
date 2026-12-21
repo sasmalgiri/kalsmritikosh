@@ -156,6 +156,10 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         // reading it as one would dump its keys without the schema that makes
         // them mean anything.
         if name == "amcache.hve" { return .amcache }
+        // E-mail and attachments (2026-12-21) — Apple Mail's "Export Mailbox…" writes a FOLDER "Name.mbox" holding a
+        // file called "mbox" (no extension) beside a table_of_contents; the folder walk reaches the file, whose name
+        // alone says nothing. The folder's own name does.
+        if name == "mbox", url.deletingLastPathComponent().pathExtension.lowercased() == "mbox" { return .mbox }
         // HOST-5 — `$MFT` is extensionless, and examiners routinely export it
         // as `$MFT`, `mft` or `C.$MFT`. Also matched: the `.mft` extension some
         // tools add.
@@ -281,11 +285,16 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         case "ppt": return .ppt
         case "key": return .keynote
         case "mbox": return .mbox
-        case "pst": return .pst
+        // E-mail and attachments (2026-12-21): an Outlook offline store (.ost) is the same NDB/LTP format as a .pst —
+        // including Outlook 2013's 4 KiB-page variant, which MSPSTSpecReader reads (ported from mailin).
+        case "pst", "ost": return .pst
         case "eml": return .eml
         case "msg": return .msg
         case "emlx": return .appleMail
         case "nsf": return .nsf
+        // E-mail and attachments (2026-12-21): a calendar invitation (iCalendar, text/calendar) and a contact card
+        // (vCard) are plain text with a vocabulary of their own — read as text, their lines cited by row.
+        case "ics", "vcs", "ifb", "vcf": return .txt
         case "evtx": return .eventLog
         case "lnk": return .shellLink
         case "mft": return .masterFileTable
@@ -495,13 +504,14 @@ public extension SourceType {
         // Documents (incl. legacy .doc — partial OLE2 extraction)
         "pdf", "docx", "doc", "txt", "md", "markdown", "rtf", "odt", "epub",
         "html", "htm", "xhtml", "json", "jsonl", "ndjson", "xml", "plist", "log",
+        "ics", "vcs", "ifb", "vcf",
         "sqlite", "sqlite3", "db",
         // Spreadsheets (incl. legacy .xls — partial OLE2 extraction)
         "xlsx", "xls", "csv", "ods",
         // Presentations (incl. legacy .ppt — partial; Keynote omitted, stub)
         "pptx", "ppt",
         // Email (incl. Outlook .msg / .pst)
-        "mbox", "eml", "emlx", "msg", "pst",
+        "mbox", "eml", "emlx", "msg", "pst", "ost",
         // Images
         "png", "jpg", "jpeg", "heic", "tiff", "tif", "webp", "gif", "bmp",
         // Audio
@@ -522,5 +532,5 @@ public extension SourceType {
 
     /// One-line, human-readable summary of the supported formats for tooltips.
     nonisolated static let attachableSummary =
-        "PDF, Word (.doc/.docx), Excel (.xls/.xlsx), CSV, PowerPoint (.ppt/.pptx), RTF, ODT, EPUB, HTML, JSON, XML, text & logs, SQLite, email (.mbox/.eml/.msg/.pst), images, audio and video, ZIP, RAR and 7z archives and Cellebrite .ufdr reports."
+        "PDF, Word (.doc/.docx), Excel (.xls/.xlsx), CSV, PowerPoint (.ppt/.pptx), RTF, ODT, EPUB, HTML, JSON, XML, text & logs, SQLite, email (.mbox/.eml/.msg/.pst/.ost), images, audio and video, ZIP, RAR and 7z archives and Cellebrite .ufdr reports."
 }

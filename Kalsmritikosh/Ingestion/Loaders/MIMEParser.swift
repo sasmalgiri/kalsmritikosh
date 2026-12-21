@@ -79,14 +79,15 @@ public nonisolated struct MIMEPart: Sendable {
         return String(decoding: body, as: UTF8.self)
     }
 
+    /// The attachment's name as the sender wrote it: Content-Disposition `filename`, else Content-Type `name` — RFC 2231
+    /// (`filename*=UTF-8''…` and `filename*0*=` continuations) and RFC 2047 encoded words decoded (e-mail and attachments,
+    /// 2026-12-21: a Japanese or German file name used to arrive as "=?UTF-8?B?…?=" or was missed entirely).
     public var filename: String? {
-        if let cd = headers["content-disposition"],
-           let name = Self.extractParam(cd, key: "filename") {
-            return Self.unfold(name)
-        }
-        if let ct = headers["content-type"],
-           let name = Self.extractParam(ct, key: "name") {
-            return Self.unfold(name)
+        for (header, key) in [("content-disposition", "filename"), ("content-type", "name")] {
+            guard let value = headers[header] else { continue }
+            if let name = MailHeaderParameter.value(Self.unfold(value), key), !name.trimmingCharacters(in: .whitespaces).isEmpty {
+                return name.trimmingCharacters(in: .whitespacesAndNewlines)
+            }
         }
         return nil
     }
@@ -123,7 +124,14 @@ public nonisolated struct MIMEPart: Sendable {
 public enum MIMEParser {
     /// Returns a flat list of LEAF parts; multipart/* containers are
     /// recursively unrolled.
+    /// Nested multipart levels unrolled at most (a deeper part is kept as one leaf, never recursed into).
+    nonisolated static let maxMultipartDepth = 32
+
     public nonisolated static func parseMultipart(body: String, boundary: String) -> [MIMEPart] {
+        parseMultipart(body: body, boundary: boundary, depth: 0)
+    }
+
+    nonisolated static func parseMultipart(body: String, boundary: String, depth: Int) -> [MIMEPart] {
         let openMarker = "--\(boundary)"
         var pieces: [String] = []
         var current = ""
@@ -149,10 +157,10 @@ public enum MIMEParser {
         var out: [MIMEPart] = []
         for piece in pieces {
             let part = parseSinglePart(piece)
-            if part.contentType.hasPrefix("multipart/"),
+            if part.contentType.hasPrefix("multipart/"), depth < maxMultipartDepth,
                let innerBoundary = part.headers["content-type"].flatMap({ MIMEPart.extractParam($0, key: "boundary") }),
                let innerBody = String(data: part.body, encoding: .utf8) {
-                out.append(contentsOf: parseMultipart(body: innerBody, boundary: innerBoundary))
+                out.append(contentsOf: parseMultipart(body: innerBody, boundary: innerBoundary, depth: depth + 1))
             } else {
                 out.append(part)
             }
@@ -244,6 +252,14 @@ public enum MIMEParser {
         guard !data.isEmpty else { return nil }
         if let s = String(data: data, encoding: .utf8) { return s }
         return String(data: data, encoding: .isoLatin1)
+    }
+
+    /// A single-part body's bytes with its transfer encoding undone (a message whose whole body is one attachment, an
+    /// S/MIME or TNEF body).
+    nonisolated static func transferDecoded(_ body: String, headers: [String: String]) -> Data {
+        let encoding = (headers["content-transfer-encoding"] ?? "7bit").trimmingCharacters(in: .whitespaces).lowercased()
+        let charset = headers["content-type"].flatMap { MIMEPart.extractParam($0, key: "charset") }
+        return decodeBody(body, encoding: encoding, charset: charset)
     }
 
     private nonisolated static func decodeBody(_ text: String, encoding: String, charset: String?) -> Data {

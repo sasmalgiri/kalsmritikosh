@@ -15,10 +15,18 @@
 //  attachment table (NID 0x671) plus any unlisted attachment objects (0x05).
 //  Only mail message classes are returned; an item whose properties cannot be
 //  read is returned empty and marked, never dropped. Not ported: free-space
-//  carving and embedded-message reconstruction.
+//  carving (embedded messages are rebuilt natively, `rebuiltMessage`).
+//
+//  E-mail and attachments (2026-12-21): brought up to mailin's current NDB layer
+//  (ArchiveCore PSTPageGeometry / PSTBlockInflate / PSTProtection and the
+//  CODE_REVIEW A1/A4/A14 hardening): the 4 KiB-page OST of Outlook 2013 and later
+//  (header wVer 36, zlib-compressed blocks) is read, a file-supplied offset with
+//  bit 63 set or a truncated header no longer traps, a data tree or heap that
+//  repeats a block is read once, and Windows Information Protection is named.
 //
 
 import Foundation
+import Compression
 
 nonisolated enum MSPSTSpecError: Error, Sendable {
     case invalidFormat(String)
@@ -114,12 +122,73 @@ nonisolated enum MSPSTValue: Sendable {
     var date: Date? { if case .time(let d) = self { return d }; return nil }
 }
 
+/// The NDB page layout a file was written with, from its header's `wVer` (mailin ArchiveCore PSTPageGeometry; the
+/// 4 KiB values confirmed there on the real Outlook 2013 `example-2013.ost`, checked with libpst's readpst).
+nonisolated struct MSPSTPageGeometry: Sendable, Equatable {
+    let pageSize: Int
+    /// Where a BTPAGE's rgentries end and its counts begin.
+    let entriesEnd: Int
+    /// 4 KiB pages count entries in two bytes (cEnt, cEntMax), then cbEnt, cLevel.
+    let wideCounts: Bool
+    /// 64-bit BIDs / IBs (Unicode) or 32-bit (ANSI).
+    let unicode: Bool
+
+    /// Outlook 97–2002 (`wVer` 14, 15).
+    static let ansi = MSPSTPageGeometry(pageSize: 512, entriesEnd: 496, wideCounts: false, unicode: false)
+    /// Outlook 2003–2010 PST and OST (`wVer` 23).
+    static let unicode512 = MSPSTPageGeometry(pageSize: 512, entriesEnd: 488, wideCounts: false, unicode: true)
+    /// Outlook 2013 and later OST (`wVer` 36): 4 KiB pages; the BBTENTRY carries `cbInflated` after `cb`.
+    static let fourK = MSPSTPageGeometry(pageSize: 4096, entriesEnd: 4056, wideCounts: true, unicode: true)
+
+    /// 14/15 ANSI; 36 the 4 KiB variant; every other value ≥ 23 the Unicode 512-byte file (37 is a Unicode PST
+    /// written by a WIP-capable Outlook, same layout).
+    static func forHeaderVersion(_ version: UInt16) -> MSPSTPageGeometry {
+        if version < 23 { return ansi }
+        if version == 36 { return fourK }
+        return unicode512
+    }
+
+    /// A BTPAGE's counts at `pageOffset`: (cEnt, cbEnt, cLevel). The caller has checked the whole page is in range.
+    func pageCounts(_ bytes: Data, pageOffset o: Int) -> (cEnt: Int, cbEnt: Int, cLevel: Int) {
+        let base = bytes.startIndex + o + entriesEnd
+        if wideCounts {
+            return (Int(MSPSTSpecReader.u16(bytes, o + entriesEnd)), Int(bytes[base + 4]), Int(bytes[base + 5]))
+        }
+        return (Int(bytes[base]), Int(bytes[base + 2]), Int(bytes[base + 3]))
+    }
+}
+
+/// The 4 KiB-page OST stores a block zlib-compressed when its BBTENTRY's `cbInflated` exceeds `cb` (mailin ArchiveCore
+/// PSTBlockInflate). libpst inflates first and decodes afterwards; so does the reader.
+nonisolated enum MSPSTBlockInflate {
+    /// One zlib-wrapped block inflated to exactly `expected` bytes, or nil when the bytes are not a stream the decoder
+    /// accepts (the caller keeps the raw bytes and the item reads as unreadable, never invented).
+    static func inflate(_ stored: [UInt8], expected: Int) -> [UInt8]? {
+        guard stored.count > 2, expected > 0, stored[0] == 0x78, (UInt16(stored[0]) << 8 | UInt16(stored[1])) % 31 == 0 else { return nil }
+        // The two-byte zlib header is skipped; COMPRESSION_ZLIB is raw DEFLATE, and the Adler-32 trailer after the end
+        // marker is left unread.
+        let payload = Array(stored[2...])
+        var output = [UInt8](repeating: 0, count: expected)
+        let produced = payload.withUnsafeBufferPointer { src -> Int in
+            output.withUnsafeMutableBufferPointer { dst -> Int in
+                guard let s = src.baseAddress, let d = dst.baseAddress else { return 0 }
+                return compression_decode_buffer(d, expected, s, payload.count, nil, COMPRESSION_ZLIB)
+            }
+        }
+        return produced == expected ? output : nil
+    }
+}
+
 nonisolated final class MSPSTSpecReader {
     struct Node { let nid: UInt32; let dataBid: UInt64; let subBid: UInt64; let parent: UInt32 }
-    struct Block { let ib: UInt64; let cb: Int }
+    /// `cbInflated` is set only by the 4 KiB-page OST's BBTENTRY: when it exceeds `cb` the stored bytes are a zlib
+    /// stream (`MSPSTBlockInflate`).
+    struct Block { let ib: UInt64; let cb: Int; var cbInflated: Int? = nil }
 
     let bytes: Data
     let unicode: Bool
+    /// Page geometry selected from the header's `wVer` — the one seam between the layouts.
+    let geometry: MSPSTPageGeometry
     let crypt: UInt8
     private(set) var nodes: [UInt32: Node] = [:]
     private(set) var blocks: [UInt64: Block] = [:]
@@ -127,51 +196,74 @@ nonisolated final class MSPSTSpecReader {
 
     init(data: Data) throws {
         bytes = data
-        guard data.count >= 512, data[0] == 0x21, data[1] == 0x42, data[2] == 0x44, data[3] == 0x4E else {
+        let s = data.startIndex
+        guard data.count >= 512, data[s] == 0x21, data[s + 1] == 0x42, data[s + 2] == 0x44, data[s + 3] == 0x4E else {
             throw MSPSTSpecError.invalidFormat("not a PST/OST file")
         }
         let ver = Self.u16(data, 10)
-        unicode = ver >= 23
-        crypt = data[unicode ? 513 : 461]
-        guard crypt <= 2 else { throw MSPSTSpecError.invalidFormat("unknown encoding \(crypt)") }
+        geometry = MSPSTPageGeometry.forHeaderVersion(ver)
+        unicode = geometry.unicode
+        // A Unicode header's bCryptMethod is byte 513: a 512- or 513-byte file is a truncated header, not read past its end.
+        let cryptOffset = unicode ? 513 : 461
+        guard data.count > cryptOffset else { throw MSPSTSpecError.invalidFormat("truncated header (\(data.count) bytes)") }
+        crypt = data[s + cryptOffset]
+        guard crypt <= 2 else { throw MSPSTSpecError.invalidFormat(Self.lockedDescription(crypt: crypt)) }
         let nbtIB = unicode ? Self.u64(data, 224) : UInt64(Self.u32(data, 188))
         let bbtIB = unicode ? Self.u64(data, 240) : UInt64(Self.u32(data, 196))
         try walk(page: nbtIB, nbt: true, depth: 0)
         try walk(page: bbtIB, nbt: false, depth: 0)
     }
 
+    /// [MS-PST] 2.2.2.6 bCryptMethod beyond 0–2, by name (mailin ArchiveCore PSTProtection): 0x10 is Windows Information
+    /// Protection — the data blocks are encrypted with a key held by the enrolled Windows device and are not read.
+    static func lockedDescription(crypt: UInt8) -> String {
+        crypt == 0x10
+            ? "protected by Windows Information Protection (bCryptMethod 0x10): its data blocks are encrypted with a key held by the enrolled Windows device and cannot be read; export the mailbox again from Outlook on that device without protection"
+            : "unknown encoding (bCryptMethod 0x\(String(crypt, radix: 16, uppercase: true))): only 0 (none), 1 (compressible) and 2 (high) are read"
+    }
+
     // MARK: Little-endian reads (bounds-checked; out of range reads 0)
 
+    // The guards compare `count - o` rather than `o + n`, so no offset can overflow them.
     static func u16(_ d: Data, _ o: Int) -> UInt16 {
-        guard o >= 0, o + 2 <= d.count else { return 0 }
+        guard o >= 0, d.count - o >= 2 else { return 0 }
         let b = d.startIndex + o
         return UInt16(d[b]) | UInt16(d[b + 1]) << 8
     }
     static func u32(_ d: Data, _ o: Int) -> UInt32 {
-        guard o >= 0, o + 4 <= d.count else { return 0 }
+        guard o >= 0, d.count - o >= 4 else { return 0 }
         let b = d.startIndex + o
         return UInt32(d[b]) | UInt32(d[b + 1]) << 8 | UInt32(d[b + 2]) << 16 | UInt32(d[b + 3]) << 24
     }
-    static func u64(_ d: Data, _ o: Int) -> UInt64 { UInt64(u32(d, o)) | UInt64(u32(d, o + 4)) << 32 }
-    static func u16(_ a: [UInt8], _ o: Int) -> UInt16 { o >= 0 && o + 2 <= a.count ? UInt16(a[o]) | UInt16(a[o + 1]) << 8 : 0 }
-    static func u32(_ a: [UInt8], _ o: Int) -> UInt32 {
-        o >= 0 && o + 4 <= a.count ? UInt32(a[o]) | UInt32(a[o + 1]) << 8 | UInt32(a[o + 2]) << 16 | UInt32(a[o + 3]) << 24 : 0
+    static func u64(_ d: Data, _ o: Int) -> UInt64 {
+        guard o >= 0, d.count - o >= 8 else { return 0 }
+        return UInt64(u32(d, o)) | UInt64(u32(d, o + 4)) << 32
     }
-    static func u64(_ a: [UInt8], _ o: Int) -> UInt64 { UInt64(u32(a, o)) | UInt64(u32(a, o + 4)) << 32 }
+    static func u16(_ a: [UInt8], _ o: Int) -> UInt16 { o >= 0 && a.count - o >= 2 ? UInt16(a[o]) | UInt16(a[o + 1]) << 8 : 0 }
+    static func u32(_ a: [UInt8], _ o: Int) -> UInt32 {
+        o >= 0 && a.count - o >= 4 ? UInt32(a[o]) | UInt32(a[o + 1]) << 8 | UInt32(a[o + 2]) << 16 | UInt32(a[o + 3]) << 24 : 0
+    }
+    static func u64(_ a: [UInt8], _ o: Int) -> UInt64 {
+        o >= 0 && a.count - o >= 8 ? UInt64(u32(a, o)) | UInt64(u32(a, o + 4)) << 32 : 0
+    }
+
+    /// A file-supplied byte offset as an Int, or nil when it does not fit (`Int(UInt64)` traps when bit 63 is set) or
+    /// the `length` bytes there run past the file.
+    static func offset(_ ib: UInt64, length: Int, in count: Int) -> Int? {
+        guard let o = Int(exactly: ib), length >= 0, o <= count, length <= count - o else { return nil }
+        return o
+    }
 
     // MARK: NDB — B-trees
 
-    /// [MS-PST] 2.2.2.7: 512-byte pages; leaves hold NBT or BBT entries.
+    /// [MS-PST] 2.2.2.7: 512-byte pages (4 KiB in a version-36 OST — `geometry`); leaves hold NBT or BBT entries.
     private func walk(page ib: UInt64, nbt: Bool, depth: Int) throws {
         guard depth < 32 else { throw MSPSTSpecError.depthLimitExceeded }
         visitedPages += 1
         guard visitedPages < 5_000_000 else { throw MSPSTSpecError.depthLimitExceeded }
-        let o = Int(ib)
-        guard o >= 0, o + 512 <= bytes.count else { return }
-        let entriesEnd = unicode ? 488 : 496
-        let cEnt = Int(bytes[bytes.startIndex + o + entriesEnd])
-        let cbEnt = Int(bytes[bytes.startIndex + o + entriesEnd + 2])
-        let cLevel = Int(bytes[bytes.startIndex + o + entriesEnd + 3])
+        guard let o = Self.offset(ib, length: geometry.pageSize, in: bytes.count) else { return }
+        let entriesEnd = geometry.entriesEnd
+        let (cEnt, cbEnt, cLevel) = geometry.pageCounts(bytes, pageOffset: o)
         guard cbEnt > 0, cEnt * cbEnt <= entriesEnd else { return }
         for i in 0..<cEnt {
             let e = o + i * cbEnt
@@ -189,7 +281,9 @@ nonisolated final class MSPSTSpecReader {
                 let bid = unicode ? Self.u64(bytes, e) : UInt64(Self.u32(bytes, e))
                 let bib = unicode ? Self.u64(bytes, e + 8) : UInt64(Self.u32(bytes, e + 4))
                 let cb = Int(Self.u16(bytes, e + (unicode ? 16 : 8)))
-                blocks[bid & ~1] = Block(ib: bib, cb: cb)
+                // The 4 KiB-page OST's BBTENTRY carries the inflated size after `cb`.
+                let inflated: Int? = geometry.pageSize == 4096 ? Int(Self.u16(bytes, e + 18)) : nil
+                blocks[bid & ~1] = Block(ib: bib, cb: cb, cbInflated: inflated)
             }
         }
     }
@@ -199,9 +293,13 @@ nonisolated final class MSPSTSpecReader {
     /// One block's bytes; external (data) blocks are decoded.
     func block(_ bid: UInt64) -> [UInt8]? {
         guard let b = blocks[bid & ~1] else { return nil }
-        let o = Int(b.ib)
-        guard o >= 0, b.cb >= 0, o + b.cb <= bytes.count else { return nil }
+        guard let o = Self.offset(b.ib, length: b.cb, in: bytes.count) else { return nil }
         var d = [UInt8](bytes[(bytes.startIndex + o)..<(bytes.startIndex + o + b.cb)])
+        // 4 KiB-page OST: inflate first, then decode (libpst's order). A stream the decoder rejects stays as its raw
+        // bytes: the item then reads as unreadable.
+        if let inflated = b.cbInflated, inflated > b.cb, let plain = MSPSTBlockInflate.inflate(d, expected: inflated) {
+            d = plain
+        }
         if bid & 2 == 0 {   // external block
             if crypt == 1 { MSPSTSpec.decodePermute(&d) }
             // [MS-PST] 2.2.2.2: bit 0 of a BID is reserved and read as zero, also
@@ -212,24 +310,58 @@ nonisolated final class MSPSTSpecReader {
     }
 
     /// A node's data as its list of data blocks (XBLOCK / XXBLOCK expanded).
-    func dataBlocks(_ bid: UInt64, depth: Int = 0) -> [[UInt8]] {
-        guard depth < 4, bid != 0, let d = block(bid) else { return [] }
+    ///
+    /// A data tree is a tree: a BID listed twice in one tree, or external blocks adding up to more than the root's
+    /// declared `lcbTotal`, make it corrupt and it reads as no data (the item is then marked unreadable). Before, an
+    /// XBLOCK naming one child 8,000 times under an XXBLOCK appended it 64 million times.
+    func dataBlocks(_ bid: UInt64) -> [[UInt8]] {
+        guard bid != 0, let d = block(bid) else { return [] }
         guard bid & 2 != 0 else { return [d] }
-        // XBLOCK (cLevel 1) or XXBLOCK (cLevel 2): btype 0x01.
+        // XBLOCK (cLevel 1) or XXBLOCK (cLevel 2): btype 0x01; lcbTotal at offset 4.
         guard d.count >= 8, d[0] == 0x01 else { return [] }
-        let count = Int(Self.u16(d, 2))
-        let w = unicode ? 8 : 4
-        var out: [[UInt8]] = []
-        for i in 0..<count {
-            let child = unicode ? Self.u64(d, 8 + i * w) : UInt64(Self.u32(d, 8 + i * w))
-            out += dataBlocks(child, depth: depth + 1)
-        }
-        return out
+        let declared = Self.u32(d, 4)
+        // 0xFFFFFFFF: "4 GiB or more" (lcbTotal stored clamped); bounded by the visited-BID set alone.
+        var tree = DataTree(budget: declared == UInt32.max ? Int.max : Int(declared), seen: [bid & ~1])
+        guard expand(d, depth: 0, into: &tree) else { return [] }
+        return tree.out
     }
 
-    /// Subnode tree (SLBLOCK / SIBLOCK): nid → (data, sub) bids.
+    private struct DataTree {
+        let budget: Int
+        var seen: Set<UInt64>
+        var total = 0
+        var out: [[UInt8]] = []
+    }
+
+    /// Appends the children of the XBLOCK / XXBLOCK `d`; false when the tree is corrupt.
+    private func expand(_ d: [UInt8], depth: Int, into tree: inout DataTree) -> Bool {
+        let count = Int(Self.u16(d, 2))
+        let w = unicode ? 8 : 4
+        for i in 0..<count {
+            let child = unicode ? Self.u64(d, 8 + i * w) : UInt64(Self.u32(d, 8 + i * w))
+            guard child != 0 else { continue }
+            guard tree.seen.insert(child & ~1).inserted else { return false }
+            guard let c = block(child) else { continue }
+            if child & 2 == 0 {
+                guard c.count <= tree.budget - tree.total else { return false }
+                tree.total += c.count
+                tree.out.append(c)
+            } else if depth < 3, c.count >= 8, c[0] == 0x01 {
+                guard expand(c, depth: depth + 1, into: &tree) else { return false }
+            }
+        }
+        return true
+    }
+
+    /// Subnode tree (SLBLOCK / SIBLOCK): nid → (data, sub) bids. A SIBLOCK naming the same child twice reads it once.
     func subnodes(_ bid: UInt64, depth: Int = 0) -> [UInt32: (UInt64, UInt64)] {
-        guard depth < 4, bid != 0, let d = block(bid), d.count >= 8, d[0] == 0x02 else { return [:] }
+        var seen = Set<UInt64>()
+        return subnodes(bid, depth: depth, seen: &seen)
+    }
+
+    private func subnodes(_ bid: UInt64, depth: Int, seen: inout Set<UInt64>) -> [UInt32: (UInt64, UInt64)] {
+        guard depth < 4, bid != 0, seen.insert(bid & ~1).inserted,
+              let d = block(bid), d.count >= 8, d[0] == 0x02 else { return [:] }
         let level = d[1]
         let count = Int(Self.u16(d, 2))
         var out: [UInt32: (UInt64, UInt64)] = [:]
@@ -247,7 +379,7 @@ nonisolated final class MSPSTSpecReader {
             let size = unicode ? 16 : 8
             for i in 0..<count {
                 let child = unicode ? Self.u64(d, head + i * size + 8) : UInt64(Self.u32(d, head + i * size + 4))
-                out.merge(subnodes(child, depth: depth + 1)) { a, _ in a }
+                out.merge(subnodes(child, depth: depth + 1, seen: &seen)) { a, _ in a }
             }
         }
         return out
@@ -290,8 +422,11 @@ nonisolated final class MSPSTSpecReader {
         guard let h = heap.alloc(hid), h.count >= 8, h[0] == 0xB5 else { return [] }
         let cbKey = Int(h[1]), cbEnt = Int(h[2]), levels = Int(h[3])
         var out: [([UInt8], [UInt8])] = []
+        // Each index record is read once — an HID listed again (or a branch that points back up) is skipped, so a
+        // hostile heap cannot fan out b^levels times.
+        var seen = Set<UInt32>()
         func visit(_ hid: UInt32, _ level: Int) {
-            guard hid != 0, let r = heap.alloc(hid) else { return }
+            guard hid != 0, seen.insert(hid).inserted, let r = heap.alloc(hid) else { return }
             let size = level > 0 ? cbKey + 4 : cbKey + cbEnt
             guard size > 0 else { return }
             var o = 0
@@ -415,7 +550,14 @@ nonisolated final class MSPSTSpecReader {
     static let nidTypeFolder: UInt32 = 0x02, nidTypeMessage: UInt32 = 0x04
     static let nidRecipientTable: UInt32 = 0x692, nidAttachmentTable: UInt32 = 0x671
 
-    struct Attachment: Sendable { let name: String; let mimeType: String; let size: Int }
+    struct Attachment: Sendable {
+        let name: String; let mimeType: String; let size: Int
+        /// E-mail and attachments (2026-12-21): the attachment object's node (its bytes are read when staged, never held
+        /// for the whole file) and whether it is an attached message (attach method 5).
+        var dataBid: UInt64 = 0
+        var subBid: UInt64 = 0
+        var isMessage = false
+    }
     struct Item: Sendable {
         var message: PSTReader.PSTMessage
         var attachments: [Attachment]
@@ -491,7 +633,8 @@ nonisolated final class MSPSTSpecReader {
                     let name = apc[0x3707]?.string ?? apc[0x3704]?.string ?? apc[0x3001]?.string ?? "attachment"
                     let mime = apc[0x3705]?.int == 5 ? "message/rfc822" : (apc[0x370E]?.string ?? "application/octet-stream")
                     attachments.append(Attachment(name: name, mimeType: mime,
-                                                  size: apc[0x3701]?.bytes?.count ?? Int(apc[0x0E20]?.int ?? 0)))
+                                                  size: apc[0x3701]?.bytes?.count ?? Int(apc[0x0E20]?.int ?? 0),
+                                                  dataBid: a.0, subBid: a.1, isMessage: apc[0x3705]?.int == 5))
                 }
                 m.hasAttachments = !attachments.isEmpty
                 if folderCache[node.parent] == nil { folderCache[node.parent] = folderPath(node.parent) }
@@ -500,6 +643,53 @@ nonisolated final class MSPSTSpecReader {
             }
         }
         return out
+    }
+
+    /// E-mail and attachments (2026-12-21) — what one attachment holds: an attached file's bytes (PR_ATTACH_DATA_BIN), or
+    /// an attached message (PR_ATTACH_DATA_OBJ: a PtypObject naming a subnode of the attachment that is a whole message)
+    /// rebuilt as an e-mail with its own attachments. nil when neither can be read.
+    func content(of a: Attachment, depth: Int = 0) -> (data: Data?, message: RebuiltEmail?)? {
+        let apc = propertyContext(dataBid: a.dataBid, subBid: a.subBid)
+        if a.isMessage || apc[0x3705]?.int == 5 {
+            guard depth < RebuiltEmail.maxDepth, let ref = apc[0x3701]?.bytes, ref.count >= 4 else { return nil }
+            let nid = Self.u32(ref, 0)
+            let subs = subnodes(a.subBid)
+            guard let node = subs[nid] else { return nil }
+            return (nil, rebuiltMessage(dataBid: node.0, subBid: node.1, depth: depth + 1))
+        }
+        guard let bytes = apc[0x3701]?.bytes, !bytes.isEmpty else { return nil }
+        return (Data(bytes), nil)
+    }
+
+    /// A message held as a property context (an attached message) as an e-mail of its own.
+    func rebuiltMessage(dataBid: UInt64, subBid: UInt64, depth: Int) -> RebuiltEmail {
+        let pc = propertyContext(dataBid: dataBid, subBid: subBid)
+        var r = RebuiltEmail()
+        let senderName = pc[0x0C1A]?.string ?? pc[0x0042]?.string ?? ""
+        let senderEmail = pc[0x5D01]?.string ?? pc[0x0C1F]?.string ?? pc[0x0065]?.string ?? ""
+        r.from = senderEmail.isEmpty ? senderName : (senderName.isEmpty ? senderEmail : "\(senderName) <\(senderEmail)>")
+        r.to = pc[0x0E04]?.string ?? ""
+        r.cc = pc[0x0E03]?.string ?? ""
+        r.subject = Self.subject(pc[0x0037]?.string ?? "")
+        r.date = pc[0x0E06]?.date ?? pc[0x0039]?.date ?? pc[0x3007]?.date
+        r.messageID = pc[0x1035]?.string
+        r.body = pc[0x1000]?.string ?? ""
+        if r.body.isEmpty, let html = pc[0x1013] { r.html = html.string ?? html.bytes.map { String(decoding: $0, as: UTF8.self) } }
+        r.origin = "a message attached inside an Outlook data file (PST)"
+        let subs = subnodes(subBid)
+        let listed = subs[Self.nidAttachmentTable].map { table(dataBid: $0.0, subBid: $0.1).map(\.rowID) } ?? []
+        let unlisted = subs.keys.filter { $0 & 0x1F == 0x05 && !listed.contains($0) }.sorted()
+        for rowID in listed + unlisted {
+            guard let n = subs[rowID] else { continue }
+            let apc = propertyContext(dataBid: n.0, subBid: n.1)
+            let name = apc[0x3707]?.string ?? apc[0x3704]?.string ?? apc[0x3001]?.string ?? "attachment"
+            let att = Attachment(name: name, mimeType: apc[0x370E]?.string ?? "application/octet-stream", size: 0,
+                                 dataBid: n.0, subBid: n.1, isMessage: apc[0x3705]?.int == 5)
+            guard let c = content(of: att, depth: depth) else { continue }
+            if let m = c.message { r.messages.append(m) }
+            else if let d = c.data { r.files.append(.init(name: name, mimeType: att.mimeType, data: d)) }
+        }
+        return r
     }
 
     /// Message classes that are mail ([MS-OXCMSG] 2.2.1.3).

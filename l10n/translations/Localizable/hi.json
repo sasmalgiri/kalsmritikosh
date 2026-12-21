@@ -7685,5 +7685,6 @@
  "%lld pictures inside were not read": "अंदर की %lld तस्वीरें पढ़ी नहीं गईं",
  "1 attachment was not read": "1 अटैचमेंट पढ़ा नहीं गया",
  "%lld attachments were not read": "%lld अटैचमेंट पढ़े नहीं गए",
- "Nothing was imported: the Mac is locked, so the originals could not be written safely. Unlock the Mac and try again.": "कुछ भी आयात नहीं हुआ: Mac लॉक है, इसलिए मूल फ़ाइलें सुरक्षित रूप से नहीं लिखी जा सकीं। Mac को अनलॉक करें और फिर से कोशिश करें।"
+ "Nothing was imported: the Mac is locked, so the originals could not be written safely. Unlock the Mac and try again.": "कुछ भी आयात नहीं हुआ: Mac लॉक है, इसलिए मूल फ़ाइलें सुरक्षित रूप से नहीं लिखी जा सकीं। Mac को अनलॉक करें और फिर से कोशिश करें।",
+ "Encrypted e-mail: its content cannot be read without the recipient's key": "एन्क्रिप्टेड ई-मेल: प्राप्तकर्ता की कुंजी के बिना इसकी सामग्री नहीं पढ़ी जा सकती"
 }

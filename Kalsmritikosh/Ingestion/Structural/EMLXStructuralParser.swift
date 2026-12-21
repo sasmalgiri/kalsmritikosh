@@ -16,7 +16,8 @@ import CryptoKit
 public nonisolated struct EMLXStructuralParser: StructuralParser {
     public nonisolated var supportedTypes: Set<SourceType> { [.appleMail] }
     public nonisolated var parserName: String { "emlx-apple-mail" }
-    public nonisolated var parserVersion: String { "1" }
+    /// "2" — e-mail and attachments (2026-12-21): read as EmailStructuralParser "2" reads a message.
+    public nonisolated var parserVersion: String { "2" }
 
     public nonisolated init() {}
 
@@ -53,7 +54,7 @@ public nonisolated struct EMLXStructuralParser: StructuralParser {
             id: documentID, logicalSourceID: logicalSourceID, sourceVersionID: sourceVersionID,
             filename: filename, detectedType: .appleMail, mimeType: "message/rfc822",
             contentHash: hash, blocks: blocks, warnings: warnings,
-            extractionStatus: blocks.isEmpty ? .empty : .complete
+            extractionStatus: blocks.isEmpty ? .empty : (EmailStructuralParser.hasUnread(warnings) ? .partial : .complete)
         )
     }
 

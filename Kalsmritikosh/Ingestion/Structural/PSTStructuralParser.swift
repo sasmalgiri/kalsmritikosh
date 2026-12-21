@@ -19,7 +19,9 @@ import CryptoKit
 public nonisolated struct PSTStructuralParser: StructuralParser {
     public nonisolated var supportedTypes: Set<SourceType> { [.pst] }
     public nonisolated var parserName: String { "pst" }
-    public nonisolated var parserVersion: String { "1" }
+    /// "2" — e-mail and attachments (2026-12-21): with the MS-PST reader, each message's attachments are read as its
+    /// child documents (the loader stages them; an attached message as an .eml). A PST read before is read again once.
+    public nonisolated var parserVersion: String { "2" }
 
     public nonisolated init() {}
 
