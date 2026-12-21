@@ -181,6 +181,13 @@ public struct EmailLoader: StreamingIngestor {
             if let rest = batcher.drain() { try await emit(rest) }
             return
         case .nsf:
+            // Release list A2 (2026-12-21): a real Notes database (ODS) is read by mailin's ODS reader, one message at a time
+            // in record order; the earlier reader only when that one reads no mail note.
+            if let ods = odsNSFObjects(at: url) {
+                for ko in ods { if let batch = batcher.add(ko) { try await emit(batch) } }
+                if let rest = batcher.drain() { try await emit(rest) }
+                return
+            }
             for note in try nsfNoteIterator(at: url) where note.isMailNote {
                 let ko = autoreleasepool { buildKO(fromNSFNote: note, source: url) }
                 if let ko, let batch = batcher.add(ko) { try await emit(batch) }
@@ -850,7 +857,7 @@ public struct EmailLoader: StreamingIngestor {
 
         var meta: [String: AnyCodable] = [
             "filename": AnyCodable(.string(url.lastPathComponent)),
-            "loader": AnyCodable(.string(sourceType == .olm ? "olm-per-message" : "mbox-per-message")),
+            "loader": AnyCodable(.string(sourceType == .olm ? "olm-per-message" : sourceType == .nsf ? "nsf-ods-per-message" : "mbox-per-message")),
             "messageIndex": AnyCodable(.int(Int64(index)))
         ]
         for (key, value) in headers { meta[key] = AnyCodable(.string(value)) }
@@ -1737,8 +1744,29 @@ public struct EmailLoader: StreamingIngestor {
         return lines.joined(separator: "\n")
     }
 
+    /// Release list A2 (2026-12-21) — a Lotus Notes database read by mailin's ODS reader (NSFODSReader /
+    /// NSFODSMessages): one object per mail note, each rebuilt message read like one message of an .mbox, with the
+    /// `messageIndex` NSFStructuralParser stamps. nil when that reader reads no mail note (not an ODS database, or one with
+    /// none) — the earlier reader is then used, as before.
+    private func odsNSFObjects(at url: URL) -> [KnowledgeObject]? {
+        guard let data = try? Data(contentsOf: url, options: .mappedIfSafe) else { return nil }
+        var out: [KnowledgeObject] = []
+        var index = 0
+        do {
+            try NSFODSMessages.read(data: data) { message in
+                if let ko = perMessageKO(from: Self.olmEnvelope + message.rfc822, index: index, url: url, sourceType: .nsf) { out.append(ko) }
+                index += 1
+            }
+        } catch {
+            KalsmritikoshLog.ingestion.notice("NSF: the ODS reader did not read the database; the earlier reader is used: \(String(describing: error), privacy: .public)")
+            return nil
+        }
+        return index > 0 ? out : nil
+    }
+
     /// G4.9 — Lotus Notes NSF database → one KO per mail-shaped note.
     private func ingestNSFAsMessages(at url: URL) throws -> [KnowledgeObject] {
+        if let ods = odsNSFObjects(at: url) { return ods }
         let notes = try loadNSFNotes(at: url)
         var out: [KnowledgeObject] = []
         out.reserveCapacity(notes.count)

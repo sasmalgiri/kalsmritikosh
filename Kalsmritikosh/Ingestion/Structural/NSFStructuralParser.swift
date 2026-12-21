@@ -21,7 +21,10 @@ public nonisolated struct NSFStructuralParser: StructuralParser {
     public nonisolated var parserName: String { "nsf" }
     /// "2" — e-mail and attachments (2026-12-21): a note's attached files are listed and marked not read (their bytes are
     /// in the database's object store, which is not decoded); the database is then partial.
-    public nonisolated var parserVersion: String { "2" }
+    /// "3" — release list A2 (2026-12-21): a real Notes database (ODS) is read by mailin's ODS reader — each mail note
+    /// rebuilt as a message (its attachments from the object store) and read like one message of an .mbox; the earlier
+    /// reader only when that one reads no mail note. A database read before is read again once.
+    public nonisolated var parserVersion: String { "3" }
 
     public nonisolated init() {}
 
@@ -43,6 +46,34 @@ public nonisolated struct NSFStructuralParser: StructuralParser {
                 filename: filename, detectedType: .nsf, mimeType: "application/vnd.lotus-notes",
                 contentHash: hash, metadata: metadata, blocks: blocks,
                 warnings: warnings, extractionStatus: status)
+        }
+
+        // Release list A2: mailin's ODS reader first; each message with the `messageIndex` EmailLoader stamps.
+        var odsMessages: [String] = []
+        if let inventory = try? NSFODSMessages.read(data: data, each: { odsMessages.append($0.rfc822) }), !odsMessages.isEmpty {
+            var blocks: [EvidenceBlock] = []
+            var warnings: [ParserWarning] = []
+            var ordinal = 0
+            for (i, message) in odsMessages.enumerated() {
+                let (msgBlocks, msgWarnings, next) = EmailStructuralParser.messageBlocks(
+                    raw: message, documentID: documentID, sourceVersionID: sourceVersionID,
+                    filename: filename, ordinalStart: ordinal, messageIndex: i)
+                blocks.append(contentsOf: msgBlocks)
+                warnings.append(contentsOf: msgWarnings.filter { w in !warnings.contains { $0.code == w.code } })
+                ordinal = next
+            }
+            let notRebuilt = inventory.mailFailed.count + inventory.unplacedDocuments.count
+            if notRebuilt > 0 {
+                warnings.append(ParserWarning(severity: .warning, code: EmailStructuralParser.unreadCode,
+                    message: "Lotus Notes database: \(notRebuilt) document(s) that may be mail could not be read."))
+            }
+            if inventory.sealedMailNotes > 0 {
+                warnings.append(ParserWarning(severity: .warning, code: EmailStructuralParser.encryptedCode,
+                    message: "Lotus Notes database: \(inventory.sealedMailNotes) encrypted (sealed) message(s): their sealed parts need the recipient's Notes ID file."))
+            }
+            let metadata: [String: AnyCodable] = ["messageCount": AnyCodable(.int(Int64(odsMessages.count))),
+                                                  "noteRecords": AnyCodable(.int(Int64(inventory.noteRecords)))]
+            return result(blocks, blocks.isEmpty ? .empty : (EmailStructuralParser.hasUnread(warnings) ? .partial : .complete), warnings, metadata)
         }
 
         let notes: [NSFReader.NSFNote]
