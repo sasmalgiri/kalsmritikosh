@@ -258,7 +258,8 @@ struct StandaloneContinuityTests {
         }.value)
         #expect(locked.refusal == .deviceLocked && locked.receipt == nil && locked.applied == 0)
         #if os(iOS)
-        #expect(ContinuityWords.refusal(locked.refusal?.rawValue).contains("locked"))
+        let lockedWords: String = ContinuityWords.refusal(locked.refusal.map(\.rawValue))
+        #expect(lockedWords.contains("locked"))
         #endif
         #expect(await pad.continuity(of: caseID, as: asha).value?.transfers.isEmpty ?? true, "no refusal recorded")
         // Not locked: the same refused write is not called a lock (another package: a refusal is recorded for it).
