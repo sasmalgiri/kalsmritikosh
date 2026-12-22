@@ -195,6 +195,8 @@ struct SEC07ErasureReachTests {
         "KalsmritikoshViewer/SyncLibrary.swift": "the viewer's sync key (iPhone/iPad viewer)",
         // iOS §7 standalone store: ST-29 in docs/STORAGE_KEY_INVENTORY.md.
         "KalsmritikoshViewer/CaseStore.swift": "the iPhone/iPad standalone case store key (one per device for the whole store, account \"store\"; not per case)",
+        // E-mail 2026-12-21 (mailin port): ST-30 in docs/STORAGE_KEY_INVENTORY.md.
+        "Kalsmritikosh/Ingestion/Email/SMIMEReading.swift": "the person's own S/MIME identities (certificate + private key), imported from a .p12 to open encrypted e-mail; one per mailbox owner, not per case",
     ]
 
     @Test("(c) no Keychain item is case-scoped (source audit); a case or person erasure removes none and leaves the ledger key; a full erase keeps it")
