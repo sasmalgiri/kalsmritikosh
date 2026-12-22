@@ -160,7 +160,9 @@ struct MachineReadingRiskTests {
         let docs = try await AppState.caseReadableDocuments(caseID: caseID, versions: [photo.version], objects: r.objects,
                                                            resolver: r.resolver, review: r.review)
         let doc = try #require(docs.first { $0.objectID == photo.object }, "the waiting photo is still one of the case's documents")
-        #expect(doc.text == CaseReader.awaitingCheckText && !doc.text.contains("Hendry"))
+        #expect(doc.text == CaseReader.awaitingCheckText(fileName: doc.fileName) && !doc.text.contains("Hendry"))
+        // Two waiting files are two documents, not one sent twice (the case reading sends exact duplicates once).
+        #expect(CaseReader.awaitingCheckText(fileName: "a.m4a") != CaseReader.awaitingCheckText(fileName: "b.mp4"))
         let named = CaseReader.filesAwaitingCheck(docs)
         #expect(named.count == 1)
         let refusal = VerifiedAnswer(body: "", answerText: "The case's documents don't say.", intentKind: VerifiedAnswerComposer.notStatedKind,

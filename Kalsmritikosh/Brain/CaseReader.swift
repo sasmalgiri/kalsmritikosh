@@ -352,12 +352,16 @@ public nonisolated struct CaseReader: Sendable {
     public static func noting(_ a: VerifiedAnswer, _ note: String) -> VerifiedAnswer { VerifiedAnswerComposer.noted(a, note) }
 
     /// Subject cases (2026-12-22): what the reader is given in place of a document's machine reading (scan, photo,
-    /// handwriting, recording) that waits for a person's check — never its words.
-    public static let awaitingCheckText = "[This file's machine reading — a scan, photo, handwriting or recording — is waiting for a person's check, so its words are not given here.]"
+    /// handwriting, recording) that waits for a person's check — never its words. The marker for one file. It names the file: the case reading sends exact duplicates once (AI-19), and one shared
+    /// marker made every waiting file a "duplicate" of the first — the others were dropped from the reading and from the
+    /// page check (subject-case run, 2026-12-22: "4 duplicate … document(s) sent once").
+    public static func awaitingCheckText(fileName: String?) -> String {
+        "[\(fileName ?? "This file"): its machine reading — a scan, photo, handwriting or recording — is waiting for a person's check, so its words are not given here.]"
+    }
 
     /// The files of a reading whose machine readings wait for a person's check (their names, in order).
     public static func filesAwaitingCheck(_ documents: [Document]) -> [String] {
-        documents.filter { $0.text.contains(awaitingCheckText) }.map { $0.fileName ?? "a document" }
+        documents.filter { $0.text.contains(awaitingCheckText(fileName: $0.fileName)) }.map { $0.fileName ?? "a document" }
     }
 
     /// A refusal that says which files were not read because their machine reading waits for a person's check — so "no

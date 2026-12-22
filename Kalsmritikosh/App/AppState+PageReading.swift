@@ -142,9 +142,15 @@ extension AppState {
     @discardableResult
     func classifyCasePagesWithAI(caseID: UUID, clearance: CloudSourceClearance, versions: Set<UUID>) async -> Int {
         guard OnlineSettings.cloudAllowed, !PrivacyGate.shared.offlineNoLLM,
-              let db = database, let provider = onlineProvider, await provider.isAvailable() else { return 0 }
+              let db = database, let provider = onlineProvider, await provider.isAvailable() else {
+            KalsmritikoshLog.app.notice("Page kinds: not asked — Online is off, fully private, or no provider is available")
+            return 0
+        }
         let permitted = CaseReadPermittedSet(caseID: caseID, versions: clearance.versions)
-        guard CaseReadPermissionStore.live.isGranted(caseID: caseID, fingerprint: permitted.fingerprint) else { return 0 }
+        guard CaseReadPermissionStore.live.isGranted(caseID: caseID, fingerprint: permitted.fingerprint) else {
+            KalsmritikoshLog.app.notice("Page kinds: not asked — the case's AI permission does not cover these documents")
+            return 0
+        }
         let risk = MachineReadingRiskRepository(database: db)
         let resolver = SourceVersionByteResolver(database: db, vault: evidenceVault)
         var jobs: [(object: UUID, version: UUID, pages: [Int], readings: [Int: String])] = []
@@ -163,6 +169,7 @@ extension AppState {
             }
         }
         let planned = jobs.reduce(0) { $0 + $1.pages.count }
+        KalsmritikoshLog.app.notice("Page kinds: \(planned, privacy: .public) page picture(s) of \(jobs.count, privacy: .public) document(s) to judge (\(versions.count, privacy: .public) version(s) offered)")
         guard planned > 0 else { return 0 }
         let activity = BackgroundActivity.begin("AI checking \(planned) page picture\(planned == 1 ? "" : "s"): printed or handwritten, and the Mac's reading", total: planned)
         defer { BackgroundActivity.finish(activity) }

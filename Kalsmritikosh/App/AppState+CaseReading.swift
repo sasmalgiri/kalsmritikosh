@@ -168,7 +168,10 @@ extension AppState {
             // its withheld part is replaced by a marker, never its words — so the answer can say that a reading waiting for a
             // check was not read (a photo, recording or note whose only text waits was dropped and the answer said "no
             // statement"), and its pictures reach the printed/handwritten check and the AI page reading.
-            if waiting { text = text.isEmpty ? CaseReader.awaitingCheckText : text + "\n\n" + CaseReader.awaitingCheckText }
+            if waiting {
+                let marker = CaseReader.awaitingCheckText(fileName: fileNames[id])
+                text = text.isEmpty ? marker : text + "\n\n" + marker
+            }
             guard !text.isEmpty else { continue }
             out.append(CaseReader.Document(objectID: id, sourceVersionID: version, fileName: fileNames[id], text: text))
         }
