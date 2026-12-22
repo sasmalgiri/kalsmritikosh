@@ -207,8 +207,11 @@ nonisolated enum FormatCorpus {
         }
     }
 
-    /// Vision answers on this Mac (the OCR pack's probe: the shared probe, then one longer wait).
-    static var visionReady: Bool { OCRPack.visionReady }
+    /// Vision answers on this Mac (the OCR pack's probe: the shared probe, then one longer wait). Not on a hosted CI runner
+    /// (KALS_HOSTED_CI): this measurement suite reads ~130 files through Vision for many minutes, and the hosted runner
+    /// stalled in it on its first CI run (2026-12-22, batch 8 sampled in FormatCorpusTests.measure); its findings are
+    /// recorded in docs/evidence/format-coverage-2026-12-21/RESULTS.md and it is run on this Mac before a candidate.
+    static var visionReady: Bool { ProcessInfo.processInfo.environment["KALS_HOSTED_CI"] == nil && OCRPack.visionReady }
 }
 
 /// The captured ingest results of one "Add documents…" (the adder sees only the file and version ids).
