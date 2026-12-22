@@ -241,6 +241,40 @@ struct StandaloneContinuityTests {
         #expect(await phone.members(of: caseID, as: asha).value?.contains { $0.name == "Ravi" } == false, "the removal is not undone by Ravi's older copy")
     }
 
+    @Test("A7 locked device: an original whose protected copy is refused while the device is locked says so — not 'changed' — records no refusal, and imports once unlocked")
+    func lockedDevice() async throws {
+        let (phone, pr, _) = try await SliceFixture.store("a7-locked-phone"); defer { try? FileManager.default.removeItem(at: pr) }
+        let (pad, ar, _) = try await SliceFixture.store("a7-locked-ipad"); defer { try? FileManager.default.removeItem(at: ar) }
+        let dir = try CaseStoreFixture.root("a7-locked-files"); defer { try? FileManager.default.removeItem(at: dir) }
+        let (caseID, _, items) = try await ContinuityFixture.completedCase(phone, dir)
+        let folder = dir.appendingPathComponent("p.kcase")
+        _ = await phone.sendCase(caseID, purpose: .ownDevice, passphrase: ContinuityFixture.pass, to: folder, as: asha, rounds: ContinuityFixture.rounds)
+        // The receiving store's staging folder refuses the write, as complete file protection does on a locked device.
+        let staging = ar.appendingPathComponent("staging", isDirectory: true)
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: staging.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: staging.path) }
+        let locked = try #require(await CompanionPackage.$lockedForTest.withValue(true) {
+            await pad.receive(folder, passphrase: ContinuityFixture.pass, as: asha)
+        }.value)
+        #expect(locked.refusal == .deviceLocked && locked.receipt == nil && locked.applied == 0)
+        #if os(iOS)
+        #expect(ContinuityWords.refusal(locked.refusal?.rawValue).contains("locked"))
+        #endif
+        #expect(await pad.continuity(of: caseID, as: asha).value?.transfers.isEmpty ?? true, "no refusal recorded")
+        // Not locked: the same refused write is not called a lock (another package: a refusal is recorded for it).
+        let other = dir.appendingPathComponent("q.kcase")
+        _ = await phone.sendCase(caseID, purpose: .ownDevice, passphrase: ContinuityFixture.pass, to: other, as: asha, rounds: ContinuityFixture.rounds)
+        let unlockedRefusal = await CompanionPackage.$lockedForTest.withValue(false) {
+            await pad.receive(other, passphrase: ContinuityFixture.pass, as: asha)
+        }.value?.refusal
+        #expect(unlockedRefusal != .deviceLocked)
+        // Unlocked and writable: the same package imports.
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: staging.path)
+        let done = try #require(await pad.receive(folder, passphrase: ContinuityFixture.pass, as: asha).value)
+        #expect(done.refusal == nil)
+        #expect(Set(await ContinuityFixture.evidenceIDs(pad, caseID)) == Set(items))
+    }
+
     @Test("S7 interrupted: a transfer stopped after its originals were stored applies once when received again; a newer device's unknown table refuses the whole package")
     func interruptedTransfer() async throws {
         let (phone, pr, _) = try await SliceFixture.store("s7i-phone"); defer { try? FileManager.default.removeItem(at: pr) }

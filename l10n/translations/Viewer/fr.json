@@ -2392,5 +2392,6 @@
  "map3d.done": "OK",
  "reason.readOnMac": "Ce type de fichier est lu sur le Mac. Il est conservé ici ; ouvrez-le sur le Mac pour le lire, ou saisissez ce qu'il contient.",
  "reason.encodingGuessed": "Le fichier n'indique pas comment ses caractères sont enregistrés ; cela a donc été déduit. Vérifiez sur l'original les lignes avec des accents ou d'autres écritures.",
- "reason.attachmentsNotRead": "Le message et ses pièces jointes ont été lus ici, sauf certains fichiers que cet appareil ne lit pas ; ouvrez-les sur le Mac ou saisissez ce qu’ils disent."
+ "reason.attachmentsNotRead": "Le message et ses pièces jointes ont été lus ici, sauf certains fichiers que cet appareil ne lit pas ; ouvrez-les sur le Mac ou saisissez ce qu’ils disent.",
+ "transfer.refusal.locked": "Rien n’a été importé : cet appareil est verrouillé, les originaux n’ont donc pas pu être enregistrés en sécurité. Déverrouillez-le et ouvrez à nouveau le paquet."
 }

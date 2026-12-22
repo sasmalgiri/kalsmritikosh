@@ -2392,5 +2392,6 @@
  "map3d.done": "完成",
  "reason.readOnMac": "此类文件在 Mac 上读取。它保存在这里；请在 Mac 上打开以读取，或输入其中的内容。",
  "reason.encodingGuessed": "该文件未说明其字符的存储方式，因此是推断得出的。请对照原件检查含重音符号或其他文字的行。",
- "reason.attachmentsNotRead": "已在此读取邮件及其附件，但此设备无法读取的部分文件除外；请在 Mac 上打开这些文件，或输入其中的内容。"
+ "reason.attachmentsNotRead": "已在此读取邮件及其附件，但此设备无法读取的部分文件除外；请在 Mac 上打开这些文件，或输入其中的内容。",
+ "transfer.refusal.locked": "未导入任何内容:此设备已锁定,因此无法安全地保存原件。请解锁后重新打开该包。"
 }

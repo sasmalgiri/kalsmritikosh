@@ -2392,5 +2392,6 @@
  "map3d.done": "OK",
  "reason.readOnMac": "Este tipo de archivo se lee en el Mac. Se guarda aquí; ábralo en el Mac para leerlo o escriba lo que dice.",
  "reason.encodingGuessed": "El archivo no indica cómo se guardan sus letras, así que se dedujo. Compruebe con el original las filas con acentos u otras escrituras.",
- "reason.attachmentsNotRead": "El mensaje y sus archivos adjuntos se leyeron aquí, salvo algunos archivos que este dispositivo no lee; ábralos en el Mac o escriba lo que dicen."
+ "reason.attachmentsNotRead": "El mensaje y sus archivos adjuntos se leyeron aquí, salvo algunos archivos que este dispositivo no lee; ábralos en el Mac o escriba lo que dicen.",
+ "transfer.refusal.locked": "No se importó nada: este dispositivo está bloqueado, así que los originales no se pudieron guardar de forma segura. Desbloquéelo y vuelva a abrir el paquete."
 }

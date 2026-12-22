@@ -23,6 +23,7 @@
 
 import Foundation
 import CryptoKit
+import os
 #if canImport(Kalsmritikosh)
 @testable import Kalsmritikosh
 #endif
@@ -32,6 +33,9 @@ import CryptoKit
 nonisolated enum CaseTransferRefusal: String, Sendable, Equatable {
     case notAPackage, newerVersion, badSignature, wrongPassphrase, damaged, objectMissing, objectChanged
     case revokedDevice, deviceKeyChanged, notForYou, notInCase, unknownColumns, storeFailed
+    /// Release list A7 (2026-12-22): the device is locked, so complete file protection refused the protected copy. Not a
+    /// fault of the package: nothing is recorded as refused, and opening it again after unlocking imports it.
+    case deviceLocked
 }
 
 nonisolated struct CaseTransferSent: Sendable, Equatable {
@@ -498,6 +502,12 @@ extension CaseStore {
                 } catch CaseTransferError.objectMissing(let f) {
                     try? fm.removeItem(at: plain)
                     return .available(refusal(.objectMissing, f, header: header, actor: actor, date))
+                } catch let error where error as? CaseTransferError == .deviceLocked
+                                        || (!(error is CaseTransferError) && CompanionPackage.completeProtectionRefusedNow()) {
+                    try? fm.removeItem(at: plain)
+                    Logger(subsystem: "ecosanskritiinnovation.Kalsmritikosh", category: "fileProtection").error("Case package not imported: the device is locked (protected copy refused)")
+                    return .available(CaseTransferReceived(packageID: header.packageID, receipt: nil, refusal: .deviceLocked, detail: o.file,
+                                                           cases: [], applied: 0, duplicates: 0, held: 0, refused: 0, conflicts: 0))
                 } catch {
                     try? fm.removeItem(at: plain)
                     return .available(refusal(.objectChanged, o.file, header: header, actor: actor, date))

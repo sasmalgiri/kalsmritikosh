@@ -28,6 +28,7 @@ enum ContinuityWords {
         case .deviceKeyChanged?: return ViewerText.text("transfer.refusal.key", "The sending device's key has changed since it was first seen.")
         case .notForYou?: return ViewerText.text("transfer.refusal.notForYou", "It was made for someone else.")
         case .notInCase?: return ViewerText.text("transfer.refusal.notInCase", "You have no role in a case it carries.")
+        case .deviceLocked?: return ViewerText.text("transfer.refusal.locked", "Nothing was imported: this device is locked, so the originals could not be stored safely. Unlock it and open the package again.")
         case nil: return raw ?? ""
         }
     }

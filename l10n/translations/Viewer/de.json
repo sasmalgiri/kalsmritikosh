@@ -2392,5 +2392,6 @@
  "map3d.done": "Fertig",
  "reason.readOnMac": "Diese Art von Datei wird auf dem Mac gelesen. Sie ist hier gespeichert; öffnen Sie sie auf dem Mac, um sie zu lesen, oder tippen Sie ab, was darin steht.",
  "reason.encodingGuessed": "Die Datei gibt nicht an, wie ihre Zeichen gespeichert sind; das wurde daher ermittelt. Prüfen Sie die Zeilen mit Akzenten oder anderen Schriften am Original.",
- "reason.attachmentsNotRead": "Die Nachricht und ihre Anhänge wurden hier gelesen, außer einigen Dateien, die dieses Gerät nicht liest; öffnen Sie diese auf dem Mac oder tippen Sie ab, was darin steht."
+ "reason.attachmentsNotRead": "Die Nachricht und ihre Anhänge wurden hier gelesen, außer einigen Dateien, die dieses Gerät nicht liest; öffnen Sie diese auf dem Mac oder tippen Sie ab, was darin steht.",
+ "transfer.refusal.locked": "Nichts wurde importiert: Dieses Gerät ist gesperrt, daher konnten die Originale nicht sicher gespeichert werden. Entsperren Sie es und öffnen Sie das Paket erneut."
 }

@@ -167257,6 +167257,78 @@
         }
       }
     },
+    "transfer.refusal.locked" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nichts wurde importiert: Dieses Gerät ist gesperrt, daher konnten die Originale nicht sicher gespeichert werden. Entsperren Sie es und öffnen Sie das Paket erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was imported: this device is locked, so the originals could not be stored safely. Unlock it and open the package again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se importó nada: este dispositivo está bloqueado, así que los originales no se pudieron guardar de forma segura. Desbloquéelo y vuelva a abrir el paquete."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rien n’a été importé : cet appareil est verrouillé, les originaux n’ont donc pas pu être enregistrés en sécurité. Déverrouillez-le et ouvrez à nouveau le paquet."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "कुछ भी आयात नहीं हुआ: यह डिवाइस लॉक है, इसलिए मूल फ़ाइलें सुरक्षित रूप से सहेजी नहीं जा सकीं। इसे अनलॉक करें और पैकेज फिर से खोलें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non è stato importato nulla: questo dispositivo è bloccato, quindi gli originali non sono stati salvati in modo sicuro. Lo sblocchi e apra di nuovo il pacchetto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "何も読み込まれませんでした。このデバイスはロックされているため、原本を安全に保存できませんでした。ロックを解除して、パッケージをもう一度開いてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "아무것도 가져오지 않았습니다. 이 기기가 잠겨 있어 원본을 안전하게 저장할 수 없었습니다. 잠금을 해제하고 패키지를 다시 여세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nada foi importado: este dispositivo está bloqueado, então os originais não puderam ser guardados com segurança. Desbloqueie-o e abra o pacote novamente."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未导入任何内容:此设备已锁定,因此无法安全地保存原件。请解锁后重新打开该包。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未匯入任何內容:此裝置已鎖定,因此無法安全地儲存原件。請解鎖後重新開啟該套件。"
+          }
+        }
+      }
+    },
     "transfer.refusal.missing" : {
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",
