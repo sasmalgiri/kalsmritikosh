@@ -187,7 +187,11 @@ public final class MachineReadingRiskRepository: Sendable {
                    COALESCE(CASE WHEN json_valid(b.locator) THEN CAST(json_extract(b.locator, '$.page') AS INTEGER) END, 1),
                    CASE WHEN json_valid(b.locator) THEN CAST(json_extract(b.locator, '$.transcriptStart') AS REAL) END
             FROM evidence_blocks b JOIN evidence_block_objects o ON o.evidence_block_id = b.id
-            WHERE o.knowledge_object_id = ? AND b.superseded_by_run IS NULL AND b.extraction_method IN ('ocr','vision','asr');
+            WHERE o.knowledge_object_id = ? AND b.superseded_by_run IS NULL
+              AND (b.extraction_method IN ('ocr','vision','asr')
+                   -- A6 (2026-12-22): a PDF page's broken text layer is kept as a NATIVE block marked brokenTextLayer
+                   -- beside the reading that replaces it — the disagreement is that block's mark.
+                   OR (b.extraction_method = 'native' AND b.attributes LIKE '%brokenTextLayer%'));
             """, [.uuid(objectID)])
         let pages = Set(span.pages)
         let mine = rows.filter { r in
@@ -197,7 +201,8 @@ public final class MachineReadingRiskRepository: Sendable {
             }
             return r.string(1) != "asr" && pages.contains(Int(r.int(4) ?? 1))
         }
-        var inputs = MachineReadingRisk.Inputs(method: method ?? mine.first?.string(1) ?? (span.kind == .time ? "asr" : "ocr"))
+        var inputs = MachineReadingRisk.Inputs(method: method ?? mine.first { $0.string(1) != "native" }?.string(1)
+                                                ?? (span.kind == .time ? "asr" : "ocr"))
         if let known { inputs.strict = known } else { inputs.strict = try await checksEveryReading(caseID: caseID) }
         if let text { inputs.uncertainMarks = TranscriptionReviewPolicy.outcome(of: text) == .uncertain }
         var confidences: [Double] = []

@@ -103,6 +103,23 @@ struct MachineReadingRiskTests {
         #expect(!(try await T.caseText(r, caseID, scan)).contains("agent"))
     }
 
+    @Test("A PDF page whose own text layer is broken waits for a person even when the AI judged it printed (A6 finding)")
+    func brokenTextLayer() async throws {
+        let r = try await T.rig()
+        let caseID = try await T.makeCase(r)
+        let doc = try await T.makeDoc(r.db, content: "", blocks: [("Statement S-77829 विवरण", "ocr", 1), ("garbled layer", "native", 1)])
+        try await r.db.exec("""
+            UPDATE evidence_blocks SET attributes = '{"readingRole":"brokenTextLayer"}' WHERE raw_text = 'garbled layer';
+            """, [])
+        let risk = MachineReadingRiskRepository(database: r.db)
+        try await risk.recordKind(sourceVersionID: doc.version, partKey: doc.object.uuidString, page: 1, kind: .printed,
+                                  model: "test-model", imageSHA256: T.hex("p1"))
+        let a = try await risk.assess(caseID: caseID, objectID: doc.object, sourceVersionID: doc.version, span: .page(1),
+                                      text: "Statement S-77829 विवरण", method: nil)
+        #expect(a.reasons == [.textLayerDisagrees], "\(a.reasons)")
+        #expect(!(try await T.caseText(r, caseID, doc)).contains("S-77829"))
+    }
+
     @Test("The judgements and the case rule are fixed once written; the rule is not deleted outside an erasure")
     func appendOnly() async throws {
         let r = try await T.rig()
