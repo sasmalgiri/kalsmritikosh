@@ -39,14 +39,14 @@ OUT = "/tmp/kals-world-cases"
 random.seed(20261222)
 
 DOMAINS = [
-    ("investigator", "investigator.fraud"),
-    ("lawyer", "lawyer.litigation"),
-    ("hr", "hr.misconduct"),
-    ("forensicAccountant", "forensic.fraudExamination"),
-    ("insurance", "insurance.claimInvestigation"),
-    ("journalist", "journalist.investigation"),
-    ("researcher", "researcher.archive"),
-    ("genealogist", "genealogist.family"),
+    ("investigator", "investigator.internal"),
+    ("lawyer", "lawyer.contractReview"),
+    ("compliance", "compliance.disciplinary"),
+    ("forensicAccountant", "forensicAccountant.investigativeAccounting"),
+    ("siu", "siu.investigation"),
+    ("journalist", "journalist.investigativeReporting"),
+    ("researcher", "researcher.reproducibility"),
+    ("genealogist", "genealogist.relationship"),
     ("individual", "individual.dispute"),
 ]
 
@@ -160,7 +160,8 @@ def main():
     cases = []
     used = {cc: 0 for cc in COUNTRY}
     for d, (persona, assignment) in enumerate(DOMAINS):
-        countries = [ROTATION[(d + k) % len(ROTATION)] for k in range(4)]
+        # Starts 0, 4, 2, 0, 4, 2 … of four consecutive countries: every country in exactly six cases.
+        countries = [ROTATION[(4 * d + k) % len(ROTATION)] for k in range(4)]
         for cc in countries:
             c = COUNTRY[cc]
             payer, payee = c["names"][used[cc] % len(c["names"])]

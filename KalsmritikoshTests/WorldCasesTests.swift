@@ -69,6 +69,8 @@ nonisolated struct WorldCaseRow: Codable, Sendable {
     var approved = false
     var askMissing: [String] = []
     var askLeaked: [String] = []
+    /// Keys a person had to check first (the page and the reasons), approved, then sent.
+    var heldForPerson: [String] = []
     var recording: String?
     var failures: [String] = []
     var seconds = 0.0
@@ -99,7 +101,7 @@ struct WorldCasesTests {
 
     @Test("A world case end to end: read, locked file said, scans wait for a person, approve, what Ask sends",
           .enabled(if: ready, "no world-case set, or Vision does not answer"), arguments: cases)
-    func worldCase(_ c: WorldCase) async throws {
+    @MainActor func worldCase(_ c: WorldCase) async throws {
         let started = Date()
         var row = WorldCaseRow(id: c.id, persona: c.persona, country: c.country)
         defer {
@@ -163,11 +165,27 @@ struct WorldCasesTests {
         #expect(row.approved, "\(c.id): the receipt scan approved — \(row.failures)")
 
         // 5. What a question in the case sends to the AI.
-        let after = Self.text(try await AppState.caseReadableDocuments(caseID: run.rig.caseID, versions: versions, objects: objects,
+        var after = Self.text(try await AppState.caseReadableDocuments(caseID: run.rig.caseID, versions: versions, objects: objects,
                                                                         resolver: resolver, review: review))
         var wanted = [c.id, c.payee] + c.files.filter { $0.role != "scan" }.flatMap(\.found)
         if let r = c.keys["R"] { wanted.append(r) }
-        row.askMissing = wanted.filter { !FormatCorpusTests.contains(after, $0) }
+        // A born-digital page whose own text disagrees with what is recognised on it (a Devanagari or Arabic PDF made with a
+        // broken text layer) is read from its picture and waits for a person (A3): its keys must be in a waiting review row,
+        // and reach the case once the person approves the page.
+        let held = wanted.filter { !FormatCorpus.contains(after, $0) }
+        for key in held {
+            guard let waiting = model.rows.first(where: { $0.needsPerson && $0.state != .approved && ($0.revision?.text ?? "").contains(key) }) else { continue }
+            row.heldForPerson.append("\(key): \(waiting.reasons.map(\.rawValue).joined(separator: ","))")
+            await model.select(waiting.id)
+            model.confirmed = true
+            await model.approve()
+            if let e = model.error { row.failures.append("approve \(key): \(e)") }
+        }
+        if !held.isEmpty {
+            after = Self.text(try await AppState.caseReadableDocuments(caseID: run.rig.caseID, versions: versions, objects: objects,
+                                                                    resolver: resolver, review: review))
+        }
+        row.askMissing = wanted.filter { !FormatCorpus.contains(after, $0) }
         row.askLeaked = [c.keys["N"], c.keys["H"]].compactMap { $0 }.filter { k in
             c.files.contains { $0.withheldUntilChecked.contains(k) } && after.contains(k)
         }
