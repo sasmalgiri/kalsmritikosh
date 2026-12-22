@@ -27,8 +27,15 @@ export OUT="${OUT:-/tmp/five-cases-run-$(date +%Y%m%d-%H%M%S)}"
 . "$ROOT/scripts/gui-walk/lib.sh"
 [ -n "$APP" ] && [ -d "$APP" ] || { echo "FAIL no Debug build found — build the Kalsmritikosh scheme first (or set APP=)"; exit 2; }
 [ -n "$AXQ" ] || { echo "FAIL the accessibility helper did not build"; exit 2; }
-CASES=("$@"); [ ${#CASES[@]} -gt 0 ] || CASES=(new8-safety real3-jfk us7-evridiki new9-visa new9-insider)
-Q=/tmp/five-cases/questions.json
+# CASE_ROOT: the folder of the cases and their questions.json (default /tmp/five-cases; the subject cases of 2026-12-22:
+# CASE_ROOT=/tmp/subject-cases, made by scripts/eval/subject_cases.py — every case listed there is run by default).
+CASE_ROOT="${CASE_ROOT:-/tmp/five-cases}"
+Q="$CASE_ROOT/questions.json"
+CASES=("$@")
+if [ ${#CASES[@]} -eq 0 ]; then
+  if [ "$CASE_ROOT" = /tmp/five-cases ]; then CASES=(new8-safety real3-jfk us7-evridiki new9-visa new9-insider)
+  else read -r -a CASES <<< "$(python3 -c "import json;print(' '.join(sorted(json.load(open('$Q')))))")"; fi
+fi
 [ -s "$Q" ] || { echo "FAIL $Q missing"; exit 2; }
 
 launch_live() {
@@ -83,8 +90,34 @@ ask_one() {   # ask_one <id> <question> <file>: type into the open Ask sheet, wa
   } >> "$file"
 }
 
+# REVIEW=1 (the subject cases, 2026-12-22): the investigator's own step before asking — every machine reading waiting
+# in "Scan readings to check" (scans, photos, handwriting, recordings) is approved AS READ, unedited, so a misreading flows
+# into the answers and is measured there. The reading each approval took is written to $OUT/<id>/readings.txt.
+review_all() {   # review_all <id>
+  local id="$1" log="$OUT/$1/readings.txt" i last="" title
+  case_view "Case sections" >/dev/null 2>&1; sleep 2
+  click_id case.scanReadings.refresh; sleep 4
+  echo "- waiting before review: $(texts | grep 'case.scanReadings.count' | cut -d'|' -f3 | head -1)" >> "$OUT/$id/answers.md"
+  click_id case.scanReadings.reviewNext || { echo "  (no reading to review)"; return 0; }
+  sleep 4
+  for i in $(seq 1 40); do
+    title=$(sheet_texts | grep "scanReview.readingTitle\|scanReview.page" | cut -d'|' -f3,4 | tr '\n' ' ')
+    [ -n "$last" ] && [ "$title" = "$last" ] && break
+    last="$title"
+    { echo "=== $title"; sheet_texts | grep "scanReview.editor\|scanReview.risk" | cut -d'|' -f3,4; echo; } >> "$log"
+    sheet_texts | grep "scanReview.confirm" | grep -q "|1|" || click_id scanReview.confirm; sleep 1
+    if click_id scanReview.approve; then sleep 4; fi
+    sheet_texts | grep -q "approval not saved\|could not" && echo "  (approval refused: $title)"
+    click_id scanReview.next; sleep 3
+  done
+  click_id scanReview.close || keycode 53 1; sleep 2
+  click_id case.scanReadings.refresh; sleep 3
+  echo "- after review: $(texts | grep 'case.scanReadings.count' | cut -d'|' -f3 | head -1) ($i readings gone through)" >> "$OUT/$id/answers.md"
+  case_view "Case map" >/dev/null 2>&1; sleep 2
+}
+
 for cid in "${CASES[@]}"; do
-  dir="/tmp/five-cases/$cid"; [ -d "$dir" ] || { echo "FAIL no documents at $dir"; continue; }
+  dir="$CASE_ROOT/$cid"; [ -d "$dir" ] || { echo "FAIL no documents at $dir"; continue; }
   title=$(python3 -c "import json;print(json.load(open('$Q'))['$cid']['title'])")
   mkdir -p "$OUT/$cid"; file="$OUT/$cid/answers.md"
   { echo "# $cid — $title"; echo; echo "Run $(date '+%Y-%m-%d %H:%M'), Debug build, disposable ledger, AI live on the owner's own key."; } > "$file"
@@ -115,14 +148,20 @@ for cid in "${CASES[@]}"; do
   # the import's reading (and the AI's labelling) finishes before Auto-fill is asked
   for _ in $(seq 1 30); do texts | grep -q "not read\|Reading your files" && sleep 5 || break; done
   sleep 10; shot "$cid-01-case"
-  echo "- intake: $(texts | grep -o '[0-9]* document(s) added to the case[^|]*' | head -1)" >> "$file"
+  echo "- intake: $(texts | grep -oE '[0-9]+ documents? added to the case[^|]*' | head -1)" >> "$file"
   # Auto-fill with the once-per-case permission; wait until the progress line is gone
   click_id case.autoFill && sleep 4 && press "Allow for this case" && echo "auto-fill allowed"
   # Wait for Auto-fill's own result line (runs 1–3 read it while "Auto-filling the case… 0/4" was still showing).
-  for i in $(seq 1 60); do sleep 10; texts | grep -q "Auto-filled\|Auto-fill found nothing\|Auto-fill stopped" && break; done
+  for i in $(seq 1 150); do sleep 10; texts | grep -q "Auto-filled\|Auto-fill found nothing\|Auto-fill stopped" && break; done
   echo "  auto-fill waited $((i*10))s"
   sleep 3; shot "$cid-02-autofill"
+  texts > "$OUT/$cid/case-window.txt" 2>/dev/null   # the case window's text after Auto-fill (documents, reading states)
   echo "- auto-fill: $(texts | grep -oE 'Auto-fill(ed| found)[^|]*' | head -1)" >> "$file"
+  if [ "${REVIEW:-0}" = 1 ]; then
+    # the page job (printed/handwritten check, the AI's reading of flagged pages) finishes before the review
+    for _ in $(seq 1 36); do texts | grep -q "AI checking [0-9]* page picture\|AI reading [0-9]* page image" || break; sleep 10; done
+    review_all "$cid"; shot "$cid-03-reviewed"
+  fi
   echo >> "$file"; echo "## Questions" >> "$file"
   click_id case.ask.open || { echo "FAIL $cid: Ask"; quit_app; continue; }
   sleep 2

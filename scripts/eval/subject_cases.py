@@ -37,7 +37,7 @@ random.seed(20261222)
 
 VOICES = {"Daniel": "Daniel", "Samantha": "Samantha", "Aman": "Aman", "Karen": "Karen", "Moira": "Moira",
           "Rishi": "Rishi", "Fred": "Fred"}
-HAND_FONTS = ["Bradley Hand", "Noteworthy", "Chalkboard"]
+HAND_FONTS = ["Noteworthy-Light", "BradleyHandITCTT-Bold", "Chalkboard"]
 
 
 def tmp(name):
