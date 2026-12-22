@@ -150,7 +150,7 @@ public nonisolated struct DocxStructuralParser: StructuralParser {
                                                             disposition: disposition, parent: filename)))
             ordinal += 1
         }
-        if let w = OfficeEmbeddedImages.warning(prefix: "docx", bodyCount: bodyPictures, decorativeCount: decorativePictures) { warnings.append(w) }
+        if let w = OfficeEmbeddedImages.warning(prefix: "docx", bodyCount: bodyPictures, decorativeCount: decorativePictures, plan: picturePlan) { warnings.append(w) }
         let hasText = blocks.contains { $0.kind != .image }
         let degraded = warnings.contains { $0.severity != .info }
         let status: ExtractionStatus = blocks.isEmpty ? .empty

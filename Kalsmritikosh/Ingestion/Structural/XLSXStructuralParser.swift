@@ -57,14 +57,15 @@ public nonisolated struct XLSXStructuralParser: StructuralParser {
             ordinal += 1
         }
 
+        var picturePlan: [String: OfficeEmbeddedImages.Disposition] = [:]
         do {
             let zip = try ZIPReader(url: tmp)
             let zipEntries = try zip.entries()
             let entries = zipEntries.map(\.name)
             // D11 — which pictures are read as their own documents (the same plan the content loader stages).
             let sizes = Dictionary(zipEntries.map { ($0.name, $0.uncompressedSize) }) { a, _ in a }
-            let picturePlan = OfficeEmbeddedImages.plan(pictures: OfficeEmbeddedImages.mediaPictures(entries: entries, mediaPrefix: "xl/media/"),
-                                                        size: { sizes[$0] }, read: { try zip.read($0) })
+            picturePlan = OfficeEmbeddedImages.plan(pictures: OfficeEmbeddedImages.mediaPictures(entries: entries, mediaPrefix: "xl/media/"),
+                                                    size: { sizes[$0] }, read: { try zip.read($0) })
 
             var shared: [String] = []
             if entries.contains("xl/sharedStrings.xml") {
@@ -146,7 +147,7 @@ public nonisolated struct XLSXStructuralParser: StructuralParser {
             ], .corrupt)
         }
 
-        if let w = OfficeEmbeddedImages.warning(prefix: "xlsx", bodyCount: pictures, decorativeCount: 0) { warnings.append(w) }
+        if let w = OfficeEmbeddedImages.warning(prefix: "xlsx", bodyCount: pictures, decorativeCount: 0, plan: picturePlan) { warnings.append(w) }
         let status: ExtractionStatus = blocks.isEmpty ? .empty : (warnings.isEmpty ? .complete : .partial)
         return ParsedDocument(
             id: documentID, logicalSourceID: logicalSourceID, sourceVersionID: sourceVersionID,

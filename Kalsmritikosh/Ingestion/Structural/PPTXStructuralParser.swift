@@ -139,7 +139,7 @@ public nonisolated struct PPTXStructuralParser: StructuralParser {
                                                 disposition: disposition, parent: filename))
         }
         var warnings: [ParserWarning] = []
-        if let w = OfficeEmbeddedImages.warning(prefix: "pptx", bodyCount: pictures, decorativeCount: 0) { warnings.append(w) }
+        if let w = OfficeEmbeddedImages.warning(prefix: "pptx", bodyCount: pictures, decorativeCount: 0, plan: picturePlan) { warnings.append(w) }
         let hasText = blocks.contains { $0.kind != .image }
         let status: ExtractionStatus = blocks.isEmpty ? .empty : ((!hasText || pictures > 0) ? .partial : .complete)
         return ParsedDocument(

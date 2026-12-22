@@ -277,7 +277,8 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         case "epub": return .epub
         case "html", "htm", "xhtml": return .html
         case "json", "jsonl", "ndjson": return .json
-        case "xml": return .xml
+        // Release list A7 (2026-12-22): an SVG picture is XML; the XML reader reads only the text it shows (SVG mode).
+        case "xml", "svg": return .xml
         case "plist": return .plist
         case "log": return .log
         case "journal", "journal~": return .log   // Unified path SRC-12 (owner 2026-11-22, round 2) — not tested yet: binary systemd journal.

@@ -228,16 +228,27 @@ public nonisolated struct StructuredTextStructuralParser: StructuralParser {
         private var stack: [String] = []
         private var buffer = ""
         private var attributeCharacters = 0
+        /// Release list A7 (2026-12-22): an SVG (root element `svg`) is a picture — its attributes are drawing data (path
+        /// coordinates, styles), not facts, so only the text it shows is read (`text`, `tspan`, `textPath`, `title`,
+        /// `desc`, …); `style`, `script` and `metadata` are skipped.
+        private var svg = false
+        static let svgSkipped: Set<String> = ["style", "script", "metadata"]
 
         func flush() {
             let t = buffer.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !t.isEmpty { out.append((stack, t)) }
+            let skipped = svg && stack.contains { Self.svgSkipped.contains(Self.localName($0)) }
+            if !t.isEmpty, !skipped { out.append((stack, t)) }
             buffer = ""
+        }
+        static func localName(_ name: String) -> String {
+            (name.split(separator: ":").last.map(String.init) ?? name).lowercased()
         }
         func parser(_ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?,
                     qualifiedName qName: String?, attributes attributeDict: [String: String] = [:]) {
-            flush(); stack.append(elementName)
-            guard !attributeDict.isEmpty, attributeCharacters < StructuredTextStructuralParser.maxAttributeCharacters,
+            flush()
+            if stack.isEmpty, Self.localName(elementName) == "svg" { svg = true }
+            stack.append(elementName)
+            guard !svg, !attributeDict.isEmpty, attributeCharacters < StructuredTextStructuralParser.maxAttributeCharacters,
                   let line = StructuredTextStructuralParser.attributeText(attributeDict.sorted { $0.key < $1.key }.map { ($0.key, $0.value) })
             else { return }
             attributeCharacters += line.count

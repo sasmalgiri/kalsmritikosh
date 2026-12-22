@@ -143,6 +143,16 @@ nonisolated enum OfficeEmbeddedImages {
         var out: [String: Disposition] = [:]
         var n = 0
         for path in pictures.sorted() {
+            // Release list A7 (2026-12-22): an SVG picture that carries text (a chart's labels, a diagram's boxes) is read
+            // as its own document — its text elements, by the XML reader (SVG mode); one without text stays not read.
+            if (path as NSString).pathExtension.lowercased() == "svg" {
+                if let bytes = size(path), bytes > maxPictureBytes { out[path] = .notRead(reason: Disposition.tooLarge); continue }
+                guard n < maxPicturesRead else { out[path] = .notRead(reason: Disposition.overLimit); continue }
+                guard let data = try? read(path), svgHasText(data) else { out[path] = .notRead(reason: Disposition.kindNotRead); continue }
+                n += 1
+                out[path] = .read(n)
+                continue
+            }
             guard readableExtensions.contains((path as NSString).pathExtension.lowercased()) else {
                 out[path] = .notRead(reason: Disposition.kindNotRead); continue
             }
@@ -160,6 +170,14 @@ nonisolated enum OfficeEmbeddedImages {
         }
         return out
     }
+
+    /// Whether an SVG picture shows text (what the XML reader's SVG mode reads: text elements, title, description).
+    static func svgHasText(_ data: Data) -> Bool {
+        StructuredTextStructuralParser.xmlElementTexts(data).texts.contains { !$0.text.isEmpty }
+    }
+
+    /// Windows drawings (EMF / WMF, and their compressed forms) — vector pictures this app does not read.
+    static let windowsDrawingExtensions: Set<String> = ["emf", "wmf", "emz", "wmz"]
 
     /// A picture's pixel size from its header (nil: no picture decoder opens it).
     static func pixelSize(_ data: Data) -> (Int, Int)? {
@@ -283,11 +301,25 @@ nonisolated enum OfficeEmbeddedImages {
 
     /// The warning for unexamined images: a warning (the document is partial) when a picture sits in the body, slides or
     /// sheets; information only when all of them are in page headers/footers (letterhead logos).
-    static func warning(prefix: String, bodyCount: Int, decorativeCount: Int) -> ParserWarning? {
+    /// Release list A7 (2026-12-22): the reason is said plainly — Windows drawings (EMF / WMF) by name, the others (an SVG
+    /// with no text, a picture past the per-file limit, too large, or one no decoder opens) as such. `plan` is the file's
+    /// picture plan (empty: the reason is not known).
+    static func warning(prefix: String, bodyCount: Int, decorativeCount: Int, plan: [String: Disposition] = [:]) -> ParserWarning? {
         let total = bodyCount + decorativeCount
         guard total > 0 else { return nil }
         let noun = total == 1 ? "1 embedded picture was" : "\(total) embedded pictures were"
+        let drawings = plan.filter { path, d in
+            countsAsNotRead(d) && windowsDrawingExtensions.contains((path as NSString).pathExtension.lowercased())
+        }.count
+        let why: String
+        if drawings > 0, drawings >= total {
+            why = "Windows drawings (EMF or WMF), which this app does not read"
+        } else if drawings > 0 {
+            why = "\(drawings) of them Windows drawings (EMF or WMF), which this app does not read; the others past the number read per file, too large, or not a picture the Mac opens"
+        } else {
+            why = "a kind of picture this app does not read, or more pictures than are read per file"
+        }
         return ParserWarning(severity: bodyCount > 0 ? .warning : .info, code: "\(prefix).embedded_images_unexamined",
-                             message: "\(noun) not read (a kind of picture this app does not read, or more pictures than are read per file). Open the original to look at them.")
+                             message: "\(noun) not read (\(why)). Open the original to look at them.")
     }
 }
