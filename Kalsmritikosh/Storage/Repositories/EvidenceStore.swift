@@ -10,6 +10,7 @@
 //
 
 import Foundation
+import os
 
 /// PA-PROD B6 — a block resolved to its CANONICAL KnowledgeObject owner and a reopenable source
 /// version. Unlike `ResolvedEvidenceReference` (which historically carried `logical_source_id` in
@@ -77,6 +78,20 @@ public actor EvidenceStore: EvidenceBlockResolving {
         self.database = database
     }
 
+    /// The document already attached to `doc`'s version when it is another document of the same logical source and bytes
+    /// that holds no live evidence block (nil otherwise — the identity gate then decides).
+    private func emptyAttachedDocument(for doc: ParsedDocument) async throws -> UUID? {
+        guard let v = try await database.query("""
+            SELECT logical_source_id, content_hash, document_id FROM source_versions WHERE id = ?;
+            """, [.uuid(doc.sourceVersionID)]).first,
+              let existing = v.uuid(2), existing != doc.id,
+              v.uuid(0) == doc.logicalSourceID, (v.string(1) ?? "").lowercased() == doc.contentHash.lowercased() else { return nil }
+        let carried = try await database.query("""
+            SELECT 1 FROM evidence_blocks WHERE document_id = ? AND superseded_by_run IS NULL LIMIT 1;
+            """, [.uuid(existing)])
+        return carried.isEmpty ? existing : nil
+    }
+
     // MARK: - Write
 
     /// USF-001.1 — ATTACH a parsed document to the source version universal intake already
@@ -96,6 +111,16 @@ public actor EvidenceStore: EvidenceBlockResolving {
         startedAt: Date,
         endedAt: Date = Date()
     ) async throws -> StructuralPersistenceReceipt {
+        // A10 walk (2026-12-22): a file read again (a page with no text is never "done", so "Read all folders" reads it
+        // again) comes with a new document id; refused by the identity gate, it was retried every half minute for ever
+        // and the reading never finished. A version's document is attached once (a ledger rule), so a re-read of the same
+        // version and bytes whose attached document holds NO live evidence block is stored under that document's id —
+        // nothing is duplicated (it held nothing) and nothing re-pointed. Otherwise the gate below decides, as before.
+        var doc = doc
+        if let existing = try await emptyAttachedDocument(for: doc) {
+            doc = doc.rekeyed(to: existing)
+            KalsmritikoshLog.ingestion.notice("Structural: a re-read is stored under the version's earlier, empty document")
+        }
         let now = Date().timeIntervalSince1970
         let profile = DocumentProfile.from(doc, parser: parser, parserVersion: parserVersion, sizeBytes: sizeBytes)
         let docHash = doc.contentHash.lowercased()
@@ -814,5 +839,21 @@ public actor EvidenceStore: EvidenceBlockResolving {
 
     private nonisolated static func decode<T: Decodable>(_ type: T.Type, _ s: String) -> T? {
         s.data(using: .utf8).flatMap { try? JSONDecoder().decode(T.self, from: $0) }
+    }
+}
+
+extension ParsedDocument {
+    /// The same reading under another document id (its blocks re-pointed to it) — A10: a re-read stored under a version's
+    /// earlier, empty document.
+    nonisolated func rekeyed(to id: UUID) -> ParsedDocument {
+        ParsedDocument(id: id, logicalSourceID: logicalSourceID, sourceVersionID: sourceVersionID, filename: filename,
+                       detectedType: detectedType, mimeType: mimeType, contentHash: contentHash, metadata: metadata,
+                       blocks: blocks.map { b in
+                           EvidenceBlock(id: b.id, documentID: id, sourceVersionID: b.sourceVersionID, parentBlockID: b.parentBlockID,
+                                         ordinal: b.ordinal, kind: b.kind, rawText: b.rawText, normalizedText: b.normalizedText,
+                                         locator: b.locator, extractionMethod: b.extractionMethod,
+                                         extractionConfidence: b.extractionConfidence, language: b.language, attributes: b.attributes)
+                       },
+                       warnings: warnings, extractionStatus: extractionStatus)
     }
 }

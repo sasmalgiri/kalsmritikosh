@@ -136,6 +136,22 @@ public actor IngestAttemptsRepository {
         return n
     }
 
+    /// A10 walk (2026-12-22): files whose latest processing pass ENDED without a failure but gave no knowledge object —
+    /// a blank scan kept with its page account and no text (format coverage, 2026-12-21), a deferred recording. Their pass
+    /// is over: counted as processed (else "Reading your files… 9/10" never ends) and shown as kept with no text read.
+    public func keptWithoutTextCount() async -> Int {
+        let rows = (try? await database.query("""
+        SELECT COUNT(*) FROM (
+            SELECT url, status,
+                   ROW_NUMBER() OVER (PARTITION BY url ORDER BY attempted_at DESC) AS rn
+            FROM ingest_file_attempts WHERE status IN \(Self.processingOutcomes)
+        ) a WHERE a.rn = 1 AND a.status <> 'failed'
+          AND EXISTS (SELECT 1 FROM files f WHERE f.url = a.url)
+          AND NOT EXISTS (SELECT 1 FROM files f JOIN knowledge_objects k ON k.file_id = f.id WHERE f.url = a.url);
+        """, [])) ?? []
+        return Int(rows.first?.int(0) ?? 0)
+    }
+
     /// Count of files whose latest PROCESSING outcome failed — a Sources signal.
     public func failedCount() async -> Int {
         let rows = (try? await database.query("""

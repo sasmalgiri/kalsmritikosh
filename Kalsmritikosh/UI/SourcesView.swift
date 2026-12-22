@@ -846,7 +846,7 @@ public struct SourcesView: View {
 }
 
 /// UI review M11 (2026-12-18) — the Evidence page's reading counts, made to add up: of the files processed, each is read,
-/// partly read or could not be read (read + partly + unreadable = processed ≤ total). "Could not be read" is the failed-attempt
+/// partly read, kept with no text read, or could not be read (read + partly + kept + unreadable = processed ≤ total). "Could not be read" is the failed-attempt
 /// count, the same one Needs attention lists by name; "partly read" comes from the durable readiness (searchable, partial).
 nonisolated struct ReadingTally: Equatable, Sendable {
     let total: Int
@@ -854,13 +854,16 @@ nonisolated struct ReadingTally: Equatable, Sendable {
     let read: Int
     let partly: Int
     let unreadable: Int
+    /// A10 (2026-12-22): kept with no text read (a blank scan, a deferred recording) — processed, not read, not failed.
+    var keptNoText = 0
 
     init(progress p: AppState.IngestProgress, partial: Int) {
         total = max(p.filesTotal, 0)
         processed = min(max(p.filesDone, 0), total)
         unreadable = min(max(p.filesFailed, 0), processed)
-        partly = min(max(partial, 0), processed - unreadable)
-        read = processed - unreadable - partly
+        keptNoText = min(max(p.filesKeptNoText, 0), processed - unreadable)
+        partly = min(max(partial, 0), processed - unreadable - keptNoText)
+        read = processed - unreadable - keptNoText - partly
     }
 
     /// Still reading: some files are not processed yet.
@@ -876,6 +879,9 @@ nonisolated struct ReadingTally: Equatable, Sendable {
         parts.append(String(localized: "\(read) read", bundle: L10n.bundle, comment: "Evidence reading summary: how many files had their text read"))
         if partly > 0 {
             parts.append(String(localized: "\(partly) partly read", bundle: L10n.bundle, comment: "Evidence reading summary: how many files were only partly read"))
+        }
+        if keptNoText > 0 {
+            parts.append(String(localized: "\(keptNoText) kept, no text read", bundle: L10n.bundle, comment: "Evidence reading summary: how many files were kept but gave no text (a blank scan, a recording not transcribed)"))
         }
         if unreadable > 0 {
             parts.append(String(localized: "\(unreadable) could not be read", bundle: L10n.bundle, comment: "Evidence reading summary: how many files could not be read (listed under Needs attention)"))
