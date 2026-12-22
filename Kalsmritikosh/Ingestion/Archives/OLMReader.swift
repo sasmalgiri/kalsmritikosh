@@ -498,6 +498,8 @@ nonisolated struct OLMRecordReader {
 
     static func read(_ data: Data) -> [Message] {
         let parser = XMLParser(data: data)
+        // IN-10: a record's XML never reaches outside the archive (external entities refused).
+        parser.shouldResolveExternalEntities = false
         let delegate = Delegate()
         parser.delegate = delegate
         parser.shouldProcessNamespaces = false
@@ -633,6 +635,7 @@ nonisolated struct OLMObjectCounter {
 
     static func count(_ data: Data) -> Shape {
         let parser = XMLParser(data: data)
+        parser.shouldResolveExternalEntities = false
         let delegate = Delegate()
         parser.delegate = delegate
         parser.parse()
