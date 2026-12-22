@@ -84,6 +84,8 @@ typed "$CASEDOCS/"; keycode 36 2
 # Return in "Go to the folder" may already choose the folder and close the panel (2026-12-22): ⌘A and Return go only to
 # a panel still open — sent to the case window they turned the Case maps switch off (seen in the walk's log).
 if [ "$(windows)" -ge 2 ] 2>/dev/null; then key a 1; keycode 36 2; fi
+# The Open panel brings the saved preferences back (see case_maps_on): make sure the map is still on.
+case_maps_on >/dev/null
 if wait_text "added to the case" 60; then
   pass "documents added to the case: $(texts | grep -oE '[0-9]+ documents? added to the case' | head -1)"
 else fail "documents added to the case"; fi

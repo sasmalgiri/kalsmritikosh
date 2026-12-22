@@ -65,11 +65,15 @@ case_view() {
   segment_id case.map.switch "$1" && return 0
   if [ "$1" = "Case map" ]; then menu_id case.menu.case "Show the case map"; else menu_id case.menu.case "Show the case sections"; fi
 }
-# A UI-test launch clears the preferences, so Case maps is ON (its default): never toggle it (2026-12-22: toggling when the
-# map's controls were not yet in the AX list turned the map OFF and failed every map step). Wait for the map instead.
+# Case maps must be on for the map steps. A UI-test launch clears the preferences (on by default), but the system Open
+# panel of a sandboxed app brings the person's saved preferences back into the run (2026-12-22, logged: unset before the
+# panel, false after it) — so the switch is read, never toggled blindly: "Show the case map" is in the Case menu only
+# while Case maps is on.
 case_maps_on() {
-  for _ in $(seq 1 15); do texts | grep -qE "\|case.map.switch$|case.map.export" && return 0; sleep 1; done
-  echo "  (case maps: the map's controls did not appear in 15 s)"; return 1
+  for _ in $(seq 1 10); do texts | grep -qE "\|case.map.switch$|case.map.export" && return 0; sleep 1; done
+  local items; items=$("$AXQ" menu case.menu.case "__list__" 2>/dev/null)
+  echo "$items" | grep -q "Show the case map" && return 0
+  echo "  (case maps: off — turning it on)"; menu_id case.menu.case "Case maps" && sleep 2
 }
 # Controls without an identifier (axq only): by exact title / description; the n-th when several share it.
 press() { front; [ "$("$AXQ" press "$@" 2>/dev/null)" = "clicked" ]; }                 # press <id|label> [n]
