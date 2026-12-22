@@ -118,7 +118,7 @@ extension AppState {
             guard n > 0 else { return [] }
             return [CaseReadConsentRequest.Item(
                 name: String(localized: "Scan readings to check", bundle: L10n.bundle), bytes: 0,
-                reason: String(localized: "\(n) scanned pages are waiting for your check and were not read. Check them in the case file: Overview › Scan readings to check.", bundle: L10n.bundle))]
+                reason: String(localized: "\(n) machine readings (scans, photos, handwriting or recordings) are waiting for your check and were not read. Check them in the case file: Overview › Scan readings to check.", bundle: L10n.bundle))]
         } catch {
             KalsmritikoshLog.brain.error("case reading: review queue unreadable: \(String(describing: error), privacy: .public)")
             return []
@@ -146,10 +146,12 @@ extension AppState {
             if let stored, TranscriptionReviewPolicy.isMachineTranscriptDocument(stored.content) { continue }
             let own = stored.map { $0.clean ?? ReaderTextCleaner.clean($0.content) } ?? ""
             var text = own
+            var waiting = false
             if let resolver {
                 do {
                     let resolved = try await resolver.caseText(caseID: caseID, objectID: id, sourceVersionID: version, ownText: own)
                     text = resolved.text
+                    waiting = !resolved.withheldPages.isEmpty
                     // The page's machine readings wait for the case's reviewers (drafts; never case text until approved).
                     if resolved.reviewRequired, let caseID, let version, let review {
                         do { try await review.registerPendingReadings(caseID: caseID, objectID: id, sourceVersionID: version) } catch {
@@ -162,6 +164,11 @@ extension AppState {
                     continue
                 }
             }
+            // Subject cases (2026-12-22): a document whose machine reading waits for a person's check is still in the case —
+            // its withheld part is replaced by a marker, never its words — so the answer can say that a reading waiting for a
+            // check was not read (a photo, recording or note whose only text waits was dropped and the answer said "no
+            // statement"), and its pictures reach the printed/handwritten check and the AI page reading.
+            if waiting { text = text.isEmpty ? CaseReader.awaitingCheckText : text + "\n\n" + CaseReader.awaitingCheckText }
             guard !text.isEmpty else { continue }
             out.append(CaseReader.Document(objectID: id, sourceVersionID: version, fileName: fileNames[id], text: text))
         }

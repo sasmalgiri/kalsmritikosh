@@ -351,6 +351,32 @@ public nonisolated struct CaseReader: Sendable {
     /// An answer with a note appended (the body only; everything else unchanged).
     public static func noting(_ a: VerifiedAnswer, _ note: String) -> VerifiedAnswer { VerifiedAnswerComposer.noted(a, note) }
 
+    /// Subject cases (2026-12-22): what the reader is given in place of a document's machine reading (scan, photo,
+    /// handwriting, recording) that waits for a person's check — never its words.
+    public static let awaitingCheckText = "[This file's machine reading — a scan, photo, handwriting or recording — is waiting for a person's check, so its words are not given here.]"
+
+    /// The files of a reading whose machine readings wait for a person's check (their names, in order).
+    public static func filesAwaitingCheck(_ documents: [Document]) -> [String] {
+        documents.filter { $0.text.contains(awaitingCheckText) }.map { $0.fileName ?? "a document" }
+    }
+
+    /// A refusal that says which files were not read because their machine reading waits for a person's check — so "no
+    /// statement answers the question" is never said of a case whose answer may sit in a recording or a photo nobody has
+    /// checked yet. An answer is unchanged.
+    public static func awaitingCheck(_ a: VerifiedAnswer, files: [String]) -> VerifiedAnswer {
+        guard a.refused, !files.isEmpty else { return a }
+        let shown = files.prefix(5).joined(separator: ", ") + (files.count > 5 ? " and \(files.count - 5) more" : "")
+        let line = files.count == 1
+            ? "The machine reading of \(shown) is waiting for your check and was not read; it may hold the answer. Check it in the case file: Overview › Scan readings to check."
+            : "The machine readings of \(files.count) files (\(shown)) are waiting for your check and were not read; they may hold the answer. Check them in the case file: Overview › Scan readings to check."
+        var out = VerifiedAnswer(body: a.body + "\n\n" + line, answerText: a.answerText, intentKind: a.intentKind, citations: a.citations,
+                                 confidence: a.confidence, contradictions: a.contradictions, refused: a.refused,
+                                 refusalReason: (a.refusalReason.map { $0 + " " } ?? "") + line, report: a.report, walkSteps: a.walkSteps,
+                                 source: a.source, reasoningTrace: a.reasoningTrace, answerState: a.answerState, ledgerAnswerID: a.ledgerAnswerID)
+        out.resolvedQuestion = a.resolvedQuestion
+        return out
+    }
+
     /// ALCOA ALC-09 — the lead of an answer whose reading stopped before the AI was done.
     public static let stoppedEarlyLead = "Stopped early:"
 

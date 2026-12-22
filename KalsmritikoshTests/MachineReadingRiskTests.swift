@@ -152,6 +152,33 @@ struct MachineReadingRiskTests {
         #expect(!ScanReadingReviewModel.reasonText(.aiFoundGarbled).isEmpty)
     }
 
+    @Test("Subject cases: a photo whose only text waits for a check stays in the reading as a marker (never its words); a refusal names it")
+    func waitingFileIsNamed() async throws {
+        let r = try await T.rig()
+        let caseID = try await T.makeCase(r)
+        let photo = try await T.makeDoc(r.db, content: "", sourceType: "jpg", blocks: [("Sender: P. Hendry, 14 Dock Road", "ocr", 1)])
+        let docs = try await AppState.caseReadableDocuments(caseID: caseID, versions: [photo.version], objects: r.objects,
+                                                           resolver: r.resolver, review: r.review)
+        let doc = try #require(docs.first { $0.objectID == photo.object }, "the waiting photo is still one of the case's documents")
+        #expect(doc.text == CaseReader.awaitingCheckText && !doc.text.contains("Hendry"))
+        let named = CaseReader.filesAwaitingCheck(docs)
+        #expect(named.count == 1)
+        let refusal = VerifiedAnswer(body: "", answerText: "The case's documents don't say.", intentKind: VerifiedAnswerComposer.notStatedKind,
+                                     citations: [], confidence: .zero, refused: true,
+                                     refusalReason: "No statement in the case's documents answers the question.", source: .experts, answerState: .notFound)
+        let said = CaseReader.awaitingCheck(refusal, files: ["courier-receipt.jpg", "note.png"])
+        #expect(said.refusalReason?.contains("2 files (courier-receipt.jpg, note.png) are waiting for your check") == true)
+        #expect(said.refusalReason?.hasPrefix("No statement in the case's documents answers the question.") == true)
+        // An answer is unchanged; a judged-good printed photo is read again.
+        let answered = VerifiedAnswer(body: "The sender is P. Hendry.", answerText: "P. Hendry", intentKind: "fact", citations: [],
+                                      confidence: .zero, refused: false, refusalReason: nil, source: .experts, answerState: .notFound)
+        #expect(CaseReader.awaitingCheck(answered, files: ["x.jpg"]).body == answered.body)
+        try await Self.judge(Self.risk(r), photo, page: 1, .printed)
+        #expect(try await T.caseText(r, caseID, photo).contains("Hendry"))
+    }
+
+    static func risk(_ r: T.Rig) -> MachineReadingRiskRepository { MachineReadingRiskRepository(database: r.db) }
+
     @Test("A printed page whose reading marks what it could not read still waits for a person")
     func uncertainMarks() async throws {
         let r = try await T.rig()

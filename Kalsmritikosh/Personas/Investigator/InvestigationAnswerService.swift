@@ -201,6 +201,9 @@ public actor InvestigationAnswerService {
         guard await plan.permitted(caseID: caseID, prepared: prepared, question: "Auto-fill this case") else {
             return .noAI("the AI has not been allowed to read this case")
         }
+        // Subject cases (2026-12-22): the page pictures are judged (and the flagged ones read by the AI) while the picture is
+        // read, not only after a first question.
+        startPageJob(caseID: caseID, prepared: prepared)
         // D5 — the case's one picture job: Auto-fill joins a reading a question already started instead of paying for a second.
         guard acceptsWork(caseID) else { return .read(records: await plan.ensurePicture(reader, prepared, caseID: caseID)) }
         let job = pictureJob(plan, reader, prepared, caseID: caseID, background: false)
@@ -231,6 +234,22 @@ public actor InvestigationAnswerService {
         pictureJobs[caseID] = (prepared.fingerprint, token, task)
         backgroundWork[caseID, default: [:]][token] = Task { _ = await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() } }
         return task
+    }
+
+    /// The case's page job (the printed/handwritten check, then the AI's reading of weak or flagged pages), in the
+    /// background: one per case at a time, over the document versions the case reading sends, under its clearance.
+    func startPageJob(caseID: UUID, prepared: CaseWholeReading.Prepared) {
+        let pageVersions = Set(prepared.documents.compactMap(\.sourceVersionID))
+        guard acceptsWork(caseID), let pageReader, !pageVersions.isEmpty, !pageJobs.contains(caseID) else { return }
+        let level = PrecisionChecks.level, clearance = prepared.clearance
+        let token = UUID()
+        pageJobs.insert(caseID)
+        let work = Task(priority: .utility) {
+            await BackgroundAIWork.$active.withValue(true) { await pageReader(caseID, clearance, pageVersions, level) }
+            await self.pageJobFinished(caseID: caseID)
+            await self.backgroundFinished(caseID: caseID, token: token)
+        }
+        backgroundWork[caseID, default: [:]][token] = work
     }
 
     /// The picture job, when the case still takes work (not erased, the ledger not closing).
@@ -485,6 +504,8 @@ public actor InvestigationAnswerService {
             await plan.finishRun(runStamp, caseID: caseID, state: runState, reason: runReason, usage: calls.all,
                                  stored: agent.recorded.count, rejected: agent.rejected, transcript: agent.transcript, rejectedWrites: agent.rejectedWrites)
         }
+        // Subject cases (2026-12-22): a refusal names the files whose machine readings wait for a person's check.
+        written = CaseReader.awaitingCheck(written, files: CaseReader.filesAwaitingCheck(prepared.documents))
         // ALCOA ALC-08 — a reply answered by another model than the one asked for (a server-side fallback) says so.
         if let note = CaseWholeReading.fallbackNote(requested: plan.modelRequested(), served: calls.served), !written.refused {
             written = CaseReader.noting(written, note)
@@ -531,18 +552,7 @@ public actor InvestigationAnswerService {
         // Deep-dive fix (2026-12-02): only the document versions the case reading itself sent (cleared — never privileged,
         // protected or another case's — and one version per document, the one the reading uses), under the case's own
         // clearance; one page job per case at a time (two questions never pay for the same pages twice).
-        let pageVersions = Set(prepared.documents.compactMap(\.sourceVersionID))
-        if acceptsWork(caseID), agent != nil, let pageReader, !pageVersions.isEmpty, !pageJobs.contains(caseID) {
-            let level = PrecisionChecks.level, clearance = prepared.clearance
-            let token = UUID()
-            pageJobs.insert(caseID)
-            let work = Task(priority: .utility) {
-                await BackgroundAIWork.$active.withValue(true) { await pageReader(caseID, clearance, pageVersions, level) }
-                await self.pageJobFinished(caseID: caseID)
-                await self.backgroundFinished(caseID: caseID, token: token)
-            }
-            backgroundWork[caseID, default: [:]][token] = work
-        }
+        if agent != nil { startPageJob(caseID: caseID, prepared: prepared) }
         // Unified path AI-37 (owner 2026-11-22, round 2) — not tested yet. AI all the time: the briefing's AI
         // suggestions, once per case document set, after the answer (never delays it).
         let suggestionPlan = plan, readPrepared = prepared

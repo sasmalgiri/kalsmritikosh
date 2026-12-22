@@ -42,7 +42,8 @@ struct ScanReadingReviewTests {
         #expect(ScanReadingReviewModel.methodLabel(.ai) == "AI reading" && ScanReadingReviewModel.methodLabel(.manual) == "Typed")
         // The consent sheet's line names the waiting page.
         let line = await AppState.scanPagesAwaitingReview(caseID: caseID, drafts: TranscriptionDraftReader(database: r.db))
-        #expect(line.first?.reason?.contains("1 scanned pages") == true || line.first?.reason?.contains("1 scanned page") == true)
+        // Subject cases (2026-12-22): said of every kind of machine reading, not only scans.
+        #expect(line.first?.reason?.contains("1 machine readings (scans, photos, handwriting or recordings) are waiting") == true)
     }
 
     @Test("Approve: needs the page check and text; an edit becomes a new revision (parent = shown, reason kept) and that revision is approved and read by the case")
