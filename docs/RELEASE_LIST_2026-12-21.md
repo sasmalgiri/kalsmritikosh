@@ -8,13 +8,13 @@ on CI until A10.
 | A1 E-mail, all formats and attachments, Mac and phone | Done | 50a6607f (+ mail ports ca98a6cf, 4d5e4f97) | PhoneMailAttachmentTests, EmailPersonaCasesTests (18 cases, nine personas) |
 | A2 Claim-list check: every claimed format read from a real sample | Done | 0849d23a, b96517da | ClaimListCheckTests (NSF 45 notes, PST 1,000, Keynote/Pages/Numbers, ics, vcf, mp3) |
 | A3 Risk-based review of machine readings | Done | 36ffb41b, 33eb0147 (disclosures), a2d71ed7 (broken text layer, found by A6) | MachineReadingRiskTests (6), review suites |
-| A4 Online AI check of machine readings | Partly by A3 (printed / handwritten judgement) | 36ffb41b | parse + rule tests; the live send needs Online with a key |
+| A4 Online AI check of machine readings | Done agent-side: printed / handwritten judgement (A3) plus the AI's verdict on the Mac's reading (good / garbled / wrong language / unsure, v241); only printed + good is used unchecked; flagged pages get the AI's reading as a reviewer draft | 36ffb41b, ddda906f | MachineReadingRiskTests 8/8 + review suites (191 passed); the live send needs Online with a key (owner run) |
 | A5 Real handwritten scans | Done | this record | HandwritingScanTests (below) |
 | A6 36 world cases | Done | 9918cbf5 | WorldCasesTests 37/37 on round 3 (round 1: test/generator fixes; round 2: one app defect → a2d71ed7; round 3: nothing new) |
 | A7 SVG, EMF/WMF wording, phone locked message, CJK advanced search | Done | 194f3b16, 5ff0a579, f383fe27 (+ 81907fe2 OLM entity fix) | ReleaseListA7Tests 5/5, StandaloneContinuityTests.lockedDevice, CJKSearchTests |
 | A8 Disclosures | Done in English — owner 2026-12-22: this release ships English only (other languages kept, switched off) | 4ccf9e8e | InterfaceLanguageReleaseTests, Help/localization suites |
 | A9 Release checker: "82 passed, 2 failed" must not pass | Done earlier | c64004ab (2026-12-18) | scripts/tests/test_release_check.py 25/25 on 2026-12-22: OPEN, exit 1 |
-| A10 Push, CI, walks, OCR pack, persona rerun, freeze | Open — waiting for the owner's go to push | — | — |
+| A10 Push, CI, walks, OCR pack, persona rerun, freeze | Agent-side walks done: acceptance walk L1 47 passed / 0 failed / 2 stated limits (b1a60ff3); reader honesty on the 131-file corpus, five false "read" claims fixed (228486f4). Open: push and CI (owner's go), live persona rerun (Online key), freeze | 228486f4, b1a60ff3 | docs/evidence/gui-walk-2026-12-22/l1/l1-output.txt |
 
 ## A5 — real handwritten scans (2026-12-22)
 
