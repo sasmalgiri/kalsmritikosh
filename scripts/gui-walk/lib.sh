@@ -60,8 +60,17 @@ menu_id() {   # menu_id <identifier> <item title>
 # Case toolbar 2026-12-20 — the case window: "Case map | Case sections" is a segmented control in the window toolbar
 # (case.map.switch, shown while Case maps is on); the Case maps switch itself is an item of the header's Case menu
 # (case.menu.case). case_view <"Case map"|"Case sections">; case_maps_on turns Case maps on when it is off.
-case_view() { segment_id case.map.switch "$1"; }
-case_maps_on() { texts | grep -q "|case.map.switch$" && return 0; menu_id case.menu.case "Case maps" && sleep 2; }
+# The toolbar drops the switch in a window narrower than ~1,400 pt; the Case menu holds the same choice (2026-12-22).
+case_view() {
+  segment_id case.map.switch "$1" && return 0
+  if [ "$1" = "Case map" ]; then menu_id case.menu.case "Show the case map"; else menu_id case.menu.case "Show the case sections"; fi
+}
+# A UI-test launch clears the preferences, so Case maps is ON (its default): never toggle it (2026-12-22: toggling when the
+# map's controls were not yet in the AX list turned the map OFF and failed every map step). Wait for the map instead.
+case_maps_on() {
+  for _ in $(seq 1 15); do texts | grep -qE "\|case.map.switch$|case.map.export" && return 0; sleep 1; done
+  echo "  (case maps: the map's controls did not appear in 15 s)"; return 1
+}
 # Controls without an identifier (axq only): by exact title / description; the n-th when several share it.
 press() { front; [ "$("$AXQ" press "$@" 2>/dev/null)" = "clicked" ]; }                 # press <id|label> [n]
 ctx() { front; local r; r=$("$AXQ" ctx "$1" "$2" 2>/dev/null); [ "$r" = chosen ] || { echo "  (ctx $1: $r)"; keycode 53 0.5; return 1; }; }

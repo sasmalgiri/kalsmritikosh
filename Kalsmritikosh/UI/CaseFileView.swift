@@ -753,6 +753,10 @@ public struct CaseFileView: View {
                     // list is ⌥⌘[ (⌘↑ would take "go to the start" from the case's text fields).
                     .keyboardShortcut("[", modifiers: [.command, .option])
                     .help("Back to the list of cases (⌥⌘[)")
+                    // The Case maps switch is a person's preference: when it changes, the log says so (no case content).
+                    .onChange(of: mapPreview, initial: true) { _, on in
+                        KalsmritikoshLog.app.notice("Case maps: \(on ? "on" : "off", privacy: .public)")
+                    }
                 if let s = model.snapshot {
                     // CS6 (Deep Engineering §8.1) — the one case title and status of the case workspace (the map no longer repeats them).
                     Text(s.caseHeader.title).font(.title3.bold()).lineLimit(1)
@@ -1008,6 +1012,19 @@ public struct CaseFileView: View {
                 .help(CaseContextText.text("procedure.open.help", "The case's procedure: its rules, and the records and dates it keeps."))
                 .accessibilityIdentifier("caseProcedure.open")
             Divider()
+            // A10 walk (2026-12-22): in a window narrower than about 1,400 points the toolbar drops its "Case map | Case
+            // sections" switch, and after Add documents the case shows its sections with no visible way back to the map.
+            // The same choice lives here, reachable at every width.
+            if mapPreview {
+                Button { showSections(false) } label: { Label("Show the case map", systemImage: "point.3.connected.trianglepath.dotted") }
+                    .disabled(model.showsMap(previewOn: true))
+                    .help("Shows this case as its map of questions, evidence and decisions. Nothing in the case changes.")
+                    .accessibilityIdentifier("case.menu.showMap")
+                Button { showSections(true) } label: { Label("Show the case sections", systemImage: "rectangle.split.3x1") }
+                    .disabled(!model.showsMap(previewOn: true))
+                    .help("Shows this case as its sections (overview, plan, tasks, people, evidence, chronology, log). Nothing in the case changes.")
+                    .accessibilityIdentifier("case.menu.showSections")
+            }
             // Living case map — the reversible "Case maps" switch for every case (on by default since 2026-11-15).
             Toggle("Case maps", isOn: $mapPreview)
                 .help("Shows each case as a map of its questions, evidence and decisions, with a list beside it. On by default; turning it off returns every case to its sections and changes nothing in any case.")
@@ -1047,6 +1064,13 @@ public struct CaseFileView: View {
     }
 
     /// The window toolbar's part from the case: how it is shown (centre), then search, saved views and the inspector.
+    /// Case map or case sections for this case (the toolbar switch and the Case menu both set it).
+    private func showSections(_ sections: Bool) {
+        var m = model.workspace.state.map ?? CaseMapWorkspaceMemory()
+        m.showsSections = sections
+        model.workspace.state.map = m
+    }
+
     @ToolbarContentBuilder private var caseToolbar: some ToolbarContent {
         if model.snapshot != nil {
             ToolbarItem(placement: .principal) {

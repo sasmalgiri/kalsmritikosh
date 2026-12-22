@@ -62,7 +62,9 @@ if wait_text "\|Ready\|" 180 && wait_text "Ready to cite" 5; then
   pass "documents read: \"Ready\" shown (${cite} ready to cite)"
 else fail "documents read: \"Ready\" within 3 min"; fi
 # The scan is the last file read (OCR is tried first): wait for its line rather than read the screen once.
-wait_text "could not be read" 90 && pass "the unreadable scan is named under Needs attention" || fail "the unreadable scan is named under Needs attention"
+# Since the format fixes of 2026-12-21 a blank scan is kept with its page account (not a failed read): the Evidence
+# summary counts it as "kept, no text read" and the case names it; Needs attention lists only failed reads.
+wait_text "kept, no text read" 90 && pass "the unreadable scan is counted as kept, no text read" || fail "the unreadable scan is counted as kept, no text read"
 shot l1-01-read-all
 
 key 1 2
@@ -78,7 +80,10 @@ texts | grep -q "case.map.export" && pass "the case opens on its map" || fail "t
 click_id case.addDocuments && pass "Add documents… opens" || fail "Add documents… opens"
 for _ in $(seq 1 10); do [ "$(windows)" -ge 2 ] 2>/dev/null && break; sleep 1; done
 front; osascript -e 'tell application "System Events" to keystroke "g" using {command down, shift down}' >/dev/null; sleep 1.5
-typed "$CASEDOCS/"; keycode 36 2; key a 1; keycode 36 2
+typed "$CASEDOCS/"; keycode 36 2
+# Return in "Go to the folder" may already choose the folder and close the panel (2026-12-22): ⌘A and Return go only to
+# a panel still open — sent to the case window they turned the Case maps switch off (seen in the walk's log).
+if [ "$(windows)" -ge 2 ] 2>/dev/null; then key a 1; keycode 36 2; fi
 if wait_text "added to the case" 60; then
   pass "documents added to the case: $(texts | grep -oE '[0-9]+ documents? added to the case' | head -1)"
 else fail "documents added to the case"; fi
@@ -110,6 +115,7 @@ click_id case.ask.done || keycode 53 1; sleep 2; close_sheets
 
 # The report: the map's Export menu (map shown) or Log & exports (sections shown).
 marker
+case_view "Case map"; sleep 3
 if menu_id case.map.export "Case file report as PDF…"; then via="the case map's Export menu"
 else segment_id case.section "Log" ; sleep 2; menu_id caseFile.export.reportDocument "Case file report as PDF…"; via="Log & exports"; fi
 issue_preview && pass "the report opens \"Issue this report\" (defaults kept) → Preview…"
@@ -131,6 +137,7 @@ if wait_text "Preview: .*\.docx" 60; then click_id caseFile.reportPreview.save; 
 else route 54 FAIL "Case file report as Word" "no preview"; close_sheets; fi
 
 # 42–47, 49, 50 — the case map's Export menu
+case_view "Case map"; sleep 3
 if menu_id case.map.export "Export map as PDF (with its relationship table)…"; then
   marker; file_route 42 "Case map as PDF with its relationship table" ".pdf" r42-map-pdf
   # 43 — two panels (the PNG, then its table); into a folder of their own (the CSV's name is route 44's too)
