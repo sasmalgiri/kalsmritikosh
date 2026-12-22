@@ -45,6 +45,7 @@ nonisolated enum CaseOfficeText {
         var segments: [CaseReadSegment] = []
         var pictures: [CaseUnexaminedPicture] = []
         var row = 0
+        var formulasWithoutValue = 0
         for sheet in sheets {
             guard let rid = sheet["r:id"], let path = rels[rid], let xml = try? zip.read(path) else { continue }
             let walker = CaseSheetRows(shared: shared)
@@ -60,8 +61,15 @@ nonisolated enum CaseOfficeText {
                 segments.append(CaseReadSegment(locator: .row, start: Double(row), end: Double(row), text: cells.joined(separator: "\t")))
             }
             pictures += images.map { CaseUnexaminedPicture(paragraph: heading, target: $0) }
+            formulasWithoutValue += walker.formulasWithoutValue
         }
-        return result(segments, pictures)
+        let r = result(segments, pictures)
+        // 2026-12-22 (format corpus): formula results not saved in the file are said, never a silent "read".
+        guard formulasWithoutValue > 0, r.status == .read, r.reason == nil else { return r }
+        var said = CaseReadResult(method: r.method, status: .read, reason: .formulaResultsNotSaved, segments: r.segments)
+        said.unexaminedPictures = r.unexaminedPictures
+        said.unreadPages = r.unreadPages
+        return said
     }
 
     /// The pictures a sheet's drawing places on it ("xl/media/image1.png").
@@ -222,13 +230,17 @@ private nonisolated final class CaseSheetRows: NSObject, XMLParserDelegate {
     private var value = ""
     private var capturing = false
     private var inCell = false
+    private var hasFormula = false
+    /// Formula cells with no saved result (no `<v>`, or an empty one).
+    private(set) var formulasWithoutValue = 0
 
     init(shared: [String]) { self.shared = shared }
 
     func parser(_ p: XMLParser, didStartElement e: String, namespaceURI: String?, qualifiedName q: String?, attributes a: [String: String]) {
         switch localName(e) {
         case "row": cells = []
-        case "c": inCell = true; type = a["t"] ?? ""; value = ""
+        case "c": inCell = true; type = a["t"] ?? ""; value = ""; hasFormula = false
+        case "f": if inCell { hasFormula = true }
         case "v": capturing = inCell
         case "t": capturing = inCell && type == "inlineStr"
         default: break
@@ -246,7 +258,7 @@ private nonisolated final class CaseSheetRows: NSObject, XMLParserDelegate {
             if type == "s" { text = Int(value.trimmingCharacters(in: .whitespaces)).flatMap { shared.indices.contains($0) ? shared[$0] : nil } ?? "" }
             if type == "b" { text = value == "1" ? "TRUE" : (value == "0" ? "FALSE" : value) }
             let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !t.isEmpty { cells.append(t) }
+            if !t.isEmpty { cells.append(t) } else if hasFormula { formulasWithoutValue += 1 }
         case "row":
             if !cells.isEmpty { rows.append(cells) }
             cells = []

@@ -53,6 +53,41 @@ nonisolated enum CaseMailText {
         return files
     }
 
+    /// 2026-12-22 (format corpus): a mailbox (.mbox — messages each after a "From " envelope line) was read as plain text
+    /// on the phone, so a quoted-printable or base64 body stayed encoded ("Schr=C3=B6der"). Each message is read as a
+    /// message (headers and text decoded, attachments listed), one after another. Nil when the bytes are not a mailbox.
+    static func readMailbox(_ data: Data) -> CaseReadResult? {
+        guard data.starts(with: Data("From ".utf8)),
+              let raw = String(data: data, encoding: .isoLatin1)?.replacingOccurrences(of: "\r\n", with: "\n") else { return nil }
+        var messages: [String] = []
+        var current: [Substring] = []
+        for line in raw.split(separator: "\n", omittingEmptySubsequences: false) {
+            if line.hasPrefix("From ") {
+                if !current.isEmpty { messages.append(current.joined(separator: "\n")) }
+                current = []
+            } else {
+                // mboxrd: a body line ">From " stands for "From ".
+                current.append(line.hasPrefix(">From ") ? line.dropFirst() : line)
+            }
+        }
+        if !current.isEmpty { messages.append(current.joined(separator: "\n")) }
+        var segments: [CaseReadSegment] = []
+        var unread: [String] = []
+        for m in messages {
+            guard let bytes = m.data(using: .isoLatin1), let r = read(bytes) else { continue }
+            for seg in r.segments {
+                let n = Double(segments.count + 1)
+                segments.append(CaseReadSegment(locator: .row, start: n, end: n, text: seg.text))
+            }
+            unread += r.unreadAttachments
+        }
+        guard !messages.isEmpty, !segments.isEmpty else { return nil }
+        var r = CaseReadResult(method: "plainText", status: .read, reason: unread.isEmpty ? nil : .attachmentsNotRead, segments: segments)
+        r.unreadAttachments = unread
+        r.unreadPages = unread.indices.map { segments.count + $0 + 1 }
+        return r
+    }
+
     /// The reading of an e-mail message, or nil when the bytes do not start with a message's headers.
     static func read(_ data: Data) -> CaseReadResult? {
         guard let message = message(data) else { return nil }

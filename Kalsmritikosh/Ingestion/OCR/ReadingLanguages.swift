@@ -170,6 +170,25 @@ public nonisolated enum ReadingLanguages {
         }
     }
 
+    // MARK: The wrong script (speech, 2026-12-22)
+
+    /// Whether `lines`, said to be in `language`, are written in the wrong script: the language is written in a non-Latin
+    /// script, yet fewer than a fifth of the letters are of that script — Apple's recogniser writes Hindi speech in Latin
+    /// letters ("bhugtan mamla"), which no keyword in Devanagari finds (format corpus 2026-12-22: IN-voice.m4a). Nil
+    /// language, a Latin-script language, or no letters: false.
+    public static func writtenInAnotherScript(lines: [String], language: String?) -> Bool {
+        guard let language else { return false }
+        let native = scripts(of: language).subtracting([.latin])
+        guard !native.isEmpty else { return false }
+        var total = 0, inNative = 0
+        for u in lines.joined(separator: " ").unicodeScalars {
+            guard let s = script(of: u) else { continue }
+            total += 1
+            if native.contains(s) { inNative += 1 }
+        }
+        return total >= 4 && Double(inNative) / Double(total) < 0.2
+    }
+
     // MARK: The wrong-language check
 
     /// A recogniser score below this, on average, is a weak reading (a fixed working value, not measured per language).

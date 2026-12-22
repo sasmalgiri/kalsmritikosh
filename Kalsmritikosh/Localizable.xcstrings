@@ -34702,6 +34702,9 @@
         }
       }
     },
+    "%lld formula results are not saved in the file and were not read" : {
+      "comment" : "Import receipt: spreadsheet formula cells with no saved result; the argument is the count."
+    },
     "%lld found" : {
       "localizations" : {
         "de" : {
@@ -70212,6 +70215,9 @@
           }
         }
       }
+    },
+    "1 formula result is not saved in the file and was not read" : {
+      "comment" : "Import receipt: one spreadsheet formula cell with no saved result."
     },
     "1 min" : {
       "localizations" : {
@@ -328930,6 +328936,12 @@
           }
         }
       }
+    },
+    "Recording: the transcript is not written in its language's script — a person checks it" : {
+      "comment" : "Import receipt: the speech recogniser wrote the transcript in another script (e.g. Hindi in Latin letters)."
+    },
+    "Recording: transcribed in a language that may not be its own — a person checks it" : {
+      "comment" : "Import receipt: the recording was transcribed in this Mac's language because its own was not available."
     },
     "Records" : {
       "comment" : "The \"Calls\" and \"Messages\" values are used as the \"Kind\" dimension for the bar chart.",

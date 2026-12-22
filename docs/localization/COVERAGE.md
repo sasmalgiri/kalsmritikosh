@@ -10,37 +10,37 @@ Valid source-language fallbacks are not counted as missing: keys marked do-not-t
 
 | Language | Translated | Needed | Coverage |
 |---|---:|---:|---:|
-| Deutsch (de) | 6659 | 6659 | 100.0 % |
-| Español (es) | 6659 | 6659 | 100.0 % |
-| Français (fr) | 6659 | 6659 | 100.0 % |
-| हिन्दी (hi) | 6659 | 6659 | 100.0 % |
-| Italiano (it) | 6659 | 6659 | 100.0 % |
-| 日本語 (ja) | 6659 | 6659 | 100.0 % |
-| 한국어 (ko) | 6659 | 6659 | 100.0 % |
-| Português (Brasil) (pt-BR) | 6659 | 6659 | 100.0 % |
-| 简体中文 (zh-Hans) | 6659 | 6659 | 100.0 % |
-| 繁體中文 (zh-Hant) | 6659 | 6659 | 100.0 % |
+| Deutsch (de) | 6659 | 6660 | 100.0 % |
+| Español (es) | 6659 | 6660 | 100.0 % |
+| Français (fr) | 6659 | 6660 | 100.0 % |
+| हिन्दी (hi) | 6659 | 6660 | 100.0 % |
+| Italiano (it) | 6659 | 6660 | 100.0 % |
+| 日本語 (ja) | 6659 | 6660 | 100.0 % |
+| 한국어 (ko) | 6659 | 6660 | 100.0 % |
+| Português (Brasil) (pt-BR) | 6659 | 6660 | 100.0 % |
+| 简体中文 (zh-Hans) | 6659 | 6660 | 100.0 % |
+| 繁體中文 (zh-Hant) | 6659 | 6660 | 100.0 % |
 
 ## Every key in every catalogue (reported, not failed)
 
 | Language | Translated | Translatable | Coverage |
 |---|---:|---:|---:|
-| Deutsch (de) | 18490 | 18508 | 99.9 % |
-| Español (es) | 18490 | 18508 | 99.9 % |
-| Français (fr) | 18490 | 18508 | 99.9 % |
-| हिन्दी (hi) | 18490 | 18508 | 99.9 % |
-| Italiano (it) | 18490 | 18508 | 99.9 % |
-| 日本語 (ja) | 18490 | 18508 | 99.9 % |
-| 한국어 (ko) | 18490 | 18508 | 99.9 % |
-| Português (Brasil) (pt-BR) | 18490 | 18508 | 99.9 % |
-| 简体中文 (zh-Hans) | 18490 | 18508 | 99.9 % |
-| 繁體中文 (zh-Hant) | 18490 | 18508 | 99.9 % |
+| Deutsch (de) | 18490 | 18513 | 99.9 % |
+| Español (es) | 18490 | 18513 | 99.9 % |
+| Français (fr) | 18490 | 18513 | 99.9 % |
+| हिन्दी (hi) | 18490 | 18513 | 99.9 % |
+| Italiano (it) | 18490 | 18513 | 99.9 % |
+| 日本語 (ja) | 18490 | 18513 | 99.9 % |
+| 한국어 (ko) | 18490 | 18513 | 99.9 % |
+| Português (Brasil) (pt-BR) | 18490 | 18513 | 99.9 % |
+| 简体中文 (zh-Hans) | 18490 | 18513 | 99.9 % |
+| 繁體中文 (zh-Hant) | 18490 | 18513 | 99.9 % |
 
 ## Per catalogue
 
 | Catalogue | Keys | Valid fallbacks | de | es | fr | hi | it | ja | ko | pt-BR | zh-Hans | zh-Hant |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Localizable (`Kalsmritikosh/Localizable.xcstrings`) | 6542 | 86 | 99.9 % | 99.9 % | 99.9 % | 99.9 % | 99.9 % | 99.9 % | 99.9 % | 99.9 % | 99.9 % | 99.9 % |
+| Localizable (`Kalsmritikosh/Localizable.xcstrings`) | 6546 | 86 | 99.8 % | 99.8 % | 99.8 % | 99.8 % | 99.8 % | 99.8 % | 99.8 % | 99.8 % | 99.8 % | 99.8 % |
 | Shell (`Kalsmritikosh/Localization/Shell.xcstrings`) | 1359 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | CaseContext (`Kalsmritikosh/Localization/CaseContext.xcstrings`) | 1959 | 3 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | WorkCenterJobs (`Kalsmritikosh/Localization/WorkCenterJobs.xcstrings`) | 4441 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
@@ -50,7 +50,7 @@ Valid source-language fallbacks are not counted as missing: keys marked do-not-t
 | ShareInfoPlist (`KalsmritikoshShare/InfoPlist.xcstrings`) | 3 | 2 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | NetworkHelperInfoPlist (`KalsmritikoshNetworkHelper/InfoPlist.xcstrings`) | 3 | 3 | — | — | — | — | — | — | — | — | — | — |
 | ViewerInfoPlist (`KalsmritikoshViewer/KalsmritikoshViewer-InfoPlist.xcstrings`) | 6 | 2 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
-| Viewer (`KalsmritikoshViewer/Viewer.xcstrings`) | 2387 | 2 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
+| Viewer (`KalsmritikoshViewer/Viewer.xcstrings`) | 2388 | 2 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 
 ## Generated template coverage
 
@@ -59,12 +59,13 @@ Keys the generators emit that are present in their catalogue (the English source
 - CaseContext: 1959 / 1959
 - WorkCenterJobs: 4441 / 4441
 - Help: 1898 / 1898
-- Viewer: 2387 / 2387
+- Viewer: 2388 / 2388
 
 ## English only in this release (owner 2026-12-22)
 
-`InterfaceLanguage.otherLanguagesOn` is off: the app shows English on every device and the ten translations are kept for a later release. Sentences to translate before the languages are turned on (not failed while off): **9**
+`InterfaceLanguage.otherLanguagesOn` is off: the app shows English on every device and the ten translations are kept for a later release. Sentences to translate before the languages are turned on (not failed while off): **10**
 
+- Viewer: reason.formulaResultsNotSaved (10 languages)
 - Help: help.concept-transcription.summary (10 languages)
 - Help: help.screen-sources.summary (10 languages)
 - Help: help.screen-transcripts.summary (10 languages)

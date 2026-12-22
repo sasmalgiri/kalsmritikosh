@@ -156,6 +156,7 @@ enum CasePlaceWords {
         case .readOnMac?: return ViewerText.text("reason.readOnMac", "This kind of file is read on the Mac. It is kept here; open it on the Mac to read it, or type what it says.")
         case .encodingGuessed?: return ViewerText.text("reason.encodingGuessed", "The file does not say how its letters are stored, so this was worked out. Check the rows with accents or other scripts against the original.")
         case .attachmentsNotRead?: return ViewerText.text("reason.attachmentsNotRead", "The message and its attached files were read here, except some files this device does not read; open those on the Mac, or type what they say.")
+        case .formulaResultsNotSaved?: return ViewerText.text("reason.formulaResultsNotSaved", "The sheet was read, but some formula results are not saved in the file, so their values were not read; open it in a spreadsheet app to see them.")
         case nil: return raw
         }
     }

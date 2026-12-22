@@ -118,6 +118,11 @@ public nonisolated struct ImportVersionReading: Sendable, Equatable {
     public var attachmentsNotRead = 0
     /// E-mail and attachments (2026-12-21): encrypted e-mail (S/MIME) whose content could not be read.
     public var encryptedMessages = 0
+    /// 2026-12-22 (format corpus): a recording's transcript a person must check before it is relied on — its language was
+    /// not known, or it is not written in its language's script — and formula cells with no saved result.
+    public var transcriptLanguageUnknown = false
+    public var transcriptWrongScript = false
+    public var formulasWithoutValue = 0
 
     /// The plain sentence for the parts not read ("1 picture inside was not read"), nil when none.
     public var partsNotReadLine: String? {
@@ -140,6 +145,20 @@ public nonisolated struct ImportVersionReading: Sendable, Equatable {
         if encryptedMessages > 0 {
             out.append(String(localized: "Encrypted e-mail: its content cannot be read without the recipient's key", bundle: b,
                               comment: "Import receipt: an S/MIME encrypted e-mail was kept but its content could not be read (only the recipient's private key opens it)."))
+        }
+        if transcriptWrongScript {
+            out.append(String(localized: "Recording: the transcript is not written in its language's script — a person checks it", bundle: b,
+                              comment: "Import receipt: the speech recogniser wrote the transcript in another script (e.g. Hindi in Latin letters)."))
+        } else if transcriptLanguageUnknown {
+            out.append(String(localized: "Recording: transcribed in a language that may not be its own — a person checks it", bundle: b,
+                              comment: "Import receipt: the recording was transcribed in this Mac's language because its own was not available."))
+        }
+        if formulasWithoutValue == 1 {
+            out.append(String(localized: "1 formula result is not saved in the file and was not read", bundle: b,
+                              comment: "Import receipt: one spreadsheet formula cell with no saved result."))
+        } else if formulasWithoutValue > 1 {
+            out.append(String(localized: "\(formulasWithoutValue) formula results are not saved in the file and were not read", bundle: b,
+                              comment: "Import receipt: spreadsheet formula cells with no saved result; the argument is the count."))
         }
         return out.isEmpty ? nil : out.joined(separator: "; ")
     }
@@ -316,6 +335,17 @@ public nonisolated struct ImportReceiptLoader: Sendable {
                 if row.string(0) == "image" { out.picturesNotRead += n }
                 else if (row.int(1) ?? 0) != 0 { out.encryptedMessages += n }
                 else { out.attachmentsNotRead += n }
+            }
+            if let t = try await database.query("""
+                SELECT MAX(CASE WHEN json_extract(attributes, '$.asrLanguageKnown') IN (0, 'false') THEN 1 ELSE 0 END),
+                       MAX(CASE WHEN json_extract(attributes, '$.ocrLanguageSuspect') IN (1, 'true') THEN 1 ELSE 0 END),
+                       SUM(COALESCE(CAST(json_extract(attributes, '$.formulasWithoutValue') AS INTEGER), 0))
+                FROM evidence_blocks WHERE source_version_id = ? AND superseded_by_run IS NULL AND json_valid(attributes)
+                  AND (extraction_method = 'asr' OR json_extract(attributes, '$.formulasWithoutValue') IS NOT NULL);
+                """, [.uuid(version)]).first {
+                out.transcriptLanguageUnknown = (t.int(0) ?? 0) == 1
+                out.transcriptWrongScript = (t.int(1) ?? 0) == 1
+                out.formulasWithoutValue = Int(t.int(2) ?? 0)
             }
             out.attentionPages = report.uncertainOrUnread.map {
                 ImportReceiptPage(page: $0.page, finding: $0.state == .noTextFound ? .noTextDetected : .lowCertainty)

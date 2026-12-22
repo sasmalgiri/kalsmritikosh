@@ -14,13 +14,17 @@ import Foundation
 import CryptoKit
 
 public nonisolated struct XLSXStructuralParser: StructuralParser {
+    /// A row attribute: how many of its formula cells hold no saved result.
+    static let formulasWithoutValueKey = "formulasWithoutValue"
+
     public nonisolated var supportedTypes: Set<SourceType> { [.xlsx] }
     public nonisolated var parserName: String { "xlsx-ooxml" }
     /// "2" — F31: native cell/row positions, workbook-relationship sheet order, cached value ≠ formula.
+    /// (2026-12-22: formula cells with no saved result are counted per row, `formulasWithoutValue`.)
     /// "3" — W3 (2026-12-18): pictures on sheets inventoried with their anchor cell, marked unexamined.
     /// "4" — format coverage D11 (2026-12-21): sheet pictures are read as their own documents (the loader takes them out,
     /// OfficeEmbeddedImages.plan); only those not read stay unexamined. An .xlsx read before is read again once.
-    public nonisolated var parserVersion: String { "4" }
+    public nonisolated var parserVersion: String { "5" }   // 5: formulasWithoutValue (2026-12-22)
 
     public nonisolated init() {}
 
@@ -112,6 +116,10 @@ public nonisolated struct XLSXStructuralParser: StructuralParser {
                     // above. Only attached when the row actually has a formula.
                     if row.formulas.contains(where: { !$0.isEmpty }) {
                         attrs["cellFormulas"] = AnyCodable(.array(pad(row.formulas).map { .string($0) }))
+                        // 2026-12-22 (format corpus): a formula whose result the file does not hold (a workbook not saved
+                        // by Excel) has no value to read; counted, so the receipt says so instead of "fully read".
+                        let missing = Swift.zip(pad(row.formulas), padded).filter { !$0.0.isEmpty && $0.1.isEmpty }.count
+                        if missing > 0 { attrs[Self.formulasWithoutValueKey] = AnyCodable(.int(Int64(missing))) }
                     }
                     // PAR-005 — per-cell number-format codes (date/%/currency), additive.
                     if row.formats.contains(where: { !$0.isEmpty }) {

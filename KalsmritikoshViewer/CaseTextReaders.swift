@@ -59,6 +59,9 @@ nonisolated enum CaseReadReason: String, Sendable, Codable, Equatable {
     /// Format coverage D15: an e-mail's own text was read; some of its attached files were not read on this device (each
     /// is read at its own place when this device can — release list A1, 2026-12-21; the Mac reads every one).
     case attachmentsNotRead
+    /// 2026-12-22 (format corpus): a workbook's formula cells hold no saved result (a workbook not saved by Excel): their
+    /// values are not in the file and were not read; the rest of the sheet is.
+    case formulaResultsNotSaved
 }
 
 /// A picture inside a document that the reader listed where it sits but did not read (its content is unexamined).
@@ -177,6 +180,7 @@ nonisolated struct CaseLocalReader: CaseTextReader {
         if data.starts(with: Data("{\\rtf".utf8)) { return Self.richText(data) }
         // An e-mail message: its headers and text, decoded; its attachments listed.
         if let mail = CaseMailText.read(data) { return mail }
+        if let mailbox = CaseMailText.readMailbox(data) { return mailbox }
         return Self.plainText(data)
     }
 

@@ -21,7 +21,7 @@ public nonisolated struct MediaTranscriptStructuralParser: StructuralParser {
         Set(SourceType.allCases.filter { $0.category == .audio || $0.category == .video })
     }
     public nonisolated var parserName: String { "media-asr-transcript" }
-    public nonisolated var parserVersion: String { "1" }
+    public nonisolated var parserVersion: String { "2" }   // 2: wrong-script transcripts marked (2026-12-22)
 
     public nonisolated init() {}
 
@@ -34,8 +34,12 @@ public nonisolated struct MediaTranscriptStructuralParser: StructuralParser {
         let language = handOff?.language
         let known = handOff?.languageKnown ?? false
         var blocks: [EvidenceBlock] = []
+        // 2026-12-22 (format corpus): a transcript written in another script than its language's (Hindi in Latin letters)
+        // is marked as possibly the wrong language — a person checks it (A3), and the receipt says so.
+        let wrongScript = ReadingLanguages.writtenInAnotherScript(lines: segments.map(\.text), language: language)
         for (i, s) in segments.enumerated() {
             var attrs: [String: AnyCodable] = [TranscriptHandOff.confidenceKey: AnyCodable(.double(s.confidence))]
+            if wrongScript { attrs[OCRLanguageReport.suspectKey] = AnyCodable(.bool(true)) }
             if let language {
                 attrs[TranscriptHandOff.languageKey] = AnyCodable(.string(language))
                 attrs[TranscriptHandOff.languageKnownKey] = AnyCodable(.bool(known))
@@ -48,6 +52,10 @@ public nonisolated struct MediaTranscriptStructuralParser: StructuralParser {
                 language: language, attributes: attrs))
         }
         var warnings: [ParserWarning] = []
+        if wrongScript {
+            warnings.append(ParserWarning(severity: .warning, code: "media.transcript_wrong_script",
+                                          message: "The transcript is not written in its language's own script (the speech recogniser wrote it in Latin letters); a person checks it, and a keyword in the language's script will not find it."))
+        }
         var metadata: [String: AnyCodable] = ["segmentCount": AnyCodable(.int(Int64(segments.count)))]
         if let language {
             metadata["transcriptLanguage"] = AnyCodable(.string(language))

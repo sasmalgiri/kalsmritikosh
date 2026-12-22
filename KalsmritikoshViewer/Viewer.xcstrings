@@ -145945,6 +145945,18 @@
         }
       }
     },
+    "reason.formulaResultsNotSaved" : {
+      "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sheet was read, but some formula results are not saved in the file, so their values were not read; open it in a spreadsheet app to see them."
+          }
+        }
+      }
+    },
     "reason.language" : {
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",
