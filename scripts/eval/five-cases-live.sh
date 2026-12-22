@@ -189,9 +189,12 @@ for cid in "${CASES[@]}"; do
   click_id case.ask.open || { echo "FAIL $cid: Ask"; quit_app; continue; }
   sleep 2
   n=$(python3 -c "import json;print(len(json.load(open('$Q'))['$cid']['questions']))")
-  for i in $(seq 0 $((n-1))); do
+  # (macOS seq counts down: `seq 0 -1` is "0 -1", so a case with no questions asked two empty ones)
+  for i in $( [ "$n" -gt 0 ] && seq 0 $((n-1)) ); do
     qid=$(python3 -c "import json;print(json.load(open('$Q'))['$cid']['questions'][$i]['id'])")
     qt=$(python3 -c "import json;print(json.load(open('$Q'))['$cid']['questions'][$i]['text'])")
+    # the app ended (crash or quit): say so and go on to the next case instead of typing into nothing
+    [ -n "$(app_pid)" ] || { echo "FAIL $cid: the app is not running before $qid"; echo "- (harness: the app was not running before $qid)" >> "$file"; break; }
     echo "  $qid …"
     ask_one "$qid" "$qt" "$file"
     shot "$cid-q-$qid"
