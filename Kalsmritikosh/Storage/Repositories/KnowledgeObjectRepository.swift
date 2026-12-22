@@ -8,6 +8,7 @@
 //
 
 import Foundation
+import os
 
 public actor KnowledgeObjectRepository {
     let database: Database  // Speed PERF-29 (owner 2026-11-23): read by the +Batch extension — not tested yet.
@@ -295,16 +296,35 @@ public actor KnowledgeObjectRepository {
 
     /// SEARCH-13 — documents whose full text matches the question's informative words, best match first (the full-text
     /// index's own rank, no model). Ids not in the index are simply absent; the caller orders the rest.
+    /// Release list A7 (2026-12-22): a Chinese, Japanese, Korean or Thai word inside a sentence is not a token of the
+    /// whole-document index, so the documents whose passages the CJK index (v239) matches follow, best passage first.
     public func objectIDsRanked(matching question: String, limit: Int = 20_000) async throws -> [UUID] {
         let match = FTSQuerySanitizer.sanitize(question)
-        guard !match.isEmpty else { return [] }
-        return try await database.query("""
-        SELECT k.id FROM knowledge_objects k
-        JOIN knowledge_objects_fts ON knowledge_objects_fts.rowid = k.rowid
-        WHERE knowledge_objects_fts.content MATCH ?
-        ORDER BY rank, k.id
-        LIMIT ?;
-        """, [.text(match), .integer(Int64(limit))]).compactMap { $0.uuid(0) }
+        var ids: [UUID] = []
+        if !match.isEmpty {
+            ids = try await database.query("""
+            SELECT k.id FROM knowledge_objects k
+            JOIN knowledge_objects_fts ON knowledge_objects_fts.rowid = k.rowid
+            WHERE knowledge_objects_fts.content MATCH ?
+            ORDER BY rank, k.id
+            LIMIT ?;
+            """, [.text(match), .integer(Int64(limit))]).compactMap { $0.uuid(0) }
+        }
+        let cjk = FTSQuerySanitizer.cjkAny(question)
+        guard !cjk.isEmpty, ids.count < limit else { return ids }
+        do {
+            var seen = Set(ids)
+            let rows = try await database.query("""
+            SELECT c.object_id, MIN(chunks_cjk_fts.rank) AS best FROM chunks c
+            JOIN chunks_cjk_fts ON chunks_cjk_fts.rowid = c.rowid
+            WHERE chunks_cjk_fts.grams MATCH ? AND c.review_status IS NULL AND c.superseded_by_run IS NULL
+            GROUP BY c.object_id ORDER BY best, c.object_id LIMIT ?;
+            """, [.text(cjk), .integer(Int64(limit))])
+            for id in rows.compactMap({ $0.uuid(0) }) where seen.insert(id).inserted && ids.count < limit { ids.append(id) }
+        } catch {
+            KalsmritikoshLog.storage.error("CJK document ranking failed; the full-text ranking stands: \(error.localizedDescription, privacy: .public)")
+        }
+        return ids
     }
 
     /// Resolve a batch of object IDs to their source file's last-path

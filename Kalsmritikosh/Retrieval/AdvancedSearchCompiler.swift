@@ -52,6 +52,11 @@ public nonisolated struct CompiledSearch: Sendable, Equatable {
     public let issues: [String]
     /// Plain description of what will be searched.
     public let summary: String
+    /// Release list A7 (2026-12-22) — set only when a search term holds Chinese, Japanese, Korean or Thai characters: the
+    /// expression as a sequence of pieces — "AND", "OR", "NOT", "(", ")", or an operand "fts\u{1}<FTS5 expression>" /
+    /// "cjk\u{1}<CJK-index expression>". Such a word inside a sentence is not a token of the ordinary index, so each
+    /// operand is matched in its own index and the operators are applied in SQL (`ChunksRepository.advancedFragment`).
+    public var booleanPieces: [String]? = nil
     public var isEmpty: Bool { ftsExpression == nil && filters.isEmpty }
 }
 
@@ -108,6 +113,13 @@ public nonisolated enum AdvancedSearchCompiler {
         var pendingNear: Int?
 
         func emitOperand(_ fts: String, _ text: String) {
+            // A7 — NEAR cannot join a Chinese, Japanese, Korean or Thai word (the two indexes hold different tokens): both
+            // words are required instead, and the person is told.
+            if let n = pendingNear, let prev = out.last, hasCJK(prev) || hasCJK(fts) {
+                issues.append("NEAR/\(n) with Chinese, Japanese, Korean or Thai words is searched as both words anywhere in the passage")
+                pendingNear = nil
+                pendingBinary = "AND"
+            }
             if let n = pendingNear, let prev = out.popLast() {
                 out.append("NEAR(\(prev) \(fts), \(n))")
                 described.append("within \(n) words of \(text)")
@@ -217,8 +229,35 @@ public nonisolated enum AdvancedSearchCompiler {
         // Strip a trailing operator left by recovery.
         while let last = out.last, ["AND", "OR", "NOT", "("].contains(last) { out.removeLast() }
         let fts = out.isEmpty ? nil : out.joined(separator: " ")
-        return CompiledSearch(ftsExpression: fts, filters: filters, issues: issues,
-                              summary: described.isEmpty ? "" : "Searching for " + described.joined(separator: " "))
+        var compiled = CompiledSearch(ftsExpression: fts, filters: filters, issues: issues,
+                                      summary: described.isEmpty ? "" : "Searching for " + described.joined(separator: " "))
+        if out.contains(where: hasCJK) { compiled.booleanPieces = booleanPieces(out) }
+        return compiled
+    }
+
+    // MARK: - A7: Chinese, Japanese, Korean and Thai terms (2026-12-22)
+
+    static func hasCJK(_ s: String) -> Bool { !CJKSearchGrams.runs(s).isEmpty }
+
+    static let pieceSeparator: Character = "\u{1}"
+
+    /// The compiled tokens as pieces: operators and brackets as they are; each operand matched in the index that holds
+    /// its words — a term with such characters in the CJK index (its runs as phrases) and, when it also has other words,
+    /// those in the ordinary index too; any other operand (a word, a prefix, a phrase, a NEAR group) as written.
+    static func booleanPieces(_ tokens: [String]) -> [String] {
+        tokens.map { t in
+            if ["AND", "OR", "NOT", "(", ")"].contains(t) { return t }
+            guard hasCJK(t) else { return "fts\(pieceSeparator)\(t)" }
+            var term = t
+            if term.hasSuffix("*") { term.removeLast() }
+            if term.hasPrefix("\""), term.hasSuffix("\""), term.count >= 2 { term = String(term.dropFirst().dropLast()) }
+            term = term.replacingOccurrences(of: "\"\"", with: "\"")
+            let cjk = FTSQuerySanitizer.cjkPhrase(term)
+            let others = String(String.UnicodeScalarView(term.unicodeScalars.map { CJKSearchGrams.isRunScalar($0) ? " " : $0 }))
+                .split { !$0.isLetter && !$0.isNumber }.map { quote(String($0)) }
+            return others.isEmpty ? "cjk\(pieceSeparator)\(cjk)"
+                                  : "both\(pieceSeparator)\(cjk)\(pieceSeparator)\(others.joined(separator: " AND "))"
+        }
     }
 
     // MARK: - Tokenizer

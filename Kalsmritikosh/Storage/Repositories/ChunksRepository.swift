@@ -474,7 +474,7 @@ public actor ChunksRepository {
         FROM chunks c
         """ + fragment
         var binds = filterBinds
-        sql += compiled.ftsExpression != nil ? "\nORDER BY rank" : "\nORDER BY f.modified_at DESC"
+        sql += compiled.ftsExpression != nil && compiled.booleanPieces == nil ? "\nORDER BY rank" : "\nORDER BY f.modified_at DESC"
         sql += "\nLIMIT ?;"
         binds.append(.integer(Int64(limit)))
         let rows = try await database.query(sql, binds)
@@ -498,10 +498,30 @@ public actor ChunksRepository {
     nonisolated static func advancedFragment(_ compiled: CompiledSearch) -> (String, [SQLValue]) {
         var sql = ""
         var binds: [SQLValue] = []
-        if compiled.ftsExpression != nil { sql += "\nJOIN chunks_fts ON chunks_fts.rowid = c.rowid" }
+        let pieces = compiled.booleanPieces
+        if compiled.ftsExpression != nil, pieces == nil { sql += "\nJOIN chunks_fts ON chunks_fts.rowid = c.rowid" }
         sql += "\nJOIN knowledge_objects ko ON ko.id = c.object_id\nJOIN files f ON f.id = ko.file_id"
         sql += "\nWHERE c.review_status IS NULL AND c.superseded_by_run IS NULL"
-        if let fts = compiled.ftsExpression {
+        if let pieces {
+            // A7 — Chinese, Japanese, Korean or Thai terms: each operand in its own index, the operators in SQL (FTS5's
+            // binary NOT is "and not"). Every expression is a bound value; the pieces' operators are the compiler's own.
+            let fts = "c.rowid IN (SELECT rowid FROM chunks_fts WHERE chunks_fts.text MATCH ?)"
+            let cjk = "c.rowid IN (SELECT rowid FROM chunks_cjk_fts WHERE chunks_cjk_fts.grams MATCH ?)"
+            var parts: [String] = []
+            for piece in pieces {
+                let fields = piece.split(separator: AdvancedSearchCompiler.pieceSeparator, omittingEmptySubsequences: false).map(String.init)
+                switch fields[0] {
+                case "AND", "OR", "(", ")": parts.append(fields[0])
+                case "NOT": parts.append("AND NOT")
+                case "fts" where fields.count == 2: parts.append(fts); binds.append(.text(fields[1]))
+                case "cjk" where fields.count == 2: parts.append(cjk); binds.append(.text(fields[1]))
+                case "both" where fields.count == 3:
+                    parts.append("(\(cjk) AND \(fts))"); binds.append(.text(fields[1])); binds.append(.text(fields[2]))
+                default: continue
+                }
+            }
+            if !parts.isEmpty { sql += " AND (" + parts.joined(separator: " ") + ")" }
+        } else if let fts = compiled.ftsExpression {
             sql += " AND chunks_fts.text MATCH ?"
             binds.append(.text(fts))
         }
@@ -582,16 +602,28 @@ public actor ChunksRepository {
     public func searchDocumentFTS(_ query: String, documentLimit: Int = 8,
                                   chunksPerDocument: Int = 4) async throws -> [Chunk] {
         let match = FTSQuerySanitizer.sanitize(query)
-        guard !match.isEmpty else { return [] }
-        let docs = try await database.query("""
-        SELECT k.id
-        FROM knowledge_objects k
-        JOIN knowledge_objects_fts ON knowledge_objects_fts.rowid = k.rowid
-        WHERE knowledge_objects_fts.content MATCH ?
-        ORDER BY rank
-        LIMIT ?;
-        """, [.text(match), .integer(Int64(documentLimit))])
-        let ids = docs.compactMap { $0.uuid(0) }
+        var ids: [UUID] = []
+        if !match.isEmpty {
+            ids = try await database.query("""
+            SELECT k.id
+            FROM knowledge_objects k
+            JOIN knowledge_objects_fts ON knowledge_objects_fts.rowid = k.rowid
+            WHERE knowledge_objects_fts.content MATCH ?
+            ORDER BY rank
+            LIMIT ?;
+            """, [.text(match), .integer(Int64(documentLimit))]).compactMap { $0.uuid(0) }
+        }
+        // Release list A7 (2026-12-22): a Chinese, Japanese, Korean or Thai word inside a sentence is not a token of the
+        // whole-document index; the documents the CJK index (v239) finds it in follow.
+        let cjk = FTSQuerySanitizer.cjkAny(query)
+        if !cjk.isEmpty, ids.count < documentLimit {
+            var seen = Set(ids)
+            for r in await cjkRows(cjk, limit: documentLimit * 8, versions: nil) {
+                guard let id = r.uuid(1), seen.insert(id).inserted else { continue }
+                ids.append(id)
+                if ids.count == documentLimit { break }
+            }
+        }
         guard !ids.isEmpty else { return [] }
 
         var out: [Chunk] = []
