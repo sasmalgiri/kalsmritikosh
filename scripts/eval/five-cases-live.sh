@@ -100,26 +100,26 @@ ask_one() {   # ask_one <id> <question> <file>: type into the open Ask sheet, wa
 # in "Scan readings to check" (scans, photos, handwriting, recordings) is approved AS READ, unedited, so a misreading flows
 # into the answers and is measured there. The reading each approval took is written to $OUT/<id>/readings.txt.
 review_all() {   # review_all <id>
-  local id="$1" log="$OUT/$1/readings.txt" i n=0 last="" now
-  click_id case.scanReadings.reviewNext || { case_view "Case sections" >/dev/null 2>&1; sleep 3; click_id case.scanReadings.reviewNext; } \
-    || { echo "  (no reading to review)"; echo "- review: no reading to review" >> "$OUT/$id/answers.md"; return 0; }
-  sleep 4
-  for i in $(seq 1 40); do
-    # Every reading has the same title, so the end of the list is when "next" leaves the whole screen unchanged.
-    now=$(sheet_texts | grep -v "AXBusyIndicator\|AXProgressIndicator" | md5)
-    [ "$now" = "$last" ] && break
-    last="$now"
-    { echo "=== reading $i"; sheet_texts | grep "^AXStaticText\|scanReview.editor\|scanReview.risk" | cut -d'|' -f3,4 | grep -v "^|$" | head -14; echo; } >> "$log"
+  local id="$1" log="$OUT/$1/readings.txt" i n=0 page last="" seen=""
+  case_view "Case sections" >/dev/null 2>&1; sleep 3
+  for i in $(seq 1 30); do
+    # "Review next" opens the first reading still waiting; approve it as read, close, and go again until none waits
+    # (inside the review screen "Next page" did not lead to the next waiting reading after an approval).
+    click_id case.scanReadings.refresh; sleep 2
+    click_id case.scanReadings.reviewNext || break
+    sleep 4
+    page=$(sheet_texts | grep "scanReview.page" | cut -d'|' -f4 | head -1)
+    sheet_texts | grep -q "|0 waiting|" && { click_id scanReview.close || keycode 53 1; sleep 2; break; }
+    [ "$page" = "$last" ] && { echo "  (still waiting after approval: $page)"; echo "    not approved: $page" >> "$log"; click_id scanReview.close || keycode 53 1; sleep 2; break; }
+    last="$page"
+    { echo "=== $page"; sheet_texts | grep "scanReview.risk\|^AXTextArea" | cut -d'|' -f4 | cut -c1-1500; echo; } >> "$log"
     sheet_texts | grep "scanReview.confirm" | grep -q "|1|" || click_id scanReview.confirm; sleep 1
-    click_id scanReview.approve && { n=$((n+1)); sleep 4; }
-    sheet_texts | grep -q "approval not saved\|Unresolved marks" && echo "  (not approved: reading $i)" && echo "    not approved (marks or error)" >> "$log"
-    click_id scanReview.next; sleep 3
-    last=$(sheet_texts | grep -v "AXBusyIndicator\|AXProgressIndicator" | md5)
-    [ "$last" = "$now" ] && break
-    last=""
+    click_id scanReview.approve && sleep 4
+    if sheet_texts | grep -q "Approved — this page"; then n=$((n+1)); seen="$seen$page; "; else
+      echo "    not approved: $(sheet_texts | grep -i 'unresolved\|not saved\|error' | cut -d'|' -f4 | head -2 | tr '\n' ' ')" >> "$log"; fi
+    click_id scanReview.close || keycode 53 1; sleep 2
   done
-  click_id scanReview.close || keycode 53 1; sleep 2
-  echo "- review: $n of $i readings approved as read" >> "$OUT/$id/answers.md"
+  echo "- review: $n readings approved as read ($seen)" >> "$OUT/$id/answers.md"
   case_view "Case map" >/dev/null 2>&1; sleep 2
 }
 
