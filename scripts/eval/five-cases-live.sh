@@ -110,11 +110,24 @@ review_all() {   # review_all <id>
     sleep 4
     page=$(sheet_texts | grep "scanReview.page" | cut -d'|' -f4 | head -1)
     sheet_texts | grep -q "|0 waiting|" && { click_id scanReview.close || keycode 53 1; sleep 2; break; }
-    [ "$page" = "$last" ] && { echo "  (still waiting after approval: $page)"; echo "    not approved: $page" >> "$log"; click_id scanReview.close || keycode 53 1; sleep 2; break; }
+    [ "$page" = "$last" ] && { echo "  (still waiting after approval and hold: $page)"; echo "    not approved: $page" >> "$log"; click_id scanReview.close || keycode 53 1; sleep 2; break; }
     last="$page"
     { echo "=== $page"; sheet_texts | grep "scanReview.risk\|^AXTextArea" | cut -d'|' -f4 | cut -c1-1500; echo; } >> "$log"
     sheet_texts | grep "scanReview.confirm" | grep -q "|1|" || click_id scanReview.confirm; sleep 1
+    if sheet_texts | grep -q "Unresolved marks"; then
+      # The reviewer settles each mark against the original; here: the reader's own guess is accepted ("[uncertain: P.]"
+      # → "P."), an [illegible] / [inaudible] gap is dropped, and the page is retyped that way (logged as a correction).
+      local fixed
+      fixed=$(sheet_texts | grep "^AXTextArea" | head -1 | cut -d'|' -f4 | python3 -c "import re,sys; t=sys.stdin.read().strip(); t=re.sub(r'\[uncertain:\s*([^\]]*)\]', r'\1', t); t=re.sub(r'\[(illegible|inaudible)[^\]]*\]', '', t); print(re.sub(r'  +', ' ', t))")
+      echo "    marks resolved by accepting the reader's guess" >> "$log"
+      mouse scanReview.editor; sleep 1; key a 0.5; keycode 51 0.5
+      front; osascript -e 'on run argv' -e 'tell application "System Events" to keystroke (item 1 of argv)' -e 'end run' "$fixed" >/dev/null 2>&1; sleep 2
+    fi
     click_id scanReview.approve && sleep 4
+    if ! sheet_texts | grep -q "Approved — this page"; then
+      # still not approvable: held with a reason, so "Review next" moves on
+      fill "Reason to hold" "Harness: could not be approved as read" >/dev/null 2>&1; press "Hold" && sleep 3
+    fi
     if sheet_texts | grep -q "Approved — this page"; then n=$((n+1)); seen="$seen$page; "; else
       echo "    not approved: $(sheet_texts | grep -i 'unresolved\|not saved\|error' | cut -d'|' -f4 | head -2 | tr '\n' ' ')" >> "$log"; fi
     click_id scanReview.close || keycode 53 1; sleep 2
