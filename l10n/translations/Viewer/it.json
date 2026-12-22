@@ -210,6 +210,7 @@
  "quote.verified": "Citato da questa versione del documento",
  "quote.yourNote": "La Sua nota (facoltativa)",
  "reason.awaitingReview": "Una trascrizione attende la tua verifica rispetto alla fonte; non è testo del caso finché non la approvi.",
+ "reason.formulaResultsNotSaved": "Il foglio è stato letto, ma alcuni risultati delle formule non sono salvati nel file, quindi i loro valori non sono stati letti; aprilo in un’app per fogli di calcolo per vederli.",
  "reason.locked": "Il PDF è bloccato da una password. Chiedi una copia sbloccata, oppure digita ciò che contiene.",
  "reason.needsMac": "Un video viene letto sul Mac. Su questo dispositivo, digita ciò che dice con il relativo intervallo di tempo.",
  "reason.picturesNotRead": "Il testo del file è stato letto. Le immagini al suo interno sono state elencate ma non lette; guardale nell’originale o digita ciò che riportano.",

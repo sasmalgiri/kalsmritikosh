@@ -210,6 +210,7 @@
  "quote.verified": "Zitiert aus dieser Version des Dokuments",
  "quote.yourNote": "Ihre Notiz (optional)",
  "reason.awaitingReview": "Eine Transkription wartet auf Ihre Prüfung anhand der Quelle; sie ist erst Falltext, wenn Sie sie genehmigen.",
+ "reason.formulaResultsNotSaved": "Die Tabelle wurde gelesen, aber einige Formelergebnisse sind nicht in der Datei gespeichert, daher wurden ihre Werte nicht gelesen; öffnen Sie sie in einer Tabellen-App, um sie zu sehen.",
  "reason.locked": "Das PDF ist mit einem Passwort gesperrt. Bitten Sie um eine entsperrte Kopie oder tippen Sie ab, was darin steht.",
  "reason.needsMac": "Ein Video wird auf dem Mac gelesen. Auf diesem Gerät können Sie mit Zeitbereich abtippen, was gesagt wird.",
  "reason.picturesNotRead": "Der Text der Datei wurde gelesen. Die Bilder darin wurden aufgelistet, aber nicht gelesen; sehen Sie sie sich im Original an oder tippen Sie ab, was darauf steht.",

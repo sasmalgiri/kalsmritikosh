@@ -210,6 +210,7 @@
  "quote.verified": "引用自此版本的文件",
  "quote.yourNote": "您的筆記（選填）",
  "reason.awaitingReview": "一份謄錄正等待您對照來源核對；在您核准之前，它不是案件文字。",
+ "reason.formulaResultsNotSaved": "已讀取該試算表，但部分公式結果未儲存在檔案中，因此未讀取到這些值；請在試算表 App 中開啟以查看。",
  "reason.locked": "該 PDF 已用密碼鎖定。請索取未鎖定的副本，或輸入其中的內容。",
  "reason.needsMac": "影片在 Mac 上讀取。在此裝置上，請輸入其內容及時間範圍。",
  "reason.picturesNotRead": "已讀取檔案的文字。其中的圖片已列出但未讀取；請在原件中查看，或輸入其內容。",

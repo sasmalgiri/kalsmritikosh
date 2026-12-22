@@ -145949,10 +145949,70 @@
       "comment" : "iPhone/iPad companion (Investigations Made Easy viewer). Keep %1$@-style placeholders and the ▸ menu paths as given.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Tabelle wurde gelesen, aber einige Formelergebnisse sind nicht in der Datei gespeichert, daher wurden ihre Werte nicht gelesen; öffnen Sie sie in einer Tabellen-App, um sie zu sehen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The sheet was read, but some formula results are not saved in the file, so their values were not read; open it in a spreadsheet app to see them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se leyó la hoja, pero algunos resultados de fórmulas no están guardados en el archivo, así que sus valores no se leyeron; ábrala en una aplicación de hojas de cálculo para verlos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La feuille a été lue, mais certains résultats de formules ne sont pas enregistrés dans le fichier ; leurs valeurs n’ont donc pas été lues. Ouvrez-la dans une app de tableur pour les voir."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "शीट पढ़ी गई, लेकिन कुछ फ़ॉर्मूलों के परिणाम फ़ाइल में सहेजे नहीं गए हैं, इसलिए उनके मान नहीं पढ़े गए; उन्हें देखने के लिए इसे किसी स्प्रेडशीट ऐप में खोलें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Il foglio è stato letto, ma alcuni risultati delle formule non sono salvati nel file, quindi i loro valori non sono stati letti; aprilo in un’app per fogli di calcolo per vederli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "シートは読み取りましたが、一部の数式の結果がファイルに保存されていないため、その値は読み取れませんでした。表計算アプリで開いて確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "시트를 읽었지만 일부 수식 결과가 파일에 저장되어 있지 않아 해당 값을 읽지 못했습니다. 스프레드시트 앱에서 열어 확인하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A planilha foi lida, mas alguns resultados de fórmulas não estão salvos no arquivo, então seus valores não foram lidos; abra-a em um app de planilhas para vê-los."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已读取该表格，但部分公式结果未保存在文件中，因此未读取到这些值；请在电子表格应用中打开以查看。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已讀取該試算表，但部分公式結果未儲存在檔案中，因此未讀取到這些值；請在試算表 App 中開啟以查看。"
           }
         }
       }

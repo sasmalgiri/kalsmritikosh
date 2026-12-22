@@ -210,6 +210,7 @@
  "quote.verified": "引自此版本文档",
  "quote.yourNote": "您的笔记（可选）",
  "reason.awaitingReview": "一份誊录正等待您对照来源核对；在您批准之前，它不是案件文本。",
+ "reason.formulaResultsNotSaved": "已读取该表格，但部分公式结果未保存在文件中，因此未读取到这些值；请在电子表格应用中打开以查看。",
  "reason.locked": "该 PDF 已用密码锁定。请索取未锁定的副本，或输入其中的内容。",
  "reason.needsMac": "视频在 Mac 上读取。在此设备上，请输入其内容及时间范围。",
  "reason.picturesNotRead": "已读取文件的文本。其中的图片已列出但未读取；请在原件中查看，或输入其内容。",
