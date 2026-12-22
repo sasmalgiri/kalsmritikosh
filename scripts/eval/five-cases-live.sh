@@ -38,7 +38,12 @@ if [ ${#CASES[@]} -eq 0 ]; then
 fi
 [ -s "$Q" ] || { echo "FAIL $Q missing"; exit 2; }
 
+# 2026-12-22: the Mac locked mid-run and the harness typed into the lock screen's password field. Never type while the
+# screen is locked: wait (the run keeps the display awake with caffeinate, so this is the person locking it).
+screen_locked() { ioreg -n Root -d1 -a 2>/dev/null | grep -A1 CGSSessionScreenIsLocked | grep -q "<true/>"; }
+wait_unlocked() { local w=0; while screen_locked; do [ "$w" = 0 ] && echo "  (screen locked — waiting)"; w=1; sleep 30; done; }
 launch_live() {
+  wait_unlocked
   quit_app
   local k; k=$(read_key)
   open -n --env KALS_WALK_OWN_KEY="$k" "$APP" --args --ui-test --acceptance-case --ui-walk-simulated-plan=aiIncluded --ui-walk-own-key-from-env
@@ -65,6 +70,7 @@ ask_one() {   # ask_one <id> <question> <file>: type into the open Ask sheet, wa
   # ignored while the app is busy) and the next question was appended to it. So: wait until the sheet is idle, clear the
   # field, type, and press Return again if the field still holds the question.
   while sheet_busy && [ "$t" -lt 720 ]; do sleep 5; t=$((t+5)); done
+  wait_unlocked
   before=$(sheet_texts | grep -c "ask.answer.copy")
   focus_id ask.question || true
   front; osascript -e 'tell application "System Events" to keystroke "a" using command down' >/dev/null 2>&1; keycode 51 0.3
@@ -94,25 +100,26 @@ ask_one() {   # ask_one <id> <question> <file>: type into the open Ask sheet, wa
 # in "Scan readings to check" (scans, photos, handwriting, recordings) is approved AS READ, unedited, so a misreading flows
 # into the answers and is measured there. The reading each approval took is written to $OUT/<id>/readings.txt.
 review_all() {   # review_all <id>
-  local id="$1" log="$OUT/$1/readings.txt" i last="" title
-  case_view "Case sections" >/dev/null 2>&1; sleep 2
-  click_id case.scanReadings.refresh; sleep 4
-  echo "- waiting before review: $(texts | grep 'case.scanReadings.count' | cut -d'|' -f3 | head -1)" >> "$OUT/$id/answers.md"
-  click_id case.scanReadings.reviewNext || { echo "  (no reading to review)"; return 0; }
+  local id="$1" log="$OUT/$1/readings.txt" i n=0 last="" now
+  click_id case.scanReadings.reviewNext || { case_view "Case sections" >/dev/null 2>&1; sleep 3; click_id case.scanReadings.reviewNext; } \
+    || { echo "  (no reading to review)"; echo "- review: no reading to review" >> "$OUT/$id/answers.md"; return 0; }
   sleep 4
   for i in $(seq 1 40); do
-    title=$(sheet_texts | grep "scanReview.readingTitle\|scanReview.page" | cut -d'|' -f3,4 | tr '\n' ' ')
-    [ -n "$last" ] && [ "$title" = "$last" ] && break
-    last="$title"
-    { echo "=== $title"; sheet_texts | grep "scanReview.editor\|scanReview.risk" | cut -d'|' -f3,4; echo; } >> "$log"
+    # Every reading has the same title, so the end of the list is when "next" leaves the whole screen unchanged.
+    now=$(sheet_texts | grep -v "AXBusyIndicator\|AXProgressIndicator" | md5)
+    [ "$now" = "$last" ] && break
+    last="$now"
+    { echo "=== reading $i"; sheet_texts | grep "^AXStaticText\|scanReview.editor\|scanReview.risk" | cut -d'|' -f3,4 | grep -v "^|$" | head -14; echo; } >> "$log"
     sheet_texts | grep "scanReview.confirm" | grep -q "|1|" || click_id scanReview.confirm; sleep 1
-    if click_id scanReview.approve; then sleep 4; fi
-    sheet_texts | grep -q "approval not saved\|could not" && echo "  (approval refused: $title)"
+    click_id scanReview.approve && { n=$((n+1)); sleep 4; }
+    sheet_texts | grep -q "approval not saved\|Unresolved marks" && echo "  (not approved: reading $i)" && echo "    not approved (marks or error)" >> "$log"
     click_id scanReview.next; sleep 3
+    last=$(sheet_texts | grep -v "AXBusyIndicator\|AXProgressIndicator" | md5)
+    [ "$last" = "$now" ] && break
+    last=""
   done
   click_id scanReview.close || keycode 53 1; sleep 2
-  click_id case.scanReadings.refresh; sleep 3
-  echo "- after review: $(texts | grep 'case.scanReadings.count' | cut -d'|' -f3 | head -1) ($i readings gone through)" >> "$OUT/$id/answers.md"
+  echo "- review: $n of $i readings approved as read" >> "$OUT/$id/answers.md"
   case_view "Case map" >/dev/null 2>&1; sleep 2
 }
 
