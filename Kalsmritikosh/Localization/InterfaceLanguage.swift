@@ -66,6 +66,10 @@ public nonisolated enum AppLanguage: String, CaseIterable, Sendable, Identifiabl
 
     public var locale: Locale { Locale(identifier: rawValue) }
 
+    /// The interface variants offered in this release: all eleven when `InterfaceLanguage.otherLanguagesOn`, otherwise
+    /// English alone (owner 2026-12-22). Every chooser and report-language picker lists these.
+    public static var offered: [AppLanguage] { InterfaceLanguage.otherLanguagesOn ? allCases : [.en] }
+
     /// The interface variant a system language identifier resolves to ("de-CH" → German, "zh-Hant-HK" → Traditional
     /// Chinese, "pt-PT" → none: only Brazilian Portuguese is offered), using Foundation's own matching.
     public static func matching(_ identifier: String) -> AppLanguage? {
@@ -83,6 +87,31 @@ public nonisolated enum AppLanguage: String, CaseIterable, Sendable, Identifiabl
 
 /// The person's interface language (user level).
 public nonisolated enum InterfaceLanguage {
+    /// Owner 2026-12-22: "let go for english only for this release … dont remove them, just off them so in future we can on
+    /// them". OFF: the app (Mac, iPhone, iPad) shows English whatever the device's language, the language chooser is
+    /// hidden and report pickers offer English; the ten translations stay in the catalogues, kept complete, untouched.
+    /// Turning this on restores the eleven-language interface of 2026-12-10 exactly (a release decision, not a setting).
+    public static let otherLanguagesOn = false
+
+    /// Set by `applyReleaseLanguage` when it forced English, so turning the languages on later releases only what it set.
+    static let forcedEnglishKey = "kalsmritikosh.interface.englishForcedByRelease"
+
+    /// Called first thing at launch (before any text is looked up): with the other languages off, the app's own
+    /// `AppleLanguages` is English, so Foundation, SwiftUI and AppKit all speak English; turned on again, an English that
+    /// this switch forced is released (a person's own earlier choice is left as it was).
+    public static func applyReleaseLanguage(_ d: UserDefaults = .standard) {
+        if otherLanguagesOn {
+            guard d.bool(forKey: forcedEnglishKey) else { return }
+            d.removeObject(forKey: appleLanguagesKey)
+            d.removeObject(forKey: forcedEnglishKey)
+            return
+        }
+        guard d.bool(forKey: forcedEnglishKey) == false || d.stringArray(forKey: appleLanguagesKey) != ["en"] else { return }
+        d.set(["en"], forKey: appleLanguagesKey)
+        d.set(true, forKey: forcedEnglishKey)
+        KalsmritikoshLog.app.notice("Interface language: English only in this release (other languages off)")
+    }
+
     /// The app's own record of the choice: an `AppLanguage` raw value, or `system`. `AppleLanguages` is the mechanism;
     /// this key is the record (in a test host's injected store `AppleLanguages` is also visible from the global domain,
     /// so it cannot tell "not chosen" apart).
@@ -116,12 +145,16 @@ public nonisolated enum InterfaceLanguage {
 
     /// The language the interface shows now (the bundle's resolved localization).
     public static var running: AppLanguage {
-        Bundle.main.preferredLocalizations.first.flatMap(AppLanguage.matching) ?? .en
+        guard otherLanguagesOn else { return .en }
+        return Bundle.main.preferredLocalizations.first.flatMap(AppLanguage.matching) ?? .en
     }
 
     /// The language the app will start in next time.
-    public static func atNextLaunch(_ d: UserDefaults = AppDefaults.store, system: [String] = systemLanguages) -> AppLanguage {
-        chosen(d) ?? systemResolved(system)
+    /// `languagesOn`: the release switch (a test of the kept eleven-language machinery passes true).
+    public static func atNextLaunch(_ d: UserDefaults = AppDefaults.store, system: [String] = systemLanguages,
+                                    languagesOn: Bool = otherLanguagesOn) -> AppLanguage {
+        guard languagesOn else { return .en }
+        return chosen(d) ?? systemResolved(system)
     }
 
     /// The variant "Same as this Mac" gives: the first of the Mac's preferred languages the app offers, else English.
@@ -141,8 +174,9 @@ public nonisolated enum InterfaceLanguage {
     // MARK: CS5 — export language (the output dialog's default)
 
     /// The person's preferred export language; nil = the same as the interface. A particular export records its own.
-    public static func exportLanguage(_ d: UserDefaults = AppDefaults.store) -> AppLanguage? {
-        d.string(forKey: exportLanguageKey).flatMap(AppLanguage.init(rawValue:))
+    /// `offered`: the languages this release offers (a test of the kept machinery passes all eleven).
+    public static func exportLanguage(_ d: UserDefaults = AppDefaults.store, offered: [AppLanguage] = AppLanguage.offered) -> AppLanguage? {
+        d.string(forKey: exportLanguageKey).flatMap(AppLanguage.init(rawValue:)).flatMap { offered.contains($0) ? $0 : nil }
     }
 
     public static func setExportLanguage(_ language: AppLanguage?, _ d: UserDefaults = AppDefaults.store) {
@@ -159,7 +193,7 @@ public nonisolated enum L10n {
 
     /// The bundle every `String(localized:…, bundle: L10n.bundle)` and table lookup reads.
     public static var bundle: Bundle {
-        guard let lang = overrideLanguage else { return .main }
+        guard let lang = overrideLanguage else { return InterfaceLanguage.otherLanguagesOn ? .main : englishBundle }
         return languageBundle(lang) ?? .main
     }
 

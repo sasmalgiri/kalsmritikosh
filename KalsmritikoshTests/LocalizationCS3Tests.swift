@@ -260,6 +260,7 @@ struct InterfaceLanguageTests {
         #expect(InterfaceLanguage.systemResolved(["nl-NL", "de-AT", "en"]) == .de && InterfaceLanguage.systemResolved(["sv"]) == .en)
     }
 
+    /// The eleven-language machinery is kept, off, in this release (owner 2026-12-22): run as if the languages were on.
     @Test("The choice is stored at user level through AppleLanguages; Same as this Mac removes it; country and profession are untouched")
     func storedAtUserLevel() {
         let d = Self.suite()
@@ -268,16 +269,17 @@ struct InterfaceLanguageTests {
         #expect(InterfaceLanguage.chosen(d) == nil)
         InterfaceLanguage.choose(.fr, d)
         #expect(InterfaceLanguage.chosen(d) == .fr && d.stringArray(forKey: InterfaceLanguage.appleLanguagesKey) == ["fr"])
-        #expect(InterfaceLanguage.atNextLaunch(d, system: ["hi-IN"]) == .fr)
+        #expect(InterfaceLanguage.atNextLaunch(d, system: ["hi-IN"], languagesOn: true) == .fr)
         #expect(d.string(forKey: WorkingCountry.key) == "IN" && WorkProfile.persona(d) == .lawyer, "language is independent of country and profession")
         InterfaceLanguage.choose(nil, d)
         #expect(InterfaceLanguage.chosen(d) == nil && d.string(forKey: InterfaceLanguage.choiceKey) == InterfaceLanguage.systemChoice)
         #expect(d.persistentDomain(forName: "x") == nil)
-        #expect(InterfaceLanguage.atNextLaunch(d, system: ["ja-JP"]) == .ja)
+        #expect(InterfaceLanguage.atNextLaunch(d, system: ["ja-JP"], languagesOn: true) == .ja)
         // CS5 hook — stored only.
         #expect(InterfaceLanguage.exportLanguage(d) == nil)
         InterfaceLanguage.setExportLanguage(.de, d)
-        #expect(InterfaceLanguage.exportLanguage(d) == .de && InterfaceLanguage.chosen(d) == nil, "the export language is its own preference")
+        #expect(InterfaceLanguage.exportLanguage(d, offered: AppLanguage.allCases) == .de && InterfaceLanguage.chosen(d) == nil, "the export language is its own preference")
+        #expect(InterfaceLanguage.exportLanguage(d) == nil, "English only in this release: a stored German export language is not offered")
     }
 
     @Test("The app carries every language's compiled strings; a lookup in each speaks that language, task-locally")

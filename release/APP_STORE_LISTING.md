@@ -42,39 +42,39 @@ Related: privacy answers → `release/APP_PRIVACY_LABEL.md`; products → `relea
 
 ## Description
 
-_Plain text (App Store Connect does not render Markdown). Keep each paragraph on one line here (the claims guard matches fragments line by line). Limit 4,000 characters._
+_Plain text (App Store Connect does not render Markdown). Keep each paragraph on one line here (the claims guard matches fragments line by line). Limit 4,000 characters — 3,910 on 2026-12-22 (it was 4,259, over the limit, before release list A8 tightened it)._
 
 > Investigation documentation made easy.
 >
 > Investigations Made Easy is a private, on-device case file for investigators in HR, compliance, fraud, insurance, law, journalism and research. It organises, finds and documents; every finding is yours to make.
 >
-> Run the whole case: intake, triage, plan, evidence and exhibits, preservation notices, interviews, evidence for and against each allegation, your finding and closure — all in the case log.
+> Run the whole case — intake, plan, evidence and exhibits, interviews, evidence for and against each allegation, your finding and closure — in one case log.
 >
-> Point it at your folders of documents and email. It builds a structured record — people, dates, events, facts — and answers your questions citing the exact source passages; when no passage supports an answer, it says so. Answers can be incomplete or wrong — check the cited source.
+> Point it at your folders of documents and email. It builds a structured record — people, dates, events, facts — and answers your questions citing the exact source passages; when no passage supports an answer, it says so.
 >
-> Ask AI about a case — with your permission, once per case. With an AI plan or your own Anthropic key, Claude can read a whole case. The first time, the app lists which documents would go to Anthropic and which would not (privileged material never does), with the estimated cost; you are asked again when they change. Every AI statement is checked against the exact source line it cites before you see it; what cannot be matched is left out. The investigator decides.
+> Ask AI about a case — with your permission, once per case. With an AI plan or your own Anthropic key, Claude reads a whole case; first the app lists which documents would go to Anthropic (privileged material never does) and the cost. Every AI statement is checked against the exact source line it cites; what cannot be matched is left out.
 >
 > Private by design. The app itself has no network access, and the knowledge base is encrypted on disk. No account, no sign-in, no analytics. With AI, only the documents of a case you allow go to Anthropic (recordings are transcribed on your Mac); without AI, nothing leaves your Mac.
 >
-> • Built for AI. Without AI the app still takes documents in, searches them and makes cited PDF/Word/CSV reports, but it does not read what they mean — conflicts in sentences, clauses and answers need AI.
+> • Built for AI. Without AI it still takes documents in, searches them and makes cited PDF/Word/CSV reports, but does not read what they mean — conflicts in sentences, clauses and answers need AI.
 > • Documents, email (including Outlook MSG and PST), chat exports, Cellebrite reports, scans and recordings
 > • Search and ask across everything — answers come with clickable citations
 > • Timelines, contradictions and gaps between documents; follow the money with sources
 > • Optional Online lookups: exchange rates, sanctions, registries, court records
 >
 > Plans (auto-renewing; your storefront's price is shown in the app):
-> • Workbench $4.99/month or $39.99/year — every feature on your Mac, no AI of ours; optional Online AI with your own Anthropic key, billed by Anthropic. Eligible new subscribers can try every Workbench feature free for 14 days (no AI credits), then the Workbench price.
+> • Workbench $4.99/month or $39.99/year — every feature on your Mac; optional Online AI with your own Anthropic key, billed by Anthropic. Eligible new subscribers can try every Workbench feature free for 14 days (no AI credits), then the Workbench price.
 > • AI Included $39/month or $389.99/year — Workbench plus 2,000 AI credits a month.
-> • AI Pro $99/month (6,000 AI credits a month) or $989.99/year (5,400 a month) — Workbench plus larger whole-case reads.
-> • Highest Precision $249/month (15,000 AI credits a month) or $2,489.99/year (13,500 a month) — everything in AI Pro; every answer read a second time by a separate AI reading and every page of PDFs and pictures read as an image. More checks lower the chance of a mistake; they do not make an answer certain.
-> • Pay as you go: AI credit packs of 500 ($9.99) or 2,000 ($34.99) with no subscription. Pack credits never expire. They pay for Online AI questions; adding documents, editing and jobs need Workbench.
-> • 1 credit = US$0.01 of AI cost; each request is charged what it actually cost. A case's first read costs about 1–2 credits per 1,000 words; a question within an hour of the last usually 5–30. No trial on the AI plans or the packs. Where Online AI is not offered, only Workbench is sold.
+> • AI Pro $99/month (6,000 credits a month) or $989.99/year (5,400 a month) — plus larger whole-case reads.
+> • Highest Precision $249/month (15,000 a month) or $2,489.99/year (13,500 a month) — every answer read twice, every page read as an image; more checks, not certainty.
+> • Credit packs of 500 ($9.99) or 2,000 ($34.99), no subscription needed; they never expire and pay for Online AI questions only.
+> • 1 credit = US$0.01 of AI cost; each request is charged what it actually cost. No trial on the AI plans or the packs. Where Online AI is not offered, only Workbench is sold.
 >
 > Payment is charged to your Apple Account. Subscriptions renew automatically unless cancelled at least 24 hours before the period ends; manage or cancel in your Apple Account settings. When a plan ends, your cases stay readable and exportable.
 >
 > AI answers need an AI plan or your own Anthropic key, one setting ("Allow AI to read case documents you permit") and macOS 26 or later.
 >
-> English only in this version; other languages are kept and keyword-searchable, but names and dates in them may be missed.
+> English only in this version; documents in any language are kept and searched. Known limits: Hindi speech is written in Latin letters; Arabic speech needs an Arabic recogniser on the Mac; broken Bengali or Tamil PDF text is flagged, not re-read; handwriting cannot be told from print, so scans wait for a person's check unless Online judged them printed.
 >
 > An investigation aid for adults (18+). It organises and cites your evidence; it does not decide findings, guilt or outcomes — you do. AI output can be incomplete or wrong; verify against the cited originals. Not legal, financial or professional advice.
 >
@@ -186,7 +186,7 @@ do NOT attach the AI plans or packs to the submission and delete steps 3–5 (Gu
 - [x] "Every AI statement is checked against the exact source line it cites" — registered (`asc.ai-checked`, CLAIMS_APP.md);
       it says checked, not "correct".
 - [x] Does not claim every format, legal admissibility, video understanding, a scale number, or a bundled reasoning model.
-- [x] Does not imply AI by default; English only stated.
+- [x] Does not imply AI by default; English only stated (owner 2026-12-22: this release ships English only), and the reading limits (Hindi and Arabic speech, Bengali/Tamil PDFs, handwriting) are stated (release list A8).
 - [x] Does not claim "no network" falsely: default on-device; Online mode, AI plans and own keys are opt-in with a permission sheet.
 - [x] No zero-data-collection claim; the privacy label declares the AI sends and the relay's counts.
 - [x] States each plan's price, period, content, credits, that packs never expire (3.1.1), that only Workbench has a trial, and

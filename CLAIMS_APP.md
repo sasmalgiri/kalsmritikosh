@@ -42,6 +42,7 @@ change — copy and registry move together or not at all.
 | asc.judgement-human | `It organises, finds and documents` | release/APP_STORE_LISTING.md |
 | asc.no-decision | `It organises and cites your evidence` | release/APP_STORE_LISTING.md |
 | asc.english-only | `English only in this version;` | release/APP_STORE_LISTING.md |
+| asc.reading-limits | `Known limits: Hindi speech is written in Latin letters;` | release/APP_STORE_LISTING.md |
 | asc.trial-then-buy | `try every Workbench feature free for 14 days (no AI credits), then the Workbench price` | release/APP_STORE_LISTING.md |
 | asc.encrypted-at-rest | `the knowledge base is encrypted on` | release/APP_STORE_LISTING.md |
 | asc.no-account | `No account, no sign-in, no analytics.` | release/APP_STORE_LISTING.md |
@@ -57,7 +58,8 @@ What each App Store row rests on (R-2, App Review 2.3.1, 2026-10-24). The ids ar
 |---|---|
 | `asc.evidence-only-default` | `EvidenceOnlyRelease.enforced` = `!aiEnabled` with `aiEnabled` absent = off (Kalsmritikosh/Routing/EvidenceOnlyRelease.swift); toggle "Use AI to write answers" (Kalsmritikosh/UI/SettingsView.swift); SHIP_DECISIONS 2026-10-24 (1)–(2). No unit test pins the default (the test host keeps stored behaviour by design). |
 | `asc.judgement-human` / `asc.no-decision` | SHIP_DECISIONS 2026-10-23 (4) and (6); the case report states "judgement stays with the investigator" (test:documentsAndLog in KalsmritikoshTests/CaseFileTests.swift). |
-| `asc.english-only` | SHIP_DECISIONS 2026-10-23 (2). Superseded for the product by SHIP_DECISIONS 2026-12-10 (11 interface variants); the listing sentence stays until the translated interface is reviewed by native professionals and ships (CS3 part B + owner review), then this row is replaced by the published coverage list. |
+| `asc.english-only` | Owner 2026-12-22: this release ships English only — `InterfaceLanguage.otherLanguagesOn` / `ViewerText.otherLanguagesOn` = false force English on the Mac, iPhone and iPad and hide the chooser; the ten translations are kept, off (test:englishOnlyRelease in KalsmritikoshTests/InterfaceLanguageReleaseTests.swift). |
+| `asc.reading-limits` | The limits measured in docs/evidence/format-coverage-2026-12-21/RESULTS.md (Hindi speech in Latin letters, no Arabic transcriber on that Mac, Bengali/Tamil broken layers flagged not re-read) and docs/RELEASE_LIST_2026-12-21.md A5 (handwriting read as print); the A3 rule and test:brokenTextLayer (KalsmritikoshTests/MachineReadingRiskTests.swift). |
 | `asc.trial-then-buy` | Subscription group (owner decisions 2026-11-04: Workbench, AI Included, AI Pro) with Workbench `…edition.monthly` ($4.99, P1M) and `…edition.annual` ($39.99, P1Y), the only plans with a two-week free introductory offer (StoreKit/Kalsmritikosh.storekit); Kalsmritikosh/App/Store/Purchase.swift; test:trialThenPaidThenCancelled (KalsmritikoshTests/PurchaseTests.swift) |
 | `asc.encrypted-at-rest` | test:aKeyedLedgerIsEncryptedOnDisk (KalsmritikoshTests/LedgerEncryptionTests.swift); SHIP_DECISIONS 2026-10-15 (W2-7). |
 | `asc.no-account` | No sign-in or account exists in the app; the AI relay keys counts by the App Store transaction number only (relay/src/store.ts). The privacy label declares that identifier and the AI sends (release/APP_PRIVACY_LABEL.md, 2026-11-04) — the claim is about accounts and analytics, not about collecting nothing; site row `privacy.no-servers` in CLAIMS.md. |

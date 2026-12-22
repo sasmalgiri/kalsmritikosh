@@ -110,6 +110,42 @@ public nonisolated enum HelpRegistry {
     public static let all: [HelpTopic] =
         [getStarted] + tasks + personaRecipes + screens + concepts + caseMapContext + safety + subscription + troubleshooting
 
+    /// CS3 (owner 2026-12-10): the interface language and its limits. Owner 2026-12-22: English only in this release — the
+    /// eleven-language topic returns with `InterfaceLanguage.otherLanguagesOn` (a separate value: one literal per branch
+    /// keeps the type checker fast).
+    static let interfaceLanguageTopic: HelpTopic = InterfaceLanguage.otherLanguagesOn ? interfaceLanguageTopicOn : interfaceLanguageTopicOff
+
+    private static let interfaceLanguageTopicOn = HelpTopic(
+            id: "task-interface-language", kind: .task, title: "The app's language: choose it, and what it does and does not change",
+            summary: "The app's menus, buttons, messages and help can be shown in English, Deutsch, Español, Français, हिन्दी, Italiano, 日本語, 한국어, Português (Brasil), 简体中文 or 繁體中文 — or in the same language as this Mac. The language is yours, not a case's: it never changes a case's country, its procedure, its evidence or a document already issued, and names, case numbers and quotations from your documents are never translated.",
+            steps: [
+                "On the first screen, or later in Settings ▸ Your work, choose a language under “Language”. Each language is listed by its own name. “Same as this Mac” follows the language order set in the Mac's System Settings.",
+                "The new language is used when the app starts again: press “Relaunch now”, or keep working and it applies the next time you open the app. Your cases and documents stay exactly as they are; every change you made is already saved.",
+                "In the ⌘K palette you can type a screen's name in your language or in English, and the official acronyms (SIU, CNR, PDF…) work in every language.",
+                "Your default working country (Settings ▸ Your work ▸ “Where you mostly work”) and each case's professional context are separate from the language: a person in India working in French on an England-and-Wales matter sees French controls and the matter's own procedure."
+            ],
+            notes: ["Translations other than English are machine drafts that no native professional has reviewed; where a translation and the English differ, the English governs. The screens, messages, guided workflows and Help are translated; a few rarely used texts may still show in English, and the body of a general case-file report is written in English (see “Issuing a report”).",
+                    "A report's own language is chosen when it is issued (see “Issuing a report”), separately from the app's language; a report already issued is never rewritten.",
+                    "The language of the app is separate from what the app can read: searching, reading scanned pages, transcribing recordings and AI each support their own languages (see docs/localization/LANGUAGE_SUPPORT.md). Known limits of this Mac's readers: Hindi speech is written in Latin letters; Arabic speech is transcribed only on a Mac that has an Arabic recogniser (otherwise the transcript is flagged as not in the case's language); a Bengali or Tamil PDF whose own text is broken is flagged for a person but not re-read from the page picture (the Mac reads Devanagari pictures, not Bengali or Tamil); and the Mac cannot tell handwriting from print, so a scanned or photographed page waits for a person's check unless Online judged it printed."],
+            controls: ["Language", "Relaunch now"],
+            destination: .settings,
+            keywords: ["language", "translation", "interface language", "display language", "german", "spanish", "french", "hindi", "italian",
+                       "japanese", "korean", "portuguese", "chinese", "relaunch", "same as this mac", "locale"])
+
+    private static let interfaceLanguageTopicOff = HelpTopic(
+            id: "task-interface-language", kind: .task, title: "The app's language: English in this release, and what the app can read",
+            summary: "In this release the app is shown in English only — on the Mac, the iPhone and the iPad, whatever the device's language. The other ten languages (Deutsch, Español, Français, हिन्दी, Italiano, 日本語, 한국어, Português (Brasil), 简体中文, 繁體中文) are kept for a later release. Documents in any language are still kept, searched and read, and names, case numbers and quotations from your documents are never translated.",
+            steps: [
+                "Nothing to set: the app starts in English. Your cases and documents are the same in every language.",
+                "A report's own words (headings, labels, page numbers) are in English in this release; quotations, names and case numbers stay as written in your documents.",
+                "Your default working country (Settings ▸ Your work ▸ “Where you mostly work”) and each case's professional context are separate from the language: a case in India, Germany or Japan reads its scans and recordings in that country's language first."
+            ],
+            notes: ["The language of the app is separate from what the app can read: searching, reading scanned pages, transcribing recordings and AI each support their own languages (see docs/localization/LANGUAGE_SUPPORT.md). Known limits of this Mac's readers: Hindi speech is written in Latin letters; Arabic speech is transcribed only on a Mac that has an Arabic recogniser (otherwise the transcript is flagged as not in the case's language); a Bengali or Tamil PDF whose own text is broken is flagged for a person but not re-read from the page picture (the Mac reads Devanagari pictures, not Bengali or Tamil); and the Mac cannot tell handwriting from print, so a scanned or photographed page waits for a person's check unless Online judged it printed."],
+            controls: [],
+            destination: .settings,
+            keywords: ["language", "english", "translation", "interface language", "display language", "hindi", "arabic", "bengali", "tamil",
+                       "handwriting", "speech", "locale"])
+
     private static let byID: [String: HelpTopic] = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
 
     // MARK: - Get started
@@ -678,23 +714,7 @@ public nonisolated enum HelpRegistry {
             keywords: ["privilege review", "workplace", "allegation", "hearing", "appeal", "tracing schedule", "exception", "pairing", "reversal", "currency", "SIU", "referral",
                        "indicator", "fact-check", "reply", "public copy", "archival", "folio", "shelf mark", "transcription", "genealogy", "research log", "no result",
                        "outstanding search", "dispute", "refund", "acknowledgment", "packet", "enquiry", "contradiction", "request", "withdraw", "reopen"]),
-        // CS3 (owner 2026-12-10): the interface language and its limits.
-        HelpTopic(
-            id: "task-interface-language", kind: .task, title: "The app's language: choose it, and what it does and does not change",
-            summary: "The app's menus, buttons, messages and help can be shown in English, Deutsch, Español, Français, हिन्दी, Italiano, 日本語, 한국어, Português (Brasil), 简体中文 or 繁體中文 — or in the same language as this Mac. The language is yours, not a case's: it never changes a case's country, its procedure, its evidence or a document already issued, and names, case numbers and quotations from your documents are never translated.",
-            steps: [
-                "On the first screen, or later in Settings ▸ Your work, choose a language under “Language”. Each language is listed by its own name. “Same as this Mac” follows the language order set in the Mac's System Settings.",
-                "The new language is used when the app starts again: press “Relaunch now”, or keep working and it applies the next time you open the app. Your cases and documents stay exactly as they are; every change you made is already saved.",
-                "In the ⌘K palette you can type a screen's name in your language or in English, and the official acronyms (SIU, CNR, PDF…) work in every language.",
-                "Your default working country (Settings ▸ Your work ▸ “Where you mostly work”) and each case's professional context are separate from the language: a person in India working in French on an England-and-Wales matter sees French controls and the matter's own procedure."
-            ],
-            notes: ["Translations other than English are drafts until a native professional has reviewed them. In this version the main screens are translated — the window and sidebar, Home, the ⌘K palette, the list of cases, a case's header and context line, the New case sheet, the case map with its toolbar, footer and inspector, onboarding and the permission messages; other screens, the guided workflows, Help and the exported reports are still in English.",
-                    "A report's own language is chosen when it is issued (see “Issuing a report”), separately from the app's language; a report already issued is never rewritten.",
-                    "The language of the app is separate from what the app can read: searching, reading scanned pages, transcribing recordings and AI each support their own languages (see docs/localization/LANGUAGE_SUPPORT.md)."],
-            controls: ["Language", "Relaunch now"],
-            destination: .settings,
-            keywords: ["language", "translation", "interface language", "display language", "german", "spanish", "french", "hindi", "italian",
-                       "japanese", "korean", "portuguese", "chinese", "relaunch", "same as this mac", "locale"]),
+        interfaceLanguageTopic,
         HelpTopic(
             id: "task-workflow-templates", kind: .task, title: "Templates: save a case's way of working and use it again",
             summary: "A template is a way of working without any case in it: the plan's wording, the questions, the tasks with who does them (as a role such as Reviewer) and how many days after the case starts each is due, the automation setting, the map layout and the saved views. Save one from a case, use it for a new case or on an existing one, and keep improving it — every save is a new version and the earlier ones stay.",
@@ -1360,7 +1380,7 @@ public nonisolated enum HelpRegistry {
             (.hypotheses, "Competing Hypotheses — weigh explanations",
              "An Analysis of Competing Hypotheses matrix: evidence rows against hypotheses, each cell consistent, inconsistent or not assessed. Ranks by fewest inconsistencies, says when there is no preference, and cites each cell’s evidence."),
             (.review, "Review — what waits for your decision", "Results, links and documents that need a human decision before they count."),
-            (.transcripts, "Transcripts — recordings as text", "Transcripts made on this Mac (Apple Speech, in this Mac's language where it can, otherwise English): quotable, searchable, and marked as a speech model’s reading, not a certified transcript."),
+            (.transcripts, "Transcripts — recordings as text", "Transcripts made on this Mac (Apple Speech, in the case's language, otherwise this Mac's; Hindi is written in Latin letters, and Arabic only on a Mac that has an Arabic recogniser): quotable, searchable, and marked as a speech model’s reading, not a certified transcript."),
             (.changes, "What Changed — differences between versions", "What a later version of a document, result or account added, removed or changed."),
             (.settings, "Settings — modes, privacy, data and subscription", "System mode, Private/Online, the optional tools (Modules, listed by the task each supports), document reading, Your data (backup, recovery key, erasure), Help & feedback, legal notices and the subscription."),
             (.evidence, "Evidence — add and review documents",

@@ -532,20 +532,15 @@ These screens were drawn and checked off-screen; they have not yet been walked b
 
 Screen: **Cases**.
 
-### The app's language: choose it, and what it does and does not change
+### The app's language: English in this release, and what the app can read
 
-The app's menus, buttons, messages and help can be shown in English, Deutsch, Español, Français, हिन्दी, Italiano, 日本語, 한국어, Português (Brasil), 简体中文 or 繁體中文 — or in the same language as this Mac. The language is yours, not a case's: it never changes a case's country, its procedure, its evidence or a document already issued, and names, case numbers and quotations from your documents are never translated.
+In this release the app is shown in English only — on the Mac, the iPhone and the iPad, whatever the device's language. The other ten languages (Deutsch, Español, Français, हिन्दी, Italiano, 日本語, 한국어, Português (Brasil), 简体中文, 繁體中文) are kept for a later release. Documents in any language are still kept, searched and read, and names, case numbers and quotations from your documents are never translated.
 
-1. On the first screen, or later in Settings ▸ Your work, choose a language under “Language”. Each language is listed by its own name. “Same as this Mac” follows the language order set in the Mac's System Settings.
-2. The new language is used when the app starts again: press “Relaunch now”, or keep working and it applies the next time you open the app. Your cases and documents stay exactly as they are; every change you made is already saved.
-3. In the ⌘K palette you can type a screen's name in your language or in English, and the official acronyms (SIU, CNR, PDF…) work in every language.
-4. Your default working country (Settings ▸ Your work ▸ “Where you mostly work”) and each case's professional context are separate from the language: a person in India working in French on an England-and-Wales matter sees French controls and the matter's own procedure.
+1. Nothing to set: the app starts in English. Your cases and documents are the same in every language.
+2. A report's own words (headings, labels, page numbers) are in English in this release; quotations, names and case numbers stay as written in your documents.
+3. Your default working country (Settings ▸ Your work ▸ “Where you mostly work”) and each case's professional context are separate from the language: a case in India, Germany or Japan reads its scans and recordings in that country's language first.
 
-Translations other than English are drafts until a native professional has reviewed them. In this version the main screens are translated — the window and sidebar, Home, the ⌘K palette, the list of cases, a case's header and context line, the New case sheet, the case map with its toolbar, footer and inspector, onboarding and the permission messages; other screens, the guided workflows, Help and the exported reports are still in English.
-
-A report's own language is chosen when it is issued (see “Issuing a report”), separately from the app's language; a report already issued is never rewritten.
-
-The language of the app is separate from what the app can read: searching, reading scanned pages, transcribing recordings and AI each support their own languages (see docs/localization/LANGUAGE_SUPPORT.md).
+The language of the app is separate from what the app can read: searching, reading scanned pages, transcribing recordings and AI each support their own languages (see docs/localization/LANGUAGE_SUPPORT.md). Known limits of this Mac's readers: Hindi speech is written in Latin letters; Arabic speech is transcribed only on a Mac that has an Arabic recogniser (otherwise the transcript is flagged as not in the case's language); a Bengali or Tamil PDF whose own text is broken is flagged for a person but not re-read from the page picture (the Mac reads Devanagari pictures, not Bengali or Tamil); and the Mac cannot tell handwriting from print, so a scanned or photographed page waits for a person's check unless Online judged it printed.
 
 Screen: **Settings**.
 
@@ -1510,7 +1505,7 @@ Screen: **History**.
 
 ### Sources — what the library knows
 
-Add folders and files here. Text extracts directly from PDF, Word, Excel/CSV, PowerPoint (PPTX), EPUB, email (EML, MBOX, Apple Mail, MSG, PST, NSF), HTML, Markdown, and text. ZIP, RAR and 7z archives are opened and read file by file within safety limits; a password-protected member is named, not read. Images and scans are read by OCR, so accuracy depends on the scan. With “Transcribe audio & video” on (the default), recordings are transcribed on-device while importing (Apple Speech, English). Reading is tuned for English: other languages are kept and keyword-searchable, but names, dates and facts in them may be missed. Every file is hashed, parsed into cited evidence, and indexed; duplicates are detected. Anything unreadable is recorded honestly — never faked.
+Add folders and files here. Text extracts directly from PDF, Word, Excel/CSV, PowerPoint (PPTX), EPUB, email (EML, MBOX, Apple Mail, MSG, PST, NSF), HTML, Markdown, and text. ZIP, RAR and 7z archives are opened and read file by file within safety limits; a password-protected member is named, not read. Images and scans are read by OCR, so accuracy depends on the scan. With “Transcribe audio & video” on (the default), recordings are transcribed on-device while importing (Apple Speech, in the case's language, otherwise this Mac's), and scans are read in the case's language too — see “The app's language” for the known limits (Hindi and Arabic speech, Bengali and Tamil PDFs, handwriting). Without AI, the app's own picking-out of names, dates and facts is tuned for English: in other languages the text is kept and searchable, but they may be missed. Every file is hashed, parsed into cited evidence, and indexed; duplicates are detected. Anything unreadable is recorded honestly — never faked.
 
 Screen: **Sources**.
 
@@ -1618,7 +1613,7 @@ Screen: **Review**.
 
 ### Transcripts — recordings as text
 
-Transcripts made on this Mac (Apple Speech, in this Mac's language where it can, otherwise English): quotable, searchable, and marked as a speech model’s reading, not a certified transcript.
+Transcripts made on this Mac (Apple Speech, in the case's language, otherwise this Mac's; Hindi is written in Latin letters, and Arabic only on a Mac that has an Arabic recogniser): quotable, searchable, and marked as a speech model’s reading, not a certified transcript.
 
 Screen: **Transcripts**.
 
@@ -1904,7 +1899,7 @@ Screen: **Compliance Board**.
 - **Full AI** — Runs the AI over every slice of every document. Deepest, but can take hours on big archives.
 - **Quality costs time** — Deeper analysis takes longer. The app defaults to fast and on-device (Private mode), and lets you opt into more depth.
 - **OCR** — Reads text out of scanned pages and photos. Slower; used automatically for scans and images.
-- **Transcription** — Turns audio and video into text on this Mac (Apple Speech, English). Runs while importing when “Transcribe audio & video” is on in Settings → Modules (the default); with it off, recordings are kept and can be transcribed later in Transcripts. A transcript is what the speech model heard, not a certified record.
+- **Transcription** — Turns audio and video into text on this Mac (Apple Speech, in the case's language, otherwise this Mac's; Hindi comes out in Latin letters, and Arabic only on a Mac that has an Arabic recogniser). Runs while importing when “Transcribe audio & video” is on in Settings → Modules (the default); with it off, recordings are kept and can be transcribed later in Transcripts. A transcript is what the speech model heard, not a certified record.
 - **Your database** — Tools → Import a DEVONthink database reads the documents stored in a .dtBase2 where they are, and turns Finder tags into tags. Groups are not read; add indexed folders in Sources.
 - **Groups** — Use tags, saved searches or case slices — a document can carry many tags.
 - **Saved searches / rules** — Tools → Documents → Saved searches. Saved searches stay up to date; with “Automatic rules” on (Settings → Modules), a rule is saved only after a dry run.

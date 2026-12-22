@@ -42557,70 +42557,10 @@
       "comment" : "Help topic 'concept-transcription': its summary. Keep control names in quotation marks as the controls show them.",
       "extractionState" : "manual",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Wandelt Audio und Video auf diesem Mac in Text um (Apple Speech, Englisch). Läuft beim Import, wenn „Audio & Video transkribieren“ unter Einstellungen → Module eingeschaltet ist (Standard); ist es ausgeschaltet, werden Aufnahmen aufbewahrt und können später unter Transkripte transkribiert werden. Ein Transkript ist das, was das Sprachmodell gehört hat, keine beglaubigte Aufzeichnung."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turns audio and video into text on this Mac (Apple Speech, English). Runs while importing when “Transcribe audio & video” is on in Settings → Modules (the default); with it off, recordings are kept and can be transcribed later in Transcripts. A transcript is what the speech model heard, not a certified record."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Convierte audio y vídeo en texto en este Mac (Apple Speech, inglés). Se ejecuta durante la importación cuando «Transcribir audio y vídeo» está activado en Ajustes → Módulos (la opción predeterminada); si está desactivado, las grabaciones se conservan y pueden transcribirse más tarde en Transcripciones. Una transcripción es lo que oyó el modelo de voz, no un registro certificado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Convertit l’audio et la vidéo en texte sur ce Mac (Apple Speech, anglais). S’exécute pendant l’importation lorsque « Transcrire l’audio et la vidéo » est activé dans Réglages → Modules (par défaut) ; s’il est désactivé, les enregistrements sont conservés et peuvent être transcrits plus tard dans Transcriptions. Une transcription correspond à ce que le modèle vocal a entendu, pas à un document certifié."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "इसी Mac पर ऑडियो और वीडियो को टेक्स्ट में बदलता है (Apple Speech, अंग्रेज़ी)। जब सेटिंग्ज़ → मॉड्यूल में “ऑडियो और वीडियो ट्रांसक्राइब करें” चालू हो (डिफ़ॉल्ट), तो यह आयात के दौरान चलता है; बंद होने पर रिकॉर्डिंग रखी जाती हैं और बाद में ट्रांसक्रिप्ट में ट्रांसक्राइब की जा सकती हैं। ट्रांसक्रिप्ट वह है जो स्पीच मॉडल ने सुना, कोई प्रमाणित रिकॉर्ड नहीं।"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Trasforma audio e video in testo su questo Mac (Apple Speech, inglese). Viene eseguita durante l'importazione quando “Trascrivi audio e video” è attivo in Impostazioni → Moduli (impostazione predefinita); se è disattivato, le registrazioni vengono conservate e possono essere trascritte in seguito in Trascrizioni. Una trascrizione è ciò che il modello vocale ha sentito, non un documento certificato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "このMac上で音声と動画をテキストに変換します（Apple Speech、英語）。「設定 → モジュール」で「音声と動画を文字起こし」がオン（既定）のとき、読み込み中に実行されます。オフの場合、録音は保持され、後で「書き起こし」で文字起こしできます。書き起こしは音声モデルが聞き取った内容であり、証明された記録ではありません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "오디오와 비디오를 이 Mac에서 텍스트로 바꿉니다(Apple 음성 인식, 영어). 설정 → 모듈에서 ‘오디오 및 비디오 전사’가 켜져 있으면(기본값) 가져오는 동안 실행됩니다. 꺼져 있으면 녹음은 보관되며 나중에 전사본에서 전사할 수 있습니다. 전사본은 음성 모델이 들은 내용일 뿐 인증된 기록이 아닙니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Transforma áudio e vídeo em texto neste Mac (Apple Speech, inglês). É executada durante a importação quando “Transcrever áudio e vídeo” está ativado em Ajustes → Módulos (o padrão); com a opção desativada, as gravações são guardadas e podem ser transcritas depois em Transcrições. Uma transcrição é o que o modelo de fala ouviu, não um registro certificado."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在这台 Mac 上将音频和视频转换为文本（Apple 语音识别，英语）。当“设置 → 模块”中的“转录音频和视频”开启时（默认），会在导入时运行；关闭时，录音会被保存，之后可以在“笔录”中转录。转录文本是语音模型听到的内容，而不是经过认证的记录。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在這台 Mac 上將音訊與影片轉為文字（Apple 語音辨識，英文）。當「設定 → 模組」中的「轉寫音訊與影片」開啟時（預設），會在匯入時執行；關閉時，錄音會被保存，之後可在「逐字稿」中轉寫。逐字稿是語音模型所聽到的內容，並非經認證的紀錄。"
+            "value" : "Turns audio and video into text on this Mac (Apple Speech, in the case's language, otherwise this Mac's; Hindi comes out in Latin letters, and Arabic only on a Mac that has an Arabic recogniser). Runs while importing when “Transcribe audio & video” is on in Settings → Modules (the default); with it off, recordings are kept and can be transcribed later in Transcripts. A transcript is what the speech model heard, not a certified record."
           }
         }
       }
@@ -86045,70 +85985,10 @@
       "comment" : "Help topic 'screen-sources': its summary. Keep control names in quotation marks as the controls show them.",
       "extractionState" : "manual",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Fügen Sie hier Ordner und Dateien hinzu. Text wird direkt aus PDF, Word, Excel/CSV, PowerPoint (PPTX), EPUB, E-Mail (EML, MBOX, Apple Mail, MSG, PST, NSF), HTML, Markdown und Text extrahiert. ZIP-, RAR- und 7z-Archive werden geöffnet und innerhalb von Sicherheitsgrenzen Datei für Datei gelesen; ein passwortgeschütztes Element wird genannt, aber nicht gelesen. Bilder und Scans werden per OCR gelesen, daher hängt die Genauigkeit vom Scan ab. Ist „Audio & Video transkribieren“ eingeschaltet (Standard), werden Aufnahmen beim Import auf dem Gerät transkribiert (Apple Speech, Englisch). Das Lesen ist auf Englisch abgestimmt: Andere Sprachen werden aufbewahrt und sind per Stichwort durchsuchbar, aber Namen, Daten und Tatsachen darin können übersehen werden. Jede Datei wird gehasht, in zitierte Beweismittel zerlegt und indexiert; Duplikate werden erkannt. Alles Unlesbare wird ehrlich erfasst – niemals vorgetäuscht."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add folders and files here. Text extracts directly from PDF, Word, Excel/CSV, PowerPoint (PPTX), EPUB, email (EML, MBOX, Apple Mail, MSG, PST, NSF), HTML, Markdown, and text. ZIP, RAR and 7z archives are opened and read file by file within safety limits; a password-protected member is named, not read. Images and scans are read by OCR, so accuracy depends on the scan. With “Transcribe audio & video” on (the default), recordings are transcribed on-device while importing (Apple Speech, English). Reading is tuned for English: other languages are kept and keyword-searchable, but names, dates and facts in them may be missed. Every file is hashed, parsed into cited evidence, and indexed; duplicates are detected. Anything unreadable is recorded honestly — never faked."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Añade carpetas y archivos aquí. El texto se extrae directamente de PDF, Word, Excel/CSV, PowerPoint (PPTX), EPUB, correo electrónico (EML, MBOX, Apple Mail, MSG, PST, NSF), HTML, Markdown y texto. Los archivos comprimidos ZIP, RAR y 7z se abren y se leen archivo por archivo dentro de unos límites de seguridad; un elemento protegido con contraseña se nombra, pero no se lee. Las imágenes y los escaneos se leen mediante OCR, así que la precisión depende del escaneo. Con «Transcribir audio y vídeo» activado (el valor predeterminado), las grabaciones se transcriben en el dispositivo durante la importación (Apple Speech, inglés). La lectura está ajustada para el inglés: los demás idiomas se conservan y se pueden buscar por palabras clave, pero es posible que se pasen por alto nombres, fechas y hechos en ellos. Cada archivo recibe un hash, se analiza en pruebas citadas y se indexa; se detectan los duplicados. Todo lo que no se puede leer se registra con honestidad, nunca se falsea."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ajoutez ici des dossiers et des fichiers. Le texte est extrait directement des fichiers PDF, Word, Excel/CSV, PowerPoint (PPTX), EPUB, des e-mails (EML, MBOX, Apple Mail, MSG, PST, NSF), HTML, Markdown et texte. Les archives ZIP, RAR et 7z sont ouvertes et lues fichier par fichier dans des limites de sécurité ; un élément protégé par mot de passe est nommé, pas lu. Les images et les numérisations sont lues par OCR, la précision dépend donc de la numérisation. Avec « Transcrire l’audio et la vidéo » activé (par défaut), les enregistrements sont transcrits sur l’appareil pendant l’importation (Apple Speech, anglais). La lecture est optimisée pour l’anglais : les autres langues sont conservées et consultables par mot-clé, mais les noms, dates et faits qu’elles contiennent peuvent être manqués. Chaque fichier est haché, analysé en preuves citées et indexé ; les doublons sont détectés. Tout ce qui est illisible est consigné honnêtement — jamais inventé."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "यहाँ फ़ोल्डर और फ़ाइलें जोड़ें। PDF, Word, Excel/CSV, PowerPoint (PPTX), EPUB, ईमेल (EML, MBOX, Apple Mail, MSG, PST, NSF), HTML, Markdown और टेक्स्ट से टेक्स्ट सीधे निकाला जाता है। ZIP, RAR और 7z आर्काइव खोले जाते हैं और सुरक्षा सीमाओं के भीतर फ़ाइल-दर-फ़ाइल पढ़े जाते हैं; पासवर्ड से सुरक्षित सदस्य फ़ाइल का नाम बताया जाता है, उसे पढ़ा नहीं जाता। चित्र और स्कैन OCR से पढ़े जाते हैं, इसलिए सटीकता स्कैन पर निर्भर करती है। “ऑडियो और वीडियो ट्रांसक्राइब करें” चालू होने पर (डिफ़ॉल्ट), रिकॉर्डिंग इम्पोर्ट के दौरान डिवाइस पर ही ट्रांसक्राइब की जाती हैं (Apple Speech, अंग्रेज़ी)। पढ़ना अंग्रेज़ी के लिए अनुकूलित है: अन्य भाषाएँ रखी जाती हैं और कीवर्ड से खोजी जा सकती हैं, पर उनमें नाम, तारीखें और तथ्य छूट सकते हैं। हर फ़ाइल का हैश बनाया जाता है, उसे उद्धृत साक्ष्य में पार्स किया जाता है और इंडेक्स किया जाता है; डुप्लिकेट पहचाने जाते हैं। जो कुछ पढ़ा नहीं जा सकता, उसे ईमानदारी से दर्ज किया जाता है — कभी नकली नहीं बनाया जाता।"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aggiungi qui cartelle e file. Il testo viene estratto direttamente da PDF, Word, Excel/CSV, PowerPoint (PPTX), EPUB, email (EML, MBOX, Apple Mail, MSG, PST, NSF), HTML, Markdown e testo. Gli archivi ZIP, RAR e 7z vengono aperti e letti file per file entro limiti di sicurezza; un elemento protetto da password viene indicato per nome, non letto. Immagini e scansioni vengono lette con l'OCR, quindi la precisione dipende dalla scansione. Con “Trascrivi audio e video” attivo (impostazione predefinita), le registrazioni vengono trascritte su questo Mac durante l'importazione (Apple Speech, inglese). La lettura è ottimizzata per l'inglese: le altre lingue vengono conservate e si possono cercare per parola chiave, ma nomi, date e fatti al loro interno potrebbero sfuggire. Ogni file riceve un hash, viene analizzato in prove citate e indicizzato; i duplicati vengono rilevati. Tutto ciò che non si può leggere viene registrato onestamente — mai falsificato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ここでフォルダとファイルを追加します。テキストは、PDF、Word、Excel／CSV、PowerPoint（PPTX）、EPUB、メール（EML、MBOX、Apple Mail、MSG、PST、NSF）、HTML、Markdown、テキストから直接抽出されます。ZIP、RAR、7zのアーカイブは、安全上の上限の範囲内で開かれ、ファイルごとに読み込まれます。パスワードで保護されたファイルは、名前だけが示され、読み込まれません。画像とスキャンはOCRで読み取られるため、精度はスキャンの品質によって決まります。「音声とビデオを文字起こし」がオン（既定）の場合、録音は取り込み中にデバイス上で文字起こしされます（Apple Speech、英語）。読み取りは英語向けに調整されています。ほかの言語は保持され、キーワードで検索できますが、その中の名前、日付、事実は見落とされることがあります。すべてのファイルはハッシュ化され、引用付きの証拠に解析され、索引付けされます。重複も検出されます。読み取れなかったものはありのままに記録され、決してごまかされません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "여기에서 폴더와 파일을 추가합니다. PDF, Word, Excel/CSV, PowerPoint(PPTX), EPUB, 이메일(EML, MBOX, Apple Mail, MSG, PST, NSF), HTML, Markdown, 텍스트에서는 텍스트를 직접 추출합니다. ZIP, RAR, 7z 아카이브는 안전 한도 안에서 열어 파일별로 읽으며, 암호로 보호된 항목은 이름만 표시하고 읽지 않습니다. 이미지와 스캔본은 OCR로 읽으므로 정확도는 스캔 품질에 따라 달라집니다. ‘오디오 및 비디오 받아쓰기’가 켜져 있으면(기본값) 녹음은 가져오는 동안 기기에서 받아쓰기됩니다(Apple Speech, 영어). 읽기는 영어에 맞춰져 있습니다. 다른 언어는 보관되고 키워드로 검색할 수 있지만, 그 안의 이름, 날짜, 사실은 놓칠 수 있습니다. 모든 파일은 해시값이 계산되고, 인용 가능한 증거로 분석되어 색인되며, 중복은 감지됩니다. 읽을 수 없는 것은 정직하게 기록되며, 절대 꾸며내지 않습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Adicione pastas e arquivos aqui. O texto é extraído diretamente de PDF, Word, Excel/CSV, PowerPoint (PPTX), EPUB, e-mail (EML, MBOX, Apple Mail, MSG, PST, NSF), HTML, Markdown e texto. Arquivos compactados ZIP, RAR e 7z são abertos e lidos arquivo por arquivo dentro de limites de segurança; um item protegido por senha é nomeado, não lido. Imagens e digitalizações são lidas por OCR, então a precisão depende da digitalização. Com “Transcrever áudio e vídeo” ativado (o padrão), as gravações são transcritas no dispositivo durante a importação (Apple Speech, inglês). A leitura é ajustada para o inglês: outros idiomas são mantidos e podem ser buscados por palavra-chave, mas nomes, datas e fatos neles podem passar despercebidos. Cada arquivo recebe um hash, é decomposto em evidências citadas e indexado; duplicatas são detectadas. Tudo o que não pode ser lido é registrado com honestidade — nunca simulado."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在这里添加文件夹和文件。可直接从 PDF、Word、Excel/CSV、PowerPoint（PPTX）、EPUB、电子邮件（EML、MBOX、Apple Mail、MSG、PST、NSF）、HTML、Markdown 和文本中提取文字。ZIP、RAR 和 7z 压缩包会在安全限制内打开并逐个文件读取；受密码保护的成员文件只会列出名称，不会被读取。图像和扫描件通过 OCR 读取，因此准确度取决于扫描质量。开启“转写音频和视频”（默认开启）后，录音会在导入时于设备端转写（Apple Speech，英文）。读取针对英文进行了优化：其他语言的内容会被保留并可按关键词搜索，但其中的名称、日期和事实可能会被遗漏。每个文件都会计算哈希值、解析为带引用的证据并编入索引；重复项会被检测出来。任何无法读取的内容都会如实记录——绝不造假。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在這裡加入資料夾與檔案。文字會直接從 PDF、Word、Excel/CSV、PowerPoint（PPTX）、EPUB、電子郵件（EML、MBOX、Apple Mail、MSG、PST、NSF）、HTML、Markdown 與純文字中擷取。ZIP、RAR 與 7z 壓縮檔會在安全限制內開啟並逐一讀取其中的檔案；受密碼保護的成員檔案只會列出名稱，不會讀取。影像與掃描檔以 OCR 讀取，因此準確度取決於掃描品質。開啟「轉錄音訊與影片」時（預設），錄音會在匯入時於裝置上轉錄（Apple Speech，英文）。讀取功能針對英文調校：其他語言的內容會保留並可用關鍵字搜尋，但其中的名稱、日期與事實可能會被遺漏。每個檔案都會計算雜湊值、解析為附引註的證據並建立索引；重複的檔案會被偵測出來。任何無法讀取的內容都會如實記錄——絕不造假。"
+            "value" : "Add folders and files here. Text extracts directly from PDF, Word, Excel/CSV, PowerPoint (PPTX), EPUB, email (EML, MBOX, Apple Mail, MSG, PST, NSF), HTML, Markdown, and text. ZIP, RAR and 7z archives are opened and read file by file within safety limits; a password-protected member is named, not read. Images and scans are read by OCR, so accuracy depends on the scan. With “Transcribe audio & video” on (the default), recordings are transcribed on-device while importing (Apple Speech, in the case's language, otherwise this Mac's), and scans are read in the case's language too — see “The app's language” for the known limits (Hindi and Arabic speech, Bengali and Tamil PDFs, handwriting). Without AI, the app's own picking-out of names, dates and facts is tuned for English: in other languages the text is kept and searchable, but they may be missed. Every file is hashed, parsed into cited evidence, and indexed; duplicates are detected. Anything unreadable is recorded honestly — never faked."
           }
         }
       }
@@ -86621,70 +86501,10 @@
       "comment" : "Help topic 'screen-transcripts': its summary. Keep control names in quotation marks as the controls show them.",
       "extractionState" : "manual",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Auf diesem Mac erstellte Transkripte (Apple Speech, wo möglich in der Sprache dieses Mac, sonst Englisch): zitierfähig, durchsuchbar und gekennzeichnet als Lesart eines Sprachmodells, nicht als beglaubigtes Transkript."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transcripts made on this Mac (Apple Speech, in this Mac's language where it can, otherwise English): quotable, searchable, and marked as a speech model’s reading, not a certified transcript."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Transcripciones hechas en este Mac (Apple Speech, en el idioma de este Mac cuando puede y, si no, en inglés): se pueden citar y buscar, y están marcadas como la lectura de un modelo de voz, no como una transcripción certificada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Transcriptions réalisées sur ce Mac (Apple Speech, dans la langue de ce Mac lorsque c’est possible, sinon en anglais) : citables, consultables et signalées comme la lecture d’un modèle vocal, et non comme une transcription certifiée."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "इस Mac पर बनाए गए ट्रांसक्रिप्ट (Apple Speech, जहाँ संभव हो इस Mac की भाषा में, अन्यथा अंग्रेज़ी में): उद्धृत करने योग्य, खोजने योग्य, और स्पीच मॉडल की पढ़त के रूप में चिह्नित, प्रमाणित ट्रांसक्रिप्ट के रूप में नहीं।"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Trascrizioni fatte su questo Mac (Apple Speech, nella lingua del Mac quando possibile, altrimenti in inglese): citabili, ricercabili e indicate come lettura di un modello vocale, non come trascrizione certificata."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "このMacで作成された文字起こし（Apple Speech。可能な場合はこのMacの言語、それ以外は英語）：引用でき、検索でき、認証済みの文字起こしではなく音声モデルによる読み取りとして表示されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "이 Mac에서 만든 녹취록입니다(Apple Speech, 가능하면 이 Mac의 언어로, 그렇지 않으면 영어로). 인용과 검색이 가능하며, 공인된 녹취록이 아니라 음성 모델이 읽은 결과로 표시됩니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Transcrições feitas neste Mac (Apple Speech, no idioma deste Mac quando possível, senão em inglês): podem ser citadas e buscadas e são marcadas como a leitura de um modelo de fala, não como uma transcrição certificada."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在这台 Mac 上制作的转写稿（Apple Speech，尽可能使用这台 Mac 的语言，否则使用英文）：可引用、可搜索，并标明是语音模型的识别结果，而非经认证的转写稿。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在這台 Mac 上產生的逐字稿（Apple Speech，盡可能使用這台 Mac 的語言，否則使用英文）：可引用、可搜尋，並標示為語音模型的辨識結果，而非經認證的逐字稿。"
+            "value" : "Transcripts made on this Mac (Apple Speech, in the case's language, otherwise this Mac's; Hindi is written in Latin letters, and Arabic only on a Mac that has an Arabic recogniser): quotable, searchable, and marked as a speech model’s reading, not a certified transcript."
           }
         }
       }
@@ -114557,214 +114377,10 @@
       "comment" : "Help topic 'task-interface-language': its note. Keep control names in quotation marks as the controls show them.",
       "extractionState" : "manual",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Andere Übersetzungen als Englisch sind Entwürfe, bis eine muttersprachliche Fachperson sie geprüft hat. In dieser Version sind die Hauptbildschirme übersetzt – Fenster und Seitenleiste, Start, die ⌘K-Palette, die Liste der Fälle, die Kopfzeile und Kontextzeile eines Falls, das Blatt „Neuer Fall“, die Fallkarte mit ihrer Symbolleiste, Fußzeile und ihrem Inspektor, die Einführung und die Berechtigungsmeldungen; andere Bildschirme, die geführten Abläufe, die Hilfe und die exportierten Berichte sind noch auf Englisch."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Translations other than English are drafts until a native professional has reviewed them. In this version the main screens are translated — the window and sidebar, Home, the ⌘K palette, the list of cases, a case's header and context line, the New case sheet, the case map with its toolbar, footer and inspector, onboarding and the permission messages; other screens, the guided workflows, Help and the exported reports are still in English."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Las traducciones distintas del inglés son borradores hasta que las revise un profesional nativo. En esta versión están traducidas las pantallas principales —la ventana y la barra lateral, Inicio, la paleta ⌘K, la lista de casos, la cabecera y la línea de contexto de un caso, la hoja Nuevo caso, el mapa del caso con su barra de herramientas, su pie y su inspector, la configuración inicial y los mensajes de permiso—; las demás pantallas, los flujos de trabajo guiados, la Ayuda y los informes exportados siguen en inglés."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Les traductions autres que l’anglais sont des brouillons tant qu’un professionnel de langue maternelle ne les a pas revues. Dans cette version, les écrans principaux sont traduits — la fenêtre et la barre latérale, l’Accueil, la palette ⌘K, la liste des affaires, l’en-tête et la ligne de contexte d’une affaire, la fiche Nouvelle affaire, la carte de l’affaire avec sa barre d’outils, son pied de page et son inspecteur, la prise en main et les messages d’autorisation ; les autres écrans, les flux de travail guidés, l’Aide et les rapports exportés sont encore en anglais."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "अंग्रेज़ी के अलावा अन्य अनुवाद तब तक मसौदे हैं जब तक किसी मूल भाषी पेशेवर ने उनकी समीक्षा न की हो। इस संस्करण में मुख्य स्क्रीनें अनूदित हैं — विंडो और साइडबार, होम, ⌘K पैलेट, केसों की सूची, केस का हेडर और संदर्भ पंक्ति, नया केस शीट, टूलबार, फ़ुटर और इंस्पेक्टर सहित केस मैप, ऑनबोर्डिंग और अनुमति संदेश; अन्य स्क्रीनें, निर्देशित वर्कफ़्लो, सहायता और निर्यात की गई रिपोर्टें अभी अंग्रेज़ी में हैं।"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Le traduzioni diverse dall'inglese sono bozze finché un professionista madrelingua non le ha riviste. In questa versione sono tradotte le schermate principali (la finestra e la barra laterale, Home, la palette ⌘K, l'elenco dei casi, l'intestazione e la riga di contesto di un caso, il foglio Nuovo caso, la mappa del caso con la barra degli strumenti, il piè di pagina e l'inspector, la configurazione iniziale e i messaggi di autorizzazione); le altre schermate, le procedure guidate, l'Aiuto e i report esportati sono ancora in inglese."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "英語以外の翻訳は、ネイティブの専門家がレビューするまでは下書きです。このバージョンで翻訳されているのは主要な画面です — ウインドウとサイドバー、ホーム、⌘Kパレット、案件の一覧、案件のヘッダーとコンテキストの行、「新規案件」シート、ツールバー・フッター・インスペクタを含む案件マップ、オンボーディング、許可のメッセージ。そのほかの画面、ガイド付きワークフロー、ヘルプ、書き出したレポートは、まだ英語です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "영어 이외의 번역은 원어민 전문가가 검토하기 전까지는 초안입니다. 이 버전에서는 주요 화면이 번역되어 있습니다. 창과 사이드바, 홈, ⌘K 팔레트, 사건 목록, 사건의 머리글과 맥락 줄, 새 사건 시트, 도구 막대·바닥글·인스펙터가 있는 사건 맵, 온보딩, 허용 메시지입니다. 다른 화면, 안내형 워크플로, 도움말, 내보낸 보고서는 아직 영어입니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "As traduções que não são em inglês são rascunhos até que um profissional nativo as revise. Nesta versão, as telas principais estão traduzidas — a janela e a barra lateral, o Início, a paleta ⌘K, a lista de casos, o cabeçalho e a linha de contexto de um caso, a folha Novo caso, o mapa do caso com sua barra de ferramentas, rodapé e inspetor, a introdução e as mensagens de permissão; outras telas, os fluxos guiados, a Ajuda e os relatórios exportados ainda estão em inglês."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "英文以外的翻译在经母语专业人士审阅之前均为草稿。在此版本中，主要屏幕已经翻译——窗口和边栏、主页、⌘K 面板、案件列表、案件的标题栏和背景行、“新建案件”表单、案件图谱及其工具栏、底栏和检查器、入门引导以及权限消息；其他屏幕、引导式流程、帮助和导出的报告仍为英文。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "英文以外的翻譯在經母語專業人士審閱之前都屬於草稿。在此版本中，主要畫面已經翻譯——視窗與側邊欄、首頁、⌘K 指令面板、案件列表、案件的標題列與背景資訊行、「新增案件」表單、案件圖及其工具列、底部列與檢閱器、新手導覽以及權限訊息；其他畫面、引導式工作流程、說明與匯出的報告仍為英文。"
-          }
-        }
-      }
-    },
-    "help.task-interface-language.note.2" : {
-      "comment" : "Help topic 'task-interface-language': its note. Keep control names in quotation marks as the controls show them.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Die eigene Sprache eines Berichts wird bei seiner Ausstellung gewählt (siehe „Einen Bericht ausstellen“), getrennt von der Sprache der App; ein bereits ausgestellter Bericht wird nie umgeschrieben."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A report's own language is chosen when it is issued (see “Issuing a report”), separately from the app's language; a report already issued is never rewritten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "El idioma propio de un informe se elige al emitirlo (consulta «Emitir un informe»), con independencia del idioma de la app; un informe ya emitido nunca se reescribe."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "La langue propre d’un rapport est choisie au moment de son émission (voir « Émettre un rapport »), indépendamment de la langue de l’app ; un rapport déjà émis n’est jamais réécrit."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "रिपोर्ट की अपनी भाषा उसे जारी करते समय चुनी जाती है (“रिपोर्ट जारी करना” देखें), ऐप की भाषा से अलग; पहले से जारी रिपोर्ट कभी दोबारा नहीं लिखी जाती।"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "La lingua di un report si sceglie quando viene emesso (vedi “Emettere un report”), separatamente dalla lingua dell'app; un report già emesso non viene mai riscritto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "レポート自体の言語は、アプリの言語とは別に、発行時に選びます（「レポートの発行」を参照）。すでに発行されたレポートが書き直されることはありません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "보고서 자체의 언어는 발행할 때 앱의 언어와 별도로 선택합니다(‘보고서 발행’ 참조). 이미 발행된 보고서는 절대 다시 작성되지 않습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "O idioma de um relatório é escolhido quando ele é emitido (consulte “Emitir um relatório”), separadamente do idioma do app; um relatório já emitido nunca é reescrito."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "报告自身的语言在出具时选择（请参阅“出具报告”），与应用的语言分开；已出具的报告绝不会被改写。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "報告本身的語言是在發出時選擇的（請參閱「發出報告」），與 App 的語言分開；已發出的報告絕不會被改寫。"
-          }
-        }
-      }
-    },
-    "help.task-interface-language.note.3" : {
-      "comment" : "Help topic 'task-interface-language': its note. Keep control names in quotation marks as the controls show them.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Die Sprache der App ist getrennt von dem, was die App lesen kann: Suche, Lesen gescannter Seiten, Transkription von Aufnahmen und AI unterstützen jeweils eigene Sprachen (siehe docs/localization/LANGUAGE_SUPPORT.md)."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The language of the app is separate from what the app can read: searching, reading scanned pages, transcribing recordings and AI each support their own languages (see docs/localization/LANGUAGE_SUPPORT.md)."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "El idioma de la app es independiente de lo que la app puede leer: la búsqueda, la lectura de páginas escaneadas, la transcripción de grabaciones y la AI admiten cada una sus propios idiomas (consulta docs/localization/LANGUAGE_SUPPORT.md)."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "La langue de l’app est distincte de ce que l’app sait lire : la recherche, la lecture des pages numérisées, la transcription des enregistrements et l’AI prennent chacune en charge leurs propres langues (voir docs/localization/LANGUAGE_SUPPORT.md)."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ऐप की भाषा इस बात से अलग है कि ऐप क्या पढ़ सकता है: खोज, स्कैन किए गए पेज पढ़ना, रिकॉर्डिंग ट्रांसक्राइब करना और AI — हर एक अपनी भाषाओं का समर्थन करता है (docs/localization/LANGUAGE_SUPPORT.md देखें)।"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "La lingua dell'app è separata da ciò che l'app sa leggere: la ricerca, la lettura delle pagine scansionate, la trascrizione delle registrazioni e l'AI supportano ciascuna le proprie lingue (vedi docs/localization/LANGUAGE_SUPPORT.md)."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "アプリの言語は、アプリが読み取れるものとは別です。検索、スキャンしたページの読み取り、録音の文字起こし、AIは、それぞれ独自の言語に対応しています（docs/localization/LANGUAGE_SUPPORT.mdを参照）。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "앱의 언어는 앱이 읽을 수 있는 것과 별개입니다. 검색, 스캔한 페이지 읽기, 녹음 받아쓰기, AI는 각각 자체적으로 지원하는 언어가 있습니다(docs/localization/LANGUAGE_SUPPORT.md 참조)."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "O idioma do app é separado do que o app consegue ler: a busca, a leitura de páginas digitalizadas, a transcrição de gravações e a AI suportam cada uma os seus próprios idiomas (consulte docs/localization/LANGUAGE_SUPPORT.md)."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "应用的语言与应用能读取的内容是分开的：搜索、读取扫描页面、转写录音和 AI 各自支持其自己的语言（请参阅 docs/localization/LANGUAGE_SUPPORT.md）。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "App 的語言與 App 能讀取的內容是分開的：搜尋、讀取掃描頁面、轉錄錄音與 AI 各自支援不同的語言（請參閱 docs/localization/LANGUAGE_SUPPORT.md）。"
+            "value" : "The language of the app is separate from what the app can read: searching, reading scanned pages, transcribing recordings and AI each support their own languages (see docs/localization/LANGUAGE_SUPPORT.md). Known limits of this Mac's readers: Hindi speech is written in Latin letters; Arabic speech is transcribed only on a Mac that has an Arabic recogniser (otherwise the transcript is flagged as not in the case's language); a Bengali or Tamil PDF whose own text is broken is flagged for a person but not re-read from the page picture (the Mac reads Devanagari pictures, not Bengali or Tamil); and the Mac cannot tell handwriting from print, so a scanned or photographed page waits for a person's check unless Online judged it printed."
           }
         }
       }
@@ -114773,70 +114389,10 @@
       "comment" : "Help topic 'task-interface-language': its step. Keep control names in quotation marks as the controls show them.",
       "extractionState" : "manual",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Wählen Sie auf dem ersten Bildschirm oder später unter Einstellungen ▸ Ihre Arbeit eine Sprache unter „Sprache“. Jede Sprache ist unter ihrem eigenen Namen aufgeführt. „Wie dieser Mac“ folgt der Sprachreihenfolge in den Systemeinstellungen des Mac."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On the first screen, or later in Settings ▸ Your work, choose a language under “Language”. Each language is listed by its own name. “Same as this Mac” follows the language order set in the Mac's System Settings."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "En la primera pantalla, o más adelante en Ajustes ▸ Tu trabajo, elige un idioma en «Idioma». Cada idioma aparece con su propio nombre. «Igual que este Mac» sigue el orden de idiomas definido en Ajustes del Sistema del Mac."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Sur le premier écran, ou plus tard dans Réglages ▸ Votre travail, choisissez une langue sous « Langue ». Chaque langue est listée sous son propre nom. « Comme ce Mac » suit l’ordre des langues défini dans les Réglages Système du Mac."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "पहली स्क्रीन पर, या बाद में सेटिंग्ज़ ▸ आपका काम में, “भाषा” के अंतर्गत एक भाषा चुनें। हर भाषा अपने ही नाम से सूचीबद्ध है। “इस Mac जैसी” Mac की System Settings में सेट भाषा-क्रम का पालन करता है।"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Nella prima schermata, o in seguito in Impostazioni ▸ Il tuo lavoro, scegli una lingua in “Lingua”. Ogni lingua è elencata con il proprio nome. “Come questo Mac” segue l'ordine delle lingue impostato nelle Impostazioni di Sistema del Mac."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "最初の画面、または後で「設定 ▸ あなたの業務」で、「言語」の下から言語を選びます。各言語はその言語自体の名前で表示されます。「このMacと同じ」は、Macのシステム設定で設定された言語の優先順位に従います。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "첫 화면에서, 또는 나중에 설정 ▸ 내 업무에서 ‘언어’ 아래의 언어를 선택하세요. 각 언어는 그 언어 자체의 이름으로 나열됩니다. ‘이 Mac과 동일’은 Mac의 시스템 설정에 지정된 언어 순서를 따릅니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Na primeira tela, ou depois em Ajustes ▸ Seu trabalho, escolha um idioma em “Idioma”. Cada idioma aparece com o seu próprio nome. “Igual a este Mac” segue a ordem de idiomas definida nos Ajustes do Sistema do Mac."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在第一个屏幕上，或之后在设置 ▸ 你的工作中，在「语言」下选择一种语言。每种语言都以其自身的名称列出。“与这台 Mac 相同”会遵循 Mac 系统设置中设定的语言顺序。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在第一個畫面上，或之後在「設定 ▸ 您的工作」中，於「語言」下選擇一種語言。每種語言都以其本身的名稱列出。「與這台 Mac 相同」會依照 Mac「系統設定」中設定的語言順序。"
+            "value" : "Nothing to set: the app starts in English. Your cases and documents are the same in every language."
           }
         }
       }
@@ -114845,70 +114401,10 @@
       "comment" : "Help topic 'task-interface-language': its step. Keep control names in quotation marks as the controls show them.",
       "extractionState" : "manual",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Die neue Sprache wird verwendet, wenn die App neu startet: Drücken Sie „Jetzt neu starten“, oder arbeiten Sie weiter, und sie gilt beim nächsten Öffnen der App. Ihre Fälle und Dokumente bleiben genau so, wie sie sind; jede Ihrer Änderungen ist bereits gespeichert."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The new language is used when the app starts again: press “Relaunch now”, or keep working and it applies the next time you open the app. Your cases and documents stay exactly as they are; every change you made is already saved."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "El nuevo idioma se usa cuando la app se vuelve a abrir: pulsa «Reiniciar ahora», o sigue trabajando y se aplicará la próxima vez que abras la app. Tus casos y documentos se quedan exactamente como están; cada cambio que hiciste ya está guardado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "La nouvelle langue est utilisée au redémarrage de l’app : appuyez sur « Relancer maintenant », ou continuez à travailler et elle s’appliquera la prochaine fois que vous ouvrirez l’app. Vos affaires et vos documents restent exactement tels qu’ils sont ; chaque modification que vous avez faite est déjà enregistrée."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "नई भाषा तब उपयोग होती है जब ऐप फिर से शुरू होता है: “अभी फिर से शुरू करें” दबाएँ, या काम करते रहें और यह अगली बार ऐप खोलने पर लागू होगी। आपके केस और दस्तावेज़ ठीक वैसे ही रहते हैं; आपका किया हर बदलाव पहले से सहेजा हुआ है।"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "La nuova lingua viene usata al successivo avvio dell'app: premi “Riavvia ora”, oppure continua a lavorare e verrà applicata la prossima volta che apri l'app. I tuoi casi e documenti restano esattamente come sono; ogni modifica che hai fatto è già salvata."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "新しい言語は、アプリを再び起動したときに使われます。「今すぐ再起動」を押すか、そのまま作業を続ければ、次にアプリを開いたときに適用されます。案件と書類はそのまま変わりません。行った変更はすべてすでに保存されています。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "새 언어는 앱을 다시 시작할 때 사용됩니다. ‘지금 다시 시작’을 누르거나, 계속 작업하면 다음에 앱을 열 때 적용됩니다. 사건과 문서는 그대로 유지되며, 변경한 모든 내용은 이미 저장되어 있습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "O novo idioma é usado quando o app é iniciado de novo: pressione “Reabrir agora”, ou continue trabalhando e ele será aplicado na próxima vez que você abrir o app. Seus casos e documentos permanecem exatamente como estão; cada alteração que você fez já está salva."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "新语言会在应用再次启动时使用：按「立即重新启动」，或继续工作，它会在你下次打开应用时生效。你的案件和文稿完全保持原样；你所做的每项更改都已存储。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "新語言會在 App 再次啟動時使用：按「立即重新啟動」，或繼續工作，等到下次開啟 App 時再套用。您的案件與文件都會完全保持原樣；您所做的每項變更都已儲存。"
+            "value" : "A report's own words (headings, labels, page numbers) are in English in this release; quotations, names and case numbers stay as written in your documents."
           }
         }
       }
@@ -114917,142 +114413,10 @@
       "comment" : "Help topic 'task-interface-language': its step. Keep control names in quotation marks as the controls show them.",
       "extractionState" : "manual",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "In der ⌘K-Palette können Sie den Namen eines Bildschirms in Ihrer Sprache oder auf Englisch eingeben, und die amtlichen Abkürzungen (SIU, CNR, PDF…) funktionieren in jeder Sprache."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In the ⌘K palette you can type a screen's name in your language or in English, and the official acronyms (SIU, CNR, PDF…) work in every language."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "En la paleta ⌘K puedes escribir el nombre de una pantalla en tu idioma o en inglés, y los acrónimos oficiales (SIU, CNR, PDF…) funcionan en todos los idiomas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Dans la palette ⌘K, vous pouvez saisir le nom d’un écran dans votre langue ou en anglais, et les acronymes officiels (SIU, CNR, PDF…) fonctionnent dans toutes les langues."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "⌘K पैलेट में आप किसी स्क्रीन का नाम अपनी भाषा में या अंग्रेज़ी में टाइप कर सकते हैं, और आधिकारिक संक्षिप्त रूप (SIU, CNR, PDF…) हर भाषा में काम करते हैं।"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Nella palette ⌘K puoi scrivere il nome di una schermata nella tua lingua o in inglese, e le sigle ufficiali (SIU, CNR, PDF…) funzionano in tutte le lingue."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "⌘Kパレットでは、画面の名前をあなたの言語でも英語でも入力でき、公式の略語（SIU、CNR、PDF…）はどの言語でも使えます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "⌘K 팔레트에서는 화면 이름을 사용하는 언어나 영어로 입력할 수 있으며, 공식 약어(SIU, CNR, PDF…)는 모든 언어에서 작동합니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Na paleta ⌘K, você pode digitar o nome de uma tela no seu idioma ou em inglês, e as siglas oficiais (SIU, CNR, PDF…) funcionam em todos os idiomas."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在 ⌘K 面板中，你可以用你的语言或英文输入屏幕名称，官方缩写（SIU、CNR、PDF……）在每种语言中都可使用。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在 ⌘K 指令面板中，您可以用您的語言或英文輸入畫面名稱，而官方縮寫（SIU、CNR、PDF…）在每種語言中都能使用。"
-          }
-        }
-      }
-    },
-    "help.task-interface-language.step.4" : {
-      "comment" : "Help topic 'task-interface-language': its step. Keep control names in quotation marks as the controls show them.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ihr Standard-Arbeitsland (Einstellungen ▸ Ihre Arbeit ▸ „Wo Sie hauptsächlich arbeiten“) und der berufliche Kontext jedes Falls sind von der Sprache getrennt: Eine Person in Indien, die auf Französisch an einem Mandat in England und Wales arbeitet, sieht französische Bedienelemente und das eigene Verfahren des Mandats."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your default working country (Settings ▸ Your work ▸ “Where you mostly work”) and each case's professional context are separate from the language: a person in India working in French on an England-and-Wales matter sees French controls and the matter's own procedure."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tu país de trabajo predeterminado (Ajustes ▸ Tu trabajo ▸ «Dónde trabajas principalmente») y el contexto profesional de cada caso son independientes del idioma: una persona en la India que trabaja en francés en un asunto de Inglaterra y Gales ve los controles en francés y el procedimiento propio del asunto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Votre pays de travail par défaut (Réglages ▸ Votre travail ▸ « Où vous travaillez principalement ») et le contexte professionnel de chaque affaire sont distincts de la langue : une personne en Inde qui travaille en français sur un dossier d’Angleterre et du pays de Galles voit des commandes en français et la procédure propre au dossier."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "आपका डिफ़ॉल्ट कार्य-देश (सेटिंग्ज़ ▸ आपका काम ▸ “आप मुख्य रूप से कहाँ काम करते हैं”) और हर केस का पेशेवर संदर्भ भाषा से अलग हैं: भारत में रहने वाला कोई व्यक्ति जो इंग्लैंड-और-वेल्स के किसी मामले पर फ़्रेंच में काम करता है, फ़्रेंच नियंत्रण और मामले की अपनी प्रक्रिया देखता है।"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Il tuo paese di lavoro predefinito (Impostazioni ▸ Il tuo lavoro ▸ “Dove lavori principalmente”) e il contesto professionale di ogni caso sono separati dalla lingua: una persona in India che lavora in francese su una pratica di Inghilterra e Galles vede i controlli in francese e la procedura propria della pratica."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "既定の業務国（「設定 ▸ あなたの業務 ▸ 主な業務国」）と各案件の業務のコンテキストは、言語とは別です。インドにいる人がフランス語でイングランドとウェールズの事件を扱う場合、コントロールはフランス語で表示され、手続きはその事件自体のものになります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "기본 업무 국가(설정 ▸ 내 업무 ▸ ‘주 업무 지역’)와 각 사건의 전문 맥락은 언어와 별개입니다. 인도에 있는 사람이 프랑스어로 잉글랜드·웨일스 법률 사건을 처리하면 프랑스어 컨트롤과 그 법률 사건 자체의 절차를 보게 됩니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "O seu país de trabalho padrão (Ajustes ▸ Seu trabalho ▸ “Onde você trabalha na maior parte do tempo”) e o contexto profissional de cada caso são separados do idioma: uma pessoa na Índia trabalhando em francês em uma demanda da Inglaterra e do País de Gales vê os controles em francês e o procedimento próprio da demanda."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的默认工作国家/地区（设置 ▸ 你的工作 ▸ 「你主要工作的地方」）和每个案件的专业背景都与语言分开：一位身在印度、使用法语处理英格兰和威尔士事务的人，会看到法语的控件以及该事务自身的程序。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "您的預設工作國家（「設定 ▸ 您的工作 ▸ 您主要的工作地點」）以及每個案件的專業背景資訊都與語言分開：一位在印度、以法文處理英格蘭與威爾斯委任案件的人，會看到法文的控制項以及該委任案件本身的程序。"
+            "value" : "Your default working country (Settings ▸ Your work ▸ “Where you mostly work”) and each case's professional context are separate from the language: a case in India, Germany or Japan reads its scans and recordings in that country's language first."
           }
         }
       }
@@ -115061,70 +114425,10 @@
       "comment" : "Help topic 'task-interface-language': its summary. Keep control names in quotation marks as the controls show them.",
       "extractionState" : "manual",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Menüs, Schaltflächen, Meldungen und Hilfe der App können auf English, Deutsch, Español, Français, हिन्दी, Italiano, 日本語, 한국어, Português (Brasil), 简体中文 oder 繁體中文 angezeigt werden – oder in derselben Sprache wie dieser Mac. Die Sprache gehört Ihnen, nicht einem Fall: Sie ändert nie das Land eines Falls, sein Verfahren, seine Beweismittel oder ein bereits ausgestelltes Dokument, und Namen, Aktenzeichen und Zitate aus Ihren Dokumenten werden nie übersetzt."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The app's menus, buttons, messages and help can be shown in English, Deutsch, Español, Français, हिन्दी, Italiano, 日本語, 한국어, Português (Brasil), 简体中文 or 繁體中文 — or in the same language as this Mac. The language is yours, not a case's: it never changes a case's country, its procedure, its evidence or a document already issued, and names, case numbers and quotations from your documents are never translated."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Los menús, botones, mensajes y ayuda de la app se pueden mostrar en English, Deutsch, Español, Français, हिन्दी, Italiano, 日本語, 한국어, Português (Brasil), 简体中文 o 繁體中文, o en el mismo idioma que este Mac. El idioma es tuyo, no de un caso: nunca cambia el país de un caso, su procedimiento, sus pruebas ni un documento ya emitido, y los nombres, los números de causa y las citas de tus documentos nunca se traducen."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Les menus, boutons, messages et l’aide de l’app peuvent être affichés en English, Deutsch, Español, Français, हिन्दी, Italiano, 日本語, 한국어, Português (Brasil), 简体中文 ou 繁體中文 — ou dans la même langue que ce Mac. La langue vous appartient, pas à une affaire : elle ne modifie jamais le pays d’une affaire, sa procédure, ses preuves ni un document déjà émis, et les noms, numéros d’affaire et citations de vos documents ne sont jamais traduits."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ऐप के मेनू, बटन, संदेश और सहायता English, Deutsch, Español, Français, हिन्दी, Italiano, 日本語, 한국어, Português (Brasil), 简体中文 या 繁體中文 में दिखाए जा सकते हैं — या इस Mac जैसी भाषा में। भाषा आपकी है, किसी केस की नहीं: यह कभी किसी केस का देश, उसकी प्रक्रिया, उसका साक्ष्य या पहले से जारी कोई दस्तावेज़ नहीं बदलती, और आपके दस्तावेज़ों के नाम, केस नंबर और उद्धरण कभी अनूदित नहीं होते।"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "I menu, i pulsanti, i messaggi e l'aiuto dell'app possono essere mostrati in English, Deutsch, Español, Français, हिन्दी, Italiano, 日本語, 한국어, Português (Brasil), 简体中文 o 繁體中文, oppure nella stessa lingua di questo Mac. La lingua è tua, non di un caso: non cambia mai il paese di un caso, la sua procedura, le sue prove o un documento già emesso, e i nomi, i numeri di caso e le citazioni dai tuoi documenti non vengono mai tradotti."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "アプリのメニュー、ボタン、メッセージ、ヘルプは、English、Deutsch、Español、Français、हिन्दी、Italiano、日本語、한국어、Português (Brasil)、简体中文、繁體中文のいずれか、またはこのMacと同じ言語で表示できます。言語はあなたの設定であり、案件の設定ではありません。案件の国、手続き、証拠、すでに発行された書類を変えることはなく、書類の中の名前、事件番号、引用が翻訳されることもありません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "앱의 메뉴, 버튼, 메시지, 도움말은 English, Deutsch, Español, Français, हिन्दी, Italiano, 日本語, 한국어, Português (Brasil), 简体中文, 繁體中文 중 하나로, 또는 이 Mac과 같은 언어로 표시할 수 있습니다. 언어는 사건이 아니라 사용자에게 속합니다. 사건의 국가, 절차, 증거, 이미 발행된 문서를 절대 바꾸지 않으며, 문서 속 이름, 사건 번호, 인용문은 절대 번역되지 않습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Os menus, botões, mensagens e a ajuda do app podem ser mostrados em English, Deutsch, Español, Français, हिन्दी, Italiano, 日本語, 한국어, Português (Brasil), 简体中文 ou 繁體中文 — ou no mesmo idioma deste Mac. O idioma é seu, não de um caso: ele nunca altera o país de um caso, seu procedimento, suas evidências ou um documento já emitido, e nomes, números de processos e citações dos seus documentos nunca são traduzidos."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "应用的菜单、按钮、消息和帮助可以用 English、Deutsch、Español、Français、हिन्दी、Italiano、日本語、한국어、Português (Brasil)、简体中文 或 繁體中文 显示——或使用与这台 Mac 相同的语言。语言属于你，而不属于某个案件：它绝不会改变案件的国家/地区、程序、证据或已出具的文稿，你文稿中的名称、案件编号和引文也绝不会被翻译。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "App 的選單、按鈕、訊息與說明可以用 English、Deutsch、Español、Français、हिन्दी、Italiano、日本語、한국어、Português (Brasil)、简体中文或繁體中文顯示——或使用與這台 Mac 相同的語言。語言屬於您，而不屬於案件：它絕不會變更案件的國家、其程序、其證據或已發出的文件，而您文件中的名稱、案號與引文也絕不會被翻譯。"
+            "value" : "In this release the app is shown in English only — on the Mac, the iPhone and the iPad, whatever the device's language. The other ten languages (Deutsch, Español, Français, हिन्दी, Italiano, 日本語, 한국어, Português (Brasil), 简体中文, 繁體中文) are kept for a later release. Documents in any language are still kept, searched and read, and names, case numbers and quotations from your documents are never translated."
           }
         }
       }
@@ -115133,70 +114437,10 @@
       "comment" : "Help topic 'task-interface-language': its title. Keep control names in quotation marks as the controls show them.",
       "extractionState" : "manual",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Die Sprache der App: sie wählen und was sie ändert und was nicht"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The app's language: choose it, and what it does and does not change"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "El idioma de la app: cómo elegirlo y qué cambia y qué no"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "La langue de l’app : la choisir, et ce qu’elle change ou ne change pas"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ऐप की भाषा: इसे चुनें, और यह क्या बदलती है और क्या नहीं"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "La lingua dell'app: come sceglierla, e che cosa cambia e non cambia"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "アプリの言語：選び方と、変わるもの・変わらないもの"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "앱의 언어: 선택 방법, 그리고 바뀌는 것과 바뀌지 않는 것"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "O idioma do app: como escolhê-lo e o que ele muda e não muda"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "应用的语言：如何选择，以及它会改变和不会改变什么"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "App 的語言：如何選擇，以及它會改變與不會改變的內容"
+            "value" : "The app's language: English in this release, and what the app can read"
           }
         }
       }

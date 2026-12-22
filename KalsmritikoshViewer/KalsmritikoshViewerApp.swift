@@ -11,6 +11,10 @@ import SwiftUI
 
 @main
 struct KalsmritikoshViewerApp: App {
+    init() {
+        ViewerText.applyReleaseLanguage()   // owner 2026-12-22: English only in this release (first, before any text)
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()

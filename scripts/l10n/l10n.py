@@ -586,8 +586,18 @@ def cmd_merge():
 
 # ---------------------------------------------------------------- check
 
+def other_languages_on():
+    """Owner 2026-12-22: this release ships English only — `InterfaceLanguage.otherLanguagesOn` is the switch. While it is
+    off, a core key without a translation (a new or changed English sentence) is LISTED as to be translated before the
+    languages are turned on, not failed; every other check (substitutions, plurals, links) still fails."""
+    src = open(os.path.join(ROOT, "Kalsmritikosh/Localization/InterfaceLanguage.swift"), encoding="utf-8").read()
+    return re.search(r"static let otherLanguagesOn = true", src) is not None
+
+
 def cmd_check(write=True, out_path=None):
     core = core_keys()
+    languages_on = other_languages_on()
+    to_translate = collections.OrderedDict()
     dnt = do_not_translate()
     failures, report = [], []
     totals = collections.OrderedDict((l, [0, 0]) for l in TARGETS)            # core: translated, needed
@@ -632,7 +642,10 @@ def cmd_check(write=True, out_path=None):
                         per[lang][3] += 1
                 if not vals:
                     if is_core and not valid_fallback:
-                        failures.append(f"{name} [{lang}] missing core key: {key!r}")
+                        if languages_on:
+                            failures.append(f"{name} [{lang}] missing core key: {key!r}")
+                        else:
+                            to_translate.setdefault(f"{name}: {key}", []).append(lang)
                     continue
                 if not valid_fallback:
                     per[lang][0] += 1
@@ -701,6 +714,17 @@ def cmd_check(write=True, out_path=None):
             "and every professional-context label):", ""]
     for t, (a, b) in gen_cov.items():
         out.append(f"- {t}: {a} / {b}")
+    if not languages_on:
+        # Help sentences whose English changed since they were translated (merge leaves them in English).
+        made_from = help_english()
+        for k, (en, _) in sources.get("Help", {}).items():
+            if made_from.get(k) is not None and made_from.get(k) != en:
+                to_translate.setdefault(f"Help: {k}", []).extend(TARGETS)
+        out += ["", "## English only in this release (owner 2026-12-22)", "",
+                "`InterfaceLanguage.otherLanguagesOn` is off: the app shows English on every device and the ten translations "
+                "are kept for a later release. Sentences to translate before the languages are turned on "
+                f"(not failed while off): **{len(to_translate)}**", ""]
+        out += [f"- {k} ({len(v)} languages)" for k, v in to_translate.items()]
     out += ["", f"## Checks", "", f"- Broken substitutions, plural forms, help links and missing core keys found: **{len(failures)}**"]
     if failures:
         out += [f"  - {f}" for f in failures[:50]]

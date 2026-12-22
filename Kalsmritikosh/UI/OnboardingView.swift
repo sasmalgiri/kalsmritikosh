@@ -136,7 +136,7 @@ public struct OnboardingView: View {
                 seeRow("Presentations", "PPTX", "rectangle.on.rectangle")
                 seeRow("Email", "MBOX, EML, EMLX (Apple Mail)", "envelope")
                 seeRow("Images", "PNG, JPG, HEIC, TIFF, WebP (with OCR)", "photo")
-                seeRow("Audio & video", "MP3, WAV, M4A, video — transcribed on this Mac while importing (Apple Speech, English) while “Transcribe audio & video” is on in Settings ▸ Modules (the default); otherwise kept, and transcribable later in Transcripts", "waveform")
+                seeRow("Audio & video", "MP3, WAV, M4A, video — transcribed on this Mac while importing (Apple Speech, in the case's language, otherwise this Mac's) while “Transcribe audio & video” is on in Settings ▸ Modules (the default); otherwise kept, and transcribable later in Transcripts", "waveform")
                 seeRow("Archives", "ZIP — expanded, then read", "archivebox")
             }
             Divider().padding(.vertical, 6)
@@ -222,8 +222,11 @@ public struct OnboardingView: View {
     private var welcomeStep: some View {
         VStack(alignment: .leading, spacing: 14) {
             // CS3 (owner 2026-12-10 §2.1): the display language first, before any profession is chosen.
-            LanguageChooser(compact: true)
-            Divider()
+            // Owner 2026-12-22: English only in this release — the chooser returns when the other languages are on.
+            if InterfaceLanguage.otherLanguagesOn {
+                LanguageChooser(compact: true)
+                Divider()
+            }
             HStack(spacing: 10) {
                 Button {
                     UserDefaults.standard.set(true, forKey: "kalsmritikosh.onboarding.shown")

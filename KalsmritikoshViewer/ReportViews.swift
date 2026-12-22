@@ -69,7 +69,9 @@ struct IssueRow: View {
 
 nonisolated enum ReportLanguages {
     /// The output languages the app carries (the same eleven as the interface; chosen separately).
-    static let all = ["en", "de", "es", "fr", "hi", "it", "ja", "ko", "pt-BR", "zh-Hans", "zh-Hant"]
+    static let carried = ["en", "de", "es", "fr", "hi", "it", "ja", "ko", "pt-BR", "zh-Hans", "zh-Hant"]
+    /// Owner 2026-12-22: English only in this release (the others are carried, off).
+    static var all: [String] { ViewerText.otherLanguagesOn ? carried : ["en"] }
     static func name(_ code: String) -> String { Locale.current.localizedString(forIdentifier: code) ?? code }
 }
 

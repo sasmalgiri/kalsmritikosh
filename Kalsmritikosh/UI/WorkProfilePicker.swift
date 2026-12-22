@@ -107,8 +107,11 @@ struct YourWorkSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             // CS3 (owner 2026-12-10): the display language, independent of the profession and the working country.
-            LanguageChooser()
-            Divider()
+            // Owner 2026-12-22: English only in this release — the chooser returns when the other languages are on.
+            if InterfaceLanguage.otherLanguagesOn {
+                LanguageChooser()
+                Divider()
+            }
             WorkProfilePicker(persona: $persona, subject: $subject, compact: true)
                 .onChange(of: persona) { _, p in save(p) }
                 .onChange(of: subject) { _, _ in save(persona) }

@@ -76,7 +76,7 @@ struct CaseIssueSheet: View {
                 TextField(CaseContextText.text("issue.dialog.recipientName", "Recipient's name (optional)"), text: $recipientName)
                     .accessibilityIdentifier("issue.recipientName")
                 Picker(CaseContextText.text("issue.block.language", "Language"), selection: $language) {
-                    ForEach(AppLanguage.allCases) { Text($0.nativeName).tag($0) }
+                    ForEach(AppLanguage.offered) { Text($0.nativeName).tag($0) }
                 }
                 .accessibilityIdentifier("issue.language")
                 LabeledContent(CaseContextText.text("issue.block.template", "Template"), value: "\(request.templateLabel) · v\(request.deliverable.version)")

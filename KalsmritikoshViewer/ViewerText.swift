@@ -13,8 +13,27 @@ import Foundation
 nonisolated enum ViewerText {
     static let table = "Viewer"
 
+    /// Owner 2026-12-22: English only in this release on the iPhone and iPad too — the ten translations stay in the
+    /// catalogue, off; turning this on restores them (with the Mac's `InterfaceLanguage.otherLanguagesOn`).
+    static let otherLanguagesOn = false
+    static let forcedEnglishKey = "kalsmritikosh.interface.englishForcedByRelease"
+
+    /// Called first at launch: with the other languages off the app's own `AppleLanguages` is English, so SwiftUI and the
+    /// system texts speak English whatever the device's language; turned on, an English this forced is released.
+    static func applyReleaseLanguage(_ d: UserDefaults = .standard) {
+        if otherLanguagesOn {
+            guard d.bool(forKey: forcedEnglishKey) else { return }
+            d.removeObject(forKey: "AppleLanguages"); d.removeObject(forKey: forcedEnglishKey)
+            return
+        }
+        guard d.bool(forKey: forcedEnglishKey) == false || d.stringArray(forKey: "AppleLanguages") != ["en"] else { return }
+        d.set(["en"], forKey: "AppleLanguages")
+        d.set(true, forKey: forcedEnglishKey)
+    }
+
     static func text(_ key: String, _ english: String) -> String {
-        Bundle.main.localizedString(forKey: key, value: english, table: table)
+        guard otherLanguagesOn else { return english }
+        return Bundle.main.localizedString(forKey: key, value: english, table: table)
     }
 
     /// The same word in a chosen language (a report's output language, apart from the interface language). A language

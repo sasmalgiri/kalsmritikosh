@@ -97,7 +97,7 @@ The app trades **time for depth**. Faster = lighter reading; deeper = more AI wo
 | **Full LLM** | Runs the AI over every slice of every document. Deepest, but can take **hours** on big archives. |
 | **Quality costs time** | The core rule: better/deeper analysis takes longer. The app defaults to fast + all-on-device, and lets you opt into more depth. |
 | **OCR** | "Read text out of a scanned page or photo." | Slower, used automatically for scans/images. |
-| **Transcription** | "Turn audio/video into text." | On this Mac (Apple Speech, English). Runs while importing when *Transcribe audio & video* is on (Settings → Modules, the default); with it off, recordings are kept and can be transcribed later in the Transcripts screen. |
+| **Transcription** | "Turn audio/video into text." | On this Mac (Apple Speech, in the case's language, otherwise this Mac's; Hindi comes out in Latin letters, Arabic only where the Mac has an Arabic recogniser). Runs while importing when *Transcribe audio & video* is on (Settings → Modules, the default); with it off, recordings are kept and can be transcribed later in the Transcripts screen. |
 
 ---
 

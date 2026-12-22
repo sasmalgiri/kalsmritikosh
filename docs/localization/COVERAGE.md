@@ -25,16 +25,16 @@ Valid source-language fallbacks are not counted as missing: keys marked do-not-t
 
 | Language | Translated | Translatable | Coverage |
 |---|---:|---:|---:|
-| Deutsch (de) | 18502 | 18506 | 100.0 % |
-| Español (es) | 18502 | 18506 | 100.0 % |
-| Français (fr) | 18502 | 18506 | 100.0 % |
-| हिन्दी (hi) | 18502 | 18506 | 100.0 % |
-| Italiano (it) | 18502 | 18506 | 100.0 % |
-| 日本語 (ja) | 18502 | 18506 | 100.0 % |
-| 한국어 (ko) | 18502 | 18506 | 100.0 % |
-| Português (Brasil) (pt-BR) | 18502 | 18506 | 100.0 % |
-| 简体中文 (zh-Hans) | 18502 | 18506 | 100.0 % |
-| 繁體中文 (zh-Hant) | 18502 | 18506 | 100.0 % |
+| Deutsch (de) | 18490 | 18503 | 99.9 % |
+| Español (es) | 18490 | 18503 | 99.9 % |
+| Français (fr) | 18490 | 18503 | 99.9 % |
+| हिन्दी (hi) | 18490 | 18503 | 99.9 % |
+| Italiano (it) | 18490 | 18503 | 99.9 % |
+| 日本語 (ja) | 18490 | 18503 | 99.9 % |
+| 한국어 (ko) | 18490 | 18503 | 99.9 % |
+| Português (Brasil) (pt-BR) | 18490 | 18503 | 99.9 % |
+| 简体中文 (zh-Hans) | 18490 | 18503 | 99.9 % |
+| 繁體中文 (zh-Hant) | 18490 | 18503 | 99.9 % |
 
 ## Per catalogue
 
@@ -44,7 +44,7 @@ Valid source-language fallbacks are not counted as missing: keys marked do-not-t
 | Shell (`Kalsmritikosh/Localization/Shell.xcstrings`) | 1359 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | CaseContext (`Kalsmritikosh/Localization/CaseContext.xcstrings`) | 1959 | 3 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | WorkCenterJobs (`Kalsmritikosh/Localization/WorkCenterJobs.xcstrings`) | 4441 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
-| Help (`Kalsmritikosh/Localization/Help.xcstrings`) | 1901 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
+| Help (`Kalsmritikosh/Localization/Help.xcstrings`) | 1898 | 0 | 99.5 % | 99.5 % | 99.5 % | 99.5 % | 99.5 % | 99.5 % | 99.5 % | 99.5 % | 99.5 % | 99.5 % |
 | InfoPlist (`Kalsmritikosh/InfoPlist.xcstrings`) | 7 | 1 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | AppShortcuts (`Kalsmritikosh/AppShortcuts.xcstrings`) | 2 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | ShareInfoPlist (`KalsmritikoshShare/InfoPlist.xcstrings`) | 3 | 2 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
@@ -58,8 +58,22 @@ Keys the generators emit that are present in their catalogue (the English source
 
 - CaseContext: 1959 / 1959
 - WorkCenterJobs: 4441 / 4441
-- Help: 1901 / 1901
+- Help: 1898 / 1898
 - Viewer: 2387 / 2387
+
+## English only in this release (owner 2026-12-22)
+
+`InterfaceLanguage.otherLanguagesOn` is off: the app shows English on every device and the ten translations are kept for a later release. Sentences to translate before the languages are turned on (not failed while off): **9**
+
+- Help: help.concept-transcription.summary (10 languages)
+- Help: help.screen-sources.summary (10 languages)
+- Help: help.screen-transcripts.summary (10 languages)
+- Help: help.task-interface-language.note.1 (10 languages)
+- Help: help.task-interface-language.step.1 (10 languages)
+- Help: help.task-interface-language.step.2 (10 languages)
+- Help: help.task-interface-language.step.3 (10 languages)
+- Help: help.task-interface-language.summary (10 languages)
+- Help: help.task-interface-language.title (10 languages)
 
 ## Checks
 

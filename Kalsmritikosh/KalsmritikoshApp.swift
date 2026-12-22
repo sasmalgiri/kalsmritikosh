@@ -45,6 +45,7 @@ struct KalsmritikoshApp: App {
     @AppStorage("kalsmritikosh.product.menuBarAsk") private var menuBarAskOn = ProductModule.menuBarAsk.spec.defaultEnabled
 
     init() {
+        InterfaceLanguage.applyReleaseLanguage()   // owner 2026-12-22: English only in this release (first, before any text)
         #if canImport(TipKit)
         if #available(macOS 15.0, *) {
             try? Tips.configure([
