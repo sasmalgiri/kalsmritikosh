@@ -7,14 +7,14 @@ on CI until A10.
 |---|---|---|---|
 | A1 E-mail, all formats and attachments, Mac and phone | Done | 50a6607f (+ mail ports ca98a6cf, 4d5e4f97) | PhoneMailAttachmentTests, EmailPersonaCasesTests (18 cases, nine personas) |
 | A2 Claim-list check: every claimed format read from a real sample | Done | 0849d23a, b96517da | ClaimListCheckTests (NSF 45 notes, PST 1,000, Keynote/Pages/Numbers, ics, vcf, mp3) |
-| A3 Risk-based review of machine readings | Done | 36ffb41b, 33eb0147 (disclosures) | MachineReadingRiskTests, review suites (118 + 10) |
+| A3 Risk-based review of machine readings | Done | 36ffb41b, 33eb0147 (disclosures), a2d71ed7 (broken text layer, found by A6) | MachineReadingRiskTests (6), review suites |
 | A4 Online AI check of machine readings | Partly by A3 (printed / handwritten judgement) | 36ffb41b | parse + rule tests; the live send needs Online with a key |
 | A5 Real handwritten scans | Done | this record | HandwritingScanTests (below) |
-| A6 36 world cases | Open | — | — |
-| A7 SVG, EMF/WMF wording, phone locked message, CJK advanced search | Open | — | — |
-| A8 Disclosures in 10 languages | Partly (A3 disclosures translated, 33eb0147) | — | — |
+| A6 36 world cases | Done | 9918cbf5 | WorldCasesTests 37/37 on round 3 (round 1: test/generator fixes; round 2: one app defect → a2d71ed7; round 3: nothing new) |
+| A7 SVG, EMF/WMF wording, phone locked message, CJK advanced search | Done | 194f3b16, 5ff0a579, f383fe27 (+ 81907fe2 OLM entity fix) | ReleaseListA7Tests 5/5, StandaloneContinuityTests.lockedDevice, CJKSearchTests |
+| A8 Disclosures | Done in English — owner 2026-12-22: this release ships English only (other languages kept, switched off) | 4ccf9e8e | InterfaceLanguageReleaseTests, Help/localization suites |
 | A9 Release checker: "82 passed, 2 failed" must not pass | Done earlier | c64004ab (2026-12-18) | scripts/tests/test_release_check.py 25/25 on 2026-12-22: OPEN, exit 1 |
-| A10 Push, CI, walks, OCR pack, persona rerun, freeze | Open — push to be confirmed | — | — |
+| A10 Push, CI, walks, OCR pack, persona rerun, freeze | Open — waiting for the owner's go to push | — | — |
 
 ## A5 — real handwritten scans (2026-12-22)
 
@@ -43,3 +43,21 @@ What this shows:
 
 Not measured here: the online judgement itself on these pictures (the test host has no network; it runs in the app with
 Online on and the person's key). The parser of its reply and the rule are tested in MachineReadingRiskTests.
+
+## A6 — world cases (2026-12-22)
+
+`scripts/eval/world_cases.py` → /tmp/kals-world-cases; `KalsmritikoshTests/WorldCasesTests.swift`. 36 cases: nine persona
+domains × four countries each (IN, DE, JP, BR, SA, CN — six cases per country), 232 files: Word letter, image-only receipt
+scan, e-mail with a statement PDF and a phone photo attached, spreadsheet, a lawyer's ZIP with a nested ZIP and Word annex,
+a password-protected PDF, handwriting (DE, BR), recorded interviews (journalist cases). Each case end to end through the
+real intake on this Mac (Apple Vision): read → Needs attention → Scan readings to check → a person approves the receipt →
+what Ask sends to the AI (the case reader's input).
+
+| Round | Result | Found | Done |
+|---|---|---|---|
+| 1 | 23/37 | 13 statement PDFs (all IN and SA, 2 CN) not in what Ask sends: their Devanagari/Arabic/CJK text layer is broken, so the page is read from its picture and waits for a person — correct; the generator's country balance was 7/5 | test approves held pages as a person would; generator rebalanced |
+| 2 | 37/37 | the held pages carried only "not judged printed", never "text layer disagrees": the risk check missed the broken-layer mark (kept on a native block) — with Online, such a page judged printed would have been used unchecked | a2d71ed7 |
+| 3 | 37/37 | nothing new; 12 pages "text layer disagrees", 102 review rows, 99 waiting for a person; 4 interviews transcribed | — |
+
+Not run here: the answer and the report themselves (they need Online; the test host has no network) — the A10 persona
+re-run runs them live.
