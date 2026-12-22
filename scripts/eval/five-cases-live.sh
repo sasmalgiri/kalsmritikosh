@@ -63,6 +63,14 @@ answer_lines() {   # the sheet's text after the question <q> (its answer and evi
     | awk -v q="$1" 'index($0, "AXStaticText|||" q)==1 {p=1} p' \
     | grep "^AXStaticText\|^AXButton||Source" | cut -d'|' -f3,4 | sed 's/^|//' | awk '!seen[$0]++' | grep -vxF "$1"
 }
+# Subject cases (2026-12-22): the question's own bubble can scroll out of the accessibility tree (a lazy list), so an
+# answer is also recognised as the newest answer block on the sheet once it differs from the one before the question.
+ANSWER_START='^(AI.s conclusion|Investigations Made Easy can.t|Search results|\(The AI.s conclusion|No statement)'
+last_answer() {   # the sheet's lines from the newest answer start to the end
+  sheet_texts | grep -v "^AXGroup|||\|^AXImage|||\|^AXScrollBar\|^AXValueIndicator\|^AXButton||Help for" \
+    | grep "^AXStaticText\|^AXButton||Source" | cut -d'|' -f3,4 | sed 's/^|//' | awk '!seen[$0]++' \
+    | awk -v re="$ANSWER_START" '$0 ~ re {buf=""; on=1} on {buf=buf $0 "\n"} END {printf "%s", buf}'
+}
 sheet_busy() { sheet_texts | grep -q "Reconstructing from your archive\|^AXBusyIndicator"; }
 ask_one() {   # ask_one <id> <question> <file>: type into the open Ask sheet, wait for the answer (up to 12 min), append it
   local id="$1" q="$2" file="$3" before t=0
@@ -72,6 +80,7 @@ ask_one() {   # ask_one <id> <question> <file>: type into the open Ask sheet, wa
   while sheet_busy && [ "$t" -lt 720 ]; do sleep 5; t=$((t+5)); done
   wait_unlocked
   before=$(sheet_texts | grep -c "ask.answer.copy")
+  local prior; prior=$(last_answer | head -1)
   focus_id ask.question || true
   front; osascript -e 'tell application "System Events" to keystroke "a" using command down' >/dev/null 2>&1; keycode 51 0.3
   typed "$q"; keycode 36 2
@@ -83,14 +92,17 @@ ask_one() {   # ask_one <id> <question> <file>: type into the open Ask sheet, wa
   t=0
   while [ "$t" -lt 720 ]; do
     answer_lines "$q" | grep -qE "^(AI's conclusion|Investigations Made Easy can't|Search results|\(The AI's conclusion|No statement)" && ! sheet_busy && break
+    [ "$t" -ge 10 ] && ! sheet_busy && [ -n "$(last_answer | head -1)" ] && [ "$(last_answer | head -1)" != "$prior" ] && { byLast=1; break; }
     sleep 5; t=$((t+5))
   done
+  # the question's answer lines; the newest answer block when the question's bubble is not in the tree
+  lines_for() { local l; l=$(answer_lines "$q"); echo "$l" | grep -qE "$ANSWER_START" && echo "$l" || last_answer; }
   local w=0
-  while answer_lines "$q" | grep -q "^Second AI check: .*under way" && [ "$w" -lt 180 ]; do sleep 5; w=$((w+5)); done
+  while lines_for | grep -q "^Second AI check: .*under way" && [ "$w" -lt 180 ]; do sleep 5; w=$((w+5)); done
   sleep 3
   {
     echo; echo "### $id — $q"; echo; echo "_answered in about ${t}s_"; echo
-    answer_lines "$q" | grep -E "^(AI's conclusion|Investigations Made Easy can't|Search results|No statement|Confidence:|Answer status|Source [0-9]+:|[0-9]+ documents cited|[0-9]+ passages may contradict|Second AI check|\(The AI's conclusion)" \
+    lines_for | grep -E "^(AI's conclusion|Investigations Made Easy can't|Search results|No statement|Confidence:|Answer status|Source [0-9]+:|[0-9]+ documents cited|[0-9]+ passages may contradict|Second AI check|\(The AI's conclusion)" \
       | head -24 | sed 's/^/> /'
     [ "$t" -ge 720 ] && echo "> (harness: no answer line within 720 s)"
   } >> "$file"
