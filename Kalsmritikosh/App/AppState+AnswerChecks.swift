@@ -83,9 +83,10 @@ extension AppState {
         // Owner decision 2026-11-30 — the case documents' page images, read by the AI in the background.
         await service.setPageReader { [weak self] caseID, clearance, versions, level in
             guard let self else { return }
-            await self.readCasePagesWithAI(caseID: caseID, clearance: clearance, versions: versions, level: level)
-            // Release list A3: and each page picture judged printed / handwritten, so a printed page can be used unchecked.
+            // Release list A3/A4: each page picture judged printed / handwritten and its Mac reading checked first, so a
+            // printed page read well can be used unchecked and the flagged pages are read by the AI below (drafts for review).
             await self.classifyCasePagesWithAI(caseID: caseID, clearance: clearance, versions: versions)
+            await self.readCasePagesWithAI(caseID: caseID, clearance: clearance, versions: versions, level: level)
         }
         await service.setCheckSink { [weak self] status in
             await MainActor.run { AnswerCheckCenter.shared.apply(status, app: self) }

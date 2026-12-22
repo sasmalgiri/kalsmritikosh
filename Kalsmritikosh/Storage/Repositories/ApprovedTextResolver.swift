@@ -196,9 +196,11 @@ public final class ApprovedTextResolver: Sendable {
         let risk = MachineReadingRiskRepository(database: database)
         var strict = true
         var kinds: [String: MachineReadingRisk.PageKind] = [:]
+        var checks: [String: MachineReadingRisk.ReadingVerdict] = [:]
         if let caseID, let sourceVersionID {
             strict = try await risk.checksEveryReading(caseID: caseID)
             kinds = try await risk.kinds(sourceVersionID: sourceVersionID)
+            checks = try await risk.checks(sourceVersionID: sourceVersionID)
         }
         var pageVerdict: [Int: Bool] = [:]
         var windowVerdict: [Int: Bool] = [:]
@@ -207,7 +209,7 @@ public final class ApprovedTextResolver: Sendable {
             guard let caseID, let sourceVersionID, !strict else { pageVerdict[page] = false; return false }
             let text = blocks.filter { !isSpeech($0) && Int($0.int(2) ?? 1) == page }.compactMap { $0.string(0) }.joined(separator: "\n")
             let v = try await !risk.assess(caseID: caseID, objectID: objectID, sourceVersionID: sourceVersionID, span: .page(page),
-                                           text: text, method: nil, strict: strict, kinds: kinds).needsPerson
+                                           text: text, method: nil, strict: strict, kinds: kinds, checks: checks).needsPerson
             pageVerdict[page] = v
             return v
         }
@@ -219,7 +221,7 @@ public final class ApprovedTextResolver: Sendable {
             let span = TranscriptionSpan.time(Double(w) * window, Double(w + 1) * window)
             let text = blocks.filter { isSpeech($0) && Int(max(0, $0.double(3) ?? 0) / window) == w }.compactMap { $0.string(0) }.joined(separator: "\n")
             let v = try await !risk.assess(caseID: caseID, objectID: objectID, sourceVersionID: sourceVersionID, span: span,
-                                           text: text, method: "asr", strict: strict, kinds: kinds).needsPerson
+                                           text: text, method: "asr", strict: strict, kinds: kinds, checks: checks).needsPerson
             windowVerdict[w] = v
             return v
         }

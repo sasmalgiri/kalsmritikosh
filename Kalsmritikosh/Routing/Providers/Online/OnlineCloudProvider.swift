@@ -213,7 +213,10 @@ public actor OnlineCloudProvider: @preconcurrency ModelProvider {
     /// Release list A3 (owner 2026-12-21) — say what each page picture holds: printed, handwritten, mixed or unsure (Apple's
     /// recogniser cannot tell handwriting from print). A document send like `readPageImages` — eligible, confirmed provider
     /// only, under the case's clearance; the reply is one short line per picture (`MachineReadingRisk.parseKinds`).
-    public func classifyPageKinds(_ images: [OutboundImage], fileName: String, clearance: CloudSourceClearance? = nil) async throws -> String {
+    /// A4 (2026-12-22): with `readings` (the Mac's reading of each picture, in the same order) the AI also says whether that
+    /// reading matches the picture — good, garbled, wrong language or unsure (`MachineReadingRisk.parseVerdicts`).
+    public func classifyPageKinds(_ images: [OutboundImage], fileName: String, readings: [String] = [],
+                                  clearance: CloudSourceClearance? = nil) async throws -> String {
         try await requireAvailable("classifyPageKinds")
         let s = seams.settings()
         if let why = OnlineDocumentEligibility.refusal(kind: s.kind, confirmedTermsVersion: s.confirmedDocumentTerms) {
@@ -221,12 +224,29 @@ public actor OnlineCloudProvider: @preconcurrency ModelProvider {
             throw await fail(OnlineError.notEligibleForDocuments(why))
         }
         guard !images.isEmpty else { return "" }
-        let prompt = """
-        These are page images of “\(fileName)”, labelled in order: \(images.map(\.label).joined(separator: ", ")). For each image, say whether its writing is printed (typed or typeset only), handwritten (handwriting only), mixed (printed and handwritten writing both, e.g. a filled-in form, notes in a margin, a signed letter with handwritten text) or unsure. Answer with exactly one line per image, “<label>: printed”, “<label>: handwritten”, “<label>: mixed” or “<label>: unsure”, and nothing else. Do not transcribe anything.
-        """
-        return try await send(prompt: prompt, options: GenerationOptions(maxTokens: 40 + 16 * images.count, sourceClearance: clearance),
+        let kindsAsked = "For each image, say whether its writing is printed (typed or typeset only), handwritten (handwriting only), mixed (printed and handwritten writing both, e.g. a filled-in form, notes in a margin, a signed letter with handwritten text) or unsure."
+        let prompt: String
+        if readings.count == images.count {
+            // The Mac's reading of each picture, cut to a bounded length (enough to judge it, not the whole page).
+            let shown = zip(images, readings).map { image, text in
+                let cut = text.count > Self.readingShownLimit ? String(text.prefix(Self.readingShownLimit)) + " …" : text
+                return "--- \(image.label) (the computer's reading) ---\n\(cut.isEmpty ? "(nothing read)" : cut)"
+            }.joined(separator: "\n")
+            prompt = """
+            These are page images of “\(fileName)”, labelled in order: \(images.map(\.label).joined(separator: ", ")). \(kindsAsked) Then compare the picture with the computer's reading of it given below, and say whether that reading is good (the same words and numbers as the picture, in its language and script), garbled (many words or numbers wrong or missing), wrong-language (read in the wrong language or script) or unsure. Answer with exactly one line per image, “<label>: <printed|handwritten|mixed|unsure>; reading: <good|garbled|wrong-language|unsure>”, and nothing else. Do not transcribe or correct anything.
+            \(shown)
+            """
+        } else {
+            prompt = """
+            These are page images of “\(fileName)”, labelled in order: \(images.map(\.label).joined(separator: ", ")). \(kindsAsked) Answer with exactly one line per image, “<label>: printed”, “<label>: handwritten”, “<label>: mixed” or “<label>: unsure”, and nothing else. Do not transcribe anything.
+            """
+        }
+        return try await send(prompt: prompt, options: GenerationOptions(maxTokens: 40 + 24 * images.count, sourceClearance: clearance),
                               carriesDocuments: true, images: images, imagesCoveredByCase: clearance != nil)
     }
+
+    /// The most characters of the Mac's reading of one picture shown to the AI for its check.
+    static let readingShownLimit = 4_000
 
     /// A11 — transcribe a recording with speaker labels and timecodes (AI Included, AI Pro or Highest Precision). A document
     /// send: eligible, confirmed provider only; always previewed.

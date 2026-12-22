@@ -31,9 +31,16 @@ public nonisolated enum MachineReadingRisk {
         case printed, handwritten, mixed, unsure
     }
 
+    /// A4 (2026-12-22): what the online AI said of the Mac's reading of a page picture (v241 machine_reading_checks).
+    public enum ReadingVerdict: String, Sendable, CaseIterable, Codable {
+        case good, garbled, wrongLanguage, unsure
+    }
+
     public enum Reason: String, Sendable, CaseIterable, Codable {
         case strictCase, usedInFinding, uncertainMarks, wrongLanguage, textLayerDisagrees
         case handwritten, mixedHandwriting, kindUnsure, notClassified
+        /// A4: the AI found the Mac's reading garbled, in the wrong language, could not tell, or has not checked it.
+        case aiFoundGarbled, aiFoundWrongLanguage, aiReadingUnsure, readingNotChecked
         case lowSpeechConfidence, speechLanguageUnknown
         case otherReading
     }
@@ -42,6 +49,8 @@ public nonisolated enum MachineReadingRisk {
         /// The reading's method (TranscriptionMethod raw value: ocr, vision, asr, ai, manual, …).
         public var method: String
         public var pageKind: PageKind?
+        /// A4: the AI's verdict on the reading (nil: not checked).
+        public var readingVerdict: ReadingVerdict?
         public var languageSuspect = false
         public var textLayerDisagrees = false
         public var uncertainMarks = false
@@ -86,6 +95,16 @@ public nonisolated enum MachineReadingRisk {
             case .unsure?: r.append(.kindUnsure)
             case nil: r.append(.notClassified)
             }
+            // A4: a judged page is used unchecked only when the AI also found its reading good.
+            if i.pageKind != nil {
+                switch i.readingVerdict {
+                case .good?: break
+                case .garbled?: r.append(.aiFoundGarbled)
+                case .wrongLanguage?: r.append(.aiFoundWrongLanguage)
+                case .unsure?: r.append(.aiReadingUnsure)
+                case nil: r.append(.readingNotChecked)
+                }
+            }
         case "asr":
             if (i.speechConfidence ?? 0) < speechConfidenceMinimum { r.append(.lowSpeechConfidence) }
             if i.speechLanguageKnown == false { r.append(.speechLanguageUnknown) }
@@ -106,10 +125,31 @@ public nonisolated enum MachineReadingRisk {
             guard let colon = line.firstIndex(of: ":") else { continue }
             let key = line[..<colon].trimmingCharacters(in: CharacterSet(charactersIn: " \t*`\"“”")).lowercased()
             guard let label = wanted[key], out[label] == nil else { continue }
-            let answer = line[line.index(after: colon)...].lowercased()
+            var answer = line[line.index(after: colon)...].lowercased()
+            if let r = answer.range(of: "reading") { answer = String(answer[..<r.lowerBound]) }   // A4: the verdict follows "reading:"
             let words = Set(answer.split(whereSeparator: { !$0.isLetter }).map(String.init))
             let said = PageKind.allCases.filter { words.contains($0.rawValue) }
             out[label] = said.count == 1 ? said[0] : .unsure
+        }
+        return out
+    }
+
+    /// A4: the verdict on the Mac's reading in the same reply ("page 1: printed; reading: good"). A label answered with no
+    /// known verdict is `unsure`; a label without a "reading" part is left out (not checked).
+    public static func parseVerdicts(_ reply: String, labels: [String]) -> [String: ReadingVerdict] {
+        var out: [String: ReadingVerdict] = [:]
+        let wanted = Dictionary(labels.map { ($0.lowercased(), $0) }, uniquingKeysWith: { a, _ in a })
+        for raw in reply.split(whereSeparator: \.isNewline) {
+            let line = raw.trimmingCharacters(in: CharacterSet(charactersIn: " \t*-•=`\"“”"))
+            guard let colon = line.firstIndex(of: ":") else { continue }
+            let key = line[..<colon].trimmingCharacters(in: CharacterSet(charactersIn: " \t*`\"“”")).lowercased()
+            guard let label = wanted[key], out[label] == nil,
+                  let r = line.lowercased().range(of: "reading") else { continue }
+            let part = line.lowercased()[r.upperBound...]
+            if part.contains("wrong") { out[label] = .wrongLanguage }
+            else if part.contains("garbled") { out[label] = .garbled }
+            else if part.contains("good") { out[label] = .good }
+            else { out[label] = .unsure }
         }
         return out
     }
@@ -144,6 +184,51 @@ public final class MachineReadingRiskRepository: Sendable {
         return out
     }
 
+    // MARK: A4 — the AI's check of the Mac's reading
+
+    public func recordCheck(sourceVersionID: UUID, partKey: String, page: Int, verdict: MachineReadingRisk.ReadingVerdict,
+                            model: String, imageSHA256: String, readingSHA256: String, at when: Date = Date()) async throws {
+        try await database.exec("""
+            INSERT INTO machine_reading_checks (id, source_version_id, part_key, page, verdict, model, image_sha256, reading_sha256, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+            """, [.uuid(UUID()), .uuid(sourceVersionID), .text(partKey), .integer(Int64(max(1, page))), .text(verdict.rawValue),
+                  .text(model), .text(imageSHA256.lowercased()), .text(readingSHA256.lowercased()), .real(when.timeIntervalSince1970)])
+    }
+
+    /// The newest verdict on each page's reading, keyed "partKey|page".
+    public func checks(sourceVersionID: UUID) async throws -> [String: MachineReadingRisk.ReadingVerdict] {
+        let rows = try await database.query("""
+            SELECT part_key, page, verdict FROM machine_reading_checks WHERE source_version_id = ? ORDER BY created_at ASC, rowid ASC;
+            """, [.uuid(sourceVersionID)])
+        var out: [String: MachineReadingRisk.ReadingVerdict] = [:]
+        for r in rows {
+            guard let v = MachineReadingRisk.ReadingVerdict(rawValue: r.string(2) ?? "") else { continue }
+            out["\(r.string(0) ?? "")|\(r.int(1) ?? 1)"] = v
+        }
+        return out
+    }
+
+    /// A4: the pages of a version the AI should read itself (a draft beside the Mac's reading for the reviewer): the AI
+    /// found the Mac's reading garbled or in the wrong language, or judged the page handwritten or mixed.
+    public func pagesForSecondReading(sourceVersionID: UUID) async throws -> Set<Int> {
+        let kinds = try await kinds(sourceVersionID: sourceVersionID)
+        let checks = try await checks(sourceVersionID: sourceVersionID)
+        var out = Set<Int>()
+        for (key, k) in kinds where k == .handwritten || k == .mixed { if let p = Int(key.split(separator: "|").last ?? "") { out.insert(p) } }
+        for (key, v) in checks where v == .garbled || v == .wrongLanguage { if let p = Int(key.split(separator: "|").last ?? "") { out.insert(p) } }
+        return out
+    }
+
+    /// The Mac's reading of one page of a part (its OCR / vision blocks, in order).
+    public func macReading(objectID: UUID, page: Int) async throws -> String {
+        try await database.query("""
+            SELECT b.raw_text FROM evidence_blocks b JOIN evidence_block_objects o ON o.evidence_block_id = b.id
+            WHERE o.knowledge_object_id = ? AND b.superseded_by_run IS NULL AND b.extraction_method IN ('ocr','vision')
+              AND COALESCE(CASE WHEN json_valid(b.locator) THEN CAST(json_extract(b.locator, '$.page') AS INTEGER) END, 1) = ?
+            ORDER BY b.ordinal;
+            """, [.uuid(objectID), .integer(Int64(page))]).compactMap { $0.string(0) }.joined(separator: "\n")
+    }
+
     /// The pages of a document part the Mac read from a picture (OCR / vision) that the online AI has not judged yet.
     public func pagesToJudge(objectID: UUID, sourceVersionID: UUID) async throws -> [Int] {
         let rows = try await database.query("""
@@ -152,8 +237,11 @@ public final class MachineReadingRiskRepository: Sendable {
             WHERE o.knowledge_object_id = ? AND b.superseded_by_run IS NULL AND b.extraction_method IN ('ocr','vision');
             """, [.uuid(objectID)])
         let judged = try await kinds(sourceVersionID: sourceVersionID)
+        let checked = try await checks(sourceVersionID: sourceVersionID)
+        // A4: a page judged before its reading was checked (v240 only) is asked again.
         return rows.compactMap { $0.int(0).map { max(1, Int($0)) } }
-            .filter { judged["\(objectID.uuidString)|\($0)"] == nil && judged["|\($0)"] == nil }
+            .filter { (judged["\(objectID.uuidString)|\($0)"] ?? judged["|\($0)"]) == nil
+                || (checked["\(objectID.uuidString)|\($0)"] ?? checked["|\($0)"]) == nil }
             .sorted()
     }
 
@@ -181,7 +269,8 @@ public final class MachineReadingRiskRepository: Sendable {
     /// revision's); otherwise the blocks' method.
     public func assess(caseID: UUID, objectID: UUID, sourceVersionID: UUID, span: TranscriptionSpan,
                        text: String?, method: String?, strict known: Bool? = nil,
-                       kinds knownKinds: [String: MachineReadingRisk.PageKind]? = nil) async throws -> MachineReadingRisk.Assessment {
+                       kinds knownKinds: [String: MachineReadingRisk.PageKind]? = nil,
+                       checks knownChecks: [String: MachineReadingRisk.ReadingVerdict]? = nil) async throws -> MachineReadingRisk.Assessment {
         let rows = try await database.query("""
             SELECT b.id, b.extraction_method, b.extraction_confidence, b.attributes,
                    COALESCE(CASE WHEN json_valid(b.locator) THEN CAST(json_extract(b.locator, '$.page') AS INTEGER) END, 1),
@@ -225,6 +314,14 @@ public final class MachineReadingRiskRepository: Sendable {
             else {
                 let order: [MachineReadingRisk.PageKind] = [.handwritten, .mixed, .unsure, .printed]
                 inputs.pageKind = order.first { k in judged.contains { $0 == k } }
+            }
+            // A4: every page's reading checked; the weakest verdict speaks for the span.
+            let checks: [String: MachineReadingRisk.ReadingVerdict]
+            if let knownChecks { checks = knownChecks } else { checks = try await self.checks(sourceVersionID: sourceVersionID) }
+            let verdicts = span.pages.map { checks["\(objectID.uuidString)|\($0)"] ?? checks["|\($0)"] }
+            if !verdicts.contains(where: { $0 == nil }) {
+                let order: [MachineReadingRisk.ReadingVerdict] = [.garbled, .wrongLanguage, .unsure, .good]
+                inputs.readingVerdict = order.first { v in verdicts.contains { $0 == v } }
             }
         }
         let ids = mine.compactMap { $0.string(0) }

@@ -15,6 +15,7 @@
 //  provider eligibility checks as every document send (OnlineCloudProvider.readPageImages).
 //
 
+import CryptoKit
 import Foundation
 import os
 
@@ -46,8 +47,13 @@ extension AppState {
                 let done = Set((try? await repo.latest(sourceVersionID: version))?.keys.map { $0 } ?? [])
                 // L4: a page sent twice in this launch without coming back marked is not sent again until relaunch.
                 let all = AIPageReadingPlan.pages(report: report, level: level, alreadyRead: done)
-                let pages = AIPageReadingPlan.pages(report: report, level: level,
+                var pages = AIPageReadingPlan.pages(report: report, level: level,
                                                     alreadyRead: done.union(AIPageReadingPlan.exhausted(version: version, pages: all)))
+                // A4 (2026-12-22): and every page the AI judged handwritten or mixed, or whose Mac reading it found garbled or
+                // in the wrong language — its own reading is offered to the reviewer as a draft beside the Mac's.
+                let flagged = ((try? await MachineReadingRiskRepository(database: db).pagesForSecondReading(sourceVersionID: version)) ?? [])
+                    .subtracting(done).subtracting(AIPageReadingPlan.exhausted(version: version, pages: all))
+                pages = Array(Set(pages).union(flagged)).sorted()
                 if !pages.isEmpty { jobs.append((object, version, pages)) }
             }
         }
@@ -141,20 +147,24 @@ extension AppState {
         guard CaseReadPermissionStore.live.isGranted(caseID: caseID, fingerprint: permitted.fingerprint) else { return 0 }
         let risk = MachineReadingRiskRepository(database: db)
         let resolver = SourceVersionByteResolver(database: db, vault: evidenceVault)
-        var jobs: [(object: UUID, version: UUID, pages: [Int])] = []
+        var jobs: [(object: UUID, version: UUID, pages: [Int], readings: [Int: String])] = []
         for (object, permittedVersions) in clearance.versions.sorted(by: { $0.key.uuidString < $1.key.uuidString }) {
             for version in permittedVersions.intersection(versions).sorted(by: { $0.uuidString < $1.uuidString }) {
                 let pages: [Int]
-                do { pages = try await risk.pagesToJudge(objectID: object, sourceVersionID: version) } catch {
+                var readings: [Int: String] = [:]
+                do {
+                    pages = try await risk.pagesToJudge(objectID: object, sourceVersionID: version)
+                    for page in pages { readings[page] = try await risk.macReading(objectID: object, page: page) }
+                } catch {
                     KalsmritikoshLog.app.error("Page kinds: pages to judge unreadable: \(String(describing: error), privacy: .public)")
                     continue
                 }
-                if !pages.isEmpty { jobs.append((object, version, pages)) }
+                if !pages.isEmpty { jobs.append((object, version, pages, readings)) }
             }
         }
         let planned = jobs.reduce(0) { $0 + $1.pages.count }
         guard planned > 0 else { return 0 }
-        let activity = BackgroundActivity.begin("AI judging \(planned) page picture\(planned == 1 ? "" : "s"): printed or handwritten", total: planned)
+        let activity = BackgroundActivity.begin("AI checking \(planned) page picture\(planned == 1 ? "" : "s"): printed or handwritten, and the Mac's reading", total: planned)
         defer { BackgroundActivity.finish(activity) }
         let done = OSAllocatedUnfairLock(initialState: 0)
         let stored = OSAllocatedUnfairLock(initialState: 0)
@@ -180,14 +190,23 @@ extension AppState {
             let fileName = resolved.identityURL.lastPathComponent
             let results = await CaseReadPermittedSet.$current.withValue(permitted) {
                 await AdaptiveConcurrency.mapResults(batches, cap: min(4, AdaptiveConcurrency.aiCap())) { batch in
-                    let reply = try await provider.classifyPageKinds(batch.map(\.image), fileName: fileName, clearance: clearance)
-                    let kinds = MachineReadingRisk.parseKinds(reply, labels: batch.map(\.image.label))
-                    for item in batch {
+                    let readings = batch.map { job.readings[$0.page] ?? "" }
+                    let reply = try await provider.classifyPageKinds(batch.map(\.image), fileName: fileName, readings: readings, clearance: clearance)
+                    let labels = batch.map(\.image.label)
+                    let kinds = MachineReadingRisk.parseKinds(reply, labels: labels)
+                    let verdicts = MachineReadingRisk.parseVerdicts(reply, labels: labels)
+                    for (item, reading) in zip(batch, readings) {
                         try Task.checkCancellation()
                         // A picture the reply does not answer is not stored: it stays to check, and is asked again next time.
                         guard let kind = kinds[item.image.label] else { continue }
                         try await risk.recordKind(sourceVersionID: job.version, partKey: job.object.uuidString, page: item.page,
                                                   kind: kind, model: model, imageSHA256: item.sha256)
+                        // A4: the verdict on the Mac's reading, tied to the exact reading judged (its digest).
+                        if let verdict = verdicts[item.image.label] {
+                            let readingSHA = SHA256.hash(data: Data(reading.utf8)).map { String(format: "%02x", $0) }.joined()
+                            try await risk.recordCheck(sourceVersionID: job.version, partKey: job.object.uuidString, page: item.page,
+                                                       verdict: verdict, model: model, imageSHA256: item.sha256, readingSHA256: readingSHA)
+                        }
                         stored.withLock { $0 += 1 }
                     }
                     BackgroundActivity.update(activity, done: done.withLock { $0 += batch.count; return $0 })

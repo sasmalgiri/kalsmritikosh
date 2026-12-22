@@ -4,7 +4,8 @@
 //
 //  Release list A3 (owner 2026-12-21): risk-based review of machine readings. A reading needs a person when it is risky;
 //  otherwise it is used at once, labelled "Machine read, not checked". A picture counts as safe only when the online AI
-//  judged it PRINTED (Apple's recogniser cannot tell handwriting from print); a case can check every machine reading.
+//  judged it PRINTED (Apple's recogniser cannot tell handwriting from print) and — A4 (2026-12-22) — found the Mac's reading
+//  of it good; a case can check every machine reading.
 //
 
 import Foundation
@@ -21,11 +22,19 @@ struct MachineReadingRiskTests {
     @Test("The rule: a printed picture or a confident recording in a known language is usable; every risk is a reason")
     func rules() {
         func reasons(_ i: MachineReadingRisk.Inputs) -> [MachineReadingRisk.Reason] { MachineReadingRisk.assess(i).reasons }
-        #expect(reasons(.init(method: "ocr", pageKind: .printed)).isEmpty)
-        #expect(reasons(.init(method: "vision", pageKind: .printed)).isEmpty)
-        #expect(reasons(.init(method: "ocr", pageKind: .handwritten)) == [.handwritten])
-        #expect(reasons(.init(method: "ocr", pageKind: .mixed)) == [.mixedHandwriting])
-        #expect(reasons(.init(method: "ocr", pageKind: .unsure)) == [.kindUnsure])
+        func page(_ k: MachineReadingRisk.PageKind, _ v: MachineReadingRisk.ReadingVerdict? = .good, method: String = "ocr") -> MachineReadingRisk.Inputs {
+            var i = MachineReadingRisk.Inputs(method: method, pageKind: k); i.readingVerdict = v; return i
+        }
+        #expect(reasons(page(.printed)).isEmpty)
+        #expect(reasons(page(.printed, method: "vision")).isEmpty)
+        #expect(reasons(page(.handwritten)) == [.handwritten])
+        #expect(reasons(page(.mixed)) == [.mixedHandwriting])
+        #expect(reasons(page(.unsure)) == [.kindUnsure])
+        // A4: printed is not enough — the AI must also have found the Mac's reading good.
+        #expect(reasons(page(.printed, nil)) == [.readingNotChecked])
+        #expect(reasons(page(.printed, .garbled)) == [.aiFoundGarbled])
+        #expect(reasons(page(.printed, .wrongLanguage)) == [.aiFoundWrongLanguage])
+        #expect(reasons(page(.printed, .unsure)) == [.aiReadingUnsure])
         #expect(reasons(.init(method: "ocr")) == [.notClassified], "no Online: a picture stays to check")
         var speech = MachineReadingRisk.Inputs(method: "asr")
         #expect(reasons(speech) == [.lowSpeechConfidence], "not measured is not confident")
@@ -36,7 +45,7 @@ struct MachineReadingRiskTests {
         speech.speechConfidence = 0.9; speech.speechLanguageKnown = false
         #expect(reasons(speech) == [.speechLanguageUnknown])
         #expect(reasons(.init(method: "ai")) == [.otherReading], "an AI's transcription is always checked")
-        var all = MachineReadingRisk.Inputs(method: "ocr", pageKind: .printed)
+        var all = page(.printed)
         all.strict = true; all.usedInFinding = true; all.uncertainMarks = true; all.languageSuspect = true; all.textLayerDisagrees = true
         #expect(reasons(all) == [.strictCase, .usedInFinding, .uncertainMarks, .wrongLanguage, .textLayerDisagrees])
         #expect(MachineReadingRisk.assess(all).needsPerson && !MachineReadingRisk.Assessment.usable.needsPerson)
@@ -58,6 +67,34 @@ struct MachineReadingRiskTests {
         #expect(MachineReadingRisk.parseKinds("page 1: a typed letter", labels: labels) == ["page 1": .unsure])
     }
 
+    @Test("A4 reply: kind and reading verdict on one line; 'wrong-language' is not mistaken for a kind; no verdict → not checked")
+    func parseVerdicts() {
+        let labels = ["page 1", "page 2", "page 3", "page 4", "page 5"]
+        let reply = """
+        page 1: printed; reading: good
+        page 2: printed; reading: garbled
+        **page 3**: printed; reading: wrong-language
+        page 4: handwritten; reading: unsure
+        page 5: printed
+        """
+        #expect(MachineReadingRisk.parseKinds(reply, labels: labels)
+                == ["page 1": .printed, "page 2": .printed, "page 3": .printed, "page 4": .handwritten, "page 5": .printed])
+        #expect(MachineReadingRisk.parseVerdicts(reply, labels: labels)
+                == ["page 1": .good, "page 2": .garbled, "page 3": .wrongLanguage, "page 4": .unsure])
+        #expect(MachineReadingRisk.parseVerdicts("page 1: printed; reading: fine", labels: labels) == ["page 1": .unsure])
+    }
+
+    /// Records the AI's judgement of a page: its kind and, unless nil, its verdict on the Mac's reading.
+    static func judge(_ risk: MachineReadingRiskRepository, _ d: T.Doc, page: Int, _ kind: MachineReadingRisk.PageKind,
+                      _ verdict: MachineReadingRisk.ReadingVerdict? = .good, at when: Date = Date()) async throws {
+        try await risk.recordKind(sourceVersionID: d.version, partKey: d.object.uuidString, page: page, kind: kind,
+                                  model: "test-model", imageSHA256: T.hex("page \(page)"), at: when)
+        if let verdict {
+            try await risk.recordCheck(sourceVersionID: d.version, partKey: d.object.uuidString, page: page, verdict: verdict,
+                                       model: "test-model", imageSHA256: T.hex("page \(page)"), readingSHA256: T.hex("reading \(page)"), at: when)
+        }
+    }
+
     // MARK: The ledger
 
     @Test("A printed OCR page is case text at once, labelled; handwritten, unjudged, marked or strict — withheld")
@@ -70,8 +107,11 @@ struct MachineReadingRiskTests {
         #expect(try await risk.pagesToJudge(objectID: scan.object, sourceVersionID: scan.version) == [2])
         #expect(!(try await T.caseText(r, caseID, scan)).contains("12,950.00"), "not judged: withheld")
 
-        try await risk.recordKind(sourceVersionID: scan.version, partKey: scan.object.uuidString, page: 2, kind: .printed,
-                                  model: "test-model", imageSHA256: T.hex("page 2"))
+        // Printed, but its reading not checked (a v240-only judgement): still withheld, and asked again.
+        try await Self.judge(risk, scan, page: 2, .printed, nil)
+        #expect(try await risk.pagesToJudge(objectID: scan.object, sourceVersionID: scan.version) == [2])
+        #expect(!(try await T.caseText(r, caseID, scan)).contains("12,950.00"), "reading not checked: withheld")
+        try await Self.judge(risk, scan, page: 2, .printed, .good)
         #expect(try await risk.pagesToJudge(objectID: scan.object, sourceVersionID: scan.version).isEmpty)
         let printed = try await T.caseText(r, caseID, scan)
         #expect(printed.contains("Cover note") && printed.contains("12,950.00"))
@@ -89,14 +129,36 @@ struct MachineReadingRiskTests {
         #expect(!(try await T.caseText(r, caseID, scan)).contains("12,950.00"))
     }
 
+    @Test("A4: a printed page whose reading the AI found garbled or in the wrong language is withheld and read again by the AI")
+    func aiCheckOfTheReading() async throws {
+        let r = try await T.rig()
+        let caseID = try await T.makeCase(r)
+        let scan = try await T.makeDoc(r.db, content: "", sourceType: "png",
+                                       blocks: [("Rece1ved l2,9S0 frorn R Sen", "ocr", 1), ("Invoice INV-2209", "ocr", 2), ("Signed A. Roy", "ocr", 3)])
+        let risk = MachineReadingRiskRepository(database: r.db)
+        #expect(try await risk.macReading(objectID: scan.object, page: 1) == "Rece1ved l2,9S0 frorn R Sen")
+        try await Self.judge(risk, scan, page: 1, .printed, .garbled)
+        try await Self.judge(risk, scan, page: 2, .printed, .good)
+        try await Self.judge(risk, scan, page: 3, .mixed, .good)
+        let a = try await risk.assess(caseID: caseID, objectID: scan.object, sourceVersionID: scan.version, span: .page(1),
+                                      text: "Rece1ved l2,9S0 frorn R Sen", method: "ocr")
+        #expect(a.reasons == [.aiFoundGarbled])
+        let text = try await T.caseText(r, caseID, scan)
+        #expect(text.contains("INV-2209") && !text.contains("frorn") && !text.contains("A. Roy"))
+        #expect(try await risk.pagesForSecondReading(sourceVersionID: scan.version) == [1, 3], "garbled and mixed: the AI reads them too")
+        // A later good verdict (the reading judged again) speaks.
+        try await Self.judge(risk, scan, page: 1, .printed, .good, at: Date().addingTimeInterval(1))
+        #expect(try await T.caseText(r, caseID, scan).contains("frorn"))
+        #expect(!ScanReadingReviewModel.reasonText(.aiFoundGarbled).isEmpty)
+    }
+
     @Test("A printed page whose reading marks what it could not read still waits for a person")
     func uncertainMarks() async throws {
         let r = try await T.rig()
         let caseID = try await T.makeCase(r)
         let scan = try await T.makeDoc(r.db, content: "", sourceType: "png", blocks: [("Paid [illegible] to the agent", "ocr", 1)])
         let risk = MachineReadingRiskRepository(database: r.db)
-        try await risk.recordKind(sourceVersionID: scan.version, partKey: scan.object.uuidString, page: 1, kind: .printed,
-                                  model: "test-model", imageSHA256: T.hex("p1"))
+        try await Self.judge(risk, scan, page: 1, .printed)
         let a = try await risk.assess(caseID: caseID, objectID: scan.object, sourceVersionID: scan.version, span: .page(1),
                                       text: "Paid [illegible] to the agent", method: "ocr")
         #expect(a.reasons == [.uncertainMarks])
@@ -112,8 +174,7 @@ struct MachineReadingRiskTests {
             UPDATE evidence_blocks SET attributes = '{"readingRole":"brokenTextLayer"}' WHERE raw_text = 'garbled layer';
             """, [])
         let risk = MachineReadingRiskRepository(database: r.db)
-        try await risk.recordKind(sourceVersionID: doc.version, partKey: doc.object.uuidString, page: 1, kind: .printed,
-                                  model: "test-model", imageSHA256: T.hex("p1"))
+        try await Self.judge(risk, doc, page: 1, .printed)
         let a = try await risk.assess(caseID: caseID, objectID: doc.object, sourceVersionID: doc.version, span: .page(1),
                                       text: "Statement S-77829 विवरण", method: nil)
         #expect(a.reasons == [.textLayerDisagrees], "\(a.reasons)")
@@ -128,6 +189,12 @@ struct MachineReadingRiskTests {
         try await risk.recordKind(sourceVersionID: UUID(), partKey: "", page: 1, kind: .printed, model: "m", imageSHA256: T.hex("x"))
         try await risk.setChecksEveryReading(caseID: caseID, true, actor: "Ada")
         await #expect(throws: (any Error).self) { try await r.db.exec("UPDATE machine_reading_kinds SET kind = 'handwritten';", []) }
+        try await risk.recordCheck(sourceVersionID: UUID(), partKey: "", page: 1, verdict: .good, model: "m", imageSHA256: T.hex("x"), readingSHA256: T.hex("r"))
+        await #expect(throws: (any Error).self) { try await r.db.exec("UPDATE machine_reading_checks SET verdict = 'garbled';", []) }
+        await #expect(throws: (any Error).self) {
+            try await r.db.exec("INSERT INTO machine_reading_checks (id, source_version_id, part_key, page, verdict, model, image_sha256, reading_sha256, created_at) VALUES (?,?,'',1,'fine','m',?,?,0);",
+                                [.uuid(UUID()), .uuid(UUID()), .text(T.hex("y")), .text(T.hex("z"))])
+        }
         await #expect(throws: (any Error).self) { try await r.db.exec("UPDATE case_reading_policies SET check_every_reading = 0;", []) }
         await #expect(throws: (any Error).self) { try await r.db.exec("DELETE FROM case_reading_policies;", []) }
         await #expect(throws: (any Error).self) {

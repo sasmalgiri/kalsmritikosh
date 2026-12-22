@@ -322,14 +322,17 @@ final class ScanReadingReviewModel {
             checksEveryReading = true
         }
         var kindsByVersion: [UUID: [String: MachineReadingRisk.PageKind]] = [:]
+        var checksByVersion: [UUID: [String: MachineReadingRisk.ReadingVerdict]] = [:]
         for i in out.indices where out[i].state.awaiting {
             guard let object = out[i].occurrence.objectID else { continue }
             let version = out[i].occurrence.sourceVersionID
             do {
                 if kindsByVersion[version] == nil { kindsByVersion[version] = try await risk.kinds(sourceVersionID: version) }
+                if checksByVersion[version] == nil { checksByVersion[version] = try await risk.checks(sourceVersionID: version) }
                 let a = try await risk.assess(caseID: caseID, objectID: object, sourceVersionID: version, span: out[i].occurrence.span,
                                               text: out[i].revision?.text, method: out[i].revision?.method.rawValue,
-                                              strict: checksEveryReading, kinds: kindsByVersion[version])
+                                              strict: checksEveryReading, kinds: kindsByVersion[version],
+                                              checks: checksByVersion[version])
                 out[i].reasons = a.reasons
                 out[i].assessed = true
             } catch {
@@ -361,6 +364,10 @@ final class ScanReadingReviewModel {
         case .mixedHandwriting: return String(localized: "The AI judged the page partly handwritten.", bundle: L10n.bundle)
         case .kindUnsure: return String(localized: "The AI could not tell whether the page is printed or handwritten.", bundle: L10n.bundle)
         case .notClassified: return String(localized: "Not judged printed or handwritten yet (this needs Online with your own key or plan).", bundle: L10n.bundle)
+        case .aiFoundGarbled: return String(localized: "The AI found the Mac's reading garbled.", bundle: L10n.bundle)
+        case .aiFoundWrongLanguage: return String(localized: "The AI found the Mac's reading in the wrong language.", bundle: L10n.bundle)
+        case .aiReadingUnsure: return String(localized: "The AI could not tell whether the Mac's reading is right.", bundle: L10n.bundle)
+        case .readingNotChecked: return String(localized: "The Mac's reading has not been checked against the page yet (this needs Online with your own key or plan).", bundle: L10n.bundle)
         case .lowSpeechConfidence: return String(localized: "The recording was not recognised clearly.", bundle: L10n.bundle)
         case .speechLanguageUnknown: return String(localized: "The recording's language was not known.", bundle: L10n.bundle)
         case .otherReading: return String(localized: "An AI's or a typed reading is always checked by a person.", bundle: L10n.bundle)
