@@ -123,7 +123,10 @@ for cid in "${CASES[@]}"; do
   { echo "# $cid — $title"; echo; echo "Run $(date '+%Y-%m-%d %H:%M'), Debug build, disposable ledger, AI live on the owner's own key."; } > "$file"
   echo "===== $cid ====="
   launch_live
-  click_id workProfile.persona.investigator || true; sleep 1; click_id workProfile.save || click_id workProfile.later; sleep 2; close_sheets
+  # the case's profession (the subject cases name one per case; the five cases are the investigator's)
+  persona=$(python3 -c "import json;print(json.load(open('$Q'))['$cid'].get('persona','investigator'))")
+  echo "- profession: $persona" >> "$file"
+  click_id "workProfile.persona.$persona" || true; sleep 1; click_id workProfile.save || click_id workProfile.later; sleep 2; close_sheets
   size_window 1440 900 >/dev/null 2>&1 || true
   online_on || { echo "FAIL $cid: Online not on"; quit_app; continue; }
   key 1 2; front; osascript -e 'tell application "System Events" to keystroke "n" using {command down, shift down}' >/dev/null; sleep 2

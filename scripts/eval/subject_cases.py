@@ -10,6 +10,9 @@ File kinds: born-digital PDF, image-only scanned PDF, phone photo, handwritten n
 HTML, e-mail (.eml) with attachments, recorded interview (.m4a, several voices) and video (.mp4: a still screen with a
 spoken sound track). Needs Pillow, python-docx, openpyxl, python-pptx and the macOS tools say, afconvert, swiftc.
 
+Owner's follow-up (same day): "4 case of each persona … police, lawyer, pharmaceutical etc all type of cases" — 36 cases,
+four per profession, each spec naming its profession ("persona"), which the live run picks in the app.
+
 Usage: python3 scripts/eval/subject_cases.py [case-id ...]      (default: every spec)
 """
 
@@ -173,7 +176,7 @@ def main():
         os.makedirs(folder)
         for f in spec["files"]:
             build(f, folder)
-        questions[spec["id"]] = dict(title=spec["title"], subject=spec["subject"],
+        questions[spec["id"]] = dict(title=spec["title"], subject=spec["subject"], persona=spec.get("persona", "investigator"),
                                      questions=[dict(id=q["id"], text=q["text"]) for q in spec["questions"]])
         print(f"{spec['id']}: {len(os.listdir(folder))} files")
     with open(qpath, "w", encoding="utf-8") as h:
