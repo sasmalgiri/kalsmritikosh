@@ -403,6 +403,54 @@ struct UnifiedPathRound2Tests {
         #expect(kept.mapping == ["[NAME_1]": "John Smith"], "the mask mapping survives, so the kept reply is restored on the Mac")
     }
 
+    @Test("Subject-case run (2026-12-23): a batch read the provider refuses is sent once again interactively, with the server-side fallback, and its answer used")
+    func refusedBatchReadIsReadInteractively() async throws {
+        let db = try await MigrationFixtureBuilder.database(atVersion: SchemaMigrations.latestVersion)
+        let journal = AIBatchJobRepository(database: db)
+        try await CaseBatchJournal.TestOverride.$journal.withValue(journal) {
+            let caseID = UUID(), o = UUID(), v = UUID()
+            let binding = CloudScopeBinding(scopeID: caseID) { [o: [v]] }
+            let clearance = await CloudSourceGate(resolve: { _ in .resolved(ProtectionLabel(sensitivity: .internalLevel, privileged: false)) },
+                                                  legacyPrivileged: { [] }).bound(to: binding).clear([o], purpose: "case.reading").clearance
+            let permissions = CaseReadPermissionStore.inMemory()
+            permissions.grant(caseID: caseID, fingerprint: CaseReadPermission.fingerprint(caseID: caseID, versions: clearance.versions), documentCount: 1)
+            let wire = Wire()
+            let refused = Self.json(["content": [], "stop_reason": "refusal",
+                                     "usage": ["input_tokens": 10, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0, "output_tokens": 0]])
+            let answered = Self.json(["content": [["type": "text", "text": #"{"records": []}"#]], "stop_reason": "end_turn",
+                                      "usage": ["input_tokens": 10, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0, "output_tokens": 5]])
+            let snapshot = OnlineSnapshot(cloudAllowed: true, kind: .anthropic, model: "test-model", apiKey: "test-key",
+                                          confirmedDocumentTerms: OnlineProviderKind.anthropic.documentTermsVersion, dailyByteCap: nil)
+            var seams = OnlineCloudProvider.Seams(settings: { snapshot }, consent: { _ in false }, transport: { req in
+                wire.add(req)
+                if req.method != "GET", req.url.hasSuffix("/v1/messages/batches") {
+                    return OutboundHTTPResponse(status: 200, body: Data(#"{"id":"msgbatch_r1"}"#.utf8))
+                }
+                if req.url.hasSuffix("/results") {
+                    let line = Self.json(["custom_id": "case-read-1", "result": ["type": "succeeded", "message": try JSONSerialization.jsonObject(with: Data(refused.utf8))]])
+                    return OutboundHTTPResponse(status: 200, body: Data(line.utf8))
+                }
+                if req.method == "GET", req.url.contains("/v1/messages/batches/") {
+                    return OutboundHTTPResponse(status: 200, body: Data(#"{"processing_status":"ended"}"#.utf8))
+                }
+                // the interactive Messages request carries the server-side fallback
+                #expect(String(data: req.body, encoding: .utf8)?.contains("fallbacks") == true)
+                return OutboundHTTPResponse(status: 200, body: Data(answered.utf8))
+            })
+            seams.casePermission = { id, fp in permissions.isGranted(caseID: id, fingerprint: fp) }
+            seams.ownKeyRefusal = { _ in nil }
+            let provider = OnlineCloudProvider(outboundLog: OutboundLogRepository(database: db), knownNames: { [] }, protectedNames: { [] }, seams: seams)
+            let doc = CaseReader.Document(objectID: o, sourceVersionID: v, fileName: "a.txt", text: UnifiedPathCaseTests.sentencing)
+            let send = CaseReadSend(caseID: caseID, prefix: CaseReader.prefix([doc]), suffix: "Task: case picture", ttl: .oneHour,
+                                    purpose: "case.picture", clearance: clearance, batch: true)
+            let out = try await provider.readCase(send)
+            #expect(out.text.contains("records"), "the interactive answer is used")
+            let posts = wire.all.filter { $0.hasPrefix("POST") }
+            #expect(posts.contains { $0.hasSuffix("/v1/messages/batches") } && posts.contains { $0.hasSuffix("/v1/messages") }, "\(wire.all)")
+            #expect(try await db.query("SELECT state FROM ai_batch_jobs;").first?.string(0) == "used")
+        }
+    }
+
     // MARK: - QA-21 / AI-37 / AI-39 erasure reach
 
     @Test("QA-21/AI-37/AI-39: a person erasure clears the reference shelf passages, AI suggestions and batch-job mappings and replies that name the person")

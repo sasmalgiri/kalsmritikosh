@@ -725,19 +725,32 @@ public actor OnlineCloudProvider: @preconcurrency ModelProvider {
                     batched = sent.response; batchJob = sent.job
                 }
             }
-            let response: OutboundHTTPResponse
-            if let batched { response = batched } else {
-                response = try await AIIncludedRelay.$confirmedLargeRead.withValue(largeRead) {
+            var response: OutboundHTTPResponse
+            let interactive: @Sendable () async throws -> OutboundHTTPResponse = { [seams] in
+                try await AIIncludedRelay.$confirmedLargeRead.withValue(largeRead) {
                     // Speed PERF-22 (owner 2026-11-23) — not tested yet: overload replies retried (bounded) before failing.
-                    try await OnlineRetry.send(kind: kind) { [seams] in
+                    try await OnlineRetry.send(kind: kind) {
                         try await Self.withDeadline(Self.caseReadDeadline) { try await seams.transport(outbound) }
                     }
                 }
             }
+            if let batched { response = batched } else { response = try await interactive() }
             if kind == .included, response.status >= 400, let why = AIIncludedRelay.refusal(in: response.body) {
                 throw OnlineRequestBuilder.ParseError.relay(why)
             }
-            let text = try OnlineRequestBuilder.parse(kind: kind, response: response)
+            let text: String
+            do {
+                text = try OnlineRequestBuilder.parse(kind: kind, response: response)
+            } catch OnlineRequestBuilder.ParseError.refused(let why) where batched != nil {
+                // Subject-case run (2026-12-23): the batch service takes no server-side fallbacks, so a refusal there was
+                // final — an adoption case's picture failed on every try ("12 documents were not read for the case
+                // picture"). The same read is sent once interactively, with the fallback, and recorded as such.
+                await record("refused", response.body.count, "case read \(request.purpose) (batch refused: \(why); sent again interactively with the server-side fallback)")
+                if let batchJob, let journal = CaseBatchJournal.current { await journal.finish(batchJob, state: "used", detail: "refused; read again interactively") }
+                batched = nil; batchJob = nil
+                response = try await interactive()
+                text = try OnlineRequestBuilder.parse(kind: kind, response: response)
+            }
             if kind == .included { AICreditMeter.recordReceipt(responseBody: response.body) }
             // Unified path AI-39 (owner 2026-11-22, round 2) — not tested yet: a batch reply at the batch price.
             else if kind == .anthropic { if batched != nil { seams.ownKeyBatchTally(response.body, model) } else { seams.ownKeyTally(response.body, model) } }
