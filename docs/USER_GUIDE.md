@@ -338,7 +338,7 @@ A case opens on its map. The map shows the case's own records and how they link.
 
 | Label | What it means | What to do |
 |---|---|---|
-| **“A1 — not written yet”** (or A2, A3…) | A starter issue that came from a case template and still holds the template's placeholder wording (for example “[Person] [did what] between [date]…”). It is not a real question yet. Its details say “Still the template's wording … Write it under Plan in Case sections.” | Open “Case sections” ▸ the Plan tab (named “Plan & allegations”, “Plan & issues”, “Plan & claims” and so on), and write the issue in your own words. Or leave it if you do not need it. |
+| **“A1 — first issue: write it in Plan”** (or A2, A3…; shown as “not written yet” before 23 December 2026) | A starter issue that came from a case template and still holds the template's placeholder wording (for example “[Person] [did what] between [date]…”). It is not a real question yet. Its details say “Your first issue still holds the template's placeholder … Write what this case is to prove or answer under Case sections › Plan.” | Open “Case sections” ▸ the Plan tab (named “Plan & allegations”, “Plan & issues”, “Plan & claims” and so on), and write the issue in your own words. Or leave it if you do not need it. |
 | “No question recorded yet” | The case has no question. | Record the case's question (Case sections ▸ Overview or the case header shows where). |
 | “Open — not decided” | An issue with no decision yet. | Decide it when the evidence allows. |
 | “Found in documents” (faded card) | A name read from the case's documents. It is a candidate, not a confirmed person. | “Add to the case” to make it a person of the case, or “Not a name” if it is not a name. |
@@ -437,7 +437,7 @@ Choose “Case sections” to see the case as tabs. Every tab works with AI off.
 | Tab | What is in it |
 |---|---|
 | **Overview** | “This case at a glance” (the question, what limits what the app could read, how many contradictions and results wait, open evidence requests, the next step); “What changed since you last looked”; “Next steps”; “What the AI found in this case” (the AI's case picture, every line quote-checked: People, Organisations, Events, Relationships, Conflicts); **“Scan readings to check”**; **Contradictions**; **Drafts** (chronology, cast of characters, gaps and next leads, interview plan); **Stage** (“Move to …” with a reason). |
-| **Plan** (“Plan & allegations”, “Plan & issues”, “Plan & claims”, “Plan & red flags”, “Plan & concerns”, “Plan & questions”, “Plan & points”) | The case's plan and its issues, with the evidence for and against each. This is where you write a template's starter issue (“A1 — not written yet”). |
+| **Plan** (“Plan & allegations”, “Plan & issues”, “Plan & claims”, “Plan & red flags”, “Plan & concerns”, “Plan & questions”, “Plan & points”) | The case's plan and its issues, with the evidence for and against each. This is where you write a template's starter issue (“A1 — first issue: write it in Plan”). |
 | **Tasks** | Tasks with due dates, who does each, and their history. |
 | **People & interviews** | People, roles, interviews and confirmed statements (“Plan interview”, “Record confirmation”, “Export statement for signature…”). |
 | **Evidence** | The case's documents, exhibits and evidence requests (“Create request”, “Link received document”, “Record sent”, “Record reply”, “Draft request text…”, “Record decision”). |
@@ -693,7 +693,7 @@ What needs your Mac: asking questions of your documents, case work on the archiv
 5. Choose whether you work alone or with a team. The intake details are folded and optional.
 6. Press “Create case”. The case opens on its map.
 
-If you chose a template, its starter issues appear as “A1 — not written yet”, “A2 — not written yet” and so on. Write them under Case sections ▸ Plan when you are ready.
+If you chose a template, its starter issues appear as “A1 — first issue: write it in Plan” and so on. Write them under Case sections ▸ Plan when you are ready.
 
 ### 4.2 Add documents
 
@@ -1223,7 +1223,7 @@ Clear “Find on this map” and “Waiting for me”, or choose “Reset view�
 
 A document behind your decision was revised. Read the new version and decide again. Your earlier decision stays in the history.
 
-### A template starter issue shows “A1 — not written yet”
+### A template starter issue shows “A1 — first issue: write it in Plan” (or “A1 — not written yet”)
 
 Write it in your own words under Case sections ▸ Plan (for example “Plan & allegations”), or leave it. It is not a real question until you do.
 
@@ -1330,7 +1330,7 @@ The phone app sends nothing over the network itself. A sync folder's own service
 
 | Term | Meaning |
 |---|---|
-| A1, A2… — not written yet | A template's starter issue still holding its placeholder wording. Write it under Case sections ▸ Plan. |
+| A1, A2… — first issue: write it in Plan (earlier: not written yet) | A template's starter issue still holding its placeholder wording. Write it under Case sections ▸ Plan. |
 | Accept / Accept all | Record that you checked an item and keep it. |
 | Active case | The case open in Cases. Evidence, Search and Outputs look in it first. |
 | Add documents… | Brings files straight into a case. |
