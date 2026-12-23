@@ -59,7 +59,7 @@ struct GUIWalkFixes20261210Tests {
     @Test("A template's unwritten issue is drawn as not written yet; one name found twice is one card; lane titles stay in their lane")
     func mapWords() throws {
         let projection = try Self.source("Kalsmritikosh/Investigate/CaseFile/CaseMapProjection.swift")
-        #expect(projection.contains("CaseFileDocuments.isUnwrittenTemplateIssue(a, in: s)") && projection.contains("— not written yet"))
+        #expect(projection.contains("CaseFileDocuments.isUnwrittenTemplateIssue(a, in: s)") && projection.contains("— first issue: write it in Plan"))
         let rules = try Self.source("Kalsmritikosh/Investigate/CaseFile/CaseMapStoryRules.swift")
         #expect(rules.contains("seenNames.insert(normalizedName($0.0.name)).inserted"))
         let canvas = try Self.source("Kalsmritikosh/UI/CaseMapCanvas.swift")

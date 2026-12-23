@@ -191,7 +191,7 @@ struct CaseWorkspaceLinkPathTests {
 struct CaseWorkspaceHoverCardTests {
 
     static func card(lines: Int) -> CaseMapHoverCard {
-        CaseMapHoverCard(symbol: "questionmark.circle", heading: "Question: A1 — not written yet",
+        CaseMapHoverCard(symbol: "questionmark.circle", heading: "Question: A1 — first issue: write it in Plan",
                          lines: (0..<lines).map { CaseMapHoverCard.Line(title: "Line \($0)", text: "Still the template's wording: “[Person] [did what] between [date] and [date].” \($0)") },
                          hint: "Click to open it in the details. Space shows this card for the selected item.")
     }

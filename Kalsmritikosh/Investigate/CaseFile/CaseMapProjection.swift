@@ -951,8 +951,9 @@ public nonisolated enum CaseMapProjector {
             // "A1 — [Person] [did what] between [date…". It is drawn as what it is: still to be written.
             let unwritten = CaseFileDocuments.isUnwrittenTemplateIssue(a, in: s)
             add(CaseMapNode(id: id(.allegation, a.id), revision: a.decidedAt.map { String($0.timeIntervalSince1970) }, kind: .question,
-                            title: unwritten ? "\(a.label) — not written yet" : "\(a.label) — \(a.text)",
-                            wording: unwritten ? "Still the template's wording: “\(a.text)”. Write it under Plan in Case sections." : a.text,
+                            // Owner 2026-12-23 ("what do you mean by A1 not written yet?"): said as what to do.
+                            title: unwritten ? "\(a.label) — first issue: write it in Plan" : "\(a.label) — \(a.text)",
+                            wording: unwritten ? "Your first issue still holds the template's placeholder: “\(a.text)”. Write what this case is to prove or answer under Case sections › Plan." : a.text,
                             status: .recorded(unwritten ? "Not written yet — the template's wording"
                                               : decided ? "\(a.disposition.label)" + (a.decidedBy.map { " — decided by \($0)" } ?? "") : String(localized: "map.status.openNotDecided", defaultValue: "Open — not decided", table: "Shell", bundle: L10n.bundle, comment: "Case map: the state of an issue with no decision yet.")),
                             review: decided ? .confirmed : .unreviewed, sources: [], author: nil, recordedAt: a.createdAt, eventDate: nil,
