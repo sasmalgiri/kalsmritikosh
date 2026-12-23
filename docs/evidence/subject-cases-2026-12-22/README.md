@@ -31,7 +31,8 @@ built by `scripts/eval/subject_cases.py`.
 
 **About 270.5 of 286 (95 %). No answer stated a wrong fact.** Every question the documents do not answer (36) was declined.
 Every file type was read: recordings, videos, scans, phone photos, handwriting, spreadsheets, e-mail attachments. Spend on
-the evaluation key for this programme: about USD 63 (the key's month showed USD 89.16 after the last case, USD 26.32 before).
+the evaluation key for this programme: about USD 63 by the app's meter (USD 89.16 for the month after the last case, USD
+26.32 before); the account's own spending limit was reached during the re-runs.
 
 Where points were lost (`holds-and-misses.md` lists each):
 1. **Conclusions held back by the number / date check** (about 20): the one-line conclusion named a figure, count or date
@@ -56,9 +57,17 @@ Where points were lost (`holds-and-misses.md` lists each):
 | a044e07f | A date written in words ("Fourteenth June 1931") did not back the same date in digits. |
 | 94ef56a0 | The AI was never told which e-mail an attachment came from (stored under a content-tagged name); each attachment's header now names its e-mail and original name, and an e-mail lists its attachments — header only, never the evidence text. |
 
-Re-runs after the fixes (live): the match-fixing q1 conclusion is shown; the bankruptcy note's answer is confirmed ("cash to
-a Jersey a/c (Ruth)"); the heir-search birth-year conflict's conclusion is shown. Results of the second re-run (attachments,
-the adoption case picture, the narcotics parcel label) are below when done.
+| 2cf52592 | Found when the evaluation key reached its spending limit: every answer said only "the AI reader did not answer". The account's spending limit now has its own message, banner and fix. |
+
+Re-runs after the fixes (live, 2026-12-23): the match-fixing q1 conclusion is shown; the bankruptcy note's answer is
+confirmed ("cash to a Jersey a/c (Ruth)"); the heir-search birth-year conflict's conclusion is shown. In the adoption case
+the refused case picture was read again interactively as intended but timed out at the helper's 120 s wait (fixed in
+057487ca, not yet re-measured).
+
+**Stopped:** the second re-run (attachments for the bid-rigging, cargo-theft and trade-secret cases; the adoption picture with
+the longer wait; the narcotics parcel label) stopped at its first case, at 12:31 on 23 December — the evaluation key reached
+the spending limit set on its Anthropic account ("You will regain access on 2027-01-01"). The attachment link (94ef56a0),
+the longer wait (057487ca) and the limit message (2cf52592) are verified by tests only, not yet live.
 
 ## Open — for the owner
 
