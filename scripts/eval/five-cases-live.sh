@@ -61,14 +61,14 @@ online_on() {   # Settings ▸ Online: the own key, the terms, Turn on AI (idemp
 answer_lines() {   # the sheet's text after the question <q> (its answer and evidence lines), one per line
   sheet_texts | grep -v "^AXGroup|||\|^AXImage|||\|^AXScrollBar\|^AXValueIndicator\|^AXButton||Help for" \
     | awk -v q="$1" 'index($0, "AXStaticText|||" q)==1 {p=1} p' \
-    | grep "^AXStaticText\|^AXButton||Source" | cut -d'|' -f3,4 | sed 's/^|//' | awk '!seen[$0]++' | grep -vxF "$1"
+    | grep "^AXStaticText\|^AXButton||Source" | cut -d'|' -f3,4 | sed 's/^|//; s/^(Stopped early:[^)]*) *//' | awk '!seen[$0]++' | grep -vxF "$1"
 }
 # Subject cases (2026-12-22): the question's own bubble can scroll out of the accessibility tree (a lazy list), so an
 # answer is also recognised as the newest answer block on the sheet once it differs from the one before the question.
 ANSWER_START='^(AI.s conclusion|Investigations Made Easy can.t|Search results|[(]The AI.s conclusion|No statement|The AI.s reading could not be confirmed)'
 last_answer() {   # the sheet's lines from the newest answer start to the end
   sheet_texts | grep -v "^AXGroup|||\|^AXImage|||\|^AXScrollBar\|^AXValueIndicator\|^AXButton||Help for" \
-    | grep "^AXStaticText\|^AXButton||Source" | cut -d'|' -f3,4 | sed 's/^|//' | awk '!seen[$0]++' \
+    | grep "^AXStaticText\|^AXButton||Source" | cut -d'|' -f3,4 | sed 's/^|//; s/^(Stopped early:[^)]*) *//' | awk '!seen[$0]++' \
     | awk -v re="$ANSWER_START" '$0 ~ re {buf=""; on=1} on {buf=buf $0 "\n"} END {printf "%s", buf}'
 }
 sheet_busy() { sheet_texts | grep -q "Reconstructing from your archive\|^AXBusyIndicator"; }
