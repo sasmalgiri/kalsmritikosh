@@ -65,7 +65,7 @@ answer_lines() {   # the sheet's text after the question <q> (its answer and evi
 }
 # Subject cases (2026-12-22): the question's own bubble can scroll out of the accessibility tree (a lazy list), so an
 # answer is also recognised as the newest answer block on the sheet once it differs from the one before the question.
-ANSWER_START='^(AI.s conclusion|Investigations Made Easy can.t|Search results|\(The AI.s conclusion|No statement)'
+ANSWER_START='^(AI.s conclusion|Investigations Made Easy can.t|Search results|[(]The AI.s conclusion|No statement|The AI.s reading could not be confirmed)'
 last_answer() {   # the sheet's lines from the newest answer start to the end
   sheet_texts | grep -v "^AXGroup|||\|^AXImage|||\|^AXScrollBar\|^AXValueIndicator\|^AXButton||Help for" \
     | grep "^AXStaticText\|^AXButton||Source" | cut -d'|' -f3,4 | sed 's/^|//' | awk '!seen[$0]++' \
@@ -102,7 +102,7 @@ ask_one() {   # ask_one <id> <question> <file>: type into the open Ask sheet, wa
   sleep 3
   {
     echo; echo "### $id — $q"; echo; echo "_answered in about ${t}s_"; echo
-    lines_for | grep -E "^(AI's conclusion|Investigations Made Easy can't|Search results|No statement|Confidence:|Answer status|Source [0-9]+:|[0-9]+ documents cited|[0-9]+ passages may contradict|Second AI check|\(The AI's conclusion)" \
+    lines_for | grep -E "^(AI's conclusion|The AI's reading could not be confirmed|Investigations Made Easy can't|Search results|No statement|Confidence:|Answer status|Source [0-9]+:|[0-9]+ documents cited|[0-9]+ passages may contradict|Second AI check|\(The AI's conclusion)" \
       | head -24 | sed 's/^/> /'
     [ "$t" -ge 720 ] && echo "> (harness: no answer line within 720 s)"
   } >> "$file"
