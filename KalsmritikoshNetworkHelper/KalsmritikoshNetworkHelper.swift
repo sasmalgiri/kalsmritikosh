@@ -33,7 +33,9 @@ final class NetworkService: NSObject, KalsmritikoshNetworkProtocol, @unchecked S
     /// them. Ephemeral (no cookies, no cache on disk); a send without connectivity fails at once instead of waiting.
     static let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral          // no cookies, no cache on disk
-        config.timeoutIntervalForRequest = 120
+        // Subject-case run (2026-12-23): a non-streamed reply sends no byte until it is done, so the wait for data is the
+        // read's own limit — at 120 s a long interactive case read (a refused batch read sent again) timed out unfinished.
+        config.timeoutIntervalForRequest = 330
         config.timeoutIntervalForResource = 330                 // a whole-case read may take 300 s
         config.httpShouldSetCookies = false
         config.httpCookieStorage = nil
