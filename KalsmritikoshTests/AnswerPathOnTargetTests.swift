@@ -195,6 +195,11 @@ struct AnswerPathOnTargetTests {
         #expect(OnlineFailure.classify(OnlineRequestBuilder.ParseError.cutOff("1500 output tokens, 1500 of them thinking")) == .cutOff)
         #expect(OnlineFailure.classify(OnlineCloudProvider.OnlineError.declined) == .declined)
         #expect(OnlineFailure.noCredit.banner == "Your AI account has no credit — answers are evidence-only until it is topped up.")
+        // Subject-case run (2026-12-23): the account's own spending limit, as Anthropic words it.
+        let limit = #"{"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."}}"#
+        #expect(failure(Self.http(400, limit)) == .usageLimit)
+        #expect(OnlineFailure.usageLimit.banner?.contains("spending limit") == true)
+        #expect(OnlineFailure.usageLimit.summary.contains("spending limit"))
         #expect(OnlineFailure.timeout.banner == nil)
     }
 

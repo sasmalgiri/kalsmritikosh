@@ -93,6 +93,9 @@ public nonisolated struct CaseReadRecovery: Sendable, Equatable {
         case .noCredit:
             return CaseReadRecovery(cause: "Your Anthropic account has no credit left.", fix: .openSettings,
                                     charge: notCharged + " Top it up at Anthropic, or use an AI plan.")
+        case .usageLimit:
+            return CaseReadRecovery(cause: "Your Anthropic account has reached the spending limit set on it.", fix: .openSettings,
+                                    charge: notCharged + " Raise the limit in your Anthropic account, wait until it resets, or use an AI plan.")
         case .network:
             return CaseReadRecovery(cause: "This Mac could not reach the AI service (network).", fix: .retry,
                                     charge: notCharged + " Trying again holds the estimate once more and charges only what is used.")

@@ -304,11 +304,14 @@ public nonisolated enum OnlineRequestBuilder {
 // can say what happened and what to do. Never the key: anything shaped like one is hidden.
 
 public nonisolated enum OnlineFailure: String, Sendable, Equatable, CaseIterable {
-    case noCredit, invalidKey, rateLimited, network, timeout, cutOff, declined, refused, providerError, notSent, unreadable, other
+    case noCredit, usageLimit, invalidKey, rateLimited, network, timeout, cutOff, declined, refused, providerError, notSent, unreadable, other
 
     /// Anthropic: a too-low credit balance comes back as 400 invalid_request_error with this message;
     /// billing problems as 402 billing_error. Other providers word it as quota / billing.
     static let creditPattern = #"(?i)credit balance|insufficient (?:credit|funds|balance|quota)|billing|purchase credits|exceeded your current quota|payment required"#
+    /// Subject-case run (2026-12-23): the account's own spending limit — "You have reached your specified API usage limits.
+    /// You will regain access on 2027-01-01" (HTTP 400) — was "the AI reader did not answer", with no banner.
+    static let usageLimitPattern = #"(?i)(?:specified )?api usage limits?|usage limit(?:s)? (?:reached|exceeded)|spend(?:ing)? limit"#
     static let keyPattern = #"(?i)invalid (?:x-)?api[- ]?key|api key not valid|incorrect api key|authentication_error|permission_error|unauthori[sz]ed"#
 
     public static func classify(_ error: Error) -> OnlineFailure {
@@ -340,6 +343,7 @@ public nonisolated enum OnlineFailure: String, Sendable, Equatable, CaseIterable
     }
 
     static func classify(text: String) -> OnlineFailure? {
+        if text.range(of: usageLimitPattern, options: .regularExpression) != nil { return .usageLimit }
         if text.range(of: creditPattern, options: .regularExpression) != nil { return .noCredit }
         if text.range(of: keyPattern, options: .regularExpression) != nil { return .invalidKey }
         if text.range(of: #"(?i)rate[_ ]limit|too many requests"#, options: .regularExpression) != nil { return .rateLimited }
@@ -352,6 +356,7 @@ public nonisolated enum OnlineFailure: String, Sendable, Equatable, CaseIterable
     public var summary: String {
         switch self {
         case .noCredit:      return "your AI account has no credit left — top it up with the provider; until then answers are evidence-only"
+        case .usageLimit:    return "your AI account has reached the spending limit set on it — raise the limit with the provider or wait until it resets; until then answers are evidence-only"
         case .invalidKey:    return "the provider refused your API key — check the key in Settings › Online"
         case .rateLimited:   return "the provider is limiting requests right now — try again in a minute"
         case .network:       return "this Mac could not reach the provider (network)"
@@ -370,6 +375,7 @@ public nonisolated enum OnlineFailure: String, Sendable, Equatable, CaseIterable
     public var banner: String? {
         switch self {
         case .noCredit:   return "Your AI account has no credit — answers are evidence-only until it is topped up."
+        case .usageLimit: return "Your AI account has reached its spending limit — answers are evidence-only until the limit is raised with the provider or resets."
         case .invalidKey: return "Your AI provider refused the API key — answers are evidence-only until the key in Settings › Online is fixed."
         default:          return nil
         }
