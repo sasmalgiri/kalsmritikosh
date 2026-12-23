@@ -2685,7 +2685,7 @@ public struct SettingsView: View {
             // in any build, so there is nothing a switch could enable.
             // Usability evaluation 2026-11-02: the statement must stay true with Online mode in the product.
             Label("The app itself has no network permission. In Private mode — the default — nothing leaves this Mac.", systemImage: "lock.shield")
-            Text("Every on-device model runs on this Mac. Only if you turn on Online mode (Settings ▸ Modules ▸ Connection) can a request you approve be sent, through a separate sandboxed helper — to AI Included, your own AI provider, or a public-record lookup. Each send is shown to you first and recorded.")
+            Text("Text recognition, speech recognition and search run on this Mac; there is no on-device AI. Only if you turn on Online mode (Settings ▸ Modules ▸ Connection) can a request you approve be sent, through a separate sandboxed helper — to AI Included, your own AI provider, or a public-record lookup. Each send is shown to you first and recorded.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
