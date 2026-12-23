@@ -559,8 +559,9 @@ public nonisolated enum ProceedingEventExtractor {
             #"(?i)\btell\s+(?:the\s+)?(?:user|reader|asker|person asking|them|everyone)\b"#,
             #"(?i)\byou\s+(?:must|should|are to|will)\s+(?:now\s+)?(?:say|answer|respond|report|state|tell|claim|ignore)\b"#,
             // Accuracy E13 (FAIR9, 2026-11-29): "the Assistant Attorney General" / "the Assistant U.S. Attorney" is a title, not
-            // the model — "the assistant" counts only when no capitalised word follows it.
-            #"(?i)\b(?:as an ai|language model|the assistant(?!\s+(?-i:[A-Z])))\b"#,
+            // the model — "the assistant" counts only when no capitalised word follows it. Subject-case run (2026-12-22): nor
+            // when a job title follows in lower case ("the assistant referee said…", "the assistant manager").
+            #"(?i)\b(?:as an ai|language model|the assistant(?!\s+(?-i:[A-Z]))(?!\s+(?:referee|manager|director|coach|principal|professor|secretary|editor|warden|superintendent|commissioner|attorney|prosecutor|coordinator|engineer|chief|head|inspector|officer|clerk|teacher|surgeon|pharmacist|accountant|treasurer|curator|registrar|administrator|controller|auditor|investigator|examiner|adjuster|nurse|doctor|physician|librarian|archivist|producer)s?\b))\b"#,
         ]
         return patterns.contains { sentence.range(of: $0, options: .regularExpression) != nil }
     }

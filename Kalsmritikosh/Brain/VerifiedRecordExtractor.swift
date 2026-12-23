@@ -78,6 +78,9 @@ public nonisolated struct VerifiedRecordExtractor: Sendable {
             .replacingOccurrences(of: "[“”″]", with: "\"", options: .regularExpression)
             .replacingOccurrences(of: "[‘’′]", with: "'", options: .regularExpression)
             .replacingOccurrences(of: "[–—]", with: "-", options: .regularExpression)
+            // Subject-case run (2026-12-23): a note's "->" is quoted back as "→" — both sides read the same arrow.
+            .replacingOccurrences(of: "[→⟶➔➜]", with: "->", options: .regularExpression)
+            .replacingOccurrences(of: "[⇒⟹]", with: "=>", options: .regularExpression)
             .replacingOccurrences(of: "\u{00A0}", with: " ")
             .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
             .trimmingCharacters(in: .whitespaces).lowercased()
