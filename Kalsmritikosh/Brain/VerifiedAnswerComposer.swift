@@ -2132,6 +2132,10 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
                 derived = []
             } else if let why = conclusionWithheld(c, claims: claims, arithmetic: arithmetic + lookSupport + derived, passages: passages) {
                 KalsmritikoshLog.brain.info("AI conclusion not shown: \(why, privacy: .public)")
+                #if DEBUG
+                // Live evaluation only (Debug builds, disposable ledgers): the held text, to find which word the check trips on.
+                KalsmritikoshLog.brain.notice("EVAL held conclusion (\(why, privacy: .public)): \(c, privacy: .public)")
+                #endif
                 body += "(The AI's conclusion is not shown: \(why).)\n\n"
                 derived = []
             } else {
