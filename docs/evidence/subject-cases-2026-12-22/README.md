@@ -56,7 +56,6 @@ Where points were lost (`holds-and-misses.md` lists each):
 | 3d47581c | "the assistant referee said…" was taken for an instruction to the AI and the conclusion hidden; a handwritten note's "->" quoted back as "→" failed the quote check. |
 | a044e07f | A date written in words ("Fourteenth June 1931") did not back the same date in digits. |
 | 94ef56a0 | The AI was never told which e-mail an attachment came from (stored under a content-tagged name); each attachment's header now names its e-mail and original name, and an e-mail lists its attachments — header only, never the evidence text. |
-
 | 2cf52592 | Found when the evaluation key reached its spending limit: every answer said only "the AI reader did not answer". The account's spending limit now has its own message, banner and fix. |
 
 Re-runs after the fixes (live, 2026-12-23): the match-fixing q1 conclusion is shown; the bankruptcy note's answer is
