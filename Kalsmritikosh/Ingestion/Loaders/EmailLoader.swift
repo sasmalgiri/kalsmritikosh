@@ -458,6 +458,7 @@ public struct EmailLoader: StreamingIngestor {
             }
         }
         headerLines += Self.exportNameLines(headers)
+        headerLines += Self.attachmentNamesLine(attachmentURLs)
         let merged = headerLines.isEmpty
             ? cleanedBody
             : headerLines.joined(separator: "\n") + "\n\n" + cleanedBody
@@ -478,6 +479,16 @@ public struct EmailLoader: StreamingIngestor {
             metadata: meta,
             confidence: .high
         )
+    }
+
+    /// Subject-case run (2026-12-23): the message's attachments by the names it gave them ("Attachments: rev7.xlsx, scan.pdf"),
+    /// as the message itself says — so "the file he e-mailed home" can be quoted from the e-mail and matched to the same name
+    /// elsewhere (a USB log). The staged name's content tag ("-7559e5bc", added by `stageAttachment`) is taken off.
+    nonisolated static func attachmentNamesLine(_ staged: [URL]) -> [String] {
+        let names = staged.map { $0.lastPathComponent.replacingOccurrences(of: #"-[0-9a-f]{8}(?=\.[A-Za-z0-9]{1,8}$|$)"#, with: "", options: .regularExpression) }
+            .filter { !$0.isEmpty }
+        guard !names.isEmpty else { return [] }
+        return ["Attachments: " + String(names.joined(separator: ", ").prefix(1_000))]
     }
 
     /// Exchange-style exports keep the people's names only in X-From / X-To ("From:
@@ -537,6 +548,7 @@ public struct EmailLoader: StreamingIngestor {
             }
         }
         headerLines += Self.exportNameLines(headers)
+        headerLines += Self.attachmentNamesLine(attachmentURLs)
         let merged = headerLines.isEmpty
             ? cleanedBody
             : headerLines.joined(separator: "\n") + "\n\n" + cleanedBody
@@ -885,6 +897,7 @@ public struct EmailLoader: StreamingIngestor {
             }
         }
         headerLines += Self.exportNameLines(headers)
+        headerLines += Self.attachmentNamesLine(decoded.attachments)
         let merged = headerLines.isEmpty
             ? cleanedBody
             : headerLines.joined(separator: "\n") + "\n\n" + cleanedBody

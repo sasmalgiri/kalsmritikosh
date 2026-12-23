@@ -250,6 +250,15 @@ struct EmailAttachmentReadingTests {
         #expect(docs.contains { ($0.provenance ?? "").contains("this e-mail's attachments") && ($0.provenance ?? "").contains("“receipt") },
                 "\(docs.map(\.provenance))")
         #expect(docs.contains { ($0.provenance ?? "").contains("this e-mail's attachments") && ($0.provenance ?? "").contains(".eml”") })
+        // The e-mail's own text names its attachments, as the message does (quotable evidence, the content tag taken off).
+        #expect(EmailLoader.attachmentNamesLine([URL(fileURLWithPath: "/s/VC880_master_formulation_rev7-0a1b2c3d.xlsx"),
+                                                 URL(fileURLWithPath: "/s/scan-11223344.pdf")])
+                == ["Attachments: VC880_master_formulation_rev7.xlsx, scan.pdf"])
+        #expect(EmailLoader.attachmentNamesLine([]).isEmpty)
+        #expect(docs.contains { d in
+            d.text.range(of: #"Attachments: [^\n]*receipt"#, options: .regularExpression) != nil
+                && d.text.range(of: #"Attachments: [^\n]*receipt-[0-9a-f]{8}"#, options: .regularExpression) == nil
+        }, "\(docs.map { $0.text.prefix(300) })")
         let prefix = CaseReader.prefix(docs).joined(separator: "\n")
         #expect(prefix.contains("read by the app, not part of the text"))
         #expect(!receipt.text.contains("attached to the e-mail"), "the evidence text is unchanged")
