@@ -326,9 +326,10 @@ extension OnlineCloudProvider {
             if kind == .included, response.status >= 400, let why = AIIncludedRelay.refusal(in: response.body) {
                 throw OnlineRequestBuilder.ParseError.relay(why)
             }
+            // Price check (owner, 2026-12-23): a billed reply is tallied before it is read (a refusal is billed too).
+            if kind == .anthropic, (200..<300).contains(response.status) { seams.ownKeyBatchTally(response.body, job.model) }
             let text = try OnlineRequestBuilder.parse(kind: kind, response: response)
             if kind == .included { AICreditMeter.recordReceipt(responseBody: response.body) }
-            else if kind == .anthropic { seams.ownKeyBatchTally(response.body, job.model) }
             let usage = ((try? JSONSerialization.jsonObject(with: response.body)) as? [String: Any])?["usage"]
                 .flatMap { try? JSONSerialization.data(withJSONObject: $0, options: [.sortedKeys]) }
                 .map { String(decoding: $0, as: UTF8.self) }

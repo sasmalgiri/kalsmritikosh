@@ -276,11 +276,14 @@ nonisolated enum OwnKeyBudget {
         add(usd: batch ? v * (AIPricing.rates[model]?.batch ?? 1) : v, at: at)
     }
 
-    /// Add one reply (its raw body) to the tally.
+    /// Add one reply (its raw body) to the tally — at the rates of the model that answered (a server-side fallback,
+    /// e.g. Opus 5 for Opus 5.5, is dearer), as the relay charges. Price check against Anthropic's usage export
+    /// (owner, 2026-12-23): the requested model's rates under-counted a fallback's replies.
     static func record(responseBody: Data, model: String, batch: Bool = false, at: Date = Date()) {
         guard let root = (try? JSONSerialization.jsonObject(with: responseBody)) as? [String: Any],
               let usage = root["usage"] as? [String: Any] else { return }
-        record(usage: usage, model: model, batch: batch, at: at)
+        let served = (root["model"] as? String).flatMap { AIPricing.rates[$0] != nil ? $0 : nil }
+        record(usage: usage, model: served ?? model, batch: batch, at: at)
     }
 
     /// nil when a send may go; otherwise the clear reason it may not: the monthly limit is reached, or

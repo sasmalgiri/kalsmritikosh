@@ -470,9 +470,11 @@ public actor OnlineCloudProvider: @preconcurrency ModelProvider {
             if kind == .included, response.status >= 400, let why = AIIncludedRelay.refusal(in: response.body) {
                 throw OnlineRequestBuilder.ParseError.relay(why)
             }
+            // Price check (owner, 2026-12-23): a reply Anthropic bills — a refusal or a cut-off one too — is tallied before it
+            // is read, so the own-key meter counts what the account is charged.
+            if kind == .anthropic, (200..<300).contains(response.status) { seams.ownKeyTally(response.body, model) }
             let text = try OnlineRequestBuilder.parse(kind: kind == .included && isAudio ? .gemini : kind, response: response)
             if kind == .included { AICreditMeter.recordReceipt(responseBody: response.body) }
-            else if kind == .anthropic { seams.ownKeyTally(response.body, model) }
             await log(kind, model, shownText, bytes, mapping.count, response.body.count, "sent",
                       coveredByCase ? "covered by the case's stored permission"
                         : (coveredByQuestion ? "covered by the question's permission"
@@ -738,6 +740,12 @@ public actor OnlineCloudProvider: @preconcurrency ModelProvider {
             if kind == .included, response.status >= 400, let why = AIIncludedRelay.refusal(in: response.body) {
                 throw OnlineRequestBuilder.ParseError.relay(why)
             }
+            // Price check (owner, 2026-12-23): every billed reply is tallied before it is read (a refusal is billed too).
+            func tally(_ r: OutboundHTTPResponse, batch: Bool) {
+                guard kind == .anthropic, (200..<300).contains(r.status) else { return }
+                if batch { seams.ownKeyBatchTally(r.body, model) } else { seams.ownKeyTally(r.body, model) }
+            }
+            tally(response, batch: batched != nil)
             let text: String
             do {
                 text = try OnlineRequestBuilder.parse(kind: kind, response: response)
@@ -749,11 +757,10 @@ public actor OnlineCloudProvider: @preconcurrency ModelProvider {
                 if let batchJob, let journal = CaseBatchJournal.current { await journal.finish(batchJob, state: "used", detail: "refused; read again interactively") }
                 batched = nil; batchJob = nil
                 response = try await interactive()
+                tally(response, batch: false)
                 text = try OnlineRequestBuilder.parse(kind: kind, response: response)
             }
             if kind == .included { AICreditMeter.recordReceipt(responseBody: response.body) }
-            // Unified path AI-39 (owner 2026-11-22, round 2) — not tested yet: a batch reply at the batch price.
-            else if kind == .anthropic { if batched != nil { seams.ownKeyBatchTally(response.body, model) } else { seams.ownKeyTally(response.body, model) } }
             if let batchJob, let journal = CaseBatchJournal.current { await journal.finish(batchJob, state: "used", detail: "applied in-task") }
             let usage = OnlineRequestBuilder.usage(kind: kind, response: response, purpose: request.purpose)
             await record("sent", response.body.count, "case read \(request.purpose)" + (batched != nil ? " (batch)" : ""),

@@ -439,6 +439,9 @@ struct UnifiedPathRound2Tests {
             })
             seams.casePermission = { id, fp in permissions.isGranted(caseID: id, fingerprint: fp) }
             seams.ownKeyRefusal = { _ in nil }
+            let batchTally = Tally(), interactiveTally = Tally()
+            seams.ownKeyBatchTally = { _, _ in batchTally.tick() }
+            seams.ownKeyTally = { _, _ in interactiveTally.tick() }
             let provider = OnlineCloudProvider(outboundLog: OutboundLogRepository(database: db), knownNames: { [] }, protectedNames: { [] }, seams: seams)
             let doc = CaseReader.Document(objectID: o, sourceVersionID: v, fileName: "a.txt", text: UnifiedPathCaseTests.sentencing)
             let send = CaseReadSend(caseID: caseID, prefix: CaseReader.prefix([doc]), suffix: "Task: case picture", ttl: .oneHour,
@@ -448,6 +451,8 @@ struct UnifiedPathRound2Tests {
             let posts = wire.all.filter { $0.hasPrefix("POST") }
             #expect(posts.contains { $0.hasSuffix("/v1/messages/batches") } && posts.contains { $0.hasSuffix("/v1/messages") }, "\(wire.all)")
             #expect(try await db.query("SELECT state FROM ai_batch_jobs;").first?.string(0) == "used")
+            // Price check (owner, 2026-12-23): the refused batch reply is billed, so the meter counts it, and the re-read too.
+            #expect(batchTally.value == 1 && interactiveTally.value == 1, "batch \(batchTally.value), interactive \(interactiveTally.value)")
         }
     }
 
