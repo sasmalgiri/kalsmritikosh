@@ -1459,6 +1459,35 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         return out
     }()
 
+    /// Subject-case run (2026-12-23): a certificate's date written in words — "Fourteenth June 1931", "the fourteenth of June",
+    /// "June the fourteenth" — reads as "14 June" for the date check (a conclusion's "14 June 1931" was held back against it).
+    /// Only an ordinal next to a month name is rewritten; other ordinals stay words.
+    static func ordinalDayDates(_ text: String) -> String {
+        guard text.range(of: #"(?i)(?:first|second|third|th)\b"#, options: .regularExpression) != nil else { return text }
+        let months = "january|february|march|april|may|june|july|august|september|october|november|december"
+        let words = ordinalWords.keys.sorted { $0.count > $1.count }.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
+        var out = text
+        // "Fourteenth June", "the fourteenth of June"
+        if let re = try? NSRegularExpression(pattern: #"(?i)(?<![\p{L}])(?:the\s+)?("# + words + #")(?:\s+(?:day\s+)?of)?\s+("# + months + #")(?![\p{L}])"#) {
+            let ns = out as NSString
+            for m in re.matches(in: out, range: NSRange(location: 0, length: ns.length)).reversed() {
+                let w = ns.substring(with: m.range(at: 1)).lowercased(), month = ns.substring(with: m.range(at: 2))
+                guard let n = ordinalWords[w], n >= 1, n <= 31 else { continue }
+                out = (out as NSString).replacingCharacters(in: m.range, with: "\(Int(n)) \(month)")
+            }
+        }
+        // "June the fourteenth"
+        if let re = try? NSRegularExpression(pattern: #"(?i)(?<![\p{L}])("# + months + #")\s+(?:the\s+)?("# + words + #")(?![\p{L}])"#) {
+            let ns = out as NSString
+            for m in re.matches(in: out, range: NSRange(location: 0, length: ns.length)).reversed() {
+                let month = ns.substring(with: m.range(at: 1)), w = ns.substring(with: m.range(at: 2)).lowercased()
+                guard let n = ordinalWords[w], n >= 1, n <= 31 else { continue }
+                out = (out as NSString).replacingCharacters(in: m.range, with: "\(month) \(Int(n))")
+            }
+        }
+        return out
+    }
+
     static func ordinals(in text: String) -> Set<Double> {
         let lowered = text.lowercased()
         var out = Set<Double>()
@@ -1471,7 +1500,7 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
     static func values(in input: String, role: ValueRole = .any) -> Values {
         // Universality: digits of any script as ASCII; "Rs.5,00,000" / "No.5" — a dot between a letter and a digit is a
         // space (same length, so positions stay).
-        let raw = joiningSpacedThousands(joiningBrokenNumbers(CaseAgent.asciiDigits(input)))
+        let raw = joiningSpacedThousands(joiningBrokenNumbers(CaseAgent.asciiDigits(ordinalDayDates(input))))
             .replacingOccurrences(of: #"(?<=\p{L})\.(?=\d)"#, with: " ", options: .regularExpression)
             // "Rs5,000", "INR50000": a currency glued to its amount.
             .replacingOccurrences(of: #"(?<=(?<![A-Za-z])(?:Rs|[A-Z]{3}))(?=\d)"#, with: " ", options: .regularExpression)
