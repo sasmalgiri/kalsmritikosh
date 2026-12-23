@@ -175,7 +175,74 @@ extension AppState {
             guard !text.isEmpty else { continue }
             out.append(CaseReader.Document(objectID: id, sourceVersionID: version, fileName: fileNames[id], text: text))
         }
+        let notes = await attachmentNotes(database: objects.database, objects: objects, versions: Set(out.compactMap(\.sourceVersionID)))
+        for i in out.indices { if let v = out[i].sourceVersionID, let note = notes[v] { out[i].provenance = note } }
         return out
+    }
+
+    /// Subject-case run (2026-12-23) — an e-mail attachment is stored as its own document under a name with a content suffix
+    /// ("riverside-totals-7559e5bc.xlsx"), and the reader was never told which e-mail it came from: "no document confirms
+    /// this sheet is the attachment she e-mailed", and a file the USB log names was not matched to the one e-mailed home.
+    /// From the ledger's attachment links (source_version_relations): for an attachment, "attached to the e-mail “subject”
+    /// from sender, date (file), as “original name”"; for an e-mail, its attachments by original name. Unreadable: no note.
+    nonisolated static func attachmentNotes(database: Database, objects: KnowledgeObjectRepository, versions: Set<UUID>) async -> [UUID: String] {
+        guard !versions.isEmpty else { return [:] }
+        var out: [UUID: String] = [:]
+        do {
+            let marks = versions.map { _ in "?" }.joined(separator: ",")
+            let rows = try await database.query("""
+                SELECT rel.child_source_version_id, rel.parent_source_version_id, c.filename, c.original_url, p.filename, p.original_url
+                FROM source_version_relations rel
+                JOIN source_versions c ON c.id = rel.child_source_version_id
+                JOIN source_versions p ON p.id = rel.parent_source_version_id
+                WHERE rel.relation = 'attachment' AND (rel.child_source_version_id IN (\(marks)) OR rel.parent_source_version_id IN (\(marks)));
+                """, versions.map { .uuid($0) } + versions.map { .uuid($0) })
+            func name(_ file: String?, _ url: String?) -> String {
+                file.flatMap { $0.isEmpty ? nil : $0 } ?? url.map { (URL(string: $0) ?? URL(fileURLWithPath: $0)).lastPathComponent } ?? "a file"
+            }
+            var attachmentsOf: [UUID: [String]] = [:]
+            var headerCache: [UUID: String] = [:]
+            for r in rows {
+                guard let child = r.uuid(0), let parent = r.uuid(1) else { continue }
+                let original = originalAttachmentName(name(r.string(2), r.string(3)))
+                let parentName = name(r.string(4), r.string(5))
+                attachmentsOf[parent, default: []].append(original)
+                guard versions.contains(child), out[child] == nil else { continue }
+                if headerCache[parent] == nil { headerCache[parent] = try await emailHeaderLine(objects: objects, version: parent) }
+                let header = headerCache[parent] ?? ""
+                out[child] = "attached to the e-mail " + (header.isEmpty ? "" : header + " ") + "(file \(parentName)), as “\(original)”"
+            }
+            for (parent, names) in attachmentsOf where versions.contains(parent) {
+                let list = names.sorted().map { "“\($0)”" }.joined(separator: ", ")
+                out[parent] = (out[parent].map { $0 + "; " } ?? "") + "this e-mail's attachments: \(list)"
+            }
+        } catch {
+            KalsmritikoshLog.brain.error("case reading: attachment links unreadable (no notes): \(String(describing: error), privacy: .public)")
+            return [:]
+        }
+        return out
+    }
+
+    /// The staged name without the content tag the e-mail loader adds ("totals-7559e5bc.xlsx" → "totals.xlsx").
+    nonisolated static func originalAttachmentName(_ staged: String) -> String {
+        staged.replacingOccurrences(of: #"-[0-9a-f]{8}(?=\.[A-Za-z0-9]{1,8}$)"#, with: "", options: .regularExpression)
+    }
+
+    /// “Subject” from Sender, Date — from the e-mail's stored header lines (From / Subject / Date at the top of its text).
+    nonisolated static func emailHeaderLine(objects: KnowledgeObjectRepository, version: UUID) async throws -> String {
+        guard let object = try await objects.sourceVersionsByObject(inSourceVersionIDs: [version]).keys.first,
+              let content = try await objects.fetchReaderText(id: object)?.content else { return "" }
+        var fields: [String: String] = [:]
+        for line in content.split(separator: "\n", omittingEmptySubsequences: false).prefix(12) {
+            for key in ["From", "Subject", "Date"] where line.hasPrefix(key + ": ") && fields[key] == nil {
+                fields[key] = String(line.dropFirst(key.count + 2)).trimmingCharacters(in: .whitespaces)
+            }
+        }
+        var parts: [String] = []
+        if let subject = fields["Subject"], !subject.isEmpty { parts.append("“\(subject)”") }
+        if let from = fields["From"], !from.isEmpty { parts.append("from \(from)") }
+        if let date = fields["Date"], !date.isEmpty { parts.append(date) }
+        return parts.joined(separator: ", ")
     }
 
     /// Unified path (AI-20) — the ledger tools a case reader may ask for, answered on this Mac. Every

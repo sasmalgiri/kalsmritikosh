@@ -38,8 +38,13 @@ public nonisolated struct CaseReader: Sendable {
         public let sourceVersionID: UUID?
         public let fileName: String?
         public let text: String
-        public init(objectID: UUID, sourceVersionID: UUID? = nil, fileName: String? = nil, text: String) {
+        /// Subject-case run (2026-12-23): where the file came from, read by the app from the ledger's links — "attached to
+        /// the e-mail “…” from …, as “original name”", or an e-mail's own attachments. Named in the [Document N] line only,
+        /// never part of the text (quotes are checked against `text`).
+        public var provenance: String?
+        public init(objectID: UUID, sourceVersionID: UUID? = nil, fileName: String? = nil, text: String, provenance: String? = nil) {
             self.objectID = objectID; self.sourceVersionID = sourceVersionID; self.fileName = fileName; self.text = text
+            self.provenance = provenance
         }
     }
 
@@ -103,7 +108,8 @@ public nonisolated struct CaseReader: Sendable {
     public static func prefix(_ documents: [Document]) -> [String] {
         var blocks = [header]
         for (i, d) in documents.enumerated() {
-            var block = "[Document \(i + 1)]" + (d.fileName.map { " file: \($0)" } ?? "") + ownDateNote(d) + "\n" + d.text
+            var block = "[Document \(i + 1)]" + (d.fileName.map { " file: \($0)" } ?? "") + ownDateNote(d)
+                + (d.provenance.map { " (\($0) — read by the app, not part of the text)" } ?? "") + "\n" + d.text
             if i == documents.count - 1 { block += "\n\n" + footer }
             blocks.append(block)
         }

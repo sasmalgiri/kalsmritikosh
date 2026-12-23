@@ -223,6 +223,38 @@ struct EmailAttachmentReadingTests {
         #expect(reading.encryptedMessages == 0 && reading.attachmentsNotRead == 0, "\(reading)")
     }
 
+    @Test("Subject-case run (2026-12-23): the AI's case reading is told which e-mail an attachment came from and its original name; an e-mail lists its attachments — in the header only, never the text")
+    func attachmentProvenanceInTheReading() async throws {
+        #expect(AppState.originalAttachmentName("riverside-totals-7559e5bc.xlsx") == "riverside-totals.xlsx")
+        #expect(AppState.originalAttachmentName("VC880_master_formulation_rev7-0a1b2c3d.xlsx") == "VC880_master_formulation_rev7.xlsx")
+        #expect(AppState.originalAttachmentName("plan-final.pdf") == "plan-final.pdf")
+        let r = try await FormatCorpusTests.rig(ocr: FixedLinesOCR(["Scan says SCN-7731 Penhallow"]))
+        defer { try? FileManager.default.removeItem(at: r.dir) }
+        let input = r.dir.appendingPathComponent("in", isDirectory: true)
+        try FileManager.default.createDirectory(at: input, withIntermediateDirectories: true)
+        let url = input.appendingPathComponent("forwarded.eml")
+        try MailFixtureBytes.forwarded().write(to: url)
+        let coordinator = r.coordinator
+        _ = try await r.adder.add(caseID: r.caseID, urls: [url], actor: "Ada", at: Date()) { u in
+            let res = try await coordinator.ingest(fileAt: u, intent: .fullAvailable)
+            return (res.fileRecord.id, res.sourceVersionID, res.intakeOutcome)
+        }
+        let versions = Set(try await r.db.query("SELECT id FROM source_versions;").compactMap { $0.uuid(0) })
+        let docs = try await AppState.caseReadableDocuments(caseID: nil, versions: versions, objects: KnowledgeObjectRepository(database: r.db),
+                                                           resolver: nil, review: nil)
+        let receipt = try #require(docs.first { ($0.fileName ?? "").hasPrefix("receipt") }, "\(docs.map(\.fileName))")
+        let note = try #require(receipt.provenance)
+        #expect(note.hasPrefix("attached to the e-mail") && note.contains(".eml") && note.contains("as “receipt"), "\(note)")
+        #expect(!note.contains(receipt.fileName ?? "-") || receipt.fileName == AppState.originalAttachmentName(receipt.fileName ?? ""), "the original name, not the staged one")
+        // The forwarded (inner) e-mail lists the receipt among its attachments; the outer one lists the inner e-mail.
+        #expect(docs.contains { ($0.provenance ?? "").contains("this e-mail's attachments") && ($0.provenance ?? "").contains("“receipt") },
+                "\(docs.map(\.provenance))")
+        #expect(docs.contains { ($0.provenance ?? "").contains("this e-mail's attachments") && ($0.provenance ?? "").contains(".eml”") })
+        let prefix = CaseReader.prefix(docs).joined(separator: "\n")
+        #expect(prefix.contains("read by the app, not part of the text"))
+        #expect(!receipt.text.contains("attached to the e-mail"), "the evidence text is unchanged")
+    }
+
     @Test("End to end: an encrypted e-mail is kept and its receipt says the content cannot be read without the recipient's key")
     func encryptedIngested() async throws {
         let r = try await FormatCorpusTests.rig()
