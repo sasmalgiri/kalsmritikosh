@@ -36,6 +36,20 @@ struct SubjectCaseHoldsTests {
         }
     }
 
+    @Test("Recommendation (owner 2026-12-23): a count or product the APP computed backs a conclusion; one the AI made does not")
+    func appCountsAndProducts() throws {
+        let x = try #require(CaseAgent.factor("1,560 units")), y = try #require(CaseAgent.factor("USD 780.00"))
+        #expect(x.currency == nil && y.currency == "USD")
+        let line = CaseAgent.productLine(a: "1,560 units", b: "USD 780.00", x: x, y: y)
+        #expect(line == "1,560 units × USD 780.00 = USD 1,216,800.00 (the app's exact product)")
+        #expect(C.valueMissing(claim: "The missing laptops were invoiced at USD 1,216,800.", quote: line, passage: line) == nil)
+        #expect(C.valueMissing(claim: "The missing laptops were invoiced at USD 1,216,800.", quote: "2,400 units at USD 780.00", passage: "") != nil,
+                "without the app's product the figure is still held back")
+        let count = "Count (exact, by the app): 9 distinct of 9 — 18 Jan; 15 Feb; 14 Mar; 11 Apr; 16 May; 13 Jun; 11 Jul; 15 Aug; 12 Sep"
+        #expect(C.valueMissing(claim: "He was paid for 9 programmes.", quote: count, passage: count) == nil)
+        #expect(CaseAgent.factor("no number here") == nil)
+    }
+
     @Test("Shapes that already matched: a leading zero, a time with seconds, a year range")
     func alreadyMatched() {
         #expect(C.valueMissing(claim: "manifest sheet 212, line 11", quote: "cites manifest sheet 0212 line 11", passage: "") == nil)

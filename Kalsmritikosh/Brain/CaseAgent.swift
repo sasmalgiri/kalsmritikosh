@@ -950,7 +950,10 @@ public nonisolated enum CaseAgent {
         weekday and counts as the app's arithmetic) · {"tool": "compare", "a": "about 170 knots", "b": "167 knots"} (two \
         figures as written, optionally "document_a": N and "document_b": M: the exact difference, whether they differ only by rounding \
         at the precision each is stated to, and the kind of difference — rounding, scope, corrected or superseded, or genuine) · \
-        {"tool": "count", "items": [...]} or {"tool": "count", "words": "..."}.
+        {"tool": "count", "items": [...]} or {"tool": "count", "words": "..."} (the count is the app's arithmetic: a conclusion may \
+        name it) · {"tool": "multiply", "a": "1,560 units", "b": "USD 780.00"} (a count or quantity times an amount or rate, each \
+        copied from a document: the app's exact product). Never state a count, total or product you worked out yourself — ask \
+        the tool, or leave the number out.
         """
         if write {
             s += """
@@ -1123,6 +1126,7 @@ public nonisolated final class CaseAgentTools: @unchecked Sendable {
                     statement(for: b, document: call.int("document_b") ?? call.int("b_document"))).line
                 out.append(head + ": " + text + kind)
             case "count": out.append(head + ": " + count(call))
+            case "multiply": out.append(head + ": " + multiply(call))
             case "history", "passages", "shelf":
                 if let ledger { out.append(head + ": " + (await ledger([CaseReader.ToolRequest(tool: call.tool, arg: call.words)]))) }
                 else { out.append(head + ": the ledger tools are not available") }
@@ -1397,11 +1401,16 @@ public nonisolated final class CaseAgentTools: @unchecked Sendable {
         return all
     }
 
+    /// Subject-case run (owner 2026-12-23, "go with your recommendation"): a count is the app's arithmetic — kept with the
+    /// answer like a sum, so a conclusion may name it ("9 programmes" was held back as a number no quote held).
     func count(_ call: CaseAgent.Call) -> String {
         let items = call.strings("items")
         if !items.isEmpty {
             let distinct = Set(items.map { VerifiedRecordExtractor.normalized($0) })
-            return "\(items.count) item\(items.count == 1 ? "" : "s") given, \(distinct.count) distinct"
+            let text = "\(items.count) item\(items.count == 1 ? "" : "s") given, \(distinct.count) distinct"
+            let line = "Count (exact, by the app): \(distinct.count) distinct of \(items.count) — " + items.prefix(30).joined(separator: "; ")
+            lock.withLock { if !arithmeticLines.contains(line) { arithmeticLines.append(line) } }
+            return text
         }
         guard let words = call.words?.lowercased(), !words.isEmpty else { return "nothing to count" }
         var per: [String] = [], total = 0
@@ -1409,8 +1418,27 @@ public nonisolated final class CaseAgentTools: @unchecked Sendable {
             let n = d.text.lowercased().components(separatedBy: words).count - 1
             if n > 0 { per.append("D\(i + 1) ×\(n)"); total += n }
         }
-        return "\u{201C}\(words)\u{201D} appears \(total) time\(total == 1 ? "" : "s") in \(per.count) document\(per.count == 1 ? "" : "s")" + (per.isEmpty ? "" : ": " + per.joined(separator: ", "))
+        let text = "\u{201C}\(words)\u{201D} appears \(total) time\(total == 1 ? "" : "s") in \(per.count) document\(per.count == 1 ? "" : "s")" + (per.isEmpty ? "" : ": " + per.joined(separator: ", "))
+        lock.withLock { if !arithmeticLines.contains(text) { arithmeticLines.append(text) } }
+        return text
     }
+
+    /// The same run: "the invoice value of the missing laptops" needs 1,560 × USD 780 — a product the AI must not work out
+    /// itself. A count or quantity times an amount or rate, each as a document writes it: the app's exact product, kept as
+    /// arithmetic. Two amounts of money are not multiplied.
+    func multiply(_ call: CaseAgent.Call) -> String {
+        let a = (call.string("a") ?? "").trimmingCharacters(in: .whitespaces), b = (call.string("b") ?? "").trimmingCharacters(in: .whitespaces)
+        guard let x = CaseAgent.factor(a), let y = CaseAgent.factor(b) else { return "no number could be read in a and b" }
+        if x.currency != nil && y.currency != nil { return "both a and b are amounts of money; multiply a count or quantity by an amount" }
+        let line = CaseAgent.productLine(a: a, b: b, x: x, y: y)
+        lock.withLock { if !arithmeticLines.contains(line) { arithmeticLines.append(line) } }
+        let whereLines = [a, b].map { t -> String in
+            let docs = documents.enumerated().filter { $0.element.text.contains(t) }.map { "D\($0.offset + 1)" }
+            return "  \u{201C}\(t)\u{201D} — " + (docs.isEmpty ? "not found verbatim in the documents" : "in " + docs.prefix(6).joined(separator: ", "))
+        }
+        return line + "\n" + whereLines.joined(separator: "\n")
+    }
+
 
     // MARK: WRITE — the mechanical verifier
 
@@ -1600,4 +1628,27 @@ public nonisolated final class CasePictureFailures: @unchecked Sendable {
     }
     public func forget(caseID: UUID) { lock.withLock { failed[caseID] = nil } }
     public func documents(caseID: UUID) -> Set<UUID> { lock.withLock { failed[caseID] ?? [] } }
+}
+
+extension CaseAgent {
+    /// One factor of `multiply`: an amount with its currency, or a plain number ("1,560 units", "12 months").
+    static func factor(_ written: String) -> (value: Decimal, currency: String?)? {
+        if let amount = amounts(in: written).first, amount.currency != nil { return (amount.value, amount.currency) }
+        let text = asciiDigits(written)
+        guard let r = text.range(of: #"\d[\d,]*(?:\.\d+)?"#, options: .regularExpression), let v = parseNumber(String(text[r])) else { return nil }
+        return (v, nil)
+    }
+
+    /// "1,560 units × USD 780.00 = USD 1,216,800.00 (the app's exact product)".
+    static func productLine(a: String, b: String, x: (value: Decimal, currency: String?), y: (value: Decimal, currency: String?)) -> String {
+        let product = x.value * y.value
+        let currency = x.currency ?? y.currency
+        let f = NumberFormatter()
+        f.locale = Locale(identifier: "en_US")
+        f.numberStyle = .decimal
+        f.minimumFractionDigits = currency == nil ? 0 : 2
+        f.maximumFractionDigits = currency == nil ? 4 : 2
+        let shown = f.string(from: product as NSDecimalNumber) ?? "\(product)"
+        return "\(a) × \(b) = " + (currency.map { $0 + " " } ?? "") + shown + " (the app's exact product)"
+    }
 }
