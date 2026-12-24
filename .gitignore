@@ -30,6 +30,8 @@ Package.resolved
 
 # Logs and crash reports
 *.log
+# The format corpus holds a real server log as a test file (FormatCorpusTests).
+!KalsmritikoshTests/Fixtures/FormatCorpus/*.log
 crash.log
 
 # Local config / secrets

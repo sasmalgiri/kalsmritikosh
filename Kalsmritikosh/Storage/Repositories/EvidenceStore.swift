@@ -86,10 +86,17 @@ public actor EvidenceStore: EvidenceBlockResolving {
             """, [.uuid(doc.sourceVersionID)]).first,
               let existing = v.uuid(2), existing != doc.id,
               v.uuid(0) == doc.logicalSourceID, (v.string(1) ?? "").lowercased() == doc.contentHash.lowercased() else { return nil }
-        let carried = try await database.query("""
-            SELECT 1 FROM evidence_blocks WHERE document_id = ? AND superseded_by_run IS NULL LIMIT 1;
-            """, [.uuid(existing)])
-        return carried.isEmpty ? existing : nil
+        // Fail closed: when the ledger cannot say whether the attached document holds live evidence (an older schema
+        // without supersession, CI 51528892591), nothing is re-used and the identity gate decides.
+        do {
+            let carried = try await database.query("""
+                SELECT 1 FROM evidence_blocks WHERE document_id = ? AND superseded_by_run IS NULL LIMIT 1;
+                """, [.uuid(existing)])
+            return carried.isEmpty ? existing : nil
+        } catch {
+            KalsmritikoshLog.storage.error("Re-read check could not read evidence blocks; the identity gate decides: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
     }
 
     // MARK: - Write

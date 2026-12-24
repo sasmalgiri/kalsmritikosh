@@ -44,6 +44,9 @@ enum ViewerAgreement {
         "Where anything in the app informs a decision about a person — legal, employment, insurance, credit, policing or similar — a qualified person must review it first. Never use it as the only basis for such a decision.",
         "You must be 18 or older. The app is provided “as is”: the publisher gives no warranty and limits liability as the Terms of Use say, as far as the law where you live allows.",
     ]
+    /// The agreement is given to the English text (it governs; this release is English only), so its words are constants
+    /// here rather than catalogue keys.
+    static let versionLine = "Terms version \(version). The English text governs."
     static let checkbox = "I have read and agree to the Terms of Use and the Privacy Policy"
     static let agreeButton = "Agree and continue"
 }
@@ -79,7 +82,7 @@ struct ViewerAgreementView: View {
                     Link("Read the Terms of Use", destination: ViewerAgreement.terms)
                     Link("Read the Privacy Policy", destination: ViewerAgreement.privacy)
                 } footer: {
-                    Text("Terms version \(ViewerAgreement.version). The English text governs.")
+                    Text(ViewerAgreement.versionLine)
                 }
                 Section {
                     Toggle(ViewerAgreement.checkbox, isOn: $agreed)

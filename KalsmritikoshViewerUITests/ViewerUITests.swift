@@ -24,10 +24,14 @@ final class ViewerUITests: XCTestCase {
             XCTAssertFalse(agree.isEnabled, "Agree is disabled until the person ticks the agreement")
             let toggle = app.switches["agreement.checkbox"]
             XCTAssertTrue(toggle.waitForExistence(timeout: 5))
-            // A SwiftUI switch with a long label: tapping its right edge flips it.
-            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+            // A SwiftUI switch with a long label: its own switch control is tapped (the label's text does not flip it).
+            let control = toggle.switches.firstMatch.exists ? toggle.switches.firstMatch : toggle
+            control.tap()
+            if (toggle.value as? String) != "1" { toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap() }
+            XCTAssertEqual(toggle.value as? String, "1", "the switch is on")
             XCTAssertTrue(agree.isEnabled, "ticked, Agree is enabled")
             agree.tap()
+            XCTAssertTrue(agree.waitForNonExistence(timeout: 10), "after agreeing, the agreement screen is gone")
         }
         // Agreed now or on an earlier run on this simulator: the app is shown.
         XCTAssertTrue(app.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 20), "after agreeing, the app is shown")
