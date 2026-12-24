@@ -153,7 +153,9 @@ struct FormatCoveragePhoneReaderTests {
     func workbooksAndDecks() async {
         for name in ["BR-ledger-formulas.xlsx", "JP-slides.pptx", "SA-slides.pptx"] {
             let r = await Self.read(name)
-            #expect(r.status == .read && r.reason == nil && r.segments.allSatisfy { $0.locator == .row }, "\(name): \(r.status) \(String(describing: r.reason))")
+            // Reader honesty (228486f4): the ledger's formulas have no saved results, and the reader says so.
+            let expected: CaseReadReason? = name.hasSuffix(".xlsx") ? .formulaResultsNotSaved : nil
+            #expect(r.status == .read && r.reason == expected && r.segments.allSatisfy { $0.locator == .row }, "\(name): \(r.status) \(String(describing: r.reason))")
             Self.expectKeys(name, in: r)
         }
         let sheet = await Self.read("DE-sheet-with-picture.xlsx")
