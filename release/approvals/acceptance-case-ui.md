@@ -1,11 +1,21 @@
 # Evidence — the acceptance case walked through the UI (gate `acceptance-case-ui`) — AGENT walk
 
-Candidate: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
+Candidate: 82c40e33b5412fa6f5efe89f0d273a090e3e96d1
+Walked by: AGENT (Claude), not a person, 2026-12-24, Debug build made by Xcode from the tree at c9da04f1. The candidate's Mac app code differs from it only in the EvidenceStore re-read check (a ledger it cannot read fails closed); the rest of the difference is the phone app, tests and website. Throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.
+Platform: macOS
+Script: `scripts/gui-walk-l1.sh`; the first-launch agreement: `scripts/gui-walk-agreement.sh` (8/8). Evidence: `docs/evidence/gui-walk-2026-12-24/l1/l1-output.txt`, `docs/evidence/gui-walk-2026-12-24/agreement/`.
+Counts: 47/47
+
+**Result on 82c40e33: 47 passed, 0 failed, 2 stated limits** (money without AI keeps the found amount "not yet classified"; contradictions without AI: "No automatic comparison ran"). The walks skip the agreement (`--ui-test`); the agreement walk shows it first, refuses Agree until the box is ticked, then opens the app.
+
+## Record on 2dd810d8 (previous candidate, kept)
+
+Earlier candidate line: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
 Walked by: AGENT (Claude), not a person, 2026-12-19, Debug build made by Xcode from the tree at 2dd810d8 (the candidate
 itself), throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.
-Platform: macOS
+Earlier platform: macOS
 Script: `scripts/gui-walk-l1.sh`. Evidence: `docs/evidence/gui-walk-2026-12-19/l1/l1-output.txt`.
-Counts: 47/47
+Earlier counts: 47/47
 
 **Result on 2dd810d8: 47 passed, 0 failed, 2 stated limits** (money without AI keeps the found amount "not yet classified";
 contradictions without AI: "No automatic comparison ran" — the new conflict-check state; it no longer reads as a check made).

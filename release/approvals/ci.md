@@ -1,9 +1,27 @@
 # Evidence — hosted CI on the candidate (gate `ci`)
 
-Candidate: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
-Recorded by: agent (Claude), 2026-12-19, from `gh run view 50441338753` (read from GitHub through `gh api`).
+Candidate: 82c40e33b5412fa6f5efe89f0d273a090e3e96d1
+Recorded by: agent (Claude), 2026-12-24, from `gh run view` of runs 51528892591, 51576535815 and 51591981229 (read from GitHub through `gh api`).
 Platform: both
-Counts: 22/22
+Result: 1 failed (ViewerUITests.testAgreementIsAskedFirst on ccd4a3d4)
+Accepted failures: 1 — the iPhone/iPad agreement UI test; its cause (Agree below the fold on a phone) is fixed in the candidate, which no CI run finished: the owner stopped CI ("no need to run ci", 2026-12-24)
+
+**Status: ACCEPTED — not a fully green run on the candidate.** The owner waived the full run on 2026-12-24. The evidence there is:
+
+| Run | Head | What finished |
+|---|---|---|
+| 51528892591 | c9da04f1 | architecture-guards, build-for-testing, **release-build**, ios-app-build, migration-matrix, parser-fixtures, report-receipt-integrity, sensitive-export and test batches 1, 3, 4, 5, 6, 8, 9 success; batches 2, 7, 10 and iOS had 5 failing tests, all test or fixture faults (fixed in 303db611) |
+| 51576535815 | ccd4a3d4 | guards, build-for-testing, ios-app-build, migration-matrix, parser-fixtures, receipt integrity, sensitive-export and test batches 3, 4, 6, 7, 8, 9, 10 success (7 and 10 are the batches that failed before); batches 1, 2, 5 and the release build cancelled by the next push; iOS: the agreement test failed |
+| 51591981229 | 8d590385 | cancelled at the owner's word before its jobs finished |
+
+The candidate differs from ccd4a3d4 by the Support page (two edits) and the phone agreement's layout (tick box and Agree pinned in view); the iPhone/iPad app and its test target build for the simulator (agent, local). Batch 2's fixed tests (USF001, IOSCompanion C11) pass locally. Not verified in CI: the phone agreement test, batches 1, 2 and 5 on the final code, and the Release build after c9da04f1 (the code since then: the EvidenceStore re-read check fails closed, viewer layout, website and tests).
+
+## Record on 2dd810d8 (previous candidate, kept)
+
+Earlier candidate line: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
+Recorded by: agent (Claude), 2026-12-19, from `gh run view 50441338753` (read from GitHub through `gh api`).
+Earlier platform: both
+Earlier counts: 22/22
 
 **Status: PASS** — every job of the full run on the candidate commit itself concluded success. Mac `build-and-test` and all
 ten test batches passed on the first attempt; `ios-viewer-tests` passed on the second attempt (123/123). Its first attempt

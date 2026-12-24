@@ -1,10 +1,20 @@
 # Gate `legal-privacy` — owner acceptance (no counsel) on top of the AGENT review record
 
 Decision: ACCEPTED
-By: Owner (publisher) — decision of 2026-12-12, given in writing to the agent and recorded in `SHIP_DECISIONS.md`; this file was written by the agent (Claude) from that decision, not signed by the owner in it
+By: Owner (publisher) — decisions of 2026-12-12 (no counsel) and 2026-12-24 ("i accept now do it", "no more live testing we are going for release with this … aggrement click", "do it" for the website), given in writing to the agent and recorded in `SHIP_DECISIONS.md`; this file was written by the agent (Claude) from those decisions, not signed by the owner in it
 Role: owner
-Date: 2026-12-12
-Commit: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
+Date: 2026-12-24
+Commit: 82c40e33b5412fa6f5efe89f0d273a090e3e96d1
+
+Re-pointed by the agent (Claude), 2026-12-24, to 82c40e33, which replaces 2dd810d8. What changed, as it bears on privacy and the legal texts: **an express agreement before use** on the Mac and the iPhone/iPad (the key points, links to the Terms and the Privacy Policy, "I have read and agree …", recorded with its version and time on the device, asked again on a new version); **Terms of Use 1.17** (agreement, no professional relationship, measured accuracy, "not fully checked", acceptable use incl. never the only basis for a decision about a person and no practice the law prohibits, liability the law keeps); **Privacy Policy of 24 December** (AI text labelled, no automated decision, the agreement record stays on the device); no on-device AI anywhere in the copy; the own-key meter counts at the answering model's prices and counts refused replies; e-mail attachments named in the text sent with an allowed case; a conclusion whose only gap is a figure is shown labelled "not fully checked". The website (landing, privacy, terms + ten translations, support) is published from `main` (07178367 and the Support fix after it) and matches the app. No counsel review (waived 2026-12-12); the agent's note in SHIP_DECISIONS stands: no text removes liability the law keeps.
+
+## Record on 2dd810d8 (previous candidate, kept)
+
+Earlier decision: ACCEPTED
+Earlier by: Owner (publisher) — decision of 2026-12-12, given in writing to the agent and recorded in `SHIP_DECISIONS.md`; this file was written by the agent (Claude) from that decision, not signed by the owner in it
+Earlier role: owner
+Earlier date: 2026-12-12
+Earlier commit: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
 
 Re-pointed by the agent (Claude), 2026-12-19, to 2dd810d8, which replaces 67bf9f87. What changed, as it bears on privacy:
 scanned and transcribed text reaches the AI case reading only after a person approves it (fewer pages can be sent, never
@@ -116,3 +126,4 @@ full commit. On 2026-12-14 the fields at the top were set to the owner's 2026-12
 by the agent from that decision (see the provenance note at the top).
 
 Review: [docs/agent-reviews/candidate-review-992afe17-legal-privacy.md](../../docs/agent-reviews/candidate-review-992afe17-legal-privacy.md). Earlier record: [docs/agent-reviews/candidate-review-0fb6a57b-legal-privacy.md](../../docs/agent-reviews/candidate-review-0fb6a57b-legal-privacy.md).
+

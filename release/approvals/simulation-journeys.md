@@ -1,12 +1,22 @@
 # Evidence — simulated end-to-end journeys per plan (gate `simulation-journeys`)
 
-Candidate: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
+Candidate: 82c40e33b5412fa6f5efe89f0d273a090e3e96d1
+Re-run on the candidate: agent (Claude), 2026-12-24 10:02 IST, Debug test host built from the tree at 6c576cb4 (no billing, metering or relay code changed between it and 82c40e33), Xcode MCP `RunSomeTests`, no network, StoreKit through the local SKTestSession: `PurchaseStoreKitTests` (with `PlanJourneySimulationTests`), `CaseReadBudgetTests` and `AIPriceReconciliationTests` (the own-key meter at the answering model's prices, the bill reconciled).
+Platform: macOS
+Counts: 27/28
+Accepted failures: 1 — billingRetryWithGraceKeepsAccessUntilGraceEnds, the StoreKit test-environment failure ("expected grace, got .subscribed") seen on every candidate but 67bf9f87; the real grace period is a sandbox step (gate storekit)
+
+**All six plan journeys pass**; 27 of 28 tests pass.
+
+## Record on 2dd810d8 (previous candidate, kept)
+
+Earlier candidate line: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
 Re-run on the candidate: agent (Claude), 2026-12-19 08:01 IST, Debug test host built from the tree at 54b5e207 (no
 billing, metering or relay code changed between it and 2dd810d8), Xcode MCP `RunSomeTests`, no network, StoreKit through
 the local SKTestSession: `PurchaseStoreKitTests` (with `PlanJourneySimulationTests`) + `CaseReadBudgetTests`.
-Platform: macOS
-Counts: 25/26
-Accepted failures: 1 — billingRetryWithGraceKeepsAccessUntilGraceEnds, the StoreKit test-environment failure ("expected grace, got .subscribed") seen on every candidate but 67bf9f87; the real grace period is a sandbox step (gate storekit)
+Earlier platform: macOS
+Earlier counts: 25/26
+Earlier accepted failures: 1 — billingRetryWithGraceKeepsAccessUntilGraceEnds, the StoreKit test-environment failure ("expected grace, got .subscribed") seen on every candidate but 67bf9f87; the real grace period is a sandbox step (gate storekit)
 
 **All six plan journeys pass**; 25 of 26 tests pass.
 

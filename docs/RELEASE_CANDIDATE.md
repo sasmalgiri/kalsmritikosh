@@ -5,11 +5,52 @@ Unsigned digests identify compiled code and are supporting evidence only; the su
 build, whose identifiers the *owner* records in `release/approvals/distribution-archive.md`. Release status is the output of
 `bash scripts/release-check.sh` — currently **BLOCKED**.
 
-## Current candidate (2026-12-19; combined macOS + iOS, scan review and OCR coverage, schema v237) — agent-frozen; unit, CI and agent GUI-walk tested
+## Current candidate (2026-12-24; combined macOS + iOS, the release on the recorded evidence, schema v241) — agent-frozen; unit, partial CI (owner waived the full run) and agent GUI-walk tested
 
-Candidate: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
+Candidate: 82c40e33b5412fa6f5efe89f0d273a090e3e96d1
 Platform: both
-Counts: 22/22
+
+Supersedes 2dd810d8 (below), whose sections carry over unless stated here. Owner 2026-12-24: release on the evidence
+already measured (the 98 % bar waived for this candidate), no more live testing, an agreement click and world-compliant
+terms, the website published, and "no need to run ci".
+
+| Field | Value |
+|---|---|
+| Commit | `82c40e33` on `investigations-next` (8d590385 + one Support-page line), pushed 2026-12-24 |
+| Schema | **v241** (Mac ledger: machine-reading checks, page kinds); phone case store unchanged |
+| Apps | Mac app and iPhone/iPad app; relay unchanged |
+| Local changes not in the candidate | none at freeze (the release records are committed after it) |
+
+### What 82c40e33 adds since 2dd810d8 (all committed on `investigations-next`)
+
+- **Release list A1–A10 of 2026-12-21**: e-mail formats from mailin (OST, TNEF, S/MIME with .p12 import, OLM), the
+  format-coverage fixes D1–D17, reader honesty, the risk-based reading review (A3/A4: the online AI checks the Mac's reading
+  of each scanned page, v240/v241), English only (the language chooser hidden, translations kept).
+- **From 60 live cases** (22–24 December): a waiting machine reading is named and sent once per file; the scan review's
+  controls keep their identifiers; a refused batch read is re-sent; longer network wait; e-mail attachments named; dates in
+  words; the account's spending limit has its own message; counts, products, averages and divisions are the app's exact
+  arithmetic; IP addresses, patent short forms, lot numbers and page ranges are labels.
+- **Answers**: a conclusion whose only gap is a figure is shown as "AI's conclusion, not fully checked:" naming the figure.
+- **Cost**: the own-key meter prices at the model that answered and counts refused replies (reconciled with Anthropic's bill).
+- **Legal**: the first-launch agreement (Mac and iPhone/iPad), Terms 1.17, the Privacy Policy of 24 December, no on-device
+  AI in any copy; the website published from `main`.
+- **The bench** (`docs/BENCH.md`): the standing test loop, simulated before release (quick 12/12, full 60/60 steps pass).
+
+### Evidence
+
+| Item | Result |
+|---|---|
+| Live AI cases | 60 fictional cases, nine professions, every file type: about 95 % and 92 % fully right, no wrong fact (agent-graded; `docs/evidence/subject-cases-2026-12-22`, `niche-cases-2026-12-24`) |
+| CI | partial (`release/approvals/ci.md`): every Mac test batch and the Release build passed in one of the two runs of the day; the phone agreement test's fix and batches 1, 2, 5 on the final code not run — owner waived |
+| Acceptance walk | 47/47 + 2 stated limits; agreement walk 8/8 |
+| Plan journeys | 27/28 (the StoreKit grace case, accepted as before) |
+| Release check (2026-12-24, after these records) | `bash scripts/release-check.sh --candidate 82c40e33…`: **BLOCKED**, 11 PASS, 0 FAIL, 7 OPEN — the owner's gates: ui-consent-and-plans, output-routes, persona-journeys-distribution, distribution-archive, testflight, storekit, publisher-decision |
+| Known, not blocking | text recognition in Hindi, Japanese and Arabic fails three format tests on the agent's Mac (English-only release); the live bench waits on the evaluation key's spending limit |
+
+## Candidate 2dd810d8 (2026-12-19; combined macOS + iOS, scan review and OCR coverage, schema v237) — agent-frozen; unit, CI and agent GUI-walk tested (history)
+
+Earlier candidate line: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
+Earlier platform: both · counts 22/22
 
 Supersedes 67bf9f87 (below), whose sections carry over unless stated here. Owner 2026-12-18: "Do not freeze now; put the
 scan-review, OCR and conflict-state work into this release, then re-run all verification"; Astra "behind an off-by-default
