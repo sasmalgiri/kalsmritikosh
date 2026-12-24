@@ -869,6 +869,23 @@ Amounts stay in their own currency and are never added across currencies. A matc
 
 **Draw the story:** press “Draw the story”. The lines your records prove are drawn at once. If the AI may read this case, the app shows what it would read and offers “Send and run” or “Only the lines my records prove”. The sheet “What was drawn” counts the lines. “Review them one by one”: ⌘↩ Accept, ⌘E Correct, ⌫ Reject, Space Later, Escape stops. A suggestion is never a finding.
 
+### 4.10a Tasks and child tasks (the "mother" action and its child actions)
+
+A case's work is a tree. Any task ("action") can have **child actions**, and each child can have children of its own — there is no depth limit, and an action can never become its own ancestor.
+
+**Where:** on the case map (or in the List or Table view), select a task card — its kind reads "Action or request". Its details open on the right (Case details). The task's commands are there.
+
+| What you want | What to do |
+|---|---|
+| Create a child action | Select the task ▸ **Create child action…** ▸ give it a title, purpose, deliverable, the person responsible and (if you have a team) a reviewer. Mark it *optional* if the parent may close without it. |
+| See what holds a parent open | Select the parent ▸ open **Its child actions**. It counts the children that are blocked, waiting, unassigned, unresolved or waiting for review, and says "No required child holds it open." when none does. |
+| Record what a child produced | Select the child ▸ **Record result…** (successful, partial, unsuccessful or inconclusive, with what was examined). The result goes back to the parent. |
+| Send a result for review | **Submit result for review**; the reviewer accepts or returns it with a reason. Working alone, your own review is recorded and labelled *self-review* (unless the case's policy requires an independent reviewer — then it shows as an unmet requirement). |
+| Close a parent | Possible when every **required** child is finished, or when you record an exception. An optional child never holds its parent open. |
+| A source changed after a result | The app proposes once to reopen or supersede that finished work; you choose, with a reason. |
+
+Every date on an action says what it is — your target, an external deadline (with who sets it), or a reminder — with its time zone. Edits, delegation, reassignment, deferral and cancellation are all recorded.
+
 ### 4.11 Chronology
 
 - From a passage or a search match: “Add to case chronology…” (or “Add to chronology…”). The date is filled only when the passage states one full date.
