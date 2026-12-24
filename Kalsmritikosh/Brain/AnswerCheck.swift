@@ -116,7 +116,7 @@ public nonisolated enum AnswerCheck {
         public init(shown: VerifiedAnswer, notStated: Bool, ownConflicts: Bool? = nil) {
             let b = shown.body
             self.init(notStated: notStated,
-                      conclusionWithheld: b.contains("(The AI's conclusion is not shown"),
+                      conclusionWithheld: b.contains("(The AI's conclusion is not shown") || b.contains(VerifiedAnswerComposer.uncheckedConclusionLabel),
                       droppedStatements: b.range(of: #"\d+ statements? the AI proposed did not check out"#, options: .regularExpression) != nil,
                       conflicts: ownConflicts ?? !shown.contradictions.isEmpty,
                       secondLookCorrected: b.contains("Corrections from the second look"))

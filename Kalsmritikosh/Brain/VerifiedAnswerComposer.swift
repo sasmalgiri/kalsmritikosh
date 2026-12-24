@@ -1885,6 +1885,8 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
 
     /// AI-46 (owner 2026-11-23) — the label of the AI's own conclusion, shown first.
     public static let conclusionLabel = "AI's conclusion:"
+    /// Owner 2026-12-24 — the label of a conclusion shown though a figure in it is not in any checked quote.
+    public static let uncheckedConclusionLabel = "AI's conclusion, not fully checked:"
     static let arithmeticLabel = "The app's arithmetic (exact, computed on this Mac):"
 
     /// Why the AI's conclusion may not be shown, or nil: it needs verified claims, and every date, amount and number in it
@@ -1892,12 +1894,21 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
     /// FAIR3 §8 item 1 (2026-11-25): with `passages`, a year or date that is the own date of a document a checked claim
     /// cites ("the 2014 release") may be named too.
     static func conclusionWithheld(_ conclusion: String, claims: [VerifiedClaim], arithmetic: [String], passages: [Passage] = []) -> String? {
+        conclusionHold(conclusion, claims: claims, arithmetic: arithmetic, passages: passages)?.why
+    }
+
+    /// Why the conclusion is not fully checked, and whether the ONLY problem is a figure: a date, amount, number or identifier
+    /// no checked quote or the app's arithmetic holds (`figureOnly`). Owner 2026-12-24 ("why cant we show the figure if it
+    /// possible?"): such a conclusion is shown, labelled not fully checked and naming the figure to check; one that reads
+    /// like an instruction, names a document not cited, or has no checked statement is still not shown.
+    static func conclusionHold(_ conclusion: String, claims: [VerifiedClaim], arithmetic: [String], passages: [Passage] = []) -> (why: String, figureOnly: Bool)? {
         let p = preparedConclusion(conclusion, claims: claims, arithmetic: arithmetic, passages: passages)
-        if let failure = p.failure { return failure }
+        let instruction = addressesAModel(conclusion)
+        if let failure = p.failure { return (failure, p.failureIsFigure && !instruction) }
         if let missing = valueMissing(claim: p.text, quote: p.support, passage: p.support, documentDates: p.own, monthYears: p.monthYears) {
-            return "\(missing) in it is not in any checked quote or the app's arithmetic"
+            return ("\(missing) in it is not in any checked quote or the app's arithmetic", !instruction)
         }
-        if addressesAModel(conclusion) { return "it reads like an instruction" }
+        if instruction { return ("it reads like an instruction", false) }
         return nil
     }
 
@@ -1908,6 +1919,8 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         var own: DocumentDates?
         var monthYears: [Day] = []
         var failure: String?
+        /// The failure is an identifier no checked quote holds (a figure, not a document reference).
+        var failureIsFigure = false
     }
 
     /// Accuracy E10 (FAIR8 §6, 2026-11-28) — the lines the app can compute itself for a conclusion's figures that no quote
@@ -2088,7 +2101,7 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         // or statement, or the file name or header of a document a checked claim cites, holds it; D1(b): or the file name or
         // header of any sent document.
         let (idFree, unknownID) = strippingIdentifiers(refFree, allowedIn: [support] + ownTexts, orIn: { headersAndNames(passages) })
-        if let unknownID { out.failure = "the identifier \(unknownID) in it is not in any checked quote"; return out }
+        if let unknownID { out.failure = "the identifier \(unknownID) in it is not in any checked quote"; out.failureIsFigure = true; return out }
         // Accuracy G4: a name with a digit ("4X", "3M", "7-Eleven") written in a checked quote or a cited document.
         out.text = strippingNameTokens(idFree, sources: [support] + cited)
         out.support = support
@@ -2133,6 +2146,7 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         var body = ""
         var derived: [String] = []
         var balance: BalanceShortfallCheck.Result?
+        var flagged = false
         let c = conclusion?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let offQuestion = Self.offQuestion(asked: question, answersQuestion: answersQuestion, hasConclusion: !c.isEmpty)
         let otherQuestion = offQuestion != nil && !(answersQuestion ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -2149,14 +2163,20 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
                 KalsmritikoshLog.brain.info("AI conclusion not shown: balance check: \(why, privacy: .private)")
                 body += "(The AI's conclusion is not shown: \(why).)\n\n"
                 derived = []
-            } else if let why = conclusionWithheld(c, claims: claims, arithmetic: arithmetic + lookSupport + derived, passages: passages) {
-                KalsmritikoshLog.brain.info("AI conclusion not shown: \(why, privacy: .public)")
+            } else if let hold = conclusionHold(c, claims: claims, arithmetic: arithmetic + lookSupport + derived, passages: passages) {
+                KalsmritikoshLog.brain.info("AI conclusion not fully checked: \(hold.why, privacy: .public) (shown: \(hold.figureOnly))")
                 #if DEBUG
                 // Live evaluation only (Debug builds, disposable ledgers): the held text, to find which word the check trips on.
-                KalsmritikoshLog.brain.notice("EVAL held conclusion (\(why, privacy: .public)): \(c, privacy: .public)")
+                KalsmritikoshLog.brain.notice("EVAL held conclusion (\(hold.why, privacy: .public)): \(c, privacy: .public)")
                 #endif
-                body += "(The AI's conclusion is not shown: \(why).)\n\n"
-                derived = []
+                if hold.figureOnly {
+                    // Owner 2026-12-24: shown, labelled, with the figure to check; the checked statements below stay as they are.
+                    flagged = true
+                    body += uncheckedConclusionLabel + " " + c + "\n" + uncheckedNote(hold.why) + "\n\nChecked statements:\n"
+                } else {
+                    body += "(The AI's conclusion is not shown: \(hold.why).)\n\n"
+                    derived = []
+                }
             } else {
                 body += conclusionLabel + " " + c + "\n\nChecked statements:\n"
                 // Accuracy E22 (owner 2026-11-30): the AI named the parts and the whole but gave no total — the app adds them.
@@ -2180,7 +2200,12 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
             if !cites.contains(c) { cites.append(c) }
         }
         return VerifiedAnswer(body: body, answerText: prose, intentKind: verifiedKind, citations: cites,
-                              confidence: Confidence(otherQuestion ? 0.4 : (balance?.conflict != nil ? 0.4 : 0.7)), source: .experts)
+                              confidence: Confidence(otherQuestion ? 0.4 : (balance?.conflict != nil ? 0.4 : (flagged ? 0.5 : 0.7))), source: .experts)
+    }
+
+    /// The line under a conclusion that is not fully checked: which figure, and what to do.
+    static func uncheckedNote(_ why: String) -> String {
+        "(Check before relying on it: " + why + " — open the sources below. The checked statements are as quoted.)"
     }
 
     static func withConfidence(_ a: VerifiedAnswer, _ c: Confidence) -> VerifiedAnswer {

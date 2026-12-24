@@ -485,7 +485,8 @@ Type the question and press Return or “Send question”. The left side of the 
 | **“AI's conclusion:”** | The AI's own short answer, in its own words. It is shown only if every date, amount and number in it is in a checked quote or in the app's own arithmetic. |
 | **“Checked statements:”** | The statements the answer rests on. Each was checked word for word against its quote. Each has a numbered citation chip. |
 | “The app's arithmetic (exact, computed on this Mac):” | Sums or differences the app worked out itself from quoted figures. |
-| **“(The AI's conclusion is not shown: …)”** | The AI wrote a conclusion, but the app hid it, for the reason given. For example: a figure “is not in any checked quote or the app's arithmetic”; “the AI's reply answers a different question”; “the AI did not say which question it answers”; “it reads like an instruction”; or a balance check that does not fit. The checked statements below it are still shown and still true to their quotes. |
+| **“AI's conclusion, not fully checked:”** | The AI's short answer, shown though one figure in it (a date, amount, number or identifier) is not in any checked quote or the app's arithmetic. The line under it, “(Check before relying on it: …)”, names that figure. Check it in the sources before you use it. The checked statements below it are true to their quotes. |
+| **“(The AI's conclusion is not shown: …)”** | The AI wrote a conclusion, but the app hid it, for the reason given. For example: “the AI's reply answers a different question”; “the AI did not say which question it answers”; “it reads like an instruction”; or a balance check that does not fit. The checked statements below it are still shown and still true to their quotes. |
 | “Related evidence (checked statements; the AI's reply was not for this question, so they may not answer it):” | The AI answered another question. These statements are real but may not answer yours. |
 | **“Stopped early: …”** | The reading stopped before the AI was done. The reason follows: “the AI used all N tool steps (the step limit)…”, “the cost ceiling … was reached…”, or “a part of the AI case picture failed — N documents were not read for the case picture”. The confidence is capped. |
 | “The AI says this may not answer your question” | A second look said the checked answer may not address what you asked. |
@@ -1086,13 +1087,21 @@ Each entry says what it means and what to do.
 3. For a case in another country, check the case's country (Case ▸ “Change professional context…”) and your “Where you mostly work” setting: recordings are read in that country's language first.
 4. Known limits: Hindi speech is written in Latin letters; Arabic needs an Arabic recogniser on the Mac.
 
+### The answer says “AI's conclusion, not fully checked:”
+
+**What it means:** the AI's conclusion names a figure (a date, amount, number or identifier) that the app could not find in any checked quote or in its own arithmetic. Often the AI calculated it, or took it from another document. The line under it says which figure. Everything else in the answer checked out.
+
+**What to do:**
+- Open the sources and find that figure, or work it out from the quoted figures.
+- Do not copy the figure into a report until you have checked it. A Second AI check may run by itself; wait for its line.
+
 ### The answer says “(The AI's conclusion is not shown: …)”
 
 **What it means:** the AI wrote a short conclusion, but the app hid it because something in it did not check out. The reason is in the brackets. The checked statements below are still shown and still true to their quotes.
 
 **What to do:**
 - Read the checked statements and their sources. They are the evidence.
-- If the reason names a figure not in any checked quote, the AI may have calculated or guessed. Work it out yourself from the quoted figures.
+- If it names a document or part that is not cited, the AI pointed at something it did not quote. Check the cited documents.
 - If it says the reply answers a different question, rephrase your question more plainly and ask again.
 - A Second AI check may run by itself; wait for its line.
 

@@ -243,7 +243,10 @@ struct AgentSplitX2Tests {
         guard case .notStated(let none) = verdict([bad], "Yes — paid INR 90,000.") else { Issue.record("expected not confirmed"); return }
         #expect(!none.body.contains(VerifiedAnswerComposer.conclusionLabel), "every claim dropped: no conclusion")
         guard case .answered(let withheld) = verdict([good], "The net outflow is INR 30,000.") else { Issue.record("not answered"); return }
-        #expect(!withheld.body.hasPrefix(VerifiedAnswerComposer.conclusionLabel) && withheld.body.hasPrefix("(The AI's conclusion is not shown: the number 30000"))
+        // Owner 2026-12-24: a figure no quote holds no longer hides the conclusion — it is shown labelled, naming the figure.
+        #expect(!withheld.body.hasPrefix(VerifiedAnswerComposer.conclusionLabel)
+                && withheld.body.hasPrefix(VerifiedAnswerComposer.uncheckedConclusionLabel + " The net outflow is INR 30,000.\n(Check before relying on it: the number 30000"))
+        #expect(withheld.confidence.value < shown.confidence.value)
         guard case .answered(let summed) = verdict([good], "The net outflow is INR 30,000.", arithmetic: ["INR 50,000 − INR 20,000 = INR 30,000"]) else { Issue.record("not answered"); return }
         #expect(summed.body.hasPrefix(VerifiedAnswerComposer.conclusionLabel), "a number from the app's arithmetic is supported")
     }

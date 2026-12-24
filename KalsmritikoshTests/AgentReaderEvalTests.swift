@@ -1339,6 +1339,8 @@ struct AgentReaderEvalTests {
         let body = a.body
         if body.contains(VerifiedAnswerComposer.conclusionLabel) {
             out += "conclusion: shown\n"
+        } else if let r = body.range(of: "(Check before relying on it: ") {
+            out += "conclusion: SHOWN NOT FULLY CHECKED — \(body[r.upperBound...].prefix(while: { $0 != "\n" }).prefix(200))\n"
         } else if let r = body.range(of: "(The AI's conclusion is not shown: ") {
             let rest = body[r.upperBound...]
             out += "conclusion: WITHHELD — \(rest.prefix(while: { $0 != "\n" }).dropLast(2))\n"
