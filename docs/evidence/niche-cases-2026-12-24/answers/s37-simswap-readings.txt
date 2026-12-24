@@ -1,0 +1,20 @@
+=== store-2217-cctv-review.pdf · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+CASCADIA WIRELESS - LOSS PREVENTION CCTV REVIEW FORM          Case LP-25-0644 Store: #2217 Beaverton, Cedar Hills Blvd Date of event: 06/07/2025 Footage reviewed: Cam 3 (sales counter) 14:38-15:06 PDT  14:39 Male enters, approx 25-30, 5'10, slim build grey hooded top, black cap, white sneakers 14:41 Approaches counter 2 (associate E40918) 14:47 Hands over card (appears to be a driving licence) 14:53 Associate inserts new SIM into a phone the male brought 14:56 Male leaves store, no purchase at register 14:57 Cam 6 (car park): enters silver Honda Civic, rear plate partly visible: 7KX ...  Footage exported to USB, sealed bag LP-0644-01 Reviewed by: D. Ostrowski, LP Investigator 06/10/2025
+
+=== analyst-notes-day1.png · Page 1
+Why a person checks it:, • An AI's or a typed reading is always checked by a person.
+Brennan SIM swap - 6/10  E40918 = 3 more overrides on 6/7  12:10, 13:25, 16:40 PDT  all 'ID presented', no PIN  pull those 3 MSISDNs from Cascadia  subpoena Kestrel for IP logs - done  R.C.
+
+=== pruett-interview.m4a · 0:00–5:00
+Why a person checks it:, • The recording's language was not known.
+[00:00] This is Detective Calloway, interview with Jaden Pruitt, 16th of June, 2025, 310 p.m. Jaden. [00:07] You understand you are free to leave? [00:10] Yeah. [00:11] I want to get ahead of this. [00:13] I did this lap, I ran in line. [00:16] I knew the guy wasn't running. [00:18] How did you know he was coming? [00:20] My guy, on telegram, he told my poor God, messaged me the number in the morning. [00:26] He said someone was coming around a quarter to 3 with an ID on the phone. [00:31] And what did you get for it? [00:34] 750 in tether. [00:36] It is my trust wallet that night around 9. [00:40] He said it would be a 1000 next time if there was no PIN drama. [00:45] Did you know the man who came in? [00:47] No. [00:48] He didn't talk much. [00:50] He called someone on speaker in the car park. [00:53] I heard the name Sam. [00:55] That's all I know about him.
+
+=== sim-swap-receipt.jpg · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+CASCADIA WIRELESS Store #2217 Beaverton OR 06/07/2025 14:54 SIM REPLACEMENT Line: (503) 555-0142 New SIM ICCID ...0093 Reason: DAMAGED SIM Fee: $25.00 WAIVED (code W-17) Associate: Jaden Pruett Customer signature: T Brennan Thank you for choosing Cascadia!
+
+=== chain-trace-recording.mp4 · 0:00–5:00
+Why a person checks it:, • The recording's language was not known.
+[00:00] This is the attacker's bitcoin address that received both withdrawals, one.27 Bitcoin in total. [00:06] But 2340 UTC on the 7th of June it sends .6 Bitcoin to a deposit address belonging to the instant swap service swap Nimbus. [00:14] That looks like a conversion to Manero. [00:17] The remaining .668 bitcoin, after fees, sits and spends in a fresh address ending K4QZ. [00:24] We have asked the investigator to request a watch on edge.
+

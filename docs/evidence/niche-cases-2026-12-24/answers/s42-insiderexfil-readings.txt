@@ -1,0 +1,20 @@
+=== usb-evidence-photo.jpg · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+EVIDENCE - QUILLMARK SECURITY Item: USB flash drive, 256 GB Label (handwritten on drive): 'OT bkp' Found: front pocket, returned laptop bag Tag: QR-EV-0093 Collected by: S. Iqbal Date/time: 10/20/2025 10:15 Sealed bag no.: 448102 Chain of custody - sign below
+
+=== laptop-timeline-recording.mp4 · 0:00–5:00
+Why a person checks it:, • The recording's language was not known.
+[00:00] Here is the night before his last day, at 1148 p.m. Pacific on the 16th of October, the folder project slash QM mirror, with all 6 clones, is removed with the SRM secure delete tool. [00:12] Three minutes later, at 1151. [00:15] The Cloud Nest client is unlinked from the personal account, the uploads had already finished, so on linking the laptop does not delete the files in the cloud. [00:24] The secure delete is also why the clones themselves cannot be recovered from the image.
+
+=== tarrant-exit-certification.pdf · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+QUILLMARK ROBOTICS, INC. EMPLOYEE EXIT CERTIFICATION  Employee: Owen Tarrant ID: 10582 Title: Staff Firmware Engineer Last day of employment: 17 October 2025  I certify that: (a) I have returned all Company property, documents and source code in my possession; (b) I have not retained, copied or transferred any Company Confidential Information to any personal device, account or third party; and (c) I remain bound by my PIIA dated 15 Feb 2021.  Signed: O. Tarrant [signed] Date: 10/17/2025 Witness: M. Costa, HR Business Partner [signed]
+
+=== hr-exit-interview-note.png · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+Exit int. O. Tarrant 10/17 - MC  joining Brightfield Autonomy  as Director of Firmware  start 3 Nov  asked to keep 'personal notebooks'  -> told no, all to IT
+
+=== fischer-witness-interview.m4a · 0:00–5:00
+Why a person checks it:, • A finding cites this reading., • The recording's language was not known.
+[00:00] This is Inez Calloway grant of Marsh Ridley with Lena Fisher, a firmware engineer at Quilmark, 27th of October, 2 p.m. [00:08] Lima, you had lunch with Owen before he resigned. [00:12] Yes, on the 1st of October, at the Thai place on Fremont Street. [00:16] He told me he had an offer from Brightfield and that they were going to double his equity. [00:21] Did he say what Brightfield wanted from him? [00:24] He said, and I remember it because it made me uncomfortable. [00:28] Brightfield wants the BLDC driver stack and they are 2 years behind on it, so I'll bring the good stuff. [00:34] I thought he meant his knowledge. [00:36] I said be careful. [00:38] Did he mention any particular way of taking material? [00:42] No, nothing like that. [00:44] He did ask me whether the DLP tool actually blocked uploads or just logged them. [00:48] I told him I didn't know, and that he should ask the security team.
+

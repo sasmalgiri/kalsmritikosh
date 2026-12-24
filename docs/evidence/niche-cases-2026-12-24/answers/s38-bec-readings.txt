@@ -1,0 +1,20 @@
+=== callback-recording.m4a · 0:00–5:00
+Why a person checks it:, • A finding cites this reading., • The recording's language was not known.
+[00:00] Hi, this is Dana Whitfield from Harlow and Penn in Chicago, returning your email about the bank details. [00:06] Is that Marcus? [00:08] Yes, Marcus Feld speaking. [00:10] Thank you for calling back. [00:12] Damer, I appreciate you checking. [00:14] It is the right thing to do. [00:16] Can you tell me why you are moving away from the German account? [00:20] Of course. [00:21] With the new tariff rules. [00:23] Our group opened a U.S. company, Vantral Packaging LLC. [00:26] To clear the import duty for American customers. [00:29] All dollar receipts go there now so that duty can be offset before the money goes to Beelfeld. [00:35] Okay, and invoice 40917? [00:39] That one is the urgent one. [00:41] If it can be paid by Friday the 21st, I can stop the credit team putting you on hold, please do not use the old IBAN, it will simply bounce back and cost you a week. [00:52] Understood. [00:53] I will put the change through today.
+
+=== mailbox-audit-recording.mp4 · 0:00–5:00
+Why a person checks it:, • The recording's language was not known.
+[00:00] This is the audit log for Dana Whitfield's mailbox. On the 11th of March, she approved an MFA push, she did not start, and the attacker signed in from 203.0.113.58. [00:14] The next day, the 12th of March at 1522 UTC, the same session created an inbox rule called 2 full stops. [00:22] It moves any message containing the word ventral from the real Saplaya domain into the RSS subscriptions folder and marks it read. [00:31] That folder held 9 genuine ventral emails, including their reminder of the 2nd of April. [00:38] Dana never saw them.
+
+=== mendes-call-note.png · Page 1
+Why a person checks it:, • An AI's or a typed reading is always checked by a person.
+7 Apr - called Vantrell on master file no. +49 521 555 0134, 9:40 spoke Ilse Brandt (AR) - NEVER changed bank - no 'Markus Feld' on staff -> told Rafael, bank recall now K.M.
+
+=== vendor-change-form.jpg · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+HARLOW & PENN - VENDOR CHANGE REQUEST Form VCR-2025-031 Vendor: V-10477 Vantrell Packaging Change: bank details (USD) Old: DE44...3319 05 Commerzbank New: First Coastal 8830217745 Callback no.: +1 312 555 0179 Callback date: 03/17/2025 by D.W. Entered by: D. Whitfield 03/17 Approved: K. Mendes 03/17/2025 Second approval (CFO): ______
+
+=== vantrell-statement-april.pdf · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+VANTRELL PACKAGING GmbH - STATEMENT OF ACCOUNT Customer: Harlow & Penn Foods Inc. No. C-20931 Statement date: 01.04.2025 Currency: USD  Invoice Date Due Amount Open INV-VP-40917 26.02.2025 28.03.2025 184,260.00 184,260.00 INV-VP-41022 12.03.2025 11.04.2025 97,415.50 97,415.50 TOTAL OPEN 281,675.50  INV-VP-40917 IS OVERDUE. Please remit to our usual account IBAN DE44 4805 0161 0072 3319 05 (Commerzbank). OUR BANK DETAILS HAVE NOT CHANGED. Beware of e-mails claiming otherwise. Deliveries will be placed on credit hold from 15.04.2025 if INV-VP-40917 remains unpaid. Accounts Receivable, Bielefeld - Tel +49 521 555 0134
+

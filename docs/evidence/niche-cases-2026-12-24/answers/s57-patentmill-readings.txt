@@ -1,0 +1,20 @@
+=== whitfield-call.m4a · 0:00–5:00
+Why a person checks it:, • The recording's language was not known.
+[00:00] This is Priya Natarajan, Council for Bridegroom, recording a call with Dana Whitfield, former lab manager at Kessel Energy Labs, on the 12th of November 2024, with her consent, Ms. Whitfield, when did the lab start using the green lab trace notebooks? [00:16] In the spring of 2019. [00:18] I ordered the 1st box of 20 myself. [00:21] Before that, Ray wrote everything in spiral pads from the drugstore. [00:25] Did you ever see Dr. Kessel riding in notebook RK 07? [00:30] Yes, in July 2019, he spent most of a week in the small conference room in Dearborn copying pages out of his old spiral pads into a green notebook. [00:40] He asked me which pen looked older. [00:42] the blue or the black? [00:43] Did he say why? [00:45] He said a buyer for the patients wanted a clean notebook. [00:49] I didn't like it, and I left the company the next summer. [00:53] Would you be prepared to give a sworn declaration about what you saw? [00:57] Yes, I thought about it for 5 years. [01:00] I still have the purchase order for the notebooks in my old email, if that helps.
+
+=== witness-request-note.png · Page 1
+Why a person checks it:, • An AI's or a typed reading is always checked by a person.
+Sunita -  pls sign p. 41-44 as witness,  date them 4 Mar 16  don't ask, will explain  - R.
+
+=== kessel-deposition.mp4 · 0:00–5:00
+Why a person checks it:, • The recording's language was not known.
+[00:00] Dr. Kessel, when did your laboratory begin using lab trace research notebooks? [00:05] We've used lab phrase notebooks since the lab opened in 2014. [00:10] It was the 1st thing I bought before we even had a bench. [00:14] And every page of notebook, RK 07 was written on the day it's dated? [00:19] Every page. [00:21] That's how I was trained. [00:22] And that's how I ran the lab. [00:25] Let the record show the witnesses holding the original notebook marked RK 07.
+
+=== notebook-cover-photo.jpg · Page 1
+Why a person checks it:, • An AI's or a typed reading is always checked by a person.
+LABTRACE PRO RESEARCH NOTEBOOK - 144 pp green cover, numbered pages Lot 18-0442 Printed 2018 - Made in USA [label on cover: RK-07]
+
+=== notebook-rk07-p41.pdf · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+KESSEL ENERGY LABS - NOTEBOOK RK-07 PAGE 41 Date: 3 March 2016 Idea: balance cells by impedance slope, not by voltage. Measure dZ/dt per cell during charge; when slope exceeds 0.35 mOhm/s, divert current to the next cell. Sketch: 3-cell pack, switch matrix S1-S3. To try on wrist pack prototype WP-2.  Inventor: R. Kessel (signed) Read and understood: Witnessed: S. Anand (signed) Date: 4 Mar 2016
+
