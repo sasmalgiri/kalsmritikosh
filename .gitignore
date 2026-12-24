@@ -70,3 +70,8 @@ l10n/work/
 
 # Cloudflare deploy cache (holds account details)
 relay/.wrangler/
+
+# The GUI walk helper's compiled accessibility tool and module cache (scripts/gui-walk/lib.sh, under $OUT)
+docs/evidence/**/.mc/
+docs/evidence/**/.axq
+docs/evidence/**/.mark
