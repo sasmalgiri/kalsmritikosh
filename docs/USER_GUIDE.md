@@ -51,6 +51,24 @@ The main ideas:
 
 ## 2. First start
 
+### 2.0 Before you start: the agreement
+
+The first time you open the app, on the Mac and on the iPhone or iPad, it shows **"Before you start"**: six short points
+from the Terms of Use and the Privacy Policy.
+- The app is a tool, not advice, and every conclusion is yours.
+- AI answers can be wrong; in the publisher's own tests about 92–95 % were fully right.
+- You are responsible for your files and the personal data in them.
+- What is sent to the AI provider, and when.
+- A qualified person reviews anything that informs a decision about someone.
+- You must be 18 or older, and the app comes "as is".
+
+Read the full texts with **Read the Terms of Use** and **Read the Privacy Policy**. Then tick **"I have read and agree to the
+Terms of Use and the Privacy Policy"** and choose **Agree and continue**. The button works only once the box is ticked.
+**Quit** closes the app without using it.
+
+The app keeps the version you agreed to and the time on your device; Settings ▸ Legal & Privacy shows them. When the
+terms change, the screen comes back as **"The Terms of Use have changed"** and asks you to agree to the new version.
+
 ### 2.1 The introduction
 
 The first time you open the app, a short introduction appears. You can close it at any time (the ✕ in the corner, or Esc) and set things up later.
