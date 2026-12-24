@@ -39,11 +39,13 @@ rm -rf "$OUT"
 # Signed to run locally (no certificate, no account), not unsigned: an unsigned simulator app has no entitlements, so
 # the Keychain refuses it (errSecMissingEntitlement) and every test that opens an archive fails on saving the sync key
 # (CI 49138927124: ViewerLibraryTests, library.isOpen false).
+# `full` leaves ONLY empty; macOS's bash 3.2 under `set -u` calls "${ONLY[@]}" of an empty array unbound, so it is
+# expanded only when set (CI 51619776195: the full run stopped here before any test ran).
 set +e
 xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Debug \
   -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$DERIVED" -resultBundlePath "$OUT" \
   -skipMacroValidation CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
-  -parallel-testing-enabled NO "${ONLY[@]}" test > ios-tests.log 2>&1
+  -parallel-testing-enabled NO ${ONLY[@]+"${ONLY[@]}"} test > ios-tests.log 2>&1
 RC=$?
 set -e
 grep -E "error:|TEST (SUCCEEDED|FAILED)|Test run with" ios-tests.log | tail -20 || true
