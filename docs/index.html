@@ -178,7 +178,7 @@
     <a class="btn primary" href="#get">Coming soon for Mac</a>
     <a class="btn ghost" href="#why-exists">Start with “why”</a>
   </div>
-  <div class="req muted">Requires macOS 15.6+ for ingest, search, timeline and exports. AI-written answers (an AI plan or your own Anthropic key) need macOS 26+; Apple's on-device model also needs Apple Intelligence.</div>
+  <div class="req muted">Requires macOS 15.6+ for ingest, search, timeline and exports; AI-written answers (an AI plan or your own Anthropic key, with Online on) need macOS 26+. With a companion app for iPhone and iPad.</div>
 
   <nav class="qnav" aria-label="The three questions">
     <a href="#why-exists"><span class="n">1</span>Why does it exist?</a>
@@ -312,7 +312,7 @@
         <li>Ask in plain language; answers cite their evidence</li>
         <li>Confidence, timeliness and conflicts on every answer</li>
         <li>Reads, extracts, cross-checks &amp; embeds every source — that's the time</li>
-        <li data-claim="privacy.on-device">Apple's on-device model runs on your Mac; with Online AI (an AI plan or your own key) a case you allow is read by Anthropic</li>
+        <li data-claim="privacy.on-device">Reading, text recognition and search run on your Mac; AI answers come only with Online AI on (an AI plan or your own key), from the case documents you allow, read by Anthropic</li>
         <li>Runs in the background; use Lightning meanwhile, switch AI off anytime</li>
       </ul>
       <a class="btn primary" href="#get">🧠 Deeper answers — minutes to hours</a>
@@ -449,7 +449,7 @@
   <h2 class="center" data-claim="privacy.never-leaves">By default, your documents never leave your Mac.</h2>
   <p class="lead center" data-claim="privacy.no-servers">No servers holding your data. No accounts. No analytics or telemetry. We never keep your content; if you turn on Online mode and allow AI for a case, that case's documents and your questions go to Anthropic (Claude) — directly with your own key, or with an AI plan through our relay, which keeps only counts — under Anthropic's terms; recordings are transcribed on your Mac by Apple's on-device speech recognition.</p>
   <div class="grid g3">
-    <div class="card" data-claim="privacy.models-bundled privacy.no-egress"><div class="ic">🖥️</div><h3>On-device AI — nothing to download</h3><p>In Private mode, reading, search and answers run locally (with Online AI on, a case you allow is read by Anthropic): the semantic-search models ship inside the app — a release-acceptance step verifies the compiled models are present in the archive before any build is published — and written answers use Apple's on-device model. In Private mode, the default, the app makes no network connections — the app itself has no network permission; only a separate helper, used solely for the optional Online mode, can reach the AI providers, the AI Included relay and the public-record sources listed in the privacy policy.</p></div>
+    <div class="card" data-claim="privacy.models-bundled privacy.no-egress"><div class="ic">🖥️</div><h3>Private by default — nothing to download</h3><p>In Private mode, reading, text and speech recognition and search run locally, and answers are search results from your own documents; AI-written answers come only with Online AI on, from the case documents you allow, read by Anthropic. The semantic-search models ship inside the app — a release-acceptance step verifies the compiled models are present in the archive before any build is published. In Private mode, the default, the app makes no network connections — the app itself has no network permission; only a separate helper, used solely for the optional Online mode, can reach the AI providers, the AI Included relay and the public-record sources listed in the privacy policy.</p></div>
     <div class="card" data-claim="privacy.nothing-collected"><div class="ic">🙈</div><h3>Nothing is kept by us</h3><p>We run no servers that keep your content, and the app has no analytics, tracking or telemetry. What Online mode sends, with your permission, goes straight to the provider you chose — or, with an AI plan (AI Included or AI Pro), through our relay, which passes it on and keeps only counts.</p></div>
     <div class="card" data-claim="privacy.erase-everything"><div class="ic">🗑️</div><h3>Delete anytime</h3><p>One click erases the entire ledger. Your original files are never touched.</p></div>
   </div>
@@ -485,7 +485,9 @@
   <details><summary>How accurate are the answers?</summary><p data-claim="accuracy.declared">Accuracy has not been measured on this version of the app. Earlier versions were measured on public U.S. Department of Justice releases; those results describe earlier code, not this version, so no accuracy figure is claimed here. Every AI statement is checked against the exact source line it cites before you see it, and what cannot be matched is left out — but check the cited source before you rely on an answer. The investigator decides. The method and the earlier measurement records are in ACCURACY.md in the project repository.</p></details>
   <details><summary>What can I feed it?</summary><p>Documents (PDF, Word DOC/DOCX, RTF, OpenDocument, EPUB, HTML, Markdown, text), spreadsheets (Excel XLS/XLSX, CSV, ODS), PowerPoint (PPTX), and email (EML, MBOX, Apple Mail, Outlook MSG/PST, Lotus Notes NSF). ZIP archives are opened and read file by file, within safety limits; RAR and 7z archives are kept but not opened. Scans and images are read with on-device OCR, so their accuracy depends on the scan. With “Transcribe audio &amp; video” on (the default), the words spoken in recordings and videos are turned into text on your Mac by Apple’s on-device speech recognition (English), with a time on every line so you can play the moment back; with it off they are kept and searchable by name and date. The transcript is as accurate as the recording allows — clear speech is transcribed closely, noise, accents and crosstalk lower it, and numbers may be written differently — so check any quote you rely on against the recording. The app reads what is <em>said</em>; it does not watch a video, recognise who is speaking or what is shown, or work out what happened from the footage. PowerPoint 97–2003 (PPT) and Keynote files are kept but not read yet. Reading is tuned for English: documents in other languages are kept and keyword-searchable, but names, dates and facts in them may be missed.</p></details>
   <details><summary>Will it mix up two people with the same name?</summary><p>It combines two names only when they clearly refer to the same person or organization, and every combination is listed under Knowledge → Merged. You can undo any of them with Unmerge; nothing is deleted.</p></details>
-  <details><summary>What do I need to run it?</summary><p>A Mac on macOS 15.6 or later for ingest, search, and evidence review. AI-written answers need macOS 26 or later: with an AI plan or your own Anthropic key (no Apple Intelligence needed), or with Apple's on-device model (Apple Intelligence enabled on a supported Mac). Everything else works without AI.</p></details>
+  <details><summary>What do I need to run it?</summary><p>A Mac on macOS 15.6 or later for ingest, search, and evidence review. AI-written answers need macOS 26 or later and Online AI: an AI plan, or your own Anthropic key (no Apple Intelligence needed). Everything else works without AI.</p></details>
+  <details><summary>Is there an iPhone and iPad app?</summary><p>Yes — a companion app. It opens cases and signed snapshots from your Mac, captures and reads photos and scans as drafts for you to check, keeps its own cases, and makes reports. It has no AI and sends nothing over the network itself; cases move between your devices only through a sync folder you choose or a file you share.</p></details>
+  <details><summary>What do I agree to?</summary><p>Before first use, the app shows the key points of the <a href="terms.html">Terms of Use</a> and the <a href="privacy.html">Privacy Policy</a> and asks you to agree. In short: it is a tool, not professional advice; AI answers can be wrong, so check them against the cited sources; you are responsible for your files and the personal data in them; a qualified person reviews anything that informs a decision about someone; you must be 18 or older.</p></details>
   <details data-claim="privacy.erase-everything"><summary>How do I delete my data?</summary><p>Settings → Your data → “Delete all my data.” It erases the whole ledger instantly; your original files on disk are untouched.</p></details>
 </div></section>
 
@@ -494,7 +496,7 @@
   <h2>Answers you can actually trust.</h2>
   <p class="lead center">Private. Cited. On your Mac.</p>
   <div class="cta"><a class="btn primary" href="#get">Coming soon for Mac</a></div>
-  <div class="req muted">Requires macOS 15.6+ · AI answers need macOS 26+</div>
+  <div class="req muted">Requires macOS 15.6+ · AI answers need macOS 26+ and Online AI · iPhone and iPad companion</div>
 </div></section>
 
 <footer><div class="wrap">
