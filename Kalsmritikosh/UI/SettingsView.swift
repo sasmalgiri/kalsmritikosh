@@ -2471,6 +2471,12 @@ public struct SettingsView: View {
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(.tertiary)
                 .accessibilityLabel("Notices version \(LegalNotice.termsVersion). \(BuildIdentity.displayLine)")
+            // Owner 2026-12-24: the agreement given at first launch (AgreementGate).
+            if let at = AgreementGate.acceptedAt() {
+                Text("You agreed to the Terms of Use and the Privacy Policy (version \(AgreementGate.currentVersion)) on \(at.formatted(date: .long, time: .shortened)).")
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+            }
             // The counsel note is an owner/developer reminder, not a user
             // notice — kept in LegalNotice for the repo, not shown in the app.
         }

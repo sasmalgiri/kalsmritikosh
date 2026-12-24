@@ -2,8 +2,9 @@
 //  ViewerUITests.swift
 //  KalsmritikoshViewerUITests
 //
-//  iOS completion instructions 2026-12-13, §5 — the real SwiftUI screens on a simulator. No launch argument changes
-//  what the app may show: the app is launched as a person would launch it. A fresh simulator has no saved archive, so
+//  iOS completion instructions 2026-12-13, §5 — the real SwiftUI screens on a simulator. The app is launched as a person
+//  would launch it, except that the tests after the first one skip the first-launch agreement (`--ui-skip-agreement`,
+//  DEBUG only; owner 2026-12-24), which `testAgreementIsAskedFirst` walks itself. A fresh simulator has no saved archive, so
 //  these check the public surface (Start, help, the fictional sample) and the lifecycle (leaving and returning).
 //  Lock and passcode behaviour on hardware is device plan D01/D02.
 //
@@ -14,8 +15,27 @@ import XCTest
 final class ViewerUITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
+    /// Owner 2026-12-24: on a fresh install the agreement comes first; Agree is enabled only once the switch is on.
+    func testAgreementIsAskedFirst() {
+        let app = XCUIApplication()
+        app.launch()
+        let agree = app.buttons["agreement.agree"]
+        if agree.waitForExistence(timeout: 20) {
+            XCTAssertFalse(agree.isEnabled, "Agree is disabled until the person ticks the agreement")
+            let toggle = app.switches["agreement.checkbox"]
+            XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+            // A SwiftUI switch with a long label: tapping its right edge flips it.
+            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+            XCTAssertTrue(agree.isEnabled, "ticked, Agree is enabled")
+            agree.tap()
+        }
+        // Agreed now or on an earlier run on this simulator: the app is shown.
+        XCTAssertTrue(app.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 20), "after agreeing, the app is shown")
+    }
+
     func testStartAndSampleOpenWithoutAMac() {
         let app = XCUIApplication()
+        app.launchArguments = ["--ui-skip-agreement"]   // the agreement screen has its own test
         app.launch()
         XCTAssertTrue(app.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 20), "the Start tab is shown")
         // iPhone: Start, Cases, Capture, Review and More (Reports, Your archive, Snapshot); iPad shows them in a sidebar.
@@ -32,6 +52,7 @@ final class ViewerUITests: XCTestCase {
 
     func testLeavingAndReturningKeepsTheAppUsable() {
         let app = XCUIApplication()
+        app.launchArguments = ["--ui-skip-agreement"]   // the agreement screen has its own test
         app.launch()
         XCTAssertTrue(app.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 20))
         XCUIDevice.shared.press(.home)
@@ -55,6 +76,7 @@ final class ViewerUITests: XCTestCase {
     /// §7 S6 — Reports is reachable without a Mac (under More on iPhone) and asks for a case first.
     func testReportsTabAsksForACase() {
         let app = XCUIApplication()
+        app.launchArguments = ["--ui-skip-agreement"]   // the agreement screen has its own test
         app.launch()
         guard UIDevice.current.userInterfaceIdiom == .phone else { return }
         XCTAssertTrue(app.tabBars.buttons.element(boundBy: 4).waitForExistence(timeout: 20))
@@ -76,6 +98,7 @@ final class ViewerUITestsWithCaseStore: XCTestCase {
     /// §7 S1 — a fresh install offers Cases without a Mac: the person's name first, then New case.
     func testCasesTabOffersANewCaseWithoutAMac() {
         let app = XCUIApplication()
+        app.launchArguments = ["--ui-skip-agreement"]   // the agreement screen has its own test
         app.launch()
         guard UIDevice.current.userInterfaceIdiom == .phone else { return }
         XCTAssertTrue(app.tabBars.buttons.element(boundBy: 1).waitForExistence(timeout: 20))

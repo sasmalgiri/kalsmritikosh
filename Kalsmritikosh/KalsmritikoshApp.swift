@@ -67,7 +67,8 @@ struct KalsmritikoshApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            // Owner 2026-12-24: the Terms of Use and Privacy Policy are agreed to before the app is used.
+            AgreementGated { RootView() }
                 .environment(appState)
                 // O-3/O-7 — the Online badge with one-click return to Private, and the failure banner, sit at the top of
                 // the split view's detail column (RootView.main): GUI walk 2026-12-09 — as a window-level safeAreaInset the

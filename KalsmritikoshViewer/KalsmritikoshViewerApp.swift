@@ -17,7 +17,8 @@ struct KalsmritikoshViewerApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            // Owner 2026-12-24: the Terms of Use and Privacy Policy are agreed to before the app is used.
+            ViewerAgreementGated { RootView() }
                 .tint(AppTheme.primary)   // app theme (owner 2026-12-20): the theme's blue is the accent (also AccentColor)
         }
     }
