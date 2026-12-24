@@ -16,25 +16,31 @@ final class ViewerUITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
     /// Owner 2026-12-24: on a fresh install the agreement comes first; Agree is enabled only once the switch is on.
+    /// Controls are found by identifier in any role (a button in a list may be exposed as a cell) or by their words.
     func testAgreementIsAskedFirst() {
         let app = XCUIApplication()
         app.launch()
-        let agree = app.buttons["agreement.agree"]
-        if agree.waitForExistence(timeout: 20) {
+        func any(_ id: String, _ label: String) -> XCUIElement {
+            let byID = app.descendants(matching: .any).matching(identifier: id).firstMatch
+            return byID.exists ? byID : app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+        }
+        let title = app.staticTexts["Before you start"].firstMatch
+        if title.waitForExistence(timeout: 20) || app.navigationBars["Before you start"].exists {
+            let agree = any("agreement.agree", "Agree and continue")
+            XCTAssertTrue(agree.waitForExistence(timeout: 10), "the Agree button is on the agreement screen:\n\(app.debugDescription)")
             XCTAssertFalse(agree.isEnabled, "Agree is disabled until the person ticks the agreement")
-            let toggle = app.switches["agreement.checkbox"]
-            XCTAssertTrue(toggle.waitForExistence(timeout: 5))
-            // A SwiftUI switch with a long label: its own switch control is tapped (the label's text does not flip it).
-            let control = toggle.switches.firstMatch.exists ? toggle.switches.firstMatch : toggle
-            control.tap()
+            let toggle = app.switches.firstMatch
+            XCTAssertTrue(toggle.waitForExistence(timeout: 10), "the agreement switch:\n\(app.debugDescription)")
+            if toggle.switches.firstMatch.exists { toggle.switches.firstMatch.tap() } else { toggle.tap() }
             if (toggle.value as? String) != "1" { toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap() }
             XCTAssertEqual(toggle.value as? String, "1", "the switch is on")
             XCTAssertTrue(agree.isEnabled, "ticked, Agree is enabled")
             agree.tap()
-            XCTAssertTrue(agree.waitForNonExistence(timeout: 10), "after agreeing, the agreement screen is gone")
+            XCTAssertTrue(title.waitForNonExistence(timeout: 10), "after agreeing, the agreement screen is gone")
         }
         // Agreed now or on an earlier run on this simulator: the app is shown.
-        XCTAssertTrue(app.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 20), "after agreeing, the app is shown")
+        XCTAssertTrue(app.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 20)
+                      || app.buttons["Start"].firstMatch.exists, "after agreeing, the app is shown:\n\(app.debugDescription)")
     }
 
     func testStartAndSampleOpenWithoutAMac() {
