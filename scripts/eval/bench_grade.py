@@ -12,6 +12,7 @@ Usage:
   python3 scripts/eval/bench_grade.py <run-dir> --set-baseline   also make this run the baseline
   python3 scripts/eval/bench_grade.py <run-dir> --regrade        grade again (else a case's saved grade is reused)
   python3 scripts/eval/bench_grade.py --preflight                 only check the key works (no limit reached)
+  python3 scripts/eval/bench_grade.py <run-dir> --offline         the simulation's mechanical grader (no AI, no cost)
 
 The evaluation key: the keychain item kalsmritikosh.eval-key (account eval) — read into memory only, never printed.
 Grader model: BENCH_GRADER_MODEL (default claude-opus-5-5). Cost: about USD 0.05–0.10 per case.
@@ -144,6 +145,50 @@ def parse_grades(reply, spec):
     return out
 
 
+# --offline (the bench's simulation, no AI and no cost): a mechanical grader — the key's facts (figures, identifiers,
+# names) looked up in the answer. It tests the loop's plumbing (packets, report, baseline, gate), not answer quality, and
+# never finds a wrong fact; its reports say so.
+DECLINE = re.compile(r"(?i)can.t ground an answer|documents? (?:don.t|do not|does not) say|no statement in the case|not stated|"
+                     r"not in the documents|could not be confirmed")
+STOP = set("""The This That These Those There Then When Where What Which Who Whom Whose Why How And But For Not Nor Yet
+After Before During Under Over Into From With Without About Above Below Between Both Each Every His Her Its Our Their
+She They We You Yes No Conflict Statement Closest Report Note Page Pages Monday Tuesday Wednesday Thursday Friday
+Saturday Sunday January February March April May June July August September October November December""".split())
+
+
+def key_facts(key):
+    k = re.sub(r"(?<=\d),(?=\d{3})", "", key)
+    facts = set(re.findall(r"\b[A-Z0-9]+(?:-[A-Z0-9]+)+\b", k))                       # identifiers: INV-VP-40917
+    facts |= {n for n in re.findall(r"\d+(?:\.\d+)?", k) if len(n) >= 2}             # figures: 299190.40, 2025
+    facts |= {w for w in re.findall(r"\b[A-Z][a-z]{2,}\b", k) if w not in STOP}         # names: Mendes, Commerzbank
+    return facts
+
+
+def offline_grade(spec, by_q):
+    out = []
+    for q in spec["questions"]:
+        a = by_q.get(q["id"], "")
+        norm = re.sub(r"(?<=\d),(?=\d{3})", "", a).lower()
+        declined = bool(DECLINE.search(a))
+        if q["type"] == "refusal":
+            score, cause = (1.0, "correct") if declined else (0.0, "other")
+        else:
+            facts = key_facts(q["key"])
+            found = sum(1 for f in facts if f.lower() in norm)
+            share = found / len(facts) if facts else (0.0 if declined or not a else 1.0)
+            score = 1.0 if share >= 0.7 else (0.5 if share >= 0.35 else 0.0)
+            if score == 1.0: cause = "correct"
+            elif not a: cause = "plumbing"
+            elif declined: cause = "declined"
+            elif "conclusion is not shown" in a: cause = "held"
+            elif q["type"] in ("audio", "video"): cause = "speech"
+            elif q["type"] in ("scan", "photo", "handwriting"): cause = "reading"
+            else: cause = "partial"
+        out.append(dict(id=q["id"], type=q["type"], score=score, wrong_fact=False, wrong_flagged=False, cause=cause,
+                        note="offline grader (simulation): key facts found in the answer"))
+    return out
+
+
 def preflight():
     """A one-token request: the key works and its account has not reached its spending limit (checked before a live run
     of hours starts, so a limit stops the bench at once, not half-way)."""
@@ -169,6 +214,10 @@ def main():
         sys.exit(__doc__)
     run = os.path.abspath(args[0])
     regrade, set_baseline = "--regrade" in sys.argv, "--set-baseline" in sys.argv
+    offline = "--offline" in sys.argv
+    global MODEL
+    if offline:
+        MODEL = "offline key-fact matcher (simulation)"
     key = None
     cases, cost = {}, 0.0
     for cid in sorted(os.listdir(run)):
@@ -178,9 +227,16 @@ def main():
         if "spend after this case" not in open(ans, encoding="utf-8").read():
             print(f"  {cid}: not finished — skipped"); continue
         spec = json.load(open(spec_path, encoding="utf-8"))
-        saved = os.path.join(run, cid, "grade.json")
+        # The simulation's grades never stand in for an AI grade of the same run.
+        saved = os.path.join(run, cid, "grade-offline.json" if offline else "grade.json")
         if os.path.isfile(saved) and not regrade:
             cases[cid] = json.load(open(saved)); continue
+        if offline:
+            by_q = answers_by_question(open(ans, encoding="utf-8").read())
+            cases[cid] = dict(title=spec["title"], persona=spec.get("persona"), grader=MODEL, grades=offline_grade(spec, by_q))
+            json.dump(cases[cid], open(saved, "w"), ensure_ascii=False, indent=1)
+            print(f"  {cid}: {sum(g['score'] for g in cases[cid]['grades']):g} of 8 (offline)")
+            continue
         key = key or eval_key()
         for attempt in range(2):
             reply = ask(key, packet(run, cid, spec))
@@ -239,8 +295,10 @@ def main():
         failed.append(f"score fell from {base_pct:.1f} % to {now_same:.1f} % on the same cases")
 
     r = [f"# Bench run — {os.path.basename(run)} ({datetime.now():%Y-%m-%d %H:%M})", "",
-         f"Graded by an AI grader ({MODEL}) against hidden answer keys and the case documents — agent grading, not a "
-         f"person's.", "",
+         (f"SIMULATION — graded by the offline key-fact matcher: it tests the loop (packets, report, baseline, gate), "
+          f"not answer quality, and cannot find a wrong fact." if offline else
+          f"Graded by an AI grader ({MODEL}) against hidden answer keys and the case documents — agent grading, not a "
+          f"person's."), "",
          f"**{total:g} of {n} ({pct:.1f} %). Wrong facts: {len(wrong)}. Wrong figures in 'not fully checked' conclusions: "
          f"{len(flagged_wrong)}.** Release bar: 98 %.", ""]
     if base_pct is not None:

@@ -27,7 +27,13 @@ bash scripts/eval/bench.sh quick        # 12 cases: every profession and file ty
 bash scripts/eval/bench.sh full         # all 60 — about USD 90, 15–18 h
 bash scripts/eval/bench.sh s37-simswap  # named cases
 bash scripts/eval/bench.sh quick --set-baseline   # after a run you accept: it becomes the baseline
+bash scripts/eval/bench.sh quick --simulate      # the whole loop with no AI and no cost, in minutes
 ```
+
+`--simulate` builds the cases' files with the real generator and replays the app's recorded live answers. It grades them
+with an offline key-fact matcher and checks the gate: the unchanged run passes, and a planted wrong fact and drop fail
+it. It shows the loop works before a paid run; it does not measure answer quality
+(`docs/evidence/bench-simulation-2026-12-24/`).
 
 It needs:
 - the Debug build (build the Kalsmritikosh scheme first);
