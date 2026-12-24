@@ -683,6 +683,13 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
             #"(?<![A-Za-z0-9:])\d{1,2}:\d{2}-[a-z]{2,4}-\d{3,6}(?:-[A-Za-z0-9]+)*(?![A-Za-z0-9])"#,
             // Accuracy D5 (FAIR5): a year joined to a number that is no month and no year range ("2025-17", "2024-0311").
             #"(?<![A-Za-z0-9/.:-])(?:19|20)\d{2}-\d{2,6}(?![A-Za-z0-9/:]|[-.]\d)"#,
+            // Niche-case run (2026-12-24): an IPv4 address is one token ("198.51.100.90" was read as the number 198.51).
+            #"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.]\d|\d)"#,
+            // The same run: a lawyer's short form of a patent or application number ("the '447 patent") is a label.
+            #"(?<![A-Za-z0-9])['’](\d{3,4})(?![\d,.]\d)(?![A-Za-z0-9])"#,
+            // The same run: a lot, batch, serial, tag, seal, ticket or sample number after its label ("Lot 18-0442") —
+            // one token, never the number 18.
+            #"(?i)(?<![A-Za-z])(?:lot|batch|serial|tag|seal|ticket|sample|item|exhibit|unit|consignment|awb|container)\.?\s*(?:no\.?|number|#)?\s*[:#]?\s*(\d[\dA-Za-z]*(?:[-/.][\dA-Za-z]+)+)(?![A-Za-z0-9])"#,
         ]
         return patterns.compactMap { p in
             do { return try NSRegularExpression(pattern: p) } catch {
@@ -931,6 +938,9 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
             for m in re.matches(in: text, range: whole) where !taken(m.range) {
                 let labels = referenceLabels(ns.substring(with: m.range(at: 2)))
                 guard !labels.isEmpty else { continue }
+                // Niche-case run (2026-12-24): "pages 41-44" over a note's "p. 41-44" — a range written as that same range
+                // (any keyword of the family) checks out as a whole; its inner pages need not be written one by one.
+                if rangeWritten(ns.substring(with: m.range(at: 2)), family: family, in: sources) { blank.append(m.range); continue }
                 // Written with its keyword in a source, one of the cited document's own parts, or the label itself in a quote
                 // ("Paragraph 12 says …" over the quote "12. The defendant …").
                 let ok = labels.allSatisfy { label in
@@ -1026,6 +1036,14 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
             .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 
+    /// A range label ("41-44", "41 to 44") written as the same range after a keyword of its family in a source.
+    static func rangeWritten(_ raw: String, family: Int, in sources: [String]) -> Bool {
+        let ends = raw.split(whereSeparator: { !$0.isNumber }).map(String.init)
+        guard ends.count == 2, raw.range(of: #"^\s*\d+\s*(?:[-–—]|to)\s*\d+\s*$"#, options: .regularExpression) != nil else { return false }
+        let pattern = #"(?i)(?<![\p{L}\d])(?:"# + referenceFamilies[family].keywords + #")\s*"# + ends[0] + #"\s*(?:[-–—]|to)\s*"# + ends[1] + #"(?![\p{L}\d])"#
+        return sources.contains { $0.range(of: pattern, options: .regularExpression) != nil }
+    }
+
     /// A part reference written so in a source: a keyword of the same family, then the label ("Section 4" for "§ 4",
     /// "paragraph 7" for "para 7", "Exhibit SW/07").
     static func partWritten(_ label: String, family: Int, in sources: [String]) -> Bool {
@@ -1114,7 +1132,8 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         // "the release dated 3 September 2026", "the order of 17 April 2015", "a letter issued on 2 May 2025".
         let after = #"(?i)(?<![\p{L}\d])(?:"# + documentNouns + #")\s+(?:is\s+|was\s+)?(?:dated|of|from|issued(?:\s+on)?|published(?:\s+on)?|signed(?:\s+on)?)\s+("# + dates + ")"
         return ReferencePatterns(
-            fileName: compile(#"(?i)(?<![\p{L}\d_./-])[\p{L}\d][\p{L}\d_.()-]*\.(?:txt|pdf|md|docx?|xlsx?|csv|eml|emlx|msg|html?|json|rtf|pptx?|png|jpe?g|tiff?|xml|zip|pages|numbers|key)(?![\p{L}\d])"#),
+            // Niche-case run (2026-12-24): a "+" inside a file name ("calib+hal.zip") is part of it.
+            fileName: compile(#"(?i)(?<![\p{L}\d_./+-])[\p{L}\d][\p{L}\d_.()+-]*\.(?:txt|pdf|md|docx?|xlsx?|csv|eml|emlx|msg|html?|json|rtf|pptx?|png|jpe?g|tiff?|xml|zip|pages|numbers|key)(?![\p{L}\d])"#),
             requestLabel: compile(#"(?i)(?<![\p{L}\d])\[?(?:documents?|docs?\.?|passages?)\s*(?:no\.?\s*|#\s*)?("# + list + #")\]?"# + end),
             shortLabel: compile(#"(?<![\p{L}\d])\[?D(\d{1,4})\]?(?![\p{L}\d])"#),
             parts: all,

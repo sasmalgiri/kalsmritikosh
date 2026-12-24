@@ -50,6 +50,46 @@ struct SubjectCaseHoldsTests {
         #expect(CaseAgent.factor("no number here") == nil)
     }
 
+    @Test("Niche-case run (2026-12-24): an IP address, a patent short form and a lot number are labels, never numbers")
+    func identifiersNotNumbers() {
+        let ip = "lists a backup VPS at 198.51.100.90 (Moldova)"
+        #expect(C.strippingIdentifiers("a backup VPS at 198.51.100.90 in Moldova", allowedIn: [ip]).unknown == nil)
+        #expect(C.strippingIdentifiers("a backup VPS at 198.51.100.91 in Moldova", allowedIn: [ip]).unknown != nil, "another address is still caught")
+        let patent = "the application that matured into the '447 patent was filed on 22 January 2017"
+        #expect(C.strippingIdentifiers("Three settlements on the '447 patent", allowedIn: [patent]).unknown == nil)
+        let lot = "LABTRACE PRO RESEARCH NOTEBOOK Lot 18-0442 Printed 2018"
+        #expect(C.strippingIdentifiers("The cover shows Lot 18-0442 and printed 2018", allowedIn: [lot]).unknown == nil)
+        let stripped = C.strippingIdentifiers("The cover shows Lot 18-0442", allowedIn: [lot]).text
+        #expect(!stripped.contains("18-0442"))
+    }
+
+    @Test("A file name with '+' is one name; average and divide are the app's arithmetic")
+    func fileNamesAndAverages() throws {
+        let p = [C.Passage(objectID: UUID(), chunkID: UUID(), text: "2024-10-12 upload calib+hal.zip to owen-t-builds", fileName: "dlp-alerts.csv")]
+        #expect(C.strippingReferences("plus an archive named calib+hal.zip", passages: p, cited: [1],
+                                      sources: ["2024-10-12 upload calib+hal.zip to owen-t-builds"]).unknown == nil)
+        let avg = try #require(CaseAgent.averageLine(["1,795 bu", "1,810 bu", "1,820 bu", "1,783 bu"]))
+        #expect(avg.hasSuffix("= 1,802"), "\(avg)")
+        #expect(C.valueMissing(claim: "The average yield was 1,802 bu.", quote: avg, passage: avg) == nil)
+        let q = try #require(CaseAgent.quotientLine(a: "USD 1,240,000", b: "4,000 units"))
+        #expect(q == "USD 1,240,000 ÷ 4,000 units = USD 310.00 (the app's exact quotient)")
+        #expect(CaseAgent.quotientLine(a: "5", b: "0") == nil)
+        #expect(CaseAgent.averageLine(["USD 10", "EUR 10"]) == nil, "currencies never mix")
+    }
+
+    @Test("A page range in another form checks out; a time beside a date and a day range in a month already matched")
+    func probes() {
+        // "pages 41-44" written "p. 41-44" in the note
+        let note = C.Passage(objectID: UUID(), chunkID: UUID(), text: "Sunita -  pls sign p. 41-44 as witness,  date them 4 Mar 16", fileName: "witness-request-note.png")
+        let r = C.strippingReferences("Sunita was asked to sign pages 41-44 as witness", passages: [note], cited: [1], sources: [note.text])
+        #expect(r.unknown == nil, "a page range written 'p. 41-44' backs 'pages 41-44'")
+        #expect(C.strippingReferences("asked to sign pages 41-45", passages: [note], cited: [1], sources: [note.text]).unknown != nil,
+                "another range is still caught")
+        // These two already matched (the live holds were figures the AI had not quoted).
+        #expect(C.valueMissing(claim: "the Mayday at 05:52 on 17/11/2024", quote: "17/11/2024 05:52 MAYDAY VHF ch16", passage: "") == nil)
+        #expect(C.valueMissing(claim: "uploaded between 10 and 14 October", quote: "2024-10-10 upload; 2024-10-14 upload", passage: "") == nil)
+    }
+
     @Test("Shapes that already matched: a leading zero, a time with seconds, a year range")
     func alreadyMatched() {
         #expect(C.valueMissing(claim: "manifest sheet 212, line 11", quote: "cites manifest sheet 0212 line 11", passage: "") == nil)

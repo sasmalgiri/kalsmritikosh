@@ -952,7 +952,9 @@ public nonisolated enum CaseAgent {
         at the precision each is stated to, and the kind of difference — rounding, scope, corrected or superseded, or genuine) · \
         {"tool": "count", "items": [...]} or {"tool": "count", "words": "..."} (the count is the app's arithmetic: a conclusion may \
         name it) · {"tool": "multiply", "a": "1,560 units", "b": "USD 780.00"} (a count or quantity times an amount or rate, each \
-        copied from a document: the app's exact product). Never state a count, total or product you worked out yourself — ask \
+        copied from a document: the app's exact product) · {"tool": "average", "items": ["1,795 bu", "1,810 bu"]} (the mean of \
+        figures copied from documents) · {"tool": "divide", "a": "USD 1,240,000", "b": "4,000 units"} (a figure divided by \
+        another: the app's exact quotient). Never state a count, total, product, average or ratio you worked out yourself — ask \
         the tool, or leave the number out.
         """
         if write {
@@ -1127,6 +1129,7 @@ public nonisolated final class CaseAgentTools: @unchecked Sendable {
                 out.append(head + ": " + text + kind)
             case "count": out.append(head + ": " + count(call))
             case "multiply": out.append(head + ": " + multiply(call))
+            case "average", "divide": out.append(head + ": " + divideOrAverage(call))
             case "history", "passages", "shelf":
                 if let ledger { out.append(head + ": " + (await ledger([CaseReader.ToolRequest(tool: call.tool, arg: call.words)]))) }
                 else { out.append(head + ": the ledger tools are not available") }
@@ -1423,6 +1426,19 @@ public nonisolated final class CaseAgentTools: @unchecked Sendable {
         return text
     }
 
+    func divideOrAverage(_ call: CaseAgent.Call) -> String {
+        let line: String?
+        if call.tool == "average" {
+            line = CaseAgent.averageLine(call.strings("items"))
+        } else {
+            line = CaseAgent.quotientLine(a: (call.string("a") ?? "").trimmingCharacters(in: .whitespaces),
+                                          b: (call.string("b") ?? "").trimmingCharacters(in: .whitespaces))
+        }
+        guard let line else { return "no figures could be read (or the currencies differ, or the divisor is zero)" }
+        lock.withLock { if !arithmeticLines.contains(line) { arithmeticLines.append(line) } }
+        return line
+    }
+
     /// The same run: "the invoice value of the missing laptops" needs 1,560 × USD 780 — a product the AI must not work out
     /// itself. A count or quantity times an amount or rate, each as a document writes it: the app's exact product, kept as
     /// arithmetic. Two amounts of money are not multiplied.
@@ -1631,6 +1647,41 @@ public nonisolated final class CasePictureFailures: @unchecked Sendable {
 }
 
 extension CaseAgent {
+    /// Niche-case run (2026-12-24): "the 10-year average yield" was declined — the app had no average. The mean of figures
+    /// copied from documents, or one figure divided by another, as the app's exact arithmetic (kept with the answer).
+    static func averageLine(_ items: [String]) -> String? {
+        let values = items.compactMap { factor($0) }
+        guard values.count == items.count, !values.isEmpty else { return nil }
+        let currencies = Set(values.compactMap(\.currency))
+        guard currencies.count <= 1 else { return nil }
+        let total = values.reduce(Decimal(0)) { $0 + $1.value }
+        var mean = total / Decimal(values.count)
+        var rounded = Decimal()
+        NSDecimalRound(&rounded, &mean, 4, .plain)
+        return "Average (exact, by the app) of \(values.count): " + items.joined(separator: " + ") + " = "
+            + (currencies.first.map { $0 + " " } ?? "") + format(total, currency: currencies.first) + "; ÷ \(values.count) = "
+            + (currencies.first.map { $0 + " " } ?? "") + format(rounded, currency: currencies.first)
+    }
+
+    static func quotientLine(a: String, b: String) -> String? {
+        guard let x = factor(a), let y = factor(b), y.value != 0 else { return nil }
+        if x.currency != nil && y.currency != nil && x.currency != y.currency { return nil }
+        var q = x.value / y.value
+        var rounded = Decimal()
+        NSDecimalRound(&rounded, &q, 4, .plain)
+        let currency = (x.currency != nil && y.currency == nil) ? x.currency : nil
+        return "\(a) ÷ \(b) = " + (currency.map { $0 + " " } ?? "") + format(rounded, currency: currency) + " (the app's exact quotient)"
+    }
+
+    static func format(_ v: Decimal, currency: String?) -> String {
+        let f = NumberFormatter()
+        f.locale = Locale(identifier: "en_US")
+        f.numberStyle = .decimal
+        f.minimumFractionDigits = currency == nil ? 0 : 2
+        f.maximumFractionDigits = currency == nil ? 4 : 2
+        return f.string(from: v as NSDecimalNumber) ?? "\(v)"
+    }
+
     /// One factor of `multiply`: an amount with its currency, or a plain number ("1,560 units", "12 months").
     static func factor(_ written: String) -> (value: Decimal, currency: String?)? {
         if let amount = amounts(in: written).first, amount.currency != nil { return (amount.value, amount.currency) }
