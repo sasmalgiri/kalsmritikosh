@@ -84,18 +84,27 @@ struct ViewerAgreementView: View {
                 } footer: {
                     Text(ViewerAgreement.versionLine)
                 }
-                Section {
+            }
+            .navigationTitle(ViewerAgreement.title)
+            // The tick box and Agree stay in view under the points (in the list they were below the fold, out of sight
+            // and out of the accessibility tree until scrolled to — CI 51576535815).
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 10) {
                     Toggle(ViewerAgreement.checkbox, isOn: $agreed)
                         .accessibilityIdentifier("agreement.checkbox")
-                    Button(ViewerAgreement.agreeButton) {
+                    Button {
                         ViewerAgreement.accept()
                         onAgree()
+                    } label: {
+                        Text(ViewerAgreement.agreeButton).frame(maxWidth: .infinity)
                     }
+                    .buttonStyle(.borderedProminent)
                     .disabled(!agreed)
                     .accessibilityIdentifier("agreement.agree")
                 }
+                .padding()
+                .background(.bar)
             }
-            .navigationTitle(ViewerAgreement.title)
         }
         // The screen's identifier on its container only: each control keeps its own (as 2ade0bd4 for the scan review).
         .accessibilityElement(children: .contain)
