@@ -34,8 +34,9 @@ from email.utils import format_datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import format_corpus as fc  # noqa: E402  (render, photo_of, handwriting_wobble, run)
 
-SPECS = "/tmp/subject-cases-specs"
-OUT = "/tmp/subject-cases"
+# The bench (scripts/eval/bench.sh) keeps the specs in ~/CaseBench/specs and passes both folders in.
+SPECS = os.environ.get("SUBJECT_SPECS", "/tmp/subject-cases-specs")
+OUT = os.environ.get("SUBJECT_OUT", "/tmp/subject-cases")
 random.seed(20261222)
 
 VOICES = {"Daniel": "Daniel", "Samantha": "Samantha", "Aman": "Aman", "Karen": "Karen", "Moira": "Moira",
