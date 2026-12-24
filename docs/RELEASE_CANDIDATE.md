@@ -5,7 +5,7 @@ Unsigned digests identify compiled code and are supporting evidence only; the su
 build, whose identifiers the *owner* records in `release/approvals/distribution-archive.md`. Release status is the output of
 `bash scripts/release-check.sh` — currently **BLOCKED**.
 
-## Current candidate (2026-12-24; combined macOS + iOS, the release on the recorded evidence, schema v241) — agent-frozen; unit, partial CI (owner waived the full run) and agent GUI-walk tested
+## Current candidate (2026-12-24; combined macOS + iOS, the release on the recorded evidence, schema v241) — agent-frozen; unit, full CI (run 51621227329, every job green) and agent GUI-walk tested
 
 Candidate: 82c40e33b5412fa6f5efe89f0d273a090e3e96d1
 Platform: both
@@ -13,6 +13,7 @@ Platform: both
 Supersedes 2dd810d8 (below), whose sections carry over unless stated here. Owner 2026-12-24: release on the evidence
 already measured (the 98 % bar waived for this candidate), no more live testing, an agreement click and world-compliant
 terms, the website published, and "no need to run ci".
+Later the same day the owner asked for CI after all ("do all with ci as well"): the full run passed — see the CI row.
 
 | Field | Value |
 |---|---|
@@ -41,7 +42,7 @@ terms, the website published, and "no need to run ci".
 | Item | Result |
 |---|---|
 | Live AI cases | 60 fictional cases, nine professions, every file type: about 95 % and 92 % fully right, no wrong fact (agent-graded; `docs/evidence/subject-cases-2026-12-22`, `niche-cases-2026-12-24`) |
-| CI | partial (`release/approvals/ci.md`): every Mac test batch and the Release build passed in one of the two runs of the day; the phone agreement test's fix and batches 1, 2, 5 on the final code not run — owner waived |
+| CI | **PASS** (`release/approvals/ci.md`): full run 51621227329 (head 381ac6fb = the candidate + records + a one-line fix to the CI script `ci/ios-viewer-tests.sh`; no app or test code differs), every job success — all ten Mac batches, the Release build, the iPhone/iPad tests 181/181 with the agreement test. The earlier partial, owner-waived record is kept below it |
 | Acceptance walk | 47/47 + 2 stated limits; agreement walk 8/8 |
 | Plan journeys | 27/28 (the StoreKit grace case, accepted as before) |
 | Release check (2026-12-24, after these records) | `bash scripts/release-check.sh --candidate 82c40e33…`: **BLOCKED**, 11 PASS, 0 FAIL, 7 OPEN — the owner's gates: ui-consent-and-plans, output-routes, persona-journeys-distribution, distribution-archive, testflight, storekit, publisher-decision |

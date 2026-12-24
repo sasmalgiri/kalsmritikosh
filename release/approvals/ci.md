@@ -1,12 +1,29 @@
 # Evidence — hosted CI on the candidate (gate `ci`)
 
 Candidate: 82c40e33b5412fa6f5efe89f0d273a090e3e96d1
-Recorded by: agent (Claude), 2026-12-24, from `gh run view` of runs 51528892591, 51576535815 and 51591981229 (read from GitHub through `gh api`).
+Recorded by: agent (Claude), 2026-12-24, from `gh run view 51621227329` (read from GitHub through `gh api`), run at the owner's word ("do all with ci as well", 2026-12-24).
 Platform: both
-Result: 1 failed (ViewerUITests.testAgreementIsAskedFirst on ccd4a3d4)
-Accepted failures: 1 — the iPhone/iPad agreement UI test; its cause (Agree below the fold on a phone) is fixed in the candidate, which no CI run finished: the owner stopped CI ("no need to run ci", 2026-12-24)
+Counts: 21/21
+Result: 0 failed
 
-**Status: ACCEPTED — not a fully green run on the candidate.** The owner waived the full run on 2026-12-24. The evidence there is:
+**Status: PASS** — every job of the full run (manual dispatch, `test_mode=full`) concluded success: architecture-guards,
+build-for-testing, all ten Mac test batches and build-and-test, migration-matrix, parser-fixtures, report-receipt-integrity,
+sensitive-export, **release-build**, ios-app-build and **ios-viewer-tests: 181/181 passed, 0 failed, 0 skipped** on an iOS 26.5
+simulator, `ViewerUITests.testAgreementIsAskedFirst` among them (`targeted-tests` is skipped by design in full mode).
+
+Run: https://github.com/sasmalgiri/kalsmritikosh/actions/runs/51621227329 — head 381ac6fb. Its difference from the
+candidate is records only (104599b7: docs/RELEASE_CANDIDATE.md and release/approvals/) and one line of the CI script
+`ci/ios-viewer-tests.sh` (381ac6fb): full mode stopped at "ONLY[@]: unbound variable" under the runner's bash 3.2 before any
+iPhone/iPad test ran (run 51619776195, cancelled) — no app, extension, viewer or test code differs from 82c40e33.
+Also run by the agent, locally: the whole KalsmritikoshViewer test plan through Xcode on an iOS 27 simulator, 181 of 183 passed,
+0 failed, the 2 not run Mac-only by design (`#if !os(iOS)`).
+
+## Earlier record on 82c40e33 (owner-waived partial CI, superseded by run 51621227329, kept)
+
+Earlier recording: agent (Claude), 2026-12-24, from runs 51528892591, 51576535815 and 51591981229.
+Earlier result: 1 failed (ViewerUITests.testAgreementIsAskedFirst on ccd4a3d4), accepted at the owner's word ("no need to run ci").
+
+**Earlier status: ACCEPTED — not a fully green run on the candidate.** The owner waived the full run on 2026-12-24. The evidence there was:
 
 | Run | Head | What finished |
 |---|---|---|
