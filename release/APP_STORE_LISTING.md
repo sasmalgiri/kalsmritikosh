@@ -80,10 +80,14 @@ _Plain text (App Store Connect does not render Markdown). Keep each paragraph on
 >
 > Terms of Use: https://sasmalgiri.github.io/kalsmritikosh/terms.html · Privacy: https://sasmalgiri.github.io/kalsmritikosh/privacy.html
 
-## What's New (version 1.0)
+## What's New (version 1.1)
 
-> First release. Cases from intake to findings, cited answers, chronology, contradictions and gaps; optional AI with your
-> permission once per case, every AI statement checked against its source line; Workbench, AI Included and AI Pro plans.
+_Version 1.1, not 1.0: App Store Connect already holds an approved Mac version 1.0 (upload of 2026-12-25 refused: "must contain
+a higher version"); owner decision 2026-12-25 — the Mac app is 1.1, the iPhone and iPad app (a new record) stays 1.0._
+
+> Cases from intake to findings, cited answers, chronology, contradictions and gaps; optional AI with your permission once
+> per case, every AI statement checked against its source line; Workbench, AI Included and AI Pro plans. New: you agree to
+> the Terms once at first launch, and the iPhone and iPad app, Investigations Made Easy Field.
 
 ## Subscription disclosure (App Review 3.1.2) — what the in-app paywall and the description must both state
 
