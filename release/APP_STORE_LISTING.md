@@ -18,7 +18,7 @@ Related: privacy answers → `release/APP_PRIVACY_LABEL.md`; products → `relea
 | Name (≤30) | **Investigations Made Easy** (28). The owner's full phrase "Investigation documentation made easy" opens the description. |
 | Subtitle (≤30) | `Private case files, cited` (25) |
 | Primary / secondary category | Productivity / Business |
-| Age rating | **18+** (owner decision 2026-11-02). Questionnaire: answer honestly; "Unrestricted Web Access: **Yes**" (web capture); then set the age to 18+. Reasons: Gemini API terms require 18+, Anthropic restricts minors. |
+| Age rating | **18+** (owner decision 2026-11-02). Questionnaire: answer honestly; "Unrestricted Web Access: **Yes**" (web capture); then set the age to 18+. Reasons: Anthropic restricts minors (Claude is the only AI offered since 2026-11-04), and the Terms and the first-launch agreement (2026-12-24) describe an aid for adults. |
 | Seller / copyright | `© 2026 Shrabani Sasmal` — exactly the individual Apple Developer account name, everywhere (site, terms, policy, app). |
 | Support email | sasmalgiri@gmail.com |
 | Price | Free download; one auto-renewable subscription group (Workbench, AI Included, AI Pro) + two credit packs, also sold without a subscription (pay as you go, 2026-11-15) — `release/IAP_SETUP.md` |
@@ -109,7 +109,15 @@ The paywall (`Kalsmritikosh/UI/PurchaseGate.swift`) shows StoreKit's own localiz
   Subscriptions). Moving up takes effect at once; moving down at the next renewal. 3-day billing grace.
 - **Links shown on the paywall:** Terms of Use (EULA) and Privacy Policy; Restore purchases; Manage subscription.
 
-## Screenshots to capture (2880×1800 or 1440×900; demo data only — no real PII)
+## Screenshots (captured 2026-12-25 on the candidate's code)
+
+Captured by the agent from the running app on the throwaway acceptance case (supplier invoice INV-2041, fictional; launch
+`--ui-test --acceptance-case`, Private mode, a fictional investigator name — never the person's saved preferences), window
+1280 × 800 pt, then set on the app's blue (#3B6BE6) with a caption at 2880 × 1800. Delivered outside the repository in
+`~/Downloads/InvestigationsMadeEasy-AppStore/macOS-2880x1800/` (captioned) and `…/plain/` (the screen alone). Captions say only
+what the screen shows (no "AI", no "guaranteed", no "no account"). The earlier shot list below is kept for reference.
+
+### Earlier shot list (2026-11-04, kept)
 
 Use `Resources/Fixtures/ProjectDelta` (synthetic) or the public-domain packs in `KalsmritikoshTests/Fixtures/InvestigationCases`.
 
@@ -130,6 +138,10 @@ Optional: Settings ▸ Online with the credit meter; "What was sent" log.
 > investigation with custody, builds the chronology, finds contradictions and gaps, and produces a report where every
 > sentence points at its source. Judgement stays human: the app never decides guilt, privilege, credibility or root cause.
 > No account or sign-in. The main app has no network entitlement; the knowledge base is encrypted at rest.
+>
+> 0. FIRST LAUNCH: the app first shows "Before you start" — the key points of the Terms of Use, with links to the Terms and
+>    the Privacy Policy. Tick "I have read and agree to the Terms of Use and the Privacy Policy" and choose "Agree and
+>    continue" ("Quit" closes the app). It is asked again only when the Terms change.
 >
 > 1. QUICK LOOK WITHOUT AI (no purchase needed for the sample): on the subscription screen choose "Try a sample case" (or
 >    Help ▸ tutorial). Open the sample case, then Ask a question (e.g. "Who was charged and with what?"). With AI off the
@@ -191,3 +203,90 @@ do NOT attach the AI plans or packs to the submission and delete steps 3–5 (Gu
 - [x] No zero-data-collection claim; the privacy label declares the AI sends and the relay's counts.
 - [x] States each plan's price, period, content, credits, that packs never expire (3.1.1), that only Workbench has a trial, and
       auto-renew/cancel terms (3.1.2); no free AI anywhere.
+
+# The iPhone and iPad app — App Store listing (separate record, `ecosanskritiinnovation.KalsmritikoshViewer`)
+
+_Added 2026-12-25 by the agent from the app's own words (Start screen, Capture, the case screen), its permission texts
+(`project.pbxproj`) and `release/APP_PRIVACY_LABEL.md` (iPhone and iPad section). Owner decisions 2026-12-25: the App Store name
+**Investigations Made Easy Field** (the name under the icon stays "Investigations Made Easy"; "Investigations Made Easy" is the
+Mac record's) and age rating **18+**. Agent-prepared, not counsel-reviewed._
+
+## Metadata
+
+| Field | Value |
+|---|---|
+| Name (≤30) | **Investigations Made Easy Field** (30) — owner decision 2026-12-25 |
+| Subtitle (≤30) | `Scan, capture and quote cases` (29) |
+| Primary / secondary category | Productivity / Business |
+| Age rating | **18+** (owner decision 2026-12-25, matching the Mac app, the Terms and the first-launch agreement). Questionnaire: answer honestly (no web view, no user-to-user content, no AI); then set the age to 18+. |
+| Seller / copyright | `© 2026 Shrabani Sasmal` |
+| Support email | sasmalgiri@gmail.com |
+| Price | Free; no in-app purchases (the app has no StoreKit code) |
+| Devices / requirement | iPhone and iPad; iOS and iPadOS 18.0 or later |
+| Export compliance | `ITSAppUsesNonExemptEncryption = NO` in the build (as the Mac app) |
+| App Privacy | **Data Not Collected** — "No, we do not collect data from this app" (`release/APP_PRIVACY_LABEL.md`, iPhone and iPad section) |
+| Availability | All storefronts (no AI, nothing to restrict) |
+
+**Keywords (≤100 chars):** `investigation,case,evidence,scan,interview,chronology,custody,exhibit,field,companion,quote,report` (98)
+
+URLs: the same Privacy Policy (its section "Cases on the iPhone and iPad"), Support and Marketing URLs as the Mac app; the Terms
+of Use link ends the description.
+
+## Promotional text (≤170 chars)
+
+> Start a case on your iPhone or iPad: scan documents, take photos, record agreed interviews and quote passages with their source. Works with the Mac app, or on its own.
+
+## Description (2,171 characters of 4,000)
+
+> Investigation documentation made easy — on your iPhone and iPad.
+>
+> Investigations Made Easy Field is the iPhone and iPad app of Investigations Made Easy. It works with the Mac app, and also on its own.
+>
+> On its own: start a case under Cases and add evidence under Capture — scan a document, add from Files, take a photo or video, or record an interview the person has agreed to. What you add is kept on this device, encrypted, exactly as received; copies made from it (a PDF of a scan) are kept apart.
+>
+> Work the case from a question: write your finding and link it to the exact passages for and against, keep a chronology with dates, amounts and references, note contradictions and enquiries, track requests for evidence, and list the people involved. Search the case's documents and quote a passage word for word, with the document and the place it came from.
+>
+> With your Mac: read your archive, scan, write notes, tag, file and quote, and open signed snapshots. Your notes, tags and scans travel through a sync folder you choose (for example iCloud Drive), encrypted with your own sync passphrase. To give someone one case, export a signed snapshot on the Mac; they open it under Snapshot and compare your key fingerprint.
+>
+> What needs your Mac: asking questions of your archive's documents and reading new files into it happen in the Mac app.
+>
+> Try it first: a fictional sample archive is built in, so you can search and quote before adding anything of your own.
+>
+> • No AI on the iPhone and iPad: page text and interview transcripts are made on this device.
+> • Camera and microphone are used only when you scan, photograph or record, and only with your permission.
+> • Unlock with Face ID.
+> • Nothing you add is sent to us or to any AI service; files leave the device only when you share them or through the sync folder you choose.
+>
+> English only in this version.
+>
+> An investigation aid for adults (18+). It organises and cites your evidence; it does not decide findings, guilt or outcomes — you do. Not legal, financial or professional advice.
+>
+> Terms of Use: https://sasmalgiri.github.io/kalsmritikosh/terms.html · Privacy: https://sasmalgiri.github.io/kalsmritikosh/privacy.html
+
+## What's New (version 1.0)
+
+> First release: cases on the iPhone and iPad — capture, chronology, findings linked to passages — and the companion to the Mac app.
+
+## Screenshots (captured 2026-12-25 from the simulator, fictional sample data only)
+
+iPhone 6.9" 1320 × 2868 (iPhone 17 Pro Max simulator) and iPad 13" 2752 × 2064 landscape (iPad Pro 13-inch simulator), the app's
+built-in fictional sample archive and a case "Harbour Lane invoice (sample)" with the collector "Sample Investigator"; status bar
+9:41. Delivered outside the repository in `~/Downloads/InvestigationsMadeEasy-AppStore/`.
+
+## App Review notes
+
+> Investigations Made Easy Field is the iPhone and iPad app of Investigations Made Easy (Mac). It has no AI, no network code, no
+> account and no purchases; nothing is collected.
+>
+> 0. FIRST LAUNCH: "Before you start" shows the key points of the Terms of Use with links to the Terms and the Privacy Policy.
+>    Tick "I have read and agree to the Terms of Use and the Privacy Policy" and choose "Agree and continue".
+> 1. SAMPLE: Start ▸ "Open the sample archive (fictional)". Search for 4,860.00, choose an occurrence: it becomes a quote with its
+>    document and place.
+> 2. A CASE WITHOUT A MAC: Cases ▸ enter a name for case records ▸ + (New case): a question, a short title and a country. Open the
+>    case: Chronology (add an entry), Findings, Contradictions and enquiries, Requests, People.
+> 3. CAPTURE: Capture ▸ choose the case under "Into" ▸ Scan a document / Add from Files / Take a photo or video / Record an
+>    interview. Camera and microphone are asked for only then; transcripts are made on the device.
+> 4. WITH A MAC (optional, not needed for review): Your archive ▸ Choose sync folder… pairs with the Mac app through a folder
+>    the person chooses, encrypted with their passphrase.
+>
+> Contact: Shrabani Sasmal, sasmalgiri@gmail.com.
