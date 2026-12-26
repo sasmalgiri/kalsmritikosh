@@ -170,7 +170,7 @@ struct HighlightsView: View {
             }
         }
         .padding(16)
-        .frame(minWidth: 640, minHeight: 480)
+        .platformFrame(minWidth: 640, minHeight: 480)
         .task { await load() }
         .fileExporter(isPresented: $exporting,
                       document: RCAMarkdownDocument(text: HighlightsExport.markdown(items, names: names, includeNotes: includeNotes)),

@@ -115,7 +115,7 @@ private struct LegacyDatasetViewer: View {
             Divider()
             TableWorkbenchView(dataset: graph.apply(to: base))
         }
-        .frame(minWidth: 760, minHeight: 520)
+        .platformFrame(minWidth: 760, minHeight: 520)
         // Unified path IN-21 (owner 2026-11-22, round 2) — not tested yet. Steps saved as they change, restored on open.
         .task {
             guard let repo else { loadedSteps = true; return }

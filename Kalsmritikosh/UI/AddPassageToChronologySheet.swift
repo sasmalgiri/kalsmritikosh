@@ -97,7 +97,7 @@ struct AddPassageToChronologySheet: View {
             }
         }
         .padding(16)
-        .frame(minWidth: 480, idealWidth: 540)
+        .platformFrame(minWidth: 480, idealWidth: 540)
         .task {
             text = passage.quote
             if let m = PassageChronology.suggestedDateMatch(in: passage.quote) { when = m.date; dateWording = m.wording; hasDate = true; dateFromPassage = true }

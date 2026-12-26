@@ -200,8 +200,8 @@ struct ScanReadingReviewScreen: View {
             Divider()
             if let row = model.selected {
                 HSplitView {
-                    originalPane(row).frame(minWidth: 380, maxWidth: .infinity, maxHeight: .infinity)
-                    readingPane(row).frame(minWidth: 380, maxWidth: .infinity, maxHeight: .infinity)
+                    originalPane(row).platformFrame(minWidth: 380, maxWidth: .infinity, maxHeight: .infinity)
+                    readingPane(row).platformFrame(minWidth: 380, maxWidth: .infinity, maxHeight: .infinity)
                 }
                 Divider()
                 decisionBar(row)
@@ -210,7 +210,7 @@ struct ScanReadingReviewScreen: View {
                     .foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .frame(minWidth: 900, idealWidth: 1200, maxWidth: .infinity, minHeight: 600, idealHeight: 800, maxHeight: .infinity)
+        .platformFrame(minWidth: 900, idealWidth: 1200, maxWidth: .infinity, minHeight: 600, idealHeight: 800, maxHeight: .infinity)
         // Subject-case run (2026-12-22): on a plain stack the screen's identifier was handed down to the controls and
         // replaced theirs (Approve, the page check, Previous / Next / Close all read "scanReview.screen"); as a containing
         // element it names the screen only.

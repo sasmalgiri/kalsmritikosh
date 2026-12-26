@@ -240,7 +240,7 @@ struct RecentImportsSheet: View {
             HStack { Spacer(); Button(String(localized: "Done", bundle: L10n.bundle), action: onClose).keyboardShortcut(.cancelAction) }
         }
         .padding(18)
-        .frame(minWidth: 520, minHeight: 380)
+        .platformFrame(minWidth: 520, minHeight: 380)
         .task {
             receipts = await appState.recentImportReceipts()
             loaded = true

@@ -42,7 +42,7 @@ public struct ModeChooserView: View {
             .padding(28)
             .frame(maxWidth: 600)
         }
-        .frame(minWidth: 560, minHeight: 520)
+        .platformFrame(minWidth: 560, minHeight: 520)
         .background(AuroraBackdrop(intensity: 0.4))
         .interactiveDismissDisabled(mustChoose)
     }

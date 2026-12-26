@@ -82,7 +82,7 @@ struct ImageIntelligenceView: View {
             }
         }
         .padding(16)
-        .frame(minWidth: 760, minHeight: 560)
+        .platformFrame(minWidth: 760, minHeight: 560)
         .task { items = await appState.imageItems() }
     }
 
@@ -100,7 +100,7 @@ struct ImageIntelligenceView: View {
                         ForEach(g) { Text("• \($0.name)").font(.caption2) }
                     }
                 }
-                .frame(minWidth: 300)
+                .platformFrame(minWidth: 300)
                 VStack(alignment: .leading) {
                     Picker("Where else does this appear?", selection: $probe) {
                         Text("Choose a photo").tag(UUID?.none)
@@ -111,7 +111,7 @@ struct ImageIntelligenceView: View {
                         HStack { Text(item.name).font(.caption); Spacer(); Text(String(format: "%.2f", d)).font(.caption2.monospaced()).foregroundStyle(.secondary) }
                     }
                 }
-                .frame(minWidth: 300)
+                .platformFrame(minWidth: 300)
             }
         }
         .padding(6)

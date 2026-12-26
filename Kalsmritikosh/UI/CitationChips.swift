@@ -336,7 +336,7 @@ public struct CitationSourceSheet: View {
             }
             SourceViewer(url: target.url, koID: target.objectID, quote: target.quote, focus: target.focus, place: target.place)
         }
-        .frame(minWidth: 640, minHeight: 480)
+        .platformFrame(minWidth: 640, minHeight: 480)
         .sheet(item: $chronologyPassage) { p in
             AddPassageToChronologySheet(passage: p) { chronologyPassage = nil }
         }

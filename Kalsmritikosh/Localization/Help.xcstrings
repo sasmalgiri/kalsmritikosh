@@ -4044,9 +4044,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lets the app tidy summaries and memory while your Mac is idle, and stop the moment you return. On by default; choose Off or Ask first in Settings ▸ Background maintenance."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lets the app tidy summaries and memory while your Mac is idle, and stop the moment you return. On by default; choose Off or Ask first in Settings ▸ Background maintenance."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lets the app tidy summaries and memory while your device is idle, and stop the moment you return. On by default; choose Off or Ask first in Settings ▸ Background maintenance."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -5052,9 +5064,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Team members are names recorded on this Mac, not signed-in accounts; routing between separate people's devices needs the team service, which this version does not have."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Team members are names recorded on this Mac, not signed-in accounts; routing between separate people's devices needs the team service, which this version does not have."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Team members are names recorded on this device, not signed-in accounts; routing between separate people's devices needs the team service, which this version does not have."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -7140,9 +7164,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Names here are names recorded on this Mac, not signed-in accounts: binding work to authenticated team accounts needs the team setup that is not part of this version."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Names here are names recorded on this Mac, not signed-in accounts: binding work to authenticated team accounts needs the team setup that is not part of this version."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Names here are names recorded on this device, not signed-in accounts: binding work to authenticated team accounts needs the team setup that is not part of this version."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -12756,9 +12792,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Set the date” — Sets a date on the task with what it is: your target, a confirmed external deadline with what sets it, or a reminder, in this Mac's time zone. The basis is shown beside the date; a target is never presented as a legal deadline."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "“Set the date” — Sets a date on the task with what it is: your target, a confirmed external deadline with what sets it, or a reminder, in this Mac's time zone. The basis is shown beside the date; a target is never presented as a legal deadline."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "“Set the date” — Sets a date on the task with what it is: your target, a confirmed external deadline with what sets it, or a reminder, in this device's time zone. The basis is shown beside the date; a target is never presented as a legal deadline."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -13476,9 +13524,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Join a team folder…” — Links this case to a shared folder someone else made, as this Mac. Your name is added to the folder's members; this Mac signs what it writes there."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "“Join a team folder…” — Links this case to a shared folder someone else made, as this Mac. Your name is added to the folder's members; this Mac signs what it writes there."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "“Join a team folder…” — Links this case to a shared folder someone else made, as this device. Your name is added to the folder's members; this device signs what it writes there."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -13836,9 +13896,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Publish request” — Writes the request to the shared folder: what is wanted, for whom, by when, and the files shared with it. Until it is in the folder the request says it is only on this Mac; if the folder is away it is written on the next read."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "“Publish request” — Writes the request to the shared folder: what is wanted, for whom, by when, and the files shared with it. Until it is in the folder the request says it is only on this Mac; if the folder is away it is written on the next read."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "“Publish request” — Writes the request to the shared folder: what is wanted, for whom, by when, and the files shared with it. Until it is in the folder the request says it is only on this device; if the folder is away it is written on the next read."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -14196,9 +14268,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Share assignment” — Shares a piece of work and who does it with everyone in the team folder. It says it is only on this Mac until it is in the folder; a later change by anyone is a new version, and two changes made at once are both kept for you to choose."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "“Share assignment” — Shares a piece of work and who does it with everyone in the team folder. It says it is only on this Mac until it is in the folder; a later change by anyone is a new version, and two changes made at once are both kept for you to choose."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "“Share assignment” — Shares a piece of work and who does it with everyone in the team folder. It says it is only on this device until it is in the folder; a later change by anyone is a new version, and two changes made at once are both kept for you to choose."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -14484,9 +14568,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Show in Finder” — Shows a file shared with a request in the Finder. Nothing is changed or recorded."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "“Show in Finder” — Shows a file shared with a request in the Finder. Nothing is changed or recorded."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "“Show in Files” — Shows a file shared with a request in the Files. Nothing is changed or recorded."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -23340,9 +23436,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Add documents…” — Adds files from this Mac straight into this case in one step. Each file is read into the library, joins the case's workspace and is included in the case with an intake record and a batch receipt; a file the app could not read is added as not read, with why."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "“Add documents…” — Adds files from this Mac straight into this case in one step. Each file is read into the library, joins the case's workspace and is included in the case with an intake record and a batch receipt; a file the app could not read is added as not read, with why."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "“Add documents…” — Adds files from this device straight into this case in one step. Each file is read into the library, joins the case's workspace and is included in the case with an intake record and a batch receipt; a file the app could not read is added as not read, with why."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -31620,9 +31728,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Who may see another case is decided on this Mac by whoever adds it to the history set; per-person access for teams is not part of this version."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Who may see another case is decided on this Mac by whoever adds it to the history set; per-person access for teams is not part of this version."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Who may see another case is decided on this device by whoever adds it to the history set; per-person access for teams is not part of this version."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -33492,9 +33612,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Each action keeps the name it was recorded under, this Mac's signed-in account (not an identity check), anyone reported as having done the work and the app part that did it automatically, and its place in this device's own recording order. Clock times are this Mac's clock and are not verified."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Each action keeps the name it was recorded under, this Mac's signed-in account (not an identity check), anyone reported as having done the work and the app part that did it automatically, and its place in this device's own recording order. Clock times are this Mac's clock and are not verified."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Each action keeps the name it was recorded under, this device's signed-in account (not an identity check), anyone reported as having done the work and the app part that did it automatically, and its place in this device's own recording order. Clock times are this device's clock and are not verified."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -33564,9 +33696,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The integrity check is tamper-evident, not tamper-proof: it shows whether sealed records changed since they were sealed, using a key kept in this Mac's Keychain. It cannot show that what was recorded is true. A recorded state of the case map opened today withholds sources no longer in the case."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The integrity check is tamper-evident, not tamper-proof: it shows whether sealed records changed since they were sealed, using a key kept in this Mac's Keychain. It cannot show that what was recorded is true. A recorded state of the case map opened today withholds sources no longer in the case."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The integrity check is tamper-evident, not tamper-proof: it shows whether sealed records changed since they were sealed, using a key kept in this device's Keychain. It cannot show that what was recorded is true. A recorded state of the case map opened today withholds sources no longer in the case."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -34356,9 +34500,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "People are names recorded on this Mac, not signed-in accounts: anyone using this Mac account can act as this Mac's owner. Signing in, invitations and sharing a case between separate people's devices need the team service (planned on Apple's CloudKit), which this version does not have."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "People are names recorded on this Mac, not signed-in accounts: anyone using this Mac account can act as this Mac's owner. Signing in, invitations and sharing a case between separate people's devices need the team service (planned on Apple's CloudKit), which this version does not have."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "People are names recorded on this device, not signed-in accounts: anyone using this device account can act as this device's owner. Signing in, invitations and sharing a case between separate people's devices need the team service (planned on Apple's CloudKit), which this version does not have."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -40332,9 +40488,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Private (the default) runs everything on your Mac and makes no connection. Online is optional: Settings → Modules → Connection, with an AI plan (AI Included, AI Pro or Highest Precision) or your own Anthropic (Claude) key. You see what will be sent first, a badge shows while it is on, and one click returns to Private."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Private (the default) runs everything on your Mac and makes no connection. Online is optional: Settings → Modules → Connection, with an AI plan (AI Included, AI Pro or Highest Precision) or your own Anthropic (Claude) key. You see what will be sent first, a badge shows while it is on, and one click returns to Private."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Private (the default) runs everything on your device and makes no connection. Online is optional: Settings → Modules → Connection, with an AI plan (AI Included, AI Pro or Highest Precision) or your own Anthropic (Claude) key. You see what will be sent first, a badge shows while it is on, and one click returns to Private."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -42276,9 +42444,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "None, by design. Your archive stays on this Mac; move it with a complete backup and its recovery key."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "None, by design. Your archive stays on this Mac; move it with a complete backup and its recovery key."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "None, by design. Your archive stays on this device; move it with a complete backup and its recovery key."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -42420,9 +42600,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Private mode stays the default: your documents are read on this Mac, and nothing is sent anywhere unless you turn on Online mode and approve each send."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Private mode stays the default: your documents are read on this Mac, and nothing is sent anywhere unless you turn on Online mode and approve each send."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Private mode stays the default: your documents are read on this device, and nothing is sent anywhere unless you turn on Online mode and approve each send."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -42558,9 +42750,21 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turns audio and video into text on this Mac (Apple Speech, in the case's language, otherwise this Mac's; Hindi comes out in Latin letters, and Arabic only on a Mac that has an Arabic recogniser). Runs while importing when “Transcribe audio & video” is on in Settings → Modules (the default); with it off, recordings are kept and can be transcribed later in Transcripts. A transcript is what the speech model heard, not a certified record."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Turns audio and video into text on this Mac (Apple Speech, in the case's language, otherwise this Mac's; Hindi comes out in Latin letters, and Arabic only on a Mac that has an Arabic recogniser). Runs while importing when “Transcribe audio & video” is on in Settings → Modules (the default); with it off, recordings are kept and can be transcribed later in Transcripts. A transcript is what the speech model heard, not a certified record."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Turns audio and video into text on this device (Apple Speech, in the case's language, otherwise this device's; Hindi comes out in Latin letters, and Arabic only on a Mac that has an Arabic recogniser). Runs while importing when “Transcribe audio & video” is on in Settings → Modules (the default); with it off, recordings are kept and can be transcribed later in Transcripts. A transcript is what the speech model heard, not a certified record."
+                }
+              }
+            }
           }
         }
       }
@@ -42648,9 +42852,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tools → Import a DEVONthink database reads the documents stored in a .dtBase2 where they are, and turns Finder tags into tags. Groups are not read; add indexed folders in Sources."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tools → Import a DEVONthink database reads the documents stored in a .dtBase2 where they are, and turns Finder tags into tags. Groups are not read; add indexed folders in Sources."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tools → Import a DEVONthink database reads the documents stored in a .dtBase2 where they are, and turns tags into tags. Groups are not read; add indexed folders in Sources."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -43296,9 +43512,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adds files from this Mac straight into this case in one step. Each file is read into the library, joins the case's workspace and is included in the case with an intake record and a batch receipt; a file the app could not read is added as not read, with why."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Adds files from this Mac straight into this case in one step. Each file is read into the library, joins the case's workspace and is included in the case with an intake record and a batch receipt; a file the app could not read is added as not read, with why."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Adds files from this device straight into this case in one step. Each file is read into the library, joins the case's workspace and is included in the case with an intake record and a batch receipt; a file the app could not read is added as not read, with why."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -49704,9 +49932,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Links this case to a shared folder someone else made, as this Mac. Your name is added to the folder's members; this Mac signs what it writes there."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Links this case to a shared folder someone else made, as this Mac. Your name is added to the folder's members; this Mac signs what it writes there."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Links this case to a shared folder someone else made, as this device. Your name is added to the folder's members; this device signs what it writes there."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -51720,9 +51960,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Writes the request to the shared folder: what is wanted, for whom, by when, and the files shared with it. Until it is in the folder the request says it is only on this Mac; if the folder is away it is written on the next read."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Writes the request to the shared folder: what is wanted, for whom, by when, and the files shared with it. Until it is in the folder the request says it is only on this Mac; if the folder is away it is written on the next read."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Writes the request to the shared folder: what is wanted, for whom, by when, and the files shared with it. Until it is in the folder the request says it is only on this device; if the folder is away it is written on the next read."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -55608,9 +55860,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sets a date on the task with what it is: your target, a confirmed external deadline with what sets it, or a reminder, in this Mac's time zone. The basis is shown beside the date; a target is never presented as a legal deadline."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sets a date on the task with what it is: your target, a confirmed external deadline with what sets it, or a reminder, in this Mac's time zone. The basis is shown beside the date; a target is never presented as a legal deadline."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sets a date on the task with what it is: your target, a confirmed external deadline with what sets it, or a reminder, in this device's time zone. The basis is shown beside the date; a target is never presented as a legal deadline."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -55680,9 +55944,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shares a piece of work and who does it with everyone in the team folder. It says it is only on this Mac until it is in the folder; a later change by anyone is a new version, and two changes made at once are both kept for you to choose."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Shares a piece of work and who does it with everyone in the team folder. It says it is only on this Mac until it is in the folder; a later change by anyone is a new version, and two changes made at once are both kept for you to choose."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Shares a piece of work and who does it with everyone in the team folder. It says it is only on this device until it is in the folder; a later change by anyone is a new version, and two changes made at once are both kept for you to choose."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -55896,9 +56172,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shows a file shared with a request in the Finder. Nothing is changed or recorded."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Shows a file shared with a request in the Finder. Nothing is changed or recorded."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Shows a file shared with a request in the Files. Nothing is changed or recorded."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -58416,9 +58704,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add documents. Open Evidence ▸ Sources and press “Add Folder…”. Files are read where they are; nothing is moved or copied. Supported: PDF, Word (DOCX), text and Markdown, RTF, ODT, EPUB, Excel (XLSX), CSV, ODS, PowerPoint (PPTX), email (EML, EMLX, MBOX), HTML, images and scans (PNG, JPG, HEIC, TIFF, WebP — read by OCR), audio and video (transcribed on your Mac while importing while “Transcribe audio & video” is on in Settings ▸ Modules, which it is by default), and ZIP archives. Older Office formats (DOC, XLS; PPT partly), Outlook files (MSG, PST, OST), Outlook for Mac archives (OLM), Lotus Notes databases (NSF) and RAR and 7z archives are read too, and the text of Keynote, Pages and Numbers files when “More file types” is on in Settings ▸ Modules; chat exports (WhatsApp, Signal, Slack) and copies of Messages databases and browser histories are read as conversations and visits. The indicator reads “Ready” when every file has been processed; a count “could not be read — see Needs attention” lists the files that failed and why."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add documents. Open Evidence ▸ Sources and press “Add Folder…”. Files are read where they are; nothing is moved or copied. Supported: PDF, Word (DOCX), text and Markdown, RTF, ODT, EPUB, Excel (XLSX), CSV, ODS, PowerPoint (PPTX), email (EML, EMLX, MBOX), HTML, images and scans (PNG, JPG, HEIC, TIFF, WebP — read by OCR), audio and video (transcribed on your Mac while importing while “Transcribe audio & video” is on in Settings ▸ Modules, which it is by default), and ZIP archives. Older Office formats (DOC, XLS; PPT partly), Outlook files (MSG, PST, OST), Outlook for Mac archives (OLM), Lotus Notes databases (NSF) and RAR and 7z archives are read too, and the text of Keynote, Pages and Numbers files when “More file types” is on in Settings ▸ Modules; chat exports (WhatsApp, Signal, Slack) and copies of Messages databases and browser histories are read as conversations and visits. The indicator reads “Ready” when every file has been processed; a count “could not be read — see Needs attention” lists the files that failed and why."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add documents. Open Evidence ▸ Sources and press “Add Folder…”. Files are read where they are; nothing is moved or copied. Supported: PDF, Word (DOCX), text and Markdown, RTF, ODT, EPUB, Excel (XLSX), CSV, ODS, PowerPoint (PPTX), email (EML, EMLX, MBOX), HTML, images and scans (PNG, JPG, HEIC, TIFF, WebP — read by OCR), audio and video (transcribed on your device while importing while “Transcribe audio & video” is on in Settings ▸ Modules, which it is by default), and ZIP archives. Older Office formats (DOC, XLS; PPT partly), Outlook files (MSG, PST, OST), Outlook for Mac archives (OLM), Lotus Notes databases (NSF) and RAR and 7z archives are read too, and the text of Keynote, Pages and Numbers files when “More file types” is on in Settings ▸ Modules; chat exports (WhatsApp, Signal, Slack) and copies of Messages databases and browser histories are read as conversations and visits. The indicator reads “Ready” when every file has been processed; a count “could not be read — see Needs attention” lists the files that failed and why."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -58776,9 +59076,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ask a question. Open Search and choose “Ask a question” (or “Ask about this case” in the case file, which asks over the case without leaving it), type the question and press “Send question”. With a case open the question is asked in that case; “Whole library” asks across everything. The answer is built only from the documents in scope; each claim carries a citation, and a question the documents do not answer is said to be unanswered rather than guessed. If an answer is wrong, press “This answer is wrong…” under it: your report is kept beside the answer on this Mac (never sent), and Settings ▸ Help & feedback exports your reports when you want to share them."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ask a question. Open Search and choose “Ask a question” (or “Ask about this case” in the case file, which asks over the case without leaving it), type the question and press “Send question”. With a case open the question is asked in that case; “Whole library” asks across everything. The answer is built only from the documents in scope; each claim carries a citation, and a question the documents do not answer is said to be unanswered rather than guessed. If an answer is wrong, press “This answer is wrong…” under it: your report is kept beside the answer on this Mac (never sent), and Settings ▸ Help & feedback exports your reports when you want to share them."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ask a question. Open Search and choose “Ask a question” (or “Ask about this case” in the case file, which asks over the case without leaving it), type the question and press “Send question”. With a case open the question is asked in that case; “Whole library” asks across everything. The answer is built only from the documents in scope; each claim carries a citation, and a question the documents do not answer is said to be unanswered rather than guessed. If an answer is wrong, press “This answer is wrong…” under it: your report is kept beside the answer on this device (never sent), and Settings ▸ Help & feedback exports your reports when you want to share them."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -77640,9 +77952,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Private mode the AI runs on this Mac and is used to read, extract and phrase. It can misread a document; that is why every claim carries a citation you can open and why answers outside your documents are marked “Not from your documents”. It does not add facts that are not in your documents to the evidence, and anything it wrote that a document does not support is shown as unsupported."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In Private mode the AI runs on this Mac and is used to read, extract and phrase. It can misread a document; that is why every claim carries a citation you can open and why answers outside your documents are marked “Not from your documents”. It does not add facts that are not in your documents to the evidence, and anything it wrote that a document does not support is shown as unsupported."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In Private mode the AI runs on this device and is used to read, extract and phrase. It can misread a document; that is why every claim carries a citation you can open and why answers outside your documents are marked “Not from your documents”. It does not add facts that are not in your documents to the evidence, and anything it wrote that a document does not support is shown as unsupported."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -85986,9 +86310,21 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add folders and files here. Text extracts directly from PDF, Word, Excel/CSV, PowerPoint (PPTX), EPUB, email (EML, MBOX, Apple Mail, MSG, PST, NSF), HTML, Markdown, and text. ZIP, RAR and 7z archives are opened and read file by file within safety limits; a password-protected member is named, not read. Images and scans are read by OCR, so accuracy depends on the scan. With “Transcribe audio & video” on (the default), recordings are transcribed on-device while importing (Apple Speech, in the case's language, otherwise this Mac's), and scans are read in the case's language too — see “The app's language” for the known limits (Hindi and Arabic speech, Bengali and Tamil PDFs, handwriting). Without AI, the app's own picking-out of names, dates and facts is tuned for English: in other languages the text is kept and searchable, but they may be missed. Every file is hashed, parsed into cited evidence, and indexed; duplicates are detected. Anything unreadable is recorded honestly — never faked."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add folders and files here. Text extracts directly from PDF, Word, Excel/CSV, PowerPoint (PPTX), EPUB, email (EML, MBOX, Apple Mail, MSG, PST, NSF), HTML, Markdown, and text. ZIP, RAR and 7z archives are opened and read file by file within safety limits; a password-protected member is named, not read. Images and scans are read by OCR, so accuracy depends on the scan. With “Transcribe audio & video” on (the default), recordings are transcribed on-device while importing (Apple Speech, in the case's language, otherwise this Mac's), and scans are read in the case's language too — see “The app's language” for the known limits (Hindi and Arabic speech, Bengali and Tamil PDFs, handwriting). Without AI, the app's own picking-out of names, dates and facts is tuned for English: in other languages the text is kept and searchable, but they may be missed. Every file is hashed, parsed into cited evidence, and indexed; duplicates are detected. Anything unreadable is recorded honestly — never faked."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add folders and files here. Text extracts directly from PDF, Word, Excel/CSV, PowerPoint (PPTX), EPUB, email (EML, MBOX, Apple Mail, MSG, PST, NSF), HTML, Markdown, and text. ZIP, RAR and 7z archives are opened and read file by file within safety limits; a password-protected member is named, not read. Images and scans are read by OCR, so accuracy depends on the scan. With “Transcribe audio & video” on (the default), recordings are transcribed on-device while importing (Apple Speech, in the case's language, otherwise this device's), and scans are read in the case's language too — see “The app's language” for the known limits (Hindi and Arabic speech, Bengali and Tamil PDFs, handwriting). Without AI, the app's own picking-out of names, dates and facts is tuned for English: in other languages the text is kept and searchable, but they may be missed. Every file is hashed, parsed into cited evidence, and indexed; duplicates are detected. Anything unreadable is recorded honestly — never faked."
+                }
+              }
+            }
           }
         }
       }
@@ -86502,9 +86838,21 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Transcripts made on this Mac (Apple Speech, in the case's language, otherwise this Mac's; Hindi is written in Latin letters, and Arabic only on a Mac that has an Arabic recogniser): quotable, searchable, and marked as a speech model’s reading, not a certified transcript."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Transcripts made on this Mac (Apple Speech, in the case's language, otherwise this Mac's; Hindi is written in Latin letters, and Arabic only on a Mac that has an Arabic recogniser): quotable, searchable, and marked as a speech model’s reading, not a certified transcript."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Transcripts made on this device (Apple Speech, in the case's language, otherwise this device's; Hindi is written in Latin letters, and Arabic only on a Mac that has an Arabic recogniser): quotable, searchable, and marked as a speech model’s reading, not a certified transcript."
+                }
+              }
+            }
           }
         }
       }
@@ -88320,9 +88668,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your documents and the library stay on this Mac. Move them with a complete backup and the recovery key (Settings ▸ Your data)."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your documents and the library stay on this Mac. Move them with a complete backup and the recovery key (Settings ▸ Your data)."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your documents and the library stay on this device. Move them with a complete backup and the recovery key (Settings ▸ Your data)."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -89832,9 +90192,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pay as you go: with no AI plan, AI questions use your credit packs once Online AI is set to AI credits. There is no monthly allowance; one request may use up to 400 credits, a confirmed whole-case read up to 600, and there is a daily limit. Adding documents, editing and jobs still need Workbench (14-day free trial for new subscribers). The app keeps a random AI account number in this Mac's Keychain and buys packs with it, so the AI service can keep their balance; on another Mac, Restore purchases brings it back from your App Store purchases."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pay as you go: with no AI plan, AI questions use your credit packs once Online AI is set to AI credits. There is no monthly allowance; one request may use up to 400 credits, a confirmed whole-case read up to 600, and there is a daily limit. Adding documents, editing and jobs still need Workbench (14-day free trial for new subscribers). The app keeps a random AI account number in this Mac's Keychain and buys packs with it, so the AI service can keep their balance; on another Mac, Restore purchases brings it back from your App Store purchases."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pay as you go: with no AI plan, AI questions use your credit packs once Online AI is set to AI credits. There is no monthly allowance; one request may use up to 400 credits, a confirmed whole-case read up to 600, and there is a daily limit. Adding documents, editing and jobs still need Workbench (14-day free trial for new subscribers). The app keeps a random AI account number in this device's Keychain and buys packs with it, so the AI service can keep their balance; on another Mac, Restore purchases brings it back from your App Store purchases."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -91632,9 +92004,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The AI permission sheet of a case lists the same documents under “Not read, or read only in part, on this Mac”, beside the documents that would go, the estimate of the first read and, on an AI plan, the credits you have left."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The AI permission sheet of a case lists the same documents under “Not read, or read only in part, on this Mac”, beside the documents that would go, the estimate of the first read and, on an AI plan, the credits you have left."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The AI permission sheet of a case lists the same documents under “Not read, or read only in part, on this device”, beside the documents that would go, the estimate of the first read and, on an AI plan, the credits you have left."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -104304,9 +104688,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opening, moving around or switching views reads this Mac's library only: nothing is sent anywhere."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Opening, moving around or switching views reads this Mac's library only: nothing is sent anywhere."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Opening, moving around or switching views reads this device's library only: nothing is sent anywhere."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -106608,9 +107004,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A case made before the app kept contexts shows “Professional context not confirmed yet” and uses the general workflow. Press “Confirm…” to set it once; the app may suggest a profession from your earlier choice for that case, and says where the suggestion comes from. It never uses this Mac's country for an older case."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A case made before the app kept contexts shows “Professional context not confirmed yet” and uses the general workflow. Press “Confirm…” to set it once; the app may suggest a profession from your earlier choice for that case, and says where the suggestion comes from. It never uses this Mac's country for an older case."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A case made before the app kept contexts shows “Professional context not confirmed yet” and uses the general workflow. Press “Confirm…” to set it once; the app may suggest a profession from your earlier choice for that case, and says where the suggestion comes from. It never uses this device's country for an older case."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -106680,9 +107088,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set where you mostly work in Settings ▸ Your work (“Where you mostly work”). It is suggested from this Mac's region setting until you confirm it, and it is never taken from your location, language or currency. It applies to new cases only."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Set where you mostly work in Settings ▸ Your work (“Where you mostly work”). It is suggested from this Mac's region setting until you confirm it, and it is never taken from your location, language or currency. It applies to new cases only."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Set where you mostly work in Settings ▸ Your work (“Where you mostly work”). It is suggested from this device's region setting until you confirm it, and it is never taken from your location, language or currency. It applies to new cases only."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -107760,9 +108180,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Overview ▸ Contradictions: “Find contradictions” runs the rules on this Mac; with your AI set up it then shows “Look for conflicts with AI…” (what would be sent and the estimate — nothing is sent until “Run the look”), with AI off it says so and the rules alone run. Choose an item in the list; its passages, each with “Open source”, are shown beside it. Choose a reason when needed and “Confirm”, “Dismiss” or “Defer”. Dismissing needs a reason (different event, different person, changed estimate, transcription error, not enough context, or other with a note). Keys (also in the Contradictions menu, and while you type a note): ⌥⌘↓ and ⌥⌘↑ move through the list; ⌥⌘Y confirms, ⌥⌘N dismisses, ⌥⌘L defers."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Overview ▸ Contradictions: “Find contradictions” runs the rules on this Mac; with your AI set up it then shows “Look for conflicts with AI…” (what would be sent and the estimate — nothing is sent until “Run the look”), with AI off it says so and the rules alone run. Choose an item in the list; its passages, each with “Open source”, are shown beside it. Choose a reason when needed and “Confirm”, “Dismiss” or “Defer”. Dismissing needs a reason (different event, different person, changed estimate, transcription error, not enough context, or other with a note). Keys (also in the Contradictions menu, and while you type a note): ⌥⌘↓ and ⌥⌘↑ move through the list; ⌥⌘Y confirms, ⌥⌘N dismisses, ⌥⌘L defers."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Overview ▸ Contradictions: “Find contradictions” runs the rules on this device; with your AI set up it then shows “Look for conflicts with AI…” (what would be sent and the estimate — nothing is sent until “Run the look”), with AI off it says so and the rules alone run. Choose an item in the list; its passages, each with “Open source”, are shown beside it. Choose a reason when needed and “Confirm”, “Dismiss” or “Defer”. Dismissing needs a reason (different event, different person, changed estimate, transcription error, not enough context, or other with a note). Keys (also in the Contradictions menu, and while you type a note): ⌥⌘↓ and ⌥⌘↑ move through the list; ⌥⌘Y confirms, ⌥⌘N dismisses, ⌥⌘L defers."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -110280,9 +110712,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The map's layout is a setting of the map on this Mac: choose it beside the map's strip. Saved views are made on the map."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The map's layout is a setting of the map on this Mac: choose it beside the map's strip. Saved views are made on the map."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The map's layout is a setting of the map on this device: choose it beside the map's strip. Saved views are made on the map."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -114096,9 +114540,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recordings: with “Transcribe audio & video” on (Settings ▸ Modules, the default) recordings are transcribed on your Mac while importing (Apple Speech, in the first language this Mac is set to use that it can transcribe on the Mac, otherwise English). With it off, recordings are catalogued and kept, and can be transcribed on demand in Transcripts. Transcripts are evidence of what the speech model heard, not a certified transcript. Video: MP4, M4V, MOV and AVI are transcribed; MKV and WebM files are kept with their length and tracks, but macOS cannot open them, so their sound is not read on this Mac — convert such a file to MP4 to have it transcribed."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Recordings: with “Transcribe audio & video” on (Settings ▸ Modules, the default) recordings are transcribed on your Mac while importing (Apple Speech, in the first language this Mac is set to use that it can transcribe on the Mac, otherwise English). With it off, recordings are catalogued and kept, and can be transcribed on demand in Transcripts. Transcripts are evidence of what the speech model heard, not a certified transcript. Video: MP4, M4V, MOV and AVI are transcribed; MKV and WebM files are kept with their length and tracks, but macOS cannot open them, so their sound is not read on this Mac — convert such a file to MP4 to have it transcribed."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Recordings: with “Transcribe audio & video” on (Settings ▸ Modules, the default) recordings are transcribed on your device while importing (Apple Speech, in the first language this device is set to use that it can transcribe on the Mac, otherwise English). With it off, recordings are catalogued and kept, and can be transcribed on demand in Transcripts. Transcripts are evidence of what the speech model heard, not a certified transcript. Video: MP4, M4V, MOV and AVI are transcribed; MKV and WebM files are kept with their length and tracks, but macOS cannot open them, so their sound is not read on this device — convert such a file to MP4 to have it transcribed."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -114378,9 +114834,21 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The language of the app is separate from what the app can read: searching, reading scanned pages, transcribing recordings and AI each support their own languages (see docs/localization/LANGUAGE_SUPPORT.md). Known limits of this Mac's readers: Hindi speech is written in Latin letters; Arabic speech is transcribed only on a Mac that has an Arabic recogniser (otherwise the transcript is flagged as not in the case's language); a Bengali or Tamil PDF whose own text is broken is flagged for a person but not re-read from the page picture (the Mac reads Devanagari pictures, not Bengali or Tamil); and the Mac cannot tell handwriting from print, so a scanned or photographed page waits for a person's check unless Online judged it printed."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The language of the app is separate from what the app can read: searching, reading scanned pages, transcribing recordings and AI each support their own languages (see docs/localization/LANGUAGE_SUPPORT.md). Known limits of this Mac's readers: Hindi speech is written in Latin letters; Arabic speech is transcribed only on a Mac that has an Arabic recogniser (otherwise the transcript is flagged as not in the case's language); a Bengali or Tamil PDF whose own text is broken is flagged for a person but not re-read from the page picture (the Mac reads Devanagari pictures, not Bengali or Tamil); and the Mac cannot tell handwriting from print, so a scanned or photographed page waits for a person's check unless Online judged it printed."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The language of the app is separate from what the app can read: searching, reading scanned pages, transcribing recordings and AI each support their own languages (see docs/localization/LANGUAGE_SUPPORT.md). Known limits of this device's readers: Hindi speech is written in Latin letters; Arabic speech is transcribed only on a Mac that has an Arabic recogniser (otherwise the transcript is flagged as not in the case's language); a Bengali or Tamil PDF whose own text is broken is flagged for a person but not re-read from the page picture (the Mac reads Devanagari pictures, not Bengali or Tamil); and the Mac cannot tell handwriting from print, so a scanned or photographed page waits for a person's check unless Online judged it printed."
+                }
+              }
+            }
           }
         }
       }
@@ -115176,9 +115644,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Before a report is drawn, the app asks who it is for, which language its own words are written in, which template it follows and which paper it is laid out on. The paper comes from the case — its country, then its country procedure — never from this Mac's region; choosing another paper needs a reason. These choices are written into the file and recorded with it, so changing the app's language, this Mac's region or the case's procedure later never changes a file already issued."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Before a report is drawn, the app asks who it is for, which language its own words are written in, which template it follows and which paper it is laid out on. The paper comes from the case — its country, then its country procedure — never from this Mac's region; choosing another paper needs a reason. These choices are written into the file and recorded with it, so changing the app's language, this Mac's region or the case's procedure later never changes a file already issued."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Before a report is drawn, the app asks who it is for, which language its own words are written in, which template it follows and which paper it is laid out on. The paper comes from the case — its country, then its country procedure — never from this device's region; choosing another paper needs a reason. These choices are written into the file and recorded with it, so changing the app's language, this device's region or the case's procedure later never changes a file already issued."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -115320,9 +115800,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The library is encrypted (SQLCipher, AES-256) with a key in this Mac’s Keychain. Copies of your original files are kept by default (Settings ▸ Document reading ▸ Managed evidence copies) so a citation always opens the exact version it cites; new copies are encrypted with a key derived from the library key. Copies kept by older versions of the app, the temporary copy opened for viewing, and your own files rely on FileVault — turn FileVault on."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The library is encrypted (SQLCipher, AES-256) with a key in this Mac’s Keychain. Copies of your original files are kept by default (Settings ▸ Document reading ▸ Managed evidence copies) so a citation always opens the exact version it cites; new copies are encrypted with a key derived from the library key. Copies kept by older versions of the app, the temporary copy opened for viewing, and your own files rely on FileVault — turn FileVault on."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The library is encrypted (SQLCipher, AES-256) with a key in this device’s Keychain. Copies of your original files are kept by default (Settings ▸ Document reading ▸ Managed evidence copies) so a citation always opens the exact version it cites; new copies are encrypted with a key derived from the library key. Copies kept by older versions of the app, the temporary copy opened for viewing, and your own files rely on FileVault — turn FileVault on."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -115896,9 +116388,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The library is encrypted on this Mac; a complete backup carries everything with a recovery key; erasure is complete or refused, and a hold you created blocks it."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The library is encrypted on this Mac; a complete backup carries everything with a recovery key; erasure is complete or refused, and a hold you created blocks it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The library is encrypted on this device; a complete backup carries everything with a recovery key; erasure is complete or refused, and a hold you created blocks it."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -118128,9 +118632,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sanctions lists: the complete OFAC and UN lists are downloaded and searched on this Mac — the name you check is not sent. A match on a name is a possible match until identifiers agree."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sanctions lists: the complete OFAC and UN lists are downloaded and searched on this Mac — the name you check is not sent. A match on a name is a possible match until identifiers agree."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sanctions lists: the complete OFAC and UN lists are downloaded and searched on this device — the name you check is not sent. A match on a name is a possible match until identifiers agree."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -118344,9 +118860,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recordings are not sent: they are transcribed on this Mac by Apple's on-device speech recognition when you add them (Settings ▸ Modules ▸ “Transcribe audio & video”). Online transcription is not offered."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Recordings are not sent: they are transcribed on this Mac by Apple's on-device speech recognition when you add them (Settings ▸ Modules ▸ “Transcribe audio & video”). Online transcription is not offered."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Recordings are not sent: they are transcribed on this device by Apple's on-device speech recognition when you add them (Settings ▸ Modules ▸ “Transcribe audio & video”). Online transcription is not offered."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -123600,9 +124128,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Support never needs your archive. Diagnostics stay on this Mac until you choose to share them."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Support never needs your archive. Diagnostics stay on this Mac until you choose to share them."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Support never needs your archive. Diagnostics stay on this device until you choose to share them."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -123744,9 +124284,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Names are recorded on this Mac; they are not signed-in accounts. Sharing a case between separate people's Macs needs the team service, which this version does not have."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Names are recorded on this Mac; they are not signed-in accounts. Sharing a case between separate people's Macs needs the team service, which this version does not have."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Names are recorded on this device; they are not signed-in accounts. Sharing a case between separate people's Macs needs the team service, which this version does not have."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -124248,9 +124800,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A case worked alone needs no setup. Giving a person a role makes it a team case on this Mac; the same records, the same evidence checks and the same action rules apply either way."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A case worked alone needs no setup. Giving a person a role makes it a team case on this Mac; the same records, the same evidence checks and the same action rules apply either way."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A case worked alone needs no setup. Giving a person a role makes it a team case on this device; the same records, the same evidence checks and the same action rules apply either way."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -128208,9 +128772,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Press “Review new documents” when the case's workspace holds documents the case has not decided on. Read the preview: how many are in scope now, how many are new, how many stay excluded. Nothing is added until you confirm. (To add files from this Mac straight into a case, open it and press “Add documents…”.)"
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Press “Review new documents” when the case's workspace holds documents the case has not decided on. Read the preview: how many are in scope now, how many are new, how many stay excluded. Nothing is added until you confirm. (To add files from this Mac straight into a case, open it and press “Add documents…”.)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Press “Review new documents” when the case's workspace holds documents the case has not decided on. Read the preview: how many are in scope now, how many are new, how many stay excluded. Nothing is added until you confirm. (To add files from this device straight into a case, open it and press “Add documents…”.)"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -129288,9 +129864,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Cases, open the matter, go to “Log & exports” and press “Case file report…”. Save the file, then open it from the Finder."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Open Cases, open the matter, go to “Log & exports” and press “Case file report…”. Save the file, then open it from the Finder."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Open Cases, open the matter, go to “Log & exports” and press “Case file report…”. Save the file, then open it from the Files."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -135840,9 +136428,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Still off until you turn them on, each with its reason beside the switch: Online AI and its settings (nothing leaves this Mac until you choose Online), Show in Spotlight, Sync through a folder, Watch a question, the two DEVONthink connectors, More file types (Messages and browser history, older PowerPoint and Keynote), Lock with Touch ID, the archive self-test, and the retired briefings and Content creator persona."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Still off until you turn them on, each with its reason beside the switch: Online AI and its settings (nothing leaves this Mac until you choose Online), Show in Spotlight, Sync through a folder, Watch a question, the two DEVONthink connectors, More file types (Messages and browser history, older PowerPoint and Keynote), Lock with Touch ID, the archive self-test, and the retired briefings and Content creator persona."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Still off until you turn them on, each with its reason beside the switch: Online AI and its settings (nothing leaves this device until you choose Online), Show in Spotlight, Sync through a folder, Watch a question, the two DEVONthink connectors, More file types (Messages and browser history, older PowerPoint and Keynote), Lock with Touch ID, the archive self-test, and the retired briefings and Content creator persona."
+                }
+              }
+            }
           }
         },
         "es" : {

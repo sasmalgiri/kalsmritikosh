@@ -92,6 +92,6 @@ struct NearDuplicatesView: View {
             HStack { Text("\(groups.count) groups").font(.caption).foregroundStyle(.secondary); Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
-        .frame(minWidth: 640, minHeight: 480)
+        .platformFrame(minWidth: 640, minHeight: 480)
     }
 }

@@ -1070,7 +1070,7 @@ public struct WorkProductHandoffView: View {
                 HStack { Spacer(); Button("Done") { reviewingWorkProduct = nil }.keyboardShortcut(.cancelAction) }.padding(8)
                 ReportEditorView(workProduct: wp)
             }
-            .frame(minWidth: 720, minHeight: 520)
+            .platformFrame(minWidth: 720, minHeight: 520)
         }
     }
 

@@ -244,7 +244,7 @@ struct JobResultView: View {
                     .frame(maxHeight: .infinity)
             }
         }
-        .frame(minWidth: 720, minHeight: 560)
+        .platformFrame(minWidth: 720, minHeight: 560)
         .task {
             model.evidenceCheck = appState.jobResultEvidenceCheck(caseID: model.caseID)
             model.caseFiles = appState.caseFiles

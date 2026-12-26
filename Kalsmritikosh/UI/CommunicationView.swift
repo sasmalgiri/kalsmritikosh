@@ -42,7 +42,7 @@ struct CommunicationView: View {
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
-        .frame(minWidth: 760, minHeight: 520)
+        .platformFrame(minWidth: 760, minHeight: 520)
         .task { report = await appState.communicationReport(); loading = false }
     }
 

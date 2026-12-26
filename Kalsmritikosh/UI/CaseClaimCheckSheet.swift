@@ -43,7 +43,7 @@ struct CaseClaimCheckSheet: View {
             HStack { Spacer(); Button("Cancel", role: .cancel) { close() }.keyboardShortcut(.cancelAction) }
         }
         .padding(20)
-        .frame(minWidth: 520)
+        .platformFrame(minWidth: 520)
         .task {
             let p = CaseClaimCheck.plan(claim: claim)
             plan = p; supporting = p.supporting; contrary = p.contrary ?? ""

@@ -523,6 +523,6 @@ private struct MergeTargetPicker: View {
             }
         }
         .padding()
-        .frame(minWidth: 420, minHeight: 380)
+        .platformFrame(minWidth: 420, minHeight: 380)
     }
 }

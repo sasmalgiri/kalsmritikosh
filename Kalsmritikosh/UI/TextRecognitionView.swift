@@ -97,7 +97,7 @@ struct TextRecognitionView: View {
             }
         }
         .padding(16)
-        .frame(minWidth: 620, minHeight: 460)
+        .platformFrame(minWidth: 620, minHeight: 460)
         .task { items = await appState.scannedItems() }
     }
 

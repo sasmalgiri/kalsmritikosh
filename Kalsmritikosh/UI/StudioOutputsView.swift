@@ -105,7 +105,7 @@ struct StudioOutputsView: View {
             }
         }
         .padding(16)
-        .frame(minWidth: 680, minHeight: 500)
+        .platformFrame(minWidth: 680, minHeight: 500)
         .task { await build() }
     }
 

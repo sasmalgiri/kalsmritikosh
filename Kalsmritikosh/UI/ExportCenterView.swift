@@ -152,7 +152,7 @@ struct ExportCenterView: View {
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
-        .frame(minWidth: 560, minHeight: 380)
+        .platformFrame(minWidth: 560, minHeight: 380)
         .onChange(of: subject) { _, _ in preflight = nil; table = nil; if subject != .sources && format.needsOriginals { format = .csv } }
         .onChange(of: format) { _, _ in preflight = nil }
         .onChange(of: query) { _, _ in preflight = nil }

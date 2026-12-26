@@ -96,7 +96,7 @@ struct IssueChronologyView: View {
             }
         }
         .padding(16)
-        .frame(minWidth: 760, minHeight: 520)
+        .platformFrame(minWidth: 760, minHeight: 520)
         .task { await load() }
     }
 

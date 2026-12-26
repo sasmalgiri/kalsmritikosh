@@ -162,7 +162,7 @@ public struct SearchView: View {
                     }
                 }
             }
-            .frame(minWidth: 300, maxWidth: .infinity, maxHeight: .infinity)
+            .platformFrame(minWidth: 300, maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 

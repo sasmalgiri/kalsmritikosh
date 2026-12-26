@@ -80,7 +80,7 @@ public struct SourceViewer: View {
                 contentGroup
             }
         }
-        .frame(minWidth: 520, minHeight: 360)
+        .platformFrame(minWidth: 520, minHeight: 360)
         .task(id: AuthorizationTaskID(targetID: koID,
                                       policyRevision: appState.sensitiveScopeRevision)) {
             authorized = nil   // enter pending (ProgressView) before the authorization check
@@ -518,7 +518,7 @@ public struct EvidenceViewer: View {
             case nil:
                 ProgressView()
                     .padding()
-                    .frame(minWidth: 460, minHeight: 220)
+                    .platformFrame(minWidth: 460, minHeight: 220)
             default:
                 contentBody
             }
@@ -546,7 +546,7 @@ public struct EvidenceViewer: View {
                 .foregroundStyle(.secondary)
         }
         .padding()
-        .frame(minWidth: 460, minHeight: 220)
+        .platformFrame(minWidth: 460, minHeight: 220)
     }
 
     private var restrictedBody: some View {
@@ -559,7 +559,7 @@ public struct EvidenceViewer: View {
                 .foregroundStyle(.secondary)
         }
         .padding()
-        .frame(minWidth: 460, minHeight: 220)
+        .platformFrame(minWidth: 460, minHeight: 220)
     }
 }
 

@@ -65,7 +65,7 @@ public struct ConnectionFinderView: View {
                     HStack { Spacer(); Button("Done") { showGraphExplorer = false }.keyboardShortcut(.cancelAction) }.padding(8)
                     GraphExplorerView()
                 }
-                .frame(minWidth: 720, minHeight: 520)
+                .platformFrame(minWidth: 720, minHeight: 520)
             }
             Text("Pick two people or organizations. See the shortest chain of relationships that links them, or the documents where they both appear — evidence either way.")
                 .font(.caption).foregroundStyle(.secondary)

@@ -158,8 +158,8 @@ struct SmartCollectionsView: View {
                 .font(.caption).foregroundStyle(.secondary)
             if rulesOn {
                 HSplitView {
-                    collectionsPane.frame(minWidth: 320)
-                    rulesPane.frame(minWidth: 320)
+                    collectionsPane.platformFrame(minWidth: 320)
+                    rulesPane.platformFrame(minWidth: 320)
                 }
             } else {
                 collectionsPane
@@ -169,7 +169,7 @@ struct SmartCollectionsView: View {
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
-        .frame(minWidth: 780, minHeight: 560)
+        .platformFrame(minWidth: 780, minHeight: 560)
         .task {
             // Live: counts refresh while the window is open, so new documents show up without reopening.
             while !Task.isCancelled {

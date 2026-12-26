@@ -88,7 +88,7 @@ struct EmailAuthenticityView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(6)
                 }
-                .frame(minWidth: 420)
+                .platformFrame(minWidth: 420)
             }
             .frame(minHeight: 340)
             DisclosureGroup("DKIM keys (one per line: selector._domainkey.domain  \"v=DKIM1; k=rsa; p=…\")") {
@@ -98,7 +98,7 @@ struct EmailAuthenticityView: View {
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
-        .frame(minWidth: 780, minHeight: 560)
+        .platformFrame(minWidth: 780, minHeight: 560)
         .task { await loadEmails() }
     }
 

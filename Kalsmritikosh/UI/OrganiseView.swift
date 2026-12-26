@@ -37,9 +37,9 @@ struct OrganiseView: View {
                         .frame(minHeight: 160, idealHeight: 220)
                 }
             }
-            .frame(minWidth: 380)
+            .platformFrame(minWidth: 380)
         }
-        .frame(minWidth: 720, minHeight: 460)
+        .platformFrame(minWidth: 720, minHeight: 460)
         .task { await reload() }
     }
 

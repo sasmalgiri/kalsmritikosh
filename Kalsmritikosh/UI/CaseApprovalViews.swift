@@ -222,6 +222,6 @@ struct CaseMoneySourceSheet: View {
             PinnedSourceView(objectID: target.objectID, sourceVersionID: target.sourceVersionID, quote: target.quote, blockID: target.blockID)
             HStack { Spacer(); Button("Close", action: close).keyboardShortcut(.cancelAction) }.padding(10)
         }
-        .frame(minWidth: 640, minHeight: 480)
+        .platformFrame(minWidth: 640, minHeight: 480)
     }
 }

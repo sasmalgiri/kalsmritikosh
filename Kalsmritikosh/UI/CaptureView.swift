@@ -129,7 +129,7 @@ struct CaptureView: View {
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
-        .frame(minWidth: 560, minHeight: 520)
+        .platformFrame(minWidth: 560, minHeight: 520)
         .task { reloadPending() }
     }
 

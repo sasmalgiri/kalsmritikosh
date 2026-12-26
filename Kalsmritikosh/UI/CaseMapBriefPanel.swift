@@ -91,7 +91,7 @@ struct CaseMapBriefPanel: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .frame(minWidth: 560, idealWidth: 680, maxWidth: 820, minHeight: 520)
+        .platformFrame(minWidth: 560, idealWidth: 680, maxWidth: 820, minHeight: 520)
         .task(id: model.caseID) { await reload() }
         .sheet(item: $settingAside) { e in asideSheet(e) }
     }

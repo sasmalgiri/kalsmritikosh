@@ -110,7 +110,7 @@ struct TeamReviewView: View {
             HStack { Spacer(); Button("Done") { close(); dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
-        .frame(minWidth: 640, minHeight: 520)
+        .platformFrame(minWidth: 640, minHeight: 520)
         .onDisappear { close() }
     }
 

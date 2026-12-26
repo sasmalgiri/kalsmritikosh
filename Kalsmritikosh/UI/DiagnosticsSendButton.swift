@@ -96,7 +96,7 @@ struct DiagnosticsPreviewSheet: View {
             }
         }
         .padding(20)
-        .frame(minWidth: 520, idealWidth: 560, minHeight: 360)
+        .platformFrame(minWidth: 520, idealWidth: 560, minHeight: 360)
         .task { reload() }
     }
 

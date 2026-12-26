@@ -22116,9 +22116,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "These choices are frozen into the file and recorded with it. Changing the app's language or this Mac's region later does not change an issued file."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "These choices are frozen into the file and recorded with it. Changing the app's language or this Mac's region later does not change an issued file."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "These choices are frozen into the file and recorded with it. Changing the app's language or this device's region later does not change an issued file."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -31044,9 +31056,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Records this source's language on this Mac. The source's text is not changed."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Records this source's language on this Mac. The source's text is not changed."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Records this source's language on this device. The source's text is not changed."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -32052,9 +32076,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ is not among the languages this Mac read the scan in — pages may be unread. Confirm the language, then Retry reading."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ is not among the languages this Mac read the scan in — pages may be unread. Confirm the language, then Retry reading."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ is not among the languages this device read the scan in — pages may be unread. Confirm the language, then Retry reading."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -32196,9 +32232,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The recording may be in %@; it was transcribed in the case's language first, then this Mac's. Check it in Scan readings to check, where it can be read again in its language."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The recording may be in %@; it was transcribed in the case's language first, then this Mac's. Check it in Scan readings to check, where it can be read again in its language."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The recording may be in %@; it was transcribed in the case's language first, then this device's. Check it in Scan readings to check, where it can be read again in its language."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -32988,9 +33036,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Private by design. In Private mode — the default — your documents, the extracted ledger, and your questions stay on this device and the app makes no network connections at all; there is no analytics or telemetry in any mode. AI runs on-device: written answers use Apple’s on-device model (part of macOS), and the semantic-search models ship inside the app package — nothing to install and nothing to download. The ledger is encrypted on your Mac, with its key in your Keychain. Online mode is off unless you turn it on: then an AI plan (AI Included, AI Pro or Highest Precision) or Claude with your own Anthropic API key may help understand a question and, if you allow it, read passages or page images to word an answer — you see exactly what would be sent, and nothing is sent until you agree. Inside a case you are asked once: the first time you use AI there, the app lists which of the case's documents would go to Anthropic (Claude) and which would not, and if you allow it for that case, those documents and your questions in that case are sent to Anthropic, without a further prompt, until its documents change, when you are asked again. Recordings are transcribed on this Mac by Apple’s on-device speech recognition and are not sent. Privileged material, protected source identities and other cases' documents are not sent. The app itself has no network permission; only its separate network helper connects, and only in Online mode. With your own key, document text goes only to Anthropic after you confirm its commercial terms apply to your account, and Anthropic keeps what it receives under those terms. With AI Included, AI Pro or Highest Precision, requests pass through the publisher's relay to Anthropic (Claude) under the publisher's account and are charged in credits at their actual cost; the relay keeps only counts, credits and the subscription's transaction number, never content. Online tools look up public records (exchange rates, registries, court records), search downloaded sanctions lists on this Mac, and capture web pages you choose, each shown to you first. Online AI is not offered in some countries; there only Workbench is sold and an own key cannot be used. Sync through a folder, if you turn it on, writes your own work into a folder you choose, encrypted with your passphrase; that folder's service moves it. The subscription, its free trial, renewals, refunds and restore are handled by Apple through the App Store; the app never sees payment details and subscribing turns nothing else on. Removing the app’s data folder deletes the database and the working files beside it; backups, snapshots, sync folders and exports you made, Keychain items and Spotlight entries are separate and are removed by you."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Private by design. In Private mode — the default — your documents, the extracted ledger, and your questions stay on this device and the app makes no network connections at all; there is no analytics or telemetry in any mode. AI runs on-device: written answers use Apple’s on-device model (part of macOS), and the semantic-search models ship inside the app package — nothing to install and nothing to download. The ledger is encrypted on your Mac, with its key in your Keychain. Online mode is off unless you turn it on: then an AI plan (AI Included, AI Pro or Highest Precision) or Claude with your own Anthropic API key may help understand a question and, if you allow it, read passages or page images to word an answer — you see exactly what would be sent, and nothing is sent until you agree. Inside a case you are asked once: the first time you use AI there, the app lists which of the case's documents would go to Anthropic (Claude) and which would not, and if you allow it for that case, those documents and your questions in that case are sent to Anthropic, without a further prompt, until its documents change, when you are asked again. Recordings are transcribed on this Mac by Apple’s on-device speech recognition and are not sent. Privileged material, protected source identities and other cases' documents are not sent. The app itself has no network permission; only its separate network helper connects, and only in Online mode. With your own key, document text goes only to Anthropic after you confirm its commercial terms apply to your account, and Anthropic keeps what it receives under those terms. With AI Included, AI Pro or Highest Precision, requests pass through the publisher's relay to Anthropic (Claude) under the publisher's account and are charged in credits at their actual cost; the relay keeps only counts, credits and the subscription's transaction number, never content. Online tools look up public records (exchange rates, registries, court records), search downloaded sanctions lists on this Mac, and capture web pages you choose, each shown to you first. Online AI is not offered in some countries; there only Workbench is sold and an own key cannot be used. Sync through a folder, if you turn it on, writes your own work into a folder you choose, encrypted with your passphrase; that folder's service moves it. The subscription, its free trial, renewals, refunds and restore are handled by Apple through the App Store; the app never sees payment details and subscribing turns nothing else on. Removing the app’s data folder deletes the database and the working files beside it; backups, snapshots, sync folders and exports you made, Keychain items and Spotlight entries are separate and are removed by you."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Private by design. In Private mode — the default — your documents, the extracted ledger, and your questions stay on this device and the app makes no network connections at all; there is no analytics or telemetry in any mode. AI runs on-device: written answers use Apple’s on-device model (part of macOS), and the semantic-search models ship inside the app package — nothing to install and nothing to download. The ledger is encrypted on your device, with its key in your Keychain. Online mode is off unless you turn it on: then an AI plan (AI Included, AI Pro or Highest Precision) or Claude with your own Anthropic API key may help understand a question and, if you allow it, read passages or page images to word an answer — you see exactly what would be sent, and nothing is sent until you agree. Inside a case you are asked once: the first time you use AI there, the app lists which of the case's documents would go to Anthropic (Claude) and which would not, and if you allow it for that case, those documents and your questions in that case are sent to Anthropic, without a further prompt, until its documents change, when you are asked again. Recordings are transcribed on this device by Apple’s on-device speech recognition and are not sent. Privileged material, protected source identities and other cases' documents are not sent. The app itself has no network permission; only its separate network helper connects, and only in Online mode. With your own key, document text goes only to Anthropic after you confirm its commercial terms apply to your account, and Anthropic keeps what it receives under those terms. With AI Included, AI Pro or Highest Precision, requests pass through the publisher's relay to Anthropic (Claude) under the publisher's account and are charged in credits at their actual cost; the relay keeps only counts, credits and the subscription's transaction number, never content. Online tools look up public records (exchange rates, registries, court records), search downloaded sanctions lists on this device, and capture web pages you choose, each shown to you first. Online AI is not offered in some countries; there only Workbench is sold and an own key cannot be used. Sync through a folder, if you turn it on, writes your own work into a folder you choose, encrypted with your passphrase; that folder's service moves it. The subscription, its free trial, renewals, refunds and restore are handled by Apple through the App Store; the app never sees payment details and subscribing turns nothing else on. Removing the app’s data folder deletes the database and the working files beside it; backups, snapshots, sync folders and exports you made, Keychain items and Spotlight entries are separate and are removed by you."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -63876,9 +63936,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reads the same original again on this Mac. The original and anything read before are kept."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reads the same original again on this Mac. The original and anything read before are kept."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reads the same original again on this device. The original and anything read before are kept."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -68772,9 +68844,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dates without a recorded time zone are read in %@ (this Mac's time zone); entries with their own zone keep it."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dates without a recorded time zone are read in %@ (this Mac's time zone); entries with their own zone keep it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dates without a recorded time zone are read in %@ (this device's time zone); entries with their own zone keep it."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -71364,9 +71448,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From the case's documents as ingested on this Mac. A document not read here was not searched, quoted or sent to an AI; nothing in this report rests on it."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "From the case's documents as ingested on this Mac. A document not read here was not searched, quoted or sent to an AI; nothing in this report rests on it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "From the case's documents as ingested on this device. A document not read here was not searched, quoted or sent to an AI; nothing in this report rests on it."
+                }
+              }
+            }
           }
         },
         "es" : {

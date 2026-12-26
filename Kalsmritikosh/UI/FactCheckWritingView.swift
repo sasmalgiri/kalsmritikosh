@@ -53,7 +53,7 @@ struct FactCheckWritingView: View {
             HSplitView {
                 TextEditor(text: $draft)
                     .font(.body)
-                    .frame(minWidth: 300, minHeight: 320)
+                    .platformFrame(minWidth: 300, minHeight: 320)
                     .overlay(RoundedRectangle(cornerRadius: 6).stroke(.quaternary))
                     .onChange(of: draft) { _, _ in schedule() }
                 ScrollView {
@@ -80,7 +80,7 @@ struct FactCheckWritingView: View {
             }
         }
         .padding(16)
-        .frame(minWidth: 720, minHeight: 480)
+        .platformFrame(minWidth: 720, minHeight: 480)
     }
 
     private func schedule() {

@@ -645,7 +645,7 @@ public struct RootView: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }
-        .frame(minWidth: 820, minHeight: 520)
+        .platformFrame(minWidth: 820, minHeight: 520)
     }
 
     private func failedView(_ message: String) -> some View {
@@ -665,7 +665,7 @@ public struct RootView: View {
                 .buttonStyle(.borderedProminent)
         }
         .padding(40)
-        .frame(minWidth: 820, minHeight: 520)
+        .platformFrame(minWidth: 820, minHeight: 520)
     }
 
     // MARK: Main split
@@ -697,7 +697,7 @@ public struct RootView: View {
         }
         .navigationSplitViewStyle(.balanced)
         .tint(Theme.brand)
-        .frame(minWidth: 1040, minHeight: 640)
+        .platformFrame(minWidth: 1040, minHeight: 640)
         .background(WindowFrameClamp())   // UI journey 2026-10-30, D1: a launch frame taller than the screen is fitted to it
         .background(shortcutButtons)
         .overlay(paletteOverlay)
@@ -1965,7 +1965,7 @@ struct RecoveryKeyView: View {
                 .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 520)
         }
         .padding(40)
-        .frame(minWidth: 820, minHeight: 520)
+        .platformFrame(minWidth: 820, minHeight: 520)
     }
 
     private func unlock() {
@@ -2032,7 +2032,7 @@ struct WindowFrameClamp: NSViewRepresentable {
 
         /// GUI walk 2026-12-08: the window's own `contentMinSize` is not a floor — SwiftUI reported the whole content height
         /// (1,909 pt on a 956 pt laptop screen) and the window, held to it, ran past the screen's bottom with Save off-screen.
-        /// The floor is the size the root content asks for (`.frame(minWidth: 1040, minHeight: 640)`).
+        /// The floor is the size the root content asks for (`.platformFrame(minWidth: 1040, minHeight: 640)`).
         static let declaredMinimum = NSSize(width: 1040, height: 640)
 
         static func fit(_ window: NSWindow) {

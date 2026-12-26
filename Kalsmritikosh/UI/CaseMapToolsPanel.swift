@@ -1445,7 +1445,7 @@ struct CaseMoneyIdentitySheet: View {
             }
         }
         .padding(20)
-        .frame(minWidth: 420)
+        .platformFrame(minWidth: 420)
     }
 
     private func save() async {

@@ -95,7 +95,7 @@ struct RelationshipGraphView: View {
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
-        .frame(minWidth: 860, minHeight: 600)
+        .platformFrame(minWidth: 860, minHeight: 600)
         .task { await load() }
         .sheet(item: $openedPassage) { opened in CitedPassageSheet(opened: opened) { openedPassage = nil } }
         .sheet(item: $openSource) { target in
@@ -172,7 +172,7 @@ struct RelationshipGraphView: View {
                     .onChange(of: geo.size) { _, s in canvasSize = s }
                 }
                 .clipped()
-                .frame(minWidth: 560, minHeight: 440)
+                .platformFrame(minWidth: 560, minHeight: 440)
             }
             sidePanel.frame(width: 280)
         }

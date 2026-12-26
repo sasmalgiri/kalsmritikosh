@@ -212,7 +212,7 @@ public struct CustomProtocolStudioView: View {
                 .padding(18)
             }
         }
-        .frame(minWidth: 760, minHeight: 640)
+        .platformFrame(minWidth: 760, minHeight: 640)
     }
 
     private var draftSection: some View {

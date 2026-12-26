@@ -64,7 +64,7 @@ public struct OnboardingView: View {
             Divider()
             footer
         }
-        .frame(minWidth: 640, minHeight: 480)
+        .platformFrame(minWidth: 640, minHeight: 480)
         // Always give the user a way out — a close button in the corner and
         // the standard ⎋ (Escape) shortcut. Onboarding is optional; they can
         // set everything up later from Sources / Settings.

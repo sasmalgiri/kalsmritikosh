@@ -292,10 +292,10 @@ public struct DataLabView: View {
                             .padding(12)
                     }
                 }
-                .frame(minWidth: 460, maxWidth: .infinity, maxHeight: .infinity)
+                .platformFrame(minWidth: 460, maxWidth: .infinity, maxHeight: .infinity)
 
                 sidebar(rec, caps: caps)
-                    .frame(minWidth: 300, idealWidth: 330, maxWidth: 400)
+                    .platformFrame(minWidth: 300, idealWidth: 330, maxWidth: 400)
             }
         }
     }

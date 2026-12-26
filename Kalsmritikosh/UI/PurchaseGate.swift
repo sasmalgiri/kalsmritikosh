@@ -57,7 +57,7 @@ struct PurchaseGate: ViewModifier {
         }
         .sheet(isPresented: Binding(get: { store.paywallRequested != nil }, set: { if !$0 { store.paywallRequested = nil } })) {
             PurchaseScreen(store: store, presentedAsSheet: true)
-                .frame(minWidth: 560, minHeight: 520)
+                .platformFrame(minWidth: 560, minHeight: 520)
         }
         .task { store.start() }
     }

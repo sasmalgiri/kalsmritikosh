@@ -489,7 +489,7 @@ public struct WorkCenterView: View {
                     if showIntro { introCard(def) }
                     stepDetail(run, def)
                 }
-                .frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
+                .platformFrame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
             }
         } else {
             ContentUnavailableView("Unknown workflow",
@@ -1389,7 +1389,7 @@ public struct WorkCenterView: View {
                         .padding(16)
                 }
             }
-            .frame(minWidth: 560, minHeight: 480)
+            .platformFrame(minWidth: 560, minHeight: 480)
         }
     }
 

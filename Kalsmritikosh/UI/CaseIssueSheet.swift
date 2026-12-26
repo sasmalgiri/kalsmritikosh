@@ -107,7 +107,7 @@ struct CaseIssueSheet: View {
             }
         }
         .padding(16)
-        .frame(minWidth: 520)
+        .platformFrame(minWidth: 520)
         .task {
             guard let outputs = appState.caseOutputs else { return }
             do {

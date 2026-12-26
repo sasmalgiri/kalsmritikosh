@@ -93,7 +93,7 @@ struct CustomTypesView: View {
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
-        .frame(minWidth: 760, minHeight: 500)
+        .platformFrame(minWidth: 760, minHeight: 500)
         .task { await load() }
     }
 

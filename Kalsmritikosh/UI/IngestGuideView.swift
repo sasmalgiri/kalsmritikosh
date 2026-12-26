@@ -40,7 +40,7 @@ public struct IngestGuideView: View {
                 }
             }
         }
-        .frame(minWidth: 560, minHeight: 560)
+        .platformFrame(minWidth: 560, minHeight: 560)
     }
 
     private var intro: some View {

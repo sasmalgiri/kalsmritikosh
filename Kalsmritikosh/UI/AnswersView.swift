@@ -167,7 +167,7 @@ private struct AnswerCard: View {
                                     EvidenceCanvasView.ClaimCard(id: $0.id, statement: $0.text, evidenceCount: $0.evidence.count)
                                 })
                             }
-                            .frame(minWidth: 640, minHeight: 460)
+                            .platformFrame(minWidth: 640, minHeight: 460)
                         }
                 }
             }

@@ -82,7 +82,7 @@ struct AgreementView: View {
             }
             .padding(16)
         }
-        .frame(minWidth: 640, minHeight: 520)
+        .platformFrame(minWidth: 640, minHeight: 520)
         // The screen's identifier on its container only: each control keeps its own (as 2ade0bd4 for the scan review).
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("agreement.screen")

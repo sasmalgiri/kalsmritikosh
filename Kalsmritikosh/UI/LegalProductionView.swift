@@ -122,7 +122,7 @@ struct LegalProductionView: View {
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
-        .frame(minWidth: 680, minHeight: 600)
+        .platformFrame(minWidth: 680, minHeight: 600)
         .task { matters = await appState.studioCaseChoices(); if matters.count == 1 { matter = matters[0].id } }
     }
 
@@ -283,7 +283,7 @@ struct LegalHoldsView: View {
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
-        .frame(minWidth: 620, minHeight: 480)
+        .platformFrame(minWidth: 620, minHeight: 480)
         .task { matters = await appState.studioCaseChoices(); if matters.count == 1 { matter = matters[0].id } }
     }
 }

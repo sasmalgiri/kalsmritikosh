@@ -94,7 +94,7 @@ struct ReviewCodingView: View {
             }
         }
         .padding(16)
-        .frame(minWidth: 760, minHeight: 520)
+        .platformFrame(minWidth: 760, minHeight: 520)
         .task {
             docs = await appState.reviewDocuments()
             await reload()

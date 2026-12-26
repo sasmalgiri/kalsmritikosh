@@ -35,7 +35,7 @@ public struct StructuredComparisonView: View {
             picker
                 .frame(minWidth: 260, idealWidth: 300, maxWidth: 380)
             briefPane
-                .frame(minWidth: 380, maxWidth: .infinity)
+                .platformFrame(minWidth: 380, maxWidth: .infinity)
         }
         .navigationTitle("Compare Documents")
         .task { await loadDocuments() }

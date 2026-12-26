@@ -1504,7 +1504,7 @@ private struct JobDocumentationDetail: View {
                 .padding(16)
             }
         }
-        .frame(minWidth: 460, minHeight: 420)
+        .platformFrame(minWidth: 460, minHeight: 420)
     }
 
     @ViewBuilder
@@ -1650,7 +1650,7 @@ struct ScopeReviewSheet: View {
             }
         }
         .padding(20)
-        .frame(minWidth: 560, idealWidth: 640)
+        .platformFrame(minWidth: 560, idealWidth: 640)
     }
 }
 

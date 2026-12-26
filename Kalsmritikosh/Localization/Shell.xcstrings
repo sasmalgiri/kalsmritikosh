@@ -13676,7 +13676,6 @@
     },
     "everyday.settingsLead.case" : {
       "comment" : "Line under the Settings title (case)",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13685,9 +13684,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a case; the rarely needed options are under Advanced."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a case; the rarely needed options are under Advanced."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Who you are and the work you do (Your work), whether answers stay on this device or may use AI online, your backups and your subscription. Nothing here is needed to start a case; the rarely needed options are under Advanced."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -13748,7 +13759,6 @@
     },
     "everyday.settingsLead.claim" : {
       "comment" : "Line under the Settings title (claim)",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13757,9 +13767,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a claim; the rarely needed options are under Advanced."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a claim; the rarely needed options are under Advanced."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Who you are and the work you do (Your work), whether answers stay on this device or may use AI online, your backups and your subscription. Nothing here is needed to start a claim; the rarely needed options are under Advanced."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -13820,7 +13842,6 @@
     },
     "everyday.settingsLead.engagement" : {
       "comment" : "Line under the Settings title (engagement)",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13829,9 +13850,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start an engagement; the rarely needed options are under Advanced."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start an engagement; the rarely needed options are under Advanced."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Who you are and the work you do (Your work), whether answers stay on this device or may use AI online, your backups and your subscription. Nothing here is needed to start an engagement; the rarely needed options are under Advanced."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -13892,7 +13925,6 @@
     },
     "everyday.settingsLead.investigator" : {
       "comment" : "Line under the Settings title (investigator)",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13901,9 +13933,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start an investigation; the rarely needed options are under Advanced."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start an investigation; the rarely needed options are under Advanced."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Who you are and the work you do (Your work), whether answers stay on this device or may use AI online, your backups and your subscription. Nothing here is needed to start an investigation; the rarely needed options are under Advanced."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -13964,7 +14008,6 @@
     },
     "everyday.settingsLead.matter" : {
       "comment" : "Line under the Settings title (matter)",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13973,9 +14016,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a matter; the rarely needed options are under Advanced."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a matter; the rarely needed options are under Advanced."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Who you are and the work you do (Your work), whether answers stay on this device or may use AI online, your backups and your subscription. Nothing here is needed to start a matter; the rarely needed options are under Advanced."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -14036,7 +14091,6 @@
     },
     "everyday.settingsLead.ownFile" : {
       "comment" : "Line under the Settings title (ownFile)",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14045,9 +14099,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a file; the rarely needed options are under Advanced."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a file; the rarely needed options are under Advanced."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Who you are and the work you do (Your work), whether answers stay on this device or may use AI online, your backups and your subscription. Nothing here is needed to start a file; the rarely needed options are under Advanced."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -14108,7 +14174,6 @@
     },
     "everyday.settingsLead.project" : {
       "comment" : "Line under the Settings title (project)",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14117,9 +14182,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a project; the rarely needed options are under Advanced."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a project; the rarely needed options are under Advanced."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Who you are and the work you do (Your work), whether answers stay on this device or may use AI online, your backups and your subscription. Nothing here is needed to start a project; the rarely needed options are under Advanced."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -14180,7 +14257,6 @@
     },
     "everyday.settingsLead.researchCase" : {
       "comment" : "Line under the Settings title (researchCase)",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14189,9 +14265,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a research case; the rarely needed options are under Advanced."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a research case; the rarely needed options are under Advanced."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Who you are and the work you do (Your work), whether answers stay on this device or may use AI online, your backups and your subscription. Nothing here is needed to start a research case; the rarely needed options are under Advanced."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -14252,7 +14340,6 @@
     },
     "everyday.settingsLead.story" : {
       "comment" : "Line under the Settings title (story)",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14261,9 +14348,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a story; the rarely needed options are under Advanced."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a story; the rarely needed options are under Advanced."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Who you are and the work you do (Your work), whether answers stay on this device or may use AI online, your backups and your subscription. Nothing here is needed to start a story; the rarely needed options are under Advanced."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -29736,7 +29835,6 @@
     },
     "language.system" : {
       "comment" : "First option of the display language chooser: follow the Mac's language. The argument is that language's own name.",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -29745,9 +29843,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Same as this Mac (%@)"
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Same as this Mac (%@)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Same as this device (%@)"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -67421,9 +67531,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adds a 2D / 3D switch to the case map. The 2D map stays the default view and is always available. Turn this off to remove the 3D map from this Mac."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Adds a 2D / 3D switch to the case map. The 2D map stays the default view and is always available. Turn this off to remove the 3D map from this Mac."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Adds a 2D / 3D switch to the case map. The 2D map stays the default view and is always available. Turn this off to remove the 3D map from this device."
+                }
+              }
+            }
           }
         },
         "es" : {

@@ -39,7 +39,7 @@ struct AIConflictLookSheet: View {
             }
         }
         .padding(20)
-        .frame(minWidth: 460, maxWidth: 560)
+        .platformFrame(minWidth: 460, maxWidth: 560)
     }
 
     @ViewBuilder private var estimateLines: some View {

@@ -192,7 +192,7 @@ struct CaseProcedurePanel: View {
             .formStyle(.grouped)
             HStack { Spacer(); Button(CaseContextText.text("procedure.done", "Done")) { done() }.keyboardShortcut(.defaultAction) }.padding(20)
         }
-        .frame(minWidth: 640, idealWidth: 720, minHeight: 640, idealHeight: 760)
+        .platformFrame(minWidth: 640, idealWidth: 720, minHeight: 640, idealHeight: 760)
         .task {
             if let startingResponsible { responsible = startingResponsible } else if responsible.isEmpty {
                 var owner: String?

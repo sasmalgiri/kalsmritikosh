@@ -133,7 +133,7 @@ struct NotesImportView: View {
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
-        .frame(minWidth: 560, minHeight: 320)
+        .platformFrame(minWidth: 560, minHeight: 320)
     }
 
     private func run() async {

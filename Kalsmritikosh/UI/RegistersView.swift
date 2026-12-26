@@ -259,7 +259,7 @@ struct RegisterRecordEditor: View {
                 .frame(maxWidth: 620, alignment: .leading)
             }
         }
-        .frame(minWidth: 560, minHeight: 560)
+        .platformFrame(minWidth: 560, minHeight: 560)
         .task {
             if let existing { draft = existing.fieldValues[1] ?? [:] }
             await loadHistory()

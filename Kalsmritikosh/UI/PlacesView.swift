@@ -126,7 +126,7 @@ struct PlacesView: View {
                         }
                     }
                 }
-                .frame(minWidth: 320)
+                .platformFrame(minWidth: 320)
                 VStack(alignment: .leading) {
                     Text("Places named in documents (\(places.count))").font(.headline)
                     List(places) { p in
@@ -144,7 +144,7 @@ struct PlacesView: View {
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
-        .frame(minWidth: 720, minHeight: 500)
+        .platformFrame(minWidth: 720, minHeight: 500)
         .sheet(item: $openTarget) { target in CitationSourceSheet(target: target) { openTarget = nil } }
         .sheet(item: $openedPassage) { opened in CitedPassageSheet(opened: opened) { openedPassage = nil } }
         .task {

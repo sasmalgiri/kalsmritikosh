@@ -84,7 +84,7 @@ struct WatchlistView: View {
                 .fixedSize(horizontal: false, vertical: true)
             HSplitView {
                 editor.frame(minWidth: 280)
-                results.frame(minWidth: 380, minHeight: 320)
+                results.platformFrame(minWidth: 380, minHeight: 320)
             }
             HStack {
                 if let status { Text(status).font(.caption).foregroundStyle(.secondary) }
@@ -94,7 +94,7 @@ struct WatchlistView: View {
             }
         }
         .padding(16)
-        .frame(minWidth: 780, minHeight: 520)
+        .platformFrame(minWidth: 780, minHeight: 520)
         .task {
             lists = (try? await appState.watchlists?.all()) ?? []
             cases = await appState.studioCaseChoices()
@@ -122,7 +122,7 @@ struct WatchlistView: View {
         .sheet(item: $openedPassage) { opened in CitedPassageSheet(opened: opened) { openedPassage = nil } }
         .sheet(item: $openSource) { target in
             CitationSourceSheet(target: target) { openSource = nil }
-                .frame(minWidth: 720, minHeight: 520)
+                .platformFrame(minWidth: 720, minHeight: 520)
         }
     }
 
@@ -316,6 +316,6 @@ private struct ScreeningImportSheet: View {
             }
         }
         .padding(16)
-        .frame(minWidth: 420)
+        .platformFrame(minWidth: 420)
     }
 }

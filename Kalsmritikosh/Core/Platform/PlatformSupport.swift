@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import SwiftUI
 import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
@@ -180,6 +181,24 @@ enum PlatformInput {
         NSEvent.modifierFlags.contains(.command)
         #else
         false
+        #endif
+    }
+}
+
+// MARK: - Window-sized frames
+
+extension View {
+    /// The Mac's window and sheet sizes, unchanged on the Mac. On iPhone and iPad the screen sets the size, so the
+    /// minimum and ideal sizes are dropped (a 1,040-point minimum would push content off an iPhone); maximums are kept.
+    @ViewBuilder
+    func platformFrame(minWidth: CGFloat? = nil, idealWidth: CGFloat? = nil, maxWidth: CGFloat? = nil,
+                       minHeight: CGFloat? = nil, idealHeight: CGFloat? = nil, maxHeight: CGFloat? = nil,
+                       alignment: Alignment = .center) -> some View {
+        #if os(macOS)
+        frame(minWidth: minWidth, idealWidth: idealWidth, maxWidth: maxWidth,
+              minHeight: minHeight, idealHeight: idealHeight, maxHeight: maxHeight, alignment: alignment)
+        #else
+        frame(maxWidth: maxWidth, maxHeight: maxHeight, alignment: alignment)
         #endif
     }
 }

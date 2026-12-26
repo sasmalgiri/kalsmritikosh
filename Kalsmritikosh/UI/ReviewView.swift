@@ -66,7 +66,7 @@ public struct ReviewView: View {
                 PinnedSourceView(objectID: v.objectID, quote: v.quote)   // S14 (SRC-01) — the read version, checked
                 HStack { Spacer(); Button("Done") { viewingSource = nil }.keyboardShortcut(.defaultAction) }.padding(10)
             }
-            .frame(minWidth: 720, minHeight: 520)
+            .platformFrame(minWidth: 720, minHeight: 520)
         }
     }
 

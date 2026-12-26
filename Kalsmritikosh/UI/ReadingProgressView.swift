@@ -168,7 +168,7 @@ struct ReadingProgressView: View {
             }
             .padding(10)
         }
-        .frame(minWidth: 900, minHeight: 640)
+        .platformFrame(minWidth: 900, minHeight: 640)
         .environment(appState)
     }
 

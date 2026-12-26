@@ -98,3 +98,6 @@ To fix next:
    Check the bundled model on iOS, or vector search will be missing.
 6. **A Picker with an empty selection** on the welcome sheet ("the selection "" is invalid").
 
+- **Mac wording, plural strings.** These 5 strings have plural forms. The String Catalog cannot vary a plural fallback
+  by device, so on iOS they still say "Mac" and need a code-side fix: the `%lld … this Mac` strings restored by the
+  device-variation pass of 2026-12-26.

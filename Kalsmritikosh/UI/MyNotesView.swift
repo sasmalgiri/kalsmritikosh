@@ -47,9 +47,9 @@ struct MyNotesView: View {
     var body: some View {
         HSplitView {
             sidebar.frame(minWidth: 200, idealWidth: 240, maxWidth: 320)
-            editor.frame(minWidth: 380)
+            editor.platformFrame(minWidth: 380)
         }
-        .frame(minWidth: 680, minHeight: 440)
+        .platformFrame(minWidth: 680, minHeight: 440)
         .task { reload() }
         .onDisappear { saveIfNeeded() }
     }

@@ -327,7 +327,7 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
             Divider()
             footer
         }
-        .frame(minWidth: 820, idealWidth: 920, minHeight: 640, idealHeight: 780)
+        .platformFrame(minWidth: 820, idealWidth: 920, minHeight: 640, idealHeight: 780)
         .task { await load() }
         .sheet(item: $issueRequest) { request in
             CaseIssueSheet(request: request, caseID: caseID, onIssue: { choice in issueRequest = nil; issue(choice) },

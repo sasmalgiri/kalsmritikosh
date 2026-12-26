@@ -105,7 +105,7 @@ struct DevonthinkImportView: View {
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
-        .frame(minWidth: 580, minHeight: 340)
+        .platformFrame(minWidth: 580, minHeight: 340)
     }
 
     private func choose() {

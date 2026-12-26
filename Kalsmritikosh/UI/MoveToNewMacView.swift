@@ -92,7 +92,7 @@ struct MoveToNewMacView: View {
             }
         }
         .padding(20)
-        .frame(minWidth: 560, idealWidth: 600, minHeight: 440)
+        .platformFrame(minWidth: 560, idealWidth: 600, minHeight: 440)
     }
 
     // MARK: - Step 1 — verified backup

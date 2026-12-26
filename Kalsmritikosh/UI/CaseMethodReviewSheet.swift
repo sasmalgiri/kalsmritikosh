@@ -93,7 +93,7 @@ struct CaseMethodReviewSheet: View {
             }
         }
         .padding(20)
-        .frame(minWidth: 560, idealWidth: 640, minHeight: 420)
+        .platformFrame(minWidth: 560, idealWidth: 640, minHeight: 420)
         .task {
             question = target.question ?? ""
             await load()

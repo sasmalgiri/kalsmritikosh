@@ -304,7 +304,7 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
                 Text("No recorded events yet; each change you make is listed here.").font(.caption).foregroundStyle(.secondary)
             }
         }
-        .padding(14).frame(minWidth: 320, alignment: .leading)
+        .padding(14).platformFrame(minWidth: 320, alignment: .leading)
     }
 
     private func stepper(_ m: M) -> some View {

@@ -928,7 +928,7 @@ public struct CaseFileView: View {
                     AskView(caseScope: AskCaseScope(caseID: s.caseHeader.id, workspaceID: s.caseHeader.workspaceID, title: s.caseHeader.title),
                             onDraftChange: { askDraft = $0 })
                 }
-                .frame(minWidth: 880, idealWidth: 980, minHeight: 640, idealHeight: 760)
+                .platformFrame(minWidth: 880, idealWidth: 980, minHeight: 640, idealHeight: 760)
                 // GUI walk 2026-12-15: the case's permission sheet (and the other permission sheets) over this panel — the
                 // window root cannot show a sheet while this one is up, so the question would wait for an answer forever.
                 .modifier(ConsentSheets(nested: true))
@@ -3328,7 +3328,7 @@ struct CaseReportPreviewSheet: View {
                     .background(.background)
                 }
             }
-            .frame(minWidth: 620, minHeight: 560)
+            .platformFrame(minWidth: 620, minHeight: 560)
             .accessibilityLabel("Report preview")
             HStack {
                 Spacer()
@@ -3462,7 +3462,7 @@ struct CaseOutputsRow: View {
                     Divider()
                     LegalProductionView()
                 }
-                .frame(minWidth: 820, minHeight: 620)
+                .platformFrame(minWidth: 820, minHeight: 620)
             }
             .sheet(item: $showingSlice) { slice in
                 PersonaSliceSheet(caseID: model.caseID, slice: slice) { showingSlice = nil }.environment(appState)

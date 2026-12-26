@@ -252,7 +252,7 @@ public struct ComplianceBoardView: View {
                     .disabled(reviewerName.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
-        .padding(18).frame(minWidth: 520)
+        .padding(18).platformFrame(minWidth: 520)
     }
 
     private func saveReview(_ target: SOPRecord) async {
@@ -327,7 +327,7 @@ public struct ComplianceBoardView: View {
                     .frame(maxWidth: .infinity, alignment: .leading).padding(18)
             }
         }
-        .frame(minWidth: 720, minHeight: 560)
+        .platformFrame(minWidth: 720, minHeight: 560)
     }
     private func copyHandbook() {
         #if os(macOS)

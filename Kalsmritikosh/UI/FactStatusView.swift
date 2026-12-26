@@ -488,7 +488,7 @@ private struct EvidenceSheet: View {
                 }
             }
         }
-        .frame(minWidth: 520, minHeight: 420)
+        .platformFrame(minWidth: 520, minHeight: 420)
         .task {
             var loaded: [KnowledgeObject] = []
             var withheld = 0
@@ -606,7 +606,7 @@ private struct ReviewSheet: View {
                 }
             }
         }
-        .frame(minWidth: 480, minHeight: 400)
+        .platformFrame(minWidth: 480, minHeight: 400)
         .task {
             guard let contradiction, let repo = appState.objects else { return }
             let ids = Set([contradiction.evidenceA, contradiction.evidenceB].compactMap { $0 })
@@ -619,7 +619,7 @@ private struct ReviewSheet: View {
                 PinnedSourceView(objectID: v.objectID, quote: v.quote)
                 HStack { Spacer(); Button("Done") { viewingSource = nil }.keyboardShortcut(.defaultAction) }.padding(10)
             }
-            .frame(minWidth: 720, minHeight: 520)
+            .platformFrame(minWidth: 720, minHeight: 520)
         }
     }
 

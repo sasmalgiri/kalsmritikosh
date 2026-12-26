@@ -220,7 +220,7 @@ struct ToolHubView: View {
                         .tag(Optional(tool))
                 }
             }
-            .frame(minWidth: 820, minHeight: 600)
+            .platformFrame(minWidth: 820, minHeight: 600)
             .onAppear { if selection == nil { selection = tools.first } }
         }
     }
