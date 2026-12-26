@@ -22,6 +22,10 @@ import UIKit
 public struct AskView: View {
     @Environment(AppState.self) private var appState
     @State private var question: String = ""
+    #if !os(macOS)
+    /// iPhone/iPad: the paperclip opens the system's file picker.
+    @State private var pickingAttachments = false
+    #endif
     /// Minimum-touch: the input is focused on appear and after each send /
     /// new conversation, so the flow is simply type → Enter → answer with no
     /// click into the field first.
@@ -430,6 +434,12 @@ public struct AskView: View {
             .buttonStyle(.borderless)
             .foregroundStyle(.secondary)
             .accessibilityLabel("Attach files")
+            #if !os(macOS)
+            .fileImporter(isPresented: $pickingAttachments, allowedContentTypes: SourceType.attachableContentTypes,
+                          allowsMultipleSelection: true) { result in
+                if case .success(let urls) = result, !urls.isEmpty { attach(urls, scoped: true) }
+            }
+            #endif
             .help("Attach files — they are added to your documents and can be searched and quoted in this and every later question.")
             .disabled(appState.ingest == nil)
             .guidance(GuidanceTip("Attach files",
@@ -557,6 +567,10 @@ public struct AskView: View {
     /// is the evidence-gated equivalent of a chat "attach": nothing rides
     /// along with a single message — attached content joins the archive.
     private func attachFiles() {
+        #if !os(macOS)
+        guard PurchaseCenter.shared.allowPaidAction("attach documents", importing: true) else { return }   // N4
+        pickingAttachments = true   // the system's file picker (Files, iCloud Drive…), handled on the paperclip button
+        #endif
         #if canImport(AppKit)
         let panel = NSOpenPanel()
         panel.canChooseFiles = true
@@ -568,10 +582,20 @@ public struct AskView: View {
         panel.message = String(localized: "Attach a document, spreadsheet, email, image, recording or video — it is added to your private documents and can be quoted.", bundle: L10n.bundle)
         guard PurchaseCenter.shared.allowPaidAction("attach documents", importing: true) else { return }   // N4
         guard panel.runModal() == .OK else { return }
-        for url in panel.urls {
+        attach(panel.urls, scoped: false)
+        #endif
+    }
+
+    /// Reads each attached file now (custody + searchable text; structure and vectors follow in the background) — the
+    /// Mac's panel and the iPhone/iPad file picker both end here. `scoped`: picked in Files (iOS), read under its access.
+    private func attach(_ urls: [URL], scoped: Bool) {
+        for url in urls {
             let attachment = AskAttachment(url: url, state: .ingesting)
             attachments.append(attachment)
             Task {
+                // iPhone/iPad: a file picked in Files is read under its scoped access, released when done.
+                let accessing = scoped && url.startAccessingSecurityScopedResource()
+                defer { if accessing { url.stopAccessingSecurityScopedResource() } }
                 do {
                     guard let ingest = appState.ingest else {
                         throw CocoaError(.featureUnsupported)
@@ -592,7 +616,6 @@ public struct AskView: View {
                 }
             }
         }
-        #endif
     }
 
     // MARK: - Turn bubbles
