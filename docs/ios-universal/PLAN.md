@@ -69,3 +69,32 @@ Mac acceptance walk are rerun before the branch joins a release.
 - **⌘-click multi-select on the case map** (Arrange, Pin, Unpin): iOS has no global key state, so iOS needs a touch
   control for choosing several cards.
 
+## P2 — first run on iPad (2026-12-26, iPad Pro 13-inch simulator)
+
+**It runs.** The agreement, the welcome sheet, Home and the sidebar all appear, and the sample archive loads with its
+banner and the 13-step tutorial. No crash. The run ended only when the interaction session was stopped from outside
+(SIGTERM).
+
+To fix next:
+
+1. **Layout.**
+   - The welcome sheet's buttons and bullets are cut off ("Try a sa…", lines ending in "…").
+   - The profession grid sits in a very short scroll area.
+   - The tutorial column pushes the sidebar off the left edge.
+   - The Home work cards are cut off at the right.
+   - The agreement's switch and "Agree and continue" are squeezed at the far right.
+   - Remove the Mac minimum window size (`frame(minWidth: 1040, minHeight: 640)`) on iOS, and adapt the sidebar to
+     iPad and iPhone.
+2. **Mac wording on iOS:**
+   - "on this Mac", "Recordings are transcribed on this Mac", "Help is one keystroke away (⌘?)", "this Mac's region
+     setting", "Open Evidence ▸ Sources and add a folder".
+   - The sidebar shows ⌘1…⌘9.
+   - Use a device-neutral word ("this device"), or the platform's own word.
+3. **Mac-only first-run page.** "What this Mac can do" (memory, the on-device model, Apple silicon) reads the host's
+   memory and speaks of the Mac. On iOS it must describe the device, or be left out.
+4. **Mac features offered on iOS:** the DEVONthink import and Spotlight options in "Your work". Hide them on iOS until
+   they are ported.
+5. **Embeddings on iOS.** The log shows "Embedding provider provider.local.coreml.embedder … failed (no usable vectors)".
+   Check the bundled model on iOS, or vector search will be missing.
+6. **A Picker with an empty selection** on the welcome sheet ("the selection "" is invalid").
+
