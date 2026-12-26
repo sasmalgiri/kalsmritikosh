@@ -123,7 +123,7 @@ public struct SearchView: View {
                 }
             }
             .padding(14)
-            .frame(minWidth: 280, idealWidth: 340)
+            .platformFrame(minWidth: 280, idealWidth: 340)
 
             VStack(alignment: .leading, spacing: 6) {
                 if batchResults.isEmpty {

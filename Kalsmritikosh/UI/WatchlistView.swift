@@ -83,7 +83,7 @@ struct WatchlistView: View {
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HSplitView {
-                editor.frame(minWidth: 280)
+                editor.platformFrame(minWidth: 280)
                 results.platformFrame(minWidth: 380, minHeight: 320)
             }
             HStack {

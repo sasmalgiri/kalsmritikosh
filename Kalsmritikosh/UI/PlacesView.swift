@@ -138,7 +138,7 @@ struct PlacesView: View {
                         }
                     }
                 }
-                .frame(minWidth: 280)
+                .platformFrame(minWidth: 280)
             }
             .overlay { if loading { ProgressView("Reading photo locations…") } }
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }

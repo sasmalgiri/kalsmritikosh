@@ -33,7 +33,7 @@ public struct StructuredComparisonView: View {
     public var body: some View {
         HSplitView {
             picker
-                .frame(minWidth: 260, idealWidth: 300, maxWidth: 380)
+                .platformFrame(minWidth: 260, idealWidth: 300, maxWidth: 380)
             briefPane
                 .platformFrame(minWidth: 380, maxWidth: .infinity)
         }

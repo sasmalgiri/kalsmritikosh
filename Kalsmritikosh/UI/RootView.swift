@@ -615,11 +615,7 @@ public struct RootView: View {
                 let mainWidth = stacked ? geo.size.width : max(0, geo.size.width - (tutorial ? panel + 1 : 0))
                 let mainHeight = stacked ? (geo.size.height * 0.6).rounded() : geo.size.height
                 (stacked ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))) {
-                    VStack(spacing: 0) {
-                        // §1.1 — the sample ledger announces itself on every screen.
-                        if SampleArchiveMode.isActive { SampleArchiveBanner() }
-                        main
-                    }
+                    bannerAndMain
                     .frame(width: mainWidth, height: mainHeight)
                     .clipped()
                     // §6.2 — the replayable tutorial is a column beside the sample case (UI run j: as an
@@ -677,6 +673,22 @@ public struct RootView: View {
         .platformFrame(minWidth: 820, minHeight: 520)
     }
 
+    /// §1.1 — the sample ledger announces itself on every screen.
+    @ViewBuilder
+    private var bannerAndMain: some View {
+        #if os(macOS)
+        VStack(spacing: 0) {
+            if SampleArchiveMode.isActive { SampleArchiveBanner() }
+            main
+        }
+        #else
+        // iPhone/iPad: the banner is inside each column (SampleBannerInColumn), never stacked above the split view —
+        // stacked, the collapsed split view's push re-adjusted its insets without end and Search, Evidence, Cases and
+        // Outputs froze; an inset on the whole split view was drawn over the navigation bar or the screens (2026-12-27).
+        main
+        #endif
+    }
+
     /// Whether a width is a phone's (compact): never on the Mac.
     static func isPhoneWidth(_ width: CGFloat) -> Bool {
         #if os(macOS)
@@ -694,6 +706,7 @@ public struct RootView: View {
             // sidebar starts where AppKit's content layout starts, like the detail stack.
             sidebar
                 .modifier(BelowWindowToolbar())
+                .modifier(SampleBannerInColumn())
         } detail: {
             // FLOATING-SIDEBAR FIX — below ~1040pt the split view FLOATS the
             // sidebar as an overlay whose invisible scrim swallows clicks on the
@@ -704,6 +717,10 @@ public struct RootView: View {
             // unpinned Outputs reported its narrow-probe height, the window held 1,909 pt on a 956 pt screen and Outputs'
             // header and tabs were drawn under the toolbar.
             ViewportPinned { detailStack }
+                #if os(macOS)
+                // The Mac's floating-sidebar fix (above). On iPhone and iPad the split view collapses and shows its own
+                // columns; flipping the visibility on every width change while a screen slid in re-laid the whole view
+                // out without end (2026-12-27).
                 .onGeometryChange(for: CGFloat.self) { proxy in proxy.size.width } action: { width in
                     if width < 760, columnVisibility != .detailOnly {
                         columnVisibility = .detailOnly
@@ -711,7 +728,9 @@ public struct RootView: View {
                         columnVisibility = .all
                     }
                 }
+                #endif
                 .background(Theme.background)   // app theme (owner 2026-12-20): the window is the theme's cream
+                .modifier(SampleBannerInColumn())
         }
         .navigationSplitViewStyle(.balanced)
         .tint(Theme.brand)
@@ -1635,9 +1654,16 @@ struct ViewportPinned<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
+        #if os(macOS)
         GeometryReader { g in
             content().frame(width: g.size.width, height: g.size.height, alignment: .topLeading)
         }
+        #else
+        // iPhone and iPad: the navigation stack sizes the screen itself (the pinning above is the Mac's answer to a
+        // macOS 26 split-view sizing bug). Pinned here, a screen taller than a phone — text that may not shrink — fought
+        // the fixed height and the slide-in's layout never settled (2026-12-27).
+        content().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        #endif
     }
 }
 
@@ -1941,13 +1967,30 @@ private struct CommandPaletteView: View {
 // MARK: - Persona picker (first-run "choose your focus")
 
 /// §1.1 — the persistent strip shown while the app runs on the sample ledger.
+/// iPhone/iPad: the sample banner at the top of a split-view column, below its navigation bar, so the column's own
+/// content makes room for it. On the Mac it sits above the split view (RootView.bannerAndMain) and this does nothing.
+struct SampleBannerInColumn: ViewModifier {
+    func body(content: Content) -> some View {
+        #if os(macOS)
+        content
+        #else
+        if SampleArchiveMode.isActive {
+            content.safeAreaInset(edge: .top, spacing: 0) { SampleArchiveBanner() }
+        } else {
+            content
+        }
+        #endif
+    }
+}
+
 struct SampleArchiveBanner: View {
     #if os(macOS)
     private let compact = false
     #else
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    /// iPhone: one short line, so the banner does not take a fifth of the screen.
-    private var compact: Bool { sizeClass == .compact }
+    /// iPhone: one short line, so the banner does not take a fifth of the screen. Decided by the device, never by the
+    /// size class: the banner sits above the split view, and following a size class that flips while a screen slides in
+    /// changed its height mid-layout and the layout never settled (2026-12-27).
+    private var compact: Bool { PlatformDevice.isPhone }
     #endif
 
     var body: some View {

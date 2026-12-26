@@ -161,7 +161,7 @@ struct EvidenceAreaView: View {
                         }
                         .controlSize(.small)
                     }
-                    Picker("Section", selection: Binding(get: { current }, set: { pick($0) })) {
+                    Picker("Section", selection: Binding(get: { current }, set: { new in guard new != current else { return }; pick(new) })) {   // only a real change (iOS writes back)
                         ForEach(EvidenceSection.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
@@ -216,7 +216,7 @@ struct OutputsAreaView: View {
                 AreaHeaderRow {
                     Text("Outputs").font(.title2.bold())
                     Spacer()
-                    Picker("Section", selection: Binding(get: { current }, set: { pick($0) })) {
+                    Picker("Section", selection: Binding(get: { current }, set: { new in guard new != current else { return }; pick(new) })) {   // only a real change (iOS writes back)
                         ForEach(OutputsSection.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
@@ -280,29 +280,31 @@ struct SearchAreaView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
-                AreaHeaderRow {
+                #if os(macOS)
+                HStack(spacing: 12) {
                     Text("Search").font(.title2.bold())
-                    Picker("Mode", selection: Binding(get: { mode }, set: { onNavigate($0 == .ask ? .ask : .search) })) {
-                        ForEach(SearchMode.allCases) { Text($0.title).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .fixedSize()
-                    .accessibilityIdentifier("nav.search.mode")
+                    modePicker.fixedSize()
                     Spacer()
-                    if let facts = context.facts, state.activeCase != nil {
-                        Picker("Look in", selection: Binding(get: { state.scope.caseID != nil }, set: { $0 ? state.narrow() : state.widen() })) {
-                            Text("This case").tag(true)
-                            Text("Whole library").tag(false)
-                        }
-                        .pickerStyle(.segmented)
-                        .fixedSize()
-                        .help("“This case” looks only in “\(facts.title)”. “Whole library” looks in every document you added.")
-                        .accessibilityIdentifier("nav.search.scope")
+                    if context.facts != nil, state.activeCase != nil {
+                        scopePicker.fixedSize()
                     } else {
                         Label("Whole library", systemImage: "books.vertical").font(.caption).foregroundStyle(.secondary)
                     }
                 }
+                #else
+                // iPhone and iPad: the title and Find/Ask on one row, where to look on the next (a title and two segmented
+                // choices that may not shrink do not fit across a phone — that layout never settled, 2026-12-27).
+                HStack(spacing: 12) {
+                    Text("Search").font(.title2.bold())
+                    Spacer(minLength: 8)
+                    modePicker
+                }
+                if context.facts != nil, state.activeCase != nil {
+                    scopePicker
+                } else {
+                    Label("Whole library", systemImage: "books.vertical").font(.caption).foregroundStyle(.secondary)
+                }
+                #endif
                 Text(detailLine)
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("nav.search.detail")
@@ -320,6 +322,32 @@ struct SearchAreaView: View {
         .onChange(of: appState.pendingSearchQuery) { _, _ in takePendingQuery() }
         .onChange(of: appState.pendingSearchHandoff) { _, _ in takePendingQuery() }
         .onChange(of: appState.pendingAskQuestion) { _, _ in takePendingQuery() }
+    }
+
+    /// Find words or Ask a question.
+    private var modePicker: some View {
+        Picker("Mode", selection: Binding(get: { mode }, set: { new in guard new != mode else { return }; onNavigate(new == .ask ? .ask : .search) })) {
+            ForEach(SearchMode.allCases) { Text($0.title).tag($0) }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .accessibilityIdentifier("nav.search.mode")
+    }
+
+    /// This case or the whole library (shown while a case is open).
+    private var scopePicker: some View {
+        Picker("Look in", selection: Binding(get: { state.scope.caseID != nil }, set: { inCase in
+            // Only a real change: iOS's segmented control can write its current value back while it is set up, and
+            // re-running narrow()/widen() then re-rendered the picker without end (2026-12-27).
+            guard inCase != (state.scope.caseID != nil) else { return }
+            if inCase { state.narrow() } else { state.widen() }
+        })) {
+            Text("This case").tag(true)
+            Text("Whole library").tag(false)
+        }
+        .pickerStyle(.segmented)
+        .help("“This case” looks only in “\(context.facts?.title ?? "")”. “Whole library” looks in every document you added.")
+        .accessibilityIdentifier("nav.search.scope")
     }
 
     /// The scope used: the case scope stays the case scope (held or loading); the library only when no case is open or
@@ -502,7 +530,7 @@ struct MergedScreenView: View {
                 AreaHeaderRow {
                     Text(title).font(.title2.bold())
                     Spacer()
-                    Picker("Part", selection: Binding(get: { part }, set: { onNavigate($0) })) {
+                    Picker("Part", selection: Binding(get: { part }, set: { new in guard new != part else { return }; onNavigate(new) })) {   // only a real change (iOS writes back)
                         ForEach(screen.parts) { Text(MergedScreen.partTitle($0)).tag($0) }
                     }
                     .pickerStyle(.segmented)
@@ -726,25 +754,20 @@ struct PackGatedScreen<Content: View>: View {
     }
 }
 
-/// An area's title row (Evidence, Outputs, Search…): one row on the Mac and iPad, as before; on an iPhone the title and
-/// its choices are stacked — a title and two segmented choices do not fit across a phone.
+/// An area's title row (Evidence, Outputs, Search…): one row, as on the Mac. On iPhone and iPad the row scrolls
+/// sideways when it is wider than the screen (a phone cannot hold a title and two segmented choices side by side).
+/// Two earlier iOS variants — stacked by size class, then a custom wrapping layout — looped while a screen slid in
+/// (2026-12-27); a plain row in a horizontal scroll view is the platform's own stable pattern.
 struct AreaHeaderRow<Content: View>: View {
     @ViewBuilder let content: () -> Content
-    #if !os(macOS)
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    #endif
 
     var body: some View {
         #if os(macOS)
         HStack(spacing: 12) { content() }
         #else
-        if sizeClass == .compact {
-            VStack(alignment: .leading, spacing: 8) { content() }
-                .fixedSize(horizontal: false, vertical: true)   // its own height only: a Spacer inside takes no screen
-        } else {
+        ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) { content() }
         }
         #endif
     }
 }
-

@@ -78,7 +78,7 @@ struct EmailAuthenticityView: View {
             }
             HSplitView {
                 List(emails, id: \.id, selection: $selected) { e in Text(e.name).font(.caption) }
-                    .frame(minWidth: 220)
+                    .platformFrame(minWidth: 220)
                     .onChange(of: selected) { _, id in Task { await analyze(id) } }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 8) {

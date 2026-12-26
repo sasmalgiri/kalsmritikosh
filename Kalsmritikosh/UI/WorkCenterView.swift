@@ -483,7 +483,7 @@ public struct WorkCenterView: View {
         if let def = WCCatalog.definition(for: run) {
             HSplitView {
                 stepRail(run, def)
-                    .frame(minWidth: 250, idealWidth: 290, maxWidth: 350)
+                    .platformFrame(minWidth: 250, idealWidth: 290, maxWidth: 350)
                 VStack(alignment: .leading, spacing: 0) {
                     revisionBanner(run, def)
                     if showIntro { introCard(def) }

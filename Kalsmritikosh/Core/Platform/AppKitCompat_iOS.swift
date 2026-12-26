@@ -242,11 +242,19 @@ extension PickerStyle where Self == InlinePickerStyle {
 
 // MARK: - Split view
 
-/// The Mac's resizable side-by-side split; a plain side-by-side stack on iOS.
+/// The Mac's resizable side-by-side split: side by side on iPad; on iPhone the panes are stacked (two panes with their
+/// own minimum widths cannot sit beside each other on a phone, and that unsatisfiable layout never settled while a
+/// screen slid in, 2026-12-27). Decided by the device, which never changes during a layout.
 struct HSplitView<Content: View>: View {
     private let content: Content
     init(@ViewBuilder content: () -> Content) { self.content = content() }
-    var body: some View { HStack(spacing: 0) { content } }
+    var body: some View {
+        if PlatformDevice.isPhone {
+            VStack(spacing: 0) { content }
+        } else {
+            HStack(spacing: 0) { content }
+        }
+    }
 }
 
 /// The Mac's resizable top-and-bottom split; a plain stack on iOS.

@@ -67,6 +67,15 @@ enum PlatformImageCodec {
 }
 
 enum PlatformDevice {
+    /// True on an iPhone (fixed for the life of the app — unlike a size class, it never changes during a layout).
+    @MainActor static var isPhone: Bool {
+        #if os(macOS)
+        false
+        #else
+        UIDevice.current.userInterfaceIdiom == .phone
+        #endif
+    }
+
     /// A name for this device in packages and receipts: the Mac's own name (as before); on iPhone and iPad the device
     /// kind, because iOS gives apps the person's device name only with a special entitlement.
     nonisolated static var name: String {

@@ -84,7 +84,7 @@ public struct NotebookView: View {
                 .listStyle(.sidebar)
             }
         }
-        .frame(minWidth: 280, idealWidth: 320)
+        .platformFrame(minWidth: 280, idealWidth: 320)
         .onChange(of: selectedID) { _, newValue in
             Task { await loadDetail(id: newValue) }
         }

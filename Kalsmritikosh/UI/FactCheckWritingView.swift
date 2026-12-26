@@ -66,7 +66,7 @@ struct FactCheckWritingView: View {
                     }
                     .padding(8)
                 }
-                .frame(minWidth: 280)
+                .platformFrame(minWidth: 280)
             }
             HStack {
                 let s = checks.filter { $0.verdict == .supported }.count

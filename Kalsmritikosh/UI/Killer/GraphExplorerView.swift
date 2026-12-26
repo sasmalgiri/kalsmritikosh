@@ -35,7 +35,7 @@ public struct GraphExplorerView: View {
                 }
                 .buttonStyle(.plain)
             }
-            .frame(minWidth: 240, maxWidth: 320)
+            .platformFrame(minWidth: 240, maxWidth: 320)
             Divider()
             VStack {
                 if edges.isEmpty {

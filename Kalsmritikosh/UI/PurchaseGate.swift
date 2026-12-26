@@ -70,9 +70,9 @@ struct PurchaseGate: ViewModifier {
     #if os(macOS)
     private let compactStrip = false
     #else
-    @Environment(\.horizontalSizeClass) private var stripSizeClass
-    /// iPhone: the strip keeps to two short lines (the full sentence is in the plans sheet).
-    private var compactStrip: Bool { stripSizeClass == .compact }
+    /// iPhone: the strip keeps to two short lines (the full sentence is in the plans sheet). By device, never by size
+    /// class (see SampleArchiveBanner).
+    private var compactStrip: Bool { PlatformDevice.isPhone }
     #endif
 
     private var gatesWholeWindow: Bool {

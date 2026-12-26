@@ -28,7 +28,7 @@ struct OrganiseView: View {
 
     var body: some View {
         HSplitView {
-            tree.frame(minWidth: 220, idealWidth: 260, maxWidth: 340)
+            tree.platformFrame(minWidth: 220, idealWidth: 260, maxWidth: 340)
             VStack(spacing: 0) {
                 documents
                 if ProductModuleFlags.isEnabled(.filingSuggestions), let doc = selectedDocument {
