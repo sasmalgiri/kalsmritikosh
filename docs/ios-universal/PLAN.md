@@ -139,7 +139,15 @@ Fixed:
 Verified on the iPhone simulator: the bundled ProjectDelta folder is read ("Auto-reingest … kicking off bulk ingest" →
 "pass complete" → 3 topics).
 
-Next in P3:
-- Choose files and folders from Files and iCloud Drive (a document picker for "Add Folder…" and "Add documents…").
-- Camera scan and recordings, borrowed from the iPhone app.
+Done in P3 (2026-12-26):
+- **Choosing documents.** The sidebar's Add Folder/Add Files, Evidence ▸ Sources and the first-run folder already use
+  SwiftUI's `fileImporter`, which works on iOS (Files, iCloud Drive and other providers). The case's
+  "Add documents…" now opens it on iOS too: files or folders, several at once, through the same add as the Mac.
+- **Scan document.** On iPhone/iPad the case's actions add "Scan document": VisionKit's document camera. The pages
+  become one PDF (all pages or nothing), then join the case through the same add. iOS camera permission text, iOS
+  builds only.
+
+Still to do in P3:
+- Recordings (consented interviews) from the iPhone app's recorder.
+- Files opened in or shared to the app from other apps.
 

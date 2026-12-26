@@ -11,6 +11,7 @@
 
 import SwiftUI
 import PDFKit
+import UniformTypeIdentifiers
 import os
 
 @MainActor @Observable
@@ -705,6 +706,10 @@ public struct CaseFileView: View {
     @Environment(AppState.self) private var appState
     @State private var model: CaseFileModel
     @State private var returnSource: CitationOpenTarget?
+    #if !os(macOS)
+    /// iPhone and iPad: "Add documents…" opens the system's file picker (Files, iCloud Drive and other providers).
+    @State private var pickingDocuments = false
+    #endif
     @State private var returnPassage: OpenedSource?
     /// M5 — the "Search case evidence" panel (this case's documents only).
     @State private var searchingEvidence = false
@@ -959,10 +964,28 @@ public struct CaseFileView: View {
     private func primaryActions(iconOnly: Bool) -> some View {
         HStack(spacing: 8) {
             // Ease fixes B — files straight into this case, in one step, through the intake contracts.
-            Button { model.addDocuments(appState) } label: { Label("Add documents…", systemImage: "doc.badge.plus") }
+            Button {
+                #if os(macOS)
+                model.addDocuments(appState)
+                #else
+                pickingDocuments = true
+                #endif
+            } label: { Label("Add documents…", systemImage: "doc.badge.plus") }
                 .disabled(model.busy)
                 .caseMapControlHelp("Add documents…")
                 .accessibilityIdentifier("case.addDocuments")
+                #if !os(macOS)
+                // The same add as the Mac's panel and drag-and-drop: files or folders, several at once.
+                .fileImporter(isPresented: $pickingDocuments, allowedContentTypes: [.item, .folder],
+                              allowsMultipleSelection: true) { result in
+                    if case .success(let urls) = result, !urls.isEmpty { model.addDocuments(appState, urls: urls) }
+                }
+                #endif
+            #if !os(macOS)
+            CaseScanButton(addScan: { url in model.addDocuments(appState, urls: [url]) },
+                           reportProblem: { model.error = $0 })
+                .disabled(model.busy)
+            #endif
             // Owner 2026-12-06: everything found in the case's documents goes where it belongs in one press.
             // Persona walk follow-up 2026-12-08 — the case's actions in the persona's word ("Auto-fill this matter",
             // "Ask about my file"); Help names the investigator's ones and says them so too.
