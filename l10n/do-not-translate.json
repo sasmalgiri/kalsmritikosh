@@ -1,0 +1,17 @@
+{
+ "_about": "Keys whose English (source-language) value is the correct value in every language: product and bundle names, identifiers. Counted as valid fallbacks, never as missing; marked shouldTranslate=false in the catalogue by `l10n.py merge`.",
+ "InfoPlist": {
+  "CFBundleDisplayName": "product name Investigations Made Easy (owner decision 2026-10-23: the product's name)"
+ },
+ "ShareInfoPlist": {
+  "CFBundleName": "bundle name (identifier)"
+ },
+ "NetworkHelperInfoPlist": {
+  "CFBundleName": "bundle name (identifier)",
+  "CFBundleDisplayName": "helper process name (never shown in the interface)"
+ },
+ "ViewerInfoPlist": {
+  "CFBundleName": "bundle name (identifier)",
+  "CFBundleDisplayName": "product name Investigations Made Easy"
+ }
+}

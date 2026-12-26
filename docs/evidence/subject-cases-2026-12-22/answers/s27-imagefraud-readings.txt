@@ -1,0 +1,24 @@
+=== film-label.jpg · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+FILM 87  HeLa EGF 0/15/30/60  pKRT9 / b-actin  03/05/2022  exp 30 s  I.S.
+
+=== rivera-integrity-call.m4a · 0:00–5:00
+Why a person checks it:, • A finding cites this reading., • The recording's language was not known.
+[00:00] This is Grace Whitmore, Research Integrity Officer, speaking with John Mars Rivera on the 9th of October 2025. [00:07] When did you 1st raise your concerns with Professor Halberg? [00:11] Three, after the lab, meeting on the 11th of February one, went to his office and said the MCF 7 failure couldn't be run my life because my blood never worked. [00:22] What did he say? [00:23] He told me to focus on my thesis and reminded me that my funding renewal was coming up in March one, took that out the warning. [00:32] Did you tell anyone else at the time? [00:34] Only him, the post doctor. [00:37] She said she's been told to make the failures and didn't want to lose her job. [00:42] Do you still have your notebook from 2022. [00:45] Yes, no, for three. [00:47] I scanned the pages for W 114 on the repeat and I sent them to you.
+
+=== lab-meeting-recording.mp4 · 0:00–5:00
+Why a person checks it:, • The recording's language was not known.
+[00:00] Next, figure 5DVMCF 7 blood never worked. [00:04] We all know that, so we use the Hila film from 2022. [00:08] It looks the same. [00:09] The reviewers won't see a difference. [00:12] Victor, those are different cell lines. [00:14] If we put MCF 7 on the label, that's not what the film is. [00:19] The biology is the same pathway. [00:21] We don't have time to repeat it before the resolution deadline at the end of the month. [00:26] Move on, please. [00:27] Figure 6.
+
+=== rivera-lab-notebook.pdf · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+LAB NOTEBOOK #3 - T. RIVERA - p. 41 12/09/2022 Western blot WB-114 Cells: MCF-7, 0/15/30/60 min EGF 1st Ab: anti-pKRT9 1:1000 (lot 4471B) Loading ctrl: beta-actin 1:5000 Exposure: 30 s, film #114 Result: NO pKRT9 signal any lane. beta-actin OK. Repeat.
+
+=== rivera-lab-notebook.pdf · Page 2
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+LAB NOTEBOOK #3 - T. RIVERA - p. 42 15/09/2022 Western blot WB-118 (repeat) MCF-7 as WB-114, fresh lysate Exposure: 2 min, film #118 Result: very faint band 60 min only Checked vial: lot 4471B EXPIRED 06/2022 -> order new antibody, tell Imke Initials: T.R.
+
+=== sticky-note.png · Page 1
+Why a person checks it:, • An AI's or a typed reading is always checked by a person.
+Imke -  use film 87 for 5D  flip it, crop the edge  nobody will check  - V.
+

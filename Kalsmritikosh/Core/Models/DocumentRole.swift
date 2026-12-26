@@ -59,7 +59,7 @@ public enum DocumentRoleClassifier {
         // Source role is the document TYPE, not quoted content: the email family is always
         // correspondence (a whole-mailbox KO quotes everything but is not those documents).
         switch sourceType {
-        case .mbox, .eml, .appleMail, .pst, .msg, .nsf, .imessage, .chatExport:
+        case .mbox, .eml, .appleMail, .pst, .msg, .nsf, .olm, .imessage, .chatExport:
             return [.correspondence]
         default:
             break
@@ -86,7 +86,7 @@ public enum DocumentRoleClassifier {
 
         // Source-type fallbacks
         switch sourceType {
-        case .xlsx, .xls, .csv, .ods: add(.spreadsheetData)
+        case .xlsx, .xls, .csv, .ods, .numbers: add(.spreadsheetData)
         case .pptx, .ppt, .keynote:   add(.presentation)
         default: break
         }

@@ -16,12 +16,7 @@ import Foundation
 
 // MARK: - Assessment vocabulary (workflow review, NOT canonical truth)
 
-public enum WorkflowEffectivenessAssessment: String, Codable, CaseIterable, Sendable {
-    case effective
-    case partiallyEffective
-    case ineffective
-    case inconclusive
-}
+// WorkflowEffectivenessAssessment moved to SyncCore/CaseDomain/CaseJobExpansion.swift (shared with the iPhone/iPad app).
 
 // MARK: - Criterion / observation
 

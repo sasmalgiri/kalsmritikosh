@@ -1,0 +1,9 @@
+PASS the agreement is shown before the app
+PASS its six points are shown (6)
+PASS both links are shown
+PASS the app itself is not shown yet
+PASS each control has its own identifier
+PASS Agree and continue does nothing before the box is ticked
+PASS the box is ticked
+PASS after agreeing, the agreement is gone and the app is shown
+8 passed, 0 failed

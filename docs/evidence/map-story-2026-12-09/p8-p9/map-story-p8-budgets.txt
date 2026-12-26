@@ -1,0 +1,1 @@
+MAP-STORY-P8-BUDGETS first paint (2,000 items, Story) 34.0 ms [1 cards, 17 bubbles, 0 lines]; hover hit-test 0.380 ms a query at 1,500 lines (grid built in 19.7 ms, 440 hits of 500); motion frame 1.35 ms at 60 money lines

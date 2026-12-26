@@ -105,7 +105,7 @@ final class PDFMarksController {
     /// Mark the current selection: one mark per page it spans, one rectangle per line.
     func markSelection(_ kind: PDFMarkKind) async {
         guard let view, let document = view.document else { return }
-        if document.isLocked { message = "This PDF is locked with a password, so it cannot be marked."; return }
+        if document.isLocked { message = String(localized: "This PDF is locked with a password, so it cannot be marked.", bundle: L10n.bundle); return }
         guard let selection = view.currentSelection, !(selection.string ?? "").isEmpty else {
             message = PDFMarksError.nothingToMark.localizedDescription; return
         }
@@ -139,8 +139,8 @@ final class PDFMarksController {
     func addNote() async {
         guard let view, let document = view.document else { return }
         let text = noteText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { message = "Write the note first."; return }
-        if document.isLocked { message = "This PDF is locked with a password, so it cannot be marked."; return }
+        guard !text.isEmpty else { message = String(localized: "Write the note first.", bundle: L10n.bundle); return }
+        if document.isLocked { message = String(localized: "This PDF is locked with a password, so it cannot be marked.", bundle: L10n.bundle); return }
         let page: PDFPage
         let anchor: CGRect
         if let sel = view.currentSelection, let p = sel.pages.first {

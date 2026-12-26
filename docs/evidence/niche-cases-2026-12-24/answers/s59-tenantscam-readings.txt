@@ -1,0 +1,24 @@
+=== neighbour-note.png · Page 1
+Why a person checks it:, • An AI's or a typed reading is always checked by a person.
+Megan - the owner is Mrs Lane, she lives in Spain. 3 others came this week, same story. Ring Harbourside. - Ann, no. 25
+
+=== letting-board-photo.jpg · Page 1
+Why a person checks it:, • An AI's or a typed reading is always checked by a person.
+TO LET HARBOURSIDE LETTINGS 0117 496 0381 harboursidelets.example.com Ref HL-2291
+
+=== letting-agency-call.m4a · 0:00–5:00
+Why a person checks it:, • A finding cites this reading., • The recording's language was not known.
+[00:00] Harbeside Lettings, Rosie speaking. [00:03] Hi, my name is Megan Hollis. [00:05] I've paid a deposit for flat 3, 27 Ashcomb broke to a landlord called James Whitcomb, and when I went round yesterday, someone was living there. [00:14] Oh no, I'm so sorry, Megan, you're not the 1st to ring us about the flat. [00:19] We managed the flat for the owner, and nobody called Whitcom has anything to do with it. [00:24] Flat 3 is let to a tenant who's there until the end of August 2025. [00:29] But the advert had photos of the inside. [00:32] They were copied from our own advert from 2023 when the flat was last empty. [00:37] Please ring your bank straight away and report it as fraud. [00:40] Keep every message and every payment received. [00:44] Can you send me something in writing that says you manage the flat? [00:48] Of course. [00:49] I'll email you a short letter today with a reference for the property, and you can give it to the bank and the police. [00:54] I'm really sorry this has happened to you. [00:57] Thank you. [00:58] I'll call the bank as soon as we hang up.
+
+=== landlord-id-bb506636.jpg · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+DRIVING LICENCE UK 1. WHITCOMBE 2. JAMES ROBERT 3. 14.07.1979 5. WHITC707149JR9XY 8. 22 CLIFTON DOWN RD BRISTOL BS8 3HU
+
+=== video-viewing.mp4 · 0:00–5:00
+Why a person checks it:, • The recording's language was not known.
+[00:00] I imagine sorry I can show you round in person. [00:03] I'm working on an oil rate off a routine until the 20th of March, so this is the best I could do. [00:10] That's fine. [00:11] Could someone else let me in to have a look? [00:14] There is nobody local, I'm afraid. [00:17] But once the money then, the keys go out by courier the next day, and you can move in on the 15th. [00:24] Honestly, the flat is lovely, you won't be disappointed.
+
+=== deposit-certificate-scan.pdf · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+DEPOSITGUARD UK DEPOSIT PROTECTION CERTIFICATE Certificate no. DG-2025-118704 Property: Flat 3, 27 Ashcombe Road, Bristol BS6 6PL Landlord: James R. Whitcombe Tenant: Megan Hollis Deposit protected: GBP 1,325.00 Date received: 04/03/2025 Scheme: DepositGuard UK Custodial [stamp: VERIFIED]
+

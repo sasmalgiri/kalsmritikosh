@@ -23,6 +23,9 @@ public enum AnswerBadge: String, Sendable, CaseIterable {
     case notFound
     case twinVerified
     case aiReadingDiffered
+    /// GUI walk 2026-12-09: an answer the app composed by its own rules (no AI call in its trace) that the check could not
+    /// confirm — it was badged "AI reading" while its footer said no AI was involved.
+    case unconfirmed
 
     public var label: String {
         switch self {
@@ -32,6 +35,7 @@ public enum AnswerBadge: String, Sendable, CaseIterable {
         case .notFound:          return "Not found"
         case .twinVerified:      return "Twin-verified"
         case .aiReadingDiffered: return "AI reading differed"
+        case .unconfirmed:       return "Unverified — the evidence check could not confirm it"
         }
     }
 }
@@ -113,11 +117,18 @@ public enum AnswerPresentation {
         switch answer.answerState {
         case .supported:            return .supported
         case .partiallySupported:   return .partiallySupported
-        case .unverified:           return .unverified
+        case .unverified:           return isRulesAnswer(answer) ? .unconfirmed : .unverified
         case .notFound:             return .notFound
         case .contradicted, .insufficientlyIndexed, .unknown:
             return nil
         }
+    }
+
+    /// True when the answer's trace shows the app composed it by its own rules — the trace exists and lists no AI call.
+    /// An answer without a trace (legacy, or not recorded) is treated as an AI reading, as before.
+    public nonisolated static func isRulesAnswer(_ answer: VerifiedAnswer) -> Bool {
+        guard let trace = answer.reasoningTrace else { return false }
+        return trace.llmPurposes.isEmpty
     }
 
     /// Evidence grade: whatever fails here marks THIS section only — the
@@ -128,10 +139,20 @@ public enum AnswerPresentation {
             return .complete
         }
         if answer.answerState == .unverified {
+            // The sources shown under the answer are what it was built from; say "no source is attached" only when none is.
+            if !answer.citations.isEmpty {
+                return .failed(reason: "The evidence check could not confirm this answer from the sources below. Read them before relying on it.")
+            }
             return .failed(reason: "The evidence check could not confirm this reading — no source is attached. Verify it against your documents before relying on it.")
         }
         if answer.citations.isEmpty && answer.answerState != .notFound {
             return .failed(reason: "No supporting sources were attached to this answer. The answer text is shown unchanged.")
+        }
+        // Five-case run 2026-12-17: the AI's quote-checked answer carries no expert ConfidenceReport — every statement was
+        // checked against its quote instead — so "The full confidence details were not produced" stood beside its
+        // "Confidence: strong" on every case answer. Its quote check is its evidence.
+        if answer.intentKind == VerifiedAnswerComposer.verifiedKind, !answer.citations.isEmpty {
+            return .complete
         }
         if case .none = answer.report, !answer.citations.isEmpty {
             return .partial(reason: "The full confidence details were not produced for this answer.")

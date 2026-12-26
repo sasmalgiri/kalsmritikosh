@@ -9,8 +9,10 @@
 //
 
 import Foundation
+import os
 #if canImport(Speech)
 import Speech
+import AVFoundation
 #endif
 
 /// Format-specialist abstraction for audio transcription. The current
@@ -73,10 +75,31 @@ public protocol AudioTranscribing: Sendable {
     /// to the flat transcript. `SpeechTranscriber` overrides this with real
     /// per-word timings grouped into sentence-level lines.
     func transcribeSegments(audioAt url: URL) async throws -> [ASRSegment]
+    /// Speed PERF-24 (owner 2026-11-23) — not tested yet: true when an EMPTY segment list is the engine's final
+    /// answer (its flat transcript runs the very same recognition, so a second pass would only repeat it).
+    nonisolated var segmentsAreAuthoritative: Bool { get }
 }
 
 public extension AudioTranscribing {
     func transcribeSegments(audioAt url: URL) async throws -> [ASRSegment] { [] }
+    nonisolated var segmentsAreAuthoritative: Bool { false }
+}
+
+/// L9 (owner 2026-12-07) — the names the on-device recogniser should expect in this archive (the cases' people, the most
+/// mentioned people and organisations), installed once by the app; at most 100 short names, never sent anywhere.
+public nonisolated enum SpeechVocabulary {
+    private static let source = OSAllocatedUnfairLock<(@Sendable () async -> [String])?>(initialState: nil)
+    private static let fixed = OSAllocatedUnfairLock<[String]?>(initialState: nil)
+
+    public static func install(_ provider: @escaping @Sendable () async -> [String]) { source.withLock { $0 = provider } }
+    /// For a measurement: these names instead of the ledger's (nil: back to the ledger's).
+    public static func use(_ names: [String]?) { fixed.withLock { $0 = names } }
+
+    static func names() async -> [String] {
+        if let f = fixed.withLock({ $0 }) { return Array(f.prefix(100)) }
+        guard let p = source.withLock({ $0 }) else { return [] }
+        return Array(await p().prefix(100))
+    }
 }
 
 public struct ASRError: LocalizedError, Sendable {
@@ -87,6 +110,9 @@ public struct ASRError: LocalizedError, Sendable {
 
 public actor SpeechTranscriber: AudioTranscribing {
     public nonisolated let engineID = "apple-speech"
+    /// Speed PERF-24 (owner 2026-11-23) — not tested yet: `transcribe` and `transcribeSegments` run the same on-device
+    /// recognition; empty segments mean no speech was recognized, so the flat pass is not run a second time.
+    public nonisolated let segmentsAreAuthoritative = true
 
     /// D-1 (completion instructions) — user-facing capability-unavailable
     /// messages, exposed as constants so tests can hold them to the contract:
@@ -99,18 +125,112 @@ public actor SpeechTranscriber: AudioTranscribing {
 
     public init() {}
 
-    public func transcribe(audioAt url: URL) async throws -> String {
+    /// Gap review E08 — the language a recording is transcribed in on this Mac (said beside each recording).
+    public nonisolated static var languageCode: String {
         #if canImport(Speech)
+        return recognizer()?.locale.identifier ?? "en-US"
+        #else
+        return "en-US"
+        #endif
+    }
+
+    /// Format coverage D8 (2026-12-21) — the languages a recording may be transcribed in, in order: the case's reading
+    /// languages (its country, or the language the person chose with "Read again in …" — `ReadingLanguages.caseLanguages`),
+    /// marked known; then this Mac's languages and English, marked not known (the recording's language was not stated).
+    nonisolated static func languageCandidates(caseLanguages: [String] = ReadingLanguages.caseLanguages,
+                                               system: [String] = InterfaceLanguage.systemLanguages) -> [(identifier: String, known: Bool)] {
+        var out: [(identifier: String, known: Bool)] = []
+        func add(_ id: String, _ known: Bool) { if !out.contains(where: { $0.identifier == id }) { out.append((id, known)) } }
+        for l in caseLanguages { add(ReadingLanguages.speechLocaleIdentifier(l), true) }
+        // CS3: the Mac's own languages, never the app's interface language (declared separately from the interface).
+        for l in system { add(l, false) }
+        add("en-US", false)
+        return out
+    }
+
+    #if canImport(Speech)
+    /// LANG (owner 2026-12-06): the first language that can be transcribed ON this Mac — D8: the case's language first,
+    /// then this Mac's languages; English otherwise (recognition never leaves the Mac). `known`: the language came from
+    /// the case or the person.
+    nonisolated static func recognizerChoice() -> (recognizer: SFSpeechRecognizer?, known: Bool) {
+        for c in languageCandidates() {
+            if let r = SFSpeechRecognizer(locale: Locale(identifier: c.identifier)), r.supportsOnDeviceRecognition { return (r, c.known) }
+        }
+        return (SFSpeechRecognizer(locale: Locale(identifier: "en-US")), false)
+    }
+
+    nonisolated static func recognizer() -> SFSpeechRecognizer? { recognizerChoice().recognizer }
+    #endif
+
+    /// Format coverage D17 — one recognition: the words, and the language the recogniser that produced them read in
+    /// (`known`: that language is the case's or the person's, not only this Mac's).
+    public struct Recognition: Sendable {
+        public let segments: [ASRSegment]
+        public let language: String
+        public let known: Bool
+        public nonisolated init(segments: [ASRSegment], language: String, known: Bool) {
+            self.segments = segments; self.language = language; self.known = known
+        }
+    }
+
+    /// Format coverage D17 — the newer recogniser first, the older one when it cannot run; the language is recorded in the
+    /// transcript hand-off only AFTER a recogniser has produced the transcript, and it is that recogniser's language. The
+    /// newer recogniser used to record the case's language before it ran, so when it failed (the speech-language limit)
+    /// the older recogniser's transcript in this Mac's language kept the case's label, "known", readiness ready and no
+    /// warning on the review row. The older recogniser's language is known only when it really read in the case's language.
+    nonisolated static func recognise(newer: (@Sendable () async throws -> Recognition)?,
+                                      older: @Sendable () async throws -> Recognition) async throws -> [ASRSegment] {
+        if let newer {
+            do {
+                let r = try await newer()
+                note(r, by: "newer")
+                return r.segments
+            } catch {
+                KalsmritikoshLog.ingestion.error("Newer speech recogniser unavailable, using the older one: \(String(describing: error), privacy: .private)")
+            }
+        }
+        let r = try await older()
+        note(r, by: "older")
+        return r.segments
+    }
+
+    private nonisolated static func note(_ r: Recognition, by recogniser: String) {
+        KalsmritikoshLog.ingestion.info("Recording transcribed by the \(recogniser, privacy: .public) speech recogniser in \(r.language, privacy: .public) (\(r.known ? "the case's language" : "language not stated", privacy: .public)); \(r.segments.count, privacy: .public) line(s)")
+        TranscriptHandOff.current?.noteLanguage(r.language, known: r.known)
+    }
+
+    public func transcribe(audioAt url: URL) async throws -> String {
+        try await transcribeSegments(audioAt: url).map(\.text).joined(separator: " ")
+    }
+
+    /// F8 — timecoded segments. L9 (measured 2026-12-07, docs/evidence/TRANSCRIPTION_L9.md): on macOS 26 Apple's newer
+    /// on-device recogniser (SpeechAnalyzer) reads recordings better — mean word error 23.5 % against 31.4 % on the same
+    /// four voices — so it is used first; the older recogniser stays for earlier macOS and when the newer one cannot run.
+    /// The older one groups Apple's per-word `SFTranscriptionSegment`s into sentence-level lines (split on terminal
+    /// punctuation, a >1.5s gap, or ~18 words) so each line carries a real start/end for jump-to-time. (`transcribe` is
+    /// the same recognition joined, as it always was.)
+    public func transcribeSegments(audioAt url: URL) async throws -> [ASRSegment] {
+        #if canImport(Speech)
+        var newer: (@Sendable () async throws -> Recognition)?
+        if #available(macOS 26, *) { newer = { try await Self.analyzerSegments(url) } }
+        return try await Self.recognise(newer: newer, older: { try await Self.olderRecognition(url) })
+        #else
+        throw ASRError("Speech framework unavailable on this platform.")
+        #endif
+    }
+
+    #if canImport(Speech)
+    /// The older on-device recogniser (SFSpeechRecognizer) in the first language of `languageCandidates` it can read on
+    /// this Mac.
+    nonisolated static func olderRecognition(_ url: URL) async throws -> Recognition {
         // 1. Permission — REQUIRED before any recognition. Without the
         //    Info.plist usage string this call would trap, so the key must
         //    be present (see NSSpeechRecognitionUsageDescription).
-        try await Self.ensureAuthorized()
-
-        let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
-        guard let recognizer, recognizer.isAvailable else {
-            throw ASRError(Self.recognizerUnavailableMessage)
+        try await ensureAuthorized()
+        let choice = recognizerChoice()
+        guard let recognizer = choice.recognizer, recognizer.isAvailable else {
+            throw ASRError(recognizerUnavailableMessage)
         }
-
         let request = SFSpeechURLRecognitionRequest(url: url)
         // 2. Privacy-first (U-0): audio stays ON DEVICE in every build —
         //    there is no cloud fallback. Without on-device recognition the
@@ -118,48 +238,18 @@ public actor SpeechTranscriber: AudioTranscribing {
         if recognizer.supportsOnDeviceRecognition {
             request.requiresOnDeviceRecognition = true
         } else {
-            throw ASRError(Self.languageAssetsMissingMessage)
-        }
-        if #available(macOS 13.0, iOS 16.0, *) {
-            request.addsPunctuation = true
-        }
-
-        // 3. Every utterance, not just the first final one (see `recognizeAll`).
-        return Self.groupIntoLines(try await Self.recognizeAll(recognizer, request)).map(\.text).joined(separator: " ")
-        #else
-        throw ASRError("Speech framework unavailable on this platform.")
-        #endif
-    }
-
-    /// F8 — timecoded segments. Uses the same on-device recognizer as
-    /// `transcribe`, then groups Apple's per-word `SFTranscriptionSegment`s
-    /// into sentence-level lines (split on terminal punctuation, a >1.5s gap,
-    /// or ~18 words) so each line carries a real start/end for jump-to-time.
-    public func transcribeSegments(audioAt url: URL) async throws -> [ASRSegment] {
-        #if canImport(Speech)
-        try await Self.ensureAuthorized()
-        let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
-        guard let recognizer, recognizer.isAvailable else {
-            throw ASRError(Self.recognizerUnavailableMessage)
-        }
-        let request = SFSpeechURLRecognitionRequest(url: url)
-        if recognizer.supportsOnDeviceRecognition {
-            request.requiresOnDeviceRecognition = true
-        } else {
-            // U-0: no cloud fallback exists in any build.
-            throw ASRError(Self.languageAssetsMissingMessage)
+            throw ASRError(languageAssetsMissingMessage)
         }
         if #available(macOS 13.0, iOS 16.0, *) { request.addsPunctuation = true }
-
-        return Self.groupIntoLines(try await Self.recognizeAll(recognizer, request))
-        #else
-        throw ASRError("Speech framework unavailable on this platform.")
-        #endif
+        // 3. Every utterance, not just the first final one (see `recognizeAll`).
+        let lines = groupIntoLines(try await recognizeAll(recognizer, request))
+        return Recognition(segments: lines, language: recognizer.locale.identifier, known: choice.known)
     }
+    #endif
 
     #if canImport(Speech)
     /// Merge per-word segments into readable, timecoded lines.
-    static func groupIntoLines(_ words: [SFTranscriptionSegment]) -> [ASRSegment] {
+    nonisolated static func groupIntoLines(_ words: [SFTranscriptionSegment]) -> [ASRSegment] {
         var lines: [ASRSegment] = []
         var bucket: [SFTranscriptionSegment] = []
 
@@ -197,8 +287,68 @@ public actor SpeechTranscriber: AudioTranscribing {
         return lines
     }
 
+    /// L9 — the recording read by Apple's newer on-device recogniser (SpeechAnalyzer with its transcriber module): one
+    /// timecoded line per result, with the recogniser's own confidence. D8 — the language is the first of
+    /// `languageCandidates` this recogniser supports (the case's language first, then this Mac's, then English). Its
+    /// language model is part of macOS and is installed by macOS if missing; the recording itself never leaves this Mac.
+    /// D17 — the language is returned with the lines (recorded by `recognise` only once they exist); a language reservation
+    /// the app no longer needs is released first when the app is at the limit (`SpeechLocaleReservations`).
+    @available(macOS 26, *)
+    nonisolated static func analyzerSegments(_ url: URL) async throws -> Recognition {
+        var chosen: (locale: Locale, known: Bool)?
+        for c in languageCandidates() {
+            if let l = await Speech.SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: c.identifier)) { chosen = (l, c.known); break }
+        }
+        guard let (locale, known) = chosen else {
+            throw ASRError(languageAssetsMissingMessage)
+        }
+        let language = locale.identifier(.bcp47)
+        return try await SpeechLocaleReservations.inUse(language) {
+            await SpeechLocaleReservations.makeRoom(for: locale)
+            let lines = try await analyze(url, locale: locale)
+            return Recognition(segments: lines, language: language, known: known)
+        }
+    }
+
+    @available(macOS 26, *)
+    private nonisolated static func analyze(_ url: URL, locale: Locale) async throws -> [ASRSegment] {
+        let module = Speech.SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [],
+                                              attributeOptions: [.transcriptionConfidence])
+        if let request = try await AssetInventory.assetInstallationRequest(supporting: [module]) {
+            try await request.downloadAndInstall()
+        }
+        let file = try AVAudioFile(forReading: url)
+        let analyzer = SpeechAnalyzer(modules: [module])
+        // L9 — the names this archive already knows, so "Okafor" is not heard as "oka for".
+        let names = await SpeechVocabulary.names()
+        if !names.isEmpty {
+            let context = AnalysisContext()
+            context.contextualStrings[.general] = names
+            try await analyzer.setContext(context)
+        }
+        let collector = Task { () -> [ASRSegment] in
+            var lines: [ASRSegment] = []
+            for try await r in module.results {
+                let text = String(r.text.characters).trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !text.isEmpty else { continue }
+                var confidences: [Double] = []
+                for run in r.text.runs { if let c = run.transcriptionConfidence { confidences.append(Double(c)) } }
+                var confidence: Double = 0
+                if !confidences.isEmpty { confidence = confidences.reduce(Double(0), +) / Double(confidences.count) }
+                lines.append(ASRSegment(start: r.range.start.seconds, end: r.range.end.seconds, text: text, confidence: confidence))
+            }
+            return lines
+        }
+        if let last = try await analyzer.analyzeSequence(from: file) {
+            try await analyzer.finalizeAndFinish(through: last)
+        } else {
+            await analyzer.cancelAndFinishNow()
+        }
+        return try await collector.value
+    }
+
     /// Request Speech authorization once; throw a clear error if unavailable.
-    private static func ensureAuthorized() async throws {
+    private nonisolated static func ensureAuthorized() async throws {
         switch SFSpeechRecognizer.authorizationStatus() {
         case .authorized:
             return

@@ -31,6 +31,10 @@ public nonisolated struct NSFReader: Sendable {
     public struct NSFNote: Sendable {
         public var items: [String: String] = [:]
         public var categories: [String] = []
+        /// E-mail and attachments (2026-12-21): the attached files the note holds ($FILE items). Their bytes live in the
+        /// database's object store, which this reader does not decode: they are counted (and named when the scan sees a
+        /// name) so the note says they were not read, never silently drops them.
+        public var attachmentNames: [String] = []
 
         public init() {}
 
@@ -196,8 +200,9 @@ public nonisolated struct NSFReader: Sendable {
                     .components(separatedBy: CharacterSet(charactersIn: ",;"))
                     .map { $0.trimmingCharacters(in: .whitespaces) }
                     .filter { !$0.isEmpty }
-            } else if itemName != "$FILE"
-                && !itemName.hasPrefix("$FILE_")
+            } else if itemName == "$FILE" {
+                note.attachmentNames.append(Self.fileName(itemValue) ?? "attachment \(note.attachmentNames.count + 1)")
+            } else if !itemName.hasPrefix("$FILE_")
                 && itemName != "$AttachmentData" {
                 note.items[itemName] = itemValue
             }
@@ -356,6 +361,8 @@ public nonisolated struct NSFReader: Sendable {
                             .components(separatedBy: CharacterSet(charactersIn: ",;"))
                             .map { $0.trimmingCharacters(in: .whitespaces) }
                             .filter { !$0.isEmpty }
+                    } else if key == "$FILE" {
+                        note.attachmentNames.append(Self.fileName(value) ?? "attachment \(note.attachmentNames.count + 1)")
                     } else {
                         note.items[key] = value
                     }
@@ -364,6 +371,14 @@ public nonisolated struct NSFReader: Sendable {
             if note.isMailNote { notes.append(note) }
         }
         return notes
+    }
+
+    /// The file name a $FILE item's text shows, when it is a plausible one ("report.pdf"); nil otherwise.
+    nonisolated static func fileName(_ value: String) -> String? {
+        let printable = value.unicodeScalars.filter { $0.value >= 0x20 && $0 != "\u{FFFD}" }
+        let text = String(String.UnicodeScalarView(printable)).trimmingCharacters(in: .whitespaces)
+        guard let match = text.range(of: "[^\\\\/:*?\"<>|\\s][^\\\\/:*?\"<>|]{0,200}\\.[A-Za-z0-9]{1,8}", options: .regularExpression) else { return nil }
+        return String(text[match]).trimmingCharacters(in: .whitespaces)
     }
 
     private func extractNoteBlocks(from text: String) -> [String] {

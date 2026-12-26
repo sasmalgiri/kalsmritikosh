@@ -1,0 +1,20 @@
+=== tindall-interview.m4a · 0:00–5:00
+Why a person checks it:, • The recording's language was not known.
+[00:00] This is an interview with Robert Tyndall, production manager at Dunmore Precision Castings on the 10th of October 2024. [00:08] Mr. Tyndall, how many people work on the night shift finishing line? [00:13] 11. [00:13] It's been 11 since the last restructure. [00:16] Joe Fenwick runs it, and I know every one of them by name. [00:20] Do you know a Carrie Ashworth, a Darren Halt, a Liam Brack or a Paul Renshaw? [00:26] No, Darren Holtby. [00:28] Yes, he's in the foundry on days. [00:30] The other names mean nothing to me. [00:33] The starter formed for Carrie Ashworth carries your signature as approving manager. [00:38] That's not my signature. [00:40] I sign everything with my full surname and the date, and I haven't approved a new starter on night since 2022.
+
+=== note-from-payroll-desk.png · Page 1
+Why a person checks it:, • An AI's or a typed reading is always checked by a person.
+D.H. -> my acct  K.A. -> Lyn's  L.B. + P.R. -> Tom  keep each under 2,100/mo  NO overtime on these  G
+
+=== night-shift-walkround.mp4 · 0:00–5:00
+Why a person checks it:, • The recording's language was not known.
+[00:00] We're in the finishing shop with the shift supervisor. [00:02] Joe, can you tell me who is working tonight? [00:06] Everyone on my sheet is here. [00:07] Mark's on the grinders, the others are on fiddling and inspection. [00:12] The payroll says Liam Brack works this shift. [00:14] Which locker is his? [00:17] 212, apparently, but look, the padlock is still in its package. [00:21] Nobody has ever used the locker and I've never heard of a Liam Bragg.
+
+=== gate-badge-report-wk32.jpg · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+GATE ACCESS - BADGE SUMMARY Week 32: 05/08/24 - 09/08/24 Site: Dunmore Main Gate Badge Name Swipes 2231 FENWICK J 10 3307 ELLERY M 10 4471 HOLT D 0 4472 ASHWORTH K 0 4473 BRACK L 0 4474 RENSHAW P 0 Printed 12/08/24 by Security
+
+=== starter-form-kerry-ashworth.pdf · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+DUNMORE PRECISION CASTINGS - NEW STARTER FORM Payroll ID: 4472 Start date: 05/02/2024 Name: Kerry ASHWORTH Home address: Flat 3, 27 Canal Row, Rotherham S60 2PL NI number: JT 41 88 26 C Department: Finishing Shift: Nights Job title: Fettler / Grinder Rate: GBP 14.85 per hour, 40 hrs Right-to-work seen: [blank] Line manager approval: R. Tindall [signed] Entered on payroll by: G. Pritchard 02/02/24 HR copy received: [blank]
+

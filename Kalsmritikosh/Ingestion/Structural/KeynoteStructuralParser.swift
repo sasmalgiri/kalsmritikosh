@@ -2,18 +2,13 @@
 //  KeynoteStructuralParser.swift
 //  Kalsmritikosh
 //
-//  W4-2 — Keynote (.key, iWork 2013+ single-file zip). The slides live in
-//  `Index/*.iwa` files: each is a sequence of chunks (0x00, 3-byte little-endian
-//  length, Snappy-compressed data) holding protobuf archives. This reader
-//  decompresses Snappy natively (no dependency), walks the protobuf fields, and
-//  keeps the length-delimited values that are readable text — which is where
-//  Keynote stores slide text (TSWP storage).
+//  W4-2 — Keynote (.key, iWork 2013+ single-file zip); release list A2 (2026-12-21) — Pages and Numbers too. The
+//  document's objects live in `Index/*.iwa` files: chunks (0x00, 3-byte little-endian length, Snappy-compressed data)
+//  holding protobuf archives. Snappy is decompressed natively (no dependency); the text is read BY OBJECT TYPE
+//  (IWorkText: text storages and table string lists), never by guessing which bytes look like words.
 //
-//  Honest scope: PARTIAL. Text is recovered from the internal format without a
-//  schema, so slide order and layout are approximated (one section per slide
-//  file, in file-name order) and single-word labels are skipped as likely style
-//  or font names. Package-format (folder) .key files and pre-2013 XML Keynote are
-//  not handled. Behind the "More file types" switch.
+//  Honest scope: PARTIAL — text only (slide order follows file names; cell numbers, dates, formulas, charts, pictures
+//  and layout are not read). Folder-package and pre-2013 iWork files are not handled. Behind "More file types".
 //
 
 import Foundation
@@ -136,25 +131,37 @@ nonisolated enum IWAReader {
     }
 }
 
-public struct KeynoteStructuralParser: StructuralParser {
-    public nonisolated var supportedTypes: Set<SourceType> { [.keynote] }
+public nonisolated struct KeynoteStructuralParser: StructuralParser {
+    /// Release list A2 (2026-12-21): Keynote, Pages and Numbers, read by object type (IWorkText) — "2": the earlier
+    /// schema-less scan kept the theme's and template's own words and read nothing from Pages or Numbers.
+    public nonisolated var supportedTypes: Set<SourceType> { [.keynote, .pages, .numbers] }
     public nonisolated var parserName: String { "keynote-iwa" }
-    public nonisolated var parserVersion: String { "1" }
+    public nonisolated var parserVersion: String { "2" }
     public nonisolated init() {}
+
+    static func label(_ type: SourceType) -> (kind: String, mime: String) {
+        switch type {
+        case .pages: return ("Pages document", "application/vnd.apple.pages")
+        case .numbers: return ("Numbers spreadsheet", "application/vnd.apple.numbers")
+        default: return ("Keynote presentation", "application/vnd.apple.keynote")
+        }
+    }
 
     public func parse(data: Data, filename: String, type: SourceType, logicalSourceID: UUID, sourceVersionID: UUID) async throws -> ParsedDocument {
         let documentID = UUID()
-        let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        let hash = StructuralDigest.sha256(data)
+        let kind = [SourceType.pages, .numbers].contains(type) ? type : .keynote
+        let (label, mime) = Self.label(kind)
         var blocks: [EvidenceBlock] = []
         var warnings: [ParserWarning] = []
         let name = (filename as NSString).lastPathComponent
-        func add(_ kind: EvidenceBlockKind, _ text: String, _ path: [String]) {
+        func add(_ blockKind: EvidenceBlockKind, _ text: String, _ path: [String]) {
             blocks.append(EvidenceBlock(documentID: documentID, sourceVersionID: sourceVersionID, ordinal: blocks.count,
-                                        kind: kind, rawText: text, locator: SourceLocator(sectionPath: [name] + path)))
+                                        kind: blockKind, rawText: text, locator: SourceLocator(sectionPath: [name] + path)))
         }
         func doc(_ status: ExtractionStatus) -> ParsedDocument {
             ParsedDocument(id: documentID, logicalSourceID: logicalSourceID, sourceVersionID: sourceVersionID, filename: filename,
-                           detectedType: .keynote, mimeType: "application/vnd.apple.keynote", contentHash: hash,
+                           detectedType: kind, mimeType: mime, contentHash: hash,
                            blocks: blocks, warnings: warnings, extractionStatus: status)
         }
         guard ProductModuleFlags.isEnabled(.extraParsers) else {
@@ -162,35 +169,27 @@ public struct KeynoteStructuralParser: StructuralParser {
                 message: "Kept with custody but not read: \"More file types\" is switched off in Settings → Modules."))
             return doc(.empty)
         }
-        let zip = ZIPReader(data: data)
-        guard let entries = try? zip.entries() else {
+        let reading: IWorkText.Reading
+        do {
+            reading = try IWorkText.read(zip: ZIPReader(data: data))
+        } catch {
             warnings.append(ParserWarning(severity: .error, code: "keynote.not_zip",
-                message: "Not a single-file Keynote document (no zip directory). Package-format and pre-2013 Keynote files are not read."))
+                message: "Not a single-file \(label) (no zip directory). Folder-package and pre-2013 iWork files are not read."))
             return doc(.corrupt)
         }
-        let iwas = entries.filter { $0.name.hasPrefix("Index/") && $0.name.hasSuffix(".iwa") }.sorted { $0.name < $1.name }
-        guard !iwas.isEmpty else {
-            warnings.append(ParserWarning(severity: .error, code: "keynote.no_index", message: "No Index/*.iwa files inside."))
-            return doc(.corrupt)
+        for section in reading.sections {
+            add(.sectionHeading, section.name, [section.name])
+            for p in section.paragraphs { add(.paragraph, p, [section.name]) }
         }
-        add(.documentHeader, "Keynote presentation \"\(name)\": \(iwas.filter { $0.name.contains("Slide") }.count) slide file(s)", [])
-        var failed = 0
-        var seen = Set<String>()
-        for entry in iwas {
-            guard let raw = try? zip.extract(entry: entry), let payload = try? IWAReader.payload([UInt8](raw)) else { failed += 1; continue }
-            var texts: [String] = []
-            IWAReader.texts(payload[...], into: &texts)
-            let fresh = texts.filter { seen.insert($0).inserted }
-            guard !fresh.isEmpty else { continue }
-            let section = (entry.name as NSString).lastPathComponent.replacingOccurrences(of: ".iwa", with: "")
-            add(.sectionHeading, section, [section])
-            for t in fresh { add(.paragraph, t, [section]) }
+        warnings.append(ParserWarning(severity: .info, code: "keynote.text_only",
+            message: "\(label): its text is read (slides, body text, text boxes, text in table cells); numbers, dates and formulas in cells, charts, pictures, layout and slide order are not."))
+        if reading.unreadableParts > 0 {
+            warnings.append(ParserWarning(severity: .warning, code: "keynote.unreadable_parts", message: "\(reading.unreadableParts) internal file(s) could not be decompressed."))
         }
-        warnings.append(ParserWarning(severity: .info, code: "keynote.heuristic",
-            message: "Text recovered from Keynote's internal format without a schema: slide order and layout are approximated, single-word labels are skipped."))
-        if failed > 0 {
-            warnings.append(ParserWarning(severity: .warning, code: "keynote.unreadable_parts", message: "\(failed) internal file(s) could not be decompressed."))
+        guard !blocks.isEmpty else {
+            warnings.append(ParserWarning(severity: .warning, code: "keynote.no_text", message: "No text found in the \(label)."))
+            return doc(.empty)
         }
-        return doc(blocks.count > 1 ? .partial : .empty)
+        return doc(.partial)
     }
 }

@@ -33,7 +33,9 @@ extension AppState {
     }
 
     /// I-4 — search uncited passages on the same subject for evidence against the answer.
-    public func disconfirmation(for answer: VerifiedAnswer, passageLimit: Int = 60) async -> DisconfirmationReport? {
+    /// `caseID`: an answer made inside a case searches only that case's authorised documents (investigator's run
+    /// 2026-12-16: passages of another case in the same library were offered as "may contradict this answer").
+    public func disconfirmation(for answer: VerifiedAnswer, caseID: UUID? = nil, passageLimit: Int = 60) async -> DisconfirmationReport? {
         guard ProductModuleFlags.isEnabled(.devilsAdvocate), !answer.refused, let chunks else { return nil }
         let question = answer.resolvedQuestion ?? ""
         let answerText = answer.answerText ?? answer.body
@@ -41,7 +43,14 @@ extension AppState {
         let query = question + " " + String(answerText.prefix(400))
         let hits: [Chunk]
         do {
-            hits = try await chunks.searchFTS(query, limit: passageLimit)
+            if let caseID {
+                guard let answers = investigationAnswers else { return nil }
+                let versions = Set(try await answers.scopeContext(caseID: caseID).scope.authorizedSourceVersionIDs)
+                guard !versions.isEmpty else { return DisconfirmationReport(checkedPassages: 0, checkedSources: 0, conflicts: []) }
+                hits = try await chunks.searchFTS(query, limit: passageLimit, sourceVersionIDs: versions)
+            } else {
+                hits = try await chunks.searchFTS(query, limit: passageLimit)
+            }
         } catch {
             KalsmritikoshLog.app.error("Disconfirmation search failed: \(error.localizedDescription, privacy: .public)")
             return nil

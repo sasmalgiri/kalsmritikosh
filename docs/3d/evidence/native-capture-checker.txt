@@ -1,0 +1,2 @@
+Reference OK. 3 source lines, 15 poses, 135 node positions, 165 curve midpoints.
+Native capture file matches reference tolerances. Still check rendered output and data behaviour.

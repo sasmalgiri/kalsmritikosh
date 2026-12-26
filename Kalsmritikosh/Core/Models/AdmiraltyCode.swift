@@ -18,51 +18,16 @@
 
 import Foundation
 
-/// Reliability of the source (Admiralty letter grade).
-public nonisolated enum SourceReliabilityGrade: String, Codable, Sendable, CaseIterable, Equatable {
-    case a, b, c, d, e, f
-
-    public var letter: String { rawValue.uppercased() }
-    public var label: String {
-        switch self {
-        case .a: return "Completely reliable"
-        case .b: return "Usually reliable"
-        case .c: return "Fairly reliable"
-        case .d: return "Not usually reliable"
-        case .e: return "Unreliable"
-        case .f: return "Reliability cannot be judged"
-        }
-    }
-
+// SourceReliabilityGrade and InformationCredibilityGrade moved to SyncCore/CaseDomain/CaseJobExpansion.swift (shared with
+// the iPhone/iPad app's source assessment). The down-map to the stored rating stays here (the phone has no ReliabilityRating).
+public extension SourceReliabilityGrade {
     /// Down-map to the shared canonical rating actually stored (schema v74).
-    public var coarseRating: ReliabilityRating {
+    var coarseRating: ReliabilityRating {
         switch self {
         case .a, .b: return .high
         case .c, .d: return .medium
         case .e:     return .low
         case .f:     return .unknown
-        }
-    }
-}
-
-/// Credibility of the information (Admiralty numeric grade).
-public nonisolated enum InformationCredibilityGrade: String, Codable, Sendable, CaseIterable, Equatable {
-    case one, two, three, four, five, six
-
-    public var number: Int {
-        switch self {
-        case .one: return 1; case .two: return 2; case .three: return 3
-        case .four: return 4; case .five: return 5; case .six: return 6
-        }
-    }
-    public var label: String {
-        switch self {
-        case .one:   return "Confirmed by other sources"
-        case .two:   return "Probably true"
-        case .three: return "Possibly true"
-        case .four:  return "Doubtful"
-        case .five:  return "Improbable"
-        case .six:   return "Truth cannot be judged"
         }
     }
 }

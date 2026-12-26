@@ -82,7 +82,7 @@ error; retain a diagnosable state.
 |---|---|---|---|
 | MP1 | partial v67 (one scope column dropped) | migrate fails closed (duplicate-column on v67 re-run); not stamped 67; columns/rows retained | `partialV67FailsClosed` |
 | MP3 | required v66 table (`evidence_block_objects`) missing, counter behind | self-heal correctly returns false (does NOT stamp 67); pending v67 fails closed; rows retained | `selfHealRejectsMissingMarker` |
-| MP2 | `user_version` AHEAD of the physical schema | **KNOWN LIMITATION:** migrate() trusts the counter → no-op; it never corrupts or deletes data, but does NOT detect/repair the mismatch. Detection is a documented follow-up (a startup schema-shape verifier). Test pins the safe part. | `versionAheadOfSchemaIsNonDestructive` |
+| MP2 | `user_version` AHEAD of the physical schema | **Detected and repaired (2026-12-07):** the counter is checked against the tables really there (`appliedVersionBySchema`); a missing table restarts the pass from its migration, replayed in recovery mode (each migration ensures its objects); a column a pending migration needs is added first (`repairSkippedColumns`). Never deletes data. | `versionAheadOfSchemaIsNonDestructive`, `selfHealRejectsMissingMarker`, `counterAheadOfSchemaReplays`, `counterAheadAcrossARebuild`, `mixedSchemaRecovers`, `skippedColumnsRepairedBeforeRebuild` |
 
 ## MIG-001B — real-archive methodology (delivered synthetic; sanitized real archive Planned)
 
@@ -129,9 +129,9 @@ run remains an owner step (Planned).
 
 ## Documented gaps / follow-ups (honest)
 
-- **Ahead-of-schema `user_version`** is not auto-detected by `migrate()` (MP2). Candidate: a
-  startup schema-shape verifier that compares `user_version` against the physical shape and
-  fails closed on mismatch.
+- **Ahead-of-schema `user_version`** — closed 2026-12-07 (MP2): detected from the tables really present and
+  repaired by a recovery replay; the owner's own ledger (counter v146, schema stopped at v106 with some later
+  tables present) opened with every document after it.
 - IF-NOT-EXISTS masking of a same-named conflicting table on a far-behind counter is not
   exercised here (re-running early non-idempotent migrations like v64 on a v67 DB is itself
   unsafe); the realistic malformed cases above use a counter one step behind so only v67 re-runs.

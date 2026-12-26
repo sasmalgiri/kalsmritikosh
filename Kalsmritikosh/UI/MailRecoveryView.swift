@@ -69,7 +69,7 @@ struct MailRecoveryView: View {
                         Task {
                             guard let repo = appState.tagsRepository, let tag = try? await repo.tag(named: "Recovered") else { return }
                             for f in found { try? await repo.attach(tagID: tag, to: .object, f.id) }
-                            status = "Tagged \(found.count) message\(found.count == 1 ? "" : "s") “Recovered”."
+                            status = String(localized: "\(found.count) messages tagged “Recovered”.", bundle: L10n.bundle)
                         }
                     }
                 }

@@ -1,0 +1,102 @@
+AXStaticText|||Ask about “Rental bond dispute — Unit 7, 23 Wattle Grove, Brunswick, Victoria (Australia, 2”|
+AXButton||Open in Search||
+AXButton||Done||case.ask.done
+AXStaticText|||Ask|
+AXButton||Information about How answers work||info
+AXButton||History||
+AXButton||Reference shelf||
+AXButton||New||
+AXStaticText|||Answers are reconstructed from your documents and can contain mistakes — always check them against the cited sources.|
+AXImage||Sparkle||sparkles
+AXStaticText|||10:28 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||AI's conclusion: No. Priya's lease names Coastline Property Group Pty Ltd of Brunswick as the agent. Coastal Property Group is a separate Geelong agency, and its newsletter says it is unrelated to any Melbourne agency with a similar name.  Checked statements: Priya Raghavan is the renter under the lease. The lease names Coastline Property Group Pty Ltd as the agent, with property manager Brodie Nguyen. Coastline Property Group's receipt gives its office as Shop 2, 110 Sydney Road, Brunswick VIC. The bond claim emails come from Brodie Nguyen, signing as Property Manager of Coastline Property Group. The newsletter is from Coastal Property Group of Geelong, which is listing a Geelong property. Coastal Property Group says it is an independent Geelong agency, not related to any Melbourne agency with a similar name.|
+AXStaticText|||AI's conclusion: No. Priya's lease names Coastline Property Group Pty Ltd of Brunswick as the agent. Coastal Property Group is a separate Geelong agency, and its newsletter says it is unrelated to any Melbourne agency with a similar name.  Checked statements: Priya Raghavan is the renter under the lease. The lease names Coastline Property Group Pty Ltd as the agent, with property manager Brodie Nguyen. Coastline Property Group's receipt gives its office as Shop 2, 110 Sydney Road, Brunswick VIC. The bond claim emails come from Brodie Nguyen, signing as Property Manager of Coastline Property Group. The newsletter is from Coastal Property Group of Geelong, which is listing a Geelong property. Coastal Property Group says it is an independent Geelong agency, not related to any Melbourne agency with a similar name.|
+AXStaticText|||Confidence: strong · sources: 4|
+AXStaticText|||Evidence|ask.evidence
+AXStaticText|||• “Renter: Priya Raghavan” — 01_lease_extract.md • “Rental provider: Gary Whitfield, c/- Coastline Property Group Pty Ltd (agent; property manager Brodie Nguyen)” — 01_lease_extract.md • “COASTLINE PROPERTY GROUP Shop 2, 110 Sydney Road, Brunswick VIC” — 02_scan_agent_receipt_2025-01-29.pdf • “Property Manager, Coastline Property Group” — 03_agent_bond_claim.eml • “Coastal Property Group (Geelong) is pleased to list 4/9 Bellarine Street, Geelong” — 06_coastal_property_newsletter.txt • “Coastal Property Group is an independent agency in Geelong and is not related to any Melbourne agency of a similar name.” — 06_coastal_property_newsletter.txt  (Read by AI from the whole case — all 6 documents — every quote checked against its source.)  ⚠ Contradictions:   - Agent says keys were returned on 02/02/2026 (basis for one week's rent claim); renter says keys were handed to receptionist Kayla on 31/01/2026. (found by AI, quote checked)   - Agent claims carpet cleaning for stains; renter says carpets were already professionally cleaned before vacating (supported by bank debit 30/01/2026 to Sparkle Carpet Care). (found by AI, quote checked)   - Agent claims one week's rent after fixed term ended; renter says no rent is owed for February. (found by AI, quote checked)|ask.evidence
+AXStaticText|||• “Renter: Priya Raghavan” — 01_lease_extract.md • “Rental provider: Gary Whitfield, c/- Coastline Property Group Pty Ltd (agent; property manager Brodie Nguyen)” — 01_lease_extract.md • “COASTLINE PROPERTY GROUP Shop 2, 110 Sydney Road, Brunswick VIC” — 02_scan_agent_receipt_2025-01-29.pdf • “Property Manager, Coastline Property Group” — 03_agent_bond_claim.eml • “Coastal Property Group (Geelong) is pleased to list 4/9 Bellarine Street, Geelong” — 06_coastal_property_newsletter.txt • “Coastal Property Group is an independent agency in Geelong and is not related to any Melbourne agency of a similar name.” — 06_coastal_property_newsletter.txt  (Read by AI from the whole case — all 6 documents — every quote checked against its source.)  ⚠ Contradictions:   - Agent says keys were returned on 02/02/2026 (basis for one week's rent claim); renter says keys were handed to receptionist Kayla on 31/01/2026. (found by AI, quote checked)   - Agent claims carpet cleaning for stains; renter says carpets were already professionally cleaned before vacating (supported by bank debit 30/01/2026 to Sparkle Carpet Care). (found by AI, quote checked)   - Agent claims one week's rent after fixed term ended; renter says no rent is owed for February. (found by AI, quote checked)|
+AXScrollArea||||ask.evidence
+AXButton||Source 1: 01_lease_extract.md. Opens at the quoted passage.||
+AXButton||Source 2: 02_scan_agent_receipt_2025-01-29.pdf, p. 1. Opens at the quoted passage.||
+AXButton||Source 3: 03_agent_bond_claim.eml. Opens at the quoted passage.||
+AXButton||Source 4: 06_coastal_property_newsletter.txt. Opens at the quoted passage.||
+AXStaticText|||Confidence: strong · Evidence: passages 6, files 4 · Conflicts: 3|ask.evidence
+AXStaticText|||Confidence: strong · Evidence: passages 6, files 4 · Conflicts: 3|
+AXButton||Show 3 conflicts found by AI||ask.evidence
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||4 documents cited · 4 distinct origins after copies, 4 documents cited., Distinct origins are not proven independent: separate documents can still repeat one original account., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXStaticText|||5 passages may contradict this answer — check them|ask.evidence
+AXStaticText|||“COASTLINE PROPERTY GROUP Shop 2, 110 Sydney Road, Brunswick VIC RECEIPT No.”|ask.evidence
+AXStaticText|||“COASTLINE PROPERTY GROUP Shop 2, 110 Sydney Road, Brunswick VIC RECEIPT No.”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“Rented premises: Unit 7, 23 Wattle Grove, Brunswick VIC 3056 Renter: Priya Raghavan Rental provider: Gary Whitfield, c/- Coastline Property Group Pty Ltd (agent; property manager Brodie Nguyen)”|ask.evidence
+AXStaticText|||“Rented premises: Unit 7, 23 Wattle Grove, Brunswick VIC 3056 Renter: Priya Raghavan Rental provider: Gary Whitfield, c/- Coastline Property Group Pty Ltd (agent; property manager Brodie Nguyen)”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“Brodie Nguyen <brodie.nguyen@coastlinepg.example.com.au>”|ask.evidence
+AXStaticText|||“Brodie Nguyen <brodie.nguyen@coastlinepg.example.com.au>”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“From the desk of Coastal Property Group, Geelong Newsletter — February 2026”|ask.evidence
+AXStaticText|||“From the desk of Coastal Property Group, Geelong Newsletter — February 2026”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“Southern Cross Credit Union - Everyday account - Priya Raghavan - BSB 633-410 Acct 1774 0921 (extract) | | | |”|ask.evidence
+AXStaticText|||“Southern Cross Credit Union - Everyday account - Priya Raghavan - BSB 633-410 Acct 1774 0921 (extract) | | | |”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||What may be missing for this answer|ask.evidence
+AXStaticText|||• Reply "RE: Bond claim - 7/23 Wattle Grove" has no ingested original — the parent message of this reply isn't in the archive|ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What else do the documents say about Brunswick?||ask.followUps
+AXButton||What else do the documents say about Brunswick VIC?||ask.followUps
+AXButton||Who at Wattle Grove is involved, and how?||ask.followUps
+AXButton||What happened before and after Bond claim - 7/23 Wattle Grove?||ask.followUps
+AXStaticText|||Was the bond actually lodged with the RTBA, and under what bond number?|
+AXStaticText|||Was the bond actually lodged with the RTBA, and under what bond number?|
+AXStaticText|||10:28 PM|
+AXImage||Sparkle||sparkles
+AXStaticText|||10:28 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 4|
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 4|
+AXImage||Answer status: Not found||questionmark.circle
+AXStaticText|||Answer status: Not found|
+AXStaticText|||Evidence|ask.evidence
+AXScrollArea||||ask.evidence
+AXButton||Source 1: 01_lease_extract.md. Opens at the quoted passage.||
+AXButton||Source 2: 02_scan_agent_receipt_2025-01-29.pdf, p. 1. Opens at the quoted passage.||
+AXButton||Source 3: 05_bank_statement_extract.csv. Opens at the quoted passage.||
+AXButton||Source 4: 03_agent_bond_claim.eml. Opens at the quoted passage.||
+AXImage||Question Mark In A Circle||ask.evidence
+AXStaticText|||Not found|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 4, files 4 · Conflicts: 0|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 4, files 4 · Conflicts: 0|
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||4 documents cited · 4 distinct origins after copies, 4 documents cited., Distinct origins are not proven independent: separate documents can still repeat one original account., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXStaticText|||What may be missing for this answer|ask.evidence
+AXStaticText|||• Reply "RE: Bond claim - 7/23 Wattle Grove" has no ingested original — the parent message of this reply isn't in the archive|ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||Was the bond actually lodged with the RTBA, and under what b?||ask.followUps
+AXButton||What else do the documents say about Brunswick?||ask.followUps
+AXButton||What else do the documents say about Brunswick VIC?||ask.followUps
+AXButton||Who at Wattle Grove is involved, and how?||ask.followUps
+AXScrollBar|||0.9410301953818828|
+AXValueIndicator|||0.9410301953818828|
+AXTextField||||ask.question|Ask about this file — for example: When did I pay the deposit, and how much?
+AXButton||Attach files||
+AXButton||Bookmark||
+AXButton||Investigate question||
+AXButton||Send question||arrow.up

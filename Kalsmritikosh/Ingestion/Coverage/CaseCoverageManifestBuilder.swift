@@ -65,7 +65,9 @@ public struct CaseCoverageManifestBuilder: Sendable {
                 isAnalyticallyReady: snap?.isAnalyticallyReady ?? false,
                 limitations: (snap?.limitations ?? []).map { "\(String(describing: $0.dimension)): \(String(describing: $0.state))" }.sorted(),
                 blockers: (snap?.blockers ?? []).map { "\(String(describing: $0.dimension)): \(String(describing: $0.condition))" }.sorted(),
-                custodyMode: meta.custodyMode, preservationStatus: meta.preservationStatus))
+                custodyMode: meta.custodyMode, preservationStatus: meta.preservationStatus,
+                recognitionSkippedByPolicy: snap?.textRecognitionSkippedByPolicy ?? false,
+                readWithoutStructure: snap?.readWithoutStructure ?? false))
 
             // Container coverage for an archive source version.
             if meta.sourceType.category == .archive {

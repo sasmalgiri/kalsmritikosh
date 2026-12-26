@@ -127,14 +127,15 @@ struct PSTNSFParserTests {
 
     // MARK: - Registry ownership
 
-    @Test("The email containers all own a structural parser now (msg / pst / nsf included)")
+    @Test("The email containers all own a structural parser now (msg / pst / nsf / olm included)")
     func structuralParsersRegistered() {
         let registry = StructuralParserRegistry.standard
-        for type in [SourceType.eml, .mbox, .appleMail, .msg, .pst, .nsf] {
+        for type in [SourceType.eml, .mbox, .appleMail, .msg, .pst, .nsf, .olm] {
             #expect(registry.parser(for: type) != nil, "no structural parser for \(type.rawValue)")
         }
         #expect(registry.parser(for: .msg)?.parserName == "msg")
         #expect(registry.parser(for: .pst)?.parserName == "pst")
         #expect(registry.parser(for: .nsf)?.parserName == "nsf")
+        #expect(registry.parser(for: .olm)?.parserName == "olm")
     }
 }

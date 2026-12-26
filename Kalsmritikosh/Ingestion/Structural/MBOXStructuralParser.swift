@@ -13,10 +13,12 @@
 import Foundation
 import CryptoKit
 
-public struct MBOXStructuralParser: StructuralParser {
+public nonisolated struct MBOXStructuralParser: StructuralParser {
     public nonisolated var supportedTypes: Set<SourceType> { [.mbox] }
     public nonisolated var parserName: String { "mbox" }
-    public nonisolated var parserVersion: String { "1" }
+    /// "2" — e-mail and attachments (2026-12-21): each message's attachments are read as EmailStructuralParser reads
+    /// them (forwarded messages, winmail.dat, S/MIME, uuencode); an unread one makes the mailbox partial.
+    public nonisolated var parserVersion: String { "2" }
 
     public nonisolated init() {}
 
@@ -28,7 +30,7 @@ public struct MBOXStructuralParser: StructuralParser {
         sourceVersionID: UUID
     ) async throws -> ParsedDocument {
         let documentID = UUID()
-        let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        let hash = StructuralDigest.sha256(data)   // Speed PERF-24 (owner 2026-11-23) — not tested yet: the intake digest when these are its bytes
         let raw = String(decoding: data, as: UTF8.self)
 
         let messages = Self.splitMessages(raw)
@@ -43,13 +45,15 @@ public struct MBOXStructuralParser: StructuralParser {
         }
 
         var blocks: [EvidenceBlock] = []
+        var warnings: [ParserWarning] = []
         var ordinal = 0
         for (i, message) in messages.enumerated() {
-            let (msgBlocks, _, next) = EmailStructuralParser.messageBlocks(
+            let (msgBlocks, msgWarnings, next) = EmailStructuralParser.messageBlocks(
                 raw: message, documentID: documentID, sourceVersionID: sourceVersionID,
                 filename: filename, ordinalStart: ordinal, messageIndex: i
             )
             blocks.append(contentsOf: msgBlocks)
+            warnings.append(contentsOf: msgWarnings.filter { w in !warnings.contains { $0.code == w.code } })
             ordinal = next
         }
 
@@ -58,7 +62,8 @@ public struct MBOXStructuralParser: StructuralParser {
             filename: filename, detectedType: .mbox, mimeType: "application/mbox",
             contentHash: hash,
             metadata: ["messageCount": AnyCodable(.int(Int64(messages.count)))],
-            blocks: blocks, extractionStatus: blocks.isEmpty ? .empty : .complete
+            blocks: blocks, warnings: warnings,
+            extractionStatus: blocks.isEmpty ? .empty : (EmailStructuralParser.hasUnread(warnings) ? .partial : .complete)
         )
     }
 

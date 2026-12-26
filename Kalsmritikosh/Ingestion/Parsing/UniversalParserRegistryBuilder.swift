@@ -30,6 +30,9 @@ public enum UniversalParserRegistryBuilder {
             SQLiteLoader(), DiscussionExportLoader(), CustodyManifestLoader(),
             EVTXLoader(), UtmpLoader(), ShellLinkLoader(), AmcacheLoader(), MFTLoader(), JumpListLoader(), PrefetchLoader()
         ]
+        // Release list A2: Keynote, Pages and Numbers are read only with "More file types" on; off, no loader — they are
+        // kept with custody, not read (preserved-only), as the module says.
+        if ProductModuleFlags.isEnabled(.extraParsers) { loaders.append(IWorkLoader()) }
         if iMessageEnabled { loaders.append(IMessageLoader()) }
         if browserHistoryEnabled { loaders.append(BrowserHistoryLoader()) }
         // DISC-6 — when the gate is open, the DISCUSSION loader owns chat exports:
@@ -48,7 +51,7 @@ public enum UniversalParserRegistryBuilder {
         // the timecodes ASRSegment embeds in the transcript text ride through
         // chunking into cited answers ("in recording.m4a at 12:34").
         if mediaTranscriptionEnabled {
-            let transcriber = transcriber ?? SpeechTranscriber()   // injectable for tests (F02)
+            let transcriber = transcriber ?? PiecedTranscriber(base: SpeechTranscriber())   // injectable for tests (F02); P2: long recordings in pieces
             loaders.append(AudioLoader(transcriber: transcriber))
             loaders.append(VideoLoader(transcriber: transcriber))
         }
@@ -62,11 +65,13 @@ public enum UniversalParserRegistryBuilder {
                 // Transcription ON → the real ASR loader transcribes on-device and
                 // the recording becomes searchable, citable text. OFF → recognized,
                 // custody kept, interpretation deferred, exactly as before.
+                // Format coverage D8 (2026-12-21) — the transcript also becomes timecoded `asr` evidence blocks (from the
+                // same recognition), so it is offered for a person's check like a scanned page ("2": blocks added).
                 if let l = realLoader(t) {
                     plugins.append(ExistingParserPluginAdapter(
-                        pluginID: "media.\(t.rawValue)", pluginVersion: "1", supportedTypes: [t],
-                        executionMode: .immediate, loader: l, structural: nil,
-                        declaredSurfaces: [.text, .metadata]))
+                        pluginID: "media.\(t.rawValue)", pluginVersion: "2", supportedTypes: [t],
+                        executionMode: .immediate, loader: l, structural: MediaTranscriptStructuralParser(),
+                        declaredSurfaces: [.text, .structure, .metadata]))
                 } else {
                     plugins.append(PreservedOnlyPlugin(pluginID: "media.\(t.rawValue)", supportedTypes: [t], executionMode: .deferred))
                 }

@@ -1,7 +1,7 @@
 # Email — Concern regarding scheduling practices
 
-From: dana.whitfield@northgate.example
-To: hr@northgate.example
+From: dana.whitfield@norvelle.example
+To: hr@norvelle.example
 Date: 4 June 2025
 
 Dear HR,

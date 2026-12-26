@@ -1,0 +1,94 @@
+## Kalsmritikosh
+  About Investigations Made Easy
+  Delete All My Data…
+  Services
+    Services Settings…
+  Hide Investigations Made Easy
+  Hide Others
+  Show All
+  Quit Investigations Made Easy
+  Quit and Keep Windows
+## File
+  New Window
+  New case…
+  Add Folder…
+  Read all folders
+  Close
+  Close All
+  Import From Device
+    Take Photo
+    Scan Documents
+    Add Sketch
+## Edit
+  Undo
+  Redo
+  Cut
+  Copy
+  Paste
+  Delete
+  Select All
+  AutoFill
+    Contact…
+    Passwords…
+    Credit Card…
+  Start Dictation…
+  Emoji & Symbols
+## View
+  Enter Full Screen
+## Contradictions
+  Next Contradiction
+  Previous Contradiction
+  Confirm Contradiction
+  Dismiss Contradiction
+  Defer Contradiction
+## Go
+  Past Answers and Their Evidence
+  People and Connections
+  Report and Sign-Off
+  Tables and Figures
+## Window
+  Minimize
+  Minimize All
+  Zoom
+  Zoom All
+  Fill
+  Center
+  Move & Resize
+    Halves
+    Left
+    Right
+    Top
+    Bottom
+    Quarters
+    Top Left
+    Top Right
+    Bottom Left
+    Bottom Right
+    Arrange
+    Left & Right
+    Left & Quarters
+    Right & Left
+    Right & Quarters
+    Top & Bottom
+    Top & Quarters
+    Bottom & Top
+    Bottom & Quarters
+    Quarters
+    Return to Previous Size
+  Full Screen Tile
+  Bring All to Front
+  Arrange in Front
+  Remove Window from Set
+## Help
+  Investigations Made Easy Help
+  Get Started Guide
+  Replay the Tutorial (Sample Case)
+  Replay the Case Map Tutorial
+  Replay the Smart Map Guide
+  Case Map Keyboard Shortcuts
+  Replay the Introduction
+  Subscription, Trial and Cancelling
+  Manage Subscription (Apple Account)…
+  Support (Privacy-Safe Bug Reports)…
+  Privacy Policy…
+windows: 0

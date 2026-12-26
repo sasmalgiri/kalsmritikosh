@@ -48,6 +48,19 @@ public struct ChangesView: View {
         }
     }
 
+    /// "Resolved since last check: conflicts: N, gaps: M[ · last reviewed <date>]" — two counts, so each is labelled.
+    private static func resolvedLine(_ r: ChangeReport) -> String {
+        let conflicts = r.resolvedContradictionCount
+        let gaps = r.resolvedGapCount
+        if let d = r.previousDate {
+            let when = d.formatted(date: .abbreviated, time: .shortened)
+            return String(localized: "Resolved since last check: conflicts: \(conflicts), gaps: \(gaps) · last reviewed \(when)", bundle: L10n.bundle,
+                          comment: "Changes screen: resolved conflicts, resolved gaps, then the date of the last review")
+        }
+        return String(localized: "Resolved since last check: conflicts: \(conflicts), gaps: \(gaps)", bundle: L10n.bundle,
+                      comment: "Changes screen: resolved conflicts, then resolved gaps")
+    }
+
     @ViewBuilder
     private func content(_ r: ChangeReport) -> some View {
         // Summary banner.
@@ -61,10 +74,9 @@ public struct ChangesView: View {
                     Text("Mark reviewed, then next time you'll see only what's new.")
                         .font(.caption).foregroundStyle(.secondary)
                 } else if r.hasChanges {
-                    Text("\(r.newContradictions.count) new conflict(s), \(r.newGaps.count) new gap(s)")
+                    Text("New conflicts: \(r.newContradictions.count), new gaps: \(r.newGaps.count)")
                         .font(.headline)
-                    Text("Resolved since last check: \(r.resolvedContradictionCount) conflict(s), \(r.resolvedGapCount) gap(s)"
-                         + (r.previousDate.map { " · last reviewed \($0.formatted(date: .abbreviated, time: .shortened))" } ?? ""))
+                    Text(Self.resolvedLine(r))
                         .font(.caption).foregroundStyle(.secondary)
                 } else {
                     Text("Nothing new since your last review.").font(.headline)

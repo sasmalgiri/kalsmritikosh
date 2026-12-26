@@ -35,7 +35,7 @@
 
 import Foundation
 
-public struct IMessageLoader: Ingestor {
+public nonisolated struct IMessageLoader: Ingestor {
     public let supportedTypes: Set<SourceType> = [.imessage]
 
     /// Maximum messages to ingest per conversation. Caps the KO
@@ -48,6 +48,8 @@ public struct IMessageLoader: Ingestor {
     public nonisolated init() {}
 
     public func ingest(fileAt url: URL, type: SourceType) async throws -> KnowledgeObject {
+        // R1: copies only — never this Mac's own live store.
+        if LiveSystemData.isOwnLiveStore(url) { throw IngestorError.parseFailure(url, reason: LiveSystemData.skippedReason) }
         let src: ExternalSQLiteSource
         do {
             src = try ExternalSQLiteSource(originalPath: url)

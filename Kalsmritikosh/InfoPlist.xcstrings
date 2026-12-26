@@ -11,15 +11,76 @@
             "value" : "Investigations Made Easy"
           }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "CFBundleName" : {
-      "comment" : "Bundle name",
-      "extractionState" : "extracted_with_value",
+      "comment" : "The application menu's title and the app's name in the menu bar (macOS reads the localized CFBundleName). The product's name, the same in every language as the App Store listing: Investigations Made Easy. The executable, bundle identifier and file paths stay Kalsmritikosh.",
+      "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy"
+          }
+        },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
+            "value" : "Investigations Made Easy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Investigations Made Easy"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "Investigations Made Easy"
           }
         }
@@ -29,10 +90,70 @@
       "comment" : "Privacy - Desktop Folder Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um Dateien auf Ihrem Schreibtisch in Ihr privates Wissensverzeichnis aufzunehmen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "To ingest files you keep on your Desktop into your private knowledge ledger."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para incorporar a tu registro privado de conocimiento los archivos que guardas en el Escritorio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pour importer les fichiers que vous conservez sur votre bureau dans votre registre de connaissances privé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "आपकी डेस्कटॉप पर रखी फ़ाइलों को आपके निजी ज्ञान-लेजर में जोड़ने के लिए।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Per acquisire nel tuo registro privato delle conoscenze i file che tieni sulla Scrivania."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "デスクトップに保存しているファイルを、プライベートなナレッジ台帳に取り込むために使用します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "데스크탑에 보관한 파일을 비공개 지식 원장으로 가져오기 위해 필요합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para incorporar os arquivos que você mantém na Mesa ao seu registro de conhecimento privado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "用于将你保存在桌面上的文件导入你的私人知识账本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "用於將您存放在桌面上的檔案匯入您的私人知識帳本。"
           }
         }
       }
@@ -41,10 +162,70 @@
       "comment" : "Privacy - Documents Folder Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um E-Mails, Dokumente, PDFs und andere Dateien in Ihr privates Wissensverzeichnis aufzunehmen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "To ingest emails, documents, PDFs, and other files into your private knowledge ledger."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para incorporar correos, documentos, PDF y otros archivos a tu registro privado de conocimiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pour importer des e-mails, documents, PDF et autres fichiers dans votre registre de connaissances privé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ईमेल, दस्तावेज़, PDF और अन्य फ़ाइलों को आपके निजी ज्ञान-लेजर में जोड़ने के लिए।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Per acquisire e-mail, documenti, PDF e altri file nel tuo registro privato delle conoscenze."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "メール、書類、PDF、その他のファイルを、プライベートなナレッジ台帳に取り込むために使用します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이메일, 문서, PDF 및 기타 파일을 비공개 지식 원장으로 가져오기 위해 필요합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para incorporar e-mails, documentos, PDFs e outros arquivos ao seu registro de conhecimento privado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "用于将邮件、文稿、PDF 和其他文件导入你的私人知识账本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "用於將電子郵件、文件、PDF 及其他檔案匯入您的私人知識帳本。"
           }
         }
       }
@@ -53,10 +234,70 @@
       "comment" : "Privacy - Downloads Folder Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um Dateien aufzunehmen, die Sie im Ordner „Downloads“ abgelegt haben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "To ingest files you have placed in Downloads."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para incorporar los archivos que has guardado en Descargas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pour importer les fichiers que vous avez placés dans Téléchargements."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "डाउनलोड्स में रखी फ़ाइलों को जोड़ने के लिए।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Per acquisire i file che hai inserito in Download."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ダウンロードフォルダに置いたファイルを取り込むために使用します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다운로드 폴더에 넣어 둔 파일을 가져오기 위해 필요합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para incorporar os arquivos que você colocou em Downloads."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "用于导入你放在“下载”中的文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "用於匯入您放在「下載項目」中的檔案。"
           }
         }
       }
@@ -65,10 +306,70 @@
       "comment" : "Copyright (human-readable)",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "© 2026 Shrabani Sasmal. Alle Rechte vorbehalten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "© 2026 Shirshendu Sasmal Giri. All rights reserved."
+            "value" : "© 2026 Shrabani Sasmal. All rights reserved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "© 2026 Shrabani Sasmal. Todos los derechos reservados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "© 2026 Shrabani Sasmal. Tous droits réservés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "© 2026 Shrabani Sasmal. सर्वाधिकार सुरक्षित।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "© 2026 Shrabani Sasmal. Tutti i diritti riservati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "© 2026 Shrabani Sasmal. All rights reserved."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "© 2026 Shrabani Sasmal. All rights reserved."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "© 2026 Shrabani Sasmal. Todos os direitos reservados."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "© 2026 Shrabani Sasmal。保留所有权利。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "© 2026 Shrabani Sasmal。保留一切權利。"
           }
         }
       }
@@ -77,10 +378,70 @@
       "comment" : "Privacy - Speech Recognition Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kalsmritikosh transkribiert Audio und Video, das Sie konvertieren oder aufnehmen, auf dem Gerät, um es durchsuchbar zu machen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Kalsmritikosh transcribes audio and video you convert or ingest, on-device, to make them searchable."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kalsmritikosh transcribe en el dispositivo el audio y el vídeo que conviertes o incorporas, para que se puedan buscar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kalsmritikosh transcrit sur l’appareil l’audio et la vidéo que vous convertissez ou importez, afin de les rendre consultables."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kalsmritikosh आपके द्वारा रूपांतरित या जोड़े गए ऑडियो और वीडियो को डिवाइस पर ही ट्रांसक्राइब करता है, ताकि उन्हें खोजा जा सके।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kalsmritikosh trascrive sul dispositivo l'audio e i video che converti o acquisisci, per renderli ricercabili."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kalsmritikoshは、変換または取り込んだオーディオとビデオをデバイス上で文字起こしし、検索できるようにします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kalsmritikosh는 변환하거나 가져온 오디오 및 비디오를 기기에서 직접 받아쓰기하여 검색할 수 있게 합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Kalsmritikosh transcreve no dispositivo o áudio e o vídeo que você converte ou incorpora, para torná-los pesquisáveis."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kalsmritikosh 会在设备上转写你转换或导入的音频和视频，使其可被搜索。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kalsmritikosh 會在裝置上轉錄您轉換或匯入的音訊和影片，讓其可供搜尋。"
           }
         }
       }

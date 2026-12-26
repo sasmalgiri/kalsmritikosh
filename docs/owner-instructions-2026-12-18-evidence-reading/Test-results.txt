@@ -1,0 +1,31 @@
+PASS No draft published
+PASS Correction is not approval
+PASS Missing page confirmation
+PASS Typing resets checks
+PASS Illegible holds publication
+PASS Whitespace cannot pass
+PASS Held draft resumes without data loss
+PASS Stale revision
+PASS Training key catches two missed edits
+PASS Failed save retains edits and permits retry
+PASS One frozen publication
+PASS Withdrawal removes current text
+PASS Control wiring with minimal DOM stand-in
+13 prototype tests passed. Native app, storage, security and layout require separate tests.
+currentText for part 1 returns read
+currentText for part 2 returns read
+Reproduced same-hash ambiguity. Version and part predicates separate the records.
+This control does not implement approvals. Test the full read path independently.
+test_immutable_revision (__main__.Review.test_immutable_revision) ... ok
+test_no_leak (__main__.Review.test_no_leak) ... ok
+test_retry (__main__.Review.test_retry) ... ok
+test_rights_change (__main__.Review.test_rights_change) ... ok
+test_rollback (__main__.Review.test_rollback) ... ok
+test_stale (__main__.Review.test_stale) ... ok
+test_unresolved (__main__.Review.test_unresolved) ... ok
+test_withdraw_then_correct_same_bytes (__main__.Review.test_withdraw_then_correct_same_bytes) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.020s
+
+OK

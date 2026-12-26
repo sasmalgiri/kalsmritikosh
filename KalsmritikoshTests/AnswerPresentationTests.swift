@@ -120,4 +120,63 @@ struct AnswerPresentationTests {
         #expect(split.evidence.text.contains("About: Acme Corp"))
         #expect(split.evidence.text.contains("Contradictions"))
     }
+
+    // — GUI walk 2026-12-09: an answer composed by the app's own rules is not badged "AI reading", and an answer with
+    //   sources is never told "no source is attached" —
+
+    @Test func rulesAnswerIsNotCalledAnAIReading() {
+        let rules = ReasoningTrace(pathTaken: "case rules", intent: "who", llmPurposes: [])
+        let cited = VerifiedAnswer(body: "Ravi approved it.", answerText: "Ravi approved it.",
+                                   citations: [.init(objectID: UUID(), snippet: "approved by Ravi")],
+                                   confidence: Confidence(0.6), refused: false, report: nil,
+                                   reasoningTrace: rules, answerState: .unverified)
+        #expect(AnswerPresentation.badge(for: cited) == .unconfirmed)
+        #expect(!AnswerBadge.unconfirmed.label.contains("AI"))
+        guard case .failed(let reason) = AnswerPresentation.evidenceState(for: cited) else {
+            Issue.record("an unconfirmed answer still grades its evidence as failed"); return
+        }
+        #expect(!reason.contains("no source is attached") && reason.contains("sources below"))
+        // With an AI call in the trace, or no trace at all, the AI wording stays.
+        let ai = ReasoningTrace(pathTaken: "case reader", intent: "who", llmPurposes: ["caseRead"])
+        let aiAnswer = VerifiedAnswer(body: "x", answerText: "x", citations: [], confidence: Confidence(0.6), refused: false,
+                                      report: nil, reasoningTrace: ai, answerState: .unverified)
+        #expect(AnswerPresentation.badge(for: aiAnswer) == .unverified)
+        #expect(AnswerPresentation.badge(for: makeAnswer(body: "b", answerText: "b", state: .unverified)) == .unverified)
+    }
+
+    // — Five-case run 2026-12-17: the AI's quote-checked answer has no expert report; its quote check is its evidence —
+
+    @Test func quoteCheckedAnswerIsNotPartial() {
+        let checked = VerifiedAnswer(body: "AI's conclusion: x", answerText: "x", intentKind: VerifiedAnswerComposer.verifiedKind,
+                                     citations: [.init(objectID: UUID(), snippet: "x")], confidence: Confidence(0.7), source: .experts)
+        guard case .complete = AnswerPresentation.evidenceState(for: checked) else {
+            Issue.record("a quote-checked AI answer is shown as missing its confidence details"); return
+        }
+        // Any other answer without a report still says so.
+        let other = VerifiedAnswer(body: "x", answerText: "x", citations: [.init(objectID: UUID(), snippet: "x")], confidence: Confidence(0.7))
+        guard case .partial = AnswerPresentation.evidenceState(for: other) else {
+            Issue.record("an answer without its report must still say the details were not produced"); return
+        }
+    }
+
+    // — GUI walk 2026-12-09 (2): the AI-off search results Ask and Ask about this case show carry no trace from the
+    //   search; the composer marks them as its own, so the honest badge applies —
+
+    @Test func offlineSearchResultsAreBadgedAsRules() {
+        let found = VerifiedAnswer(body: "search", answerText: nil,
+                                   citations: [.init(objectID: UUID(), snippet: "Payment approved by Ravi on 3 March")],
+                                   confidence: Confidence(0.4), refused: false, report: nil,
+                                   reasoningTrace: nil, answerState: .unverified)
+        #expect(AnswerPresentation.badge(for: found) == .unverified, "the untraced input reads as an AI reading")
+        let shown = OfflineSearchResults.present(found, question: "Who approved the payment?", reason: "No AI reading was used")
+        #expect(shown.intentKind == OfflineSearchResults.searchKind)
+        #expect(shown.reasoningTrace?.llmPurposes == [])
+        #expect(AnswerPresentation.isRulesAnswer(shown))
+        #expect(AnswerPresentation.badge(for: shown) == .unconfirmed)
+        // A trace that lists an AI call is kept as recorded.
+        let ai = ReasoningTrace(pathTaken: "case reader", intent: "who", llmPurposes: ["caseRead"])
+        let traced = VerifiedAnswer(body: "search", answerText: nil, citations: found.citations, confidence: Confidence(0.4),
+                                    refused: false, report: nil, reasoningTrace: ai, answerState: .unverified)
+        #expect(OfflineSearchResults.present(traced, question: "Who approved the payment?").reasoningTrace == ai)
+    }
 }

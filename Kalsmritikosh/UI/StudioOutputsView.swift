@@ -36,8 +36,8 @@ extension AppState {
         let contradictions = Int((try? await database.query("SELECT COUNT(*) FROM contradictions WHERE status = 'open';", []).first?.int(0)) ?? 0)
         let gaps = Int((try? await database.query("SELECT COUNT(*) FROM gap_nodes WHERE dismissed = 0;", []).first?.int(0)) ?? 0)
         out.append("## Open questions")
-        out.append("- \(contradictions) open contradiction\(contradictions == 1 ? "" : "s") between sources")
-        out.append("- \(gaps) possible missing item\(gaps == 1 ? "" : "s")")
+        out.append("- \(contradictions) open contradiction\(contradictions == 1 ? "" : "s") between sources") // l10n-exempt: markdown deliverable content
+        out.append("- \(gaps) possible missing item\(gaps == 1 ? "" : "s")") // l10n-exempt: markdown deliverable content
         return out.joined(separator: "\n")
     }
 
@@ -52,7 +52,7 @@ extension AppState {
         for r in rows {
             let field = (r.string(1) ?? "").replacingOccurrences(of: "_", with: " ")
             out.append("**What is the \(field) of \(r.string(0) ?? "?")?**")
-            out.append("\(r.string(2) ?? "") — stated in \(r.int(3) ?? 1) source\((r.int(3) ?? 1) == 1 ? "" : "s").")
+            out.append("\(r.string(2) ?? "") — stated in \(r.int(3) ?? 1) source\((r.int(3) ?? 1) == 1 ? "" : "s").") // l10n-exempt: markdown deliverable content
             out.append("")
         }
         return out.joined(separator: "\n")
@@ -99,7 +99,7 @@ struct StudioOutputsView: View {
                 }
                 .disabled(text.isEmpty)
                 Button("Export…") { export() }.disabled(text.isEmpty)
-                Text("Built from your ledger; no AI wrote this.").font(.caption2).foregroundStyle(.secondary)
+                Text("Built from your library; no AI wrote this.").font(.caption2).foregroundStyle(.secondary)
                 Spacer()
                 Button("Done") { synthesizer.stopSpeaking(at: .immediate); dismiss() }.keyboardShortcut(.defaultAction)
             }
@@ -119,14 +119,26 @@ struct StudioOutputsView: View {
         loading = false
     }
 
+    /// App Store completion §4 — through `CaseOutputService`: protected identities scrubbed,
+    /// written atomically, read back; a name that would survive stops the export.
     private func export() {
         #if canImport(AppKit)
+        guard let outputs = appState.caseOutputs else { return }
         let panel = NSSavePanel()
         panel.nameFieldStringValue = ["briefing.md", "faq.md", "mind-map.md"][tab]
         panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        do { try Data(text.utf8).write(to: url, options: .atomic) }
-        catch { KalsmritikoshLog.ui.error("Studio export failed: \(error.localizedDescription, privacy: .public)") }
+        let body = text
+        Task { @MainActor in
+            do {
+                let pkg = try await outputs.prepareText(caseID: nil, kind: .studioBriefing, route: .file, actor: InvestigatorProfile.name, citations: [], text: body)
+                let receipt = await outputs.write(pkg, to: url)
+                if receipt.status != .written { NSAlert(error: CaseOutputError.writeFailed(receipt.summary)).runModal() }
+            } catch {
+                KalsmritikoshLog.ui.error("Studio export refused: \(error.localizedDescription, privacy: .public)")
+                NSAlert(error: error).runModal()
+            }
+        }
         #endif
     }
 }

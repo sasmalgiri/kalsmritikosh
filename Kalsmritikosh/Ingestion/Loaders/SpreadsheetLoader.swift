@@ -11,7 +11,7 @@
 
 import Foundation
 
-public struct SpreadsheetLoader: Ingestor {
+public nonisolated struct SpreadsheetLoader: Ingestor {
     public let supportedTypes: Set<SourceType> = [.csv, .xlsx, .xls, .ods]
 
     public nonisolated init() {}
@@ -60,26 +60,37 @@ public struct SpreadsheetLoader: Ingestor {
 
     private func ingestCSV(at url: URL) throws -> KnowledgeObject {
         let data: Data
-        do { data = try Data(contentsOf: url) } catch {
+        // Unified path IN-27 (owner 2026-11-22, round 2) — not tested yet: C-6 size cap.
+        try PlainTextSizeCap.check(url, kind: "csv")
+        // Speed PERF-24 (owner 2026-11-23) — not tested yet: a memory-mapped read (pages in on demand), not a heap copy.
+        do { data = try Data(contentsOf: url, options: .mappedIfSafe) } catch {
             throw IngestorError.unreadable(url, underlying: error)
         }
-        let raw = String(decoding: data, as: UTF8.self)
+        // D9: the shared decoder (the same text the CSV structural parser reads), not lossy UTF-8.
+        let decoded = TextEncodingDecoder.decode(data)
+        let raw = decoded.text
         if raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             throw IngestorError.empty(url)
         }
         var normalized = raw
         if normalized.hasPrefix("\u{FEFF}") { normalized.removeFirst() }
         normalized = normalized.replacingOccurrences(of: "\r\n", with: "\n")
+        var metadata: [String: AnyCodable] = [
+            "filename": AnyCodable(.string(url.lastPathComponent)),
+            // F30 — count CSV records (CR / LF / CRLF, quoted newlines), not raw lines.
+            "rowCount": AnyCodable(.int(Int64(CSVRowReader.rows(normalized)
+                .filter { !($0.count == 1 && $0[0].isEmpty) }.count)))
+        ]
+        metadata.merge(decoded.provenanceMetadata) { _, new in new }
+        if decoded.isGuessed {
+            metadata["extractionStatus"] = AnyCodable(.string(ExtractionStatus.partial.rawValue))
+            metadata["extractionPartial"] = AnyCodable(.bool(true))
+        }
         return KnowledgeObject(
             sourceFile: url,
             sourceType: .csv,
             content: normalized,
-            metadata: [
-                "filename": AnyCodable(.string(url.lastPathComponent)),
-                // F30 — count CSV records (CR / LF / CRLF, quoted newlines), not raw lines.
-                "rowCount": AnyCodable(.int(Int64(CSVRowReader.rows(normalized)
-                    .filter { !($0.count == 1 && $0[0].isEmpty) }.count)))
-            ]
+            metadata: metadata
         )
     }
 
@@ -130,7 +141,8 @@ public struct SpreadsheetLoader: Ingestor {
                 "filename": AnyCodable(.string(url.lastPathComponent)),
                 "loader": AnyCodable(.string("xlsx-ooxml-v3")),
                 "sheetCount": AnyCodable(.int(Int64(sheets.count)))
-            ]
+            ].merging(OfficeEmbeddedImages.stagedMetadata(zip: zip, entries: entries, mediaPrefix: "xl/media/",
+                                                          parent: url.lastPathComponent)) { a, _ in a }   // D11 — the pictures inside
         )
     }
 

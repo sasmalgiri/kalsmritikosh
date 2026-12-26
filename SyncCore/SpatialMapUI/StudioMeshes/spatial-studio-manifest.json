@@ -1,0 +1,2796 @@
+{
+ "byteOrder": "little",
+ "coordinates": "neutral design units, Y up, front +Z",
+ "generator": "scripts/3d/build_studio_lods.py",
+ "indexStride": 4,
+ "levels": [
+  {
+   "boundingRadius": 48.096072,
+   "cell": 0.0,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 9672,
+     "linearRGBA": [
+      0.007499619142656244,
+      0.1195424906570525,
+      0.4620827074208872,
+      1
+     ],
+     "material": "enamel_1561b5",
+     "metallic": 0.06,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 9672,
+     "group": 1,
+     "indexCount": 24192,
+     "linearRGBA": [
+      0.18782579773102276,
+      0.5906238170950739,
+      0.9911022388446094,
+      1
+     ],
+     "material": "alloy_78cafe",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 33864,
+     "group": 2,
+     "indexCount": 32256,
+     "linearRGBA": [
+      0.25818844659417894,
+      0.6866894422059673,
+      0.9999999999999998,
+      1
+     ],
+     "material": "alloy_8bd8ff",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 66120,
+     "group": 3,
+     "indexCount": 8064,
+     "linearRGBA": [
+      0.07421665667259775,
+      0.4019836413880777,
+      0.7379139971739821,
+      1
+     ],
+     "material": "alloy_4daadf",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 74184,
+     "group": 4,
+     "indexCount": 9672,
+     "linearRGBA": [
+      0.6307617871417079,
+      0.92158306043076,
+      0.9999999999999998,
+      1
+     ],
+     "material": "alloy_d0f6ff",
+     "metallic": 0.82,
+     "roughness": 0.23
+    }
+   ],
+   "id": "Account",
+   "indexSHA256": "da272dba90c331f2ca9af0478eb4c81ecf3e9e3170839e4d77a1c40a626f2441",
+   "indices": 83856,
+   "lod": 0,
+   "sourceSHA256": "83c5ad515d0f776fd6d5b4d3759a9bbd4965ee1cc05151605efd8f8de749cdec",
+   "triangles": 27952,
+   "vertexSHA256": "1a2c32b9dae991507a5678defdfcf44ccf73f72deb0b4655549c21fce7d4f719",
+   "vertices": 13968
+  },
+  {
+   "boundingRadius": 48.096072,
+   "cell": 2.208778,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 8376,
+     "linearRGBA": [
+      0.007499619142656244,
+      0.1195424906570525,
+      0.4620827074208872,
+      1
+     ],
+     "material": "enamel_1561b5",
+     "metallic": 0.06,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 8376,
+     "group": 1,
+     "indexCount": 5568,
+     "linearRGBA": [
+      0.18782579773102276,
+      0.5906238170950739,
+      0.9911022388446094,
+      1
+     ],
+     "material": "alloy_78cafe",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 13944,
+     "group": 2,
+     "indexCount": 6258,
+     "linearRGBA": [
+      0.25818844659417894,
+      0.6866894422059673,
+      0.9999999999999998,
+      1
+     ],
+     "material": "alloy_8bd8ff",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 20202,
+     "group": 3,
+     "indexCount": 3294,
+     "linearRGBA": [
+      0.07421665667259775,
+      0.4019836413880777,
+      0.7379139971739821,
+      1
+     ],
+     "material": "alloy_4daadf",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 23496,
+     "group": 4,
+     "indexCount": 390,
+     "linearRGBA": [
+      0.6307617871417079,
+      0.92158306043076,
+      0.9999999999999998,
+      1
+     ],
+     "material": "alloy_d0f6ff",
+     "metallic": 0.82,
+     "roughness": 0.23
+    }
+   ],
+   "id": "Account",
+   "indexSHA256": "b4aeab48e82ee474801d9eab0aa673ff02073247020f3f5556d753b8466f98db",
+   "indices": 23886,
+   "lod": 1,
+   "sourceSHA256": "83c5ad515d0f776fd6d5b4d3759a9bbd4965ee1cc05151605efd8f8de749cdec",
+   "triangles": 7962,
+   "vertexSHA256": "e11c212249e665ee0d08180b0416219fba1fb0a5aea0ee6f1db6fe0b0f6def76",
+   "vertices": 3965
+  },
+  {
+   "boundingRadius": 48.096072,
+   "cell": 6.276667,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 2868,
+     "linearRGBA": [
+      0.007499619142656244,
+      0.1195424906570525,
+      0.4620827074208872,
+      1
+     ],
+     "material": "enamel_1561b5",
+     "metallic": 0.06,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 2868,
+     "group": 1,
+     "indexCount": 672,
+     "linearRGBA": [
+      0.18782579773102276,
+      0.5906238170950739,
+      0.9911022388446094,
+      1
+     ],
+     "material": "alloy_78cafe",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 3540,
+     "group": 2,
+     "indexCount": 1767,
+     "linearRGBA": [
+      0.25818844659417894,
+      0.6866894422059673,
+      0.9999999999999998,
+      1
+     ],
+     "material": "alloy_8bd8ff",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 5307,
+     "group": 3,
+     "indexCount": 618,
+     "linearRGBA": [
+      0.07421665667259775,
+      0.4019836413880777,
+      0.7379139971739821,
+      1
+     ],
+     "material": "alloy_4daadf",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 5925,
+     "group": 4,
+     "indexCount": 36,
+     "linearRGBA": [
+      0.6307617871417079,
+      0.92158306043076,
+      0.9999999999999998,
+      1
+     ],
+     "material": "alloy_d0f6ff",
+     "metallic": 0.82,
+     "roughness": 0.23
+    }
+   ],
+   "id": "Account",
+   "indexSHA256": "aa789d063c2388e0387c3b0230caff422277688a478affd5aef643aca9a63139",
+   "indices": 5961,
+   "lod": 2,
+   "sourceSHA256": "83c5ad515d0f776fd6d5b4d3759a9bbd4965ee1cc05151605efd8f8de749cdec",
+   "triangles": 1987,
+   "vertexSHA256": "46ca84edd67d0558db3d222fb6417e5bb50423674809fc4c9be31a6732e1befd",
+   "vertices": 1034
+  },
+  {
+   "boundingRadius": 48.096072,
+   "cell": 22.481638,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 324,
+     "linearRGBA": [
+      0.007499619142656244,
+      0.1195424906570525,
+      0.4620827074208872,
+      1
+     ],
+     "material": "enamel_1561b5",
+     "metallic": 0.06,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 324,
+     "group": 1,
+     "indexCount": 144,
+     "linearRGBA": [
+      0.18782579773102276,
+      0.5906238170950739,
+      0.9911022388446094,
+      1
+     ],
+     "material": "alloy_78cafe",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 468,
+     "group": 2,
+     "indexCount": 375,
+     "linearRGBA": [
+      0.25818844659417894,
+      0.6866894422059673,
+      0.9999999999999998,
+      1
+     ],
+     "material": "alloy_8bd8ff",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 843,
+     "group": 3,
+     "indexCount": 36,
+     "linearRGBA": [
+      0.07421665667259775,
+      0.4019836413880777,
+      0.7379139971739821,
+      1
+     ],
+     "material": "alloy_4daadf",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 879,
+     "group": 4,
+     "indexCount": 12,
+     "linearRGBA": [
+      0.6307617871417079,
+      0.92158306043076,
+      0.9999999999999998,
+      1
+     ],
+     "material": "alloy_d0f6ff",
+     "metallic": 0.82,
+     "roughness": 0.23
+    }
+   ],
+   "id": "Account",
+   "indexSHA256": "b283a0db5e6f6289e4bf247ff67ee99127dcbf3e24c46d24896eecff0ef0f4ed",
+   "indices": 891,
+   "lod": 3,
+   "sourceSHA256": "83c5ad515d0f776fd6d5b4d3759a9bbd4965ee1cc05151605efd8f8de749cdec",
+   "triangles": 297,
+   "vertexSHA256": "24cf408c0966ad6447b501e5c3bf91c5c986fd17a015b9551236b95203e67c28",
+   "vertices": 154
+  },
+  {
+   "boundingRadius": 38.129112,
+   "cell": 0.0,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 32256,
+     "linearRGBA": [
+      0.4019836413880777,
+      0.09759098057558341,
+      0.007499619142656244,
+      1
+     ],
+     "material": "alloy_aa5815",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 32256,
+     "group": 1,
+     "indexCount": 7776,
+     "linearRGBA": [
+      0.7304644108556314,
+      0.22323331326554988,
+      0.014444822911157031,
+      1
+     ],
+     "material": "alloy_de8220",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 40032,
+     "group": 2,
+     "indexCount": 48384,
+     "linearRGBA": [
+      0.9999999999999998,
+      0.45079152956643415,
+      0.03189779135918581,
+      1
+     ],
+     "material": "alloy_ffb332",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 88416,
+     "group": 3,
+     "indexCount": 24192,
+     "linearRGBA": [
+      0.9999999999999998,
+      0.6239651005161532,
+      0.12477597254991431,
+      1
+     ],
+     "material": "alloy_ffcf63",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 112608,
+     "group": 4,
+     "indexCount": 10752,
+     "linearRGBA": [
+      0.46778948250030816,
+      0.1274418810923152,
+      0.004025072190580162,
+      1
+     ],
+     "material": "alloy_b6640d",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 123360,
+     "group": 5,
+     "indexCount": 10752,
+     "linearRGBA": [
+      0.9646868028170076,
+      0.4232734924795137,
+      0.025188343240668647,
+      1
+     ],
+     "material": "satin_fbae2c",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 134112,
+     "group": 6,
+     "indexCount": 8064,
+     "linearRGBA": [
+      0.9999999999999998,
+      0.6866894422059673,
+      0.19120674405285462,
+      1
+     ],
+     "material": "alloy_ffd879",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 142176,
+     "group": 7,
+     "indexCount": 8064,
+     "linearRGBA": [
+      0.491026437825023,
+      0.14996434237047168,
+      0.006512615328289797,
+      1
+     ],
+     "material": "satin_ba6c13",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 150240,
+     "group": 8,
+     "indexCount": 7380,
+     "linearRGBA": [
+      0.318552608765567,
+      0.08022305865736229,
+      0.008568778145170075,
+      1
+     ],
+     "material": "matte_995017",
+     "metallic": 0.06,
+     "roughness": 0.65
+    },
+    {
+     "firstIndex": 157620,
+     "group": 9,
+     "indexCount": 7380,
+     "linearRGBA": [
+      0.13563766519760764,
+      0.03189779135918581,
+      0.0033468409691495165,
+      1
+     ],
+     "material": "satin_67320b",
+     "metallic": 0.34,
+     "roughness": 0.33
+    }
+   ],
+   "id": "Debit_INR",
+   "indexSHA256": "c8058d7afb03e1ad9d125e7be0ed1369ffdfdb1f242499eced50c704255e8180",
+   "indices": 165000,
+   "lod": 0,
+   "sourceSHA256": "5826126fa84412abee90c40196335d280aa2111ead79cff8fc21995ab2a69359",
+   "triangles": 55000,
+   "vertexSHA256": "e98cffb7639da08166ab5ddbfaf49117eb543d692dbdcf4707bf3fec61086218",
+   "vertices": 29424
+  },
+  {
+   "boundingRadius": 38.129112,
+   "cell": 2.573164,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 7056,
+     "linearRGBA": [
+      0.4019836413880777,
+      0.09759098057558341,
+      0.007499619142656244,
+      1
+     ],
+     "material": "alloy_aa5815",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 7056,
+     "group": 1,
+     "indexCount": 2106,
+     "linearRGBA": [
+      0.7304644108556314,
+      0.22323331326554988,
+      0.014444822911157031,
+      1
+     ],
+     "material": "alloy_de8220",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 9162,
+     "group": 2,
+     "indexCount": 7764,
+     "linearRGBA": [
+      0.9999999999999998,
+      0.45079152956643415,
+      0.03189779135918581,
+      1
+     ],
+     "material": "alloy_ffb332",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 16926,
+     "group": 3,
+     "indexCount": 3792,
+     "linearRGBA": [
+      0.9999999999999998,
+      0.6239651005161532,
+      0.12477597254991431,
+      1
+     ],
+     "material": "alloy_ffcf63",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 20718,
+     "group": 4,
+     "indexCount": 1128,
+     "linearRGBA": [
+      0.46778948250030816,
+      0.1274418810923152,
+      0.004025072190580162,
+      1
+     ],
+     "material": "alloy_b6640d",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 21846,
+     "group": 5,
+     "indexCount": 672,
+     "linearRGBA": [
+      0.9646868028170076,
+      0.4232734924795137,
+      0.025188343240668647,
+      1
+     ],
+     "material": "satin_fbae2c",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 22518,
+     "group": 6,
+     "indexCount": 624,
+     "linearRGBA": [
+      0.9999999999999998,
+      0.6866894422059673,
+      0.19120674405285462,
+      1
+     ],
+     "material": "alloy_ffd879",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 23142,
+     "group": 7,
+     "indexCount": 48,
+     "linearRGBA": [
+      0.491026437825023,
+      0.14996434237047168,
+      0.006512615328289797,
+      1
+     ],
+     "material": "satin_ba6c13",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 23190,
+     "group": 8,
+     "indexCount": 300,
+     "linearRGBA": [
+      0.318552608765567,
+      0.08022305865736229,
+      0.008568778145170075,
+      1
+     ],
+     "material": "matte_995017",
+     "metallic": 0.06,
+     "roughness": 0.65
+    },
+    {
+     "firstIndex": 23490,
+     "group": 9,
+     "indexCount": 492,
+     "linearRGBA": [
+      0.13563766519760764,
+      0.03189779135918581,
+      0.0033468409691495165,
+      1
+     ],
+     "material": "satin_67320b",
+     "metallic": 0.34,
+     "roughness": 0.33
+    }
+   ],
+   "id": "Debit_INR",
+   "indexSHA256": "dc5ec282ac96c6fa95990a606d133e89de3aeff14e57e180073e0e249759ba26",
+   "indices": 23982,
+   "lod": 1,
+   "sourceSHA256": "5826126fa84412abee90c40196335d280aa2111ead79cff8fc21995ab2a69359",
+   "triangles": 7994,
+   "vertexSHA256": "98719ccadf6be2acb6bfa78bf37b009dbfffa69b5126cc5fbf67908d947a3807",
+   "vertices": 4043
+  },
+  {
+   "boundingRadius": 38.129112,
+   "cell": 6.33,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 2172,
+     "linearRGBA": [
+      0.4019836413880777,
+      0.09759098057558341,
+      0.007499619142656244,
+      1
+     ],
+     "material": "alloy_aa5815",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 2172,
+     "group": 1,
+     "indexCount": 276,
+     "linearRGBA": [
+      0.7304644108556314,
+      0.22323331326554988,
+      0.014444822911157031,
+      1
+     ],
+     "material": "alloy_de8220",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 2448,
+     "group": 2,
+     "indexCount": 1398,
+     "linearRGBA": [
+      0.9999999999999998,
+      0.45079152956643415,
+      0.03189779135918581,
+      1
+     ],
+     "material": "alloy_ffb332",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 3846,
+     "group": 3,
+     "indexCount": 684,
+     "linearRGBA": [
+      0.9999999999999998,
+      0.6239651005161532,
+      0.12477597254991431,
+      1
+     ],
+     "material": "alloy_ffcf63",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 4530,
+     "group": 4,
+     "indexCount": 264,
+     "linearRGBA": [
+      0.46778948250030816,
+      0.1274418810923152,
+      0.004025072190580162,
+      1
+     ],
+     "material": "alloy_b6640d",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 4794,
+     "group": 5,
+     "indexCount": 216,
+     "linearRGBA": [
+      0.9646868028170076,
+      0.4232734924795137,
+      0.025188343240668647,
+      1
+     ],
+     "material": "satin_fbae2c",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 5010,
+     "group": 6,
+     "indexCount": 96,
+     "linearRGBA": [
+      0.9999999999999998,
+      0.6866894422059673,
+      0.19120674405285462,
+      1
+     ],
+     "material": "alloy_ffd879",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 5106,
+     "group": 7,
+     "indexCount": 48,
+     "linearRGBA": [
+      0.491026437825023,
+      0.14996434237047168,
+      0.006512615328289797,
+      1
+     ],
+     "material": "satin_ba6c13",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 5154,
+     "group": 8,
+     "indexCount": 144,
+     "linearRGBA": [
+      0.318552608765567,
+      0.08022305865736229,
+      0.008568778145170075,
+      1
+     ],
+     "material": "matte_995017",
+     "metallic": 0.06,
+     "roughness": 0.65
+    },
+    {
+     "firstIndex": 5298,
+     "group": 9,
+     "indexCount": 114,
+     "linearRGBA": [
+      0.13563766519760764,
+      0.03189779135918581,
+      0.0033468409691495165,
+      1
+     ],
+     "material": "satin_67320b",
+     "metallic": 0.34,
+     "roughness": 0.33
+    }
+   ],
+   "id": "Debit_INR",
+   "indexSHA256": "2f92038b7dbe836a3819a71db9684e77981e430d4ef3d189191dd9a34b96991a",
+   "indices": 5412,
+   "lod": 2,
+   "sourceSHA256": "5826126fa84412abee90c40196335d280aa2111ead79cff8fc21995ab2a69359",
+   "triangles": 1804,
+   "vertexSHA256": "84c49cdad5ab085869e717c0ccb4c9fc510bd2f26682eb1f30d584ad11d81346",
+   "vertices": 907
+  },
+  {
+   "boundingRadius": 38.129112,
+   "cell": 16.4,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 429,
+     "linearRGBA": [
+      0.4019836413880777,
+      0.09759098057558341,
+      0.007499619142656244,
+      1
+     ],
+     "material": "alloy_aa5815",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 429,
+     "group": 1,
+     "indexCount": 120,
+     "linearRGBA": [
+      0.7304644108556314,
+      0.22323331326554988,
+      0.014444822911157031,
+      1
+     ],
+     "material": "alloy_de8220",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 549,
+     "group": 2,
+     "indexCount": 72,
+     "linearRGBA": [
+      0.9999999999999998,
+      0.45079152956643415,
+      0.03189779135918581,
+      1
+     ],
+     "material": "alloy_ffb332",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 621,
+     "group": 3,
+     "indexCount": 84,
+     "linearRGBA": [
+      0.9999999999999998,
+      0.6239651005161532,
+      0.12477597254991431,
+      1
+     ],
+     "material": "alloy_ffcf63",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 705,
+     "group": 4,
+     "indexCount": 72,
+     "linearRGBA": [
+      0.46778948250030816,
+      0.1274418810923152,
+      0.004025072190580162,
+      1
+     ],
+     "material": "alloy_b6640d",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 777,
+     "group": 5,
+     "indexCount": 72,
+     "linearRGBA": [
+      0.9646868028170076,
+      0.4232734924795137,
+      0.025188343240668647,
+      1
+     ],
+     "material": "satin_fbae2c",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 849,
+     "group": 8,
+     "indexCount": 24,
+     "linearRGBA": [
+      0.318552608765567,
+      0.08022305865736229,
+      0.008568778145170075,
+      1
+     ],
+     "material": "matte_995017",
+     "metallic": 0.06,
+     "roughness": 0.65
+    },
+    {
+     "firstIndex": 873,
+     "group": 9,
+     "indexCount": 24,
+     "linearRGBA": [
+      0.13563766519760764,
+      0.03189779135918581,
+      0.0033468409691495165,
+      1
+     ],
+     "material": "satin_67320b",
+     "metallic": 0.34,
+     "roughness": 0.33
+    }
+   ],
+   "id": "Debit_INR",
+   "indexSHA256": "951bf0488f6e1bf126224f4fef06bcbc3c16a813621a034bd1d6f929b7567a4a",
+   "indices": 897,
+   "lod": 3,
+   "sourceSHA256": "5826126fa84412abee90c40196335d280aa2111ead79cff8fc21995ab2a69359",
+   "triangles": 299,
+   "vertexSHA256": "91b1bce52ab7f13179495e83ad1eef1beacc3fe3fd93204aba7bf281b64a3c16",
+   "vertices": 181
+  },
+  {
+   "boundingRadius": 40.191007,
+   "cell": 0.0,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 6372,
+     "linearRGBA": [
+      0.08437954947550833,
+      0.0368913981029271,
+      0.3005495752860871,
+      1
+     ],
+     "material": "alloy_523695",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 6372,
+     "group": 1,
+     "indexCount": 8124,
+     "linearRGBA": [
+      0.45079152956643415,
+      0.32314904981396875,
+      0.9999999999999998,
+      1
+     ],
+     "material": "satin_b39aff",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 14496,
+     "group": 2,
+     "indexCount": 4944,
+     "linearRGBA": [
+      0.8549947512444159,
+      0.8069550270066878,
+      0.9999999999999998,
+      1
+     ],
+     "material": "matte_eee8ff",
+     "metallic": 0.06,
+     "roughness": 0.65
+    },
+    {
+     "firstIndex": 19440,
+     "group": 3,
+     "indexCount": 3084,
+     "linearRGBA": [
+      0.13287261249947907,
+      0.05951392487004244,
+      0.4341594320181757,
+      1
+     ],
+     "material": "satin_6645b0",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 22524,
+     "group": 4,
+     "indexCount": 1332,
+     "linearRGBA": [
+      0.9559740419344023,
+      0.9386866787741721,
+      0.9999999999999998,
+      1
+     ],
+     "material": "satin_faf8ff",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 23856,
+     "group": 5,
+     "indexCount": 2664,
+     "linearRGBA": [
+      0.7011058753354542,
+      0.5906238170950739,
+      0.9999999999999998,
+      1
+     ],
+     "material": "satin_dacaff",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 26520,
+     "group": 6,
+     "indexCount": 9324,
+     "linearRGBA": [
+      0.13287261249947907,
+      0.05951392487004244,
+      0.4341594320181757,
+      1
+     ],
+     "material": "matte_6645b0",
+     "metallic": 0.06,
+     "roughness": 0.65
+    }
+   ],
+   "id": "Invoice_Reference",
+   "indexSHA256": "4d9b04ce92bdc86f51ad2ed3d07b0f4b9f6051d654d0bf913732692ee350fae9",
+   "indices": 35844,
+   "lod": 0,
+   "sourceSHA256": "2274a557a6e7b67210e099ab2f64086e6a4260d267354b3b2c72733844b86912",
+   "triangles": 11948,
+   "vertexSHA256": "1661b34e0f3b8e66ea04fd0df6a573e2efcc2bf5c73782052ae42a95ef4c8f2c",
+   "vertices": 15090
+  },
+  {
+   "boundingRadius": 40.191007,
+   "cell": 0.278878,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 6360,
+     "linearRGBA": [
+      0.08437954947550833,
+      0.0368913981029271,
+      0.3005495752860871,
+      1
+     ],
+     "material": "alloy_523695",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 6360,
+     "group": 1,
+     "indexCount": 7242,
+     "linearRGBA": [
+      0.45079152956643415,
+      0.32314904981396875,
+      0.9999999999999998,
+      1
+     ],
+     "material": "satin_b39aff",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 13602,
+     "group": 2,
+     "indexCount": 4428,
+     "linearRGBA": [
+      0.8549947512444159,
+      0.8069550270066878,
+      0.9999999999999998,
+      1
+     ],
+     "material": "matte_eee8ff",
+     "metallic": 0.06,
+     "roughness": 0.65
+    },
+    {
+     "firstIndex": 18030,
+     "group": 3,
+     "indexCount": 1836,
+     "linearRGBA": [
+      0.13287261249947907,
+      0.05951392487004244,
+      0.4341594320181757,
+      1
+     ],
+     "material": "satin_6645b0",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 19866,
+     "group": 4,
+     "indexCount": 348,
+     "linearRGBA": [
+      0.9559740419344023,
+      0.9386866787741721,
+      0.9999999999999998,
+      1
+     ],
+     "material": "satin_faf8ff",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 20214,
+     "group": 5,
+     "indexCount": 336,
+     "linearRGBA": [
+      0.7011058753354542,
+      0.5906238170950739,
+      0.9999999999999998,
+      1
+     ],
+     "material": "satin_dacaff",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 20550,
+     "group": 6,
+     "indexCount": 3450,
+     "linearRGBA": [
+      0.13287261249947907,
+      0.05951392487004244,
+      0.4341594320181757,
+      1
+     ],
+     "material": "matte_6645b0",
+     "metallic": 0.06,
+     "roughness": 0.65
+    }
+   ],
+   "id": "Invoice_Reference",
+   "indexSHA256": "680525a31c838c1a1d7701daf6e8076f95c269abd16bd1c8aa1595f7f73a145f",
+   "indices": 24000,
+   "lod": 1,
+   "sourceSHA256": "2274a557a6e7b67210e099ab2f64086e6a4260d267354b3b2c72733844b86912",
+   "triangles": 8000,
+   "vertexSHA256": "0e2aef58b874babd655f68ba4eb942009ff692565a02ef9e422b7db7577c41cb",
+   "vertices": 4031
+  },
+  {
+   "boundingRadius": 40.191007,
+   "cell": 0.891667,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 1848,
+     "linearRGBA": [
+      0.08437954947550833,
+      0.0368913981029271,
+      0.3005495752860871,
+      1
+     ],
+     "material": "alloy_523695",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 1848,
+     "group": 1,
+     "indexCount": 1788,
+     "linearRGBA": [
+      0.45079152956643415,
+      0.32314904981396875,
+      0.9999999999999998,
+      1
+     ],
+     "material": "satin_b39aff",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 3636,
+     "group": 2,
+     "indexCount": 972,
+     "linearRGBA": [
+      0.8549947512444159,
+      0.8069550270066878,
+      0.9999999999999998,
+      1
+     ],
+     "material": "matte_eee8ff",
+     "metallic": 0.06,
+     "roughness": 0.65
+    },
+    {
+     "firstIndex": 4608,
+     "group": 3,
+     "indexCount": 552,
+     "linearRGBA": [
+      0.13287261249947907,
+      0.05951392487004244,
+      0.4341594320181757,
+      1
+     ],
+     "material": "satin_6645b0",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 5160,
+     "group": 4,
+     "indexCount": 36,
+     "linearRGBA": [
+      0.9559740419344023,
+      0.9386866787741721,
+      0.9999999999999998,
+      1
+     ],
+     "material": "satin_faf8ff",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 5196,
+     "group": 5,
+     "indexCount": 72,
+     "linearRGBA": [
+      0.7011058753354542,
+      0.5906238170950739,
+      0.9999999999999998,
+      1
+     ],
+     "material": "satin_dacaff",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 5268,
+     "group": 6,
+     "indexCount": 714,
+     "linearRGBA": [
+      0.13287261249947907,
+      0.05951392487004244,
+      0.4341594320181757,
+      1
+     ],
+     "material": "matte_6645b0",
+     "metallic": 0.06,
+     "roughness": 0.65
+    }
+   ],
+   "id": "Invoice_Reference",
+   "indexSHA256": "97056c09a605e80521cf248d6f7dad20156af6cf81f6a660b44904db4e2a1f07",
+   "indices": 5982,
+   "lod": 2,
+   "sourceSHA256": "2274a557a6e7b67210e099ab2f64086e6a4260d267354b3b2c72733844b86912",
+   "triangles": 1994,
+   "vertexSHA256": "b7a1460fc61a6cde7569155b35aeb49bf269501b0df6926202f42b62e62433a1",
+   "vertices": 1029
+  },
+  {
+   "boundingRadius": 40.191007,
+   "cell": 3.92065,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 240,
+     "linearRGBA": [
+      0.08437954947550833,
+      0.0368913981029271,
+      0.3005495752860871,
+      1
+     ],
+     "material": "alloy_523695",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 240,
+     "group": 1,
+     "indexCount": 294,
+     "linearRGBA": [
+      0.45079152956643415,
+      0.32314904981396875,
+      0.9999999999999998,
+      1
+     ],
+     "material": "satin_b39aff",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 534,
+     "group": 2,
+     "indexCount": 192,
+     "linearRGBA": [
+      0.8549947512444159,
+      0.8069550270066878,
+      0.9999999999999998,
+      1
+     ],
+     "material": "matte_eee8ff",
+     "metallic": 0.06,
+     "roughness": 0.65
+    },
+    {
+     "firstIndex": 726,
+     "group": 3,
+     "indexCount": 102,
+     "linearRGBA": [
+      0.13287261249947907,
+      0.05951392487004244,
+      0.4341594320181757,
+      1
+     ],
+     "material": "satin_6645b0",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 828,
+     "group": 4,
+     "indexCount": 24,
+     "linearRGBA": [
+      0.9559740419344023,
+      0.9386866787741721,
+      0.9999999999999998,
+      1
+     ],
+     "material": "satin_faf8ff",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 852,
+     "group": 5,
+     "indexCount": 12,
+     "linearRGBA": [
+      0.7011058753354542,
+      0.5906238170950739,
+      0.9999999999999998,
+      1
+     ],
+     "material": "satin_dacaff",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 864,
+     "group": 6,
+     "indexCount": 36,
+     "linearRGBA": [
+      0.13287261249947907,
+      0.05951392487004244,
+      0.4341594320181757,
+      1
+     ],
+     "material": "matte_6645b0",
+     "metallic": 0.06,
+     "roughness": 0.65
+    }
+   ],
+   "id": "Invoice_Reference",
+   "indexSHA256": "6c1a1f744394564d3e6272bfb5a3a86bd1772776475b7b275e9362ebee8bccd1",
+   "indices": 900,
+   "lod": 3,
+   "sourceSHA256": "2274a557a6e7b67210e099ab2f64086e6a4260d267354b3b2c72733844b86912",
+   "triangles": 300,
+   "vertexSHA256": "015022e759e9728ac7cba9e6f976480aa22dad4e5cf8d687bf84e2222587c039",
+   "vertices": 169
+  },
+  {
+   "boundingRadius": 34.282557,
+   "cell": 0.0,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 10752,
+     "linearRGBA": [
+      0.009721938024150846,
+      0.18447998346331676,
+      0.16827419844365746,
+      1
+     ],
+     "material": "alloy_197772",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 10752,
+     "group": 1,
+     "indexCount": 8064,
+     "linearRGBA": [
+      0.13287261249947907,
+      0.9046626246655566,
+      0.7230588803593353,
+      1
+     ],
+     "material": "alloy_66f4dd",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 18816,
+     "group": 2,
+     "indexCount": 8064,
+     "linearRGBA": [
+      0.1946229270378039,
+      0.7991056053930151,
+      0.7304644108556314,
+      1
+     ],
+     "material": "alloy_7ae7de",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 26880,
+     "group": 3,
+     "indexCount": 10752,
+     "linearRGBA": [
+      0.001214107934039944,
+      0.03189779135918581,
+      0.03434165924608251,
+      1
+     ],
+     "material": "enamel_043234",
+     "metallic": 0.06,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 37632,
+     "group": 4,
+     "indexCount": 8064,
+     "linearRGBA": [
+      0.09759098057558341,
+      0.2622562737374813,
+      0.24620684798301815,
+      1
+     ],
+     "material": "alloy_588c88",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 45696,
+     "group": 5,
+     "indexCount": 6456,
+     "linearRGBA": [
+      0,
+      0.13014072267002685,
+      0.09084519757332399,
+      1
+     ],
+     "material": "satin_006555",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 52152,
+     "group": 6,
+     "indexCount": 6456,
+     "linearRGBA": [
+      0.02842765889157734,
+      0.760527835732611,
+      0.4851555545918408,
+      1
+     ],
+     "material": "satin_2fe2b9",
+     "metallic": 0.34,
+     "roughness": 0.33
+    }
+   ],
+   "id": "Reversal",
+   "indexSHA256": "a6a4da00020f398fe234dcb63a7b13addc19d74afa576efe56907bc9ea1109fe",
+   "indices": 58608,
+   "lod": 0,
+   "sourceSHA256": "aa4bcca6351edd139bcb2d400e05595e7aacc90d868df53c36b7dd330d5e7ad1",
+   "triangles": 19536,
+   "vertexSHA256": "dabccc2e6881c1ecde3d4c46590c8a92781a6afd5381082a54e1fc1d5ba67c3d",
+   "vertices": 9976
+  },
+  {
+   "boundingRadius": 34.282557,
+   "cell": 1.179201,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 8736,
+     "linearRGBA": [
+      0.009721938024150846,
+      0.18447998346331676,
+      0.16827419844365746,
+      1
+     ],
+     "material": "alloy_197772",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 8736,
+     "group": 1,
+     "indexCount": 3000,
+     "linearRGBA": [
+      0.13287261249947907,
+      0.9046626246655566,
+      0.7230588803593353,
+      1
+     ],
+     "material": "alloy_66f4dd",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 11736,
+     "group": 2,
+     "indexCount": 2760,
+     "linearRGBA": [
+      0.1946229270378039,
+      0.7991056053930151,
+      0.7304644108556314,
+      1
+     ],
+     "material": "alloy_7ae7de",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 14496,
+     "group": 3,
+     "indexCount": 3264,
+     "linearRGBA": [
+      0.001214107934039944,
+      0.03189779135918581,
+      0.03434165924608251,
+      1
+     ],
+     "material": "enamel_043234",
+     "metallic": 0.06,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 17760,
+     "group": 4,
+     "indexCount": 912,
+     "linearRGBA": [
+      0.09759098057558341,
+      0.2622562737374813,
+      0.24620684798301815,
+      1
+     ],
+     "material": "alloy_588c88",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 18672,
+     "group": 5,
+     "indexCount": 2742,
+     "linearRGBA": [
+      0,
+      0.13014072267002685,
+      0.09084519757332399,
+      1
+     ],
+     "material": "satin_006555",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 21414,
+     "group": 6,
+     "indexCount": 2556,
+     "linearRGBA": [
+      0.02842765889157734,
+      0.760527835732611,
+      0.4851555545918408,
+      1
+     ],
+     "material": "satin_2fe2b9",
+     "metallic": 0.34,
+     "roughness": 0.33
+    }
+   ],
+   "id": "Reversal",
+   "indexSHA256": "e61e9da4a3aa48c7ab5d68707d8632e1588ba85c20b2c9122a5b6a133d26a8f7",
+   "indices": 23970,
+   "lod": 1,
+   "sourceSHA256": "aa4bcca6351edd139bcb2d400e05595e7aacc90d868df53c36b7dd330d5e7ad1",
+   "triangles": 7990,
+   "vertexSHA256": "93d61164e007f3fb486a5c517158b016d450d05012d2b8041b9156314a1fef4c",
+   "vertices": 3971
+  },
+  {
+   "boundingRadius": 34.282557,
+   "cell": 3.933417,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 1776,
+     "linearRGBA": [
+      0.009721938024150846,
+      0.18447998346331676,
+      0.16827419844365746,
+      1
+     ],
+     "material": "alloy_197772",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 1776,
+     "group": 1,
+     "indexCount": 912,
+     "linearRGBA": [
+      0.13287261249947907,
+      0.9046626246655566,
+      0.7230588803593353,
+      1
+     ],
+     "material": "alloy_66f4dd",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 2688,
+     "group": 2,
+     "indexCount": 912,
+     "linearRGBA": [
+      0.1946229270378039,
+      0.7991056053930151,
+      0.7304644108556314,
+      1
+     ],
+     "material": "alloy_7ae7de",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 3600,
+     "group": 3,
+     "indexCount": 504,
+     "linearRGBA": [
+      0.001214107934039944,
+      0.03189779135918581,
+      0.03434165924608251,
+      1
+     ],
+     "material": "enamel_043234",
+     "metallic": 0.06,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 4104,
+     "group": 4,
+     "indexCount": 48,
+     "linearRGBA": [
+      0.09759098057558341,
+      0.2622562737374813,
+      0.24620684798301815,
+      1
+     ],
+     "material": "alloy_588c88",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 4152,
+     "group": 5,
+     "indexCount": 792,
+     "linearRGBA": [
+      0,
+      0.13014072267002685,
+      0.09084519757332399,
+      1
+     ],
+     "material": "satin_006555",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 4944,
+     "group": 6,
+     "indexCount": 1002,
+     "linearRGBA": [
+      0.02842765889157734,
+      0.760527835732611,
+      0.4851555545918408,
+      1
+     ],
+     "material": "satin_2fe2b9",
+     "metallic": 0.34,
+     "roughness": 0.33
+    }
+   ],
+   "id": "Reversal",
+   "indexSHA256": "e704459d63402a0380f51ac2f0da9cb13ee95928e20777f5119fb591f9d9eaea",
+   "indices": 5946,
+   "lod": 2,
+   "sourceSHA256": "aa4bcca6351edd139bcb2d400e05595e7aacc90d868df53c36b7dd330d5e7ad1",
+   "triangles": 1982,
+   "vertexSHA256": "902847638044084fde2dfd41442f9ea166ca1b430af577f32bc901e8577adbd2",
+   "vertices": 999
+  },
+  {
+   "boundingRadius": 34.282557,
+   "cell": 11.335472,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 288,
+     "linearRGBA": [
+      0.009721938024150846,
+      0.18447998346331676,
+      0.16827419844365746,
+      1
+     ],
+     "material": "alloy_197772",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 288,
+     "group": 1,
+     "indexCount": 24,
+     "linearRGBA": [
+      0.13287261249947907,
+      0.9046626246655566,
+      0.7230588803593353,
+      1
+     ],
+     "material": "alloy_66f4dd",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 312,
+     "group": 2,
+     "indexCount": 24,
+     "linearRGBA": [
+      0.1946229270378039,
+      0.7991056053930151,
+      0.7304644108556314,
+      1
+     ],
+     "material": "alloy_7ae7de",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 336,
+     "group": 3,
+     "indexCount": 120,
+     "linearRGBA": [
+      0.001214107934039944,
+      0.03189779135918581,
+      0.03434165924608251,
+      1
+     ],
+     "material": "enamel_043234",
+     "metallic": 0.06,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 456,
+     "group": 5,
+     "indexCount": 126,
+     "linearRGBA": [
+      0,
+      0.13014072267002685,
+      0.09084519757332399,
+      1
+     ],
+     "material": "satin_006555",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 582,
+     "group": 6,
+     "indexCount": 312,
+     "linearRGBA": [
+      0.02842765889157734,
+      0.760527835732611,
+      0.4851555545918408,
+      1
+     ],
+     "material": "satin_2fe2b9",
+     "metallic": 0.34,
+     "roughness": 0.33
+    }
+   ],
+   "id": "Reversal",
+   "indexSHA256": "2aff1a7c529a3a2279bfe2b27533737fa52ab9e27e9022ae2189928c139f892e",
+   "indices": 894,
+   "lod": 3,
+   "sourceSHA256": "aa4bcca6351edd139bcb2d400e05595e7aacc90d868df53c36b7dd330d5e7ad1",
+   "triangles": 298,
+   "vertexSHA256": "5a9a9f6c8446c5a51f9020f2fce37bb81a80bcfcf3aa7ad7f48f513868e814a4",
+   "vertices": 164
+  },
+  {
+   "boundingRadius": 32.005542,
+   "cell": 0.0,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 6372,
+     "linearRGBA": [
+      0.28744657157815334,
+      0.0497089532299361,
+      0.03189779135918581,
+      1
+     ],
+     "material": "alloy_923f32",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 6372,
+     "group": 1,
+     "indexCount": 6372,
+     "linearRGBA": [
+      0.9999999999999998,
+      0.2422866180491206,
+      0.11443934294468205,
+      1
+     ],
+     "material": "satin_ff875f",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 12744,
+     "group": 2,
+     "indexCount": 1332,
+     "linearRGBA": [
+      0.09531105122843103,
+      0.013703023628497459,
+      0.01599735180909618,
+      1
+     ],
+     "material": "satin_571f22",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 14076,
+     "group": 3,
+     "indexCount": 9672,
+     "linearRGBA": [
+      0.09531105122843103,
+      0.013703023628497459,
+      0.01599735180909618,
+      1
+     ],
+     "material": "matte_571f22",
+     "metallic": 0.06,
+     "roughness": 0.65
+    }
+   ],
+   "id": "Review_Required",
+   "indexSHA256": "2ad3c3fca16dd4ae2a7db8b13cd7993e1ae3c0d5ecb3bb478b93426acbd5dd8d",
+   "indices": 23748,
+   "lod": 0,
+   "sourceSHA256": "21a3b0598e8aebd3c4b0ad7ed47bf78619c04a6007d1e90b9000287443e5a09b",
+   "triangles": 7916,
+   "vertexSHA256": "91d171224985a9a6a1c14ce318b3f70ace8f5c20b541e493ad144fc648655893",
+   "vertices": 4766
+  },
+  {
+   "boundingRadius": 32.005542,
+   "cell": 0.080014,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 6372,
+     "linearRGBA": [
+      0.28744657157815334,
+      0.0497089532299361,
+      0.03189779135918581,
+      1
+     ],
+     "material": "alloy_923f32",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 6372,
+     "group": 1,
+     "indexCount": 6372,
+     "linearRGBA": [
+      0.9999999999999998,
+      0.2422866180491206,
+      0.11443934294468205,
+      1
+     ],
+     "material": "satin_ff875f",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 12744,
+     "group": 2,
+     "indexCount": 1332,
+     "linearRGBA": [
+      0.09531105122843103,
+      0.013703023628497459,
+      0.01599735180909618,
+      1
+     ],
+     "material": "satin_571f22",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 14076,
+     "group": 3,
+     "indexCount": 9306,
+     "linearRGBA": [
+      0.09531105122843103,
+      0.013703023628497459,
+      0.01599735180909618,
+      1
+     ],
+     "material": "matte_571f22",
+     "metallic": 0.06,
+     "roughness": 0.65
+    }
+   ],
+   "id": "Review_Required",
+   "indexSHA256": "7785173e62fd574a774ea8d5e59dd4aa244969bd4dfadee22dacabc1c34da591",
+   "indices": 23382,
+   "lod": 1,
+   "sourceSHA256": "21a3b0598e8aebd3c4b0ad7ed47bf78619c04a6007d1e90b9000287443e5a09b",
+   "triangles": 7794,
+   "vertexSHA256": "563101cd21493be311398d6edc980711b004d097947512b9972b840658fdfb2b",
+   "vertices": 3905
+  },
+  {
+   "boundingRadius": 32.005542,
+   "cell": 1.028571,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 3276,
+     "linearRGBA": [
+      0.28744657157815334,
+      0.0497089532299361,
+      0.03189779135918581,
+      1
+     ],
+     "material": "alloy_923f32",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 3276,
+     "group": 1,
+     "indexCount": 1428,
+     "linearRGBA": [
+      0.9999999999999998,
+      0.2422866180491206,
+      0.11443934294468205,
+      1
+     ],
+     "material": "satin_ff875f",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 4704,
+     "group": 2,
+     "indexCount": 396,
+     "linearRGBA": [
+      0.09531105122843103,
+      0.013703023628497459,
+      0.01599735180909618,
+      1
+     ],
+     "material": "satin_571f22",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 5100,
+     "group": 3,
+     "indexCount": 870,
+     "linearRGBA": [
+      0.09531105122843103,
+      0.013703023628497459,
+      0.01599735180909618,
+      1
+     ],
+     "material": "matte_571f22",
+     "metallic": 0.06,
+     "roughness": 0.65
+    }
+   ],
+   "id": "Review_Required",
+   "indexSHA256": "1ed7eddf52149d8d6fafb0110727768aecf9a02468cce34757130801aeb0cc12",
+   "indices": 5970,
+   "lod": 2,
+   "sourceSHA256": "21a3b0598e8aebd3c4b0ad7ed47bf78619c04a6007d1e90b9000287443e5a09b",
+   "triangles": 1990,
+   "vertexSHA256": "4742b787ae6dafc75fcea272b632ada9877c70a85a7a67f4be10d292930b2be5",
+   "vertices": 999
+  },
+  {
+   "boundingRadius": 32.005542,
+   "cell": 4.186182,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 492,
+     "linearRGBA": [
+      0.28744657157815334,
+      0.0497089532299361,
+      0.03189779135918581,
+      1
+     ],
+     "material": "alloy_923f32",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 492,
+     "group": 1,
+     "indexCount": 228,
+     "linearRGBA": [
+      0.9999999999999998,
+      0.2422866180491206,
+      0.11443934294468205,
+      1
+     ],
+     "material": "satin_ff875f",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 720,
+     "group": 2,
+     "indexCount": 84,
+     "linearRGBA": [
+      0.09531105122843103,
+      0.013703023628497459,
+      0.01599735180909618,
+      1
+     ],
+     "material": "satin_571f22",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 804,
+     "group": 3,
+     "indexCount": 48,
+     "linearRGBA": [
+      0.09531105122843103,
+      0.013703023628497459,
+      0.01599735180909618,
+      1
+     ],
+     "material": "matte_571f22",
+     "metallic": 0.06,
+     "roughness": 0.65
+    }
+   ],
+   "id": "Review_Required",
+   "indexSHA256": "52665206735eb99959d641b63cf5d7d0f99407a87464147cbd0a8d472875c5f3",
+   "indices": 852,
+   "lod": 3,
+   "sourceSHA256": "21a3b0598e8aebd3c4b0ad7ed47bf78619c04a6007d1e90b9000287443e5a09b",
+   "triangles": 284,
+   "vertexSHA256": "56c2ea96a27168088858539e4a176e3abcd274d3e4bdabe4128a5a4457d57a75",
+   "vertices": 148
+  },
+  {
+   "boundingRadius": 40.191007,
+   "cell": 0.0,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 6372,
+     "linearRGBA": [
+      0.002428215868079888,
+      0.13563766519760764,
+      0.12214288121846577,
+      1
+     ],
+     "material": "alloy_086762",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 6372,
+     "group": 1,
+     "indexCount": 8124,
+     "linearRGBA": [
+      0.08865902332974832,
+      0.6866894422059673,
+      0.5149231337987531,
+      1
+     ],
+     "material": "satin_54d8be",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 14496,
+     "group": 2,
+     "indexCount": 4944,
+     "linearRGBA": [
+      0.760527835732611,
+      0.9999999999999998,
+      0.9473073572129999,
+      1
+     ],
+     "material": "matte_e2fff9",
+     "metallic": 0.06,
+     "roughness": 0.65
+    },
+    {
+     "firstIndex": 19440,
+     "group": 3,
+     "indexCount": 1752,
+     "linearRGBA": [
+      0.005181953012914766,
+      0.15593110006354727,
+      0.14126771471946326,
+      1
+     ],
+     "material": "satin_106e69",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 21192,
+     "group": 4,
+     "indexCount": 14784,
+     "linearRGBA": [
+      0.005181953012914766,
+      0.15593110006354727,
+      0.14126771471946326,
+      1
+     ],
+     "material": "matte_106e69",
+     "metallic": 0.06,
+     "roughness": 0.65
+    },
+    {
+     "firstIndex": 35976,
+     "group": 5,
+     "indexCount": 2664,
+     "linearRGBA": [
+      0.4019836413880777,
+      0.7913009039706864,
+      0.715697330934038,
+      1
+     ],
+     "material": "satin_aae6dc",
+     "metallic": 0.34,
+     "roughness": 0.33
+    }
+   ],
+   "id": "Statement_Page",
+   "indexSHA256": "c989b578dee5c8b6a2d8826efd345fb8fece0e22e2ae04dbff04452f38468ebf",
+   "indices": 38640,
+   "lod": 0,
+   "sourceSHA256": "ad2f078e566098eb9227a17dd7f86b0fd3dad73754b22c4b49d86a7e127da251",
+   "triangles": 12880,
+   "vertexSHA256": "b2a6d1efa2d1087b0d5f42340fb24e02e6ab7162064bc67c705eb42ba91d55bc",
+   "vertices": 17172
+  },
+  {
+   "boundingRadius": 40.191007,
+   "cell": 0.293529,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 6318,
+     "linearRGBA": [
+      0.002428215868079888,
+      0.13563766519760764,
+      0.12214288121846577,
+      1
+     ],
+     "material": "alloy_086762",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 6318,
+     "group": 1,
+     "indexCount": 6978,
+     "linearRGBA": [
+      0.08865902332974832,
+      0.6866894422059673,
+      0.5149231337987531,
+      1
+     ],
+     "material": "satin_54d8be",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 13296,
+     "group": 2,
+     "indexCount": 4134,
+     "linearRGBA": [
+      0.760527835732611,
+      0.9999999999999998,
+      0.9473073572129999,
+      1
+     ],
+     "material": "matte_e2fff9",
+     "metallic": 0.06,
+     "roughness": 0.65
+    },
+    {
+     "firstIndex": 17430,
+     "group": 3,
+     "indexCount": 1140,
+     "linearRGBA": [
+      0.005181953012914766,
+      0.15593110006354727,
+      0.14126771471946326,
+      1
+     ],
+     "material": "satin_106e69",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 18570,
+     "group": 4,
+     "indexCount": 4692,
+     "linearRGBA": [
+      0.005181953012914766,
+      0.15593110006354727,
+      0.14126771471946326,
+      1
+     ],
+     "material": "matte_106e69",
+     "metallic": 0.06,
+     "roughness": 0.65
+    },
+    {
+     "firstIndex": 23262,
+     "group": 5,
+     "indexCount": 636,
+     "linearRGBA": [
+      0.4019836413880777,
+      0.7913009039706864,
+      0.715697330934038,
+      1
+     ],
+     "material": "satin_aae6dc",
+     "metallic": 0.34,
+     "roughness": 0.33
+    }
+   ],
+   "id": "Statement_Page",
+   "indexSHA256": "b7ef1a2143a7f43e04230094112b5044ddd46ba9b7f99e8fefcf9ca7b78eeaa9",
+   "indices": 23898,
+   "lod": 1,
+   "sourceSHA256": "ad2f078e566098eb9227a17dd7f86b0fd3dad73754b22c4b49d86a7e127da251",
+   "triangles": 7966,
+   "vertexSHA256": "4d884160c1941fd9fbe5b5ec3ba5f692b1ca21f527629c23b02012049f07c3f3",
+   "vertices": 4020
+  },
+  {
+   "boundingRadius": 40.191007,
+   "cell": 0.89372,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 1908,
+     "linearRGBA": [
+      0.002428215868079888,
+      0.13563766519760764,
+      0.12214288121846577,
+      1
+     ],
+     "material": "alloy_086762",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 1908,
+     "group": 1,
+     "indexCount": 1782,
+     "linearRGBA": [
+      0.08865902332974832,
+      0.6866894422059673,
+      0.5149231337987531,
+      1
+     ],
+     "material": "satin_54d8be",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 3690,
+     "group": 2,
+     "indexCount": 1116,
+     "linearRGBA": [
+      0.760527835732611,
+      0.9999999999999998,
+      0.9473073572129999,
+      1
+     ],
+     "material": "matte_e2fff9",
+     "metallic": 0.06,
+     "roughness": 0.65
+    },
+    {
+     "firstIndex": 4806,
+     "group": 3,
+     "indexCount": 258,
+     "linearRGBA": [
+      0.005181953012914766,
+      0.15593110006354727,
+      0.14126771471946326,
+      1
+     ],
+     "material": "satin_106e69",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 5064,
+     "group": 4,
+     "indexCount": 852,
+     "linearRGBA": [
+      0.005181953012914766,
+      0.15593110006354727,
+      0.14126771471946326,
+      1
+     ],
+     "material": "matte_106e69",
+     "metallic": 0.06,
+     "roughness": 0.65
+    },
+    {
+     "firstIndex": 5916,
+     "group": 5,
+     "indexCount": 84,
+     "linearRGBA": [
+      0.4019836413880777,
+      0.7913009039706864,
+      0.715697330934038,
+      1
+     ],
+     "material": "satin_aae6dc",
+     "metallic": 0.34,
+     "roughness": 0.33
+    }
+   ],
+   "id": "Statement_Page",
+   "indexSHA256": "abd05e6541677925427321a34b8a254ca57c4af57f125317072e451ae0c066b8",
+   "indices": 6000,
+   "lod": 2,
+   "sourceSHA256": "ad2f078e566098eb9227a17dd7f86b0fd3dad73754b22c4b49d86a7e127da251",
+   "triangles": 2000,
+   "vertexSHA256": "521e315a00250a2b61b6754723ae38bc2651cb7ce58c864aaa0b95e33c8e8436",
+   "vertices": 1035
+  },
+  {
+   "boundingRadius": 40.191007,
+   "cell": 3.913333,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 240,
+     "linearRGBA": [
+      0.002428215868079888,
+      0.13563766519760764,
+      0.12214288121846577,
+      1
+     ],
+     "material": "alloy_086762",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 240,
+     "group": 1,
+     "indexCount": 294,
+     "linearRGBA": [
+      0.08865902332974832,
+      0.6866894422059673,
+      0.5149231337987531,
+      1
+     ],
+     "material": "satin_54d8be",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 534,
+     "group": 2,
+     "indexCount": 198,
+     "linearRGBA": [
+      0.760527835732611,
+      0.9999999999999998,
+      0.9473073572129999,
+      1
+     ],
+     "material": "matte_e2fff9",
+     "metallic": 0.06,
+     "roughness": 0.65
+    },
+    {
+     "firstIndex": 732,
+     "group": 3,
+     "indexCount": 48,
+     "linearRGBA": [
+      0.005181953012914766,
+      0.15593110006354727,
+      0.14126771471946326,
+      1
+     ],
+     "material": "satin_106e69",
+     "metallic": 0.34,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 780,
+     "group": 4,
+     "indexCount": 90,
+     "linearRGBA": [
+      0.005181953012914766,
+      0.15593110006354727,
+      0.14126771471946326,
+      1
+     ],
+     "material": "matte_106e69",
+     "metallic": 0.06,
+     "roughness": 0.65
+    },
+    {
+     "firstIndex": 870,
+     "group": 5,
+     "indexCount": 12,
+     "linearRGBA": [
+      0.4019836413880777,
+      0.7913009039706864,
+      0.715697330934038,
+      1
+     ],
+     "material": "satin_aae6dc",
+     "metallic": 0.34,
+     "roughness": 0.33
+    }
+   ],
+   "id": "Statement_Page",
+   "indexSHA256": "d32c9e2ac074fe3ac40ccea300c51577e2467a97d81174e57b6b8dc7a3b61cee",
+   "indices": 882,
+   "lod": 3,
+   "sourceSHA256": "ad2f078e566098eb9227a17dd7f86b0fd3dad73754b22c4b49d86a7e127da251",
+   "triangles": 294,
+   "vertexSHA256": "d32ceded960114672176e4ab95f88d3ccf7ea58532700a1053547c356a8f1d84",
+   "vertices": 165
+  },
+  {
+   "boundingRadius": 38.301138,
+   "cell": 0.0,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 32256,
+     "linearRGBA": [
+      0.0027317428515898742,
+      0.2422866180491206,
+      0.20156141911919762,
+      1
+     ],
+     "material": "alloy_09877c",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 32256,
+     "group": 1,
+     "indexCount": 24192,
+     "linearRGBA": [
+      0.18782579773102276,
+      0.8796242020462524,
+      0.6795466701355505,
+      1
+     ],
+     "material": "alloy_78f1d7",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 56448,
+     "group": 2,
+     "indexCount": 29016,
+     "linearRGBA": [
+      0.3967610991438628,
+      0.9999999999999998,
+      0.8148492417207361,
+      1
+     ],
+     "material": "wire_a9ffe9",
+     "metallic": 0.06,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 85464,
+     "group": 3,
+     "indexCount": 10752,
+     "linearRGBA": [
+      0.030715155395333385,
+      0.5647166688942561,
+      0.4125484578527734,
+      1
+     ],
+     "material": "alloy_31c6ac",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 96216,
+     "group": 4,
+     "indexCount": 8064,
+     "linearRGBA": [
+      0.407246065444768,
+      0.9999999999999998,
+      0.8388013708982702,
+      1
+     ],
+     "material": "alloy_abffec",
+     "metallic": 0.82,
+     "roughness": 0.23
+    }
+   ],
+   "id": "Statement_Set",
+   "indexSHA256": "8fdd3974e89b15730a80d4d83f4e87b6e49ad6feeebe33be19c05a158680a44a",
+   "indices": 104280,
+   "lod": 0,
+   "sourceSHA256": "30fd918a2b4c939bb12eb8b73273ce88d50e62849613b226e8c3d993db43b045",
+   "triangles": 34760,
+   "vertexSHA256": "1e1b789747cf247c03572c760aaad00d6ef5cff8fb4c02c899e4aaf18ade8c98",
+   "vertices": 17394
+  },
+  {
+   "boundingRadius": 38.301138,
+   "cell": 1.891213,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 15120,
+     "linearRGBA": [
+      0.0027317428515898742,
+      0.2422866180491206,
+      0.20156141911919762,
+      1
+     ],
+     "material": "alloy_09877c",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 15120,
+     "group": 1,
+     "indexCount": 6504,
+     "linearRGBA": [
+      0.18782579773102276,
+      0.8796242020462524,
+      0.6795466701355505,
+      1
+     ],
+     "material": "alloy_78f1d7",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 21624,
+     "group": 2,
+     "indexCount": 204,
+     "linearRGBA": [
+      0.3967610991438628,
+      0.9999999999999998,
+      0.8148492417207361,
+      1
+     ],
+     "material": "wire_a9ffe9",
+     "metallic": 0.06,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 21828,
+     "group": 3,
+     "indexCount": 936,
+     "linearRGBA": [
+      0.030715155395333385,
+      0.5647166688942561,
+      0.4125484578527734,
+      1
+     ],
+     "material": "alloy_31c6ac",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 22764,
+     "group": 4,
+     "indexCount": 1176,
+     "linearRGBA": [
+      0.407246065444768,
+      0.9999999999999998,
+      0.8388013708982702,
+      1
+     ],
+     "material": "alloy_abffec",
+     "metallic": 0.82,
+     "roughness": 0.23
+    }
+   ],
+   "id": "Statement_Set",
+   "indexSHA256": "add64898677256868158db1fe513b2d7bd681693934b9bf5e1ec6d3e367f33ad",
+   "indices": 23940,
+   "lod": 1,
+   "sourceSHA256": "30fd918a2b4c939bb12eb8b73273ce88d50e62849613b226e8c3d993db43b045",
+   "triangles": 7980,
+   "vertexSHA256": "89e1a4967c7f782264906932efe460f54347675ba910307046e99e91a60897ef",
+   "vertices": 3940
+  },
+  {
+   "boundingRadius": 38.301138,
+   "cell": 3.9,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 3984,
+     "linearRGBA": [
+      0.0027317428515898742,
+      0.2422866180491206,
+      0.20156141911919762,
+      1
+     ],
+     "material": "alloy_09877c",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 3984,
+     "group": 1,
+     "indexCount": 648,
+     "linearRGBA": [
+      0.18782579773102276,
+      0.8796242020462524,
+      0.6795466701355505,
+      1
+     ],
+     "material": "alloy_78f1d7",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 4632,
+     "group": 2,
+     "indexCount": 108,
+     "linearRGBA": [
+      0.3967610991438628,
+      0.9999999999999998,
+      0.8148492417207361,
+      1
+     ],
+     "material": "wire_a9ffe9",
+     "metallic": 0.06,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 4740,
+     "group": 3,
+     "indexCount": 624,
+     "linearRGBA": [
+      0.030715155395333385,
+      0.5647166688942561,
+      0.4125484578527734,
+      1
+     ],
+     "material": "alloy_31c6ac",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 5364,
+     "group": 4,
+     "indexCount": 480,
+     "linearRGBA": [
+      0.407246065444768,
+      0.9999999999999998,
+      0.8388013708982702,
+      1
+     ],
+     "material": "alloy_abffec",
+     "metallic": 0.82,
+     "roughness": 0.23
+    }
+   ],
+   "id": "Statement_Set",
+   "indexSHA256": "83bc09a1894dc40dcc532c313993aceef9b109c1b331aa57182de483ca791d46",
+   "indices": 5844,
+   "lod": 2,
+   "sourceSHA256": "30fd918a2b4c939bb12eb8b73273ce88d50e62849613b226e8c3d993db43b045",
+   "triangles": 1948,
+   "vertexSHA256": "d2b90bfb0f5da34fbc312b6c6c6d6f408e80f324abbe88be838babe387d75127",
+   "vertices": 1072
+  },
+  {
+   "boundingRadius": 38.301138,
+   "cell": 14.064124,
+   "groups": [
+    {
+     "firstIndex": 0,
+     "group": 0,
+     "indexCount": 720,
+     "linearRGBA": [
+      0.0027317428515898742,
+      0.2422866180491206,
+      0.20156141911919762,
+      1
+     ],
+     "material": "alloy_09877c",
+     "metallic": 0.82,
+     "roughness": 0.23
+    },
+    {
+     "firstIndex": 720,
+     "group": 2,
+     "indexCount": 12,
+     "linearRGBA": [
+      0.3967610991438628,
+      0.9999999999999998,
+      0.8148492417207361,
+      1
+     ],
+     "material": "wire_a9ffe9",
+     "metallic": 0.06,
+     "roughness": 0.33
+    },
+    {
+     "firstIndex": 732,
+     "group": 3,
+     "indexCount": 72,
+     "linearRGBA": [
+      0.030715155395333385,
+      0.5647166688942561,
+      0.4125484578527734,
+      1
+     ],
+     "material": "alloy_31c6ac",
+     "metallic": 0.82,
+     "roughness": 0.23
+    }
+   ],
+   "id": "Statement_Set",
+   "indexSHA256": "09cde2e756da2e4a4741259266aece17a4cb986415083bf27b535f0838d7c358",
+   "indices": 804,
+   "lod": 3,
+   "sourceSHA256": "30fd918a2b4c939bb12eb8b73273ce88d50e62849613b226e8c3d993db43b045",
+   "triangles": 268,
+   "vertexSHA256": "263f8998b5976bc0c1cb9e43f933e73a82594097af73157868c7fd6d57deb590",
+   "vertices": 104
+  }
+ ],
+ "schema": 1,
+ "vertexStride": 28
+}

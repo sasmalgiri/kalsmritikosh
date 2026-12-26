@@ -82,6 +82,8 @@ public enum SourceLifecycle {
                 return .partial
             case .notTranscribed, .notExpanded:
                 return s.inFlight ? .processing : .partial
+            case .soundNotRead:
+                return .partial
             case .unsupported:
                 return .failed
             }

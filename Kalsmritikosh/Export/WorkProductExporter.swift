@@ -125,6 +125,7 @@ public enum WorkProductExporter {
 
     // MARK: - HTML
 
+    /// Report theme (owner 2026-12-20) — the title a blue band with white text, headings blue, header cells white on dark blue.
     private static func html(_ doc: ExportableDocument) -> String {
         var body = "<h1>\(esc(doc.title))</h1>\n"
         if let s = doc.subtitle { body += "<p><em>\(esc(s))</em></p>\n" }
@@ -154,7 +155,7 @@ public enum WorkProductExporter {
         body += "<hr/>\n<pre>\(esc(doc.manifest.toMarkdown()))</pre>\n"
         return """
         <!DOCTYPE html>
-        <html><head><meta charset="utf-8"><title>\(esc(doc.title))</title></head>
+        <html><head><meta charset="utf-8"><title>\(esc(doc.title))</title><style>body{font:14px -apple-system,system-ui,sans-serif;margin:2em;color:\(ReportTheme.text.css)}table{border-collapse:collapse}th,td{text-align:left;vertical-align:top}\(ReportTheme.css())</style></head>
         <body>
         \(body)</body></html>
         """
@@ -211,29 +212,32 @@ public enum WorkProductExporter {
     // MARK: - RTF
 
     private static func rtf(_ doc: ExportableDocument) -> String {
-        func line(_ s: String, bold: Bool = false, size: Int = 24) -> String {
+        // Report theme (owner 2026-12-20) — the title and headings in the app's blue (colour 1 of the colour table).
+        func line(_ s: String, bold: Bool = false, size: Int = 24, blue: Bool = false) -> String {
             let e = rtfEsc(s)
-            return "{\\fs\(size)\(bold ? "\\b" : "") \(e)\\b0\\par}\n"
+            return "{\\fs\(size)\(bold ? "\\b" : "")\(blue ? "\\cf1" : "") \(e)\\b0\\par}\n"
         }
-        var body = line(doc.title, bold: true, size: 36)
+        var body = line(doc.title, bold: true, size: 36, blue: true)
         if let s = doc.subtitle { body += line(s, size: 20) }
         if let d = doc.disclaimer { body += line(d, size: 18) }
         for section in doc.sections {
-            body += line(section.title, bold: true, size: 28)
+            body += line(section.title, bold: true, size: 28, blue: true)
             for p in section.paragraphs { body += line(p) }
         }
         if let table = doc.table {
-            body += line(table.title, bold: true, size: 28)
+            body += line(table.title, bold: true, size: 28, blue: true)
             body += line(table.columns.joined(separator: "\t"), bold: true)
             for row in table.rows { body += line(pad(row, to: table.columns.count).joined(separator: "\t")) }
         }
         if !doc.citations.isEmpty {
-            body += line("Sources", bold: true, size: 28)
+            body += line("Sources", bold: true, size: 28, blue: true)
             for (i, c) in doc.citations.enumerated() {
                 body += line(CitationRenderer.render(c, style: doc.citationStyle, index: i + 1))
             }
         }
-        return "{\\rtf1\\ansi\\deff0\n" + body + "}"
+        let c = ReportTheme.primary
+        let colours = "{\\colortbl;\\red\(c.red)\\green\(c.green)\\blue\(c.blue);}\n"
+        return "{\\rtf1\\ansi\\deff0\n" + colours + body + "}"
     }
 
     // MARK: - Helpers
@@ -242,11 +246,8 @@ public enum WorkProductExporter {
         row.count >= n ? Array(row.prefix(n)) : row + Array(repeating: "", count: n - row.count)
     }
 
-    private nonisolated static func csvField(_ s: String) -> String {
-        if s.contains(",") || s.contains("\"") || s.contains("\n") {
-            return "\"" + s.replacingOccurrences(of: "\"", with: "\"\"") + "\""
-        }
-        return s
+    private nonisolated static func csvField(_ raw: String) -> String {
+        CSVFormulaGuard.csvField(raw)   // S14 (SEC-10) — never a live formula; CR/CRLF quoted (deep dive batch 3)
     }
 
     private static func esc(_ s: String) -> String {

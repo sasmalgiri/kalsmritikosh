@@ -3,7 +3,7 @@
 //  Kalsmritikosh
 //
 //  Plain-text, Markdown, and RTF. RTF uses NSAttributedString to peel
-//  formatting; the others read as UTF-8 with replacement fallback.
+//  formatting; the others are decoded by the shared TextEncodingDecoder (D9).
 //
 
 import Foundation
@@ -11,21 +11,26 @@ import Foundation
 import AppKit
 #endif
 
-public struct TextLoader: Ingestor {
+public nonisolated struct TextLoader: Ingestor {
     public let supportedTypes: Set<SourceType> = [.txt, .markdown, .rtf]
 
     public nonisolated init() {}
 
     public func ingest(fileAt url: URL, type: SourceType) async throws -> KnowledgeObject {
         let data: Data
+        // Unified path IN-27 (owner 2026-11-22, round 2) — not tested yet: C-6 size cap.
+        try PlainTextSizeCap.check(url, kind: type.rawValue, limit: type == .rtf ? PlainTextSizeCap.maxRTFBytes : PlainTextSizeCap.maxBytes)
         do {
-            data = try Data(contentsOf: url)
+            // Speed PERF-24 (owner 2026-11-23) — not tested yet: a memory-mapped read (pages in on demand), not a heap copy.
+            data = try Data(contentsOf: url, options: .mappedIfSafe)
         } catch {
             throw IngestorError.unreadable(url, underlying: error)
         }
 
         let content: String
         var encodingTag = "utf-8"
+        // D9: a decode whose encoding was inferred (no BOM, not UTF-8) is recorded, and the read is partial.
+        var encodingGuessed = false
         switch type {
         case .rtf:
             #if canImport(AppKit)
@@ -37,14 +42,16 @@ public struct TextLoader: Ingestor {
                 content = attr.string
                 encodingTag = "rtf-attributed"
             } else {
-                let (s, e) = Self.decodeWithDetectedEncoding(data)
-                content = s
-                encodingTag = e
+                let decoded = TextEncodingDecoder.decode(data)
+                content = decoded.text
+                encodingTag = decoded.encoding
+                encodingGuessed = decoded.isGuessed
             }
             #else
-            let (s, e) = Self.decodeWithDetectedEncoding(data)
-            content = s
-            encodingTag = e
+            let decoded = TextEncodingDecoder.decode(data)
+            content = decoded.text
+            encodingTag = decoded.encoding
+            encodingGuessed = decoded.isGuessed
             #endif
         case .html, .xml:
             // Case bench 2026-10-24: html/xml reach this loader as the text-fallback reader, and the
@@ -52,13 +59,19 @@ public struct TextLoader: Ingestor {
             // (incident/milestone event extraction, fetchContent readers) quoted `<p class="p1">…`
             // into answers. The content is the readable text instead: the SAME element texts the
             // structural parser cites, one per line. The original bytes are untouched.
-            let (s, e) = Self.decodeWithDetectedEncoding(data)
-            content = Self.readableMarkupText(decoded: s, data: data, type: type)
-            encodingTag = e
+            let decoded = TextEncodingDecoder.decode(data)
+            content = Self.readableMarkupText(decoded: decoded.text, data: data, type: type)
+            encodingTag = decoded.encoding
+            encodingGuessed = decoded.isGuessed
+        case .log where JournaldReader.isJournal(data):
+            // Unified path SRC-12 (owner 2026-11-22, round 2) — not tested yet: a binary systemd journal.
+            content = JournaldReader.text(from: data) ?? ""
+            encodingTag = "systemd-journal"
         default:
-            let (s, e) = Self.decodeWithDetectedEncoding(data)
-            content = s
-            encodingTag = e
+            let decoded = TextEncodingDecoder.decode(data)
+            content = decoded.text
+            encodingTag = decoded.encoding
+            encodingGuessed = decoded.isGuessed
         }
 
         if content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -86,14 +99,20 @@ public struct TextLoader: Ingestor {
             }
         }
 
+        var metadata: [String: AnyCodable] = [
+            "filename": AnyCodable(.string(url.lastPathComponent)),
+            "encoding": AnyCodable(.string(encodingTag))
+        ]
+        if encodingGuessed {
+            metadata["encodingGuessed"] = AnyCodable(.bool(true))
+            metadata["extractionStatus"] = AnyCodable(.string(ExtractionStatus.partial.rawValue))
+            metadata["extractionPartial"] = AnyCodable(.bool(true))
+        }
         return KnowledgeObject(
             sourceFile: url,
             sourceType: type,
             content: content,
-            metadata: [
-                "filename": AnyCodable(.string(url.lastPathComponent)),
-                "encoding": AnyCodable(.string(encodingTag))
-            ]
+            metadata: metadata
         )
     }
 
@@ -118,59 +137,5 @@ public struct TextLoader: Ingestor {
             texts = StructuredTextStructuralParser.elementTexts(in: unwrapped, isHTML: true).map(\.text)
         }
         return texts.joined(separator: "\n")
-    }
-
-    /// chardet-equivalent decoding: detect the encoding from BOMs,
-    /// then strict UTF-8, then fall back to Apple's built-in detector
-    /// (`NSString.stringEncoding(for:...)`) which tries the common
-    /// Western single-byte families. Finally, lossy UTF-8 with
-    /// replacement characters so we never throw — silent mojibake is
-    /// preferred to losing the whole file.
-    nonisolated static func decodeWithDetectedEncoding(_ data: Data) -> (String, String) {
-        // 1. BOM detection — fastest path; deterministic for files
-        //    saved by Notepad / Visual Studio / iCloud.
-        if data.count >= 3, data[0] == 0xEF, data[1] == 0xBB, data[2] == 0xBF {
-            let body = data.dropFirst(3)
-            if let s = String(data: body, encoding: .utf8) {
-                return (s, "utf-8-bom")
-            }
-        }
-        if data.count >= 2, data[0] == 0xFF, data[1] == 0xFE {
-            if let s = String(data: data, encoding: .utf16LittleEndian) {
-                return (s, "utf-16-le")
-            }
-        }
-        if data.count >= 2, data[0] == 0xFE, data[1] == 0xFF {
-            if let s = String(data: data, encoding: .utf16BigEndian) {
-                return (s, "utf-16-be")
-            }
-        }
-        // 2. Strict UTF-8 — succeeds for any ASCII-only file too.
-        if let s = String(data: data, encoding: .utf8) {
-            return (s, "utf-8")
-        }
-        // 3. Apple's encoding detector — tries Windows-1252,
-        //    MacRoman, ISO-8859-1, and a handful of Asian families.
-        #if canImport(AppKit) || canImport(UIKit)
-        var converted: NSString? = nil
-        let encoding = NSString.stringEncoding(
-            for: data,
-            encodingOptions: nil,
-            convertedString: &converted,
-            usedLossyConversion: nil
-        )
-        if encoding != 0, let s = converted as String? {
-            let tag = String.localizedName(of: String.Encoding(rawValue: encoding))
-            return (s, tag.lowercased())
-        }
-        #endif
-        // 4. Last resort — Windows-1252 covers everything in the
-        //    first 256 byte values that ISO-8859-1 + ASCII miss
-        //    (smart quotes, em dashes, euros). Then UTF-8 with
-        //    replacement so the file is never empty.
-        if let s = String(data: data, encoding: .windowsCP1252) {
-            return (s, "windows-1252")
-        }
-        return (String(decoding: data, as: UTF8.self), "utf-8-lossy")
     }
 }

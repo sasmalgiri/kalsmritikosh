@@ -1,0 +1,89 @@
+AXStaticText|||Ask about “Riverbend councillor's pothole-repair claim vs the Auditor General's report (Ont”|
+AXButton||Open in Search||
+AXButton||Done||case.ask.done
+AXStaticText|||Ask|
+AXButton||Information about How answers work||info
+AXButton||History||
+AXButton||Reference shelf||
+AXButton||New||
+AXStaticText|||Answers are reconstructed from your documents and can contain mistakes — always check them against the cited sources.|
+AXImage||Sparkle||sparkles
+AXStaticText|||9:36 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||AI's conclusion: The documents do not give the date comment was requested or any deadline, because Jenna Okafor's request itself is not in the case. On 12 Mar 2026 the councillor's office replied on the record that the councillor stands by the figures in her release and that road repairs were up sharply in 2025.  Checked statements: The only record of the request is Liam Tremblay's reply to Jenna Okafor, whose subject line marks it as a reply to a request for comment about pothole figures. The reply is dated Thursday 12 March 2026 at 15:47. The reply came from the Communications Advisor in Councillor Patricia Delaney-Moss's office. On the record, the office said the councillor stands by the figures in her release and that road repairs were up sharply in 2025. The reply also said the councillor was not available for an interview that week. The release figures the councillor stood by were 14,200 potholes repaired in 2025 at a cost of $2.1 million.|
+AXStaticText|||AI's conclusion: The documents do not give the date comment was requested or any deadline, because Jenna Okafor's request itself is not in the case. On 12 Mar 2026 the councillor's office replied on the record that the councillor stands by the figures in her release and that road repairs were up sharply in 2025.  Checked statements: The only record of the request is Liam Tremblay's reply to Jenna Okafor, whose subject line marks it as a reply to a request for comment about pothole figures. The reply is dated Thursday 12 March 2026 at 15:47. The reply came from the Communications Advisor in Councillor Patricia Delaney-Moss's office. On the record, the office said the councillor stands by the figures in her release and that road repairs were up sharply in 2025. The reply also said the councillor was not available for an interview that week. The release figures the councillor stood by were 14,200 potholes repaired in 2025 at a cost of $2.1 million.|
+AXStaticText|||Confidence: strong · sources: 2|
+AXStaticText|||Evidence|ask.evidence
+AXStaticText|||• “Subject: Re: Request for comment - pothole figures” — 03_reply_to_request_for_comment.eml • “Date: Thu, 12 Mar 2026 15:47:00 -0400” — 03_reply_to_request_for_comment.eml • “Communications Advisor, Office of Councillor Patricia Delaney-Moss” — 03_reply_to_request_for_comment.eml • “On the record, attributable to Councillor Delaney-Moss: "The councillor stands by the figures in her release. Road repairs were up sharply in 2025.” — 03_reply_to_request_for_comment.eml • “The councillor is not available for an interview this week.” — 03_reply_to_request_for_comment.eml • “Our crews repaired 14,200 potholes in 2025, at a cost of $2.1 million — more than any year on record” — 01_councillor_news_release.md  (Read by AI from the whole case — all 6 documents — every quote checked against its source.)  ⚠ Contradictions:   - Release claims 14,200 potholes repaired in 2025; audited figure is 11,850 under the 2025 program. The correction concedes carry-over repairs under the 2024 contract were included but leaves the total unchanged. (found by AI, quote checked)   - Release states 2025 cost of $2.1 million; audited 2025 program cost is $2,486,300 (difference 386,300 — more than rounding). The correction did not address the cost figure. (found by AI, quote checked)   - Release keeps the 14,200 total after admitting it includes January 2025 repairs under the 2024 contract; the audit excludes those repairs from 2025 and counts 11,850. 11,850 + 2,350 carry-over (D4) = 14,200. (found by AI, quote checked)   - Tally sheet records the 2,350 January carry-over under the 2024 program, while the release counts it in the 2025 total. (found by AI, quote checked)   - On March 12 the councillor's office stood by the release figures, which differ from the audited 2025 output tabled February 26, 2026; six days later the release was corrected. (found by AI, quote checked)|ask.evidence
+AXStaticText|||• “Subject: Re: Request for comment - pothole figures” — 03_reply_to_request_for_comment.eml • “Date: Thu, 12 Mar 2026 15:47:00 -0400” — 03_reply_to_request_for_comment.eml • “Communications Advisor, Office of Councillor Patricia Delaney-Moss” — 03_reply_to_request_for_comment.eml • “On the record, attributable to Councillor Delaney-Moss: "The councillor stands by the figures in her release. Road repairs were up sharply in 2025.” — 03_reply_to_request_for_comment.eml • “The councillor is not available for an interview this week.” — 03_reply_to_request_for_comment.eml • “Our crews repaired 14,200 potholes in 2025, at a cost of $2.1 million — more than any year on record” — 01_councillor_news_release.md  (Read by AI from the whole case — all 6 documents — every quote checked against its source.)  ⚠ Contradictions:   - Release claims 14,200 potholes repaired in 2025; audited figure is 11,850 under the 2025 program. The correction concedes carry-over repairs under the 2024 contract were included but leaves the total unchanged. (found by AI, quote checked)   - Release states 2025 cost of $2.1 million; audited 2025 program cost is $2,486,300 (difference 386,300 — more than rounding). The correction did not address the cost figure. (found by AI, quote checked)   - Release keeps the 14,200 total after admitting it includes January 2025 repairs under the 2024 contract; the audit excludes those repairs from 2025 and counts 11,850. 11,850 + 2,350 carry-over (D4) = 14,200. (found by AI, quote checked)   - Tally sheet records the 2,350 January carry-over under the 2024 program, while the release counts it in the 2025 total. (found by AI, quote checked)   - On March 12 the councillor's office stood by the release figures, which differ from the audited 2025 output tabled February 26, 2026; six days later the release was corrected. (found by AI, quote checked)|
+AXScrollArea||||ask.evidence
+AXButton||Source 1: 03_reply_to_request_for_comment.eml. Opens at the quoted passage.||
+AXButton||Source 2: 01_councillor_news_release.md. Opens at the quoted passage.||
+AXStaticText|||Confidence: strong · Evidence: passages 6, files 2 · Conflicts: 5|ask.evidence
+AXStaticText|||Confidence: strong · Evidence: passages 6, files 2 · Conflicts: 5|
+AXButton||Show 5 conflicts found by AI||ask.evidence
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||2 documents cited · 2 distinct origins after copies, 2 documents cited., Distinct origins are not proven independent: separate documents can still repeat one original account., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXStaticText|||3 passages may contradict this answer — check them|ask.evidence
+AXStaticText|||“Liam Tremblay <liam.tremblay@riverbend.example.ca>”|ask.evidence
+AXStaticText|||“Liam Tremblay <liam.tremblay@riverbend.example.ca>”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“"Our crews repaired 14,200 potholes in 2025, at a cost of $2.1 million — more than any year on record," said Councillor Pat Delaney, chair of the Public Works Committee.”|ask.evidence
+AXStaticText|||“"Our crews repaired 14,200 potholes in 2025, at a cost of $2.1 million — more than any year on record," said Councillor Pat Delaney, chair of the Public Works Committee.”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“Reporter: Jenna Okafor.”|ask.evidence
+AXStaticText|||“Reporter: Jenna Okafor.”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||What may be missing for this answer|ask.evidence
+AXStaticText|||• Reply "Re: Request for comment - pothole figures" has no ingested original — the parent message of this reply isn't in the archive|ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What else do the documents say about Patricia Delaney?||ask.followUps
+AXButton||What else do the documents say about Jenna Okafor?||ask.followUps
+AXButton||Who at Public Works Committee is involved, and how?||ask.followUps
+AXButton||What happened before and after Request for comment - pothole figures?||ask.followUps
+AXStaticText|||How many pothole complaints did Riverbend residents make to the city's 311 line in 2025?|
+AXStaticText|||How many pothole complaints did Riverbend residents make to the city's 311 line in 2025?|
+AXStaticText|||9:36 PM|
+AXImage||Sparkle||sparkles
+AXStaticText|||9:36 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 3|
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 3|
+AXImage||Answer status: Not found||questionmark.circle
+AXStaticText|||Answer status: Not found|
+AXStaticText|||Evidence|ask.evidence
+AXScrollArea||||ask.evidence
+AXButton||Source 1: 02_auditor_general_report_2026-03.txt. Opens at the quoted passage.||
+AXButton||Source 2: 01_councillor_news_release.md. Opens at the quoted passage.||
+AXButton||Source 3: 04_scan_january_2025_tally_sheet.pdf, p. 1. Opens at the quoted passage.||
+AXImage||Question Mark In A Circle||ask.evidence
+AXStaticText|||Not found|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 3, files 3 · Conflicts: 0|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 3, files 3 · Conflicts: 0|
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||3 documents cited · 3 distinct origins after copies, 3 documents cited., Distinct origins are not proven independent: separate documents can still repeat one original account., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||How many pothole complaints did Riverbend residents make to?||ask.followUps
+AXButton||What else do the documents say about Haddad?||ask.followUps
+AXButton||What else do the documents say about Liam Tremblay?||ask.followUps
+AXButton||Who at Public Works Committee is involved, and how?||ask.followUps
+AXScrollBar|||0.9556974459724951|
+AXValueIndicator|||0.9556974459724951|
+AXTextField||||ask.question|Ask about this story — for example: Who first made the claim that the contract was cancelled?
+AXButton||Attach files||
+AXButton||Bookmark||
+AXButton||Investigate question||
+AXButton||Send question||arrow.up

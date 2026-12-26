@@ -36,6 +36,7 @@ public struct StructuralParserRegistry: Sendable {
         MSGStructuralParser(),       // Outlook .msg (OLE2/MAPI) — typed email blocks
         PSTStructuralParser(),       // Outlook .pst/.ost (NDB) — typed blocks per message
         NSFStructuralParser(),       // Lotus/HCL Notes .nsf — typed blocks per mail note
+        OLMStructuralParser(),       // Outlook for Mac .olm — mailin's OLM reader, typed blocks per message
         StructuredTextStructuralParser(),  // PAR-008 — HTML / JSON / XML / log
         SQLiteStructuralParser(),          // PAR-009 — read-only SQLite tables
         PlistStructuralParser(),           // HOST-1 — binary / XML / OpenStep plists

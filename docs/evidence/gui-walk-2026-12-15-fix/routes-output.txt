@@ -1,0 +1,27 @@
+window: 1440,846 (usable screen 0,33,1470,847)
+PASS documents read
+PASS case made and its documents added
+window: 1440,846
+FAIL MAP-STORY hover card for “Evidence: report-generator-service-2.md”
+PASS MAP-STORY Space shows the selected item's card (Quick look)
+FAIL MAP-STORY drag-to-link: no link editor
+ROUTE 12 PASS — Professional Jobs ▸ Jobs ▸ Source reliability ▸ Run ▸ Open result ▸ Export… — Source reliability.md (3292 bytes) — Source reliability: draft: 9 rows — Corroboration here means the same name, amount or date appears in another case document; it is not independence and it is not a reliability grade. · Recorded as 
+ROUTE 17 PASS — Professional Jobs ▸ Guided workflows ▸ Start ▸ Copy Report — 375 characters on the clipboard
+ROUTE 17 PASS — Professional Jobs ▸ Guided workflows ▸ Print → print preview → Save as PDF… — WF-2026-0001.pdf (14147 bytes)
+PASS MERGED palette "Timeline" opens Timeline ▸ Dated events (window title "Timeline")
+PASS MERGED palette "History" opens Timeline ▸ What happened (window title "History")
+PASS MERGED palette "Case Story" opens Timeline ▸ A subject's story (window title "Case Story")
+PASS MERGED palette "Dossier" opens People ▸ One person (window title "Dossier")
+PASS MERGED palette "Explore" opens People ▸ Who connects (window title "Explore")
+PASS MERGED palette "Connections" opens People ▸ Chain between two (window title "Connections")
+PASS MERGED palette "Review" opens Needs attention ▸ To resolve (window title "Review")
+PASS MERGED palette "Insights" opens Needs attention ▸ Gaps and patterns (window title "Insights")
+PASS MERGED palette "What Changed" opens Needs attention ▸ What changed (window title "What Changed")
+PASS MERGED palette "Findings" opens Needs attention ▸ Facts by status (window title "Findings")
+PASS MERGED palette "Assertions" opens Needs attention ▸ Statements found (window title "Assertions")
+PASS MERGED palette "Professional Jobs" opens Professional Jobs ▸ Jobs (window title "Professional Jobs")
+PASS MERGED palette "Work Center" opens Professional Jobs ▸ Guided workflows (window title "Work Center")
+PASS MERGED palette "Logs & Trackers" opens Professional Jobs ▸ Logs (window title "Logs & Trackers")
+PASS MERGED the part picker is found by its identifier nav.merged.attention.part
+scripts/gui-walk-routes.sh: line 312: found: unbound variable
+WALK-EXIT 0

@@ -1,0 +1,139 @@
+AXStaticText|||Ask about “Who were the parents of Margaret 'Maggie' McIlwraith, born about 1871? (Girvan,”|
+AXButton||Open in Search||
+AXButton||Done||case.ask.done
+AXStaticText|||Ask|
+AXButton||Information about How answers work||info
+AXButton||History||
+AXButton||Reference shelf||
+AXButton||New||
+AXStaticText|||Answers are reconstructed from your documents and can contain mistakes — always check them against the cited sources.|
+AXImage||Sparkle||sparkles
+AXStaticText|||10:11 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||AI's conclusion: No. The Maybole Margaret died in 1874 aged 3, but the client's Maggie emigrated to Brisbane in 1911 with her husband. The Maybole child's parents (Robert McIlwraith, ploughman, and Jean Hyslop) also differ from those of the Girvan Margaret born in 1871, who married in 1892.  Checked statements: The Maybole Margaret McIlwraith died in 1874 at Kirkoswald Road, Maybole, aged 3 years. Her parents were Robert McIlwraith, a ploughman, and Jean McIlwraith, maiden surname Hyslop. The research log links the Maybole 1871 candidate, with parents Robert McIlwraith and Jean Hyslop, to the 1874 death. The index search found two Margarets born in 1871: one at Girvan (entry 87) and one at Maybole. The client's great-grandmother Maggie emigrated from Scotland to Brisbane in 1911 with her husband William Drummond. The family story names Maggie's father as a fisherman called John McIlwraith, not a ploughman called Robert. The Girvan Margaret McIlwraith, born in 1871, had parents James McIlwraith, fisherman, and Agnes McIlwraith, maiden surname Kerr. The Girvan birth entry names the father as James McIlwraith, fisherman, and the mother as Agnes McIlwraith, maiden surname Kerr. In 1892 a Margaret McIlwraith married William Drummond at Girvan. The bride was a domestic servant aged 21 living in Knockcushan Street, Girvan. The bride's parents were James McIlwraith, fisherman, and Agnes McIlwraith, maiden surname Kerr.|
+AXStaticText|||AI's conclusion: No. The Maybole Margaret died in 1874 aged 3, but the client's Maggie emigrated to Brisbane in 1911 with her husband. The Maybole child's parents (Robert McIlwraith, ploughman, and Jean Hyslop) also differ from those of the Girvan Margaret born in 1871, who married in 1892.  Checked statements: The Maybole Margaret McIlwraith died in 1874 at Kirkoswald Road, Maybole, aged 3 years. Her parents were Robert McIlwraith, a ploughman, and Jean McIlwraith, maiden surname Hyslop. The research log links the Maybole 1871 candidate, with parents Robert McIlwraith and Jean Hyslop, to the 1874 death. The index search found two Margarets born in 1871: one at Girvan (entry 87) and one at Maybole. The client's great-grandmother Maggie emigrated from Scotland to Brisbane in 1911 with her husband William Drummond. The family story names Maggie's father as a fisherman called John McIlwraith, not a ploughman called Robert. The Girvan Margaret McIlwraith, born in 1871, had parents James McIlwraith, fisherman, and Agnes McIlwraith, maiden surname Kerr. The Girvan birth entry names the father as James McIlwraith, fisherman, and the mother as Agnes McIlwraith, maiden surname Kerr. In 1892 a Margaret McIlwraith married William Drummond at Girvan. The bride was a domestic servant aged 21 living in Knockcushan Street, Girvan. The bride's parents were James McIlwraith, fisherman, and Agnes McIlwraith, maiden surname Kerr.|
+AXStaticText|||Confidence: strong · sources: 5|
+AXStaticText|||Evidence|ask.evidence
+AXStaticText|||• “Died 1874, October 3rd, at Kirkoswald Road, Maybole. Age: 3 years.” — 06_death_maybole_1874.txt • “Daughter of Robert McIlwraith, Ploughman, and Jean McIlwraith, M.S. Hyslop.” — 06_death_maybole_1874.txt • “Maybole 1871 candidate | Parents Robert McIlwraith and Jean Hyslop; see death 1874.” — 05_research_log.md • “Two Margarets: Girvan 1871 (entry 87) and Maybole 1871.” — 05_research_log.md • “emigrated from Scotland to Brisbane in 1911 with her husband William Drummond” — 01_client_brief.eml • “the daughter of a fisherman called John McIlwraith” — 01_client_brief.eml • “1871. BIRTHS in the District of Girvan in the County of Ayr Entry No. 87 Name: Margaret McIlwraith” — 02_scan_birth_register_girvan_1871.pdf • “Father: James McIlwraith, Fisherman Mother: Agnes McIlwraith, M.S. Kerr” — 02_scan_birth_register_girvan_1871.pdf • “Transcription — Statutory Register of Marriages, Girvan, 1892, entry 31” — 04_marriage_girvan_1892.txt • “Bride: Margaret McIlwraith, Domestic servant, spinster, age 21, usual residence Knockcushan Street, Girvan.” — 04_marriage_girvan_1892.txt • “Parents of bride: James McIlwraith, Fisherman; Agnes McIlwraith, M.S. Kerr (deceased).” — 04_marriage_girvan_1892.txt  (Read by AI from the whole case — all 6 documents — every quote checked against its source.) 1 statement the AI proposed did not check out and is not shown.  ⚠ Contradictions:   - The family story gives a birth year of 1872. The Girvan register records Margaret's birth in 1871. Her age of 21 at the June 1892 marriage and of 9 in the 1881 census both fit 1871. (found by AI, quote checked)   - The index search found no Girvan birth in 1872 to match the family story. (found by AI, quote checked)   - The family story names the father John. The birth register (and the 1892 marriage) name the father James, a fisherman. In the records John is Margaret's brother. (found by AI, quote checked)   - The page number differs (12 against 21). The log entry of 21/11/2026 corrects it to page 21 as transposed digits, so this conflict is resolved. (found by AI, quote checked)|ask.evidence
+AXStaticText|||• “Died 1874, October 3rd, at Kirkoswald Road, Maybole. Age: 3 years.” — 06_death_maybole_1874.txt • “Daughter of Robert McIlwraith, Ploughman, and Jean McIlwraith, M.S. Hyslop.” — 06_death_maybole_1874.txt • “Maybole 1871 candidate | Parents Robert McIlwraith and Jean Hyslop; see death 1874.” — 05_research_log.md • “Two Margarets: Girvan 1871 (entry 87) and Maybole 1871.” — 05_research_log.md • “emigrated from Scotland to Brisbane in 1911 with her husband William Drummond” — 01_client_brief.eml • “the daughter of a fisherman called John McIlwraith” — 01_client_brief.eml • “1871. BIRTHS in the District of Girvan in the County of Ayr Entry No. 87 Name: Margaret McIlwraith” — 02_scan_birth_register_girvan_1871.pdf • “Father: James McIlwraith, Fisherman Mother: Agnes McIlwraith, M.S. Kerr” — 02_scan_birth_register_girvan_1871.pdf • “Transcription — Statutory Register of Marriages, Girvan, 1892, entry 31” — 04_marriage_girvan_1892.txt • “Bride: Margaret McIlwraith, Domestic servant, spinster, age 21, usual residence Knockcushan Street, Girvan.” — 04_marriage_girvan_1892.txt • “Parents of bride: James McIlwraith, Fisherman; Agnes McIlwraith, M.S. Kerr (deceased).” — 04_marriage_girvan_1892.txt  (Read by AI from the whole case — all 6 documents — every quote checked against its source.) 1 statement the AI proposed did not check out and is not shown.  ⚠ Contradictions:   - The family story gives a birth year of 1872. The Girvan register records Margaret's birth in 1871. Her age of 21 at the June 1892 marriage and of 9 in the 1881 census both fit 1871. (found by AI, quote checked)   - The index search found no Girvan birth in 1872 to match the family story. (found by AI, quote checked)   - The family story names the father John. The birth register (and the 1892 marriage) name the father James, a fisherman. In the records John is Margaret's brother. (found by AI, quote checked)   - The page number differs (12 against 21). The log entry of 21/11/2026 corrects it to page 21 as transposed digits, so this conflict is resolved. (found by AI, quote checked)|
+AXScrollArea||||ask.evidence
+AXButton||Source 1: 06_death_maybole_1874.txt. Opens at the quoted passage.||
+AXButton||Source 2: 05_research_log.md. Opens at the quoted passage.||
+AXButton||Source 3: 01_client_brief.eml. Opens at the quoted passage.||
+AXButton||Source 4: 02_scan_birth_register_girvan_1871.pdf, p. 1. Opens at the quoted passage.||
+AXButton||Source 5: 04_marriage_girvan_1892.txt. Opens at the quoted passage.||
+AXStaticText|||Confidence: strong · Evidence: passages 11, files 5 · Conflicts: 4|ask.evidence
+AXStaticText|||Confidence: strong · Evidence: passages 11, files 5 · Conflicts: 4|
+AXButton||Show 4 conflicts found by AI||ask.evidence
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||5 documents cited · 5 distinct origins after copies, 5 documents cited., Distinct origins are not proven independent: separate documents can still repeat one original account., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXStaticText|||5 passages may contradict this answer — check them|ask.evidence
+AXStaticText|||“Name: Margaret McIlwraith.”|ask.evidence
+AXStaticText|||“Name: Margaret McIlwraith.”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“| Date | Search / source | Result | |---|---|---| | 12/11/2026 | Statutory births index 1870–1873, McIlwraith / McIlwrath / McIlraith, Ayrshire | Two Margarets: Girvan 1871 (entry 87) and Maybole 1871.”|ask.evidence
+AXStaticText|||“| Date | Search / source | Result | |---|---|---| | 12/11/2026 | Statutory births index 1870–1873, McIlwraith / McIlwrath / McIlraith, Ayrshire | Two Margarets: Girvan 1871 (entry 87) and Maybole 1871.”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“87 Name: Margaret McIlwraith When and where born: 1871, April Fourteenth, 4h. 30m.”|ask.evidence
+AXStaticText|||“87 Name: Margaret McIlwraith When and where born: 1871, April Fourteenth, 4h. 30m.”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“Bride: Margaret McIlwraith, Domestic servant, spinster, age 21, usual residence Knockcushan Street, Girvan.”|ask.evidence
+AXStaticText|||“Bride: Margaret McIlwraith, Domestic servant, spinster, age 21, usual residence Knockcushan Street, Girvan.”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“My great-grandmother Margaret "Maggie" Drummond, née McIlwraith, emigrated from Scotland to Brisbane in 1911 with her husband William Drummond.”|ask.evidence
+AXStaticText|||“My great-grandmother Margaret "Maggie" Drummond, née McIlwraith, emigrated from Scotland to Brisbane in 1911 with her husband William Drummond.”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXGroup||||ask.answerCheck
+AXImage||Verified||checkmark.seal
+AXStaticText|||Second AI check: an independent second reading agrees. Both readings give the same dates and amounts.|
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What else do the documents say about James McIlwraith?||ask.followUps
+AXButton||What else do the documents say about A. Munro?||ask.followUps
+AXButton||Who at Church of Scotland is involved, and how?||ask.followUps
+AXButton||What happened before and after Research brief - my great-grandmother Maggie?||ask.followUps
+AXStaticText|||What is the correct citation page for the 1881 census entry?|
+AXStaticText|||What is the correct citation page for the 1881 census entry?|
+AXStaticText|||10:12 PM|
+AXImage||Sparkle||sparkles
+AXStaticText|||10:12 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||(The AI's conclusion is not shown: the reference “page 12” in it is not in a cited document.)  The census transcription itself cites reference 1881/0596/04, page 21.|
+AXStaticText|||(The AI's conclusion is not shown: the reference “page 12” in it is not in a cited document.)  The census transcription itself cites reference 1881/0596/04, page 21.|
+AXStaticText|||Confidence: strong · sources: 1|
+AXStaticText|||Evidence|ask.evidence
+AXStaticText|||• “Source: 1881 census of Scotland - Girvan - reference 1881/0596/04 - page 21 (transcription)” — 03_census_1881_girvan.csv  (Read by AI from the whole case — all 6 documents — every quote checked against its source.) 2 statements the AI proposed did not check out and are not shown.  ⚠ Contradictions:   - The page number differs (12 against 21). The log entry of 21/11/2026 corrects it to page 21 as transposed digits, so this conflict is resolved. (found by AI, quote checked)|ask.evidence
+AXStaticText|||• “Source: 1881 census of Scotland - Girvan - reference 1881/0596/04 - page 21 (transcription)” — 03_census_1881_girvan.csv  (Read by AI from the whole case — all 6 documents — every quote checked against its source.) 2 statements the AI proposed did not check out and are not shown.  ⚠ Contradictions:   - The page number differs (12 against 21). The log entry of 21/11/2026 corrects it to page 21 as transposed digits, so this conflict is resolved. (found by AI, quote checked)|
+AXScrollArea||||ask.evidence
+AXButton||Source 1: 03_census_1881_girvan.csv. Opens at the quoted passage.||
+AXStaticText|||Confidence: strong · Evidence: passages 1, files 1 · Conflicts: 1|ask.evidence
+AXStaticText|||Confidence: strong · Evidence: passages 1, files 1 · Conflicts: 1|
+AXButton||Show 1 conflict found by AI||ask.evidence
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||1 document cited · 1 distinct origin after copies, 1 document cited., Everything here comes from one origin, so nothing repeats it independently. Treat it as a lead., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXStaticText|||1 passage may contradict this answer — check it|ask.evidence
+AXStaticText|||“| | 21/11/2026 | Correction to the entry of 18/11/2026 | The census reference is 1881/0596/04 page 21, not page 12 (transposed digits).”|ask.evidence
+AXStaticText|||“| | 21/11/2026 | Correction to the entry of 18/11/2026 | The census reference is 1881/0596/04 page 21, not page 12 (transposed digits).”|
+AXStaticText|||Denies or reverses what the answer states|ask.evidence
+AXButton||Open source||ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXGroup||||ask.answerCheck
+AXImage||Three-Dimensional Scale Tool||scale.3d
+AXStaticText|||Second AI check: the two readings differed; an AI decided from the documents (checked against every quote). The readings differ on 2026-11-21.|
+AXDisclosureTriangle||Show the decided answer (AI decision, every quote checked)|0|ask.answerCheck.decided
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What else do the documents say about Robert Lambie?||ask.followUps
+AXButton||What else do the documents say about Agnes McIlwrath?||ask.followUps
+AXButton||Show the timeline of these events||ask.followUps
+AXStaticText|||Who were James McIlwraith's own parents?|
+AXStaticText|||Who were James McIlwraith's own parents?|
+AXStaticText|||10:13 PM|
+AXImage||Sparkle||sparkles
+AXStaticText|||10:13 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 4|
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 4|
+AXImage||Answer status: Not found||questionmark.circle
+AXStaticText|||Answer status: Not found|
+AXStaticText|||Evidence|ask.evidence
+AXScrollArea||||ask.evidence
+AXButton||Source 1: 02_scan_birth_register_girvan_1871.pdf, p. 1. Opens at the quoted passage.||
+AXButton||Source 2: 03_census_1881_girvan.csv. Opens at the quoted passage.||
+AXButton||Source 3: 05_research_log.md. Opens at the quoted passage.||
+AXButton||Source 4: 01_client_brief.eml. Opens at the quoted passage.||
+AXImage||Question Mark In A Circle||ask.evidence
+AXStaticText|||Not found|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 5, files 4 · Conflicts: 0|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 5, files 4 · Conflicts: 0|
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||4 documents cited · 4 distinct origins after copies, 4 documents cited., Distinct origins are not proven independent: separate documents can still repeat one original account., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What else do the documents say about Alasdair Munro?||ask.followUps
+AXButton||Who at Ayrshire is involved, and how?||ask.followUps
+AXButton||What happened before and after Research brief - my great-grandmother Maggie?||ask.followUps
+AXButton||Show the timeline of these events||ask.followUps
+AXScrollBar|||0.9483568075117371|
+AXValueIndicator|||0.9483568075117371|
+AXTextField||||ask.question|Ask about this research case — for example: Who are the parents named on the baptism record?
+AXButton||Attach files||
+AXButton||Bookmark||
+AXButton||Investigate question||
+AXButton||Send question||arrow.up

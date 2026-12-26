@@ -1,0 +1,4 @@
+Measured by CaseMapVersionRenderTests (run 2026-12-10, result bundle maphist-results-113622):
+investigator's walked case, version 1: 18 items, 18 lines — content 22821 bytes, manifest 1579, trigger 116
+investigator's walked case, version 2: 18 items, 18 lines — content 22744 bytes, manifest 1440, trigger 136
+synthetic case: 4 items, 2 lines: 4041 bytes (673 per item or line); 304 items, 152 lines: 293337 bytes (643 per item or line)

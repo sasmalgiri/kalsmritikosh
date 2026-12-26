@@ -1,0 +1,20 @@
+=== source-m-meeting-notes.png · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+Src 'M' - ex-mod - 20 Aug, Cafe Arcada devs set pull in advance: '$8M mcap or 14 Aug, whichever 1st' Rook runs it, 'Vale' does chain M was promised 2M LUMA, never paid will send chat export - anon only
+
+=== kaiden-promo-agreement.pdf · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+MARKETING SERVICES AGREEMENT Between Lumora Labs Ltd (Seychelles) and the influencer known as 'CryptoKaiden' Date: 4 August 2025  1. Services: three posts and one live stream promoting LUMA between 8 and 12 August 2025. 2. Fee: 40 ETH plus 10,000,000 LUMA, paid in advance. 3. The Influencer shall not disclose the existence or amount of this fee in any post or interview. 4. Influencer may not sell LUMA before 31 August 2025. 5. Talking points supplied by Lumora shall be used verbatim, incl. 'LP locked 1 year'.  For Lumora Labs: R. Valcourt, Director [signed] Influencer: K. [signature illegible]
+
+=== kaiden-post-screenshot.jpg · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+CryptoKaiden @CryptoKaiden $LUMA is the most SAFU launch of 2025. LP locked 1 YEAR. Team vested. Audited. I'm personally holding long term. Not financial advice. DYOR. 9 Aug 2025 - 19:04 UTC 1.2M views 842 reposts 3.1K likes Replying: 'is this an ad?' - @CryptoKaiden: 'no bro, just alpha'
+
+=== kaiden-phone-interview.m4a · 0:00–5:00
+Why a person checks it:, • A finding cites this reading., • The recording's language was not known.
+[00:00] Thanks for talking to me. [00:01] You told your followers on the 9th of August that the liquidity was locked for a year. [00:06] Did you check that yourself? [00:08] Look, the team sent me, like, all living, like number 44817, and I clicked to your set, like, 365 days. [00:19] I didn't read the coconut address on the page. [00:22] Turns out it was a lock for some other total PEPRA. [00:26] That's on me. [00:28] Were you paid to promote Luma? [00:30] It was the last IMETH for a sponsored post. [00:34] That's normal in this space. [00:37] Everybody does answer it posts. [00:39] It wasn't some big deal, and I never signed anything if they said I couldn't mention it. [00:45] Did you sell any luma before the pool? [00:48] I sold half my bag on the 13th because my accountant told me to take some profit. [00:54] I'm still holding the rest. [00:56] It's worth nothing now, so I lost too.
+
+=== fund-trace-recording.mp4 · 0:00–5:00
+Why a person checks it:, • The recording's language was not known.
+[00:00] This is the removal transaction at 312 UTC on the 14th. [00:04] Where did the money go? [00:06] It moved through 3 fresh wallets in under 30 minutes. [00:09] Then, between 340 and 610 UTC, 15 deposits of exactly 100 ETH went into the whale pool mixer. [00:16] That is 1500 ETH. [00:18] The remaining 342 ETH minus gas went over Art Bridge to another chain at 622. [00:24] On the other side, we lose it in a high volume exchange hot wallet.
+

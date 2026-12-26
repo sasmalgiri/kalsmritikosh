@@ -10,7 +10,7 @@
 
 import Foundation
 
-public struct DocxLoader: Ingestor {
+public nonisolated struct DocxLoader: Ingestor {
     public let supportedTypes: Set<SourceType> = [.docx, .doc, .odt]
 
     public nonisolated init() {}
@@ -77,18 +77,27 @@ public struct DocxLoader: Ingestor {
             pieces.append(extractText(from: xml))
         }
         let content = pieces.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
-        if content.isEmpty { throw IngestorError.empty(url) }
+        // Format coverage D11 — the pictures inside, taken out to be read as their own documents.
+        let pictures = OfficeEmbeddedImages.stagedMetadata(zip: zip, entries: entries, mediaPrefix: "word/media/",
+                                                           parent: url.lastPathComponent)
+        // A Word file with no text of its own but pictures to read (a scanned letter pasted into Word) is kept: its body
+        // has no text (the structural parser says partial) and its pictures are read as their own documents. With no
+        // text and no picture to read it is empty, as before.
+        if content.isEmpty, pictures.isEmpty { throw IngestorError.empty(url) }
 
+        var metadata: [String: AnyCodable] = [
+            "filename": AnyCodable(.string(url.lastPathComponent)),
+            "loader": AnyCodable(.string("docx-ooxml")),
+            "binarySize": AnyCodable(.int(size)),
+            "partsParsed": AnyCodable(.int(Int64(candidates.count)))
+        ]
+        if content.isEmpty { metadata["bodyHasNoText"] = AnyCodable(.bool(true)) }
+        metadata.merge(pictures) { a, _ in a }
         return KnowledgeObject(
             sourceFile: url,
             sourceType: .docx,
             content: content,
-            metadata: [
-                "filename": AnyCodable(.string(url.lastPathComponent)),
-                "loader": AnyCodable(.string("docx-ooxml")),
-                "binarySize": AnyCodable(.int(size)),
-                "partsParsed": AnyCodable(.int(Int64(candidates.count)))
-            ]
+            metadata: metadata
         )
     }
 
@@ -147,6 +156,7 @@ public struct DocxLoader: Ingestor {
 
     static func structuredExtract(data: Data) -> String? {
         let parser = XMLParser(data: data)
+        parser.shouldResolveExternalEntities = false   // IN-10: never fetch or read an external entity
         let delegate = OOXMLStructuredDelegate()
         parser.delegate = delegate
         guard parser.parse() else { return nil }
@@ -239,7 +249,8 @@ public struct DocxLoader: Ingestor {
 /// + list + table boundaries preserved. Inspired by mammoth's mapping
 /// philosophy: convert Word's structure to markdown so the chunker sees
 /// real boundaries instead of one space-flattened blob.
-private final class OOXMLStructuredDelegate: NSObject, XMLParserDelegate {
+// Deep dive 2026-11-14 batch 1 — nonisolated like its loader: created and driven off the main thread.
+private nonisolated final class OOXMLStructuredDelegate: NSObject, XMLParserDelegate {
     private var output: [String] = []
     private var currentParagraph = ""
     private var currentHeadingLevel: Int = 0

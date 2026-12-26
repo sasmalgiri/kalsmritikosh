@@ -1,0 +1,20 @@
+=== advocate-meeting.mp4 · 0:00–5:00
+Why a person checks it:, • A finding cites this reading., • The recording's language was not known.
+[00:00] Mr. Ivy, thank you for joining. [00:02] I have your account in front of me, 884-221107 with a balance of $9751. [00:11] Two things you need to know. [00:13] First, our charity care policy covers households at all below 300% of the federal poverty level, and on the income you gave me, you are likely to qualify for a substantial reduction. [00:24] The application needs your last 2 pay statements and a tax return. [00:28] Second, I have placed the account on an administrative hold for 60 days, so nothing goes to a collection agency while the appeal is open. [00:36] The hold runs to the 8th of June. [00:39] And the appeal deadline. [00:42] File it before the 21st of April. [00:44] That is the day I have been given by the plan, and I would not leave it to the last day.
+
+=== insurer-call.m4a · 0:00–5:00
+Why a person checks it:, • A finding cites this reading., • The recording's language was not known.
+[00:00] My name is Marcus Ivy, member NH 44, 882119, and I am calling about claim 2025, 0411882. [00:10] I have been told twice that this would be reprocessed and it has not been. [00:14] Let me open the claim history. [00:16] Mr. Ivy, I can see what has happened here and I am going to be straight with you. [00:21] The facility submitted the claim with admission type 3, which is elective. [00:26] Our system applies the prior authorisation rule to every elective admission automatically, so the scan was denied by the edit, not by a reviewer, nobody actually looked at it. [00:36] So the denial is because of how the hospital coded the admission. [00:40] That is correct. [00:42] For an emergency admission. [00:43] Type one, no prior authorisation is required, and that edit would never have fired. [00:48] I am sending the claim back for reprocessing with a request for a corrected admission type. [00:53] Your reference for today is CS 80219. [00:57] And the anaesthesia line? [00:59] That one eye cannot fix on this call. [01:01] It is denied as a non-participating provider and it has to go through the written appeal, which I can see you have filed. [01:09] How long does the reprocessing take? [01:11] 30 days from today, if you have not had a corrected explanation of benefits by then, call back and quote that reference.
+
+=== call-note.png · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+Northstar 11 Mar 9.20am  spoke YOLANDA  ref CS-77412  says ER admit = no pre-auth  will send back, call in 30 days  ask for appeal address
+
+=== admission-estimate.jpg · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+ST ALDER REGIONAL MEDICAL CENTER PATIENT ESTIMATE - ADMISSION DESK Estimate ID EST-25-0914 Printed 08/02/2025 00:55 Patient: IVEY, M R Plan: NORTHSTAR, deductible met: NO ESTIMATED OUT OF POCKET: USD 1,200 Based on surgical admission via ER Estimate only, not a guarantee Questions: ext 4410
+
+=== explanation-of-benefits.pdf · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+NORTHSTAR HEALTH PLAN - EXPLANATION OF BENEFITS - NOT A BILL Member: IVEY, MARCUS ID NH-44-882-119 Group 7741 Claim 2025-0411882 Provider: St Alder Regional Medical Center Dates of service 07 Feb 2025 to 10 Feb 2025. Processed 11 Mar 2025  Total billed .................................... 31,480.00 Total allowed .................................... 16,855.00 Plan paid ........................................ 13,484.00 YOUR RESPONSIBILITY .............................. 9,751.00  Denied lines: CT abdomen and pelvis with contrast 2,180.00 code PA-01 PA-01 No prior authorisation on file for this service. Anesthesia services 4,200.00 code OON-12 OON-12 Provider is not a participating provider.  You may appeal in writing within 180 days of the date of this notice. Northstar Appeals Unit, PO Box 9120, Caldon.
+

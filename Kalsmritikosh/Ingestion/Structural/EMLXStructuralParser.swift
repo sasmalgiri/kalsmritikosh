@@ -13,10 +13,11 @@
 import Foundation
 import CryptoKit
 
-public struct EMLXStructuralParser: StructuralParser {
+public nonisolated struct EMLXStructuralParser: StructuralParser {
     public nonisolated var supportedTypes: Set<SourceType> { [.appleMail] }
     public nonisolated var parserName: String { "emlx-apple-mail" }
-    public nonisolated var parserVersion: String { "1" }
+    /// "2" — e-mail and attachments (2026-12-21): read as EmailStructuralParser "2" reads a message.
+    public nonisolated var parserVersion: String { "2" }
 
     public nonisolated init() {}
 
@@ -28,7 +29,7 @@ public struct EMLXStructuralParser: StructuralParser {
         sourceVersionID: UUID
     ) async throws -> ParsedDocument {
         let documentID = UUID()
-        let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        let hash = StructuralDigest.sha256(data)   // Speed PERF-24 (owner 2026-11-23) — not tested yet: the intake digest when these are its bytes
 
         guard let message = Self.peelMessage(data) else {
             return ParsedDocument(
@@ -53,7 +54,7 @@ public struct EMLXStructuralParser: StructuralParser {
             id: documentID, logicalSourceID: logicalSourceID, sourceVersionID: sourceVersionID,
             filename: filename, detectedType: .appleMail, mimeType: "message/rfc822",
             contentHash: hash, blocks: blocks, warnings: warnings,
-            extractionStatus: blocks.isEmpty ? .empty : .complete
+            extractionStatus: blocks.isEmpty ? .empty : (EmailStructuralParser.hasUnread(warnings) ? .partial : .complete)
         )
     }
 
