@@ -151,3 +151,23 @@ Still to do in P3:
 - Recordings (consented interviews) from the iPhone app's recorder.
 - Files opened in or shared to the app from other apps.
 
+## P4 — AI on iOS (2026-12-26)
+
+- **The network.** `NetworkHelperClient.send` stays the one door on every platform: the allowlist and purpose checks
+  (`checkDoor`), then the observation log. On the Mac it hands the request to the helper extension, as before. On iOS
+  it hands it to `DirectNetworkCarrier` (Routing/Providers/Online), which applies the helper's own rules again:
+  - HTTPS only.
+  - POST only to the AI hosts, or a timestamp query of at most 256 bytes.
+  - GET only to the public-record hosts, a batch's status, or a capture from the named host, with redirects held to it.
+  - An ephemeral session and a 40 MB reply limit.
+  - It keeps nothing and logs no content.
+- **Online mode** is available on iOS 26 and later (`ConnectivityMode.onlineAvailableInThisBuild`), like the Mac's
+  macOS 26 rule. The PrivacyGate, the permission sheets and the credit meter are the same code on both platforms.
+- **Not yet verified live:** an AI answer on the simulator needs an AI plan in the sandbox or an Anthropic key. The eval
+  key's spending limit returns on 2027-01-01. The privacy label for iOS changes from "Data Not Collected" to the Mac's
+  AI data (P7).
+
+Localization: `scripts/l10n/l10n.py merge` now applies the iPhone/iPad wording itself (`apply_device_variations`, main
+app catalogues only; never the Viewer, where "your Mac" means the Mac), so a regenerated catalogue keeps it.
+docs/localization/COVERAGE.md is refreshed; the guards pass.
+

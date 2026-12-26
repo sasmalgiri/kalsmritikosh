@@ -106,8 +106,13 @@ public nonisolated enum NetworkHelperClient {
         #if os(macOS)
         return try await sendViaHelper(meta: metaData, requestID: meta.requestID ?? "", body: request.body, original: request)
         #else
-        // iOS port P4: the direct, allow-listed path replaces this; until then online requests are not sent on iOS.
-        throw NetworkHelperError.unavailable
+        // iPhone and iPad (owner 2026-12-26): no helper extension — the request the door approved is carried directly,
+        // under the helper's own rules (DirectNetworkCarrier). Cancellation follows the calling task.
+        do {
+            return try await DirectNetworkCarrier.send(request)
+        } catch let refusal as DirectNetworkCarrier.Refusal {
+            throw NetworkHelperError.failed(refusal.errorDescription ?? "Refused.")
+        }
         #endif
     }
 

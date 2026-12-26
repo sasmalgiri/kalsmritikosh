@@ -71,9 +71,16 @@ nonisolated public enum ConnectivityMode: String, CaseIterable, Identifiable, Se
     /// True when this app bundle contains the network helper. Checked on disk,
     /// so it becomes true automatically when the helper target is added.
     public nonisolated static var onlineAvailableInThisBuild: Bool {
+        #if !os(macOS)
+        // iPhone and iPad carry the door's approved requests directly (DirectNetworkCarrier, owner 2026-12-26); the
+        // carrier is part of the app, so Online mode is available wherever the system can run it (iOS 26).
+        if #available(iOS 26.0, *) { return true }
+        return false
+        #else
         let url = Bundle.main.bundleURL
             .appendingPathComponent("Contents/Extensions", isDirectory: true)
             .appendingPathComponent(networkHelperName, isDirectory: true)
         return FileManager.default.fileExists(atPath: url.path)
+        #endif
     }
 }

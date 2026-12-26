@@ -539,6 +539,50 @@ def localization_for(value, state):
     return {"stringUnit": collections.OrderedDict([("state", state), ("value", value)])}
 
 
+# One universal app (owner 2026-12-26): English text that names the Mac gets an iPhone/iPad wording through the catalogue's
+# "vary by device" — the Mac keeps its exact text ("mac"), every other device reads "other". Applied on every merge, so a
+# regenerated catalogue never loses it. A plural string cannot be varied (a fallback cannot be varied further): left as is.
+DEVICE_RULES = [(r"\bthis Mac\b", "this device"), (r"\bThis Mac\b", "This device"), (r"\byour Mac\b", "your device"),
+                (r"\bYour Mac\b", "Your device"), (r"\bFinder tags\b", "tags"), (r"\bFinder\b", "Files")]
+
+
+# Only the universal app's own catalogues: in the iPhone companion (Viewer) "your Mac" means the Mac.
+DEVICE_VARIED = {"Localizable", "Shell", "CaseContext", "WorkCenterJobs", "Help"}
+
+
+def device_wording(text):
+    for pattern, replacement in DEVICE_RULES:
+        text = re.sub(pattern, replacement, text)
+    return text
+
+
+def apply_device_variations(strings):
+    varied = 0
+    for key in list(strings.keys()):
+        entry = strings[key]
+        locs = entry.get("localizations") or {}
+        en = locs.get("en")
+        if en is None:
+            en = collections.OrderedDict([("stringUnit", collections.OrderedDict([("state", "translated"), ("value", key)]))])
+        if "stringUnit" not in en:
+            continue                      # already varied, or plural (cannot be varied by device)
+        value = en["stringUnit"].get("value", "")
+        other = device_wording(value)
+        if other == value:
+            continue
+        mac = collections.OrderedDict(en)
+        oth = collections.OrderedDict([("stringUnit", collections.OrderedDict(en["stringUnit"]))])
+        oth["stringUnit"]["value"] = other
+        new_locs = collections.OrderedDict(locs)
+        new_locs["en"] = collections.OrderedDict([("variations", collections.OrderedDict(
+            [("device", collections.OrderedDict([("mac", mac), ("other", oth)]))]))])
+        e = collections.OrderedDict(entry)
+        e["localizations"] = collections.OrderedDict(sorted(new_locs.items(), key=lambda kv: kv[0]))
+        strings[key] = e
+        varied += 1
+    return varied
+
+
 def cmd_merge():
     dnt = do_not_translate()
     by_cat = collections.defaultdict(list)
@@ -578,6 +622,8 @@ def cmd_merge():
                 entry["localizations"] = collections.OrderedDict(sorted(locs.items(), key=lambda kv: kv[0]))
                 strings[key] = entry
                 applied += 1
+        if name in DEVICE_VARIED:
+            apply_device_variations(strings)
         changed = save_catalogue(name, d)
         if applied or skipped or changed or stale:
             extra = f", {stale} stale (English changed since translated; not merged)" if stale else ""
