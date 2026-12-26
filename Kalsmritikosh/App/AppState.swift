@@ -5649,7 +5649,12 @@ public final class AppState {
 
     /// App Nap when the window lost focus.
     public func autoReingestEmptyRoots() async {
-        guard PaidUse.refusal("read your folders", importing: true) == nil else { return }   // N4 — silent in the background
+        // N4 — silent in the background. In the sample archive only the sample's own bundled folder is read
+        // (SampleReading); the person's folders stay refused there.
+        let sampleActive = SampleArchiveMode.isActive
+        let paidRefused = PaidUse.refusal("read your folders", importing: true) != nil
+        guard sampleActive || !paidRefused else { return }
+        let demo = sampleActive ? DemoArchive.url() : nil
         guard let ingest, let files else { return }
         // Fresh pass — clear any prior Stop/Pause and mark running for the
         // live Pause/Resume/Stop controls.
@@ -5664,6 +5669,10 @@ public final class AppState {
         var rootsToIngest: [(displayName: String, url: URL)] = []
         for root in bookmarks.roots {
             guard let url = try? bookmarks.resolve(root) else { continue }
+            guard SampleReading.mayAutoRead(url, sampleActive: sampleActive, demo: demo, paidRefusal: paidRefused) else {
+                bookmarks.stopAccessing(url)
+                continue
+            }
             let existing = (try? await files.countUnderRoot(url)) ?? 0
             if existing > 0 {
                 bookmarks.stopAccessing(url)
