@@ -1299,8 +1299,6 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphoneos*]" = "Scan documents into a case, kept on this device.";
-				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphonesimulator*]" = "Scan documents into a case, kept on this device.";
 				CODE_SIGN_ENTITLEMENTS = Kalsmritikosh/Kalsmritikosh.entitlements;
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "Kalsmritikosh/Kalsmritikosh-iOS.entitlements";
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "Kalsmritikosh/Kalsmritikosh-iOS.entitlements";
@@ -1327,6 +1325,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Investigations Made Easy";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphoneos*]" = "Scan documents into a case, kept on this device.";
+				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphonesimulator*]" = "Scan documents into a case, kept on this device.";
 				INFOPLIST_KEY_NSDesktopFolderUsageDescription = "To ingest files you keep on your Desktop into your private knowledge ledger.";
 				INFOPLIST_KEY_NSDocumentsFolderUsageDescription = "To ingest emails, documents, PDFs, and other files into your private knowledge ledger.";
 				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "To ingest files you have placed in Downloads.";
@@ -1372,8 +1372,6 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphoneos*]" = "Scan documents into a case, kept on this device.";
-				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphonesimulator*]" = "Scan documents into a case, kept on this device.";
 				CODE_SIGN_ENTITLEMENTS = Kalsmritikosh/Kalsmritikosh.entitlements;
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "Kalsmritikosh/Kalsmritikosh-iOS.entitlements";
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "Kalsmritikosh/Kalsmritikosh-iOS.entitlements";
@@ -1400,6 +1398,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Investigations Made Easy";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphoneos*]" = "Scan documents into a case, kept on this device.";
+				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphonesimulator*]" = "Scan documents into a case, kept on this device.";
 				INFOPLIST_KEY_NSDesktopFolderUsageDescription = "To ingest files you keep on your Desktop into your private knowledge ledger.";
 				INFOPLIST_KEY_NSDocumentsFolderUsageDescription = "To ingest emails, documents, PDFs, and other files into your private knowledge ledger.";
 				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "To ingest files you have placed in Downloads.";
