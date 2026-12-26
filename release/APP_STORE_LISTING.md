@@ -80,11 +80,11 @@ _Plain text (App Store Connect does not render Markdown). Keep each paragraph on
 >
 > Terms of Use: https://sasmalgiri.github.io/kalsmritikosh/terms.html · Privacy: https://sasmalgiri.github.io/kalsmritikosh/privacy.html
 
-## What's New (version 2.0)
+## What's New (version 3.0)
 
-_Version 2.0 for both apps (owner decision 2026-12-25, "2.0 for all"). App Store Connect already holds an approved Mac version
-1.0 (upload of 2026-12-25 refused: "must contain a higher version"); the iPhone and iPad app is a new record whose first
-version is also 2.0._
+_Version 3.0 for both apps (owner decision 2026-12-26, "3.0 both"; replaces 2.0 of 2026-12-25). App Store Connect already holds
+an approved Mac version 1.0 (upload of 2026-12-25 refused: "must contain a higher version"); the iPhone and iPad app is a new
+record whose first version is also 3.0._
 
 > Cases from intake to findings, cited answers, chronology, contradictions and gaps; optional AI with your permission once
 > per case, every AI statement checked against its source line; Workbench, AI Included and AI Pro plans. New: you agree to
@@ -268,7 +268,7 @@ of Use link ends the description.
 >
 > Terms of Use: https://sasmalgiri.github.io/kalsmritikosh/terms.html · Privacy: https://sasmalgiri.github.io/kalsmritikosh/privacy.html
 
-## What's New (version 2.0)
+## What's New (version 3.0)
 
 > First release: cases on the iPhone and iPad — capture, chronology, findings linked to passages — and the companion to the Mac app.
 

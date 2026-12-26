@@ -2,7 +2,7 @@
     "manifest_version": 3,
     "name": "Investigations Made Easy Clipper",
     "description": "Clip the page you are reading, or your selection, into Investigations Made Easy on this Mac. Nothing is sent.",
-    "version": "2.0",
+    "version": "3.0",
     "icons": {
         "48": "icon-48.png",
         "96": "icon-96.png",
