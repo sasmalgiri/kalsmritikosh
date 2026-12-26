@@ -412,7 +412,7 @@ public struct NotebookView: View {
             case .success(let safe): markdown = safe
             case .failure(let refusal): refusal.present(); return nil
             }
-            let savePanel = NSSavePanel()
+            let savePanel = NSSavePanel.makeForSaving()
             savePanel.title = "Save investigation report"
             savePanel.nameFieldStringValue = Self.suggestedFilename(for: inv)
             if let mdType = UTType(filenameExtension: "md") {

@@ -212,3 +212,17 @@ extension View {
         #endif
     }
 }
+
+// MARK: - Saving a file the person exports
+
+extension NSSavePanel {
+    /// The panel an export asks for: the Mac's own save panel (unchanged); on iPhone and iPad one that saves into the
+    /// app's Exports folder, which the Files app shows.
+    @MainActor static func makeForSaving() -> NSSavePanel {
+        #if os(macOS)
+        NSSavePanel()
+        #else
+        IOSExportSavePanel()
+        #endif
+    }
+}

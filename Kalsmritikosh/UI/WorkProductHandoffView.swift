@@ -1094,7 +1094,7 @@ public struct WorkProductHandoffView: View {
 
     /// Export a sealed assessment as a verification-bundle folder (1.0.x-C).
     private func exportBundle(_ stored: StoredConformanceAssessment, title: String) {
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         panel.nameFieldStringValue = "\(title) — conformance bundle"
         panel.canCreateDirectories = true
         panel.prompt = "Export Bundle"
@@ -1115,7 +1115,7 @@ public struct WorkProductHandoffView: View {
 
     /// Present a save panel and, on confirmation, write the export to the chosen location.
     private func presentSavePanel(model: WorkProductHandoffModel, title: String) {
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         panel.nameFieldStringValue = "\(title).\(model.exportFormat.fileExtension)"
         panel.canCreateDirectories = true
         if panel.runModal() == .OK, let url = panel.url { Task { await model.export(to: url) } }

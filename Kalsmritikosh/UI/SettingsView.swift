@@ -2379,7 +2379,7 @@ public struct SettingsView: View {
                 KalsmritikoshLog.ui.error("Answer reports unreadable: \(String(describing: error), privacy: .public)")
                 return
             }
-            let panel = NSSavePanel()
+            let panel = NSSavePanel.makeForSaving()
             panel.nameFieldStringValue = "Answer reports.csv"
             panel.canCreateDirectories = true
             guard panel.runModal() == .OK, let url = panel.url else { return }

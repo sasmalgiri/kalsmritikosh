@@ -445,7 +445,7 @@ private struct KnowledgeListView: View {
         case .success(let safe): body = safe
         case .failure(let refusal): refusal.present(); return
         }
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         if let mdType = UTType(filenameExtension: "md") {
             panel.allowedContentTypes = [mdType]
         }

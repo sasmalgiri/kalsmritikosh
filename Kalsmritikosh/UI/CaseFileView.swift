@@ -406,7 +406,7 @@ final class CaseFileModel {
     /// The claim table (export language): the same door as `exportDocument`, prepared by `prepareClaimTable`.
     func exportDocument(_ app: AppState, kind: CaseOutputKind, name: String, ext: String, persona: WorkPersona?) {
         guard let outputs = app.caseOutputs else { error = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return }
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         panel.nameFieldStringValue = "\(name.replacingOccurrences(of: "/", with: "-")).\(ext)"
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }   // cancelled: nothing written, nothing recorded
@@ -430,7 +430,7 @@ final class CaseFileModel {
     func exportDocument(_ app: AppState, kind: CaseOutputKind, name: String, ext: String,
                         render: @escaping @Sendable (CaseFileSnapshot) -> String) {
         guard let outputs = app.caseOutputs else { error = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return }
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         panel.nameFieldStringValue = "\(name.replacingOccurrences(of: "/", with: "-")).\(ext)"
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }   // cancelled: nothing written, nothing recorded
@@ -494,7 +494,7 @@ final class CaseFileModel {
     func saveReportPreview(_ app: AppState) {
         guard let preview = reportPreview else { return }
         guard let outputs = app.caseOutputs else { error = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return }
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         panel.nameFieldStringValue = "\(preview.name.replacingOccurrences(of: "/", with: "-")).\(preview.format.fileExtension)"
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }   // still previewing; nothing recorded
@@ -634,7 +634,7 @@ final class CaseFileModel {
     /// The same door for free text drafted on this screen (a preservation notice).
     func exportText(_ app: AppState, kind: CaseOutputKind, name: String, ext: String, text: String) {
         guard let outputs = app.caseOutputs else { error = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return }
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         panel.nameFieldStringValue = "\(name.replacingOccurrences(of: "/", with: "-")).\(ext)"
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }

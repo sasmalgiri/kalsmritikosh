@@ -204,7 +204,7 @@ enum AppPrinting {
         init(data: Data, jobTitle: String, window: NSWindow) { self.data = data; self.jobTitle = jobTitle; self.window = window }
 
         @objc func save() {
-            let panel = NSSavePanel()
+            let panel = NSSavePanel.makeForSaving()
             panel.allowedContentTypes = [.pdf]
             panel.nameFieldStringValue = String(jobTitle.replacingOccurrences(of: "/", with: "-").prefix(80)) + ".pdf"
             panel.canCreateDirectories = true

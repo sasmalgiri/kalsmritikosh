@@ -379,7 +379,7 @@ public struct TranscriptsView: View {
         case .failure(let refusal): await MainActor.run { refusal.present() }; return
         }
         #if canImport(AppKit)
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         panel.nameFieldStringValue = "quotes-\(file.url.deletingPathExtension().lastPathComponent).md"
         guard panel.runModal() == .OK, let url = panel.url else {
             await MainActor.run { status = String(localized: "Export cancelled.", bundle: L10n.bundle) }

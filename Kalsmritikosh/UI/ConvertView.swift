@@ -538,7 +538,7 @@ public struct ConvertView: View {
 
     private func saveOutput() {
         #if canImport(AppKit)
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         let contentType: UTType = {
             switch outputFormat {
             case .json:      return .json

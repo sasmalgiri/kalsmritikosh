@@ -265,7 +265,7 @@ struct WatchlistView: View {
         case .success(let safe): text = safe
         case .failure(let refusal): refusal.present(); return
         }
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         panel.allowedContentTypes = [.commaSeparatedText]
         panel.nameFieldStringValue = "\((name.isEmpty ? "Name screening" : name).replacingOccurrences(of: "/", with: "-")).csv"
         panel.canCreateDirectories = true

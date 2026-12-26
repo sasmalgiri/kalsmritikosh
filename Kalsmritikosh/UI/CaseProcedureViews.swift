@@ -288,7 +288,7 @@ struct CaseProcedurePanel: View {
         #if os(macOS)
         guard let out = appState.procedureOutputs, let t = offered.first(where: { $0.id == templateID }) else { return }
         let format = issueFormat
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         panel.nameFieldStringValue = "\(t.label.text.replacingOccurrences(of: "/", with: "-")).\(format.rawValue)"
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }   // cancelled: nothing written, nothing recorded

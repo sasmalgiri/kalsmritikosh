@@ -559,7 +559,7 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
         guard let pending = pendingOutput, let w = work, let store, let outputs = appState.caseOutputs else { return }
         pendingOutput = nil
         #if os(macOS)
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         let base = (w.title.isEmpty ? slice.title : w.title).replacingOccurrences(of: "/", with: "-")
         panel.nameFieldStringValue = "\(pending.output.label) - \(base).\(pending.format.rawValue)"
         panel.canCreateDirectories = true
@@ -662,7 +662,7 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
         open.message = CaseContextText.text("slice.ui.verifiedCopy.pick", "Choose the file that was issued.")
         open.canChooseDirectories = false; open.allowsMultipleSelection = false
         guard open.runModal() == .OK, let original = open.url else { return }
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         panel.nameFieldStringValue = original.lastPathComponent
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }

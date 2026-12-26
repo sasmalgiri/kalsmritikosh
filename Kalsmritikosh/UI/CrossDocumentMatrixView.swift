@@ -181,7 +181,7 @@ public struct CrossDocumentMatrixView: View {
         case .success(let safe): md = safe
         case .failure(let refusal): refusal.present(); return
         }
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         if let mdType = UTType(filenameExtension: "md") { panel.allowedContentTypes = [mdType] }
         let safe = query.replacingOccurrences(of: "/", with: "-").trimmingCharacters(in: .whitespaces)
         panel.nameFieldStringValue = "matrix-\(safe.isEmpty ? "results" : safe).md"
@@ -217,7 +217,7 @@ public struct CrossDocumentMatrixView: View {
             let json = ReceiptSigner.exportJSON(sealed)
             let chosen: URL? = await MainActor.run {
                 if case .failure(let refusal) = ProtectedExport.prepare(json, refuseIfPresent: true) { refusal.present(); return nil }
-                let panel = NSSavePanel()
+                let panel = NSSavePanel.makeForSaving()
                 if let jsonType = UTType(filenameExtension: "json") { panel.allowedContentTypes = [jsonType] }
                 let safe = q.replacingOccurrences(of: "/", with: "-").trimmingCharacters(in: .whitespaces)
                 panel.nameFieldStringValue = "receipt-\(safe.isEmpty ? "results" : safe).json"

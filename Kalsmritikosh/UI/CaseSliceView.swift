@@ -84,7 +84,7 @@ struct CaseSliceView: View {
         if case .failure(let refusal) = ProtectedExport.prepare(String(decoding: (try? check.encode(slice)) ?? Data(), as: UTF8.self), refuseIfPresent: true) {
             status = refusal.reason; return
         }
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         panel.allowedContentTypes = [.json]
         panel.nameFieldStringValue = "slice-\(tag).json"
         guard panel.runModal() == .OK, let url = panel.url else { return }

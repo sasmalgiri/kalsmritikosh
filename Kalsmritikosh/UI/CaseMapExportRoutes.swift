@@ -22,7 +22,7 @@ enum CaseMapExportRoutes {
 
     /// Ask where to save, then prepare and write. A cancelled panel prepares, writes and records nothing.
     static func exportFile(outputs: CaseOutputService, request: CaseMapExportRequest, format: CaseMapExportFormat, actor: String) async -> String {
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         let base = "Case map — \(request.projection.title)".replacingOccurrences(of: "/", with: "-")
         panel.nameFieldStringValue = base + (format == .pdf ? ".pdf" : format == .png ? ".png" : " — relationships.csv")
         panel.canCreateDirectories = true
@@ -32,7 +32,7 @@ enum CaseMapExportRoutes {
             var summary = await write(outputs, pkg, to: url)
             // A picture alone cannot be traced to its sources: a PNG goes with its table.
             if format == .png {
-                let csvPanel = NSSavePanel()
+                let csvPanel = NSSavePanel.makeForSaving()
                 csvPanel.nameFieldStringValue = base + " — relationships.csv"
                 csvPanel.message = String(localized: "Save the relationship and evidence table that goes with the image.", bundle: L10n.bundle)
                 if csvPanel.runModal() == .OK, let csvURL = csvPanel.url {
@@ -92,7 +92,7 @@ enum CaseMapExportRoutes {
     /// Ask where to save, then prepare (frozen, revalidated, protected) and write; a cancelled panel does nothing.
     static func saveProduct(name: String, message: String, outputs: CaseOutputService,
                             prepare: @escaping () async throws -> CaseOutputPackage) async -> String {
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         panel.nameFieldStringValue = name.replacingOccurrences(of: "/", with: "-")
         panel.message = message
         panel.canCreateDirectories = true

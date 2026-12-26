@@ -116,7 +116,7 @@ struct IssueChronologyView: View {
         case .success(let safe): text = safe
         case .failure(let refusal): refusal.present(); return
         }
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         panel.nameFieldStringValue = name
         panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
         guard panel.runModal() == .OK, let url = panel.url else { return }

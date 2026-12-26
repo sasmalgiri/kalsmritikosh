@@ -338,7 +338,7 @@ public struct CustomProtocolStudioView: View {
     }
 
     private func exportPack() {
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         let name = model.identifier.isEmpty ? "custom-protocol" : model.identifier
         panel.nameFieldStringValue = "\(name)-v1.\(ProtocolPacks.fileExtension)"
         panel.canCreateDirectories = true

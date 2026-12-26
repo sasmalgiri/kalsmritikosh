@@ -695,7 +695,7 @@ public struct ACHMatrixView: View {
         guard let outputs = appState.caseOutputs else { notice = String(localized: "The library isn't open yet; nothing was released.", bundle: L10n.bundle); return }
         var destination: URL?
         if route == .file {
-            let panel = NSSavePanel()
+            let panel = NSSavePanel.makeForSaving()
             panel.nameFieldStringValue = exportFilename(a)
             panel.canCreateDirectories = true
             guard panel.runModal() == .OK, let url = panel.url else { return }

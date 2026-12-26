@@ -197,7 +197,7 @@ struct ExportCenterView: View {
 
     private func export() async {
         guard let table else { return }
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         panel.nameFieldStringValue = "\(table.title.replacingOccurrences(of: "/", with: "-")).\(format.fileExtension)"
         guard panel.runModal() == .OK, let url = panel.url else { return }
         working = true; defer { working = false }

@@ -198,7 +198,7 @@ public struct ComplianceBoardView: View {
     }
 
     private func exportCurrentConstitution() {
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         let sutra = SutraCompiler.shared()
         panel.nameFieldStringValue = "\(sutra.id)-v\(sutra.version).\(ProtocolPacks.fileExtension)"
         panel.canCreateDirectories = true

@@ -125,7 +125,7 @@ public struct CaseStoryView: View {
         case .success(let safe): text = safe
         case .failure(let refusal): refusal.present(); return
         }
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         if let t = UTType(filenameExtension: type) { panel.allowedContentTypes = [t] }
         let safe = subject.replacingOccurrences(of: "/", with: "-").trimmingCharacters(in: .whitespaces)
         panel.nameFieldStringValue = "case-story-\(safe.isEmpty ? "subject" : safe).\(ext)"

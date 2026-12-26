@@ -875,7 +875,7 @@ public struct WorkspacesView: View {
         let findingCount = assembled.manifest.selectedFindingCount
 
         #if canImport(AppKit)
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         panel.nameFieldStringValue = "\(sanitized(ws.title))-\(reportTemplate.rawValue).\(reportFormat.fileExtension)"
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else {
@@ -955,7 +955,7 @@ public struct WorkspacesView: View {
         }
 
         #if canImport(AppKit)
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         if let jsonType = UTType(filenameExtension: "json") { panel.allowedContentTypes = [jsonType] }
         panel.nameFieldStringValue = "receipt-\(sanitized(ws.title))-\(reportTemplate.rawValue).json"
         panel.canCreateDirectories = true

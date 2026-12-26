@@ -171,3 +171,21 @@ Localization: `scripts/l10n/l10n.py merge` now applies the iPhone/iPad wording i
 app catalogues only; never the Viewer, where "your Mac" means the Mac), so a regenerated catalogue keeps it.
 docs/localization/COVERAGE.md is refreshed; the guards pass.
 
+## P6 — every screen on iPhone and iPad (started 2026-12-27)
+
+- **Exports.** On iOS every "Export…/Save…" (39 save panels in 29 files) goes into the app's Exports folder, which the
+  Files app shows under On My iPhone/iPad ▸ Investigations Made Easy ▸ Exports. A suggested name never overwrites (a
+  number is added). The Mac's save panel is unchanged (`NSSavePanel.makeForSaving()`). iOS keys: UIFileSharingEnabled,
+  LSSupportsOpeningDocumentsInPlace.
+- **Ask on a phone.** Return sends (a multi-line field turns Return into a new line on iOS), "Done" above the keyboard
+  puts it away, and a swipe down the answers dismisses it.
+- **Area headers** (Evidence, Outputs, Search and the merged screens) stack the title and their choices on an iPhone
+  (`AreaHeaderRow`); one row on the Mac and iPad as before.
+
+Still open in P6:
+- Open panels other than "Add documents…" and the folder pickers (restore, imports in Settings, key files): an iOS file
+  picker each.
+- Mac alerts (the stand-in never confirms): SwiftUI alerts on iOS.
+- Evidence ▸ Sources folder list squeezed; Cases "Projects" button off the edge; Settings title shown twice; the
+  sidebar's "Ready" bar over the rows.
+

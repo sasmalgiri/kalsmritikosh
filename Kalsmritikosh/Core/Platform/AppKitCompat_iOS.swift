@@ -156,6 +156,42 @@ public class NSSavePanel {
     }
 }
 
+/// iPhone and iPad: a save goes into the app's own Exports folder, which the Files app shows under On My iPhone (or iPad)
+/// ▸ Investigations Made Easy ▸ Exports. The file name is the one the Mac panel would have suggested; an existing file
+/// is never overwritten (a number is added).
+final class IOSExportSavePanel: NSSavePanel {
+    override init() { super.init() }
+
+    @MainActor override func runModal() -> NSModalResponse {
+        guard let folder = Self.exportsFolder() else { return .cancel }
+        let suggested = nameFieldStringValue.isEmpty ? "Export" : nameFieldStringValue
+        url = Self.unique(folder.appendingPathComponent(suggested))
+        compatLog.info("Export saved to the app's Exports folder (Files app)")
+        return .OK
+    }
+
+    static func exportsFolder() -> URL? {
+        guard let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return nil }
+        let dir = docs.appendingPathComponent("Exports", isDirectory: true)
+        do { try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) } catch { return nil }
+        return dir
+    }
+
+    /// `name.ext`, else `name 2.ext`, `name 3.ext`… — the first that does not exist yet.
+    static func unique(_ url: URL) -> URL {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: url.path) else { return url }
+        let ext = url.pathExtension, stem = url.deletingPathExtension().lastPathComponent, dir = url.deletingLastPathComponent()
+        var n = 2
+        while true {
+            let name = ext.isEmpty ? "\(stem) \(n)" : "\(stem) \(n).\(ext)"
+            let candidate = dir.appendingPathComponent(name)
+            if !fm.fileExists(atPath: candidate.path) { return candidate }
+            n += 1
+        }
+    }
+}
+
 /// The Mac's open panel; see `NSSavePanel`.
 public final class NSOpenPanel: NSSavePanel {
     public var urls: [URL] = []

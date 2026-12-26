@@ -692,7 +692,7 @@ struct JobResultView: View {
     private func export(_ record: JobResultRecord) async {
         #if canImport(AppKit)
         guard !model.dirty else { model.setProblem(JobResultExportError.unsavedEdits.localizedDescription); return }
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         if let md = UTType(filenameExtension: "md") { panel.allowedContentTypes = [md] }
         panel.nameFieldStringValue = "\(model.jobTitle).md"
         guard panel.runModal() == .OK, let url = panel.url else { return }

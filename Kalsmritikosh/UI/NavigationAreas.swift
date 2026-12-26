@@ -152,7 +152,7 @@ struct EvidenceAreaView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 12) {
+                AreaHeaderRow {
                     Text("Evidence").font(.title2.bold())
                     Spacer()
                     if ProductModuleFlags.isEnabled(.importQueue), !appState.importQueue.items.isEmpty {
@@ -213,7 +213,7 @@ struct OutputsAreaView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 12) {
+                AreaHeaderRow {
                     Text("Outputs").font(.title2.bold())
                     Spacer()
                     Picker("Section", selection: Binding(get: { current }, set: { pick($0) })) {
@@ -280,7 +280,7 @@ struct SearchAreaView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 12) {
+                AreaHeaderRow {
                     Text("Search").font(.title2.bold())
                     Picker("Mode", selection: Binding(get: { mode }, set: { onNavigate($0 == .ask ? .ask : .search) })) {
                         ForEach(SearchMode.allCases) { Text($0.title).tag($0) }
@@ -499,7 +499,7 @@ struct MergedScreenView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 12) {
+                AreaHeaderRow {
                     Text(title).font(.title2.bold())
                     Spacer()
                     Picker("Part", selection: Binding(get: { part }, set: { onNavigate($0) })) {
@@ -725,3 +725,26 @@ struct PackGatedScreen<Content: View>: View {
         }
     }
 }
+
+/// An area's title row (Evidence, Outputs, Search…): one row on the Mac and iPad, as before; on an iPhone the title and
+/// its choices are stacked — a title and two segmented choices do not fit across a phone.
+struct AreaHeaderRow<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+    #if !os(macOS)
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    #endif
+
+    var body: some View {
+        #if os(macOS)
+        HStack(spacing: 12) { content() }
+        #else
+        if sizeClass == .compact {
+            VStack(alignment: .leading, spacing: 8) { content() }
+                .fixedSize(horizontal: false, vertical: true)   // its own height only: a Spacer inside takes no screen
+        } else {
+            HStack(spacing: 12) { content() }
+        }
+        #endif
+    }
+}
+

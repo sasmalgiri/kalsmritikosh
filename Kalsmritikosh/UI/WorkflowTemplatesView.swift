@@ -304,7 +304,7 @@ struct WorkflowTemplatesView: View {
 
     private func export(_ v: WorkflowTemplateVersion) {
         guard let library else { return }
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         panel.allowedContentTypes = [.json]
         panel.nameFieldStringValue = "\(v.name) v\(v.version).json".replacingOccurrences(of: "/", with: "-")
         panel.message = String(localized: "The file holds the template, its version and a checksum — no case content.", bundle: L10n.bundle)

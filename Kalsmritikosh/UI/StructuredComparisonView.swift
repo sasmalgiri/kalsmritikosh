@@ -156,7 +156,7 @@ public struct StructuredComparisonView: View {
         case .success(let safe): md = safe
         case .failure(let refusal): refusal.present(); return
         }
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         if let mdType = UTType(filenameExtension: "md") { panel.allowedContentTypes = [mdType] }
         panel.nameFieldStringValue = "comparison-brief.md"
         panel.canCreateDirectories = true

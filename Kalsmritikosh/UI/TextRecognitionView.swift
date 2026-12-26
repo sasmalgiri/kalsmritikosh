@@ -110,7 +110,7 @@ struct TextRecognitionView: View {
 
     private func makePDF() async {
         guard let item = items.first(where: { $0.id == selection }) else { return }
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         let baseName = item.url.deletingPathExtension().lastPathComponent
         panel.nameFieldStringValue = String(localized: "\(baseName) (searchable).pdf", bundle: L10n.bundle, comment: "Suggested file name for a searchable PDF; the argument is the original file name without extension")
         guard panel.runModal() == .OK, let dest = panel.url else { return }

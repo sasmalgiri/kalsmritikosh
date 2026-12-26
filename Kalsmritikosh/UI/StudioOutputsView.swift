@@ -124,7 +124,7 @@ struct StudioOutputsView: View {
     private func export() {
         #if canImport(AppKit)
         guard let outputs = appState.caseOutputs else { return }
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         panel.nameFieldStringValue = ["briefing.md", "faq.md", "mind-map.md"][tab]
         panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
         guard panel.runModal() == .OK, let url = panel.url else { return }

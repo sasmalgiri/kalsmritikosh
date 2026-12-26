@@ -140,6 +140,9 @@ public struct AskView: View {
                 if let last = turns.last { proxy.scrollTo(last.id, anchor: .bottom) }
             }
         }
+        #if !os(macOS)
+        .scrollDismissesKeyboard(.interactively)   // iPhone/iPad: a swipe down the answers puts the keyboard away
+        #endif
         .safeAreaInset(edge: .top, spacing: 0) {
             VStack(spacing: 0) {
                 header
@@ -399,6 +402,23 @@ public struct AskView: View {
                 .focused($inputFocused)
                 .accessibilityIdentifier("ask.question")
                 .onSubmit(submit)
+                #if !os(macOS)
+                // iPhone and iPad: a multi-line field turns Return into a new line — Return sends instead (as Enter on
+                // the Mac), and "Done" above the keyboard puts it away.
+                .submitLabel(.send)
+                .onChange(of: question) { _, new in
+                    if new.hasSuffix("\n") {
+                        question = String(new.dropLast())
+                        submit()
+                    }
+                }
+                .toolbar {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button("Done") { inputFocused = false }
+                    }
+                }
+                #endif
                 // P2.7 — the person started typing: a question is seconds away,
                 // so load the on-device model now (Apple's prewarm guidance).
                 .onChange(of: question.isEmpty) { wasEmpty, isEmpty in
@@ -979,7 +999,7 @@ public struct AskView: View {
             case .success(let s): safeText = s
             case .failure(let refusal): refusal.present(); return
             }
-            let panel = NSSavePanel()
+            let panel = NSSavePanel.makeForSaving()
             panel.allowedContentTypes = [.plainText]
             let safe = String(question.prefix(40)).replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-")
                 .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1038,7 +1058,7 @@ public struct AskView: View {
         // its passage hashes would confirm a guessed name) — one holding a protected identity is refused.
         let json = raw
         if case .failure(let refusal) = ProtectedExport.prepare(raw, refuseIfPresent: true) { refusal.present(); return }
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         if let jsonType = UTType(filenameExtension: "json") { panel.allowedContentTypes = [jsonType] }
         let safe = String(suggestedName.prefix(40))
             .replacingOccurrences(of: "/", with: "-")

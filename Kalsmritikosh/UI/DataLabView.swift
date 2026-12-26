@@ -1775,7 +1775,7 @@ public struct DataLabView: View {
         errorMessage = nil
         guard let outputs = appState.caseOutputs else { errorMessage = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return }
         let projection = activeProjection()
-        let panel = NSSavePanel()
+        let panel = NSSavePanel.makeForSaving()
         panel.nameFieldStringValue = rec.dataset.title.replacingOccurrences(of: "/", with: "-")
             + "." + format.rawValue
         guard panel.runModal() == .OK, let url = panel.url else { return }
