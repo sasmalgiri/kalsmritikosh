@@ -35,7 +35,28 @@ public struct OnboardingView: View {
     @State private var workPersona: WorkPersona? = WorkProfile.persona(AppDefaults.store)
     @State private var firstCaseTitle: String = ""
 
-    enum Step: Int { case welcome, persona, hardware, folder, scope, done }
+    enum Step: Int {
+        case welcome, persona, hardware, folder, scope, done
+
+        /// The step after this one. iPhone and iPad skip "What this Mac can do" (memory and the on-device model are
+        /// the Mac's).
+        var next: Step {
+            var s = Step(rawValue: rawValue + 1) ?? .done
+            #if !os(macOS)
+            if s == .hardware { s = .folder }
+            #endif
+            return s
+        }
+
+        /// The step before this one (the same skip).
+        var previous: Step {
+            var s = Step(rawValue: rawValue - 1) ?? .welcome
+            #if !os(macOS)
+            if s == .hardware { s = .persona }
+            #endif
+            return s
+        }
+    }
 
     /// Counts pulled from the live ledger after the user picks a
     /// folder, so the scope step can say "here's exactly what
@@ -58,9 +79,15 @@ public struct OnboardingView: View {
         VStack(spacing: 0) {
             header
             Divider()
+            #if os(macOS)
             content
                 .padding(40)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+            #else
+            // iPhone and iPad: a sheet is shorter than a Mac window — the page scrolls, with less padding.
+            ScrollView { content.padding(20) }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            #endif
             Divider()
             footer
         }
@@ -200,11 +227,14 @@ public struct OnboardingView: View {
                 Text("The judgement stays yours: the app documents the investigation, it does not decide it. Answers and evidence are the same for everyone.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
+            #if os(macOS)
             .frame(maxHeight: 300)
+            #endif
             if !investigationKindID.isEmpty {
                 TextField("Name your first case (optional) — e.g. \u{201C}Acme expense complaint\u{201D}", text: $firstCaseTitle)
                     .textFieldStyle(.roundedBorder)
             }
+            #if os(macOS)   // DEVONthink import and Spotlight are the Mac's
             Toggle("I\u{2019}m coming from DEVONthink (switch on the DEVONthink import and Send to DEVONthink)", isOn: Binding(
                 get: { fromDevonthink },
                 set: { on in fromDevonthink = on; if on { ModulePreset.apply(persona: "devonthink") } }))
@@ -213,6 +243,7 @@ public struct OnboardingView: View {
                 get: { standalone },
                 set: { on in standalone = on; if on { ModulePreset.applyStandalone() } }))
                 .font(.callout)
+            #endif
             Text("Every focus starts with the same core: bring documents in, search them exactly, review the evidence, track what is open and export a cited report. A focus adds only the tools its work needs; specialist tools are listed by task in Settings \u{2192} Modules.")
                 .font(.caption).foregroundStyle(.secondary)
         }
@@ -229,7 +260,8 @@ public struct OnboardingView: View {
                 LanguageChooser(compact: true)
                 Divider()
             }
-            HStack(spacing: 10) {
+            // The four ways in: a row on the Mac, a column on iPhone and iPad (a row does not fit a sheet there).
+            welcomeButtonLayout {
                 Button {
                     UserDefaults.standard.set(true, forKey: "kalsmritikosh.onboarding.shown")
                     HelpTutorial.replay()
@@ -434,7 +466,7 @@ public struct OnboardingView: View {
         HStack {
             if step != .welcome {
                 Button("Back") {
-                    step = Step(rawValue: step.rawValue - 1) ?? .welcome
+                    step = step.previous
                 }
             }
             Spacer()
@@ -448,13 +480,21 @@ public struct OnboardingView: View {
                     }
                     dismiss()
                 } else {
-                    step = Step(rawValue: step.rawValue + 1) ?? .done
+                    step = step.next
                 }
             }
             .keyboardShortcut(.defaultAction)
             // Love programme L1: a folder is optional here (the sample case and "New case…" need none).
         }
         .padding()
+    }
+
+    private var welcomeButtonLayout: AnyLayout {
+        #if os(macOS)
+        AnyLayout(HStackLayout(spacing: 10))
+        #else
+        AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+        #endif
     }
 
     private func bullet(_ text: String) -> some View {

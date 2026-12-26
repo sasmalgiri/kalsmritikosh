@@ -606,20 +606,25 @@ public struct RootView: View {
                 // was pushed off the left edge and Next / Stop off the right.
                 let tutorial = SampleArchiveMode.isActive && HelpTutorial.progress.isRunning
                 let panel = tutorial ? min(320, max(240, (geo.size.width * 0.28).rounded())) : 0
-                HStack(spacing: 0) {
+                // iPhone: no room for a column — the tutorial sits below the app (40 % of the height) instead.
+                let stacked = tutorial && Self.isPhoneWidth(geo.size.width)
+                let mainWidth = stacked ? geo.size.width : max(0, geo.size.width - (tutorial ? panel + 1 : 0))
+                let mainHeight = stacked ? (geo.size.height * 0.6).rounded() : geo.size.height
+                (stacked ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))) {
                     VStack(spacing: 0) {
                         // §1.1 — the sample ledger announces itself on every screen.
                         if SampleArchiveMode.isActive { SampleArchiveBanner() }
                         main
                     }
-                    .frame(width: max(0, geo.size.width - (tutorial ? panel + 1 : 0)), height: geo.size.height)
+                    .frame(width: mainWidth, height: mainHeight)
                     .clipped()
                     // §6.2 — the replayable tutorial is a column beside the sample case (UI run j: as an
                     // overlay it covered the Ask composer's Send button). It exists only in the sample
                     // mode, so replaying it cannot touch the person's own archive.
                     if tutorial {
                         Divider()
-                        TutorialPanel(width: panel)
+                        TutorialPanel(width: stacked ? geo.size.width : panel)
+                            .frame(height: stacked ? max(0, geo.size.height - mainHeight - 1) : nil)
                     }
                 }
                 .frame(width: geo.size.width, height: geo.size.height)
@@ -666,6 +671,15 @@ public struct RootView: View {
         }
         .padding(40)
         .platformFrame(minWidth: 820, minHeight: 520)
+    }
+
+    /// Whether a width is a phone's (compact): never on the Mac.
+    static func isPhoneWidth(_ width: CGFloat) -> Bool {
+        #if os(macOS)
+        false
+        #else
+        width < 600
+        #endif
     }
 
     // MARK: Main split

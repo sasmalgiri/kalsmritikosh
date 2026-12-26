@@ -44,7 +44,7 @@ struct AgreementView: View {
                             .foregroundStyle(.secondary)
                     }
                     Text(AgreementGate.intro).foregroundStyle(.secondary)
-                    ForEach(Array(AgreementGate.points.enumerated()), id: \.offset) { _, point in
+                    ForEach(Array(AgreementGate.shownPoints.enumerated()), id: \.offset) { _, point in
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Image(systemName: "checkmark.circle").foregroundStyle(.tint).accessibilityHidden(true)
                             Text(point).fixedSize(horizontal: false, vertical: true)
@@ -63,6 +63,7 @@ struct AgreementView: View {
                 .frame(maxWidth: .infinity)
             }
             Divider()
+            #if os(macOS)
             HStack {
                 Toggle(AgreementGate.checkbox, isOn: $ticked)
                     .toggleStyle(.platformCheckbox)
@@ -81,6 +82,24 @@ struct AgreementView: View {
                 .accessibilityIdentifier("agreement.agree")
             }
             .padding(16)
+            #else
+            // iPhone and iPad: the switch on its own row, then a full-width Agree (a switch fills its row).
+            VStack(spacing: 12) {
+                Toggle(AgreementGate.checkbox, isOn: $ticked)
+                    .accessibilityIdentifier("agreement.checkbox")
+                Button {
+                    AgreementGate.accept()
+                    onAgree()
+                } label: {
+                    Text(AgreementGate.agreeButton).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .disabled(!ticked)
+                .accessibilityIdentifier("agreement.agree")
+            }
+            .padding(16)
+            #endif
         }
         .platformFrame(minWidth: 640, minHeight: 520)
         // The screen's identifier on its container only: each control keeps its own (as 2ade0bd4 for the scan review).

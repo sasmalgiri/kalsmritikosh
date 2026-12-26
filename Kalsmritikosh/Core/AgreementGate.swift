@@ -65,6 +65,15 @@ public nonisolated enum AgreementGate {
         "You must be 18 or older. The app is provided “as is”: the publisher gives no warranty and limits liability as the Terms of Use say, as far as the law where you live allows.",
     ]
 
+    /// The points as this device shows them: the Mac's text; on iPhone and iPad "this Mac" reads "this device".
+    public static var shownPoints: [String] {
+        #if os(macOS)
+        points
+        #else
+        points.map { $0.replacingOccurrences(of: "this Mac", with: "this device") }
+        #endif
+    }
+
     public static let checkbox = "I have read and agree to the Terms of Use and the Privacy Policy"
     public static let agreeButton = "Agree and continue"
     public static let quitButton = "Quit"
