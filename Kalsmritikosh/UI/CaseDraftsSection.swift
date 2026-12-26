@@ -239,7 +239,7 @@ struct CaseDraftsSection: View {
             Button { open(object, quote: text) } label: {
                 Label(openSourceTitle(names[object]), systemImage: "doc.text.magnifyingglass").font(.caption)
             }
-            .buttonStyle(.link)
+            .buttonStyle(.platformLink)
             .accessibilityIdentifier("case.drafts.open")
         }
     }

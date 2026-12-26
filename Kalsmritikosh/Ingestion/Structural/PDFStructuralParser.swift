@@ -28,6 +28,8 @@ import PDFKit
 #endif
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 
 public nonisolated struct PDFStructuralParser: StructuralParser {

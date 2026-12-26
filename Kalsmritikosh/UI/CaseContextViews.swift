@@ -139,13 +139,13 @@ struct CaseContextStrip: View {
                 }
                 if showsActions {
                 Button(r.isLegacy ? "Confirm…" : "Change…") { changing = true }
-                    .buttonStyle(.link).font(.caption)
+                    .buttonStyle(.platformLink).font(.caption)
                     .help(r.isLegacy
                           ? "This case was opened before the app kept each case's professional context. Confirm its profession, assignment and country once; nothing else changes."
                           : "Change this case's profession, assignment, country or procedure. You see what it affects first, and the change is recorded with your reason.")
                     .accessibilityIdentifier("caseContext.change")
                 Button("History") { Task { await loadHistory() } }
-                    .buttonStyle(.link).font(.caption)
+                    .buttonStyle(.platformLink).font(.caption)
                     .help("Every professional context this case has had, with who recorded it, when and why.")
                     .popover(isPresented: $showHistory) { historyList }
                 }

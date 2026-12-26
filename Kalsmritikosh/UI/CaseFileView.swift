@@ -2293,7 +2293,7 @@ struct CaseDeconflictionSection: View {
             ForEach(e.otherCases) { c in
                 if model.openableCases.contains(c.caseID), let open = model.openCase {
                     Button(c.phrase) { open(c.caseID) }
-                        .buttonStyle(.link).font(.caption)
+                        .buttonStyle(.platformLink).font(.caption)
                         .help("Open \(c.title)")
                         .accessibilityIdentifier("case.deconfliction.openCase")
                 } else {

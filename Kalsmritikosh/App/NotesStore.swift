@@ -16,7 +16,11 @@
 //
 
 import Foundation
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import os
 
 nonisolated struct NotesStore: Sendable {
@@ -126,7 +130,7 @@ nonisolated struct NotesStore: Sendable {
     /// A rich note that starts with its title in bold.
     static func titled(_ title: String) -> NSAttributedString {
         let s = NSMutableAttributedString(string: title + "\n\n")
-        s.addAttribute(.font, value: NSFont.boldSystemFont(ofSize: 18), range: NSRange(location: 0, length: (title as NSString).length))
+        s.addAttribute(.font, value: PlatformFont.boldSystemFont(ofSize: 18), range: NSRange(location: 0, length: (title as NSString).length))
         return s
     }
 

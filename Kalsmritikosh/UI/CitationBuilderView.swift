@@ -120,6 +120,8 @@ public struct CitationBuilderView: View {
 
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 
 #if DEBUG

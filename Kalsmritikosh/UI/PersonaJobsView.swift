@@ -1238,7 +1238,7 @@ public struct PersonaJobsView: View {
                     .textFieldStyle(.roundedBorder).frame(maxWidth: 260)
                     .focused($jobSearchFocused)
                     .accessibilityIdentifier("jobs.find")
-                Toggle("Show all jobs", isOn: $showAllJobs).toggleStyle(.checkbox)
+                Toggle("Show all jobs", isOn: $showAllJobs).toggleStyle(.platformCheckbox)
                     .caseMapControlHelp("Show all jobs")
                     .onChange(of: showAllJobs, initial: true) { _, on in model.showAllJobs = on }
                 Button("Find a job") { jobSearchFocused = true }
@@ -1601,7 +1601,7 @@ struct ScopeReviewSheet: View {
                                         .font(.caption2).foregroundStyle(.secondary)
                                 }
                             }
-                            .toggleStyle(.checkbox)
+                            .toggleStyle(.platformCheckbox)
                         }
                     }
                     if !preview.excluded.isEmpty {

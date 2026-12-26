@@ -46,3 +46,26 @@ Owner decisions 2026-12-26 ("make both same"):
 
 Each phase is committed separately on `ios-universal`. The Mac's behaviour must not change: every Mac test batch and the
 Mac acceptance walk are rerun before the branch joins a release.
+
+## Open items found while porting (to close in P6 unless said otherwise)
+
+- **Trusted timestamps:** on iOS the token's CMS signature is not checked, because iOS has no CMS decoder. The imprint and
+  nonce still are. The iOS screen must say "signature not checked on this device", not "invalid".
+- **AppleScript:** the commands are Mac-only (`ScriptCommands.swift`).
+- **The device name in packages** is "iPhone or iPad" on iOS. iOS gives apps the person's device name only with an
+  entitlement.
+- **The offline attestation** (`NoNetworkAttestation`) applies to the Mac only. iOS has no API to read an app's own
+  entitlements.
+- **Relaunch after a language change, entering or leaving the sample, or a restore from backup:** on the Mac the app
+  quits and reopens. iOS apps cannot relaunch themselves, so these need an iOS message ("close the app and open it
+  again") and, for the restore, an iOS flow.
+- **The quit guard for unsaved studio changes** is Mac-only. On iOS, pending case versions are written when the app
+  resigns active or goes to the background (`PlatformLifecycle.saveMoments`). The studio's own writes must join that
+  in P2.
+- **The agreement's Quit button** is hidden on iOS (Apple's guidelines: no quit on iOS).
+- **Open and save panels, alerts, "reveal in Finder" and opening files with another app** have iOS stand-ins that log
+  `iOS-PORT` and do nothing (`Core/Platform/AppKitCompat_iOS.swift`). An alert stand-in never confirms anything. Each
+  place gets its iOS document picker, share sheet or SwiftUI alert in P6. Find them with `grep -rn "runModal()"`.
+- **⌘-click multi-select on the case map** (Arrange, Pin, Unpin): iOS has no global key state, so iOS needs a touch
+  control for choosing several cards.
+

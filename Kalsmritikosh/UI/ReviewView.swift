@@ -345,7 +345,7 @@ public struct ReviewView: View {
                 } label: {
                     Label(sourceNames[ev] ?? "Open the source", systemImage: "doc.text.magnifyingglass").font(.caption2)
                 }
-                .buttonStyle(.link)
+                .buttonStyle(.platformLink)
                 .help("Open this source at the passage that states the claim.")
                 .accessibilityIdentifier("review.contradiction.source")
                 .task(id: ev) {

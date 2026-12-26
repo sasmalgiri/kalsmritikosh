@@ -68,7 +68,7 @@ public final class BookmarkStore {
         let data: Data
         #if canImport(AppKit)
         data = try url.bookmarkData(
-            options: [.withSecurityScope],
+            options: [.securityScoped],
             includingResourceValuesForKeys: nil,
             relativeTo: nil
         )
@@ -103,7 +103,7 @@ public final class BookmarkStore {
     func path(of root: Root) -> String? {
         var stale = false
         #if canImport(AppKit)
-        let options: URL.BookmarkResolutionOptions = [.withSecurityScope, .withoutUI, .withoutMounting]
+        let options: URL.BookmarkResolutionOptions = [.securityScoped, .withoutUI, .withoutMounting]
         #else
         let options: URL.BookmarkResolutionOptions = [.withoutUI]
         #endif
@@ -172,7 +172,7 @@ public final class BookmarkStore {
         #if canImport(AppKit)
         let url = try URL(
             resolvingBookmarkData: root.bookmarkData,
-            options: [.withSecurityScope],
+            options: [.securityScoped],
             relativeTo: nil,
             bookmarkDataIsStale: &stale
         )

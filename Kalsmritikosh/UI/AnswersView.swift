@@ -159,7 +159,7 @@ private struct AnswerCard: View {
                 evidenceSection
                 if loadedEvidence, !claims.isEmpty {
                     Button("Show the claims as a board") { showClaimBoard = true }
-                        .font(.caption).buttonStyle(.link)
+                        .font(.caption).buttonStyle(.platformLink)
                         .sheet(isPresented: $showClaimBoard) {
                             VStack(spacing: 0) {
                                 HStack { Spacer(); Button("Done") { showClaimBoard = false }.keyboardShortcut(.cancelAction) }.padding(8)

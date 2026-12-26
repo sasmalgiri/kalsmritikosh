@@ -58,7 +58,7 @@ struct CaseMapVersionBar: View {
                     map.showDiff(on ? index.flatMap { map.diffFor($0) } : nil)
                     if on, map.diff == nil { map.notice = map.diffBase == .parent ? "This is the first version: there is nothing before it to compare with." : "The case now has not been read yet." }
                 }))
-                .toggleStyle(.checkbox)
+                .toggleStyle(.platformCheckbox)
                 .help("Draws on the map what changed: added in green, withdrawn as faded ghosts in red, changed in amber (hover for what), and a faint arrow from where a moved card was.")
                 Picker("From", selection: Binding(get: { map.diffBase }, set: { b in
                     map.diffBase = b

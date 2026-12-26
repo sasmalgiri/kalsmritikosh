@@ -97,7 +97,7 @@ struct ImportReceiptCard: View {
                 card(r)
             } else if receipt != nil {
                 Button(String(localized: "Recent imports…", bundle: L10n.bundle)) { showingRecent = true }
-                    .buttonStyle(.link).font(.caption2)
+                    .buttonStyle(.platformLink).font(.caption2)
                     .accessibilityIdentifier("sidebar.importReceipt.recent")
             }
         }
@@ -151,7 +151,7 @@ struct ImportReceiptCard: View {
                     .help(String(localized: "Hides this receipt. It stays under Recent imports.", bundle: L10n.bundle))
                 }
             }
-            .buttonStyle(.link).font(.caption2)
+            .buttonStyle(.platformLink).font(.caption2)
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -193,7 +193,7 @@ struct ImportReceiptItemRow: View {
                 .disabled(working)
                 .accessibilityIdentifier("sidebar.importReceipt.retry")
             }
-            .buttonStyle(.link).font(.caption2)
+            .buttonStyle(.platformLink).font(.caption2)
             Text(String(localized: "To request a better copy, use the case's “Which files, and why…” list.", bundle: L10n.bundle))
                 .font(.caption2).foregroundStyle(.tertiary).fixedSize(horizontal: false, vertical: true)
         }

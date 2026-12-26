@@ -185,7 +185,7 @@ struct CaseWorkflowTool: View {
             }
             HStack {
                 TextField("Add a task", text: $newTask)
-                Toggle("Due in", isOn: $newTaskHasDue).toggleStyle(.checkbox)
+                Toggle("Due in", isOn: $newTaskHasDue).toggleStyle(.platformCheckbox)
                 Stepper("\(newTaskDays) days", value: $newTaskDays, in: 0...365).fixedSize()
                     .disabled(!newTaskHasDue)
                 Button("Add task") {
@@ -225,7 +225,7 @@ struct CaseWorkflowTool: View {
                     Button("Confirm due date") {
                         Task { await run(String(localized: "confirming the due date", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) { svc in try await svc.confirmProposedDue(caseID: caseID, taskID: t.id, actor: actor) } }
                     }
-                    .buttonStyle(.link).caseMapControlHelp("Confirm due date")
+                    .buttonStyle(.platformLink).caseMapControlHelp("Confirm due date")
                 } else { Text("No due date").foregroundStyle(.secondary) }
                 if let owner = t.task.owner { Text("Who: \(owner)").foregroundStyle(.secondary) } else { Text("Who: not chosen").foregroundStyle(.secondary) }
             }
@@ -598,7 +598,7 @@ struct CaseWorkflowUseSheet: View {
                     Text("Today").tag(false)
                     Text("The day the case was opened (\(openedAt.formatted(date: .abbreviated, time: .omitted)))").tag(true)
                 }
-                .pickerStyle(.radioGroup)
+                .pickerStyle(.platformRadioGroup)
             }
             .formStyle(.grouped)
             Text("Due dates are proposed; confirm each one in the task list.").font(.caption).foregroundStyle(.secondary)

@@ -7,12 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		B49084FE3080C75200D67076 /* KalsmritikoshNetworkHelper.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = B49084F73080C75200D67076 /* KalsmritikoshNetworkHelper.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		B490C10D3080F91100D67076 /* KalsmritikoshShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B490C1063080F91100D67076 /* KalsmritikoshShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B49084FE3080C75200D67076 /* KalsmritikoshNetworkHelper.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = B49084F73080C75200D67076 /* KalsmritikoshNetworkHelper.appex */; platformFilters = (macos, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B490C10D3080F91100D67076 /* KalsmritikoshShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B490C1063080F91100D67076 /* KalsmritikoshShare.appex */; platformFilters = (macos, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B4A1C0DE3081000400D67076 /* SQLCipher in Frameworks */ = {isa = PBXBuildFile; productRef = B4A1C0DE3081000200D67076 /* SQLCipher */; };
 		B4A1C0DE3081000500D67076 /* SQLCipher in Frameworks */ = {isa = PBXBuildFile; productRef = B4A1C0DE3081000300D67076 /* SQLCipher */; };
 		B4A1C0DE3081000700D67076 /* SQLCipher in Frameworks */ = {isa = PBXBuildFile; productRef = B4A1C0DE3081000600D67076 /* SQLCipher */; };
-		B4C1CE013081000000D67076 /* KalsmritikoshClipper.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B4C1CE003081000000D67076 /* KalsmritikoshClipper.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B4C1CE013081000000D67076 /* KalsmritikoshClipper.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B4C1CE003081000000D67076 /* KalsmritikoshClipper.appex */; platformFilters = (macos, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -772,16 +772,25 @@
 		};
 		B49084FD3080C75200D67076 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
+			platformFilters = (
+				macos,
+			);
 			target = B49084F63080C75200D67076 /* KalsmritikoshNetworkHelper */;
 			targetProxy = B49084FC3080C75200D67076 /* PBXContainerItemProxy */;
 		};
 		B490C10C3080F91100D67076 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
+			platformFilters = (
+				macos,
+			);
 			target = B490C1053080F91100D67076 /* KalsmritikoshShare */;
 			targetProxy = B490C10B3080F91100D67076 /* PBXContainerItemProxy */;
 		};
 		B4C1CE033081000000D67076 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
+			platformFilters = (
+				macos,
+			);
 			target = B4C1CE093081000000D67076 /* KalsmritikoshClipper */;
 			targetProxy = B4C1CE023081000000D67076 /* PBXContainerItemProxy */;
 		};
@@ -1324,7 +1333,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -1385,7 +1394,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",

@@ -41,7 +41,7 @@ struct CaseMoneyEntryLine: View {
             Spacer()
             if record.sourceVersionID != nil {
                 Button("Open source") { open(record) }
-                    .buttonStyle(.link).font(.caption)
+                    .buttonStyle(.platformLink).font(.caption)
                     .caseMapControlHelp("Open source")
                     .accessibilityIdentifier("case.money.openSource")
             }

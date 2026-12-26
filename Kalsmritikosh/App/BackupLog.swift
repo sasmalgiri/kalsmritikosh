@@ -78,7 +78,7 @@ public nonisolated enum BackupLog {
     @discardableResult
     static func record(folder: URL, kind: Kind, createdAt: Double, besideLedgerAt ledgerURL: URL) -> String? {
         var bookmark: Data?
-        do { bookmark = try folder.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil) } catch {
+        do { bookmark = try folder.bookmarkData(options: .securityScoped, includingResourceValuesForKeys: nil, relativeTo: nil) } catch {
             // Outside the sandbox (tests) or for a folder macOS will not bookmark: the path alone is kept.
             KalsmritikoshLog.storage.notice("Backup folder bookmark not made: \(error.localizedDescription, privacy: .public)")
         }
@@ -173,7 +173,7 @@ public nonisolated enum BackupLog {
                 var folder = URL(fileURLWithPath: e.path, isDirectory: true)
                 if let bookmark = e.bookmark {
                     var stale = false
-                    do { folder = try URL(resolvingBookmarkData: bookmark, options: .withSecurityScope, relativeTo: nil, bookmarkDataIsStale: &stale) } catch {
+                    do { folder = try URL(resolvingBookmarkData: bookmark, options: .securityScoped, relativeTo: nil, bookmarkDataIsStale: &stale) } catch {
                         KalsmritikoshLog.storage.notice("Backup bookmark not resolved; using the recorded path: \(error.localizedDescription, privacy: .public)")
                     }
                 }

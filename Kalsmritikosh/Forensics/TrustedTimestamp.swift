@@ -190,6 +190,10 @@ public nonisolated enum RFC3161 {
 
     /// The CMS signature of the token, checked by macOS's CMS decoder (signature only; the chain is not evaluated).
     static func cmsSignatureValid(_ token: Data) -> Bool {
+        #if !os(macOS)
+        // iOS has no CMS decoder: the token's signature is not checked on iPhone and iPad (the imprint and nonce still are).
+        return false
+        #else
         var decoder: CMSDecoder?
         guard CMSDecoderCreate(&decoder) == errSecSuccess, let decoder else { return false }
         let fed = token.withUnsafeBytes { CMSDecoderUpdateMessage(decoder, $0.baseAddress!, token.count) }
@@ -200,6 +204,7 @@ public nonisolated enum RFC3161 {
         let policy = SecPolicyCreateBasicX509()
         guard CMSDecoderCopySignerStatus(decoder, 0, policy, false, &status, nil, nil) == errSecSuccess else { return false }
         return status == .valid
+        #endif
     }
 
     static func hexBytes(_ hex: String) -> [UInt8]? {

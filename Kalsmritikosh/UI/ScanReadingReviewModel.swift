@@ -22,7 +22,11 @@
 //  received against it is offered for review. "No readable text on this page" records the page as checked with no text.
 //
 
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import Foundation
 import Observation
 import PDFKit

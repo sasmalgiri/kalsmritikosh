@@ -19,6 +19,8 @@ import Foundation
 import OSLog
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 
 public nonisolated enum SampleArchiveMode {

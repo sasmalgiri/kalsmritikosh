@@ -12,11 +12,13 @@
 import Foundation
 #if os(macOS)
 import AppKit
+#else
+import UIKit
+#endif
 import Security
 import PDFKit
 import UniformTypeIdentifiers
 import os
-#endif
 
 @MainActor
 enum AppPrinting {

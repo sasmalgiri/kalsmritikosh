@@ -18,7 +18,11 @@
 //    • Full screen: the same 3D map in its own window, entered into macOS full screen; Esc or "Exit full screen" closes it.
 //
 
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import SwiftUI
 
 /// The host menu entries of the Mac 3D map.
@@ -127,6 +131,7 @@ struct MacSpatialEditSheet: View {
 
 // MARK: - Full screen
 
+#if os(macOS)
 /// The 3D map in its own window, in macOS full screen. One per case map; Esc, the button or closing the window leaves it.
 @MainActor
 final class MacSpatialFullScreen: NSObject, NSWindowDelegate {
@@ -170,3 +175,44 @@ final class MacSpatialFullScreen: NSObject, NSWindowDelegate {
         Self.open[key] = nil
     }
 }
+#else
+/// iPhone and iPad: the 3D map presented full screen over the app; the same calls as the Mac's window.
+@MainActor
+final class MacSpatialFullScreen {
+    private static var open: [ObjectIdentifier: UIViewController] = [:]
+
+    static func isOpen(_ map: CaseMapWorkspaceModel) -> Bool { open[ObjectIdentifier(map)] != nil }
+
+    static func show<Content: View>(map: CaseMapWorkspaceModel, title: String, @ViewBuilder content: () -> Content) {
+        let key = ObjectIdentifier(map)
+        guard open[key] == nil, let presenter = PlatformAlert.topViewController() else { return }
+        let host = DismissReportingHost(rootView: AnyView(content())) { [weak map] in
+            map?.spatialFullScreen = false
+            open[key] = nil
+        }
+        host.modalPresentationStyle = .fullScreen
+        host.title = title
+        open[key] = host
+        map.spatialFullScreen = true
+        presenter.present(host, animated: true)
+    }
+
+    static func close(_ map: CaseMapWorkspaceModel) {
+        open[ObjectIdentifier(map)]?.dismiss(animated: true)
+    }
+
+    /// A hosting controller that reports when it has been dismissed (by the close button or the system).
+    private final class DismissReportingHost: UIHostingController<AnyView> {
+        private let onDismiss: () -> Void
+        init(rootView: AnyView, onDismiss: @escaping () -> Void) {
+            self.onDismiss = onDismiss
+            super.init(rootView: rootView)
+        }
+        @available(*, unavailable) required init?(coder: NSCoder) { return nil }
+        override func viewDidDisappear(_ animated: Bool) {
+            super.viewDidDisappear(animated)
+            if isBeingDismissed { onDismiss() }
+        }
+    }
+}
+#endif

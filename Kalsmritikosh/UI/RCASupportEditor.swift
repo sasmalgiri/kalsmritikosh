@@ -36,7 +36,7 @@ struct RCASupportEditor: View {
                 linkMenu
                 if showsAssumption && !editingAssumption && assumption.trimmed.isEmpty {
                     Button("Record assumption") { editingAssumption = true }
-                        .buttonStyle(.link)
+                        .buttonStyle(.platformLink)
                         .help("Say plainly what this step assumes; the report prints it as an assumption, not as evidence.")
                         .accessibilityIdentifier("rca.recordAssumption")
                 }

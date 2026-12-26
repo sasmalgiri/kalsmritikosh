@@ -7,7 +7,11 @@
 //
 
 import SwiftUI
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 
 /// Shows the agreement in the window until it is given, then the app.
 struct AgreementGated<Content: View>: View {
@@ -61,11 +65,13 @@ struct AgreementView: View {
             Divider()
             HStack {
                 Toggle(AgreementGate.checkbox, isOn: $ticked)
-                    .toggleStyle(.checkbox)
+                    .toggleStyle(.platformCheckbox)
                     .accessibilityIdentifier("agreement.checkbox")
                 Spacer()
+                #if os(macOS)   // iOS apps have no Quit (the person leaves the app instead)
                 Button(AgreementGate.quitButton) { NSApp.terminate(nil) }
                     .accessibilityIdentifier("agreement.quit")
+                #endif
                 Button(AgreementGate.agreeButton) {
                     AgreementGate.accept()
                     onAgree()

@@ -12,6 +12,8 @@
 import Foundation
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 import CoreText
 import CoreGraphics

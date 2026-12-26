@@ -23,8 +23,13 @@ extension AppState {
         defer { if accessing { url.stopAccessingSecurityScopedResource() } }
         var bookmark: Data?
         do {
-            bookmark = try url.bookmarkData(options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess],
+            #if os(macOS)
+            bookmark = try url.bookmarkData(options: [.securityScoped, .securityScopedReadOnlyAccess],
                                             includingResourceValuesForKeys: nil, relativeTo: nil)
+            #else
+            // iOS: a bookmark of a folder picked in Files keeps its access implicitly (no security-scope options there).
+            bookmark = try url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil)
+            #endif
         } catch {
             KalsmritikoshLog.app.error("Reference shelf: no bookmark for the folder (it is read now, not re-read later): \(String(describing: error), privacy: .public)")
         }
@@ -49,7 +54,7 @@ extension AppState {
                 var stale = false
                 let url: URL
                 do {
-                    url = try URL(resolvingBookmarkData: data, options: [.withSecurityScope], relativeTo: nil, bookmarkDataIsStale: &stale)
+                    url = try URL(resolvingBookmarkData: data, options: [.securityScoped], relativeTo: nil, bookmarkDataIsStale: &stale)
                 } catch {
                     KalsmritikoshLog.app.error("Reference shelf: a folder could not be reopened: \(String(describing: error), privacy: .public)")
                     continue

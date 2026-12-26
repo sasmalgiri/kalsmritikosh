@@ -338,7 +338,7 @@ extension AppState {
         // 3. The sender (C07): this Mac's name and the full fingerprint of the key that signs the manifest.
         let fingerprint = CompanionPackage.fingerprint(publicKey: signer.publicKey.x963Representation)
         let senderURL = scratch.appendingPathComponent(CompanionPackage.senderFile)
-        try SyncStore.encoder.encode(CompanionPackage.Sender(name: Host.current().localizedName ?? "Mac", fingerprint: fingerprint)).write(to: senderURL)
+        try SyncStore.encoder.encode(CompanionPackage.Sender(name: PlatformDevice.name, fingerprint: fingerprint)).write(to: senderURL)
 
         let inputs = encrypted + [sealedMap, infoURL, senderURL]
         let manifest: BackupManifest
@@ -393,7 +393,7 @@ extension AppState {
         let issue = CompanionDisclosureIssue(issueID: issueID, caseID: caseID, review: review, packageName: dest.lastPathComponent,
                                              manifestSHA256: manifestSHA, actor: actor)
         #if os(macOS)
-        let bookmark = try? parent.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil)
+        let bookmark = try? parent.bookmarkData(options: .securityScoped, includingResourceValuesForKeys: nil, relativeTo: nil)
         #else
         let bookmark: Data? = nil
         #endif

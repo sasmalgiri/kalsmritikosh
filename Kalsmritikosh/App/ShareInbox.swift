@@ -14,7 +14,11 @@
 //  it is and reported, never imported.
 //
 
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import os
 
 nonisolated enum ShareInbox {

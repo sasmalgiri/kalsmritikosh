@@ -112,7 +112,7 @@ public struct CasesView: View {
                 }
                 Spacer()
                 TextField("Filter", text: $search).textFieldStyle(.roundedBorder).frame(width: 180)
-                Toggle("Show closed", isOn: $showClosed).toggleStyle(.checkbox)
+                Toggle("Show closed", isOn: $showClosed).toggleStyle(.platformCheckbox)
                 // Navigation merge (scope §3): projects that group several cases, and the caseload triage,
                 // stay one step away from the case list — out of the beginner's path, not removed.
                 Menu {
@@ -380,12 +380,12 @@ struct NewCaseSheet: View {
                                 }
                             }
                         }
-                        Button("Manage templates…") { showTemplates = true }.buttonStyle(.link)
+                        Button("Manage templates…") { showTemplates = true }.buttonStyle(.platformLink)
                         Picker("Who works on it", selection: $team) {
                             Text("Just me").tag(false)
                             Text("A team (give roles in Case tools ▸ Access)").tag(true)
                         }
-                        .pickerStyle(.radioGroup)
+                        .pickerStyle(.platformRadioGroup)
                     }
                 }
                 Section("How this case is worked") {
@@ -397,7 +397,7 @@ struct NewCaseSheet: View {
                         Text("No country is set for this case: no country's procedure applies, and dates and amounts are kept as the documents write them. Set your usual country in Settings ▸ Your work.")
                             .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         Button("Use \(CaseCountry.label(s)) (this Mac's region)") { draft.context.country = s }
-                            .buttonStyle(.link)
+                            .buttonStyle(.platformLink)
                             .accessibilityIdentifier("caseContext.useMacRegion")
                     }
                 }

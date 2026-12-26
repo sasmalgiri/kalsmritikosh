@@ -19,6 +19,8 @@ import Observation
 import LocalAuthentication
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 
 @MainActor
@@ -49,10 +51,10 @@ public final class AppLock {
             Task { @MainActor in AppLock.shared.lockIfEnabled() }
         })
         let nc = NotificationCenter.default
-        observers.append(nc.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { _ in
+        observers.append(nc.addObserver(forName: PlatformLifecycle.willLoseFocus, object: nil, queue: .main) { _ in
             Task { @MainActor in AppLock.shared.resignedAt = Date() }
         })
-        observers.append(nc.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+        observers.append(nc.addObserver(forName: PlatformLifecycle.didBecomeActive, object: nil, queue: .main) { _ in
             Task { @MainActor in
                 let lock = AppLock.shared
                 if AppLock.shouldLockOnReturn(resignedAt: lock.resignedAt, now: Date(), idleMinutes: AppLock.idleMinutes) {

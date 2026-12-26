@@ -105,7 +105,7 @@ struct ConflictDetailExtras: View {
             } label: {
                 Label(Self.openTitle(names[side.objectID], side.locator), systemImage: "doc.text.magnifyingglass").font(.caption)
             }
-            .buttonStyle(.link)
+            .buttonStyle(.platformLink)
             .accessibilityIdentifier("case.contradictions.openAt")
         }
     }

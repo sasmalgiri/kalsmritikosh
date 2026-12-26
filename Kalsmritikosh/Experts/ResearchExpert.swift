@@ -69,7 +69,7 @@ public struct ResearchExpert: Expert {
         let spec = CapabilitySpec.reasoning(contextTokens: 4_000, purpose: "expert.research")
         // UPDATE_13 Item 0 — log whether an LLM actually executes for
         // this expert. On macOS 15.6 FoundationModels is unavailable
-        // (#available(macOS 26.0,*) fails) so without another provider
+        // (#available(macOS 26.0, iOS 26.0,*) fails) so without another provider
         // every expert runs on heuristic fallback. The eval log will
         // show that explicitly now.
         guard let provider = try? await capabilities.resolve(spec) else {

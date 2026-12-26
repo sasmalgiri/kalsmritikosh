@@ -15,6 +15,8 @@ import SwiftUI
 import os
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 
 /// A button that opens the guide; place it in the backup area of Settings ▸ Data.

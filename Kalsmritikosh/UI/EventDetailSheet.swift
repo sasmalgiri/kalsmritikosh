@@ -22,6 +22,8 @@ import SwiftUI
 import os
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 
 /// Revalidation key: combines the event UUID with the current policy revision so that

@@ -1,0 +1,185 @@
+//
+//  PlatformSupport.swift
+//  Kalsmritikosh
+//
+//  One universal app (owner 2026-12-26): the few system services that differ between the Mac and iPhone/iPad, each
+//  with the Mac's existing behaviour unchanged and an iOS counterpart. Call sites use these instead of AppKit types.
+//
+
+import Foundation
+import CoreGraphics
+import ImageIO
+import UniformTypeIdentifiers
+#if os(macOS)
+import AppKit
+public typealias PlatformFont = NSFont
+public typealias PlatformImage = NSImage
+#else
+import UIKit
+public typealias PlatformFont = UIFont
+public typealias PlatformImage = UIImage
+#endif
+
+extension PlatformFont {
+    /// Whether the font is bold (AppKit's font manager on the Mac, the symbolic traits on iOS).
+    var isBoldTrait: Bool {
+        #if os(macOS)
+        NSFontManager.shared.traits(of: self).contains(.boldFontMask)
+        #else
+        fontDescriptor.symbolicTraits.contains(.traitBold)
+        #endif
+    }
+
+    /// Whether the font is italic.
+    var isItalicTrait: Bool {
+        #if os(macOS)
+        NSFontManager.shared.traits(of: self).contains(.italicFontMask)
+        #else
+        fontDescriptor.symbolicTraits.contains(.traitItalic)
+        #endif
+    }
+}
+
+extension PlatformImage {
+    /// The image's bitmap, on either platform.
+    var platformCGImage: CGImage? {
+        #if os(macOS)
+        cgImage(forProposedRect: nil, context: nil, hints: nil)
+        #else
+        cgImage
+        #endif
+    }
+}
+
+enum PlatformImageCodec {
+    /// JPEG bytes of a bitmap: AppKit's encoder on the Mac (as before), ImageIO on iOS.
+    static func jpeg(_ cg: CGImage, quality: Double) -> Data? {
+        #if os(macOS)
+        NSBitmapImageRep(cgImage: cg).representation(using: .jpeg, properties: [.compressionFactor: quality])
+        #else
+        let out = NSMutableData()
+        guard let dest = CGImageDestinationCreateWithData(out, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(dest, cg, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
+        return CGImageDestinationFinalize(dest) ? out as Data : nil
+        #endif
+    }
+}
+
+enum PlatformDevice {
+    /// A name for this device in packages and receipts: the Mac's own name (as before); on iPhone and iPad the device
+    /// kind, because iOS gives apps the person's device name only with a special entitlement.
+    nonisolated static var name: String {
+        #if os(macOS)
+        Host.current().localizedName ?? "Mac"
+        #else
+        ProcessInfo.processInfo.isiOSAppOnMac ? "Mac" : "iPhone or iPad"
+        #endif
+    }
+}
+
+enum PlatformAlert {
+    /// A plain warning with an OK button: a modal alert on the Mac (as before), an alert over the front screen on iOS.
+    @MainActor static func show(title: String, message: String) {
+        #if os(macOS)
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = message
+        alert.alertStyle = .warning
+        alert.runModal()
+        #else
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        topViewController()?.present(alert, animated: true)
+        #endif
+    }
+
+    #if !os(macOS)
+    /// The view controller at the front of the active window, where an alert can be shown.
+    @MainActor static func topViewController() -> UIViewController? {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let window = scenes.flatMap(\.windows).first { $0.isKeyWindow } ?? scenes.first?.windows.first
+        var top = window?.rootViewController
+        while let next = top?.presentedViewController { top = next }
+        return top
+    }
+    #endif
+}
+
+// MARK: - Saved access to folders the person chose
+
+extension URL.BookmarkCreationOptions {
+    /// The Mac's security-scoped bookmark; on iOS a plain bookmark (a URL picked in Files keeps its access implicitly).
+    static var securityScoped: Self {
+        #if os(macOS)
+        .withSecurityScope
+        #else
+        []
+        #endif
+    }
+
+    /// Read-only security scope on the Mac; nothing extra on iOS.
+    static var securityScopedReadOnlyAccess: Self {
+        #if os(macOS)
+        .securityScopeAllowOnlyReadAccess
+        #else
+        []
+        #endif
+    }
+}
+
+extension URL.BookmarkResolutionOptions {
+    /// Resolve with the Mac's security scope; on iOS a plain resolution.
+    static var securityScoped: Self {
+        #if os(macOS)
+        .withSecurityScope
+        #else
+        []
+        #endif
+    }
+}
+
+// MARK: - App lifecycle
+
+enum PlatformLifecycle {
+    /// Posted when the app comes to the front (NSApplication on the Mac, UIApplication on iOS).
+    static var didBecomeActive: Notification.Name {
+        #if os(macOS)
+        NSApplication.didBecomeActiveNotification
+        #else
+        UIApplication.didBecomeActiveNotification
+        #endif
+    }
+
+    /// Posted when the app stops being the front app (losing focus on the Mac; resigning active on iOS).
+    static var willLoseFocus: Notification.Name {
+        #if os(macOS)
+        NSApplication.didResignActiveNotification
+        #else
+        UIApplication.willResignActiveNotification
+        #endif
+    }
+
+    /// The moments when pending work must be written: losing focus or quitting on the Mac; resigning active, going to
+    /// the background or being terminated on iOS (an iOS app is suspended, not asked to quit).
+    static var saveMoments: [Notification.Name] {
+        #if os(macOS)
+        [NSApplication.didResignActiveNotification, NSApplication.willTerminateNotification]
+        #else
+        [UIApplication.willResignActiveNotification, UIApplication.didEnterBackgroundNotification, UIApplication.willTerminateNotification]
+        #endif
+    }
+}
+
+// MARK: - Keyboard
+
+enum PlatformInput {
+    /// Whether ⌘ is held during a click (the Mac's multi-select). iOS has no global key state: false (iOS gets its own
+    /// multi-select control).
+    @MainActor static var commandKeyHeld: Bool {
+        #if os(macOS)
+        NSEvent.modifierFlags.contains(.command)
+        #else
+        false
+        #endif
+    }
+}

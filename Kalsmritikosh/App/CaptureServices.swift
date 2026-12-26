@@ -13,10 +13,15 @@
 //  saying so (macOS shows it) instead of saving anything.
 //
 
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import UniformTypeIdentifiers
 import os
 
+#if os(macOS)   // the Services menu hands over an NSPasteboard: Mac only (one universal app, 2026-12-26)
 nonisolated enum CapturePasteboard {
     struct Item: Sendable, Equatable { let data: Data; let name: String; let origin: String }
 
@@ -43,6 +48,7 @@ nonisolated enum CapturePasteboard {
         return []
     }
 }
+#endif
 
 @MainActor
 final class CaptureServiceProvider: NSObject {
@@ -51,11 +57,13 @@ final class CaptureServiceProvider: NSObject {
 
     func install(appState: AppState) {
         self.appState = appState
+        #if os(macOS)
         NSApp.servicesProvider = self
         NSUpdateDynamicServices()
+        #endif
         // The Share extension's hand-over inbox: drained now and whenever the app comes forward.
         Task { await appState.receiveSharedItems(); await appState.syncIfConfigured() }
-        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+        NotificationCenter.default.addObserver(forName: PlatformLifecycle.didBecomeActive, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let state = self?.appState else { return }
                 // X-5 — coming forward is also when another device's changes are likely waiting.
@@ -65,6 +73,7 @@ final class CaptureServiceProvider: NSObject {
     }
 
     /// NSMessage "saveToKalsmritikosh" in Info.plist.
+    #if os(macOS)
     @objc func saveToKalsmritikosh(_ pboard: NSPasteboard, userData: String?, error: AutoreleasingUnsafeMutablePointer<NSString?>) {
         guard ProductModuleFlags.shareMenuCaptureAvailable else {
             error.pointee = "Saving from other apps was switched off. Turn “Import from iPhone or iPad” on in Investigations Made Easy ▸ Settings ▸ Modules to allow it again." as NSString
@@ -86,4 +95,5 @@ final class CaptureServiceProvider: NSObject {
         }
         if let appState { Task { _ = await appState.readCaptureIntake() } }
     }
+    #endif
 }

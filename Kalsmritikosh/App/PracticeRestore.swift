@@ -92,7 +92,7 @@ public nonisolated enum PracticeRestore {
         var folder = URL(fileURLWithPath: entry.path, isDirectory: true)
         if let bookmark = entry.bookmark {
             var stale = false
-            do { folder = try URL(resolvingBookmarkData: bookmark, options: .withSecurityScope, relativeTo: nil, bookmarkDataIsStale: &stale) } catch {
+            do { folder = try URL(resolvingBookmarkData: bookmark, options: .securityScoped, relativeTo: nil, bookmarkDataIsStale: &stale) } catch {
                 KalsmritikoshLog.storage.notice("Practice restore: the backup's bookmark did not resolve; its path is used: \(error.localizedDescription, privacy: .private)")
             }
         }

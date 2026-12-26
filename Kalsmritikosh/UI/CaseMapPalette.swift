@@ -8,7 +8,11 @@
 //  an icon and words).
 //
 
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import SwiftUI
 
 nonisolated enum CaseMapPalette {
@@ -72,11 +76,20 @@ nonisolated enum CaseMapPalette {
     }
 
     private static func ns(_ t: CaseMapColorToken, fill: Bool) -> NSColor {
+        #if os(macOS)
         NSColor(name: nil) { appearance in
             let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             let c = fill ? Self.fill(t, dark: dark) : rgb(t, dark: dark)
             return NSColor(srgbRed: c.r / 255, green: c.g / 255, blue: c.b / 255, alpha: 1)
         }
+        #else
+        // iPhone and iPad: the same light and dark colours, chosen by the trait collection.
+        UIColor { traits in
+            let dark = traits.userInterfaceStyle == .dark
+            let c = fill ? Self.fill(t, dark: dark) : rgb(t, dark: dark)
+            return UIColor(red: c.r / 255, green: c.g / 255, blue: c.b / 255, alpha: 1)
+        }
+        #endif
     }
 
     /// The kind colour (lines, borders, icons).

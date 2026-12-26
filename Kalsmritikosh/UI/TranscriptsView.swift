@@ -15,6 +15,8 @@ import os
 import AVFoundation
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 
 public struct TranscriptsView: View {

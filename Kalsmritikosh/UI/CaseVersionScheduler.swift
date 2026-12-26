@@ -10,7 +10,11 @@
 //  seal soon (five seconds, debounced) instead of at its ten-minute pass.
 //
 
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import Foundation
 import os
 
@@ -26,7 +30,7 @@ final class CaseVersionScheduler {
 
     init() {
         let center = NotificationCenter.default
-        for name in [NSApplication.didResignActiveNotification, NSApplication.willTerminateNotification] {
+        for name in PlatformLifecycle.saveMoments {
             observers.append(center.addObserver(forName: name, object: nil, queue: .main) { _ in
                 Task { @MainActor in await CaseVersionScheduler.shared.flushAll() }
             })

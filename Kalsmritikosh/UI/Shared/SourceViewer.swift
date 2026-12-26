@@ -19,6 +19,8 @@ import SwiftUI
 
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 #if canImport(PDFKit)
 import PDFKit
@@ -338,6 +340,7 @@ private struct PDFInlineView: NSViewRepresentable {
 
 // MARK: - Plain text inline view + range highlight
 
+#if os(macOS)
 private struct TextInlineView: NSViewRepresentable {
     let url: URL
     let characterRange: Range<Int>?
@@ -442,6 +445,63 @@ private struct TextInlineView: NSViewRepresentable {
         }
     }
 }
+#else
+/// iPhone and iPad: the same text pane on UIKit — monospaced, the cited words marked and scrolled into view.
+private struct TextInlineView: UIViewRepresentable {
+    let url: URL
+    let characterRange: Range<Int>?
+    let quote: String?
+    let focus: String?
+
+    /// What to mark (the same rule as on the Mac).
+    static func hit(quote: String?, focus: String?, in text: String) -> NSRange? {
+        if let focus, !focus.isEmpty, let r = CitedPassageLocator.locate(focus: focus, near: quote, in: text) { return r }
+        if let quote, !quote.isEmpty { return CitedPassageLocator.locate(quote, in: text) }
+        return nil
+    }
+
+    func makeUIView(context: Context) -> UITextView {
+        let tv = UITextView()
+        tv.isEditable = false
+        tv.isSelectable = true
+        tv.font = .monospacedSystemFont(ofSize: 12, weight: .regular)
+        tv.textContainerInset = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
+        populate(tv)
+        return tv
+    }
+
+    func updateUIView(_ tv: UITextView, context: Context) { populate(tv) }
+
+    private func populate(_ tv: UITextView) {
+        let raw = (try? String(contentsOf: url, encoding: .utf8)) ?? (try? String(contentsOf: url, encoding: .isoLatin1)) ?? ""
+        var text = raw
+        if raw.count > 5_000_000 {
+            let marker = String(localized: "…[file truncated at 5 MB]", bundle: L10n.bundle, comment: "Shown at the end of a very long text file that was cut for display")
+            text = String(raw.prefix(5_000_000)) + "\n\n" + marker
+        }
+        let attributed = NSMutableAttributedString(string: text, attributes: [
+            .font: UIFont.monospacedSystemFont(ofSize: 12, weight: .regular),
+            .foregroundColor: UIColor.label
+        ])
+        var mark: NSRange?
+        if let hit = Self.hit(quote: quote, focus: focus, in: text), NSMaxRange(hit) <= attributed.length {
+            mark = hit
+        } else if let range = characterRange, range.lowerBound >= 0, range.upperBound <= text.count, range.upperBound > range.lowerBound {
+            let r = NSRange(location: range.lowerBound, length: range.upperBound - range.lowerBound)
+            if NSMaxRange(r) <= attributed.length { mark = r }
+        }
+        if let mark {
+            attributed.addAttributes([.backgroundColor: UIColor.systemYellow.withAlphaComponent(0.35),
+                                      .font: UIFont.monospacedSystemFont(ofSize: 12, weight: .semibold)], range: mark)
+        }
+        tv.attributedText = attributed
+        if let mark {
+            tv.selectedRange = mark
+            tv.scrollRangeToVisible(mark)
+        }
+    }
+}
+#endif
 
 public struct EvidenceViewer: View {
     let citation: VerifiedAnswer.Citation

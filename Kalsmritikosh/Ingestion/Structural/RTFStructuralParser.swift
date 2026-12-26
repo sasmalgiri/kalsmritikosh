@@ -14,6 +14,8 @@ import Foundation
 import CryptoKit
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 
 public nonisolated struct RTFStructuralParser: StructuralParser {

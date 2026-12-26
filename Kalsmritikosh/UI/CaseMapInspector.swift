@@ -261,7 +261,7 @@ struct CaseMapInspector: View {
                         Text((l.from == n.id ? "→ \(l.type.label) " : "← \(l.type.label) ") + (projection.node(other)?.title ?? "?"))
                             .font(.caption).lineLimit(2).multilineTextAlignment(.leading)
                     }
-                    .buttonStyle(.link)
+                    .buttonStyle(.platformLink)
                 }
             }
         }
@@ -290,7 +290,7 @@ struct CaseMapInspector: View {
                             .buttonStyle(.borderless).font(.caption2)
                     }
                 } else {
-                    Button("Show \(store.title.lowercased())") { loadOmitted(store, n.id, after: nil, shown: 0, append: nil) }.buttonStyle(.link).font(.caption)
+                    Button("Show \(store.title.lowercased())") { loadOmitted(store, n.id, after: nil, shown: 0, append: nil) }.buttonStyle(.platformLink).font(.caption)
                 }
             }
             if let e = omittedError { Text(e).font(.caption2).foregroundStyle(.red) }
@@ -341,9 +341,9 @@ struct CaseMapInspector: View {
     @ViewBuilder private func linkView(_ l: CaseMapLink) -> some View {
         Label("Link — \(l.type.label)", systemImage: "point.topleft.down.to.point.bottomright.curvepath").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
         HStack(spacing: 4) {
-            Button(projection.node(l.from)?.title ?? "?") { map.select(.node(l.from)) }.buttonStyle(.link)
+            Button(projection.node(l.from)?.title ?? "?") { map.select(.node(l.from)) }.buttonStyle(.platformLink)
             Text(l.directed ? "→" : "↔").accessibilityLabel(l.directed ? "to" : "and")
-            Button(projection.node(l.to)?.title ?? "?") { map.select(.node(l.to)) }.buttonStyle(.link)
+            Button(projection.node(l.to)?.title ?? "?") { map.select(.node(l.to)) }.buttonStyle(.platformLink)
         }
         .font(.callout).lineLimit(2)
         stateLine(l.status, review: l.review)
@@ -371,7 +371,7 @@ struct CaseMapInspector: View {
                     }
                 }
             } else if l.revisesLinkID != nil {
-                Button("Show revision history") { loadHistory(l) }.buttonStyle(.link).font(.caption)
+                Button("Show revision history") { loadHistory(l) }.buttonStyle(.platformLink).font(.caption)
             }
         }
         section("Asserted by") { Text(l.assertedBy.label).font(.caption).fixedSize(horizontal: false, vertical: true) }
@@ -483,7 +483,7 @@ struct CaseMapInspector: View {
                     Text(o.title + (o.sameWords ? " — same words" : "") + (o.viaCopy ? " — cites a copy" : ""))
                         .font(.caption).lineLimit(2).multilineTextAlignment(.leading)
                 }
-                .buttonStyle(.link)
+                .buttonStyle(.platformLink)
             }
             if dep.occurrenceTotal > dep.occurrences.count {
                 Text("and \(dep.occurrenceTotal - dep.occurrences.count) more").font(.caption2).foregroundStyle(.secondary)
@@ -505,7 +505,7 @@ struct CaseMapInspector: View {
                     Text("The version this recorded state cited is no longer in the library. Its words are not shown, and the current version is not shown in its place.")
                         .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 } else if ref.objectID != nil {
-                    Button("Open source") { openSource(ref) }.buttonStyle(.link).font(.caption)
+                    Button("Open source") { openSource(ref) }.buttonStyle(.platformLink).font(.caption)
                 } else {
                     Text("No readable document to open.").font(.caption2).foregroundStyle(.secondary)
                 }
@@ -614,7 +614,7 @@ struct CaseMapInspector: View {
         if let e = model.review.error { Text(e).font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
         else if let msg = model.review.notice { Text(msg).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
         ForEach(n.sources.filter { $0.objectID != nil }, id: \.self) { ref in
-            Button("Open source — \(ref.documentName ?? "document")") { openSource(ref) }.buttonStyle(.link).font(.caption)
+            Button("Open source — \(ref.documentName ?? "document")") { openSource(ref) }.buttonStyle(.platformLink).font(.caption)
         }
     }
 
@@ -919,9 +919,9 @@ struct CaseMapValidityFields: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("When it holds (optional)").font(.caption.weight(.semibold))
             HStack {
-                Toggle("From", isOn: $form.hasFrom).toggleStyle(.checkbox)
+                Toggle("From", isOn: $form.hasFrom).toggleStyle(.platformCheckbox)
                 if form.hasFrom { DatePicker("", selection: $form.from, displayedComponents: .date).labelsHidden() }
-                Toggle("To", isOn: $form.hasTo).toggleStyle(.checkbox)
+                Toggle("To", isOn: $form.hasTo).toggleStyle(.platformCheckbox)
                 if form.hasTo { DatePicker("", selection: $form.to, displayedComponents: .date).labelsHidden() }
             }
             TextField("Or as the source puts it (e.g. “during 2025”)", text: $form.text)

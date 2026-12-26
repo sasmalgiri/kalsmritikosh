@@ -13,6 +13,8 @@ import os
 import UniformTypeIdentifiers
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 
 public struct CaseStoryView: View {

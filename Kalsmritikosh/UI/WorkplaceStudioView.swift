@@ -344,10 +344,10 @@ public struct WorkplaceStudioView: View {
                             HStack(spacing: 8) {
                                 Toggle("+", isOn: Binding(get: { (a.supportingEvidence ?? []).contains(e.id) },
                                                           set: { on in var v = a.supportingEvidence ?? []; v.removeAll { $0 == e.id }; if on { v.append(e.id) }; a.supportingEvidence = v }))
-                                    .toggleStyle(.checkbox)
+                                    .toggleStyle(.platformCheckbox)
                                 Toggle("−", isOn: Binding(get: { (a.contraryEvidence ?? []).contains(e.id) },
                                                           set: { on in var v = a.contraryEvidence ?? []; v.removeAll { $0 == e.id }; if on { v.append(e.id) }; a.contraryEvidence = v }))
-                                    .toggleStyle(.checkbox)
+                                    .toggleStyle(.platformCheckbox)
                                 Text(e.descriptionText).font(.caption).lineLimit(1)
                             }
                         }

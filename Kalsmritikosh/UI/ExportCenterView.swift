@@ -9,7 +9,11 @@
 //
 
 import SwiftUI
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import os
 
 nonisolated enum LedgerExportSubject: String, CaseIterable, Identifiable, Sendable {

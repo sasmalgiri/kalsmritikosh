@@ -294,7 +294,7 @@ public struct CreatorStudioView: View {
                             HStack(spacing: 8) {
                                 TextField("The claim", text: $c.text, axis: .vertical)
                                     .textFieldStyle(.roundedBorder).lineLimit(1...2)
-                                Toggle("Checked", isOn: $c.checked).toggleStyle(.checkbox)
+                                Toggle("Checked", isOn: $c.checked).toggleStyle(.platformCheckbox)
                                 Button { m.wrappedValue.claims.removeAll { $0.id == c.id } } label: { Label("Remove", systemImage: "xmark.circle").labelStyle(.iconOnly) }
                                     .buttonStyle(.plain).foregroundStyle(.secondary)
                             }

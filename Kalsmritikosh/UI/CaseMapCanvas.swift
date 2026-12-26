@@ -65,7 +65,13 @@ struct CaseMapCanvas: View {
     var stillPicture = false
     private var reduceMotion: Bool { systemReduceMotion || stillPicture }
     /// Map story P7 — the motion layer runs only while the window is in front.
+    #if os(macOS)
     @Environment(\.controlActiveState) private var controlActive
+    private var windowIsActive: Bool { controlActive != .inactive }
+    #else
+    @Environment(\.scenePhase) private var scenePhase
+    private var windowIsActive: Bool { scenePhase == .active }
+    #endif
 
     private var viewport: CaseMapViewport { map.viewport(default: openingView(size) ?? CaseMapViewport()) }
     /// The cards' size: the Story's wider cards, else the hand layout's.
@@ -110,7 +116,7 @@ struct CaseMapCanvas: View {
             let lines = frame.lines
             let focus = focusSet(map.hovered)
             let motion = motionPlan(lines: lines, drawn: cull.drawn, vp: vp, size: geo.size)
-            let running = CaseMapMotionPlan.clockRuns(plan: motion, replayPlaying: map.replay?.playing == true, windowActive: controlActive != .inactive,
+            let running = CaseMapMotionPlan.clockRuns(plan: motion, replayPlaying: map.replay?.playing == true, windowActive: windowIsActive,
                                                       interacting: dragNode != nil || panStart != nil || zoomStart != nil, reduceMotion: reduceMotion)
             ZStack(alignment: .topLeading) {
                 Canvas { ctx, _ in draw(&ctx, vp: vp, drawn: cull.drawn, lines: lines, groups: groups, focus: focus, drawingIn: running ? map.drawingIn : [], frame: frame) }
@@ -1039,7 +1045,7 @@ struct CaseMapCanvas: View {
         let w = vp.toWorld(x: location.x, y: location.y)
         if let hit = CaseMapLayout.hit(w, ids: drawn, positions: map.displayPlacements, size: cardSize) {
             // MAP-09 — ⌘-click chooses items together (for Arrange, Pin and Unpin); a plain click selects one.
-            if NSEvent.modifierFlags.contains(.command) { map.toggleMulti(hit) } else { map.select(.node(hit)) }
+            if PlatformInput.commandKeyHeld { map.toggleMulti(hit) } else { map.select(.node(hit)) }
             return
         }
         if let g = groups.first(where: { abs($0.1.x - w.x) <= cardSize.width / 2 && abs($0.1.y - w.y) <= cardSize.height / 2 }) {

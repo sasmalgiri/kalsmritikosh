@@ -259,7 +259,7 @@ nonisolated enum CompanionDisclosureReconciler {
     static func withParentAccess<T>(_ j: CompanionDisclosureJournal, _ body: () -> T) -> T {
         var stale = false
         #if os(macOS)
-        let parent = j.parentBookmark.flatMap { try? URL(resolvingBookmarkData: $0, options: .withSecurityScope, relativeTo: nil, bookmarkDataIsStale: &stale) }
+        let parent = j.parentBookmark.flatMap { try? URL(resolvingBookmarkData: $0, options: .securityScoped, relativeTo: nil, bookmarkDataIsStale: &stale) }
         #else
         let parent: URL? = nil
         #endif

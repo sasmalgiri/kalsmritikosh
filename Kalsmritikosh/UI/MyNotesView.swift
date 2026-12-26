@@ -9,7 +9,11 @@
 //
 
 import SwiftUI
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import os
 
 struct MyNotesView: View {
@@ -342,6 +346,7 @@ struct MyNotesView: View {
     }
 }
 
+#if os(macOS)
 /// X-3 — an editable rich-text view (bold, italic, underline, lists, links, fonts, colours:
 /// the standard Format menu and ⌘B/⌘I/⌘U work in it).
 struct RichTextEditor: NSViewRepresentable {
@@ -384,3 +389,42 @@ struct RichTextEditor: NSViewRepresentable {
         }
     }
 }
+#else
+/// iPhone and iPad: the same rich note, edited in a UITextView (bold, italic and underline from the edit menu; links
+/// detected), bound to the same attributed text.
+struct RichTextEditor: UIViewRepresentable {
+    @Binding var text: NSAttributedString
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> UITextView {
+        let view = UITextView()
+        view.allowsEditingTextAttributes = true
+        view.accessibilityLabel = "Note text, rich text"
+        view.dataDetectorTypes = [.link]
+        view.font = .preferredFont(forTextStyle: .body)
+        view.delegate = context.coordinator
+        view.attributedText = text
+        return view
+    }
+
+    func updateUIView(_ view: UITextView, context: Context) {
+        if !view.attributedText.isEqual(to: text) {
+            context.coordinator.updating = true
+            view.attributedText = text
+            context.coordinator.updating = false
+        }
+    }
+
+    final class Coordinator: NSObject, UITextViewDelegate {
+        var parent: RichTextEditor
+        var updating = false
+        init(_ parent: RichTextEditor) { self.parent = parent }
+
+        func textViewDidChange(_ view: UITextView) {
+            guard !updating else { return }
+            parent.text = NSAttributedString(attributedString: view.attributedText)
+        }
+    }
+}
+#endif

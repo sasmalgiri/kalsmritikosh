@@ -12,7 +12,11 @@
 //
 
 import SwiftUI
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import os
 
 extension AppState {

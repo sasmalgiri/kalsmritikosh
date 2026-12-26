@@ -464,7 +464,7 @@ struct CaseMapActionSheet: View {
                     ForEach(questions) { q in
                         if let id = UUID(uuidString: q.id.recordID) {
                             Toggle(q.title, isOn: Binding(get: { serves.contains(id) }, set: { if $0 { serves.insert(id) } else { serves.remove(id) } }))
-                                .toggleStyle(.checkbox).lineLimit(1)
+                                .toggleStyle(.platformCheckbox).lineLimit(1)
                         }
                     }
                 }
@@ -522,7 +522,7 @@ struct CaseMapResultSheet: View {
                     VStack(alignment: .leading, spacing: 2) {
                         ForEach(choices, id: \.key) { c in
                             Toggle(c.title, isOn: Binding(get: { examined.contains(c.key) }, set: { if $0 { examined.insert(c.key) } else { examined.remove(c.key) } }))
-                                .toggleStyle(.checkbox).lineLimit(1)
+                                .toggleStyle(.platformCheckbox).lineLimit(1)
                         }
                     }
                 }

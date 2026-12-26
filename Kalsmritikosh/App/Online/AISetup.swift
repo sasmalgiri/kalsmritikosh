@@ -134,7 +134,7 @@ public nonisolated enum AISetup {
     /// Online AI (an AI plan or the own key) goes through the network helper, which needs macOS 26: on an
     /// older Mac the AI plans are not sold and the setup says the AI service cannot be reached.
     public static var onlineAIRunsOnThisMac: Bool {
-        if #available(macOS 26.0, *) { return true }
+        if #available(macOS 26.0, iOS 26.0, *) { return true }
         return false
     }
 

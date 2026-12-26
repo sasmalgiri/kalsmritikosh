@@ -141,13 +141,13 @@ struct CaseChangeFeedPanel: View {
             Text(ch.basis.label + (ch.actor.map { " · \($0)" } ?? "")).font(.caption2).foregroundStyle(.secondary)
             HStack(spacing: 10) {
                 if let r = ch.record, map.liveProjection?.node(r) != nil {
-                    Button("Show on map") { map.reveal(r); close() }.buttonStyle(.link).font(.caption)
+                    Button("Show on map") { map.reveal(r); close() }.buttonStyle(.platformLink).font(.caption)
                 }
                 if ch.kind.affectsEvidence, ch.record != nil {
                     Button(expanded.contains(ch.id) ? "Hide what rests on it" : "What rests on it") {
                         if expanded.contains(ch.id) { expanded.remove(ch.id) } else { expanded.insert(ch.id) }
                     }
-                    .buttonStyle(.link).font(.caption)
+                    .buttonStyle(.platformLink).font(.caption)
                 }
             }
             if expanded.contains(ch.id), let r = ch.record, let p = map.liveProjection { impact(CaseChangeImpactAnalysis.impact(of: r, in: p)) }
@@ -468,7 +468,7 @@ struct CaseReadinessPanel: View {
                                         Text(l.label).font(.caption)
                                         Spacer()
                                         if let first = l.items.first {
-                                            Button("Show") { select(first); close() }.buttonStyle(.link).font(.caption)
+                                            Button("Show") { select(first); close() }.buttonStyle(.platformLink).font(.caption)
                                         }
                                     }
                                 }

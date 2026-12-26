@@ -475,7 +475,7 @@ struct TeamContributeSheet: View {
                                 ForEach(r.value.inputs, id: \.sha256) { i in
                                     Button("Show “\(i.name)” in Finder") {
                                         NSWorkspace.shared.activateFileViewerSelecting([TeamCase(root: folderURL).inputURL(requestID: r.value.id, name: i.name)])
-                                    }.buttonStyle(.link).caseMapControlHelp("Show in Finder")
+                                    }.buttonStyle(.platformLink).caseMapControlHelp("Show in Finder")
                                 }
                                 Button("Submit files…") { choosingFiles = r.value.id }.caseMapControlHelp("Submit files…")
                             }

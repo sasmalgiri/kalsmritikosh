@@ -18,8 +18,10 @@ import SwiftUI
 import os
 #if canImport(AppKit)
 import AppKit
-import UniformTypeIdentifiers
+#else
+import UIKit
 #endif
+import UniformTypeIdentifiers
 
 public struct NotebookView: View {
     @Environment(AppState.self) private var appState

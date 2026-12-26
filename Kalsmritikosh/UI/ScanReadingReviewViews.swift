@@ -12,7 +12,11 @@
 //  Colours: the theme's tokens (AppTheme) for selection and line boxes; the system's orange for unresolved status.
 //
 
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import SwiftUI
 import os
 
@@ -70,7 +74,7 @@ struct CaseScanReadingsSection: View {
         Toggle(String(localized: "Check every machine reading", bundle: L10n.bundle), isOn: Binding(
             get: { model.checksEveryReading },
             set: { on in Task { await model.setChecksEveryReading(on) } }))
-            .toggleStyle(.checkbox)
+            .toggleStyle(.platformCheckbox)
             .disabled(closed || model.loading)
             .help(String(localized: "On: every scan, photo and recording reading waits for a person's check. Off: only risky readings wait (handwriting, unclear or wrong-language readings, readings a finding cites); the others are used at once, labelled “Machine read, not checked”.", bundle: L10n.bundle))
             .accessibilityIdentifier("case.scanReadings.checkEvery")
@@ -582,7 +586,7 @@ struct ScanReadingReviewScreen: View {
             Toggle(isOn: $model.confirmed) {
                 Text(String(localized: "I compared the whole page with the original, including anything the reading left out", bundle: L10n.bundle))
             }
-            .toggleStyle(.checkbox)
+            .toggleStyle(.platformCheckbox)
             .disabled(closed || model.busy)
             .accessibilityIdentifier("scanReview.confirm")
             HStack(spacing: 10) {
@@ -640,6 +644,7 @@ struct ScanReadingReviewScreen: View {
 
 // MARK: - A plain editor
 
+#if os(macOS)
 /// A text editor that keeps exactly what is typed: no spelling or grammar correction, no smart quotes or dashes, no text
 /// replacement, no automatic links (Human Review brief §3.5). The system font, not monospaced.
 struct PlainTextEditor: NSViewRepresentable {
@@ -710,6 +715,64 @@ struct PlainTextEditor: NSViewRepresentable {
         }
     }
 }
+#else
+/// iPhone and iPad: the same plain editor on UIKit — exactly what is typed, with no correction, smart punctuation,
+/// text replacement or automatic links (Human Review brief §3.5).
+struct PlainTextEditor: UIViewRepresentable {
+    @Binding var text: String
+    var editable = true
+    var focus: (range: NSRange, token: UUID)? = nil
+    var onSelection: ((NSRange) -> Void)? = nil
+
+    func makeCoordinator() -> Coordinator { Coordinator(text: $text) }
+
+    func makeUIView(context: Context) -> UITextView {
+        let view = UITextView()
+        view.font = .preferredFont(forTextStyle: .body)
+        view.autocorrectionType = .no
+        view.spellCheckingType = .no
+        view.autocapitalizationType = .none
+        view.smartQuotesType = .no
+        view.smartDashesType = .no
+        view.smartInsertDeleteType = .no
+        view.dataDetectorTypes = []
+        view.textContainerInset = UIEdgeInsets(top: 6, left: 4, bottom: 6, right: 4)
+        view.delegate = context.coordinator
+        view.text = text
+        view.isEditable = editable
+        return view
+    }
+
+    func updateUIView(_ view: UITextView, context: Context) {
+        context.coordinator.text = $text
+        context.coordinator.onSelection = onSelection
+        if view.text != text { view.text = text }
+        view.isEditable = editable
+        if let focus, focus.token != context.coordinator.lastFocus {
+            context.coordinator.lastFocus = focus.token
+            let length = (view.text as NSString).length
+            if focus.range.location != NSNotFound, NSMaxRange(focus.range) <= length {
+                view.selectedRange = focus.range
+                view.scrollRangeToVisible(focus.range)
+            }
+        }
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, UITextViewDelegate {
+        var text: Binding<String>
+        var onSelection: ((NSRange) -> Void)?
+        var lastFocus: UUID?
+        init(text: Binding<String>) { self.text = text }
+        func textViewDidChange(_ view: UITextView) { text.wrappedValue = view.text }
+        func textViewDidChangeSelection(_ view: UITextView) {
+            guard let onSelection else { return }
+            let range = view.selectedRange
+            Task { @MainActor in onSelection(range) }
+        }
+    }
+}
+#endif
 
 // MARK: - Regions on the page
 

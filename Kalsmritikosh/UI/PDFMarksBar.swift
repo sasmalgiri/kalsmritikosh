@@ -9,7 +9,9 @@
 
 #if canImport(PDFKit)
 import SwiftUI
+#if os(macOS)
 import AppKit
+#endif
 import os
 
 struct PDFMarksBar: View {

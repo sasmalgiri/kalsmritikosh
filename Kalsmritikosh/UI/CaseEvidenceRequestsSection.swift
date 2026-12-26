@@ -11,7 +11,11 @@
 //
 
 import SwiftUI
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import os
 
 /// The new-request form as values (testable): what it would create, or why it cannot yet.

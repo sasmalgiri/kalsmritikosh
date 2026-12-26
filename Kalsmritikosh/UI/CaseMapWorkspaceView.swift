@@ -544,7 +544,7 @@ struct CaseMapWorkspaceView: View {
                 }
                 .frame(maxWidth: 220)
                 .help("Finds items of this whole case by their words, including those in collapsed groups. It does not search inside the documents.")
-                Toggle("Waiting for me", isOn: $m.awaitingOnly).toggleStyle(.checkbox).controlSize(.small)
+                Toggle("Waiting for me", isOn: $m.awaitingOnly).toggleStyle(.platformCheckbox).controlSize(.small)
                     .help("Only items not reviewed yet, deferred, reopened or pending.")
             }
             if !map.frameStack.isEmpty { frameBar }
@@ -555,7 +555,7 @@ struct CaseMapWorkspaceView: View {
                 Button { _ = map.reveal(held[0]) } label: {
                     Label("\(held.count) matches are in collapsed groups — show the first", systemImage: "rectangle.expand.vertical")
                 }
-                .buttonStyle(.link).font(.caption)
+                .buttonStyle(.platformLink).font(.caption)
                 .help("Opens the group that holds it, selects it and centres the map on it. Nothing in the case changes.")
                 .accessibilityIdentifier("case.map.revealCollapsedMatch")
             }
@@ -595,7 +595,7 @@ struct CaseMapWorkspaceView: View {
                         .accessibilityLabel("Frame \(level.depth): \(level.title), current")
                 } else {
                     Button(level.depth == 0 ? "Case map" : level.title) { Task { await map.returnToFrame(depth: level.depth, service: service) } }
-                        .buttonStyle(.link).font(.caption).lineLimit(1)
+                        .buttonStyle(.platformLink).font(.caption).lineLimit(1)
                         .help(level.depth == 0 ? "Back to the case map, as you left it." : "Back to this frame, as you left it.")
                         .accessibilityLabel(level.depth == 0 ? "Return to the case map" : "Return to frame \(level.depth): \(level.title)")
                 }
@@ -736,7 +736,7 @@ struct CaseMapWorkspaceView: View {
             Image(systemName: "lightbulb").foregroundStyle(.secondary).accessibilityHidden(true)
             Text(CaseMapFirstUse.text).font(.caption).fixedSize(horizontal: false, vertical: true)
             Spacer()
-            Button("More about the case map") { SurfaceOpener.openHelp("task-case-map-first-use") }.buttonStyle(.link).font(.caption)
+            Button("More about the case map") { SurfaceOpener.openHelp("task-case-map-first-use") }.buttonStyle(.platformLink).font(.caption)
             Button("Got it") { CaseMapFirstUse.dismiss(AppDefaults.store); firstUse = false }.controlSize(.small)
         }
         .padding(8)
@@ -868,7 +868,7 @@ struct CaseMapWorkspaceView: View {
                 .accessibilityIdentifier("case.map.legend")
             // Map story P5 — a model hypothesis (no passage verified) is drawn only when asked.
             Toggle("Show unsupported suggestions", isOn: Binding(get: { map.showUnsupportedSuggestions }, set: { map.showUnsupportedSuggestions = $0 }))
-                .toggleStyle(.checkbox).font(.caption)
+                .toggleStyle(.platformCheckbox).font(.caption)
                 .caseMapControlHelp("Show unsupported suggestions")
             Button("Reset view") { Task { await map.resetView(repository: repository, service: service) } }
                 .buttonStyle(.borderless)

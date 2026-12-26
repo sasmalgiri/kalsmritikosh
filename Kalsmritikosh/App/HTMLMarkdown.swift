@@ -9,7 +9,11 @@
 //  an extra, easier-to-read copy. No library, no network (remote images are not loaded).
 //
 
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import Foundation
 import os
 
@@ -117,7 +121,7 @@ enum HTMLMarkdown {
             location = NSMaxRange(para)
             let raw = ns.substring(with: para).trimmingCharacters(in: .whitespacesAndNewlines)
             guard !raw.isEmpty else { continue }
-            let size = (text.attribute(.font, at: para.location, effectiveRange: nil) as? NSFont)?.pointSize ?? 12
+            let size = (text.attribute(.font, at: para.location, effectiveRange: nil) as? PlatformFont)?.pointSize ?? 12
             var line = inline(text.attributedSubstring(from: para)).trimmingCharacters(in: .whitespacesAndNewlines)
             let isList = raw.hasPrefix("•") || raw.hasPrefix("◦") || raw.hasPrefix("▪") || raw.range(of: "^\\d+[.)]\\s", options: .regularExpression) != nil
             if isList {
@@ -142,11 +146,11 @@ enum HTMLMarkdown {
         para.enumerateAttributes(in: NSRange(location: 0, length: para.length)) { attrs, range, _ in
             var piece = (para.string as NSString).substring(with: range).replacingOccurrences(of: "\n", with: " ")
             guard !piece.trimmingCharacters(in: .whitespaces).isEmpty else { result += piece; return }
-            let traits = (attrs[.font] as? NSFont).map { NSFontManager.shared.traits(of: $0) } ?? []
+            let font = attrs[.font] as? PlatformFont
             let lead = String(piece.prefix { $0 == " " }), trail = String(piece.reversed().prefix { $0 == " " })
             piece = piece.trimmingCharacters(in: .whitespaces)
-            if traits.contains(.boldFontMask) { piece = "**\(piece)**" }
-            if traits.contains(.italicFontMask) { piece = "*\(piece)*" }
+            if font?.isBoldTrait == true { piece = "**\(piece)**" }
+            if font?.isItalicTrait == true { piece = "*\(piece)*" }
             if let link = attrs[.link] {
                 let target = (link as? URL)?.absoluteString ?? (link as? String) ?? ""
                 if !target.isEmpty, !target.hasPrefix("javascript:") { piece = "[\(piece)](\(target))" }

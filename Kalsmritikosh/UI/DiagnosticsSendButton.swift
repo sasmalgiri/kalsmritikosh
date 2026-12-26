@@ -12,6 +12,8 @@ import SwiftUI
 import os
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 
 /// The button that sits next to "Report a problem / send feedback" in Help & feedback.

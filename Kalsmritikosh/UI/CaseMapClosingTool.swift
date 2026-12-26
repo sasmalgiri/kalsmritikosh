@@ -98,7 +98,7 @@ struct CaseMapClosingTool: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(p.explanation).font(.caption).fixedSize(horizontal: false, vertical: true)
                     HStack {
-                        if let open { Button("Show on map") { open(CaseMapNodeID(caseID: caseID, kind: .task, id: p.taskID)) }.buttonStyle(.link) }
+                        if let open { Button("Show on map") { open(CaseMapNodeID(caseID: caseID, kind: .task, id: p.taskID)) }.buttonStyle(.platformLink) }
                         Button("Reopen the work") { Task { await decideReopen(p.id, .reopen) } }.caseMapControlHelp("Reopen the work")
                         Button("Replace with a new action") { Task { await decideReopen(p.id, .supersede) } }.caseMapControlHelp("Replace with a new action")
                         Button("Dismiss reopening") { Task { await decideReopen(p.id, .dismiss) } }.caseMapControlHelp("Dismiss reopening")

@@ -107,7 +107,7 @@ struct CaseMethodReviewSheet: View {
             .font(.headline)
         ForEach(now) { row($0) }
         Toggle("Show all \(review.assessments.count) methods", isOn: $showAll)
-            .toggleStyle(.checkbox)
+            .toggleStyle(.platformCheckbox)
             .accessibilityIdentifier("case.methodReview.showAll")
         if showAll {
             ForEach(review.assessments.filter { $0.outcome != .usefulNow }) { row($0) }
@@ -212,7 +212,7 @@ struct CaseMethodReviewSheet: View {
             .background(.quaternary.opacity(0.2), in: RoundedRectangle(cornerRadius: 6))
         }
         if checks.count > CaseCheckShortlist.shortlistSize {
-            Toggle("Show all \(checks.count) checks", isOn: $showAllChecks).toggleStyle(.checkbox)
+            Toggle("Show all \(checks.count) checks", isOn: $showAllChecks).toggleStyle(.platformCheckbox)
         }
         if let m = moving {
             HStack {

@@ -21,6 +21,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 
 public struct ConvertView: View {
@@ -199,7 +201,7 @@ public struct ConvertView: View {
             Toggle(isOn: $aiProofread) {
                 Label("AI proofread", systemImage: "wand.and.stars")
             }
-            .toggleStyle(.checkbox)
+            .toggleStyle(.platformCheckbox)
             .help("Hybrid on-device Apple AI + NLP: fixes OCR typos/names using the document's own context. Never changes numbers, dates or IDs.")
 
             Spacer()

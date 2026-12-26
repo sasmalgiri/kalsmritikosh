@@ -78,7 +78,7 @@ struct CaseTaskDatesBulkSection: View {
                 if open.isEmpty { Text("No open task.").foregroundStyle(.secondary) }
                 ForEach(open) { t in
                     Toggle(t.task.title, isOn: Binding(get: { selected.contains(t.task.id) }, set: { if $0 { selected.insert(t.task.id) } else { selected.remove(t.task.id) } }))
-                        .toggleStyle(.checkbox)
+                        .toggleStyle(.platformCheckbox)
                 }
                 HStack {
                     Picker("Change", selection: $bulk) { ForEach(Bulk.allCases) { Text($0.label).tag($0) } }.frame(maxWidth: 220)

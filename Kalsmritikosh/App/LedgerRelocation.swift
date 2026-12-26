@@ -123,7 +123,7 @@ public enum LedgerRelocation {
         log.remove()
 
         // 3. Remember it; boot follows from the next launch.
-        let bookmark = try parent.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil)
+        let bookmark = try parent.bookmarkData(options: .securityScoped, includingResourceValuesForKeys: nil, relativeTo: nil)
         UserDefaults.standard.set(bookmark, forKey: bookmarkKey)
         UserDefaults.standard.set(destDir.path, forKey: pathKey)
         KalsmritikoshLog.storage.info("Ledger copied to another disk: \(files, privacy: .public) files + database, verified")
@@ -145,7 +145,7 @@ public enum LedgerRelocation {
         guard ProductModuleFlags.isEnabled(.ledgerRelocation),
               let data = UserDefaults.standard.data(forKey: bookmarkKey) else { return (local, nil) }
         var stale = false
-        guard let parent = try? URL(resolvingBookmarkData: data, options: .withSecurityScope,
+        guard let parent = try? URL(resolvingBookmarkData: data, options: .securityScoped,
                                     relativeTo: nil, bookmarkDataIsStale: &stale) else {
             return (local, "Investigations Made Easy could not find the disk that holds your ledger, so it opened the copy on this Mac. Changes made now are on this Mac only.")
         }

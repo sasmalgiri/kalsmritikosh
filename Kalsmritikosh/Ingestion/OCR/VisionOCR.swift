@@ -15,6 +15,8 @@ import Vision
 #endif
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 
 /// Format-specialist abstraction for OCR. Apple Vision is the
@@ -226,7 +228,7 @@ public actor VisionOCR: OCREngine {
         let langs = recognitionLanguages
         #if canImport(Vision) && canImport(AppKit)
         guard let image = NSImage(contentsOf: url),
-              let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+              let cgImage = image.platformCGImage
         else { return ([], LanguageNote(languages: langs)) }
 
         // Run OCR on all four right-angle rotations and keep the
@@ -425,7 +427,7 @@ public actor VisionOCR: OCREngine {
         let langs = recognitionLanguages
         #if canImport(Vision) && canImport(AppKit)
         guard let image = NSImage(contentsOf: url),
-              let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+              let cgImage = image.platformCGImage
         else { return ([], LanguageNote(languages: langs)) }
 
         // Pick the best orientation by mean confidence (as recognizePrinted).
@@ -495,7 +497,7 @@ public actor VisionOCR: OCREngine {
         let langs = recognitionLanguages
         #if canImport(Vision) && canImport(AppKit)
         guard let image = NSImage(contentsOf: url),
-              let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+              let cgImage = image.platformCGImage
         else { return (.empty, LanguageNote(languages: langs)) }
         let orientations: [CGImagePropertyOrientation] = [.up, .right, .down, .left]
         var passes: [CGImagePropertyOrientation: [OCRLine]] = [:]

@@ -232,7 +232,7 @@ struct CaseMapLinkEditor: View {
             Text("A passage of this case").tag(false)
             Text("None — my own judgement").tag(true)
         }
-        .pickerStyle(.radioGroup).labelsHidden()
+        .pickerStyle(.platformRadioGroup).labelsHidden()
         .caseMapControlHelp("Where is this said?")
         if ownJudgement {
             Text("Saved as your own judgement: drawn as a dotted line, “\(CaseMapStyle.ownJudgementText)”.")

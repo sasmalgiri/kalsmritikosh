@@ -11,7 +11,11 @@
 import Foundation
 import CryptoKit
 import Security
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 
 nonisolated enum SyncSettings {
     static let folderKey = "kalsmritikosh.sync.folderBookmark"
@@ -30,14 +34,20 @@ nonisolated enum SyncSettings {
         return id
     }
 
-    static var deviceName: String { Host.current().localizedName ?? "This Mac" }
+    static var deviceName: String {
+        #if os(macOS)
+        Host.current().localizedName ?? "This Mac"
+        #else
+        PlatformDevice.name
+        #endif
+    }
 
     static var isConfigured: Bool { UserDefaults.standard.data(forKey: folderKey) != nil && storeKey() != nil }
 
     // MARK: - Folder
 
     static func remember(folder: URL) throws {
-        let bookmark = try folder.bookmarkData(options: [.withSecurityScope], includingResourceValuesForKeys: nil, relativeTo: nil)
+        let bookmark = try folder.bookmarkData(options: [.securityScoped], includingResourceValuesForKeys: nil, relativeTo: nil)
         UserDefaults.standard.set(bookmark, forKey: folderKey)
     }
 
@@ -45,7 +55,7 @@ nonisolated enum SyncSettings {
     static func folder() -> URL? {
         guard let data = UserDefaults.standard.data(forKey: folderKey) else { return nil }
         var stale = false
-        guard let url = try? URL(resolvingBookmarkData: data, options: [.withSecurityScope], relativeTo: nil,
+        guard let url = try? URL(resolvingBookmarkData: data, options: [.securityScoped], relativeTo: nil,
                                  bookmarkDataIsStale: &stale) else { return nil }
         if stale { try? remember(folder: url) }
         return url

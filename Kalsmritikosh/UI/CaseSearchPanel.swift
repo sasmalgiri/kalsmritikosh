@@ -144,8 +144,8 @@ struct CaseSearchPanel: View {
                     .disabled(reason: model.parse.isValid ? (model.running ? "A search is running." : nil) : "Fix the search first — it is not run as it stands.")
             }
             HStack(spacing: 14) {
-                Toggle("Match case", isOn: $model.options.matchCase).toggleStyle(.checkbox)
-                Toggle("Match accents", isOn: $model.options.matchAccents).toggleStyle(.checkbox)
+                Toggle("Match case", isOn: $model.options.matchCase).toggleStyle(.platformCheckbox)
+                Toggle("Match accents", isOn: $model.options.matchAccents).toggleStyle(.platformCheckbox)
                 Text("Word endings, approximate and meaning-based matching: off (not available in case search).")
                     .font(.caption2).foregroundStyle(.secondary)
             }
@@ -316,9 +316,9 @@ struct CaseSearchPanel: View {
                 Text(verbatim: String(localized: "\(hit.occurrences) occurrences") + " · " + String(localized: "\(hit.passages) passages"))
                     .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 Spacer()
-                Button("Open source") { open(hit, hit.witnesses.first) }.buttonStyle(.link).font(.caption)
+                Button("Open source") { open(hit, hit.witnesses.first) }.buttonStyle(.platformLink).font(.caption)
                 if let showOnMap {
-                    Button("Show on map") { showOnMap(hit.objectID) }.buttonStyle(.link).font(.caption)
+                    Button("Show on map") { showOnMap(hit.objectID) }.buttonStyle(.platformLink).font(.caption)
                         .help("Shows this document on the case map and selects it, opening whatever group, branch or frame holds it.")
                 }
             }
@@ -335,14 +335,14 @@ struct CaseSearchPanel: View {
                     Text(Self.highlighted(w)).font(.caption).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 10) {
                         Text(Self.locator(w) + " · " + hit.locator(w).line).font(.caption2).foregroundStyle(.secondary).textSelection(.enabled)
-                        Button("Open source") { open(hit, w) }.buttonStyle(.link).font(.caption2)
+                        Button("Open source") { open(hit, w) }.buttonStyle(.platformLink).font(.caption2)
                         Button("Add to chronology…") {
                             chronologyPassage = ChronologyPassage(objectID: hit.objectID, quote: w.matchedText, sourceVersionID: hit.versionIDs.first)
                         }
-                        .buttonStyle(.link).font(.caption2)
+                        .buttonStyle(.platformLink).font(.caption2)
                         .disabled(reason: closed ? "The case is closed." : nil)
                         Button("Select for report") { Task { await selectForReport(hit, w) } }
-                            .buttonStyle(.link).font(.caption2)
+                            .buttonStyle(.platformLink).font(.caption2)
                             .disabled(reason: closed ? "The case is closed." : nil)
                     }
                 }
@@ -465,7 +465,7 @@ struct CaseSearchPanel: View {
                         if s.kind == .live {
                             Toggle("Re-run when the case changes", isOn: Binding(get: { s.rerunPolicy == .onMaterialChange },
                                                                                 set: { on in Task { await model.setPolicy(s, on ? .onMaterialChange : .manual) } }))
-                                .toggleStyle(.checkbox)
+                                .toggleStyle(.platformCheckbox)
                                 .help("When the case's documents change, this search runs again when you open Search and tells you once about new matches. It never adds a document to the case and never marks anything as seen.")
                             Button("Check for new matches") { Task { await model.checkForNewMatches(s) } }
                                 .help("Runs the search again over the case's documents as they are now and lists what is new since you last looked. It adds no document to the case.")
@@ -489,7 +489,7 @@ struct CaseSearchPanel: View {
                 Text("Live search — runs again on the case's current documents").tag(CaseSavedSearch.Kind.live)
                 Text("Frozen result — keeps this result as it is").tag(CaseSavedSearch.Kind.receipt)
             }
-            .pickerStyle(.radioGroup)
+            .pickerStyle(.platformRadioGroup)
             Text("Kept in this case's encrypted records with the search, its options, the documents searched and when it ran. It is removed with the case.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {

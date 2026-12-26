@@ -49,7 +49,7 @@ struct CaseProcedureLine: View {
             }
             if showsOpenButton {
                 Button(CaseContextText.text("procedure.open", "Procedure…")) { showPanel = true }
-                    .buttonStyle(.link).font(.caption).fixedSize()
+                    .buttonStyle(.platformLink).font(.caption).fixedSize()
                     .help(compact ? (state?.statement ?? "") : CaseContextText.text("procedure.open.help", "The case's procedure: its rules, and the records and dates it keeps."))
                     .accessibilityIdentifier("caseProcedure.open")
             }
@@ -340,7 +340,7 @@ struct CaseProcedurePanel: View {
             Picker(CaseContextText.text("procedure.overlap.choice", "How to proceed"), selection: $overlapChoice) {
                 ForEach(ProcedureOverlapChoice.allCases, id: \.self) { Text($0.label).tag($0) }
             }
-            .pickerStyle(.radioGroup)
+            .pickerStyle(.platformRadioGroup)
             TextField(CaseContextText.text("procedure.field.reasonRequired", "Reason (required)"), text: $overlapReason)
             Button(CaseContextText.text("procedure.overlap.record", "Record the decision")) {
                 run { try await $0.decideOverlap(caseID: caseID, choice: overlapChoice, reason: overlapReason, actor: actor) }
@@ -363,7 +363,7 @@ struct CaseProcedurePanel: View {
                     }
                     Spacer()
                     Button(CaseContextText.text("procedure.withdraw", "Withdraw…")) { ask(.withdraw, r.id) }
-                    .buttonStyle(.link)
+                    .buttonStyle(.platformLink)
                     .accessibilityIdentifier("caseProcedure.withdraw")
                 }
             }

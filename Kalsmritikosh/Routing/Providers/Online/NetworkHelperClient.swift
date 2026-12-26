@@ -13,10 +13,13 @@
 //
 
 import Foundation
+#if os(macOS)
 import ExtensionFoundation
+#endif
 import os
 
-@available(macOS 26.0, *)
+#if os(macOS)   // the helper extension exists on the Mac only (one universal app, 2026-12-26)
+@available(macOS 26.0, iOS 26.0, *)
 extension AppExtensionPoint {
     /// O-2 — the network helper's extension point. Default scope: only extensions inside this app may bind.
     @Definition
@@ -25,6 +28,7 @@ extension AppExtensionPoint {
         UserInterface(false)
     }
 }
+#endif
 
 @objc(KalsmritikoshNetworkProtocol) public protocol KalsmritikoshNetworkProtocol {
     /// `request` is a JSON-encoded `OutboundHTTPRequest`. Reply: a JSON-encoded
@@ -97,9 +101,14 @@ public nonisolated enum NetworkHelperClient {
         meta.requestID = UUID().uuidString
         let metaData: Data
         do { metaData = try JSONEncoder().encode(meta) } catch { throw DoorRefusal(underlying: error) }
-        guard #available(macOS 26.0, *) else { throw DoorRefusal(underlying: NetworkHelperError.unavailable) }
+        guard #available(macOS 26.0, iOS 26.0, *) else { throw DoorRefusal(underlying: NetworkHelperError.unavailable) }
         NetworkObservation.note(url: request.url, method: request.method, purpose: request.purpose, outcome: .handedToHelper)
+        #if os(macOS)
         return try await sendViaHelper(meta: metaData, requestID: meta.requestID ?? "", body: request.body, original: request)
+        #else
+        // iOS port P4: the direct, allow-listed path replaces this; until then online requests are not sent on iOS.
+        throw NetworkHelperError.unavailable
+        #endif
     }
 
     private static func checkDoor(_ request: OutboundHTTPRequest) throws {
@@ -130,7 +139,8 @@ public nonisolated enum NetworkHelperClient {
     /// ALCOA ALC-12 — the largest timestamp request (a TimeStampReq over a SHA-256 is about 60 bytes). Keep identical to the helper.
     static let timestampMaxBody = 256
 
-    @available(macOS 26.0, *)
+    #if os(macOS)
+    @available(macOS 26.0, iOS 26.0, *)
     private static func sendViaHelper(meta: Data, requestID: String, body: Data, original: OutboundHTTPRequest) async throws -> OutboundHTTPResponse {
         // A7 — cancellation is honoured at every step: nothing is dispatched once the caller cancelled,
         // and a cancel during the request stops that request in the helper (Speed PERF-21: by its id, so the
@@ -188,13 +198,15 @@ public nonisolated enum NetworkHelperClient {
             (link.connection.remoteObjectProxy as? KalsmritikoshNetworkProtocol)?.cancel(requestID)
         }
     }
+    #endif
 }
 
+#if os(macOS)
 /// Speed PERF-21 (owner 2026-11-23) — not tested yet. The one helper process and XPC connection the app keeps for its
 /// session (was one of each per request). Made on first use; dropped when the helper is interrupted, the connection is
 /// invalidated or an XPC error is seen, and remade on the next send; closed after `idleTimeout` with nothing in flight.
 /// The helper stays the ONLY door to the network; every check before it (NetworkHelperClient.checkDoor) is unchanged.
-@available(macOS 26.0, *)
+@available(macOS 26.0, iOS 26.0, *)
 actor NetworkHelperLink {
     static let shared = NetworkHelperLink()
     static let idleTimeout: Duration = .seconds(180)
@@ -305,6 +317,7 @@ actor NetworkHelperLink {
         return true
     }
 }
+#endif
 
 #if DEBUG
 /// Speed program PERF-33 (owner 2026-11-23) — DEBUG-only counters at the helper door: requests handed to the helper,

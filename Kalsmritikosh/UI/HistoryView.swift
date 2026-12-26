@@ -20,6 +20,8 @@ import SwiftUI
 import OSLog
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 
 public struct HistoryView: View {

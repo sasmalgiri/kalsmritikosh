@@ -184,10 +184,10 @@ struct CaseMapBriefPanel: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(e.text).font(.callout).lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 Spacer()
-                Button("Show on map") { show(e.node) }.buttonStyle(.link).font(.caption)
+                Button("Show on map") { show(e.node) }.buttonStyle(.platformLink).font(.caption)
                     .help("Opens this record on the map — out of a frame, a collapsed group or a folded branch if needed — and selects it.")
                 if setAsideAllowed {
-                    Button("Set aside from the brief…") { asideReason = ""; settingAside = e }.buttonStyle(.link).font(.caption)
+                    Button("Set aside from the brief…") { asideReason = ""; settingAside = e }.buttonStyle(.platformLink).font(.caption)
                         .help("Leaves the record in the case with its evidence; only this brief stops listing it. You can bring it back.")
                 }
             }
@@ -268,7 +268,7 @@ struct CaseMapBriefPanel: View {
                             Button(r) {
                                 if let id = CaseFileRepository.lastGiven(handovers, to: r) { compareFrom = versions.first { $0.id == id }?.version }
                             }
-                            .buttonStyle(.link).font(.caption)
+                            .buttonStyle(.platformLink).font(.caption)
                         }
                     }
                 }
@@ -466,13 +466,13 @@ struct CaseMapBriefPanel: View {
     @ViewBuilder private func openButton(_ step: CaseBriefings.Step) -> some View {
         switch step.kind {
         case .record:
-            if let r = step.record, !step.missing { Button("Show on map") { show(r) }.buttonStyle(.link).font(.caption) }
+            if let r = step.record, !step.missing { Button("Show on map") { show(r) }.buttonStyle(.platformLink).font(.caption) }
         case .frame:
             if let r = step.record, !step.missing {
-                Button("Open branch") { onDone(); Task { await map.openFrame(r, service: service) } }.buttonStyle(.link).font(.caption)
+                Button("Open branch") { onDone(); Task { await map.openFrame(r, service: service) } }.buttonStyle(.platformLink).font(.caption)
             }
         case .savedView:
-            if let v = step.viewID, !step.missing { Button("Open view") { onDone(); map.go(to: .saved(v)); Task { await map.syncFramePlacements(service) } }.buttonStyle(.link).font(.caption) }
+            if let v = step.viewID, !step.missing { Button("Open view") { onDone(); map.go(to: .saved(v)); Task { await map.syncFramePlacements(service) } }.buttonStyle(.platformLink).font(.caption) }
         case .note:
             EmptyView()
         }

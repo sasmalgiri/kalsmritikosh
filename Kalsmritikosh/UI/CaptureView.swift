@@ -11,7 +11,11 @@
 //
 
 import SwiftUI
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import CryptoKit
 import UniformTypeIdentifiers
 import os
@@ -151,7 +155,7 @@ struct CaptureView: View {
             ForEach(item.lines) { line in
                 HStack(spacing: 6) {
                     Toggle("", isOn: Binding(get: { line.kept }, set: { edit(item, line, corrected: line.corrected, kept: $0) }))
-                        .toggleStyle(.checkbox).labelsHidden()
+                        .toggleStyle(.platformCheckbox).labelsHidden()
                     Text(line.locator).font(.caption2.monospacedDigit()).foregroundStyle(.secondary).frame(width: 150, alignment: .leading)
                     TextField(line.recognised, text: Binding(get: { line.text }, set: { edit(item, line, corrected: $0, kept: line.kept) }))
                         .textFieldStyle(.plain).font(.caption)

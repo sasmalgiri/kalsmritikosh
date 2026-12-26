@@ -11,7 +11,12 @@
 //      tell application "Kalsmritikosh" to search "invoice" limit 5
 //
 
+#if os(macOS)   // AppleScript commands exist on the Mac only (one universal app, 2026-12-26)
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import Foundation
 
 /// Runs `work` without blocking the script, then hands its result (or error) back.
@@ -111,3 +116,4 @@ final class KalsOpenLinkCommand: NSScriptCommand {
         return nil
     }
 }
+#endif   // os(macOS)

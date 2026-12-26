@@ -14,7 +14,11 @@ import CoreGraphics
 import CoreText
 import Vision
 import PDFKit
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 
 public nonisolated enum SearchablePDF {
 
@@ -59,13 +63,13 @@ public nonisolated enum SearchablePDF {
                 let size = CGSize(width: box.width * scale, height: box.height * scale)
                 try autoreleasepool {
                     let ns = page.thumbnail(of: size, for: .mediaBox)
-                    guard let cg = ns.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
+                    guard let cg = ns.platformCGImage else { return }
                     try body(cg, box.size)
                 }
             }
             return doc.pageCount
         }
-        guard let ns = NSImage(contentsOf: url), let cg = ns.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
+        guard let ns = PlatformImage(contentsOfFile: url.path), let cg = ns.platformCGImage else {
             throw Failure.unreadable
         }
         // Photos: one page at 72 points per 300 pixels so print size stays sensible.
@@ -120,7 +124,7 @@ public nonisolated enum SearchablePDF {
                         let box = page.bounds(for: .mediaBox)
                         let scale: CGFloat = 300 / 72
                         let ns = page.thumbnail(of: CGSize(width: box.width * scale, height: box.height * scale), for: .mediaBox)
-                        guard let cg = ns.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
+                        guard let cg = ns.platformCGImage else { return nil }
                         return (cg, box.size, recognize(cg, languages: languages))
                     }
                 }

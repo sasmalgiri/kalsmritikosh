@@ -38,7 +38,9 @@ struct KalsmritikoshApp: App {
     }
 
     /// K7 — on Quit, pending studio writes finish (or the person is asked) before the app exits.
+    #if os(macOS)
     @NSApplicationDelegateAdaptor(AppTerminationGuard.self) private var terminationGuard
+    #endif
 
     /// N-6 — the menu-bar panel's switch (the module's own persisted key). Its value only re-runs the update below,
     /// which reads the module switch itself (on by default since 2026-11-15).
@@ -87,11 +89,13 @@ struct KalsmritikoshApp: App {
                 .appLockOverlay()               // W2-7 — Touch ID / password lock
                 // W1-5 — kalsmritikosh:// links (scheme registered in the target's URL Types).
                 .onOpenURL { url in Task { await appState.handleDeepLink(url) } }
+                #if os(macOS)
                 // P-3 — File ▸ Import from iPhone or iPad (Continuity Camera), with "Import from iPhone or iPad" on.
                 .importsItemProviders(ProductModuleFlags.isEnabled(.captureExtensions) ? DeviceImport.acceptedTypes : []) { providers in
                     Task { await appState.importFromDevice(providers) }
                     return true
                 }
+                #endif
                 // W3-7 — a Spotlight result was opened.
                 .onContinueUserActivity(CSSearchableItemActionType) { activity in
                     if let id = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String {
@@ -115,7 +119,9 @@ struct KalsmritikoshApp: App {
                     Text(appState.deepLinkMessage ?? "")
                 }
                 // N-6 — the menu-bar item follows its module switch (AppKit status item, not a scene).
+                #if os(macOS)
                 .onChange(of: menuBarAskOn, initial: true) { _, _ in MenuBarAskController.shared.update(appState: appState) }
+                #endif
                 .task {
                     // W2-7 — when this process is only the unit-test host, never open the person's
                     // ledger: tests boot their own AppState on temporary ledgers. Booting the real
@@ -130,9 +136,13 @@ struct KalsmritikoshApp: App {
         .defaultSize(width: 1100, height: 720)
         // GUI walk D1 — a launch always presents the main window, even when the restored window state holds none
         // (the walk's first launch showed only the menu bar).
+        #if os(macOS)
         .defaultLaunchBehavior(.presented)
+        #endif
         .commands {
+            #if os(macOS)
             ImportFromDevicesCommands()   // P-3 — Take Photo / Scan Documents from a nearby iPhone or iPad
+            #endif
             CaseReviewCommands()          // ⌥⌘↓ ⌥⌘↑ ⌥⌘Y ⌥⌘N ⌥⌘L in a case's contradiction review, the note field focused too
             // D-10 — menu-bar mirrors of palette entries. Each item posts its
             // catalog entry id; RootView resolves it through the SAME target
@@ -233,6 +243,7 @@ struct KalsmritikoshApp: App {
     }
 }
 
+#if os(macOS)   // quitting is the Mac's; on iOS pending writes are flushed when the app goes to the background (P2)
 /// K7 — pending studio saves are written before the app quits. Edits are saved as they happen, but a
 /// write still in flight at Quit used to be abandoned; one that failed is now named, not lost silently.
 final class AppTerminationGuard: NSObject, NSApplicationDelegate {
@@ -266,4 +277,5 @@ final class AppTerminationGuard: NSObject, NSApplicationDelegate {
         }
     }
 }
+#endif
 

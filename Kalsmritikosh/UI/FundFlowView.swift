@@ -22,6 +22,8 @@ import SwiftUI
 import os
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 
 public struct FundFlowView: View {

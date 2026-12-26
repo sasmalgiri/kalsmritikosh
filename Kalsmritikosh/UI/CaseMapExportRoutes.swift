@@ -9,7 +9,11 @@
 //  never render themselves to an image, the pasteboard or the printer (CaseMapHistoryTests checks the sources).
 //
 
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import Foundation
 import os
 

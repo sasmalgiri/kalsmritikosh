@@ -484,7 +484,7 @@ struct CaseTeamWorkTool: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("\(e.at.formatted(date: .abbreviated, time: .shortened)) — \(e.kind.label): \(e.text)").font(.caption).fixedSize(horizontal: false, vertical: true)
                 Spacer()
-                if let t = e.target, let open { Button("Show on map") { open(t) }.buttonStyle(.link).font(.caption) }
+                if let t = e.target, let open { Button("Show on map") { open(t) }.buttonStyle(.platformLink).font(.caption) }
                 else if let why = e.unavailable { Text(why).font(.caption2).foregroundStyle(.secondary) }
             }
         }

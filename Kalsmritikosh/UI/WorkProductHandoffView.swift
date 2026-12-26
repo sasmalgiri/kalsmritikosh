@@ -14,7 +14,11 @@
 //
 
 import SwiftUI
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import OSLog
 import CryptoKit
 

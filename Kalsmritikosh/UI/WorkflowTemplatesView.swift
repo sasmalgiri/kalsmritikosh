@@ -11,7 +11,11 @@
 //
 
 import SwiftUI
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import UniformTypeIdentifiers
 import os
 
@@ -40,7 +44,7 @@ struct WorkflowTemplatesView: View {
                 Label("Templates — ways of working", systemImage: "list.bullet.rectangle").font(.headline)
                 Spacer()
                 Button("Import…") { importFile() }.caseMapControlHelp("Import a template…")
-                Button("Help") { SurfaceOpener.openHelp("task-workflow-templates") }.buttonStyle(.link)
+                Button("Help") { SurfaceOpener.openHelp("task-workflow-templates") }.buttonStyle(.platformLink)
                 Button("Close") { close() }.keyboardShortcut(.cancelAction)
             }
             .padding(12)

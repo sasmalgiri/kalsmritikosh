@@ -16,7 +16,11 @@
 //
 
 import Foundation
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import PDFKit
 import CryptoKit
 import os
@@ -56,12 +60,12 @@ nonisolated enum ScanRescue {
                 guard let page = doc.page(at: i) else { continue }
                 let bounds = page.bounds(for: .mediaBox)
                 let scale = min(maxPixels / max(bounds.width, bounds.height), 4)
-                let image = page.thumbnail(of: NSSize(width: bounds.width * scale, height: bounds.height * scale), for: .mediaBox)
+                let image = page.thumbnail(of: CGSize(width: bounds.width * scale, height: bounds.height * scale), for: .mediaBox)
                 if let jpeg = jpeg(image) { out.append(OutboundImage(mediaType: "image/jpeg", data: jpeg, label: "page \(i + 1)")) }
             }
             return (out, doc.pageCount, digest)
         }
-        guard let image = NSImage(data: bytes), let jpeg = jpeg(image, fit: maxPixels) else {
+        guard let image = PlatformImage(data: bytes), let jpeg = jpeg(image, fit: maxPixels) else {
             throw RescueError.notReadable(url.lastPathComponent)
         }
         return ([OutboundImage(mediaType: "image/jpeg", data: jpeg, label: "page 1")], 1, digest)
@@ -77,12 +81,12 @@ nonisolated enum ScanRescue {
                 guard let page = doc.page(at: n - 1) else { continue }
                 let bounds = page.bounds(for: .mediaBox)
                 let scale = min(maxPixels / max(bounds.width, bounds.height), 4)
-                let image = page.thumbnail(of: NSSize(width: bounds.width * scale, height: bounds.height * scale), for: .mediaBox)
+                let image = page.thumbnail(of: CGSize(width: bounds.width * scale, height: bounds.height * scale), for: .mediaBox)
                 if let jpeg = jpeg(image) { out.append((n, OutboundImage(mediaType: "image/jpeg", data: jpeg, label: "page \(n)"), sha256(jpeg))) }
             }
             return out
         }
-        guard pages.contains(1), let image = NSImage(data: bytes), let jpeg = jpeg(image, fit: maxPixels) else { return [] }
+        guard pages.contains(1), let image = PlatformImage(data: bytes), let jpeg = jpeg(image, fit: maxPixels) else { return [] }
         return [(1, OutboundImage(mediaType: "image/jpeg", data: jpeg, label: "page 1"), sha256(jpeg))]
     }
 
@@ -118,7 +122,7 @@ nonisolated enum ScanRescue {
 
     /// How many pages a file has (an image is one page), from its bytes.
     static func pageCount(bytes: Data, isPDF: Bool) -> Int {
-        isPDF ? (PDFDocument(data: bytes)?.pageCount ?? 0) : (NSImage(data: bytes) == nil ? 0 : 1)
+        isPDF ? (PDFDocument(data: bytes)?.pageCount ?? 0) : (PlatformImage(data: bytes) == nil ? 0 : 1)
     }
 
     /// What one rescue run produced: each returned page's text, the counts kept apart, and the pages a failed request
@@ -175,8 +179,8 @@ nonisolated enum ScanRescue {
         return head + body + "\n"
     }
 
-    static func jpeg(_ image: NSImage, fit: CGFloat? = nil) -> Data? {
-        guard var cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
+    static func jpeg(_ image: PlatformImage, fit: CGFloat? = nil) -> Data? {
+        guard var cg = image.platformCGImage else { return nil }
         if let fit, CGFloat(max(cg.width, cg.height)) > fit {
             let s = fit / CGFloat(max(cg.width, cg.height))
             let w = Int(CGFloat(cg.width) * s), h = Int(CGFloat(cg.height) * s)
@@ -187,7 +191,7 @@ nonisolated enum ScanRescue {
             guard let scaled = ctx.makeImage() else { return nil }
             cg = scaled
         }
-        return NSBitmapImageRep(cgImage: cg).representation(using: .jpeg, properties: [.compressionFactor: 0.85])
+        return PlatformImageCodec.jpeg(cg, quality: 0.85)
     }
 
     /// The transcription document's text: a header that says exactly what it is, then the pages.

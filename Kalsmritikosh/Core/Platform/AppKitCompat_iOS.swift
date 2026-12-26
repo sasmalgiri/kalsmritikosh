@@ -1,0 +1,239 @@
+//
+//  AppKitCompat_iOS.swift
+//  Kalsmritikosh
+//
+//  One universal app (owner 2026-12-26): on iPhone and iPad only, iOS stand-ins for the few AppKit names the shared
+//  code uses, so the Mac code stays exactly as it is. Nothing here is compiled on the Mac.
+//
+//  Where iOS has no equivalent (reveal in Finder, a blocking open/save panel, launching another app) the stand-in
+//  logs "iOS-PORT" and does nothing; each such place is listed in docs/ios-universal/PLAN.md and gets its iOS screen
+//  (document picker, share sheet) in phases P3/P6.
+//
+
+#if !os(macOS)
+import SwiftUI
+import UIKit
+import UniformTypeIdentifiers
+import os
+
+// MARK: - Geometry and drawing types
+
+public typealias NSRect = CGRect
+public typealias NSSize = CGSize
+public typealias NSPoint = CGPoint
+public typealias NSFont = UIFont
+public typealias NSColor = UIColor
+public typealias NSImage = UIImage
+public typealias NSView = UIView
+
+private let compatLog = Logger(subsystem: "ecosanskritiinnovation.Kalsmritikosh", category: "ios-port")
+
+// MARK: - Hosting a platform view in SwiftUI
+
+/// The Mac's `NSViewRepresentable`, bridged to UIKit's representable on iOS: a wrapper written with
+/// `makeNSView`/`updateNSView` hosts the same view type (for example `PDFView`, which is a UIView on iOS) unchanged.
+protocol NSViewRepresentable: UIViewRepresentable where UIViewType == NSViewType {
+    associatedtype NSViewType: UIView
+    @MainActor func makeNSView(context: Context) -> NSViewType
+    @MainActor func updateNSView(_ nsView: NSViewType, context: Context)
+}
+
+extension NSViewRepresentable {
+    func makeUIView(context: Context) -> NSViewType { makeNSView(context: context) }
+    func updateUIView(_ uiView: NSViewType, context: Context) { updateNSView(uiView, context: context) }
+}
+
+// MARK: - Colours with Mac-only names
+
+extension UIColor {
+    static var labelColor: UIColor { .label }
+    static var secondaryLabelColor: UIColor { .secondaryLabel }
+    static var windowBackgroundColor: UIColor { .systemBackground }
+    static var controlBackgroundColor: UIColor { .secondarySystemBackground }
+}
+
+extension Color {
+    /// The Mac's `Color(nsColor:)`; on iOS the colour is a UIColor.
+    init(nsColor: UIColor) { self.init(uiColor: nsColor) }
+}
+
+extension Image {
+    /// The Mac's `Image(nsImage:)`; on iOS the image is a UIImage.
+    init(nsImage: UIImage) { self.init(uiImage: nsImage) }
+}
+
+// MARK: - Clipboard
+
+/// The general pasteboard, with the calls the shared code makes.
+public final class NSPasteboard: @unchecked Sendable {
+    public struct PasteboardType: Hashable, Sendable {
+        public let rawValue: String
+        public init(_ rawValue: String) { self.rawValue = rawValue }
+        public static let string = PasteboardType("public.utf8-plain-text")
+    }
+
+    public static let general = NSPasteboard()
+
+    @discardableResult public func clearContents() -> Int {
+        UIPasteboard.general.items = []
+        return 0
+    }
+
+    @discardableResult public func setString(_ string: String, forType type: PasteboardType) -> Bool {
+        UIPasteboard.general.string = string
+        return true
+    }
+
+    public func string(forType type: PasteboardType) -> String? {
+        UIPasteboard.general.string
+    }
+
+    /// A secret (a recovery key, a passphrase): kept on this device only (not Universal Clipboard) and cleared after
+    /// two minutes — the closest iOS match to the Mac's current-host, concealed and transient copy.
+    public func copySecret(_ secret: String) {
+        UIPasteboard.general.setItems([[UTType.utf8PlainText.identifier: secret]],
+                                      options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)])
+    }
+}
+
+extension UIImage {
+    /// The Mac's `NSImage.isValid`: the image has a bitmap to draw.
+    var isValid: Bool { cgImage != nil || ciImage != nil }
+}
+
+// MARK: - Opening links and files
+
+/// The Mac's workspace, reduced to what iOS can do: open a web or app link. Revealing a file in Finder or opening it
+/// with another app has no iOS counterpart here (a share sheet replaces it in P6).
+public final class NSWorkspace: @unchecked Sendable {
+    public static let shared = NSWorkspace()
+
+    @discardableResult public func open(_ url: URL) -> Bool {
+        guard !url.isFileURL else {
+            compatLog.notice("iOS-PORT: open(file) has no iOS counterpart yet")
+            return false
+        }
+        Task { @MainActor in await UIApplication.shared.open(url) }
+        return true
+    }
+
+    public func activateFileViewerSelecting(_ urls: [URL]) {
+        compatLog.notice("iOS-PORT: reveal in Finder has no iOS counterpart (\(urls.count) item(s))")
+    }
+}
+
+// MARK: - Open and save panels, alerts (no blocking modal on iOS)
+
+/// The result of a Mac modal panel or alert.
+public struct NSModalResponse: Equatable, Sendable {
+    let raw: Int
+    public static let OK = NSModalResponse(raw: 1)
+    public static let cancel = NSModalResponse(raw: 0)
+    public static let abort = NSModalResponse(raw: -1001)
+    public static let alertFirstButtonReturn = NSModalResponse(raw: 1000)
+    public static let alertSecondButtonReturn = NSModalResponse(raw: 1001)
+    public static let alertThirdButtonReturn = NSModalResponse(raw: 1002)
+}
+
+/// The Mac's save panel. iOS cannot block on a panel: `runModal()` reports "cancelled" and nothing is written
+/// (iOS-PORT — each export gets the iOS share sheet or document exporter in P6).
+public class NSSavePanel {
+    public var url: URL?
+    public var nameFieldStringValue = ""
+    public var canCreateDirectories = false
+    public var prompt = ""
+    public var message = ""
+    public var title = ""
+    public var allowedContentTypes: [UTType] = []
+    public var directoryURL: URL?
+    public var treatsFilePackagesAsDirectories = false
+    public var isExtensionHidden = false
+    public init() {}
+
+    @MainActor public func runModal() -> NSModalResponse {
+        compatLog.notice("iOS-PORT: \(String(describing: type(of: self)), privacy: .public) has no iOS screen yet — cancelled")
+        return .cancel
+    }
+}
+
+/// The Mac's open panel; see `NSSavePanel`.
+public final class NSOpenPanel: NSSavePanel {
+    public var urls: [URL] = []
+    public var canChooseDirectories = false
+    public var canChooseFiles = true
+    public var allowsMultipleSelection = false
+}
+
+/// The Mac's alert. iOS cannot block on an alert: `runModal()` reports that no button was pressed, so nothing is
+/// confirmed on the person's behalf (iOS-PORT — each becomes a SwiftUI alert in P6).
+public final class NSAlert {
+    public enum Style: Sendable { case warning, informational, critical }
+    public var messageText = ""
+    public var informativeText = ""
+    public var alertStyle: Style = .warning
+    public var accessoryView: UIView?
+    public var window: UIWindow? { nil }
+    private var buttons: [String] = []
+    public init() {}
+
+    @discardableResult public func addButton(withTitle title: String) -> UIButton {
+        buttons.append(title)
+        return UIButton(type: .system)
+    }
+
+    @MainActor public func runModal() -> NSModalResponse {
+        compatLog.notice("iOS-PORT: alert \"\(self.messageText, privacy: .public)\" has no iOS screen yet — nothing confirmed")
+        return .abort
+    }
+}
+
+// MARK: - Control styles that exist only on the Mac
+
+extension PrimitiveButtonStyle where Self == BorderlessButtonStyle {
+    /// The Mac's link button; borderless on iOS.
+    static var platformLink: BorderlessButtonStyle { .borderless }
+}
+
+extension ToggleStyle where Self == SwitchToggleStyle {
+    /// The Mac's checkbox; a switch on iOS.
+    static var platformCheckbox: SwitchToggleStyle { .switch }
+}
+
+extension PickerStyle where Self == InlinePickerStyle {
+    /// The Mac's radio group; an inline list on iOS.
+    static var platformRadioGroup: InlinePickerStyle { .inline }
+}
+
+// MARK: - Split view
+
+/// The Mac's resizable side-by-side split; a plain side-by-side stack on iOS.
+struct HSplitView<Content: View>: View {
+    private let content: Content
+    init(@ViewBuilder content: () -> Content) { self.content = content() }
+    var body: some View { HStack(spacing: 0) { content } }
+}
+
+/// The Mac's resizable top-and-bottom split; a plain stack on iOS.
+struct VSplitView<Content: View>: View {
+    private let content: Content
+    init(@ViewBuilder content: () -> Content) { self.content = content() }
+    var body: some View { VStack(spacing: 0) { content } }
+}
+#endif
+
+#if os(macOS)
+import SwiftUI
+
+// The same names on the Mac resolve to the Mac's own styles, unchanged.
+extension PrimitiveButtonStyle where Self == LinkButtonStyle {
+    static var platformLink: LinkButtonStyle { .link }
+}
+
+extension ToggleStyle where Self == CheckboxToggleStyle {
+    static var platformCheckbox: CheckboxToggleStyle { .checkbox }
+}
+
+extension PickerStyle where Self == RadioGroupPickerStyle {
+    static var platformRadioGroup: RadioGroupPickerStyle { .radioGroup }
+}
+#endif

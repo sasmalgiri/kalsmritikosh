@@ -23,6 +23,9 @@ nonisolated enum NoNetworkAttestation {
         var mainAppCannotConnect: Bool { readable && sandboxed && !client && !server }
 
         var summary: String {
+            #if !os(macOS)
+            if !readable { return "On iPhone and iPad an app's signature does not record network permission, so this check applies to the Mac app only." }
+            #endif
             if !readable { return "Could not read this app's signed entitlements, so its offline status cannot be shown here." }
             if mainAppCannotConnect {
                 return ConnectivityMode.onlineAvailableInThisBuild
@@ -34,6 +37,10 @@ nonisolated enum NoNetworkAttestation {
     }
 
     static func verdict() -> Verdict {
+        #if !os(macOS)
+        // iOS has no API to read an app's own signed entitlements; the check below is the Mac's.
+        return Verdict(readable: false, sandboxed: true, client: false, server: false)
+        #else
         var code: SecCode?
         var staticCode: SecStaticCode?
         var info: CFDictionary?
@@ -48,5 +55,6 @@ nonisolated enum NoNetworkAttestation {
                        sandboxed: ents["com.apple.security.app-sandbox"] as? Bool == true,
                        client: ents["com.apple.security.network.client"] as? Bool == true,
                        server: ents["com.apple.security.network.server"] as? Bool == true)
+        #endif
     }
 }

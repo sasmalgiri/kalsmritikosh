@@ -899,7 +899,7 @@ struct CaseContradictionsSection: View {
                 } label: {
                     Label(model.names[object].map { "Open source — \($0)" } ?? "Open source", systemImage: "doc.text.magnifyingglass").font(.caption)
                 }
-                .buttonStyle(.link)
+                .buttonStyle(.platformLink)
                 .accessibilityIdentifier("case.contradictions.open")
             }
         }

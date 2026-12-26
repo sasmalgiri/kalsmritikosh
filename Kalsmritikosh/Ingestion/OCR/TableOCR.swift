@@ -36,6 +36,8 @@ import Vision
 #endif
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 import CoreGraphics
 import OSLog
@@ -79,7 +81,7 @@ public actor TableOCR {
     public func extract(at url: URL) async -> TableExtractionResult {
         #if canImport(Vision) && canImport(AppKit)
         guard let image = NSImage(contentsOf: url),
-              let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+              let cg = image.platformCGImage
         else { return .init(rows: [], columnCount: 0, confidence: 0, deskewApplied: 0) }
         return extract(cgImage: cg)
         #else

@@ -522,7 +522,7 @@ struct WorkplaceSliceEditor: View {
             HStack {
                 ForEach(Array(record.allegations.enumerated()), id: \.element.id) { n, a in
                     Toggle(String(n + 1), isOn: Binding(get: { witnessFor.contains(a.id) }, set: { on in if on { witnessFor.insert(a.id) } else { witnessFor.remove(a.id) } }))   // l10n-exempt: an allegation's number
-                        .toggleStyle(.checkbox).font(.caption)
+                        .toggleStyle(.platformCheckbox).font(.caption)
                 }
                 Button(CaseContextText.text("slice.ui.add", "Add")) {
                     let ids = record.allegations.map(\.id).filter { witnessFor.contains($0) }
@@ -702,7 +702,7 @@ struct ForensicSliceEditor: View {
                         Toggle(CaseContextText.text("slice.ui.fa.pairing", "Pairing expected"), isOn: Binding(
                             get: { record.expectsPairing.contains(l.id) },
                             set: { if $0 { record.expectsPairing.insert(l.id) } else { record.expectsPairing.remove(l.id) } }))
-                            .labelsHidden().toggleStyle(.checkbox)
+                            .labelsHidden().toggleStyle(.platformCheckbox)
                         Text(ForensicScheduleRecord.inclusionCell(record.status(of: l))).font(.caption).foregroundStyle(.secondary).lineLimit(3)
                     }
                     .font(.callout)
@@ -1611,7 +1611,7 @@ struct GenealogySliceEditor: View {
                     Text(outstandingLine(o))
                         .font(.caption)
                 }
-                .toggleStyle(.checkbox)
+                .toggleStyle(.platformCheckbox)
             }
             HStack {
                 Picker(CaseContextText.text("slice.ui.gen.raisedFrom", "Raised from"), selection: $linkKind) {
@@ -1772,7 +1772,7 @@ struct DisputeSliceEditor: View {
                 })) {
                     Text(verbatim: "\(d.name) — \(d.member)").font(.caption)   // l10n-exempt: the person's own entries
                 }
-                .toggleStyle(.checkbox)
+                .toggleStyle(.platformCheckbox)
             }
             Text(CaseContextText.text("slice.ui.ind.packetNote", "Only the ticked papers go into a packet you share; the household's other records stay out."))
                 .font(.caption).foregroundStyle(.secondary)

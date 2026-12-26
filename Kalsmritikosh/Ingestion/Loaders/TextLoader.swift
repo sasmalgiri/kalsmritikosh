@@ -9,6 +9,8 @@
 import Foundation
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 
 public nonisolated struct TextLoader: Ingestor {

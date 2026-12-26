@@ -16,8 +16,10 @@
 import SwiftUI
 #if canImport(AppKit)
 import AppKit
-import os
+#else
+import UIKit
 #endif
+import os
 
 public struct SourceProvenanceChainView: View {
     /// The exact version, when the caller has it; otherwise resolved from the block or `objectID` (the cited document).

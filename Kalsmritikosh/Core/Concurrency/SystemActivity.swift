@@ -15,8 +15,9 @@
 import Foundation
 
 #if os(macOS)
-import CoreGraphics
+
 #endif
+import CoreGraphics
 
 public enum SystemActivity {
     /// Seconds since the last user input event. 0 == active right now.

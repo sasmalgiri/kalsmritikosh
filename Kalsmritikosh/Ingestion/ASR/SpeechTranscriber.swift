@@ -212,7 +212,7 @@ public actor SpeechTranscriber: AudioTranscribing {
     public func transcribeSegments(audioAt url: URL) async throws -> [ASRSegment] {
         #if canImport(Speech)
         var newer: (@Sendable () async throws -> Recognition)?
-        if #available(macOS 26, *) { newer = { try await Self.analyzerSegments(url) } }
+        if #available(macOS 26, iOS 26, *) { newer = { try await Self.analyzerSegments(url) } }
         return try await Self.recognise(newer: newer, older: { try await Self.olderRecognition(url) })
         #else
         throw ASRError("Speech framework unavailable on this platform.")
@@ -293,7 +293,7 @@ public actor SpeechTranscriber: AudioTranscribing {
     /// language model is part of macOS and is installed by macOS if missing; the recording itself never leaves this Mac.
     /// D17 — the language is returned with the lines (recorded by `recognise` only once they exist); a language reservation
     /// the app no longer needs is released first when the app is at the limit (`SpeechLocaleReservations`).
-    @available(macOS 26, *)
+    @available(macOS 26, iOS 26, *)
     nonisolated static func analyzerSegments(_ url: URL) async throws -> Recognition {
         var chosen: (locale: Locale, known: Bool)?
         for c in languageCandidates() {
@@ -310,7 +310,7 @@ public actor SpeechTranscriber: AudioTranscribing {
         }
     }
 
-    @available(macOS 26, *)
+    @available(macOS 26, iOS 26, *)
     private nonisolated static func analyze(_ url: URL, locale: Locale) async throws -> [ASRSegment] {
         let module = Speech.SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [],
                                               attributeOptions: [.transcriptionConfidence])

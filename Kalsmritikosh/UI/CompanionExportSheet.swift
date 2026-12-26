@@ -52,7 +52,7 @@ struct CompanionExportSheet: View {
                     Text(CaseContextText.text("companion.export.case", "One case, for someone")).tag(Choice.casePackage)
                     Text(CaseContextText.text("companion.export.personal", "My whole library, for my own devices")).tag(Choice.personal)
                 }
-                .pickerStyle(.radioGroup)
+                .pickerStyle(.platformRadioGroup)
                 if choice == .personal {
                     Text(CaseContextText.text("companion.export.personalNote", "Everything in this library travels: every case, document and passage. Choose this only for your own iPhone or iPad — never to give to someone else."))
                         .font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
@@ -141,7 +141,7 @@ struct CompanionExportSheet: View {
                     Button(CaseContextText.text("companion.disclosure.markReceived", "Record as received")) { Task { await mark(.received, r) } }
                 }
             }
-            .buttonStyle(.link).font(.caption)
+            .buttonStyle(.platformLink).font(.caption)
         }
     }
 

@@ -27,7 +27,7 @@ struct CaseAddNoticeDetailsButton: View {
         Button { open.toggle() } label: {
             Label(CaseContextText.text("workspace.added.which", "Which files, and why…"), systemImage: "list.bullet.rectangle")
         }
-        .buttonStyle(.link).font(.callout).fixedSize()
+        .buttonStyle(.platformLink).font(.callout).fixedSize()
         .help(CaseContextText.text("workspace.added.which.help", "Lists each file not read, not taken in or already decided, with its reason."))
         .accessibilityIdentifier("case.output.notice.details")
         .popover(isPresented: $open, arrowEdge: .bottom) { CaseAddNoticeDetails(receipt: receipt, model: model).padding(14).frame(width: 460) }

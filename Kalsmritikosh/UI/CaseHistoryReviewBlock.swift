@@ -124,7 +124,7 @@ struct CaseHistoryReviewBlock: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text("\(f.assessment.label): \(f.text)").font(.caption)
                         if let t = traces[f.id] { Text("Original decision: \(t.originalDecision)").font(.caption2).foregroundStyle(.secondary) }
-                        else { Button("Trace to the original decision") { Task { await trace(f.id) } }.buttonStyle(.link).font(.caption2) }
+                        else { Button("Trace to the original decision") { Task { await trace(f.id) } }.buttonStyle(.platformLink).font(.caption2) }
                     }
                 }
                 HStack {

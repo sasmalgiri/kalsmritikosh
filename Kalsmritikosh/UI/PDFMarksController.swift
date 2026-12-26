@@ -9,7 +9,9 @@
 //
 
 #if canImport(PDFKit)
+#if os(macOS)
 import AppKit
+#endif
 import PDFKit
 import CryptoKit
 import os

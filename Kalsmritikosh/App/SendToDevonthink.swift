@@ -13,6 +13,8 @@ import Foundation
 import os
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 
 public enum SendToDevonthinkOutcome: Sendable, Equatable {

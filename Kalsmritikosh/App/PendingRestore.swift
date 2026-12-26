@@ -42,7 +42,7 @@ nonisolated enum PendingRestore {
         do {
             let (_, verdict) = try BackupService().inspect(backupFolder: backupFolder)
             guard verdict.ok else { return "This backup did not verify, so it was not scheduled for restore." }
-            let bookmark = try backupFolder.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil)
+            let bookmark = try backupFolder.bookmarkData(options: .securityScoped, includingResourceValuesForKeys: nil, relativeTo: nil)
             store.set(bookmark, forKey: bookmarkKey)
             return nil
         } catch {
@@ -59,7 +59,7 @@ nonisolated enum PendingRestore {
     static func performIfScheduled(databaseURL: URL, recoveryKey: LedgerKey?, nowEpoch: Double = Date().timeIntervalSince1970) async -> Outcome {
         guard let data = store.data(forKey: bookmarkKey) else { return .none }
         var stale = false
-        guard let folder = try? URL(resolvingBookmarkData: data, options: .withSecurityScope, relativeTo: nil, bookmarkDataIsStale: &stale) else {
+        guard let folder = try? URL(resolvingBookmarkData: data, options: .securityScoped, relativeTo: nil, bookmarkDataIsStale: &stale) else {
             cancel()
             return .failed("The backup chosen for restore could not be found (is its drive connected?). Your ledger was not changed.")
         }

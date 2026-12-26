@@ -181,8 +181,8 @@ struct PurchaseScreen: View {
 
             HStack(spacing: 18) {
                 Button("Restore purchases") { Task { await store.restore(); if store.entitlement.allowsPaidUse, presentedAsSheet { dismiss() } } }
-                    .buttonStyle(.link).disabled(store.busy)
-                Button("Manage subscription") { NSWorkspace.shared.open(PurchaseProducts.manageSubscriptionsURL) }.buttonStyle(.link)
+                    .buttonStyle(.platformLink).disabled(store.busy)
+                Button("Manage subscription") { NSWorkspace.shared.open(PurchaseProducts.manageSubscriptionsURL) }.buttonStyle(.platformLink)
                 Link("Terms", destination: PurchaseLinks.terms).font(.callout)
                 Link("Privacy", destination: PurchaseLinks.privacy).font(.callout)
             }
@@ -204,9 +204,9 @@ struct PurchaseScreen: View {
             .buttonStyle(.bordered).controlSize(.small)
             Text(footer).font(.caption2).foregroundStyle(.tertiary).multilineTextAlignment(.center).frame(maxWidth: 460)
             if presentedAsSheet {
-                Button("Not now") { dismiss() }.buttonStyle(.link).font(.caption)
+                Button("Not now") { dismiss() }.buttonStyle(.platformLink).font(.caption)
             } else {
-                Button("Look around first (read-only)") { leave() }.buttonStyle(.link).font(.caption)
+                Button("Look around first (read-only)") { leave() }.buttonStyle(.platformLink).font(.caption)
                     .help("Use the window without a plan: everything is readable; adding documents, running jobs and asking will offer the plans again.")
                     .accessibilityIdentifier("purchase.lookAround")
             }

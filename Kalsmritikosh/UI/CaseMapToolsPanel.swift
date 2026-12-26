@@ -211,7 +211,7 @@ struct CaseMapToolsPanel: View {
             HStack {
                 Label("Case tools", systemImage: "wrench.and.screwdriver").font(.headline)
                 Spacer()
-                Button("Help for this tool") { SurfaceOpener.openHelp(tool.helpTopic) }.buttonStyle(.link)
+                Button("Help for this tool") { SurfaceOpener.openHelp(tool.helpTopic) }.buttonStyle(.platformLink)
                 Button("Close") { close() }.keyboardShortcut(.cancelAction)
             }
             .padding(12)
@@ -306,7 +306,7 @@ struct CaseAutomationTool: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Picker("Mode", selection: $mode) { ForEach(CaseAutomationMode.allCases, id: \.self) { Text($0.label).tag($0) } }
-                .pickerStyle(.radioGroup)
+                .pickerStyle(.platformRadioGroup)
             HStack {
                 Button("Set automation mode") { Task { await setMode() } }.caseMapControlHelp("Set automation mode")
                 Text("Policy version \(version)").font(.caption).foregroundStyle(.secondary)
@@ -395,7 +395,7 @@ struct CaseAssistantTool: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Picker("Mode", selection: $policy.mode) { ForEach(CaseAIMode.allCases, id: \.self) { Text($0.label).tag($0) } }
-                .pickerStyle(.radioGroup)
+                .pickerStyle(.platformRadioGroup)
             Button("Set assistant mode") { Task { await setMode() } }.caseMapControlHelp("Set assistant mode")
             CaseToolStateView(state: state)
             HStack {

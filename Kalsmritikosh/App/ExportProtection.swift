@@ -8,7 +8,11 @@
 //
 
 import Foundation
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import os
 
 extension AppState {
@@ -39,11 +43,7 @@ struct ExportProtectionRefusal: Error, Equatable {
 
     /// Tell the person why nothing was written.
     @MainActor func present() {
-        let alert = NSAlert()
-        alert.messageText = "Not exported"
-        alert.informativeText = reason
-        alert.alertStyle = .warning
-        alert.runModal()
+        PlatformAlert.show(title: "Not exported", message: reason)
     }
 }
 

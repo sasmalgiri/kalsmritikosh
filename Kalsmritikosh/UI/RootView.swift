@@ -15,6 +15,8 @@ import TipKit
 #endif
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif
 import UniformTypeIdentifiers
 
@@ -1643,6 +1645,7 @@ struct BelowWindowToolbar: ViewModifier {
     }
 }
 
+#if os(macOS)
 private struct ToolbarOverlapReader: NSViewRepresentable {
     @Binding var overlap: CGFloat
     func makeNSView(context: Context) -> ReaderView {
@@ -1679,6 +1682,13 @@ private struct ToolbarOverlapReader: NSViewRepresentable {
         deinit { observers.forEach { NotificationCenter.default.removeObserver($0) } }
     }
 }
+#else
+/// iPhone and iPad have no window toolbar to measure: nothing overlaps.
+private struct ToolbarOverlapReader: View {
+    @Binding var overlap: CGFloat
+    var body: some View { Color.clear }
+}
+#endif
 
 // MARK: - Sidebar row
 
@@ -1975,6 +1985,7 @@ struct RecoveryKeyView: View {
 /// the screen it opens on: when this view joins a window whose frame exceeds the screen's visible
 /// frame, the frame is fitted to it (and re-checked when the screen changes). Nothing else about
 /// the window is touched; the person can still resize or zoom.
+#if os(macOS)
 struct WindowFrameClamp: NSViewRepresentable {
     func makeNSView(context: Context) -> ClampView { ClampView() }
     func updateNSView(_ nsView: ClampView, context: Context) {}
@@ -2045,3 +2056,9 @@ struct WindowFrameClamp: NSViewRepresentable {
         }
     }
 }
+#else
+/// iPhone and iPad windows always fit their screen: nothing to clamp.
+struct WindowFrameClamp: View {
+    var body: some View { Color.clear }
+}
+#endif

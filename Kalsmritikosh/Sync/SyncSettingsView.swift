@@ -8,7 +8,11 @@
 //
 
 import SwiftUI
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import os
 
 struct SyncSettingsSection: View {
@@ -41,7 +45,7 @@ struct SyncSettingsSection: View {
                 Text("Start syncing from this Mac").tag(AppState.SyncSetup.createNew)
                 Text("Join a sync folder another device made").tag(AppState.SyncSetup.joinExisting)
             }
-            .pickerStyle(.radioGroup).labelsHidden()
+            .pickerStyle(.platformRadioGroup).labelsHidden()
             HStack {
                 Button("Choose folder…") { choose() }
                 Text(folder?.path ?? "No folder chosen").font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)

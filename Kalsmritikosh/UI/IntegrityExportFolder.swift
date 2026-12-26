@@ -6,7 +6,11 @@
 //  so the certification files can sit beside the report in the sandbox), and the receipt line afterwards.
 //
 
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 
 @MainActor
 enum IntegrityExportFolder {

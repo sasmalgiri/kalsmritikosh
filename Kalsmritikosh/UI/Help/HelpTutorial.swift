@@ -22,7 +22,11 @@
 //
 
 import SwiftUI
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import os
 
 public nonisolated struct TutorialStep: Identifiable, Sendable, Equatable {
@@ -343,6 +347,9 @@ enum TutorialWindowRoom {
     private static var added: CGFloat = 0
 
     static func adjust(running: Bool, by extra: CGFloat) {
+        #if !os(macOS)
+        return   // iPhone and iPad windows are sized by the system
+        #else
         guard let window = NSApp.keyWindow ?? NSApp.mainWindow ?? NSApp.windows.first(where: { $0.isVisible && $0.canBecomeMain }),
               let screen = window.screen ?? NSScreen.main else {
             KalsmritikoshLog.app.error("Tutorial column: no window to widen")
@@ -363,5 +370,6 @@ enum TutorialWindowRoom {
         }
         window.setFrame(frame, display: true, animate: false)
         KalsmritikoshLog.app.info("Tutorial column: window width \(window.frame.width, privacy: .public) (running \(running, privacy: .public))")
+        #endif
     }
 }

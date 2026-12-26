@@ -15,7 +15,11 @@
 //
 
 import SwiftUI
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import UniformTypeIdentifiers
 import os
 
@@ -42,7 +46,11 @@ nonisolated struct DevonthinkPackage: Sendable {
 
     /// Finder tags on a stored file.
     static func finderTags(_ url: URL) -> [String] {
+        #if os(macOS)
         (try? url.resourceValues(forKeys: [.tagNamesKey]).tagNames) ?? []
+        #else
+        []   // iOS files have no Finder tags
+        #endif
     }
 
     /// Stored files on disk compared with the files the ledger holds (paths standardized).

@@ -68,7 +68,7 @@ extension CapabilitySpec {
     /// model server (e.g. Ollama on http://localhost:11434) can resolve
     /// when no on-device reasoning model is available — most notably on
     /// macOS 15.6 where FoundationModelsProvider's
-    /// `#available(macOS 26.0,*)` gate fails. The privacy ladder in
+    /// `#available(macOS 26.0, iOS 26.0,*)` gate fails. The privacy ladder in
     /// CapabilityRegistry.isPrivacyEligible still accepts
     /// `.onDevice` manifests under a `.localNetwork` spec, so
     /// FoundationModels continues to win on macOS 26+ where it is

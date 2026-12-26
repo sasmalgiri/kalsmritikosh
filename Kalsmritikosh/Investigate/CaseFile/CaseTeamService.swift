@@ -58,14 +58,14 @@ actor CaseTeamService {
 
     /// A bookmark that reopens the folder on a later launch (security-scoped in the sandbox; plain where that is refused).
     nonisolated static func bookmark(for url: URL) -> Data? {
-        if let d = try? url.bookmarkData(options: [.withSecurityScope], includingResourceValuesForKeys: nil, relativeTo: nil) { return d }
+        if let d = try? url.bookmarkData(options: [.securityScoped], includingResourceValuesForKeys: nil, relativeTo: nil) { return d }
         return try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil)
     }
 
     nonisolated static func resolve(_ bookmark: Data?) -> (url: URL, scoped: Bool)? {
         guard let bookmark else { return nil }
         var stale = false
-        if let u = try? URL(resolvingBookmarkData: bookmark, options: [.withSecurityScope], relativeTo: nil, bookmarkDataIsStale: &stale) {
+        if let u = try? URL(resolvingBookmarkData: bookmark, options: [.securityScoped], relativeTo: nil, bookmarkDataIsStale: &stale) {
             return (u, u.startAccessingSecurityScopedResource())
         }
         if let u = try? URL(resolvingBookmarkData: bookmark, options: [], relativeTo: nil, bookmarkDataIsStale: &stale) { return (u, false) }

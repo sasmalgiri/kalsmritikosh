@@ -12,8 +12,10 @@
 import SwiftUI
 #if canImport(AppKit)
 import AppKit
-import UniformTypeIdentifiers
+#else
+import UIKit
 #endif
+import UniformTypeIdentifiers
 
 @MainActor @Observable
 final class JobResultModel {
@@ -315,7 +317,7 @@ struct JobResultView: View {
             HStack(spacing: 10) {
                 TextField("Filter rows (title, detail, flags, fields)", text: $filterText).textFieldStyle(.roundedBorder).frame(maxWidth: 360)
                     .accessibilityIdentifier("result.filter")
-                Toggle("Unresolved only", isOn: $unresolvedOnly).toggleStyle(.checkbox)
+                Toggle("Unresolved only", isOn: $unresolvedOnly).toggleStyle(.platformCheckbox)
                     .help("Show only rows without a decision — your place in a long review.")
                     .accessibilityIdentifier("result.unresolvedOnly")
                 Spacer()
@@ -461,7 +463,7 @@ struct JobResultView: View {
                                 }
                             }
                         }
-                            .buttonStyle(.link).font(.caption2)
+                            .buttonStyle(.platformLink).font(.caption2)
                     }
                 }
             }

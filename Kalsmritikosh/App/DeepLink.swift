@@ -130,4 +130,6 @@ extension AppState {
 
 #if canImport(AppKit)
 import AppKit
+#else
+import UIKit
 #endif

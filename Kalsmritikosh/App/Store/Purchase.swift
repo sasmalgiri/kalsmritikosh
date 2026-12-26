@@ -33,7 +33,11 @@
 
 import Foundation
 import StoreKit
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import CryptoKit
 import Security
 import os
@@ -859,12 +863,14 @@ final class PurchaseCenter {
             }
         }
         // Waking from sleep and coming back to the app re-apply the clock and ask the store again.
-        let wake = NSWorkspace.shared.notificationCenter.notifications(named: NSWorkspace.didWakeNotification)
-        let active = NotificationCenter.default.notifications(named: NSApplication.didBecomeActiveNotification)
+        let active = NotificationCenter.default.notifications(named: PlatformLifecycle.didBecomeActive)
         watchers = [
-            Task { [weak self] in for await _ in wake { self?.reevaluate(); await self?.refresh() } },
             Task { [weak self] in for await _ in active { self?.reevaluate(); await self?.refresh() } },
         ]
+        #if os(macOS)
+        let wake = NSWorkspace.shared.notificationCenter.notifications(named: NSWorkspace.didWakeNotification)
+        watchers.append(Task { [weak self] in for await _ in wake { self?.reevaluate(); await self?.refresh() } })
+        #endif
         Task { await loadProducts(); await refresh(); await creditPendingTopUps() }
     }
 

@@ -290,7 +290,7 @@ public struct JournalistStudioView: View {
                     ForEach(Array(m.wrappedValue.claims.enumerated()), id: \.element.id) { i, c in
                         Toggle("\(i + 1). \(c.text)", isOn: Binding(get: { (r.claimIDs ?? []).contains(c.id) },
                                                                     set: { on in var v = r.claimIDs ?? []; v.removeAll { $0 == c.id }; if on { v.append(c.id) }; r.claimIDs = v }))
-                            .toggleStyle(.checkbox).font(.caption).lineLimit(1)
+                            .toggleStyle(.platformCheckbox).font(.caption).lineLimit(1)
                     }
                     HStack(spacing: 8) {
                         TextField("Deadline", text: $r.deadline).textFieldStyle(.roundedBorder).frame(width: 180)
