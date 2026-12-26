@@ -140,7 +140,7 @@ public struct ConvertView: View {
                 .symbolEffect(.bounce, value: dropTargeted)
             Text("Drop files here")
                 .font(.headline)
-            Text("or click **Add file(s)…** below")
+            Text("or click **Add files…** below")
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }
@@ -171,7 +171,7 @@ public struct ConvertView: View {
             Button {
                 importerPresented = true
             } label: {
-                Label("Add file(s)…", systemImage: "doc.badge.plus")
+                Label("Add files…", systemImage: "doc.badge.plus")
             }
             .buttonStyle(.pressable)
             .fileImporter(
@@ -396,7 +396,7 @@ public struct ConvertView: View {
             }
             outputData = data
             if let data {
-                output = "✅ \(outputFormat.rawValue) ready — \(pieces.count) record\(pieces.count == 1 ? "" : "s"), \(Self.humanBytes(data.count)).\nUse “Save as…” to write the file."
+                output = String(localized: "✅ \(outputFormat.rawValue) ready — records: \(pieces.count), \(Self.humanBytes(data.count)).\nUse “Save as…” to write the file.", bundle: L10n.bundle)
             } else {
                 output = "Couldn't build \(outputFormat.rawValue) output for these files."
             }
@@ -405,7 +405,7 @@ public struct ConvertView: View {
             output = format(pieces: pieces, failures: failed, as: outputFormat)
         }
 
-        var status = "Parsed \(pieces.count) record\(pieces.count == 1 ? "" : "s"), failed \(failed.count)"
+        var status = String(localized: "Records parsed: \(pieces.count), failed: \(failed.count)", bundle: L10n.bundle)
         if !contributingExperts.isEmpty {
             status += " · proofread (\(contributingExperts.sorted().joined(separator: "+")))"
         }
@@ -472,7 +472,9 @@ public struct ConvertView: View {
         case .html:
             var out = "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>Investigations Made Easy conversion</title>\n"
             out += "<style>body{font:14px -apple-system,system-ui,sans-serif;max-width:820px;margin:2rem auto;padding:0 1rem;color:#1c1c1e}"
-            out += "h2{border-bottom:1px solid #ddd;padding-bottom:.25rem} .meta{color:#8a8a8e;font-size:12px} pre{white-space:pre-wrap;word-wrap:break-word} .fail{color:#c0392b}</style>\n</head>\n<body>\n"
+            // Report theme (owner 2026-12-20) — each file's heading in the app's blue over a blue rule.
+            out += ReportTheme.css(zebra: false)
+            out += "h2{border-bottom:2px solid \(ReportTheme.primary.css);padding-bottom:.25rem} .meta{color:#8a8a8e;font-size:12px} pre{white-space:pre-wrap;word-wrap:break-word} .fail{color:#c0392b}</style>\n</head>\n<body>\n"
             for (url, ko) in pieces {
                 out += "<h2>\(Self.htmlEscape(url.lastPathComponent))</h2>\n"
                 out += "<div class=\"meta\">\(Self.htmlEscape(ko.sourceType.rawValue))</div>\n"
@@ -499,7 +501,7 @@ public struct ConvertView: View {
 
     /// RFC-4180 CSV row: quote every field, double internal quotes.
     private static func csvRow(_ fields: [String]) -> String {
-        fields.map { "\"" + $0.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+        fields.map { CSVFormulaGuard.csvField($0, alwaysQuote: true) }
             .joined(separator: ",") + "\n"
     }
 

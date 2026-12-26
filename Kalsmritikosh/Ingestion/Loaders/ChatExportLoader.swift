@@ -26,15 +26,18 @@
 
 import Foundation
 
-public struct ChatExportLoader: Ingestor {
+public nonisolated struct ChatExportLoader: Ingestor {
     public let supportedTypes: Set<SourceType> = [.chatExport]
 
     public nonisolated init() {}
 
     public func ingest(fileAt url: URL, type: SourceType) async throws -> KnowledgeObject {
         let data: Data
+        // Unified path IN-27 (owner 2026-11-22, round 2) — not tested yet: C-6 size cap.
+        try PlainTextSizeCap.check(url, kind: "chat export")
         do {
-            data = try Data(contentsOf: url)
+            // Speed PERF-24 (owner 2026-11-23) — not tested yet: a memory-mapped read (pages in on demand), not a heap copy.
+            data = try Data(contentsOf: url, options: .mappedIfSafe)
         } catch {
             throw IngestorError.unreadable(url, underlying: error)
         }
@@ -117,6 +120,13 @@ public struct ChatExportLoader: Ingestor {
     // MARK: - Regex shapes
 
     /// WhatsApp: `[3/14/25, 9:12:34 AM] Alice: body`
+    /// Make it easy R2 (owner 2026-12-06) — WhatsApp exported from an Android phone: no brackets, a dash before the sender
+    /// ("12/03/25, 09:12 - Alice: hello"; some locales write the date with dots).
+    nonisolated static let whatsappAndroidRegex: NSRegularExpression = {
+        let pattern = #"^(\d{1,2}[/.]\d{1,2}[/.]\d{2,4},\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:[AaPp]\.?\s?[Mm]\.?)?)\s+-\s+([^:]+?):\s*(.*)$"#
+        return (try? NSRegularExpression(pattern: pattern)) ?? NSRegularExpression()
+    }()
+
     nonisolated static let whatsappRegex: NSRegularExpression = {
         let pattern = #"^\[(\d{1,2}/\d{1,2}/\d{2,4},\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:[AaPp][Mm])?)\]\s*([^:]+?):\s*(.*)$"#
         // Patterns are compile-time literals; the fallback never triggers but

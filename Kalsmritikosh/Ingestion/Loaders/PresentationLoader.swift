@@ -3,14 +3,14 @@
 //  Kalsmritikosh
 //
 //  Real PPTX support via ZIPReader (slides under `ppt/slides/slide*.xml`).
-//  Legacy .ppt (binary OLE2) and Keynote `.key` packages stay as
-//  metadata-only stubs until a dedicated parser lands.
+//  Legacy .ppt (binary OLE2) by the lean scanner. Keynote is read by IWorkLoader (release list A2, 2026-12-21: the
+//  placeholder text this loader gave a .key — "native parsing pending" — was indexed as the document's text).
 //
 
 import Foundation
 
-public struct PresentationLoader: Ingestor {
-    public let supportedTypes: Set<SourceType> = [.pptx, .ppt, .keynote]
+public nonisolated struct PresentationLoader: Ingestor {
+    public let supportedTypes: Set<SourceType> = [.pptx, .ppt]
 
     public nonisolated init() {}
 
@@ -23,7 +23,8 @@ public struct PresentationLoader: Ingestor {
             // complex; the lean scanner over PowerPoint Document /
             // Pictures (skipped) / outline streams recovers slide
             // text and speaker notes.
-            let extraction = try LegacyOfficeScanner.extractText(at: url, kind: .ppt)
+            // Unified path IN-24 (owner 2026-11-22, round 2) — not tested yet: text atoms first, sweep as fallback.
+            let extraction = try await LegacyOfficeScanner.extractText(at: url, kind: .ppt)
             if extraction.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 throw IngestorError.empty(url)
             }
@@ -42,23 +43,6 @@ public struct PresentationLoader: Ingestor {
                     "runCount": AnyCodable(.int(Int64(extraction.runCount)))
                 ],
                 confidence: .medium
-            )
-        case .keynote:
-            // Apple Keynote ships as a bundle (.key directory or
-            // tar.gz) — different format entirely. Leave the stub
-            // until we wire a real Keynote parser.
-            let attrs = (try? FileManager.default.attributesOfItem(atPath: url.path)) ?? [:]
-            let size = (attrs[.size] as? Int64) ?? 0
-            return KnowledgeObject(
-                sourceFile: url,
-                sourceType: .keynote,
-                content: "Apple Keynote package; native parsing pending.",
-                metadata: [
-                    "filename": AnyCodable(.string(url.lastPathComponent)),
-                    "binarySize": AnyCodable(.int(size)),
-                    "loaderStub": AnyCodable(.string("keynote-package"))
-                ],
-                confidence: .low
             )
         default:
             throw IngestorError.unsupportedType(type)
@@ -118,7 +102,8 @@ public struct PresentationLoader: Ingestor {
                 "slideCount": AnyCodable(.int(Int64(slideNames.count))),
                 "slidesWithNotes": AnyCodable(.int(Int64(slidesWithNotes))),
                 "binarySize": AnyCodable(.int(size))
-            ]
+            ].merging(OfficeEmbeddedImages.stagedMetadata(zip: zip, entries: entries, mediaPrefix: "ppt/media/",
+                                                          parent: url.lastPathComponent)) { a, _ in a }   // D11 — the pictures inside
         )
     }
 

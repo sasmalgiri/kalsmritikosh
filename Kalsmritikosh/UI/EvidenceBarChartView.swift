@@ -28,7 +28,7 @@ public struct EvidenceBarChartView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title).font(.headline)
             if bars.isEmpty {
-                Text("No data.").font(.caption).foregroundStyle(.secondary)
+                Text("No data yet — add documents to the case to see the evidence counts.").font(.caption).foregroundStyle(.secondary)
             } else {
                 ForEach(bars) { bar in
                     HStack(spacing: 8) {

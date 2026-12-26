@@ -1,0 +1,114 @@
+AXStaticText|||Ask about “When was the Banalata Press of Serampore founded? Conflicting sources, 1891–1987”|
+AXButton||Open in Search||
+AXButton||Done||case.ask.done
+AXStaticText|||Ask|
+AXButton||Information about How answers work||info
+AXButton||History||
+AXButton||Reference shelf||
+AXButton||New||
+AXStaticText|||Answers are reconstructed from your documents and can contain mistakes — always check them against the cited sources.|
+AXImage||Sparkle||sparkles
+AXStaticText|||9:52 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||AI's conclusion: The three listed editions of Krishak Bandhu total 2,250 copies (500 + 750 + 1,000).  Checked statements: The catalogue extract lists the 1888 1st edition of Krishak Bandhu with a print run of 500 copies. The catalogue extract lists the 1892 2nd edition of Krishak Bandhu with a print run of 750 copies. The catalogue extract lists the 1897 3rd edition of Krishak Bandhu with a print run of 1000 copies.|
+AXStaticText|||AI's conclusion: The three listed editions of Krishak Bandhu total 2,250 copies (500 + 750 + 1,000).  Checked statements: The catalogue extract lists the 1888 1st edition of Krishak Bandhu with a print run of 500 copies. The catalogue extract lists the 1892 2nd edition of Krishak Bandhu with a print run of 750 copies. The catalogue extract lists the 1897 3rd edition of Krishak Bandhu with a print run of 1000 copies.|
+AXStaticText|||Confidence: strong · sources: 1|
+AXStaticText|||Evidence|ask.evidence
+AXStaticText|||• “Krishak Bandhu,Haricharan Bandyopadhyay,Bengali,1888,1st,500,Banalata Mudrayantra” — 05_catalogue_extract.csv • “Krishak Bandhu,Haricharan Bandyopadhyay,Bengali,1892,2nd,750,Banalata Mudrayantra” — 05_catalogue_extract.csv • “Krishak Bandhu,Haricharan Bandyopadhyay,Bengali,1897,3rd,1000,Banalata Press” — 05_catalogue_extract.csv  The app's arithmetic (exact, computed on this Mac): • 500 + 750 + 1,000 = 2,250  (Read by AI from the whole case — all 6 documents — every quote checked against its source.)|ask.evidence
+AXStaticText|||• “Krishak Bandhu,Haricharan Bandyopadhyay,Bengali,1888,1st,500,Banalata Mudrayantra” — 05_catalogue_extract.csv • “Krishak Bandhu,Haricharan Bandyopadhyay,Bengali,1892,2nd,750,Banalata Mudrayantra” — 05_catalogue_extract.csv • “Krishak Bandhu,Haricharan Bandyopadhyay,Bengali,1897,3rd,1000,Banalata Press” — 05_catalogue_extract.csv  The app's arithmetic (exact, computed on this Mac): • 500 + 750 + 1,000 = 2,250  (Read by AI from the whole case — all 6 documents — every quote checked against its source.)|
+AXScrollArea||||ask.evidence
+AXButton||Source 1: 05_catalogue_extract.csv. Opens at the quoted passage.||
+AXStaticText|||Confidence: strong · Evidence: passages 3, files 1 · Conflicts: 0|ask.evidence
+AXStaticText|||Confidence: strong · Evidence: passages 3, files 1 · Conflicts: 0|
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||1 document cited · 1 distinct origin after copies, 1 document cited., Everything here comes from one origin, so nothing repeats it independently. Treat it as a lead., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXStaticText|||Searched 7 other passages in 6 sources: none contradict this answer|ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXGroup||||ask.answerCheck
+AXImage||Verified||checkmark.seal
+AXStaticText|||Second AI check: an independent second reading agrees. Both readings give the same dates and amounts.|
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What else do the documents say about Bengali?||ask.followUps
+AXButton||Who at Language is involved, and how?||ask.followUps
+AXButton||Show the timeline of these events||ask.followUps
+AXStaticText|||Is the Banalata Printing Works of Dacca the same press?|
+AXStaticText|||Is the Banalata Printing Works of Dacca the same press?|
+AXStaticText|||9:53 PM|
+AXImage||Sparkle||sparkles
+AXStaticText|||9:53 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||(The AI's conclusion is not shown: the number 1887 in it is not in any checked quote or the app's arithmetic.)  The Dacca press was established in 1924 by Nirode Chandra Basu at Patuatuli, Dacca. The gazetteer note states that the Dacca press is not connected with any press of the same name in West Bengal.|
+AXStaticText|||(The AI's conclusion is not shown: the number 1887 in it is not in any checked quote or the app's arithmetic.)  The Dacca press was established in 1924 by Nirode Chandra Basu at Patuatuli, Dacca. The gazetteer note states that the Dacca press is not connected with any press of the same name in West Bengal.|
+AXStaticText|||Confidence: strong · sources: 1|
+AXStaticText|||Evidence|ask.evidence
+AXStaticText|||• “Banalata Printing Works, Dacca. Established 1924 by Nirode Chandra Basu at Patuatuli.” — 06_dacca_gazetteer_note.txt • “Not connected with any press of the same name in West Bengal.” — 06_dacca_gazetteer_note.txt  (Read by AI from the whole case — all 6 documents — every quote checked against its source.) 2 statements the AI proposed did not check out and are not shown.|ask.evidence
+AXStaticText|||• “Banalata Printing Works, Dacca. Established 1924 by Nirode Chandra Basu at Patuatuli.” — 06_dacca_gazetteer_note.txt • “Not connected with any press of the same name in West Bengal.” — 06_dacca_gazetteer_note.txt  (Read by AI from the whole case — all 6 documents — every quote checked against its source.) 2 statements the AI proposed did not check out and are not shown.|
+AXScrollArea||||ask.evidence
+AXButton||Source 1: 06_dacca_gazetteer_note.txt. Opens at the quoted passage.||
+AXStaticText|||Confidence: strong · Evidence: passages 2, files 1 · Conflicts: 0|ask.evidence
+AXStaticText|||Confidence: strong · Evidence: passages 2, files 1 · Conflicts: 0|
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||1 document cited · 1 distinct origin after copies, 1 document cited., Everything here comes from one origin, so nothing repeats it independently. Treat it as a lead., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXStaticText|||2 passages may contradict this answer — check them|ask.evidence
+AXStaticText|||“Extract — East Bengal gazetteer notes (typescript, 1931)”|ask.evidence
+AXStaticText|||“Extract — East Bengal gazetteer notes (typescript, 1931)”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“Research notebook — Banalata Press project”|ask.evidence
+AXStaticText|||“Research notebook — Banalata Press project”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXGroup||||ask.answerCheck
+AXImage||Verified||checkmark.seal
+AXStaticText|||Second AI check: an independent second reading agrees. Both readings give the same dates and amounts.|
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What else do the documents say about Nirode Chandra Basu?||ask.followUps
+AXButton||What else do the documents say about Purba Barta?||ask.followUps
+AXButton||Show the timeline of these events||ask.followUps
+AXStaticText|||When did Haricharan Bandyopadhyay die, and who owned the press after him?|
+AXStaticText|||When did Haricharan Bandyopadhyay die, and who owned the press after him?|
+AXStaticText|||9:54 PM|
+AXImage||Sparkle||sparkles
+AXStaticText|||9:54 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 3|
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 3|
+AXImage||Answer status: Not found||questionmark.circle
+AXStaticText|||Answer status: Not found|
+AXStaticText|||Evidence|ask.evidence
+AXScrollArea||||ask.evidence
+AXButton||Source 1: 04_research_notebook.md. Opens at the quoted passage.||
+AXButton||Source 2: 02_scan_press_declaration_1891.pdf, p. 1. Opens at the quoted passage.||
+AXButton||Source 3: 01_directory_1899_transcription.txt. Opens at the quoted passage.||
+AXImage||Question Mark In A Circle||ask.evidence
+AXStaticText|||Not found|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 5, files 3 · Conflicts: 0|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 5, files 3 · Conflicts: 0|
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||3 documents cited · 3 distinct origins after copies, 3 documents cited., Distinct origins are not proven independent: separate documents can still repeat one original account., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||When did Haricharan Bandyopadhyay die, and who owned the pre?||ask.followUps
+AXButton||What else do the documents say about Sen?||ask.followUps
+AXButton||What else do the documents say about Banerjee?||ask.followUps
+AXButton||Show the timeline of these events||ask.followUps
+AXScrollBar|||0.9448250550526058|
+AXValueIndicator|||0.9448250550526058|
+AXTextField||||ask.question|Ask about this project — for example: What sample size does each study report?
+AXButton||Attach files||
+AXButton||Bookmark||
+AXButton||Investigate question||
+AXButton||Send question||arrow.up

@@ -1,0 +1,12 @@
+{
+ "_meta": {
+  "state": "needs_review",
+  "source": "machine draft (Claude), CS3 part A, 2026-12-10 — needs native professional review"
+ },
+ "NSDesktopFolderUsageDescription": "데스크탑에 보관한 파일을 비공개 지식 원장으로 가져오기 위해 필요합니다.",
+ "NSDocumentsFolderUsageDescription": "이메일, 문서, PDF 및 기타 파일을 비공개 지식 원장으로 가져오기 위해 필요합니다.",
+ "NSDownloadsFolderUsageDescription": "다운로드 폴더에 넣어 둔 파일을 가져오기 위해 필요합니다.",
+ "NSHumanReadableCopyright": "© 2026 Shrabani Sasmal. All rights reserved.",
+ "NSSpeechRecognitionUsageDescription": "Kalsmritikosh는 변환하거나 가져온 오디오 및 비디오를 기기에서 직접 받아쓰기하여 검색할 수 있게 합니다.",
+ "CFBundleName": "Investigations Made Easy"
+}

@@ -41,11 +41,16 @@ public nonisolated struct PersonaJobLaunchContext: Sendable {
     public let actor: String
     public let question: String?
     public let at: Date
+    /// CS2 — the professional context a NEW case is opened with (the intake job writes it with the case, in one
+    /// transaction). nil: the job's own profession, pre-filled from the person's preferences.
+    public let caseContext: CaseContextProposal?
 
     public nonisolated init(caseID: UUID? = nil, workspaceID: UUID? = nil, title: String? = nil,
-                            access: SensitiveAccessContext? = nil, actor: String, question: String? = nil, at: Date) {
+                            access: SensitiveAccessContext? = nil, actor: String, question: String? = nil, at: Date,
+                            caseContext: CaseContextProposal? = nil) {
         self.caseID = caseID; self.workspaceID = workspaceID; self.title = title
         self.access = access; self.actor = actor; self.question = question; self.at = at
+        self.caseContext = caseContext
     }
 }
 

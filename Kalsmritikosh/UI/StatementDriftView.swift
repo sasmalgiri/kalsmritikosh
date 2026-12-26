@@ -37,6 +37,12 @@ extension AppState {
 }
 
 struct StatementDriftView: View {
+    /// CS3d homonym — a person's account (their version of events), never a bank account.
+    static var title: String {
+        String(localized: "statementDrift.title", defaultValue: "How an account changed", bundle: L10n.bundle,
+               comment: "Title of the tool that lines up what one person said or wrote about a topic over time. \"Account\" = a person's account (version) of events, as in a statement — NOT a bank account.")
+    }
+
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
     @State private var person = ""
@@ -46,7 +52,7 @@ struct StatementDriftView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("How an account changed").font(.title3.bold())
+            Text(StatementDriftView.title).font(.title3.bold())
             Text("Everything your documents record a person saying or being described as saying about a topic, in date order. Changes are leads to read, not findings.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

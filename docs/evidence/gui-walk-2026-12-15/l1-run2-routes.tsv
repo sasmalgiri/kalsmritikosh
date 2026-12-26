@@ -1,0 +1,23 @@
+53	PASS	Case file report as PDF (L1, the case map's Export menu)	Case file - Was the supplier paid twice, and who approved it.pdf (52428 bytes)
+54	PASS	Case file report as Word	Case file - Was the supplier paid twice, and who approved it.docx (28816 bytes)
+42	PASS	Case map as PDF with its relationship table	Case map — Was the supplier paid twice, and who approved it.pdf (54725 bytes)
+43	PASS	Case map as PNG, then its table as CSV (second panel)	Case map — Was the supplier paid twice, and who approved it.png (197389 bytes) + Case map — Was the supplier paid twice, and who approved it — relationships.csv (22011 bytes)
+44	PASS	Relationship table CSV	Case map — Was the supplier paid twice, and who approved it — relationships.csv (22011 bytes)
+45	PASS	Copy the relationship table (clipboard)	21581 characters on the clipboard — Exported Case file - Was the supplier paid twice, and who approved it.docx (SHA-256 5e0d0309b801…), recorded. Coverage at export: Read: 9 · Partly read: 0 · Not read: 1 (1 reading failed).
+47	PASS	Case package (read-only HTML, whole case)	Case package — Was the supplier paid twice, and who approved it.html (53386 bytes)
+49	PASS	Money report	Money — Was the supplier paid twice, and who approved it.md (353 bytes)
+50	PASS	Review record	Review record — Was the supplier paid twice, and who approved it.md
+46	PASS	Print the relationship table → print preview → Save as PDF…	Case map — Was the supplier paid twice, and who approved it.pdf (22601 bytes) — Printed. Released and recorded.
+48	SKIP	Selected branch as a package	needs a map item selected on the canvas (no identifier per drawn item) — not driven automatically
+1	PASS	Case file report… (Markdown)	Case file - Was the supplier paid twice, and who approved it.md (7975 bytes)
+2	PASS	Case log… (CSV)	Case log - Was the supplier paid twice, and who approved it.csv (7280 bytes)
+3	PASS	Exhibit list… (CSV)	Exhibits - Was the supplier paid twice, and who approved it.csv (113 bytes)
+4	PASS	Custody report…	Custody - Was the supplier paid twice, and who approved it.md (18610 bytes)
+19	PASS	Outputs ▸ Export Timeline as CSV	Timeline.csv (340 bytes)
+19r	PASS	signed receipt for Timeline.csv (in the app's Export receipts folder, said in the status)	Exported 3 of 3 rows to Timeline.csv. macOS lets the app write only the file you chose, so its receipt is kept in the app's Export receipts folder (Timeline.csv 2026-12-14T18-29-10Z.receipt.json).
+19	PASS	Outputs ▸ Export Timeline as Word (.docx)	Timeline.docx (3388 bytes)
+19r	PASS	signed receipt for Timeline.docx (in the app's Export receipts folder, said in the status)	Exported 3 of 3 rows to Timeline.docx. macOS lets the app write only the file you chose, so its receipt is kept in the app's Export receipts folder (Timeline.docx 2026-12-14T18-29-34Z.receipt.json).
+19	PASS	Outputs ▸ Export Timeline as PDF	Timeline.pdf (16634 bytes)
+19r	PASS	signed receipt for Timeline.pdf (in the app's Export receipts folder, said in the status)	Exported 3 of 3 rows to Timeline.pdf. macOS lets the app write only the file you chose, so its receipt is kept in the app's Export receipts folder (Timeline.pdf 2026-12-14T18-29-59Z.receipt.json).
+19	PASS	Outputs ▸ Export People, organisations and other entities as CSV	Entities.csv (1458 bytes)
+19r	PASS	signed receipt for Entities.csv (in the app's Export receipts folder, said in the status)	Exported 27 of 27 rows to Entities.csv. macOS lets the app write only the file you chose, so its receipt is kept in the app's Export receipts folder (Entities.csv 2026-12-14T18-30-23Z.receipt.json).

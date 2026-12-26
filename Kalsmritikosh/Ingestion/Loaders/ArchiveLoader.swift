@@ -5,12 +5,16 @@
 //  ZIP archives are walked recursively: every entry is extracted to a
 //  per-archive temp directory and returned via `extractedURLs` so the
 //  IngestCoordinator can re-feed each one through the standard pipeline.
-//  RAR / 7Z remain metadata-only stubs (no Apple-bundled decoder).
+//  RAR (RAR4/RAR5) and 7z are listed through the macOS system libarchive
+//  (BSD licence, loaded at run time — see SystemArchiveReader); their members
+//  are expanded by ContainerProcessingCoordinator. Apple accepts this: it is a
+//  system library with its own decoder, no proprietary unRAR code.
 //
 
 import Foundation
+import OSLog
 
-public struct ArchiveLoader: Ingestor {
+public nonisolated struct ArchiveLoader: Ingestor {
     public let supportedTypes: Set<SourceType> = [.zip, .rar, .sevenZip]
 
     public nonisolated init() {}
@@ -19,6 +23,9 @@ public struct ArchiveLoader: Ingestor {
         switch type {
         case .zip:
             return try ingestZIP(at: url)
+        case .rar, .sevenZip:
+            // Unified path IN-24 (owner 2026-11-22, round 2) — not tested yet.
+            return systemArchiveManifest(at: url, type: type) ?? binaryStub(at: url, type: type)
         default:
             return binaryStub(at: url, type: type)
         }
@@ -49,6 +56,62 @@ public struct ArchiveLoader: Ingestor {
             ],
             confidence: .medium
         )
+    }
+
+    /// Unified path IN-24 (owner 2026-11-22, round 2) — not tested yet. Member list via the system libarchive.
+    private func systemArchiveManifest(at url: URL, type: SourceType) -> KnowledgeObject? {
+        let label = type == .rar ? "RAR" : "7z"
+        let attrs = (try? FileManager.default.attributesOfItem(atPath: url.path)) ?? [:]
+        let size = (attrs[.size] as? Int64) ?? 0
+        func manifest(_ content: String, loader: String, files: Int, encrypted: Int) -> KnowledgeObject {
+            KnowledgeObject(
+                sourceFile: url,
+                sourceType: type,
+                content: content,
+                metadata: [
+                    "filename": AnyCodable(.string(url.lastPathComponent)),
+                    "binarySize": AnyCodable(.int(size)),
+                    "loader": AnyCodable(.string(loader)),
+                    "entryCount": AnyCodable(.int(Int64(files))),
+                    "encryptedCount": AnyCodable(.int(Int64(encrypted)))
+                ],
+                confidence: .medium
+            )
+        }
+        // Housekeeping 2026-12-08 (owner audit: RAR coverage). A RAR5's own headers say which members are
+        // password-protected (the system library does not) and whether the list of files itself is encrypted.
+        let rar5 = type == .rar ? RAR5HeaderScanner.scan(url: url) : nil
+        if let rar5, rar5.headersEncrypted {
+            return manifest("RAR archive — \(RAR5HeaderScanner.protectedReason) (even its list of files is encrypted).",
+                            loader: "rar5-header-scan", files: 0, encrypted: 0)
+        }
+        let protectedPaths = rar5?.encryptedPaths ?? []
+        let members: [SystemArchiveMember]
+        do { members = try SystemArchiveReader.listMembers(url: url, limit: Self.maxEntries) } catch {
+            KalsmritikoshLog.ingestion.error("ArchiveLoader: archive not listed — \(String(describing: error), privacy: .public)")
+            let reason = (error as? SystemArchiveError)?.plainReason ?? "the archive could not be opened, not read"
+            // The RAR5 headers still name what is inside, so the list is kept with the reason.
+            if let rar5, !rar5.files.isEmpty {
+                let encrypted = rar5.files.filter(\.isEncrypted).count
+                let summary = rar5.files.prefix(80).map { e in
+                    "- \(e.path)" + (e.unpackedSize.map { " (\($0) bytes)" } ?? "")
+                        + (e.isEncrypted ? " [\(RAR5HeaderScanner.protectedReason)]" : "")
+                }.joined(separator: "\n")
+                return manifest("\(label) archive containing \(rar5.files.count) file(s) (from its headers); \(reason):\n\(summary)",
+                                loader: "rar5-header-scan", files: rar5.files.count, encrypted: encrypted)
+            }
+            return manifest("\(label) archive — \(reason).", loader: "system-libarchive-manifest", files: 0, encrypted: 0)
+        }
+        let files = members.filter { !$0.isDirectory }
+        func isProtected(_ m: SystemArchiveMember) -> Bool { m.isEncrypted || protectedPaths.contains(m.path) }
+        let encrypted = files.filter(isProtected).count
+        let summary = files.prefix(80).map { m in
+            "- \(m.path)" + (m.size.map { " (\($0) bytes)" } ?? "")
+                + (isProtected(m) ? " [\(RAR5HeaderScanner.protectedReason)]" : "")
+        }.joined(separator: "\n")
+        return manifest("\(label) archive containing \(files.count) file(s)"
+                            + (encrypted > 0 ? ", \(encrypted) \(RAR5HeaderScanner.protectedReason)" : "") + ":\n\(summary)",
+                        loader: "system-libarchive-manifest", files: files.count, encrypted: encrypted)
     }
 
     private func binaryStub(at url: URL, type: SourceType) -> KnowledgeObject {
@@ -102,6 +165,10 @@ public struct ArchiveLoader: Ingestor {
         guard entries.count <= maxEntries else {
             throw ArchiveSecurityError.tooManyEntries(entries.count)
         }
+        // S17 (PERF-08): the whole expansion must fit in the temporary folder before the first member is written.
+        // Deep dive 2026-11-14 batch 1 — the space is reserved while the members are written.
+        let scratch = try DiskSpaceCheck.reserveScratch(entries.reduce(Int64(0)) { $0 + Int64($1.uncompressedSize) }, for: "an archive's contents")
+        defer { scratch.release() }
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("kalsmritikosh-zip-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

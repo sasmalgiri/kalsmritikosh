@@ -1,0 +1,94 @@
+## Kalsmritikosh
+  Über „Investigations Made Easy“
+  Alle meine Daten löschen…
+  Dienste
+    Dienste-Einstellungen …
+  „Investigations Made Easy“ ausblenden
+  Andere ausblenden
+  Alle einblenden
+  „Investigations Made Easy“ beenden
+  Beenden und Fenster beibehalten
+## Ablage
+  Neues Fenster
+  Neuer Fall…
+  Ordner hinzufügen…
+  Alle Ordner lesen
+  Schließen
+  Alle schließen
+  Von Gerät importieren
+    Foto aufnehmen
+    Dokumente scannen
+    Zeichnung hinzufügen
+## Bearbeiten
+  Widerrufen
+  Wiederholen
+  Ausschneiden
+  Kopieren
+  Einsetzen
+  Löschen
+  Alles auswählen
+  Automatisch ausfüllen
+    Kontakt …
+    Passwörter …
+    Kreditkarte …
+  Diktat starten …
+  Emoji & Symbole
+## Darstellung
+  Vollbildmodus
+## Widersprüche
+  Next Contradiction
+  Previous Contradiction
+  Confirm Contradiction
+  Dismiss Contradiction
+  Defer Contradiction
+## Los
+  Frühere Antworten und ihre Beweismittel
+  Personen und Verbindungen
+  Bericht und Freigabe
+  Tabellen und Abbildungen
+## Fenster
+  Im Dock ablegen
+  Alle im Dock ablegen
+  Zoomen
+  Alle zoomen
+  Füllen
+  Zentriert
+  Bewegen & Skalieren
+    Hälften
+    Links
+    Rechts
+    Oben
+    Unten
+    Viertel
+    Oben links
+    Oben rechts
+    Unten links
+    Unten rechts
+    Anordnen
+    Links & Rechts
+    Links & Viertel
+    Rechts & Links
+    Rechts & Viertel
+    Oben & Unten
+    Oben & Viertel
+    Unten & Oben
+    Unten & Viertel
+    Viertel
+    Zur vorherigen Größe wechseln
+  Vollbildkachel
+  Alle nach vorne bringen
+  Aufräumen
+  Fenster aus Satz entfernen
+## Hilfe
+  Investigations Made Easy – Hilfe
+  Einstiegsleitfaden
+  Tutorial erneut abspielen (Beispielfall)
+  Fallkarten-Tutorial erneut abspielen
+  Smart-Map-Anleitung erneut abspielen
+  Tastaturkurzbefehle der Fallkarte
+  Einführung erneut abspielen
+  Abonnement, Testzeitraum und Kündigung
+  Abonnement verwalten (Apple Account)…
+  Support (datenschutzsichere Fehlerberichte)…
+  Datenschutzerklärung…
+windows: 0

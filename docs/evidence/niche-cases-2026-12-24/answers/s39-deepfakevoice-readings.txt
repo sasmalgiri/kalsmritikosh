@@ -1,0 +1,20 @@
+=== voice-forensics-review.mp4 · 0:00–5:00
+Why a person checks it:, • The recording's language was not known.
+[00:00] Here is the spectrogram of the call. [00:02] Notice there are no breath sounds between phrases at all, and above 4 kilohertz the harmonic smear in a way we see with newer evoke odours. [00:10] Our detector scores this recording at 0.94 synthetic, the prosody and the phrase that is exactly why match Mr. Achterberg's keynote at the Freight Futures summit in Manchester, November 2024, which is 41 minutes of clean public audio. [00:26] That is enough to train a clone. [00:29] Our conclusion is that the caller's voice was very probably synthetic, generated from that keynote.
+
+=== ceo-call-recording.m4a · 0:00–5:00
+Why a person checks it:, • A finding cites this reading., • The recording's language was not known.
+[00:00] Korea, it's Simon. [00:01] Can you talk? [00:02] I'm in the car in Zurich. [00:04] The signal keeps dropping so I'll be quick. [00:07] Yes, of course. [00:08] Is everything all right? [00:10] We are signing project Lantern today, the Porto acquisition. The sellers want a deposit in escrow before 3 o'clock, our time, or they walk to the other bibber, £486,500. [00:23] That's above my limit on my own. [00:25] Simon, Martin would normally co approve. [00:28] I know, and that is exactly why I'm calling you a not martin. [00:32] His brother in law sits on the other bidders board, so he is walled off from lantern until the announcement on Monday. [00:39] I will send you my approval by email. [00:41] That is your 2nd signature. [00:43] Okay, where does it go? [00:46] The escrow agent's details are in the email I sent you 20 minutes ago. [00:50] Their lawyer will ring you to confirm, and Priya, not a word to anyone. [00:55] The market announcement is price sensitive. [00:58] Understood. [00:59] I'll have it out before 3.
+
+=== caller-profile-screenshot.jpg · Page 1
+Why a person checks it:, • An AI's or a typed reading is always checked by a person.
+13:52 4G 61% < Contact info Simon Achterberg +44 7700 900417 About Travelling - calls only, no texts Media, links and docs: 0 No groups in common Messages and calls are end-to-end encrypted. Block Simon Achterberg Report Simon Achterberg
+
+=== nandakumar-call-notes.png · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+18/9 Lantern - deposit 486,500  escrow Kestane - ref LANTERN-02  lawyer Dr Rui Mota will ring  +351 21 555 0193  password for him: 'harbour'  out before 3pm!!  PN
+
+=== board-attendance-0918.pdf · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+HALVARD LOGISTICS PLC BOARD MEETING - ATTENDANCE REGISTER Date: 18 September 2025 Venue: 3 Wellington Place, Leeds, Boardroom 4 Start 13:30 Close 16:15 Secure session (agenda item 6, M&A): phones collected at the door 13:25, returned 16:15  
+

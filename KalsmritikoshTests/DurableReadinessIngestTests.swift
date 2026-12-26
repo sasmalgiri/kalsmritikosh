@@ -10,6 +10,8 @@
 
 import Foundation
 import Testing
+import PDFKit
+import AppKit
 @testable import Kalsmritikosh
 
 @Suite("USF-002.1 — durable readiness ingest", .serialized)
@@ -177,5 +179,43 @@ struct DurableReadinessIngestTests {
         #expect(snap.dimension(.textExtraction)?.state == .ready)
         #expect(snap.dimension(.indexing)?.state == .ready)
         #expect(snap.isSearchReady)
+    }
+
+    @Test("A file whose read failed is read again on the next ingest, not skipped as unchanged")
+    @MainActor func failedReadIsReadAgain() async throws {
+        let rig = try await makeRig()
+        let url = rig.dir.appendingPathComponent("blank-scan.pdf")
+        // A damaged PDF: the read fails. (A blank scan is no longer a failed read — its page is kept as "no text
+        // detected" for review, OCR pack 04, 2026-12-20 — so the retry rules are shown on a file that really fails.)
+        try Data("%PDF-1.4\n1 0 obj << /Type /Catalog >> broken".utf8).write(to: url)
+        let first = try await rig.coordinator.ingest(fileAt: url)
+        #expect(first.processingStatus == .failed)
+        // Same bytes again (Sources ▸ Read again, or the next folder pass): parsed again, not skipped.
+        let second = try await rig.coordinator.ingest(fileAt: url)
+        #expect(second.intakeOutcome == .unchanged)
+        #expect(second.processingStatus == .failed, "read again, not skipped: \(String(describing: second.processingStatus))")
+        // A file that was read successfully is still skipped when unchanged.
+        let ok = try write(rig, "matter.eml", email)
+        _ = try await rig.coordinator.ingest(fileAt: ok)
+        let again = try await rig.coordinator.ingest(fileAt: ok)
+        #expect(again.processingStatus == .unchanged)
+    }
+
+    @Test("N8: a folder pass re-reads a failed file a bounded number of times; Read again always tries")
+    @MainActor func passiveRereadIsBounded() async throws {
+        let rig = try await makeRig()
+        let url = rig.dir.appendingPathComponent("blank-scan-2.pdf")
+        // A damaged PDF: the read fails. (A blank scan is no longer a failed read — its page is kept as "no text
+        // detected" for review, OCR pack 04, 2026-12-20 — so the retry rules are shown on a file that really fails.)
+        try Data("%PDF-1.4\n1 0 obj << /Type /Catalog >> broken".utf8).write(to: url)
+        // The first read and the passive re-reads up to the limit each fail on their own.
+        for _ in 0..<IngestCoordinator.passiveRereadLimit {
+            #expect(try await rig.coordinator.ingest(fileAt: url).processingStatus == .failed)
+        }
+        // Past the limit, a folder pass leaves it as it is (unchanged, still listed as failed).
+        #expect(try await rig.coordinator.ingest(fileAt: url).processingStatus == .unchanged)
+        // Read again is explicit: it reads the file whatever the streak.
+        let again = try await IngestCoordinator.$explicitReread.withValue(true) { try await rig.coordinator.ingest(fileAt: url) }
+        #expect(again.processingStatus == .failed)
     }
 }

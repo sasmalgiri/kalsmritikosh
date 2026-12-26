@@ -4,6 +4,16 @@
     "Ask ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "${applicationName} fragen",
+              "Frage an ${applicationName} stellen",
+              "In ${applicationName} fragen"
+            ]
+          }
+        },
         "en" : {
           "stringSet" : {
             "state" : "new",
@@ -12,17 +22,191 @@
               "Ask ${applicationName} a question"
             ]
           }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "Preguntar a ${applicationName}",
+              "Hacer una pregunta a ${applicationName}",
+              "Consultar ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "Demander à ${applicationName}",
+              "Poser une question à ${applicationName}"
+            ]
+          }
+        },
+        "hi" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "${applicationName} से पूछें",
+              "${applicationName} से एक प्रश्न पूछें"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "Chiedi a ${applicationName}",
+              "Fai una domanda a ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "${applicationName}で質問",
+              "${applicationName}に質問する",
+              "${applicationName}に尋ねる"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "${applicationName}에 질문하기",
+              "${applicationName}에게 물어보기",
+              "${applicationName}에서 질문하기"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "Perguntar ao ${applicationName}",
+              "Fazer uma pergunta ao ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "向${applicationName}提问",
+              "用${applicationName}问一个问题",
+              "在${applicationName}中提问"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "詢問 ${applicationName}",
+              "向 ${applicationName} 提問"
+            ]
+          }
         }
       }
     },
     "Search ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "${applicationName} durchsuchen",
+              "In ${applicationName} suchen"
+            ]
+          }
+        },
         "en" : {
           "stringSet" : {
             "state" : "new",
             "values" : [
               "Search ${applicationName}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "Buscar en ${applicationName}",
+              "Buscar con ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "Rechercher dans ${applicationName}",
+              "Chercher dans ${applicationName}"
+            ]
+          }
+        },
+        "hi" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "${applicationName} में खोजें"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "Cerca in ${applicationName}",
+              "Cerca con ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "${applicationName}で検索",
+              "${applicationName}を検索する"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "${applicationName} 검색",
+              "${applicationName}에서 검색하기"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "Buscar no ${applicationName}",
+              "Pesquisar no ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "搜索${applicationName}",
+              "在${applicationName}中搜索"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "搜尋 ${applicationName}",
+              "在 ${applicationName} 中搜尋"
             ]
           }
         }

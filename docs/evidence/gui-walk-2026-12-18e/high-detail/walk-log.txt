@@ -1,0 +1,13 @@
+PASS first launch: the profession chooser
+PASS Evidence ▸ Read all folders pressed
+PASS documents read
+PASS Add documents… opens
+PASS documents added to the case
+PASS 3D Orbit chosen
+PASS the 3D surface is on screen
+PASS the map offers High detail
+PASS High detail turned on
+PASS the stage changed with High detail
+PASS High detail turned off again
+screenshots: /tmp/w6-hd
+ALL PASSED (11 passed)

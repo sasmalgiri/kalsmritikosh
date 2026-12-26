@@ -119,6 +119,24 @@ nonisolated struct SyncStore {
         return url
     }
 
+    /// S18 (SEC-07) — re-seal and re-sign one of THIS device's existing batches with content removed (an erasure
+    /// redacting what this Mac sent earlier). Same number; replaced in one move, so a reader sees the old or the new
+    /// batch, never half of one. A device that already read the old batch keeps what it applied (the store cannot
+    /// reach into another device); one that has not yet read it receives the redacted batch.
+    @discardableResult
+    func replace(_ batch: SyncBatch, signingKey: Curve25519.Signing.PrivateKey) throws -> URL {
+        let folder = logFolder(batch.device)
+        let url = folder.appendingPathComponent(SyncFormat.batchName(batch.seq))
+        guard Self.fm.fileExists(atPath: url.path) else { throw Failure.mismatched("change \(batch.seq) of \(batch.device) is not in the folder") }
+        let sealed = try SyncCrypto.seal(try Self.encoder.encode(batch), key: key)
+        let envelope = SyncEnvelope(device: batch.device, seq: batch.seq, sealed: sealed.base64EncodedString(),
+                                    signature: try SyncCrypto.sign(sealed, with: signingKey))
+        let staging = folder.appendingPathComponent(".tmp-\(UUID().uuidString)")
+        try Self.encoder.encode(envelope).write(to: staging)
+        _ = try Self.fm.replaceItemAt(url, withItemAt: staging)
+        return url
+    }
+
     /// Batch numbers present for a device, ascending (half-written files are ignored).
     func batchNumbers(of device: String) -> [Int] {
         let files = (try? Self.fm.contentsOfDirectory(atPath: logFolder(device).path)) ?? []
@@ -148,6 +166,35 @@ nonisolated struct SyncStore {
         }
         guard batch.format <= SyncFormat.version else { throw Failure.newerFormat(batch.format) }
         return batch
+    }
+
+    // MARK: - Acknowledgements (iOS gap C08)
+
+    /// Write this device's acknowledgement (sealed and signed; replaced in one move).
+    func writeAck(_ ack: SyncAck, signingKey: Curve25519.Signing.PrivateKey) throws {
+        let folder = root.appendingPathComponent(SyncFormat.acksFolder, isDirectory: true)
+        try Self.fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        let sealed = try SyncCrypto.seal(try Self.encoder.encode(ack), key: key)
+        let envelope = SyncEnvelope(device: ack.device, seq: 0, sealed: sealed.base64EncodedString(),
+                                    signature: try SyncCrypto.sign(sealed, with: signingKey))
+        try Self.encoder.encode(envelope).write(to: folder.appendingPathComponent("\(ack.device).json"), options: .atomic)
+    }
+
+    /// Every acknowledgement that verifies: signed by its registered device and opening under the store key. Anything
+    /// else is ignored (never read as an acknowledgement).
+    func acks() -> [SyncAck] {
+        let dir = root.appendingPathComponent(SyncFormat.acksFolder, isDirectory: true)
+        let files = (try? Self.fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
+        let known = Dictionary(devices().map { ($0.id, $0.publicKey) }, uniquingKeysWith: { a, _ in a })
+        return files.filter { $0.pathExtension == "json" }.compactMap { url -> SyncAck? in
+            guard let data = try? Data(contentsOf: url), let env = try? Self.decoder.decode(SyncEnvelope.self, from: data),
+                  let pub = known[env.device], let sealed = Data(base64Encoded: env.sealed),
+                  (try? SyncCrypto.verifySignature(env.signature, of: sealed, publicKey: pub)) != nil,
+                  let plain = try? SyncCrypto.open(sealed, key: key),
+                  let ack = try? Self.decoder.decode(SyncAck.self, from: plain), ack.device == env.device,
+                  url.deletingPathExtension().lastPathComponent == env.device else { return nil }
+            return ack
+        }.sorted { $0.device < $1.device }
     }
 
     // MARK: - Blobs

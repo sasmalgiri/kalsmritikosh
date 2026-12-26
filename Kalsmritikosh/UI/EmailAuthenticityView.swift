@@ -60,6 +60,8 @@ struct EmailAuthenticityView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
     @State private var emails: [(id: UUID, name: String, url: URL?)] = []
+    /// PERF-11 (2026-11-17): how many email files there are in all (the list shows the newest 500).
+    @State private var emailTotal = 0
     @State private var selected: UUID?
     @State private var report: EmailAuthenticityReport?
     @State private var message: String?
@@ -70,6 +72,10 @@ struct EmailAuthenticityView: View {
             Text("Email authenticity").font(.title3.bold())
             Text("Decoded offline from the original message. DKIM and ARC are checked only against keys you paste below — no internet lookup is made.")
                 .font(.caption).foregroundStyle(.secondary)
+            if emailTotal > emails.count {
+                Text("The newest \(emails.count) of \(emailTotal) email files are listed; older ones are not shown here.")
+                    .font(.caption).foregroundStyle(.orange)
+            }
             HSplitView {
                 List(emails, id: \.id, selection: $selected) { e in Text(e.name).font(.caption) }
                     .frame(minWidth: 220)
@@ -135,9 +141,9 @@ struct EmailAuthenticityView: View {
 
     private func describe(_ a: DKIMVerifier.ARCResult) -> String {
         switch a {
-        case .none: return "No ARC headers."
-        case .pass(let n): return "Chain of \(n) hop\(n == 1 ? "" : "s") verified."
-        case .fail(let i, let why): return "Breaks at hop \(i): \(why)"
+        case .none: return String(localized: "No ARC headers.", bundle: L10n.bundle)
+        case .pass(let n): return String(localized: "\(n) hops in the chain, verified.", bundle: L10n.bundle)
+        case .fail(let i, let why): return String(localized: "Breaks at hop \(i): \(why)", bundle: L10n.bundle)
         case .noKey(let i, let domain, let sel): return "Hop \(i) signed by \(domain) (selector \(sel)); paste its key to verify."
         }
     }
@@ -149,12 +155,18 @@ struct EmailAuthenticityView: View {
             WHERE LOWER(f.url) LIKE '%.eml' OR LOWER(f.url) LIKE '%.emlx'
             ORDER BY ko.created_at DESC LIMIT 500;
             """, [])) ?? []
+        if rows.count >= 500 {
+            emailTotal = Int((try? await db.query("""
+                SELECT COUNT(*) FROM knowledge_objects ko JOIN files f ON f.id = ko.file_id
+                WHERE LOWER(f.url) LIKE '%.eml' OR LOWER(f.url) LIKE '%.emlx';
+                """, []))?.first?.int(0) ?? 0)
+        } else { emailTotal = rows.count }
         emails = rows.compactMap { r in
             guard let id = r.uuid(0) else { return nil }
             let url = r.string(1).flatMap(URL.init(string:))
             return (id, url?.lastPathComponent ?? "Email", url)
         }
-        if emails.isEmpty { message = "No single-message email files (.eml, .emlx) found. Messages inside mailbox files cannot be checked here yet, because their exact original bytes are needed." }
+        if emails.isEmpty { message = String(localized: "No single-message email files (.eml, .emlx) found. Messages inside mailbox files cannot be checked here yet, because their exact original bytes are needed.", bundle: L10n.bundle) }
     }
 
     private func analyze(_ id: UUID?) async {
@@ -163,7 +175,7 @@ struct EmailAuthenticityView: View {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         guard let data = try? Data(contentsOf: url) else {
-            message = "The original file is not readable from here (moved, or its folder is no longer shared with the app)."
+            message = String(localized: "The original file is not readable from here (moved, or its folder is no longer shared with the app).", bundle: L10n.bundle)
             return
         }
         // .emlx starts with a byte count line before the message.

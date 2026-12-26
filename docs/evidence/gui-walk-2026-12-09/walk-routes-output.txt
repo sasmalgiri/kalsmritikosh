@@ -1,0 +1,83 @@
+PASS documents read
+PASS case made and its documents added
+ROUTE 51 PASS — Case tools ▸ Briefings ▸ Create briefing ▸ Export this briefing… — Briefing — For the director.md (229 bytes) — Exported Briefing — For the director.md (SHA-256 4dff87381e90…), recorded.
+PASS NEW Briefings ▸ "Still current?" part opens (what was made in the case, with its scope)
+ROUTE 52 PASS — Case tools ▸ Exchange files ▸ Export structured exchange (JSON)… — Exchange — Was the supplier paid twice, and who approved it.json (444 bytes) — Tool: Check against saved lists
+PASS NEW Case tools ▸ Money ▸ Record who approved a decision… — recorded and listed (Who approved (1)) with its document and words
+PASS Auto-fill this case found the payment (a money movement on the map)
+  (no field The words that say so, exactly as the document writes them)
+FAIL NEW payment Who approved it…
+FAIL NEW People in the case lists who approved
+FAIL NEW MONEY-13 Open source
+PASS NEW the map's payment item selected (its details show "Approved by …" — see n07-who-approved-map.png)
+ROUTE 48 PASS — Case map ▸ select an item (the payment) ▸ Export ▸ Export the selected branch as a package… — Case package — Was the supplier paid twice, and who approved it.html (10331 bytes) — Exported Case package — Was the supplier paid twice, and who approved it.html (SHA-256 3080cf224722…), recorded.
+FAIL NEW the branch package carries who approved the payment
+ROUTE 6 PASS — Case sections ▸ People & interviews ▸ Plan interview ▸ Open ▸ Export statement for signature… — Statement - Asha Rao.md (573 bytes) — Exported Statement - Asha Rao.md (SHA-256 1bc7d7c8a4f8…), recorded.
+ROUTE 5 PASS — Case sections ▸ Log & exports ▸ Personal data about someone ▸ Asha Rao ▸ Export… — Personal data - Asha Rao.md (459 bytes) — Exported Personal data - Asha Rao.md (SHA-256 897085c06308…), recorded.
+FAIL NEW report Who approved table
+ROUTE 7 PASS — Case sections ▸ Evidence ▸ Preservation (hold) notices ▸ Draft notice ▸ Save notice to send… — Preservation notice - Dalvoria Traders accounts.txt (804 bytes) — Exported Preservation notice - Dalvoria Traders accounts.txt (SHA-256 7cfcd32277d5…), recorded.
+ROUTE 8 PASS — Case sections ▸ Evidence ▸ Redaction log ▸ Log ▸ Export redaction log… — Redactions - Was the supplier paid twice, and who approved it.csv (173 bytes) — Exported Redactions - Was the supplier paid twice, and who approved it.csv (SHA-256 235b9598fb19…), recorded.
+ROUTE 37 PASS — Case ▸ Ask about this case ▸ the answer's Copy (ask.answer.copy) — 3215 characters on the clipboard
+ROUTE 20 PASS — Search ▸ Ask ▸ the answer's Copy (ask.answer.copy) — 3203 characters on the clipboard
+ROUTE 39 PASS — Search ▸ Ask ▸ the answer's Save (ask.answer.save) — Answer — Was invoice INV-2041 paid twice?.txt (3325 bytes) — Search results for “Was invoice INV-2041 paid twice?” — the 8 best matching passages. Online mode is off, so the AI is not used, so no answer is written; open a source to read it in full.  1. �
+ROUTE 39 FAIL — Search ▸ Ask ▸ right-click the answer ▸ Save answer as text… — no save panel (or it did not close) — Search results for “Was invoice INV-2041 paid twice?” — the 8 best matching passages. Online mode is off, so the AI is not used, so no answer is written; open a source to read it in full.  1. �
+ROUTE 26 FAIL — Search ▸ Ask ▸ right-click the answer ▸ Export verifiable receipt (for checking later)… — no save panel (or it did not close) — Search results for “Was invoice INV-2041 paid twice?” — the 8 best matching passages. Online mode is off, so the AI is not used, so no answer is written; open a source to read it in full.  1. �
+ROUTE 38 FAIL — Export proof bundle… — no bundle.json written
+ROUTE 40 FAIL — Send to DEVONthink — no note written — 
+ROUTE 12 PASS — Professional Jobs ▸ Jobs ▸ Source reliability ▸ Run ▸ Open result ▸ Export… — Source reliability.md (3291 bytes) — Source reliability: draft: 9 row(s) — Corroboration here means the same name, amount or date appears in another case document; it is not independence and it is not a reliability grade. · Recorded a
+ROUTE 17 PASS — Professional Jobs ▸ Guided workflows ▸ Start ▸ Copy Report — 374 characters on the clipboard
+ROUTE 17 PASS — Professional Jobs ▸ Guided workflows ▸ Print → print preview → Save as PDF… — WF-2026-0001.pdf (14293 bytes)
+PASS MERGED palette "Timeline" opens Timeline ▸ Dated events (window title "Timeline")
+PASS MERGED palette "History" opens Timeline ▸ What happened (window title "History")
+PASS MERGED palette "Case Story" opens Timeline ▸ A subject's story (window title "Case Story")
+PASS MERGED palette "Dossier" opens People ▸ One person (window title "Dossier")
+PASS MERGED palette "Explore" opens People ▸ Who connects (window title "Explore")
+PASS MERGED palette "Connections" opens People ▸ Chain between two (window title "Connections")
+PASS MERGED palette "Review" opens Needs attention ▸ To resolve (window title "Review")
+PASS MERGED palette "Insights" opens Needs attention ▸ Gaps and patterns (window title "Insights")
+PASS MERGED palette "What Changed" opens Needs attention ▸ What changed (window title "What Changed")
+PASS MERGED palette "Findings" opens Needs attention ▸ Facts by status (window title "Findings")
+PASS MERGED palette "Assertions" opens Needs attention ▸ Statements found (window title "Assertions")
+PASS MERGED palette "Professional Jobs" opens Professional Jobs ▸ Jobs (window title "Professional Jobs")
+PASS MERGED palette "Work Center" opens Professional Jobs ▸ Guided workflows (window title "Work Center")
+PASS MERGED palette "Logs & Trackers" opens Professional Jobs ▸ Logs (window title "Logs & Trackers")
+PASS MERGED the part picker is found by its identifier nav.merged.attention.part
+FAIL MERGED the header is drawn under the "Online mode is off" banner (picker top 107 < banner button bottom 114)
+ROUTE 28 PASS — Timeline ▸ A subject's story ▸ Build the story ▸ Export ▸ Markdown (.md) — case-story-Dalvoria Traders.md (2974 bytes) — 
+ROUTE 28 PASS — Timeline ▸ A subject's story ▸ Export ▸ Verifiable receipt (.json) — case-story-Dalvoria Traders.json (3933 bytes) — 
+ROUTE 9 PASS — Everything else ▸ Weigh explanations ▸ worked example ▸ Export Markdown — ach-why-is-the-injury-date-inconsistent?.md (3738 bytes) — Exported ach-why-is-the-injury-date-inconsistent?.md (SHA-256 cb4083a70724…) — NOT yet recorded: certification kept in the case's data integrity report (no second file allowed in that folder); no 
+ROUTE 10 PASS — Everything else ▸ Weigh explanations ▸ Copy report — 3697 characters on the clipboard
+ROUTE 11 PASS — Everything else ▸ Weigh explanations ▸ Print → print preview → Save as PDF… — ACH — Why is the injury date inconsistent?.pdf (15623 bytes)
+ROUTE 30 PASS — Everything else ▸ One question to every document ▸ Search all ▸ Export ▸ Markdown table — matrix-invoice payment.md (2955 bytes) — 
+ROUTE 31 PASS — Everything else ▸ One question to every document ▸ Export ▸ Verifiable receipt (.json) — receipt-invoice payment.json (6006 bytes) — 
+ROUTE 34 PASS — Everything else ▸ Compare documents ▸ select all ▸ Compare ▸ Export — comparison-brief.md (1667 bytes) — 
+ROUTE 35 PASS — Workspaces (palette) ▸ the case's workspace ▸ Compose & Export… — Was-the-supplier-paid-twice--and-who-app-generalSummary.md (7230 bytes) — Saved Views
+ROUTE 36 PASS — Workspaces ▸ Verifiable receipt… — receipt-Was-the-supplier-paid-twice--and-who-app-generalSummary.json (15858 bytes) — Saved Views
+ROUTE 27 PASS — Tools ▸ Legal review ▸ Issues and chronology ▸ Export statement of facts… — statement-of-facts.md (442 bytes) — Saved Views
+ROUTE 27 PASS — Tools ▸ Legal review ▸ Issues and chronology ▸ Export deposition outline… — deposition-outline.md (622 bytes) — Saved Views
+PASS SEARCH-04 the case search shows its scope (mother case, prior cases, matching rules, limits)
+PASS SEARCH-07 counts documents, occurrences and passages apart: 6 matching documents · 11 occurrences · 6 passages
+PASS SEARCH-06 what was and was not searched is stated (incomplete: 1 not searched)
+PASS SEARCH-01 the case's own records are searched too: Case records: 6 matching of 25 searched
+ROUTE 23 PASS — Search ▸ Whole library ▸ a result ▸ Copy link (a link; no document text) — 338 characters on the clipboard
+ROUTE 29 PASS — Search ▸ Tag a result "share" ▸ Tools ▸ Legal review ▸ Signed case slices ▸ Export slice… — slice-share.json (1273 bytes) — Saved: 1 documents, 1 events, 1 passages.
+ROUTE 15 PASS — Outputs ▸ Work products ▸ workspace + matter ▸ Copy sealed conformance certificate — 8310 characters on the clipboard
+ROUTE 14 PASS — Outputs ▸ Work products ▸ Build findings ▸ Export… (PDF) — Was the supplier paid twice, and who approved it.pdf (50504 bytes) — Saved answers, questions and notes below are the library's. This case's report and its exports are in its file ▸ Log & exports.
+ROUTE 16 PASS — Everything else ▸ Result tables ▸ Build from evidence ▸ Timeline ▸ Export ▸ CSV — spreadsheet interchange — Timeline from evidence.csv (186 bytes) — Exported — document EXP-2026-0001 posted. Quote it anywhere; find it in Work Center ▸ Documents.
+ROUTE 16 PASS — Everything else ▸ Result tables ▸ Build from evidence ▸ Timeline ▸ Export ▸ Excel workbook (.xlsx) — Timeline from evidence.xlsx (3213 bytes) — Exported — document EXP-2026-0002 posted. Quote it anywhere; find it in Work Center ▸ Documents.
+ROUTE 16 PASS — Everything else ▸ Result tables ▸ Build from evidence ▸ Timeline ▸ Export ▸ Word report (.docx) — Timeline from evidence.docx (2932 bytes) — Exported — document EXP-2026-0003 posted. Quote it anywhere; find it in Work Center ▸ Documents.
+ROUTE 16 PASS — Everything else ▸ Result tables ▸ Build from evidence ▸ Timeline ▸ Export ▸ PDF report — Timeline from evidence.pdf (18166 bytes) — Exported — document EXP-2026-0004 posted. Quote it anywhere; find it in Work Center ▸ Documents.
+ROUTE 13 PASS — Everything else ▸ HR Investigation ▸ worked example ▸ Copy (after "Mark as my entries and continue") — 6426 characters on the clipboard
+ROUTE 13 PASS — HR Investigation ▸ Export Markdown (file exporter) — hr-investigation-complaint-2026-014-—-expense-card-misuse.txt (6476 bytes) — > **Disclaimer — read before relying on this document.** > This report was generated by Investigations Made Easy, an automated evidence-reconstruction > tool. It may contain errors, omissions, or mi
+ROUTE 13 PASS — HR Investigation ▸ Print / Save as PDF → print preview → Save as PDF… — Workplace Investigation — Complaint 2026-014 — expense-card misuse.pdf (18622 bytes)
+ROUTE 32 PASS — Knowledge (palette) ▸ People ▸ right-click Asha Rao ▸ Export dossier… — Asha Rao.md (1181 bytes) — 
+ROUTE 21 PASS — Convert (palette) ▸ Add file(s)… invoice-INV-2041.md ▸ Convert ▸ Copy — 386 characters on the clipboard
+ROUTE 21 PASS — Convert ▸ Save as… — kalsmritikosh-convert.txt (450 bytes) — A one-shot file converter — nothing here is saved to your knowledge base. Reads PDF, Word, Excel, images (OCR), email/PST/NSF, and audio & video (transcribed); exports to text, Markdown, JSON, HTML,
+ROUTE 22 PASS — Query (palette) ▸ Documents ▸ Run ▸ Export CSV (file exporter) — documents-query.csv (471 bytes) — 
+ROUTE 22 PASS — Redact a PDF ▸ Choose PDF… ▸ terms "Asha Rao" ▸ Redact ▸ Save redacted PDF… (file exporter) — statement-asha-rao-redacted.pdf (97606 bytes) — Removes the words from the PDF, not just a black box on top. Redacted pages are flattened so the hidden text can't be selected, copied, or extracted — and the result is re-checked to prove nothing s
+PASS the redacted PDF holds no "Asha Rao" in its bytes
+ROUTE 33 PASS — Outputs ▸ Notebook ▸ the saved investigation (a walk fixture: --ui-walk-seed-notebook) ▸ Export report… — 2026-12-09-was-invoice-inv2041-paid-twice-gui.md (1505 bytes) — Saved answers, questions and notes below are the library's. This case's report and its exports are in its file ▸ Log & exports.
+exports: /tmp/gw3/exports
+screenshots: /tmp/gw3
+68 passed, 10 failed
+EXIT 10

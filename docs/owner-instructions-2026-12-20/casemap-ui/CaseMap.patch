@@ -1,0 +1,581 @@
+diff --git a/Kalsmritikosh/UI/MacSpatialAdapter.swift b/Kalsmritikosh/UI/MacSpatialAdapter.swift
+index 8a1acac..1b25dbe 100644
+--- a/Kalsmritikosh/UI/MacSpatialAdapter.swift
++++ b/Kalsmritikosh/UI/MacSpatialAdapter.swift
+@@ -107,7 +107,7 @@ struct MacSpatialMapRegion<Canvas: View>: View {
+         let arranging = MacSpatialMenu.readOnlyReason(map: map, projection: projection) == nil
+         SpatialMapView(strings: Self.strings, snapshot: mapping?.snapshot, state: state,
+                        menuItems: { id in mapping.map { MacSpatialMenu.items(for: id, mapping: $0, map: map, projection: projection) } ?? [] },
+-                       arranging: arranging,
++                       arranging: arranging, fullWindow: fullScreen,
+                        onIntent: { intent in handle(intent, mapping) }) { canvas }
+             .onChange(of: mapping?.snapshot.scope, initial: true) { _, _ in
+                 // Live data: the camera's pan and zoom limits come from the shown scene's own bounds.
+@@ -220,7 +220,9 @@ struct MacSpatialFullScreenContent: View {
+                 .keyboardShortcut(.cancelAction)
+                 .accessibilityIdentifier("map3d.fullScreen.exit")
+             }
+-            .padding(.horizontal, 12).padding(.vertical, 6)
++            .padding(.horizontal, 16).padding(.vertical, 10)
++            .background(.bar)
++            Divider()
+             if let p = map.projection, let r = map.result {
+                 MacSpatialMapRegion(map: map, projection: p, result: r, repository: repository, actor: actor,
+                                     openSource: openSource, reload: reload, fullScreen: true) {
+diff --git a/KalsmritikoshViewer/ViewerSpatialAdapter.swift b/KalsmritikoshViewer/ViewerSpatialAdapter.swift
+index 4bbf75a..81bd6ae 100644
+--- a/KalsmritikoshViewer/ViewerSpatialAdapter.swift
++++ b/KalsmritikoshViewer/ViewerSpatialAdapter.swift
+@@ -659,20 +659,20 @@ struct ViewerSpatialMapScreen: View {
+     var body: some View {
+         GeometryReader { geo in
+             let layout = ViewerSpatialLayout.of(width: Double(geo.size.width), regular: sizeClass == .regular)
+-            let area = CGSize(width: geo.size.width - (layout == .inspector ? ViewerSpatialLayout.inspectorWidth : 0), height: geo.size.height)
+-            Color.clear.frame(width: 0, height: 0)
+-                .onAppear { sceneSize = area; frame() }
+-                .onChange(of: area) { _, s in sceneSize = s; frame() }
+-            if layout == .inspector {
+-                HStack(spacing: 0) {
+-                    scene
+-                    Divider()
+-                    ScrollView { details(expanded: true, toggle: false) }.frame(width: ViewerSpatialLayout.inspectorWidth)
+-                }
+-            } else {
++            HStack(spacing: 0) {
+                 VStack(spacing: 0) {
+                     scene
+-                    if session.selected != nil { panel(height: geo.size.height) }
++                        .onGeometryChange(for: CGSize.self) { proxy in proxy.size } action: { s in
++                            sceneSize = s
++                            frame()
++                        }
++                    if layout == .panel && session.selected != nil { panel(height: geo.size.height) }
++                }
++                if layout == .inspector && session.selected != nil {
++                    Divider()
++                    ScrollView { details(expanded: true, toggle: false) }
++                        .frame(width: ViewerSpatialLayout.inspectorWidth)
++                        .background(.regularMaterial)
+                 }
+             }
+         }
+@@ -699,8 +699,9 @@ struct ViewerSpatialMapScreen: View {
+     /// map keeps the space above it (the scene is laid out above the panel, never under it).
+     private func panel(height: CGFloat) -> some View {
+         ScrollView { details(expanded: session.expanded, toggle: true) }
+-            .frame(maxHeight: session.expanded ? height * 0.6 : 190)
++            .frame(maxHeight: session.expanded ? height * 0.6 : min(190, height * 0.4))
+             .background(.regularMaterial)
++            .overlay(alignment: .top) { Divider() }
+     }
+ 
+     @ViewBuilder private func details(expanded: Bool, toggle: Bool) -> some View {
+@@ -892,14 +893,10 @@ struct ViewerSpatialDetails: View {
+                     }
+                 }
+             }
+-            HStack(spacing: 8) {
+-                if !isolated { Button(strings.trace, action: trace).frame(minWidth: 44, minHeight: 44) }
+-                Button(strings.focus, action: focus).frame(minWidth: 44, minHeight: 44)
+-                if actions.contains(where: { $0.kind == .openSource }) {
+-                    Button(strings.openSource, action: openSource).frame(minWidth: 44, minHeight: 44)
+-                }
++            ViewThatFits(in: .horizontal) {
++                HStack(spacing: 8) { primaryActions }.fixedSize(horizontal: true, vertical: false)
++                VStack(alignment: .leading, spacing: 8) { primaryActions }
+             }
+-            .buttonStyle(.bordered)
+             if expanded {
+                 ForEach(actions.filter { $0.kind != .openSource }) { a in
+                     Button(ViewerSpatialWords.action(a.kind)) { open(a) }.frame(minHeight: 44)
+@@ -909,6 +906,19 @@ struct ViewerSpatialDetails: View {
+         .accessibilityElement(children: .contain)
+     }
+ 
++    @ViewBuilder private var primaryActions: some View {
++        if actions.contains(where: { $0.kind == .openSource }) {
++            Button(action: openSource) { Text(strings.openSource).frame(minWidth: 44, minHeight: 44) }
++                .buttonStyle(.borderedProminent)
++        }
++        if !isolated {
++            Button(action: trace) { Text(strings.trace).frame(minWidth: 44, minHeight: 44) }
++                .buttonStyle(.bordered)
++        }
++        Button(action: focus) { Text(strings.focus).frame(minWidth: 44, minHeight: 44) }
++            .buttonStyle(.bordered)
++    }
++
+     private func fact(_ label: String, _ value: String) -> some View {
+         (Text(label + ": ").font(.callout.weight(.semibold)) + Text(value).font(.callout))
+             .fixedSize(horizontal: false, vertical: true)
+diff --git a/SyncCore/SpatialMapUI/SpatialLabels.swift b/SyncCore/SpatialMapUI/SpatialLabels.swift
+index a6cdfc0..9f065be 100644
+--- a/SyncCore/SpatialMapUI/SpatialLabels.swift
++++ b/SyncCore/SpatialMapUI/SpatialLabels.swift
+@@ -49,7 +49,7 @@ public nonisolated enum SpatialLabelLayout {
+ 
+     /// Lay out the labels. `measure(text, isTitle)` returns the text width in points.
+     public static func layout(scene: SpatialScene, camera: OrbitCamera, viewport vp: SpatialViewport, selected: SpatialID?,
+-                              showAll: Bool, textScale: Double = 1, measure: (String, Bool) -> Double) -> [SpatialLabel] {
++                              showAll: Bool, textScale: Double = 1, reserved: [CGRect] = [], measure: (String, Bool) -> Double) -> [SpatialLabel] {
+         guard vp.isUsable else { return [] }
+         let snap = scene.snapshot
+         struct Seen { let node: SpatialNode; let p: SpatialProjection; let r: Double }
+@@ -95,6 +95,7 @@ public nonisolated enum SpatialLabelLayout {
+         }
+         occupied.append(vp.isCompact ? CGRect(x: 0, y: vp.height - 43, width: 250, height: 43)
+                                      : CGRect(x: 0, y: vp.height / 2 - 123, width: 58, height: 246))
++        occupied.append(contentsOf: reserved)
+         let curvePoints: [CGPoint] = snap.links.flatMap { l -> [CGPoint] in
+             guard let c = scene.curves[l.id] else { return [] }
+             return stride(from: 1, to: 32, by: 2).compactMap { k in
+@@ -131,8 +132,8 @@ public nonisolated enum SpatialLabelLayout {
+             for rad in [0.0, 25, 50, 90, 130] {
+                 for (dx, dy) in directions {
+                     let r = s.r + (hi ? 13 : 6) + rad
+-                    let x = min(max(s.p.x + dx * (r + w / 2) - w / 2, 5), vp.width - w - 5)
+-                    let y = min(max(s.p.y + dy * (r + h / 2) - h / 2, 4), vp.height - h - 4)
++                    let x = min(max(s.p.x + dx * (r + w / 2) - w / 2, 10), vp.width - w - 10)
++                    let y = min(max(s.p.y + dy * (r + h / 2) - h / 2, 10), vp.height - h - 10)
+                     let box = CGRect(x: x, y: y, width: w, height: h)
+                     // Crowding and overlap are never negative: a candidate whose fixed part already costs as much as
+                     // the best so far cannot win, so its counts are not taken (same choice, less work).
+@@ -308,7 +309,7 @@ struct SpatialOverlay: View {
+         Canvas { ctx, size in
+             let vp = SpatialViewport(width: Double(size.width), height: Double(size.height))
+             if let scene {
+-                let labels = Self.draw(&ctx, scene: scene, camera: camera, vp: vp, selected: selected, showLabels: showLabels, style: style)
++                let labels = Self.draw(&ctx, scene: scene, camera: camera, vp: vp, selected: selected, showLabels: showLabels, style: style, compassDrop: compassDrop)
+                 cache?.store(identity: scene.identity, camera: camera, hits: labels.map {
+                     SpatialLabelHit(id: $0.id, x: Double($0.rect.minX), y: Double($0.rect.minY), width: Double($0.rect.width),
+                                     height: Double($0.rect.height), highlighted: $0.highlighted)
+@@ -350,13 +351,20 @@ struct SpatialOverlay: View {
+ 
+     @discardableResult
+     static func draw(_ ctx: inout GraphicsContext, scene: SpatialScene, camera: OrbitCamera, vp: SpatialViewport,
+-                     selected: SpatialID?, showLabels: Bool, style: Style = Style()) -> [SpatialLabel] {
++                     selected: SpatialID?, showLabels: Bool, style: Style = Style(), compassDrop: Double = 0) -> [SpatialLabel] {
++        var reserved: [CGRect] = []
++        if !vp.isCompact {
++            reserved.append(CGRect(x: vp.width - 88, y: compassDrop, width: 88, height: 88))
++        }
++        if compassDrop > 0 {
++            reserved.append(CGRect(x: vp.width - 156, y: 0, width: 156, height: compassDrop))
++        }
+         let metrics = SpatialLabelLayout.Metrics.for(vp, textScale: style.textScale)
+         let titleFont = Self.titleFont(vp, textScale: style.textScale), subFont = Font.system(size: 11 * min(1.6, style.textScale))
+         let resolvedContext = ctx
+         let edgeWidth: CGFloat = style.highContrast ? 2 : 1
+         let labels = SpatialLabelLayout.layout(scene: scene, camera: camera, viewport: vp, selected: selected,
+-                                               showAll: showLabels, textScale: style.textScale) { text, title in
++                                               showAll: showLabels, textScale: style.textScale, reserved: reserved) { text, title in
+             let size = title ? metrics.titleSize : 11 * min(1.6, style.textScale)
+             return SpatialTextWidths.shared.width(text, title: title, size: size) {
+                 Double(resolvedContext.resolve(Text(text).font(title ? titleFont : subFont)).measure(in: CGSize(width: 2000, height: 100)).width)
+@@ -373,10 +381,10 @@ struct SpatialOverlay: View {
+                 let ring = Path(ellipseIn: CGRect(x: l.anchor.x - r, y: l.anchor.y - r, width: 2 * r, height: 2 * r))
+                 ctx.stroke(ring, with: .color(tint), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+             }
+-            let capsule = Path(roundedRect: l.rect, cornerRadius: 6)
++            let capsule = Path(roundedRect: l.rect, cornerRadius: 10)
+             let fill: Color = l.highlighted ? Self.calloutFill : (style.highContrast ? Self.calloutFill.opacity(1) : Self.labelFill)
+             let edge: Color = l.highlighted ? tint : (style.highContrast ? Self.labelInk : Self.labelEdge)
+-            let ink: Color = l.highlighted && !style.highContrast ? tint : Self.labelInk
++            let ink: Color = Self.labelInk
+             ctx.fill(capsule, with: .color(fill))
+             ctx.stroke(capsule, with: .color(edge), lineWidth: l.highlighted ? edgeWidth + 0.5 : edgeWidth)
+             let titleY = metrics.showsSubtitle ? l.rect.minY + l.rect.height * 0.32 : l.rect.midY
+diff --git a/SyncCore/SpatialMapUI/SpatialMapList.swift b/SyncCore/SpatialMapUI/SpatialMapList.swift
+index 845254b..0a7f015 100644
+--- a/SyncCore/SpatialMapUI/SpatialMapList.swift
++++ b/SyncCore/SpatialMapUI/SpatialMapList.swift
+@@ -164,42 +164,58 @@ struct SpatialSelectionCard: View {
+     let openSource: () -> Void
+ 
+     var body: some View {
+-        VStack(alignment: .leading, spacing: 4) {
++        VStack(alignment: .leading, spacing: 9) {
+             if let l = snapshot.link(id) {
+                 linkFacts(SpatialLinkFacts.of(l, in: snapshot))
+             } else if let n = snapshot.node(id) {
+-                Text(n.title).font(.headline)
+-                if !n.subtitle.isEmpty { Text(n.subtitle).font(.subheadline) }
++                Text(n.title).font(.title3.weight(.semibold))
++                if !n.subtitle.isEmpty { Text(n.subtitle).font(.subheadline).foregroundStyle(.secondary) }
+                 fact(strings.status, strings.nodeState(n.state))
+                 if !n.reason.isEmpty { fact(strings.reason, n.reason) }
++                actionRow
+             }
+-            HStack(spacing: 6) {
+-                Button(strings.focus, action: focus)
+-                if !isolated { Button(strings.trace, action: trace) }
+-                Button(strings.openSource, action: openSource)
+-            }
+-            .controlSize(.small)
+-            .padding(.top, 2)
+         }
+-        .padding(10)
+-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 9))
++        .frame(maxWidth: .infinity, alignment: .leading)
++        .padding(14)
++        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+         .accessibilityElement(children: .contain)
+     }
+ 
++    private var actionRow: some View {
++        ViewThatFits(in: .horizontal) {
++            HStack(spacing: 8) { actions }.fixedSize(horizontal: true, vertical: false)
++            VStack(alignment: .leading, spacing: 8) { actions }
++        }
++        .padding(.top, 4)
++    }
++
++    @ViewBuilder private var actions: some View {
++        Button(strings.openSource, action: openSource)
++            .buttonStyle(.borderedProminent)
++            .disabled(snapshot.node(id)?.origins.first == nil && snapshot.link(id)?.basis.first == nil)
++        Button(strings.focus, action: focus).buttonStyle(.bordered)
++        if !isolated { Button(strings.trace, action: trace).buttonStyle(.bordered) }
++    }
++
+     @ViewBuilder private func linkFacts(_ f: SpatialLinkFacts) -> some View {
++        Text(strings.linkName(f)).font(.title3.weight(.semibold))
++        fact(strings.status, strings.linkState(f.state))
++        if !f.reason.isEmpty { fact(strings.reason, f.reason) }
++        actionRow
++        Divider()
+         fact(strings.from, f.from)
+         fact(strings.relationship, f.verb + (f.directed ? " →" : " ↔"))
+         fact(strings.to, f.to)
+         fact(strings.basis, f.basis.isEmpty ? strings.noVersion : f.basis.joined(separator: "; "))
+         fact(strings.sourceVersion, f.sourceVersions.isEmpty ? strings.noVersion : f.sourceVersions.joined(separator: ", "))
+-        fact(strings.status, strings.linkState(f.state))
+-        if !f.reason.isEmpty { fact(strings.reason, f.reason) }
+     }
+ 
+     private func fact(_ label: String, _ value: String) -> some View {
+-        (Text(label + ": ").font(.caption.weight(.semibold)) + Text(value).font(.caption))
+-            .fixedSize(horizontal: false, vertical: true)
+-            .lineLimit(4)
++        VStack(alignment: .leading, spacing: 2) {
++            Text(label).font(.caption.weight(.medium)).foregroundStyle(.secondary)
++            Text(value).font(.callout).fixedSize(horizontal: false, vertical: true)
++        }
++        .accessibilityElement(children: .combine)
+     }
+ }
+ 
+diff --git a/SyncCore/SpatialMapUI/SpatialMapView.swift b/SyncCore/SpatialMapUI/SpatialMapView.swift
+index 3733152..1fb89fb 100644
+--- a/SyncCore/SpatialMapUI/SpatialMapView.swift
++++ b/SyncCore/SpatialMapUI/SpatialMapView.swift
+@@ -33,7 +33,7 @@
+ import SwiftUI
+ import simd
+ 
+-/// How the shell dresses the scene: `.standard` (Mac: control cluster, selection card, hint line) or `.touch` (iPhone and
++/// How the shell dresses the scene: `.standard` (Mac: command strip and selection inspector) or `.touch` (iPhone and
+ /// iPad: Back, Fit and a compact View menu with 44-point targets; the host shows the selection in its own bottom panel or
+ /// inspector).
+ public enum SpatialMapChrome: Sendable, Equatable {
+@@ -70,6 +70,9 @@ public struct SpatialMapView<Fallback: View>: View {
+     @State private var candidatePoint = CGPoint.zero
+     @State private var size = CGSize.zero
+     @State private var showList = false
++    @State private var showingMapSettings = false
++    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
++    private let fullWindow: Bool
+     @State private var link = SpatialSurfaceLink()
+     @State private var labelCache = SpatialLabelCache()
+     @State private var lastTick = 0.0
+@@ -103,8 +106,9 @@ public struct SpatialMapView<Fallback: View>: View {
+     public init(strings: SpatialMapStrings, snapshot: SpatialSnapshot?, state: Binding<SpatialViewState>,
+                 trace: ((SpatialID) -> Set<SpatialID>)? = nil, chrome: SpatialMapChrome = .standard,
+                 command: Binding<SpatialMapCommand?> = .constant(nil), menuItems: ((SpatialID) -> [SpatialMenuItem])? = nil,
+-                arranging: Bool = false, onIntent: @escaping (SpatialIntent) -> Void,
++                arranging: Bool = false, fullWindow: Bool = false, onIntent: @escaping (SpatialIntent) -> Void,
+                 @ViewBuilder fallback: () -> Fallback) {
++        self.fullWindow = fullWindow
+         self.strings = strings; self.snapshot = snapshot; self._state = state; self.trace = trace
+         self.chrome = chrome; self._command = command; self.menuItems = menuItems; self.arranging = arranging
+         self.onIntent = onIntent; self.fallback = fallback()
+@@ -152,11 +156,52 @@ public struct SpatialMapView<Fallback: View>: View {
+                 SpatialMapList(strings: strings, snapshot: visible, scopeLine: scopeLine, onIntent: intent, onFocus: nil, menuItems: menuItems)
+             }
+         case .stage:
+-            stage
++            GeometryReader { outer in
++                // Keep the Metal surface at one structural identity as selection changes.
++                // Inside a case window the host already owns its inspector.
++                let beside = fullWindow && outer.size.width >= 940 && chrome == .standard
++                HStack(spacing: 0) {
++                    VStack(spacing: 0) {
++                        if let line = scopeLine {
++                            HStack(spacing: 10) {
++                                Label(line, systemImage: "scope").font(.callout.weight(.medium))
++                                    .lineLimit(2).help(line).accessibilityLabel(line)
++                                Spacer(minLength: 0)
++                                Button(strings.showAll) { restore() }
++                                    .frame(minHeight: chrome == .touch ? 44 : 28)
++                            }
++                            .padding(.horizontal, 14).padding(.vertical, 4)
++                            .background(.bar)
++                        }
++                        if let b = budgeted, b.isPartial { subsetBanner(b) }
++                        stage(beside: beside)
++                        if chrome == .standard {
++                            controls
++                                .padding(.vertical, 6)
++                                .frame(maxWidth: .infinity)
++                                .background(.bar)
++                        }
++                    }
++                    if beside, let sel = shown?.selected, let snapshot = shown {
++                        Divider()
++                        ScrollView {
++                            selectionPanel(snapshot, sel).padding(16)
++                        }
++                        .frame(width: 320)
++                        .background(.regularMaterial)
++                    }
++                }
++            }
+         }
+     }
+ 
+-    private var stage: some View {
++    private func selectionPanel(_ snapshot: SpatialSnapshot, _ id: SpatialID) -> some View {
++        SpatialSelectionCard(strings: strings, snapshot: snapshot, id: id, isolated: state.isolation != nil,
++                             focus: { focus(id) }, trace: { isolate(id) }, openSource: { openSource() })
++            .frame(maxWidth: .infinity, alignment: .leading)
++    }
++
++    private func stage(beside: Bool) -> some View {
+         GeometryReader { geo in
+             let compact = geo.size.width < 620
+             let request = SceneRequest(snapshot: shown, compact: compact, spread: state.camera.spread, clearEpoch: clearEpoch,
+@@ -182,7 +227,7 @@ public struct SpatialMapView<Fallback: View>: View {
+                 .accessibilityValue(scopeLine ?? "")
+                 .accessibilityChildren { SpatialMapList.accessibilityRows(strings: strings, snapshot: visible, onIntent: intent, onFocus: focus,
+                                                                           menuItems: menuItems) }
+-                overlays(compact: compact)
++                overlays(beside: beside)
+                 if let id = menuTarget, let s = shown, s.node(id) != nil || s.link(id) != nil { recordMenu(id, in: s) }
+             }
+             .focusable()
+@@ -210,32 +255,48 @@ public struct SpatialMapView<Fallback: View>: View {
+ 
+     // MARK: Overlays: scope, controls, selected item, candidates
+ 
+-    @ViewBuilder private func overlays(compact: Bool) -> some View {
+-        if chrome == .touch { touchOverlays } else { standardOverlays(compact: compact) }
++    // One material for each group. Controls keep their own hit areas and accessibility labels.
++    @ViewBuilder private func controlGroup<Content: View>(@ViewBuilder content: () -> Content) -> some View {
++        if reduceTransparency {
++            content().background(.background, in: Capsule())
++                .overlay(Capsule().stroke(.secondary.opacity(0.4), lineWidth: 1).allowsHitTesting(false))
++        } else {
++            #if compiler(>=6.2)
++            if #available(macOS 26.0, iOS 26.0, *) {
++                content().glassEffect(.regular, in: Capsule())
++            } else {
++                content().background(.regularMaterial, in: Capsule())
++            }
++            #else
++            content().background(.regularMaterial, in: Capsule())
++            #endif
++        }
+     }
+ 
+-    /// iPhone and iPad: the trace scope with Show all, then Back, Fit and the View menu (44-point targets). The selected
+-    /// item is shown by the host (bottom panel or inspector), so nothing here covers the scene's lower part.
+-    @ViewBuilder private var touchOverlays: some View {
+-        VStack(alignment: .leading, spacing: 6) {
+-            HStack(alignment: .top, spacing: 8) {
+-                if let line = scopeLine {
+-                    HStack(spacing: 8) {
+-                        Label(line, systemImage: "scope").font(.callout.weight(.semibold))
+-                        Button(strings.showAll) { restore() }.buttonStyle(.borderedProminent).frame(minHeight: 44)
++    @ViewBuilder private func overlays(beside: Bool) -> some View {
++        if chrome == .touch {
++            HStack(spacing: 0) {
++                Spacer(minLength: 0)
++                controlGroup {
++                    HStack(spacing: 0) {
++                        touchButton("arrow.uturn.backward", strings.back) { state.goBack(now: Self.now()) }
++                            .disabled(!state.canGoBack)
++                        touchButton("viewfinder", strings.fit) { state.fit(now: Self.now()) }
++                        viewMenu
+                     }
+-                    .padding(8)
+-                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
++                    .buttonStyle(.plain)
++                    .padding(.horizontal, 4)
+                 }
++            }
++            .padding(8)
++        } else if !beside, let sel = shown?.selected, let snapshot = shown {
++            VStack(alignment: .leading, spacing: 0) {
+                 Spacer(minLength: 0)
+-                touchButton("arrow.uturn.backward", strings.back) { state.goBack(now: Self.now()) }.disabled(!state.canGoBack)
+-                touchButton("viewfinder", strings.fit) { state.fit(now: Self.now()) }
+-                viewMenu
++                ScrollView { selectionPanel(snapshot, sel) }
++                    .frame(maxWidth: 360, maxHeight: max(88, min(230, size.height * 0.46)))
+             }
+-            Spacer(minLength: 0)
++            .padding(10)
+         }
+-        .padding(8)
+-        if let b = budgeted, b.isPartial { subsetBanner(b) }
+         if !candidates.isEmpty, let s = shown {
+             SpatialCandidateList(strings: strings, snapshot: s, ids: candidates,
+                                  choose: { id in candidates = []; select(id) }, cancel: { candidates = [] })
+@@ -259,7 +320,6 @@ public struct SpatialMapView<Fallback: View>: View {
+         } label: {
+             Image(systemName: "slider.horizontal.3").frame(width: 44, height: 44).contentShape(Rectangle())
+         }
+-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 9))
+         .accessibilityLabel(strings.viewMenu ?? strings.view3D)
+     }
+ 
+@@ -272,7 +332,6 @@ public struct SpatialMapView<Fallback: View>: View {
+ 
+     private func touchButton(_ symbol: String, _ title: String, _ action: @escaping () -> Void) -> some View {
+         Button(action: action) { Image(systemName: symbol).frame(width: 44, height: 44).contentShape(Rectangle()) }
+-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 9))
+             .accessibilityLabel(title)
+     }
+ 
+@@ -289,70 +348,63 @@ public struct SpatialMapView<Fallback: View>: View {
+         }
+     }
+ 
+-    @ViewBuilder private func standardOverlays(compact: Bool) -> some View {
+-        VStack(alignment: .leading, spacing: 6) {
+-            if let line = scopeLine {
+-                HStack(spacing: 8) {
+-                    Label(line, systemImage: "scope").font(.callout.weight(.semibold))
+-                    Button(strings.showAll) { restore() }.buttonStyle(.borderedProminent)
+-                }
+-                .padding(8)
+-                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
+-            }
+-            if let b = budgeted, b.isPartial { subsetBanner(b) }
+-            Spacer(minLength: 0)
+-            HStack(alignment: .bottom, spacing: 8) {
+-                if let sel = shown?.selected, let s = shown {
+-                    SpatialSelectionCard(strings: strings, snapshot: s, id: sel, isolated: state.isolation != nil,
+-                                         focus: { focus(sel) }, trace: { isolate(sel) }, openSource: { openSource() })
+-                        .frame(maxWidth: compact ? .infinity : 360, alignment: .leading)
+-                }
+-                Spacer(minLength: 0)
+-                controls
+-            }
+-            if !compact {
+-                Text([strings.hint, menuItems == nil ? nil : strings.arrange.hint, strings.depthNote].compactMap { $0 }.joined(separator: " · "))
+-                    .font(.caption).foregroundStyle(.secondary)
+-                    .padding(.horizontal, 6).padding(.vertical, 3)
+-                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 5))
+-                    .help(strings.keyboardHelp)
++    private var controls: some View {
++        controlGroup {
++            ViewThatFits(in: .horizontal) {
++                commandStrip(zoom: true).fixedSize(horizontal: true, vertical: false)
++                commandStrip(zoom: false)
+             }
++            .padding(.horizontal, 6).padding(.vertical, 3)
+         }
+-        .padding(10)
+-        if !candidates.isEmpty, let s = shown {
+-            SpatialCandidateList(strings: strings, snapshot: s, ids: candidates,
+-                                 choose: { id in candidates = []; select(id) }, cancel: { candidates = [] })
+-                .frame(width: 300)
+-                .offset(x: min(max(8, candidatePoint.x - 150), max(8, size.width - 308)), y: min(max(8, candidatePoint.y + 12), max(8, size.height - 220)))
+-        }
++        .fixedSize(horizontal: false, vertical: true)
+     }
+ 
+-    private var controls: some View {
+-        VStack(alignment: .trailing, spacing: 6) {
+-            HStack(spacing: 4) {
+-                iconButton("arrow.uturn.backward", strings.back) { state.goBack(now: Self.now()) }.disabled(!state.canGoBack)
+-                iconButton("scope", strings.focus) { if let s = shown?.selected { focus(s) } }.disabled(shown?.selected == nil)
+-                iconButton("viewfinder", strings.fit) { state.fit(now: Self.now()) }
++    private func commandStrip(zoom: Bool) -> some View {
++        HStack(spacing: 3) {
++            iconButton("arrow.uturn.backward", strings.back) { state.goBack(now: Self.now()) }.disabled(!state.canGoBack)
++            iconButton("viewfinder", strings.fit) { state.fit(now: Self.now()) }
++            iconButton("scope", strings.focus) { if let id = shown?.selected { focus(id) } }.disabled(shown?.selected == nil)
++            if zoom {
++                Divider().frame(height: 16).padding(.horizontal, 4)
+                 iconButton("minus.magnifyingglass", strings.zoomOut) { state.zoom(closer: false) }
+                 iconButton("plus.magnifyingglass", strings.zoomIn) { state.zoom(closer: true) }
+             }
+-            HStack(spacing: 6) {
+-                Text(strings.depth).font(.caption)
++            Divider().frame(height: 16).padding(.horizontal, 4)
++            iconButton("list.bullet", strings.list) { showList = true }
++            iconButton("slider.horizontal.3", strings.viewMenu ?? strings.view3D) { showingMapSettings.toggle() }
++                .popover(isPresented: $showingMapSettings) { displaySettings }
++        }
++        .buttonStyle(.plain)
++    }
++
++    private var displaySettings: some View {
++        ScrollView {
++            VStack(alignment: .leading, spacing: 12) {
++                HStack {
++                    Text(strings.depth).font(.headline)
++                    Spacer()
++                    Text(state.camera.spread, format: .percent.precision(.fractionLength(0))).monospacedDigit()
++                }
+                 Slider(value: Binding(get: { state.camera.spread }, set: { state.setSpread($0) }), in: SpatialViewState.spreadRange)
+-                    .frame(width: 110)
+                     .accessibilityLabel(strings.depth)
+-                    .accessibilityValue(Text("\(Int((state.camera.spread * 100).rounded())) %"))
+-                Toggle(strings.labels, isOn: $state.showLabels).toggleStyle(.button).font(.caption)
++                    .accessibilityValue(Text(state.camera.spread, format: .percent.precision(.fractionLength(0))))
++                Text(strings.depthNote).font(.callout).foregroundStyle(.secondary)
++                Toggle(strings.labels, isOn: $state.showLabels)
+                 if !reduceMotion {
+                     Button(state.autoOrbit ? strings.pauseOrbit : strings.autoOrbit) { state.setAutoOrbit(!state.autoOrbit) }
+-                        .font(.caption)
+                 }
+-                Button(strings.list) { showList = true }.font(.caption)
++                HStack {
++                    iconButton("minus.magnifyingglass", strings.zoomOut) { state.zoom(closer: false) }
++                    iconButton("plus.magnifyingglass", strings.zoomIn) { state.zoom(closer: true) }
++                }
++                Divider()
++                Text(strings.hint)
++                if menuItems != nil { Text(strings.arrange.hint) }
++                Text(strings.keyboardHelp).foregroundStyle(.secondary)
+             }
++            .font(.callout).fixedSize(horizontal: false, vertical: true).padding(16)
+         }
+-        .padding(8)
+-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 9))
+-        .controlSize(.small)
++        .frame(width: 296, height: 350)
+     }
+ 
+     private var listBar: some View {
+@@ -364,7 +416,7 @@ public struct SpatialMapView<Fallback: View>: View {
+     }
+ 
+     private func iconButton(_ symbol: String, _ title: String, _ action: @escaping () -> Void) -> some View {
+-        Button(action: action) { Image(systemName: symbol).frame(minWidth: 22, minHeight: 22) }
++        Button(action: action) { Image(systemName: symbol).frame(width: 32, height: 30).contentShape(Rectangle()) }
+             .help(title)
+             .accessibilityLabel(title)
+     }
+@@ -536,7 +588,7 @@ public struct SpatialMapView<Fallback: View>: View {
+         }
+         .padding(10)
+         .frame(width: width, alignment: .leading)
+-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
++        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+         .shadow(radius: 6)
+         .accessibilityElement(children: .contain)
+         .accessibilityLabel(strings.arrange.menu)

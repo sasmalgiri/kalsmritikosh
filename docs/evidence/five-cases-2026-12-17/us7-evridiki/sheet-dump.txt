@@ -1,0 +1,82 @@
+AXStaticText|||Ask about “DOJ ENRD — oil tanker M/T Evridiki pollution cover-up (Liquimar, Vastardis)”|
+AXButton||Open in Search||
+AXButton||Done||case.ask.done
+AXStaticText|||Ask|
+AXStaticText|||Answers come only from your documents — every statement shows its source|
+AXButton||Information about How answers work||info
+AXButton||History||
+AXButton||Reference shelf||
+AXButton||New||
+AXStaticText|||Answers are reconstructed from your documents and can contain mistakes — always check them against the cited sources.|
+AXStaticText|||Is the ship's management company named the same way in every release, and what happened to Vastardis's conviction on appeal?|
+AXStaticText|||Is the ship's management company named the same way in every release, and what happened to Vastardis's conviction on appeal?|
+AXStaticText|||6:14 AM|
+AXImage||Sparkle||sparkles
+AXStaticText|||6:14 AM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||AI's conclusion: Not quite. All three releases call it Liquimar Tankers Management Services, but Document 2 spells it once as "Liqumar" for the same company operating the M/T Evridiki. That is a wording variant, not a conflict. On appeal, the Third Circuit upheld Vastardis's conviction in December 2021.  Checked statements: Document 1 names the vessel's management company Liquimar Tankers Management Services. Document 2 first names the convicted company Liquimar Tankers Management Services Inc. Later in the same release, Document 2 spells the company that operated the M/T Evridiki as "Liqumar". Document 3 names the sentenced company Liquimar Tankers Management Services Inc. The Third Circuit Court of Appeals upheld Vastardis's conviction in December 2021, rejecting a challenge to U.S. jurisdiction over foreign vessels.|
+AXStaticText|||AI's conclusion: Not quite. All three releases call it Liquimar Tankers Management Services, but Document 2 spells it once as "Liqumar" for the same company operating the M/T Evridiki. That is a wording variant, not a conflict. On appeal, the Third Circuit upheld Vastardis's conviction in December 2021.  Checked statements: Document 1 names the vessel's management company Liquimar Tankers Management Services. Document 2 first names the convicted company Liquimar Tankers Management Services Inc. Later in the same release, Document 2 spells the company that operated the M/T Evridiki as "Liqumar". Document 3 names the sentenced company Liquimar Tankers Management Services Inc. The Third Circuit Court of Appeals upheld Vastardis's conviction in December 2021, rejecting a challenge to U.S. jurisdiction over foreign vessels.|
+AXStaticText|||Confidence: strong · sources: 3|
+AXStaticText|||Evidence|ask.evidence
+AXStaticText|||The full confidence details were not produced for this answer.|ask.evidence
+AXStaticText|||• “The vessel’s management company, Liquimar Tankers Management Services” — evridiki-2019-05-16-doj-enrd-press-release-19-538.txt • “Nikolaos Vastardis, Evridiki Navigation Inc., and Liquimar Tankers Management Services Inc., were convicted” — evridiki-2019-12-20-doj-enrd-press-release-19-1439.txt • “owned by Evridiki Navigation and operated by Liqumar Tankers Management Services” — evridiki-2019-12-20-doj-enrd-press-release-19-1439.txt • “Liquimar Tankers Management Services Inc. and Evridiki Navigation Inc. were sentenced” — evridiki-2022-05-05-doj-enrd-press-release-22-476.txt • “Vastardis’ conviction was upheld in December 2021 by the Third Circuit Court of Appeals, which rejected a challenge to U.S. jurisdiction over foreign vessels.” — evridiki-2022-05-05-doj-enrd-press-release-22-476.txt  (Read by AI from the whole case — all 3 documents — every quote checked against its source.)  ⚠ Contradictions:   - Flag state of the M/T Evridiki differs: Nigerian-flagged in Document 1 vs Liberian-flagged in Document 2. (found by AI, quote checked)   - Document 1 spells the prosecutor's first name Edmund and Document 2 spells it Edmond. This is likely the same person, but the spelling should be confirmed. (found by AI, quote checked)   - Document 2 spells the operator 'Liqumar' in one place but 'Liquimar' elsewhere. This is probably a typographical variant of the same company. (found by AI, quote checked)|ask.evidence
+AXStaticText|||• “The vessel’s management company, Liquimar Tankers Management Services” — evridiki-2019-05-16-doj-enrd-press-release-19-538.txt • “Nikolaos Vastardis, Evridiki Navigation Inc., and Liquimar Tankers Management Services Inc., were convicted” — evridiki-2019-12-20-doj-enrd-press-release-19-1439.txt • “owned by Evridiki Navigation and operated by Liqumar Tankers Management Services” — evridiki-2019-12-20-doj-enrd-press-release-19-1439.txt • “Liquimar Tankers Management Services Inc. and Evridiki Navigation Inc. were sentenced” — evridiki-2022-05-05-doj-enrd-press-release-22-476.txt • “Vastardis’ conviction was upheld in December 2021 by the Third Circuit Court of Appeals, which rejected a challenge to U.S. jurisdiction over foreign vessels.” — evridiki-2022-05-05-doj-enrd-press-release-22-476.txt  (Read by AI from the whole case — all 3 documents — every quote checked against its source.)  ⚠ Contradictions:   - Flag state of the M/T Evridiki differs: Nigerian-flagged in Document 1 vs Liberian-flagged in Document 2. (found by AI, quote checked)   - Document 1 spells the prosecutor's first name Edmund and Document 2 spells it Edmond. This is likely the same person, but the spelling should be confirmed. (found by AI, quote checked)   - Document 2 spells the operator 'Liqumar' in one place but 'Liquimar' elsewhere. This is probably a typographical variant of the same company. (found by AI, quote checked)|
+AXScrollArea||||ask.evidence
+AXButton||Source 1: evridiki-2019-05-16-doj-enrd-press-release-19-538.txt. Opens at the quoted passage.||
+AXButton||Source 2: evridiki-2019-12-20-doj-enrd-press-release-19-1439.txt. Opens at the quoted passage.||
+AXButton||Source 3: evridiki-2022-05-05-doj-enrd-press-release-22-476.txt. Opens at the quoted passage.||
+AXStaticText|||Confidence: strong · Evidence: passages 5, files 3 · Conflicts: 3|ask.evidence
+AXStaticText|||Confidence: strong · Evidence: passages 5, files 3 · Conflicts: 3|
+AXButton||Show 3 conflicts found by AI||ask.evidence
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||3 documents cited · 3 distinct origins after copies, 3 documents cited., Distinct origins are not proven independent: separate documents can still repeat one original account., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXStaticText|||Searched 6 other passages in 3 sources: none contradict this answer|ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What else do the documents say about Ships?||ask.followUps
+AXButton||Who at Coast Guard is involved, and how?||ask.followUps
+AXButton||Show the timeline of these events||ask.followUps
+AXStaticText|||What sentence did Nikolaos Vastardis receive?|
+AXStaticText|||What sentence did Nikolaos Vastardis receive?|
+AXStaticText|||6:27 AM|
+AXImage||Sparkle||sparkles
+AXStaticText|||6:27 AM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 2|
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 2|
+AXImage||Answer status: Not found||questionmark.circle
+AXStaticText|||Answer status: Not found|
+AXStaticText|||Evidence|ask.evidence
+AXScrollArea||||ask.evidence
+AXButton||Source 1: evridiki-2019-12-20-doj-enrd-press-release-19-1439.txt. Opens at the quoted passage.||
+AXButton||Source 2: evridiki-2022-05-05-doj-enrd-press-release-22-476.txt. Opens at the quoted passage.||
+AXImage||Question Mark In A Circle||ask.evidence
+AXStaticText|||Not found|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 4, files 2 · Conflicts: 0|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 4, files 2 · Conflicts: 0|
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||2 documents cited · 2 distinct origins after copies, 2 documents cited., Distinct origins are not proven independent: separate documents can still repeat one original account., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What evidence is still missing about What sentence did Nikolaos Vastardis receive??||ask.followUps
+AXButton||What else do the documents say about Judge Richard G. Andrews?||ask.followUps
+AXButton||What else do the documents say about Jeffrey Bossert?||ask.followUps
+AXButton||Who at Evridiki Navigation Inc. is involved, and how?||ask.followUps
+AXScrollBar|||0.9481966459912704|
+AXValueIndicator|||0.9481966459912704|
+AXTextField||||ask.question|Ask about this case — for example: Who approved the change to the delivery date?
+AXButton||Attach files||
+AXButton||Help for Save question||questionmark.circle.fill
+AXButton||Bookmark||
+AXButton||Help for Investigate||questionmark.circle.fill
+AXButton||Investigate question||
+AXButton||Help for Send||questionmark.circle.fill
+AXButton||Send question||arrow.up

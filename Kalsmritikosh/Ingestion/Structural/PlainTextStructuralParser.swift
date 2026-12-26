@@ -11,7 +11,7 @@
 import Foundation
 import CryptoKit
 
-public struct PlainTextStructuralParser: StructuralParser {
+public nonisolated struct PlainTextStructuralParser: StructuralParser {
     public nonisolated var supportedTypes: Set<SourceType> { [.txt, .markdown] }
     public nonisolated var parserName: String { "plaintext" }
     public nonisolated var parserVersion: String { "1" }
@@ -26,8 +26,10 @@ public struct PlainTextStructuralParser: StructuralParser {
         sourceVersionID: UUID
     ) async throws -> ParsedDocument {
         let documentID = UUID()
-        let text = String(decoding: data, as: UTF8.self)
-        let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        // D9: the shared decoder (BOM / UTF-8 / UTF-16 / legacy detection), not lossy UTF-8.
+        let decoded = TextEncodingDecoder.decode(data)
+        let text = decoded.text
+        let hash = StructuralDigest.sha256(data)   // Speed PERF-24 (owner 2026-11-23) — not tested yet: the intake digest when these are its bytes
 
         var blocks: [EvidenceBlock] = []
         var warnings: [ParserWarning] = []
@@ -135,7 +137,8 @@ public struct PlainTextStructuralParser: StructuralParser {
         }
         flushParagraph()
 
-        let status: ExtractionStatus = blocks.isEmpty ? .empty : .complete
+        if let w = decoded.encodingWarning { warnings.append(w) }
+        let status: ExtractionStatus = decoded.adjusted(blocks.isEmpty ? .empty : .complete)
         return ParsedDocument(
             id: documentID,
             logicalSourceID: logicalSourceID,
@@ -144,6 +147,7 @@ public struct PlainTextStructuralParser: StructuralParser {
             detectedType: type,
             mimeType: type == .markdown ? "text/markdown" : "text/plain",
             contentHash: hash,
+            metadata: decoded.provenanceMetadata,
             blocks: blocks,
             warnings: warnings,
             extractionStatus: status

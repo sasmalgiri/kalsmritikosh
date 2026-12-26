@@ -80,7 +80,7 @@ public struct ExplorerView: View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
-            TextField("Search entities — Khurana, Project Delta, gmail.com…", text: $query)
+            TextField("Search entities — a person, Project Delta, gmail.com…", text: $query)
                 .textFieldStyle(.plain)
                 .onSubmit { Task { await runSearch() } }
             if !matches.isEmpty {

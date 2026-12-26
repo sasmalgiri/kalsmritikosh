@@ -353,7 +353,7 @@ public nonisolated enum NamedDocumentFocus {
     }
 
     private nonisolated static let fileExtensions: Set<String> = [
-        "pdf", "doc", "docx", "rtf", "txt", "md", "markdown", "pages", "odt", "eml", "emlx", "msg", "mbox", "pst",
+        "pdf", "doc", "docx", "rtf", "txt", "md", "markdown", "pages", "odt", "eml", "emlx", "msg", "mbox", "pst", "ost", "olm",
         "html", "htm", "xml", "json", "csv", "tsv", "xls", "xlsx", "numbers", "ppt", "pptx", "key", "epub",
         "jpg", "jpeg", "png", "heic", "tif", "tiff", "gif", "zip", "vcf", "ics", "log", "sqlite", "db"]
 

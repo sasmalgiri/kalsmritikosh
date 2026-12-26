@@ -1,0 +1,15 @@
+{
+ "_meta": {
+  "state": "needs_review",
+  "source": "machine draft (Claude), CS3 part A, 2026-12-10 — needs native professional review"
+ },
+ "Ask ${applicationName}": [
+  "${applicationName}에 질문하기",
+  "${applicationName}에게 물어보기",
+  "${applicationName}에서 질문하기"
+ ],
+ "Search ${applicationName}": [
+  "${applicationName} 검색",
+  "${applicationName}에서 검색하기"
+ ]
+}

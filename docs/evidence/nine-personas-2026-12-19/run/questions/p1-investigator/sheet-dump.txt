@@ -1,0 +1,86 @@
+AXStaticText|||Ask about “Harbourline Logistics Pte Ltd — warehouse pallet-supplier kickback referral (Sin”|
+AXButton||Open in Search||
+AXButton||Done||case.ask.done
+AXStaticText|||Ask|
+AXButton||Information about How answers work||info
+AXButton||History||
+AXButton||Reference shelf||
+AXButton||New||
+AXStaticText|||Answers are reconstructed from your documents and can contain mistakes — always check them against the cited sources.|
+AXImage||Sparkle||sparkles
+AXStaticText|||6:56 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||AI's conclusion: Tan Kok Leong says he is not related to Tan Wei Jie, but this is his own statement and no other document confirms it. He says he saw Tan Wei Jie hand Mr Pillai a white envelope at the Pioneer Mall coffee shop on Saturday 21/02/2026 at about 11 am, and he did not know what was in it. The anonymous report dates its envelope handover to 14/02/2026, and the documents do not say whether these are the same meeting.  Checked statements: Tan Kok Leong stated he is not related to Tan Wei Jie of Tan Brothers Packaging, noting Tan is a common surname. The interview notes are a summary that was read back to and agreed by the interviewee. Tan Kok Leong said he saw Mr Pillai meet Tan Wei Jie at the Pioneer Mall coffee shop on Saturday 21/02/2026 at about 11 am, and saw Tan Wei Jie hand Mr Pillai a white envelope. Tan Kok Leong did not know what was in the envelope. Tan Kok Leong also said that since late 2025 he has seen pallet orders split into smaller ones. By contrast, the anonymous reporter dates the envelope handover at the Pioneer Mall coffee shop to 14/02/2026 and describes it as an envelope of cash.|
+AXStaticText|||AI's conclusion: Tan Kok Leong says he is not related to Tan Wei Jie, but this is his own statement and no other document confirms it. He says he saw Tan Wei Jie hand Mr Pillai a white envelope at the Pioneer Mall coffee shop on Saturday 21/02/2026 at about 11 am, and he did not know what was in it. The anonymous report dates its envelope handover to 14/02/2026, and the documents do not say whether these are the same meeting.  Checked statements: Tan Kok Leong stated he is not related to Tan Wei Jie of Tan Brothers Packaging, noting Tan is a common surname. The interview notes are a summary that was read back to and agreed by the interviewee. Tan Kok Leong said he saw Mr Pillai meet Tan Wei Jie at the Pioneer Mall coffee shop on Saturday 21/02/2026 at about 11 am, and saw Tan Wei Jie hand Mr Pillai a white envelope. Tan Kok Leong did not know what was in the envelope. Tan Kok Leong also said that since late 2025 he has seen pallet orders split into smaller ones. By contrast, the anonymous reporter dates the envelope handover at the Pioneer Mall coffee shop to 14/02/2026 and describes it as an envelope of cash.|
+AXStaticText|||Confidence: strong · sources: 2|
+AXStaticText|||Evidence|ask.evidence
+AXStaticText|||• “I am not related to Tan Wei Jie of Tan Brothers Packaging. Tan is a common surname.” — 02_interview_tan_kok_leong.md • “Notes (summary, read back to and agreed by the interviewee):” — 02_interview_tan_kok_leong.md • “Mr Tan stated that he saw Mr Pillai meet Tan Wei Jie at the Pioneer Mall coffee shop on Saturday 21/02/2026 at about 11 am, and that Tan Wei Jie handed Mr Pillai a white envelope.” — 02_interview_tan_kok_leong.md • “Mr Tan did not know what was in the envelope.” — 02_interview_tan_kok_leong.md • “but that since late 2025 he has seen orders "split into smaller ones".” — 02_interview_tan_kok_leong.md • “I saw Raj Pillai receive an envelope of cash from Tan Wei Jie of Tan Bros at the coffee shop at Pioneer Mall on 14/02/2026.” — 01_ethics_line_referral.eml  (Read by AI from the whole case — all 6 documents — every quote checked against its source.)  ⚠ Contradictions:   - Same place, same people, envelope handed over, but the dates differ: 14/02/2026 in the anonymous report vs 21/02/2026 in the interview (7 days apart per app). Either two separate meetings or one is misdated; the loan acknowledgement is dated 14/02/2026. (found by AI, quote checked)|ask.evidence
+AXStaticText|||• “I am not related to Tan Wei Jie of Tan Brothers Packaging. Tan is a common surname.” — 02_interview_tan_kok_leong.md • “Notes (summary, read back to and agreed by the interviewee):” — 02_interview_tan_kok_leong.md • “Mr Tan stated that he saw Mr Pillai meet Tan Wei Jie at the Pioneer Mall coffee shop on Saturday 21/02/2026 at about 11 am, and that Tan Wei Jie handed Mr Pillai a white envelope.” — 02_interview_tan_kok_leong.md • “Mr Tan did not know what was in the envelope.” — 02_interview_tan_kok_leong.md • “but that since late 2025 he has seen orders "split into smaller ones".” — 02_interview_tan_kok_leong.md • “I saw Raj Pillai receive an envelope of cash from Tan Wei Jie of Tan Bros at the coffee shop at Pioneer Mall on 14/02/2026.” — 01_ethics_line_referral.eml  (Read by AI from the whole case — all 6 documents — every quote checked against its source.)  ⚠ Contradictions:   - Same place, same people, envelope handed over, but the dates differ: 14/02/2026 in the anonymous report vs 21/02/2026 in the interview (7 days apart per app). Either two separate meetings or one is misdated; the loan acknowledgement is dated 14/02/2026. (found by AI, quote checked)|
+AXScrollArea||||ask.evidence
+AXButton||Source 1: 02_interview_tan_kok_leong.md. Opens at the quoted passage.||
+AXButton||Source 2: 01_ethics_line_referral.eml. Opens at the quoted passage.||
+AXStaticText|||Confidence: strong · Evidence: passages 6, files 2 · Conflicts: 1|ask.evidence
+AXStaticText|||Confidence: strong · Evidence: passages 6, files 2 · Conflicts: 1|
+AXButton||Show 1 conflict found by AI||ask.evidence
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||2 documents cited · 2 distinct origins after copies, 2 documents cited., Distinct origins are not proven independent: separate documents can still repeat one original account., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXStaticText|||3 passages may contradict this answer — check them|ask.evidence
+AXStaticText|||“Interview record — Tan Kok Leong”|ask.evidence
+AXStaticText|||“Interview record — Tan Kok Leong”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“05/03/2026 Mandate agreed with the COO: establish whether the Tuas warehouse manager, Rajesh Kumar Pillai, received money or benefits from Tan Brothers Packaging Pte Ltd, and whether purchase orders were split.”|ask.evidence
+AXStaticText|||“05/03/2026 Mandate agreed with the COO: establish whether the Tuas warehouse manager, Rajesh Kumar Pillai, received money or benefits from Tan Brothers Packaging Pte Ltd, and whether purchase orders were split.”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“PO-TW-2611 | 06/01/2026 | Tan Brothers Packaging Pte Ltd | Wooden pallets 1200x1000 (300 units) | 4820.00 | RKPILLAI | 06/01/2026”|ask.evidence
+AXStaticText|||“PO-TW-2611 | 06/01/2026 | Tan Brothers Packaging Pte Ltd | Wooden pallets 1200x1000 (300 units) | 4820.00 | RKPILLAI | 06/01/2026”|
+AXStaticText|||States it in the positive where the answer denies it|ask.evidence
+AXButton||Open source||ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What else do the documents say about Goh Mei Ling?||ask.followUps
+AXButton||What else do the documents say about Raj Pillai?||ask.followUps
+AXButton||Who at Tan Brothers Packaging is involved, and how?||ask.followUps
+AXButton||What happened before and after Ethics Line report EL-2026-031 - Tuas warehouse?||ask.followUps
+AXStaticText|||Has the matter been referred to the CPIB or the police, and on what date?|
+AXStaticText|||Has the matter been referred to the CPIB or the police, and on what date?|
+AXStaticText|||6:57 PM|
+AXImage||Sparkle||sparkles
+AXStaticText|||6:57 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||AI's conclusion: No. As of 17/03/2026 no referral to external authorities had been made, and the decision was still pending with the General Counsel, so there is no referral date. No document names the CPIB or the police.  Checked statements: The investigation log entry of 17/03/2026 records that the decision on referral to external authorities was pending with the General Counsel and that no referral had been made at that date. The latest step before that entry was the COO's decision on 16/03/2026 to place Mr Pillai on paid administrative leave.|
+AXStaticText|||AI's conclusion: No. As of 17/03/2026 no referral to external authorities had been made, and the decision was still pending with the General Counsel, so there is no referral date. No document names the CPIB or the police.  Checked statements: The investigation log entry of 17/03/2026 records that the decision on referral to external authorities was pending with the General Counsel and that no referral had been made at that date. The latest step before that entry was the COO's decision on 16/03/2026 to place Mr Pillai on paid administrative leave.|
+AXStaticText|||Confidence: strong · sources: 1|
+AXStaticText|||Evidence|ask.evidence
+AXStaticText|||• “17/03/2026 Referral to external authorities: decision pending with the General Counsel. No referral made at this date.” — 05_investigation_log.txt • “16/03/2026 Mr Pillai placed on paid administrative leave pending the investigation (COO decision).” — 05_investigation_log.txt  (Read by AI from the whole case — all 6 documents — every quote checked against its source.)  ⚠ Contradictions:   - Approval limit stated as S$10,000 then corrected by the log author to S$5,000 (corrected/superseded, not genuine); the corrected figure matches the S$5,000 threshold mentioned by Tan Kok Leong. (found by AI, quote checked)|ask.evidence
+AXStaticText|||• “17/03/2026 Referral to external authorities: decision pending with the General Counsel. No referral made at this date.” — 05_investigation_log.txt • “16/03/2026 Mr Pillai placed on paid administrative leave pending the investigation (COO decision).” — 05_investigation_log.txt  (Read by AI from the whole case — all 6 documents — every quote checked against its source.)  ⚠ Contradictions:   - Approval limit stated as S$10,000 then corrected by the log author to S$5,000 (corrected/superseded, not genuine); the corrected figure matches the S$5,000 threshold mentioned by Tan Kok Leong. (found by AI, quote checked)|
+AXScrollArea||||ask.evidence
+AXButton||Source 1: 05_investigation_log.txt. Opens at the quoted passage.||
+AXStaticText|||Confidence: strong · Evidence: passages 2, files 1 · Conflicts: 1|ask.evidence
+AXStaticText|||Confidence: strong · Evidence: passages 2, files 1 · Conflicts: 1|
+AXButton||Show 1 conflict found by AI||ask.evidence
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||1 document cited · 1 distinct origin after copies, 1 document cited., Everything here comes from one origin, so nothing repeats it independently. Treat it as a lead., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXStaticText|||Searched 6 other passages in 6 sources: none contradict this answer|ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What else do the documents say about Daniel Lim?||ask.followUps
+AXButton||What else do the documents say about Rajesh Kumar Pillai?||ask.followUps
+AXButton||Who at Farah Binte Ismail is involved, and how?||ask.followUps
+AXButton||Show the timeline of these events||ask.followUps
+AXScrollBar|||0.919875013949336|
+AXValueIndicator|||0.919875013949336|
+AXTextField||||ask.question|Ask about this case — for example: Who approved the change to the delivery date?
+AXButton||Attach files||
+AXButton||Bookmark||
+AXButton||Investigate question||
+AXButton||Send question||arrow.up

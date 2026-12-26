@@ -42,12 +42,20 @@ public struct TextChatExportMapper: DiscussionExportMapper {
     nonisolated enum Shape: String {
         case whatsapp = "WhatsApp", signal = "Signal", slack = "Slack"
 
-        var regex: NSRegularExpression {
+        /// The line shapes of this app (WhatsApp: iPhone with brackets, Android with a dash — R2, 2026-12-06).
+        var regexes: [NSRegularExpression] {
             switch self {
-            case .whatsapp: return ChatExportLoader.whatsappRegex
-            case .signal:   return ChatExportLoader.signalRegex
-            case .slack:    return ChatExportLoader.slackRegex
+            case .whatsapp: return [ChatExportLoader.whatsappRegex, ChatExportLoader.whatsappAndroidRegex]
+            case .signal:   return [ChatExportLoader.signalRegex]
+            case .slack:    return [ChatExportLoader.slackRegex]
             }
+        }
+
+        /// The first of the shape's line forms that matches `line`.
+        func match(_ line: String) -> NSTextCheckingResult? {
+            let range = NSRange(line.startIndex..<line.endIndex, in: line)
+            for r in regexes { if let m = r.firstMatch(in: line, options: [], range: range) { return m } }
+            return nil
         }
     }
 
@@ -55,22 +63,34 @@ public struct TextChatExportMapper: DiscussionExportMapper {
     /// ChatExportLoader uses, so detection cannot disagree between the two.
     public nonisolated static let minimumMatches = 3
 
-    nonisolated static func shape(of text: String) -> Shape? {
+    /// Format coverage D10 (2026-12-21): a file the NAME already identifies as a chat export ("_chat.txt", "WhatsApp
+    /// Chat - Ravi.txt", "WhatsApp Chat with …") needs only ONE matching line — a short chat of one or two messages
+    /// failed to read entirely. Any other name keeps the floor of three, so ordinary text is never claimed.
+    public nonisolated static let minimumMatchesForNamedExport = 1
+
+    /// True when the file name alone says chat export (the same rule that types it `.chatExport`).
+    nonisolated static func isNamedChatExport(_ filename: String) -> Bool {
+        SourceType.detectPathPattern(from: URL(fileURLWithPath: (filename as NSString).lastPathComponent)) == .chatExport
+    }
+
+    nonisolated static func minimumMatches(for filename: String) -> Int {
+        isNamedChatExport(filename) ? minimumMatchesForNamedExport : minimumMatches
+    }
+
+    nonisolated static func shape(of text: String, minimum: Int = minimumMatches) -> Shape? {
         let probe = text.split(separator: "\n").prefix(50).map(String.init)
         let scored = [Shape.whatsapp, .signal, .slack].map { shape -> (Shape, Int) in
-            let count = probe.filter { line in
-                let range = NSRange(line.startIndex..<line.endIndex, in: line)
-                return shape.regex.firstMatch(in: line, options: [], range: range) != nil
-            }.count
+            let count = probe.filter { shape.match($0) != nil }.count
             return (shape, count)
         }
-        guard let best = scored.max(by: { $0.1 < $1.1 }), best.1 >= minimumMatches else { return nil }
+        guard let best = scored.max(by: { $0.1 < $1.1 }), best.1 >= minimum else { return nil }
         return best.0
     }
 
     public nonisolated func claims(filename: String, sample: Data) -> Bool {
-        guard let text = String(data: sample, encoding: .utf8) else { return false }
-        return Self.shape(of: text) != nil
+        // The sample is a prefix: a multi-byte character cut at its end must not make the whole claim fail.
+        let text = String(data: sample, encoding: .utf8) ?? String(decoding: sample, as: UTF8.self)
+        return Self.shape(of: text, minimum: Self.minimumMatches(for: filename)) != nil
     }
 
     public nonisolated func map(data: Data, filename: String) -> DiscussionExport {
@@ -79,11 +99,12 @@ public struct TextChatExportMapper: DiscussionExportMapper {
                 warnings: [ParserWarning(severity: .error, code: "chatexport.undecodable",
                                          message: "File is not valid UTF-8.")])
         }
-        guard let shape = Self.shape(of: text) else {
+        let minimum = Self.minimumMatches(for: filename)
+        guard let shape = Self.shape(of: text, minimum: minimum) else {
             return DiscussionExport(platform: platform, artifact: filename, records: [],
                 warnings: [ParserWarning(severity: .warning, code: "chatexport.unrecognized_shape",
                     message: "No WhatsApp / Signal / Slack line shape matched at least "
-                           + "\(Self.minimumMatches) of the opening lines.")])
+                           + "\(minimum) of the opening lines.")])
         }
 
         // Pass 1: split into raw entries. A line that matches the shape starts a
@@ -95,9 +116,7 @@ public struct TextChatExportMapper: DiscussionExportMapper {
 
         for rawLine in text.split(separator: "\n", omittingEmptySubsequences: false) {
             let line = String(rawLine)
-            let range = NSRange(line.startIndex..<line.endIndex, in: line)
-            if let match = shape.regex.firstMatch(in: line, options: [], range: range),
-               match.numberOfRanges >= 4 {
+            if let match = shape.match(line), match.numberOfRanges >= 4 {
                 func group(_ i: Int) -> String {
                     guard let r = Range(match.range(at: i), in: line) else { return "" }
                     return String(line[r]).trimmingCharacters(in: .whitespaces)
@@ -167,6 +186,14 @@ public struct TextChatExportMapper: DiscussionExportMapper {
         let trimmed = line.trimmingCharacters(in: .whitespaces)
         switch shape {
         case .whatsapp, .slack:
+            // R2: Android WhatsApp writes a notice as "12/03/25, 09:12 - Messages are end-to-end encrypted".
+            if shape == .whatsapp, !trimmed.hasPrefix("[") {
+                let pattern = #"^(\d{1,2}[/.]\d{1,2}[/.]\d{2,4},\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:[AaPp]\.?\s?[Mm]\.?)?)\s+-\s+(.+)$"#
+                guard let regex = try? NSRegularExpression(pattern: pattern),
+                      let m = regex.firstMatch(in: trimmed, options: [], range: NSRange(trimmed.startIndex..<trimmed.endIndex, in: trimmed)),
+                      let s = Range(m.range(at: 1), in: trimmed), let b = Range(m.range(at: 2), in: trimmed) else { return nil }
+                return (String(trimmed[s]), String(trimmed[b]))
+            }
             guard trimmed.hasPrefix("["), let close = trimmed.firstIndex(of: "]") else { return nil }
             let stamp = String(trimmed[trimmed.index(after: trimmed.startIndex)..<close])
             let body = String(trimmed[trimmed.index(after: close)...])

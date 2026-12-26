@@ -77,56 +77,10 @@ extension AppState {
     /// Shortest passphrase accepted for a snapshot's ledger copy.
     static let minimumSnapshotPassphrase = 8
 
-    /// Write a signed snapshot into `parent`. Returns a plain summary. W2-7 — the ledger copy in the
-    /// snapshot is encrypted with `passphrase` (never this Mac's own key); the viewer asks for it.
+    /// Write a signed snapshot of the whole library into `parent` (the personal archive; package format 2 — iOS gap C02:
+    /// originals and their names encrypted inside). The case package and the choice between the two are in
+    /// CompanionPackageExport.swift.
     func exportCompanionSnapshot(to parent: URL, includeOriginals: Bool, passphrase: String) async throws -> String {
-        guard let database else { throw BackupService.BackupError.notADatabaseBackup }
-        guard passphrase.count >= Self.minimumSnapshotPassphrase else {
-            throw LedgerEncryptionError.conversionFailed("the passphrase must be at least \(Self.minimumSnapshotPassphrase) characters")
-        }
-        let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
-        let dest = parent.appendingPathComponent("Kalsmritikosh-\(stamp).kalsnapshot", isDirectory: true)
-        let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("kalsnap-\(UUID().uuidString)", isDirectory: true)
-        defer { try? FileManager.default.removeItem(at: scratch) }
-        try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
-        let consistent = scratch.appendingPathComponent("consistent.sqlite")
-        try await database.backupSnapshot(to: consistent)
-        let snapshot = scratch.appendingPathComponent(DatabaseLocations.defaultDatabaseURL.lastPathComponent)
-        let ledgerKey = database.key
-        try await Task.detached { try LedgerCipher.exportCopy(from: consistent, key: ledgerKey, to: snapshot, passphrase: passphrase) }.value
-        try? FileManager.default.removeItem(at: consistent)
-
-        // Originals: every readable source file; unreadable ones are counted, not hidden.
-        var originals: [(id: UUID, url: URL)] = []
-        var unreadable = 0
-        var opened: [URL] = []
-        if includeOriginals {
-            for root in bookmarks.roots { if let u = try? bookmarks.resolve(root) { opened.append(u) } }
-            for r in try await database.query("SELECT id, url FROM files;", []) {
-                guard let id = r.uuid(0), let url = r.string(1).flatMap(URL.init(string:)) else { continue }
-                if FileManager.default.isReadableFile(atPath: url.path) { originals.append((id, url)) } else { unreadable += 1 }
-            }
-        }
-        defer { for u in opened { bookmarks.stopAccessing(u) } }
-        let manifest = try BackupService().createBackup(
-            databaseURL: snapshot, originalURLs: originals.map(\.url), destination: dest,
-            schemaVersion: SchemaMigrations.latestVersion, nowEpoch: Date().timeIntervalSince1970)
-        // Rebuild the snapshot-relative names exactly as createBackup assigned them
-        // (database first, then originals in order), since the manifest is sorted by path.
-        var taken = BackupService.reservedNames
-        _ = BackupService.uniqueName(for: snapshot.lastPathComponent, taken: &taken)
-        var map: [String: String] = [:]
-        for o in originals { map[o.id.uuidString] = BackupService.uniqueName(for: o.url.lastPathComponent, taken: &taken) }
-        try JSONSerialization.data(withJSONObject: map, options: [.sortedKeys]).write(to: dest.appendingPathComponent("kalsnapshot-sources.json"))
-        // The sources map is not in the manifest yet: rewrite the manifest to include it, then sign.
-        let measured = try BackupService.measure(dest.appendingPathComponent("kalsnapshot-sources.json"))
-        let full = BackupPlanner.manifest(schemaVersion: manifest.schemaVersion, createdAtEpoch: manifest.createdAtEpoch,
-                                          entries: manifest.entries + [BackupEntry(relativePath: "kalsnapshot-sources.json", byteSize: measured.byteSize,
-                                                                                   sha256: measured.sha256, kind: .originalSource)],
-                                          coverage: manifest.coverage)
-        try JSONEncoder().encode(full).write(to: dest.appendingPathComponent(BackupService.manifestName))
-        try CompanionSnapshot.sign(folder: dest)
-        return "Signed snapshot “\(dest.lastPathComponent)”: the ledger (encrypted with your passphrase)" + (includeOriginals ? " and \(originals.count) original file(s)" : "")
-            + (unreadable > 0 ? "; \(unreadable) original(s) were not readable and are not included" : "") + "."
+        try await exportCompanionPackage(to: parent, scope: .personalArchive, includeOriginals: includeOriginals, passphrase: passphrase)
     }
 }

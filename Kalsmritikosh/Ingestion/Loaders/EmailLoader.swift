@@ -19,7 +19,7 @@ import CryptoKit
 import os
 
 public struct EmailLoader: StreamingIngestor {
-    public let supportedTypes: Set<SourceType> = [.eml, .mbox, .pst, .msg, .appleMail, .nsf]
+    public let supportedTypes: Set<SourceType> = [.eml, .mbox, .pst, .msg, .appleMail, .nsf, .olm]
     // .eml + .msg = cheap CPU MIME parsing. .pst / .nsf are rare and
     // big but still single-file workloads — they don't benefit from
     // parallel scheduling against themselves. Pick .cpu since that's
@@ -39,7 +39,7 @@ public struct EmailLoader: StreamingIngestor {
     /// re-ingest is acceptable. ThreadCoalescer.swift stays in the
     /// tree either way — the helper is ready when we are.
     /// Move A — collapse a reply chain into one KO per thread.
-    /// Defaults OFF (the safe, validated pre-Move-A behavior). The
+    /// Defaults ON since IN-22 (2026-11-22; was OFF, the pre-Move-A behavior). The
     /// user can flip via UserDefaults key
     /// `"kalsmritikosh.moveA.threadCoalescing"` (Settings → Privacy
     /// & ingestion → Coalesce email threads), no rebuild required.
@@ -58,7 +58,9 @@ public struct EmailLoader: StreamingIngestor {
     ///      tested by smoke; the per-thread KOs produce richer
     ///      memory_objects at the cost of slightly larger chunks.
     public nonisolated static var threadCoalescingEnabled: Bool {
-        UserDefaults.standard.bool(forKey: "kalsmritikosh.moveA.threadCoalescing")
+        // Unified path IN-22 (owner 2026-11-22) — not tested yet. ON by default (reply chains merged into one
+        // document per thread); a person's explicit OFF is kept.
+        (AppDefaults.store.object(forKey: "kalsmritikosh.moveA.threadCoalescing") as? Bool) ?? true
     }
 
     public nonisolated init() {}
@@ -89,6 +91,16 @@ public struct EmailLoader: StreamingIngestor {
             // G4.9 — Lotus Notes NSF: same many-per-file shape as PST,
             // same legacy single-KO fallback strategy.
             return try ingestNSFConcatenated(at: url)
+        case .olm:
+            // Outlook for Mac archive: many messages per file, like PST — the single-KO entry point joins them.
+            let messages = try ingestOLMAsMessages(at: url)
+            guard !messages.isEmpty else { throw IngestorError.empty(url) }
+            return KnowledgeObject(sourceFile: url, sourceType: .olm,
+                                   content: messages.map(\.content).joined(separator: "\n\n---\n\n"),
+                                   metadata: ["filename": AnyCodable(.string(url.lastPathComponent)),
+                                              "loader": AnyCodable(.string("olm-concatenated")),
+                                              "messageCount": AnyCodable(.int(Int64(messages.count)))],
+                                   confidence: .high)
         default:
             return try binaryStub(at: url, type: type)
         }
@@ -99,6 +111,11 @@ public struct EmailLoader: StreamingIngestor {
     /// per-message.
     public func ingestMany(fileAt url: URL, type: SourceType) async throws -> [KnowledgeObject] {
         if type == .mbox {
+            // Speed PERF-35 (owner 2026-11-23): a mapped mailbox (big enough for a piece map) reuses the previous
+            // version's decodes of the messages inside unchanged pieces; only messages touching changed pieces are parsed.
+            if let pieces = PieceMaps.reading, pieces.isMapped {
+                return try await ingestMBOXAsMessagesReusingPieces(at: url, coalesce: Self.threadCoalescingEnabled, context: pieces)
+            }
             return try ingestMBOXAsMessages(at: url)
         }
         if type == .pst {
@@ -107,6 +124,9 @@ public struct EmailLoader: StreamingIngestor {
         if type == .nsf {
             return try ingestNSFAsMessages(at: url)
         }
+        if type == .olm {
+            return try ingestOLMAsMessages(at: url)
+        }
         return [try await ingest(fileAt: url, type: type)]
     }
 
@@ -114,7 +134,7 @@ public struct EmailLoader: StreamingIngestor {
     /// header-only grouping pass, then one thread's bodies at a time), PST and NSF (one message /
     /// note parsed at a time from the mapped file).
     public nonisolated func streamsRecords(type: SourceType) -> Bool {
-        type == .mbox || type == .pst || type == .nsf
+        type == .mbox || type == .pst || type == .nsf || type == .olm
     }
 
     /// F01 — the per-message mbox path, one message at a time: the file stays memory-mapped,
@@ -133,17 +153,59 @@ public struct EmailLoader: StreamingIngestor {
         switch type {
         case .pst:
             // W0-1 — one autorelease pool per record (see streamMbox: the loop is one job).
-            for msg in try pstMessageIterator(at: url) {
-                let ko = autoreleasepool { buildKO(fromPSTMessage: msg, source: url) }
-                if let ko, let batch = batcher.add(ko) { try await emit(batch) }
+            // P4 (owner 2026-12-06, torrent): the PST reader stays single-threaded — messages are pulled from it in
+            // groups of 64 — and each group's records are built in parallel (as mbox does), then emitted in order.
+            // E-mail and attachments (2026-12-21): with the MS-PST reader on (the default), its messages — the ones the
+            // structural parser cites, by the same `messageIndex` — each with its attachments staged as child documents.
+            if let spec = specPSTItems(at: url) {
+                for (i, item) in spec.items.enumerated() {
+                    let ko = autoreleasepool { buildKO(fromPSTMessage: item.message, source: url, index: i,
+                                                       attachments: Self.stagePSTAttachments(spec.reader, item, for: url)) }
+                    if let ko, let batch = batcher.add(ko) { try await emit(batch) }
+                }
+                if let rest = batcher.drain() { try await emit(rest) }
+                return
+            }
+            let width = max(1, await PipelineStages.currentWidth(.parse))
+            let iterator = try pstMessageIterator(at: url)
+            while true {
+                var group: [PSTReader.PSTMessage] = []
+                while group.count < 64, let msg = iterator.next() { group.append(msg) }
+                if group.isEmpty { break }
+                let builder = self
+                let built = Self.parallelMap(count: group.count, width: width) { i -> KnowledgeObject? in
+                    autoreleasepool { builder.buildKO(fromPSTMessage: group[i], source: url) }
+                }
+                for ko in built { if let ko, let batch = batcher.add(ko) { try await emit(batch) } }
             }
             if let rest = batcher.drain() { try await emit(rest) }
             return
         case .nsf:
+            // Release list A2 (2026-12-21): a real Notes database (ODS) is read by mailin's ODS reader, one message at a time
+            // in record order; the earlier reader only when that one reads no mail note.
+            if let ods = odsNSFObjects(at: url) {
+                for ko in ods { if let batch = batcher.add(ko) { try await emit(batch) } }
+                if let rest = batcher.drain() { try await emit(rest) }
+                return
+            }
             for note in try nsfNoteIterator(at: url) where note.isMailNote {
                 let ko = autoreleasepool { buildKO(fromNSFNote: note, source: url) }
                 if let ko, let batch = batcher.add(ko) { try await emit(batch) }
             }
+            if let rest = batcher.drain() { try await emit(rest) }
+            return
+        case .olm:
+            // One message record at a time out of the archive (mailin's OLM reader); each rebuilt message is read
+            // exactly like one message of an .mbox, its `messageIndex` the one OLMStructuralParser stamps.
+            var index = 0
+            var pending: [KnowledgeObject] = []
+            try Self.readOLM(at: url) { message in
+                if let ko = autoreleasepool(invoking: { perMessageKO(from: Self.olmEnvelope + message.rfc822, index: index, url: url, sourceType: .olm) }) {
+                    pending.append(ko)
+                }
+                index += 1
+            }
+            for ko in pending { if let batch = batcher.add(ko) { try await emit(batch) } }
             if let rest = batcher.drain() { try await emit(rest) }
             return
         default:
@@ -163,57 +225,105 @@ public struct EmailLoader: StreamingIngestor {
         // F12 — thread coalescing groups across the whole mailbox, so its plan (headers + byte range
         // per message, never bodies) is held in memory; above `maxCoalescedPlanMessages` that plan is
         // not built and the mailbox streams per message instead — every message is still committed.
-        if coalesce, Self.countMboxMessages(data) <= Self.maxCoalescedPlanMessages {
-            let plan = mboxThreadPlan(data: data, boundaries: Self.mboxBoundaries(data), url: url)
+        // Speed PERF-26 (owner 2026-11-23) — not tested yet: the mailbox is scanned for boundaries ONCE (was a counting
+        // pass and then a boundary pass); the count is the boundary list's length.
+        let coalesceBoundaries: [Int]? = coalesce ? Self.mboxBoundaries(data) : nil
+        // Speed PERF-35 torrent (owner 2026-11-23) — not tested yet. The message starts this version has are kept with its
+        // piece map; message ranges inside pieces unchanged since the previous version are taken from that version's
+        // index instead of being scanned for again.
+        let pieceContext = PieceMaps.reading
+        let proven = pieceContext?.delta.map(PieceMap.provenRecords) ?? [:]
+        if let coalesceBoundaries { pieceContext?.noteRecordStarts(Array(coalesceBoundaries.dropLast())) }
+        if let coalesceBoundaries, coalesceBoundaries.count - 1 <= Self.maxCoalescedPlanMessages {
+            let plan = mboxThreadPlan(data: data, boundaries: coalesceBoundaries, url: url)
             for thread in plan.threads {
-                if let ko = threadKO(thread, plan: plan, data: data, url: url), let batch = batcher.add(ko) { try await emit(batch) }
+                let ko = autoreleasepool { threadKO(thread, plan: plan, data: data, url: url) }
+                if let ko, let batch = batcher.add(ko) { try await emit(batch) }
             }
             if let rest = batcher.drain() { try await emit(rest) }
             return
         } else if coalesce {
             KalsmritikoshLog.ingestion.notice("mbox \(url.lastPathComponent, privacy: .private): more than \(Self.maxCoalescedPlanMessages, privacy: .public) messages — streamed per message (thread plan not built)")
         }
-        // Per message: boundaries are walked one at a time (O(1) bookkeeping), never collected.
+        // Per message: boundaries are walked one at a time (O(1) bookkeeping), never collected beyond one window.
+        // Speed PERF-26 (owner 2026-11-23) — not tested yet. Message ranges are processed in parallel: the boundary walk
+        // stays one single pass, gathering a window of up to 256 messages; the window's messages are decoded on several
+        // cores at once (work stealing — long and short messages balance), then numbered in mailbox order, then built
+        // into records on several cores, and emitted in order. Same records, same order, same `messageIndex`.
+        let width = max(1, await PipelineStages.currentWidth(.parse))
         var pieceIndex = 0
         var start = 0
+        let window = 256
+        struct Slice { let start: Int; let end: Int; let cutEnd: Int; let oversized: Bool }
         while start < data.count {
-            let end = Self.nextMboxBoundary(data, after: start)
-            defer { start = end }
-            // W2-8 — a message larger than the per-record budget is read by byte range: only its
-            // leading part (cut at a line end) is ever decoded, so memory stays flat; the record says
-            // exactly which bytes it holds. One record per message either way (positions unchanged).
-            var cutEnd = end
-            let oversized = end - start > budget.maxRecordBytes && ProductModuleFlags.isEnabled(.byteRangeItems)
-            if oversized { cutEnd = Self.lineCut(data, from: start, maxBytes: budget.maxRecordBytes) }
-            // W0-1 — decode and build inside a per-message autorelease pool. The loop runs as one
-            // concurrency job (emit rarely suspends), and a job's pool drains only when it suspends,
-            // so without this the bridged Foundation temporaries of every message pile up until the
-            // whole mailbox has been read.
-            var isPiece = false
-            let built: KnowledgeObject? = autoreleasepool {
-                guard let piece = Self.mboxPiece(data, from: start, to: cutEnd) else { return nil }
-                isPiece = true
-                return perMessageKO(from: piece, index: pieceIndex, url: url)
+            var slices: [Slice] = []
+            slices.reserveCapacity(window)
+            var reused = 0
+            while start < data.count, slices.count < window {
+                let end: Int
+                if let known = proven[start], known <= data.count { end = known; reused += 1 } else { end = Self.nextMboxBoundary(data, after: start) }
+                // W2-8 — a message larger than the per-record budget is read by byte range: only its
+                // leading part (cut at a line end) is ever decoded, so memory stays flat; the record says
+                // exactly which bytes it holds. One record per message either way (positions unchanged).
+                var cutEnd = end
+                let oversized = end - start > budget.maxRecordBytes && ProductModuleFlags.isEnabled(.byteRangeItems)
+                if oversized { cutEnd = Self.lineCut(data, from: start, maxBytes: budget.maxRecordBytes) }
+                slices.append(Slice(start: start, end: end, cutEnd: cutEnd, oversized: oversized))
+                start = end
             }
-            guard isPiece else { continue }
-            defer { pieceIndex += 1 }
-            guard var ko = built else { continue }
-            if oversized {
-                var meta = ko.metadata
-                meta["byteRangeStart"] = AnyCodable(.int(Int64(start)))
-                meta["byteRangeEnd"] = AnyCodable(.int(Int64(cutEnd)))
-                meta["recordTotalBytes"] = AnyCodable(.int(Int64(end - start)))
-                meta["partialReason"] = AnyCodable(.string(
-                    "Only bytes \(start)–\(cutEnd) of this message (\(end - start) bytes) are read; the whole message is kept with custody."))
-                ko = KnowledgeObject(id: ko.id, sourceFile: ko.sourceFile, sourceType: ko.sourceType,
-                                     content: String(ko.content.utf8.prefix(budget.maxRecordBytes)) ?? ko.content,
-                                     metadata: meta, entities: ko.entities, events: ko.events,
-                                     relationships: ko.relationships, summaries: ko.summaries,
-                                     confidence: ko.confidence, createdAt: ko.createdAt, updatedAt: ko.updatedAt)
+            pieceContext?.noteRecordStarts(slices.map(\.start))
+            if reused > 0 { KalsmritikoshLog.ingestion.debug("mbox: \(reused, privacy: .public) message range(s) from the previous version's index (unchanged pieces)") }
+            // 1. Decode every slice (W0-1 — each inside its own autorelease pool).
+            let pieces = Self.parallelMap(count: slices.count, width: width) { i -> String? in
+                autoreleasepool { Self.mboxPiece(data, from: slices[i].start, to: slices[i].cutEnd) }
             }
-            if let batch = batcher.add(ko) { try await emit(batch) }
+            // 2. Number the pieces in mailbox order (a blank slice is not a message).
+            var indexOf = [Int?](repeating: nil, count: slices.count)
+            for i in slices.indices where pieces[i] != nil { indexOf[i] = pieceIndex; pieceIndex += 1 }
+            // 3. Build the records.
+            let builder = self
+            let built = Self.parallelMap(count: slices.count, width: width) { i -> KnowledgeObject? in
+                guard let piece = pieces[i], let idx = indexOf[i] else { return nil }
+                return autoreleasepool { builder.perMessageKO(from: piece, index: idx, url: url) }
+            }
+            for (i, sl) in slices.enumerated() {
+                guard var ko = built[i] else { continue }
+                if sl.oversized {
+                    var meta = ko.metadata
+                    meta["byteRangeStart"] = AnyCodable(.int(Int64(sl.start)))
+                    meta["byteRangeEnd"] = AnyCodable(.int(Int64(sl.cutEnd)))
+                    meta["recordTotalBytes"] = AnyCodable(.int(Int64(sl.end - sl.start)))
+                    meta["partialReason"] = AnyCodable(.string(
+                        "Only bytes \(sl.start)–\(sl.cutEnd) of this message (\(sl.end - sl.start) bytes) are read; the whole message is kept with custody."))
+                    ko = KnowledgeObject(id: ko.id, sourceFile: ko.sourceFile, sourceType: ko.sourceType,
+                                         content: String(ko.content.utf8.prefix(budget.maxRecordBytes)) ?? ko.content,
+                                         metadata: meta, entities: ko.entities, events: ko.events,
+                                         relationships: ko.relationships, summaries: ko.summaries,
+                                         confidence: ko.confidence, createdAt: ko.createdAt, updatedAt: ko.updatedAt)
+                }
+                if let batch = batcher.add(ko) { try await emit(batch) }
+            }
         }
         if let rest = batcher.drain() { try await emit(rest) }
+    }
+
+    /// Speed PERF-26 (owner 2026-11-23) — not tested yet. `body(i)` for i in 0..<count on `width` threads with work
+    /// stealing; results in index order.
+    nonisolated static func parallelMap<R>(count: Int, width: Int, _ body: (Int) -> R) -> [R] {
+        guard count > 0 else { return [] }
+        if width <= 1 || count == 1 { return (0..<count).map(body) }
+        let results = OSAllocatedUnfairLock(uncheckedState: [R?](repeating: nil, count: count))
+        do {
+            try WorkStealingQueue.perform(count: count, workers: width) { i in
+                let r = body(i)
+                results.withLockUnchecked { $0[i] = r }
+            }
+        } catch {
+            KalsmritikoshLog.ingestion.error("EmailLoader: parallel decode stopped: \(error.localizedDescription, privacy: .public)")
+        }
+        let all = results.withLockUnchecked { $0 }
+        // Every index is claimed exactly once while no error stops the workers (`body` cannot throw).
+        return all.indices.map { all[$0] ?? body($0) }
     }
 
     /// F12 — above this many messages a thread-coalesced stream falls back to per-message records
@@ -304,7 +414,10 @@ public struct EmailLoader: StreamingIngestor {
     /// trailer, then delegate to the EML path.
     private func ingestAppleEMLX(at url: URL) throws -> KnowledgeObject {
         let raw: Data
-        do { raw = try Data(contentsOf: url) }
+        // Unified path IN-27 (owner 2026-11-22, round 2) — not tested yet: C-6 size cap.
+        try PlainTextSizeCap.check(url, kind: "emlx")
+        // Speed PERF-24 (owner 2026-11-23) — not tested yet: a memory-mapped read (pages in on demand), not a heap copy.
+        do { raw = try Data(contentsOf: url, options: .mappedIfSafe) }
         catch { throw IngestorError.unreadable(url, underlying: error) }
 
         // Scan up to the first newline for the byte-count prefix.
@@ -344,6 +457,8 @@ public struct EmailLoader: StreamingIngestor {
                 headerLines.append("\(key.capitalized): \(value)")
             }
         }
+        headerLines += Self.exportNameLines(headers)
+        headerLines += Self.attachmentNamesLine(attachmentURLs)
         let merged = headerLines.isEmpty
             ? cleanedBody
             : headerLines.joined(separator: "\n") + "\n\n" + cleanedBody
@@ -364,6 +479,26 @@ public struct EmailLoader: StreamingIngestor {
             metadata: meta,
             confidence: .high
         )
+    }
+
+    /// Subject-case run (2026-12-23): the message's attachments by the names it gave them ("Attachments: rev7.xlsx, scan.pdf"),
+    /// as the message itself says — so "the file he e-mailed home" can be quoted from the e-mail and matched to the same name
+    /// elsewhere (a USB log). The staged name's content tag ("-7559e5bc", added by `stageAttachment`) is taken off.
+    nonisolated static func attachmentNamesLine(_ staged: [URL]) -> [String] {
+        let names = staged.map { $0.lastPathComponent.replacingOccurrences(of: #"-[0-9a-f]{8}(?=\.[A-Za-z0-9]{1,8}$|$)"#, with: "", options: .regularExpression) }
+            .filter { !$0.isEmpty }
+        guard !names.isEmpty else { return [] }
+        return ["Attachments: " + String(names.joined(separator: ", ").prefix(1_000))]
+    }
+
+    /// Exchange-style exports keep the people's names only in X-From / X-To ("From:
+    /// pete.davis@enron.com", "X-From: Schedule Crawler"): kept as lines of their own, so a question
+    /// that names the person finds the message.
+    nonisolated static func exportNameLines(_ headers: [String: String]) -> [String] {
+        [("x-from", "X-From", "from"), ("x-to", "X-To", "to")].compactMap { key, label, plain in
+            guard let value = headers[key]?.trimmingCharacters(in: .whitespaces), !value.isEmpty, value != headers[plain] else { return nil }
+            return "\(label): \(String(value.prefix(600)))"
+        }
     }
 
     private func ingestEML(at url: URL) throws -> KnowledgeObject {
@@ -412,6 +547,8 @@ public struct EmailLoader: StreamingIngestor {
                 headerLines.append("\(key.capitalized): \(value)")
             }
         }
+        headerLines += Self.exportNameLines(headers)
+        headerLines += Self.attachmentNamesLine(attachmentURLs)
         let merged = headerLines.isEmpty
             ? cleanedBody
             : headerLines.joined(separator: "\n") + "\n\n" + cleanedBody
@@ -437,7 +574,42 @@ public struct EmailLoader: StreamingIngestor {
     /// pipeline from IngestCoordinator independently.
     /// `coalesce` defaults to the user's Move-A setting; tests pass it explicitly rather than
     /// flipping a real preference.
-    func ingestMBOXAsMessages(at url: URL, coalesce: Bool = EmailLoader.threadCoalescingEnabled) throws -> [KnowledgeObject] {
+    /// Speed PERF-35 (owner 2026-11-23): the whole-file mbox parse (both modes) with the piece map paying off. The
+    /// previous version's decodes of the messages proven unchanged (both ends inside the unchanged prefix, fingerprint
+    /// kept with its map) are fetched in one query and used instead of decoding those messages again; every other message
+    /// is decoded, and its decode kept under the SHA-256 of its bytes for the next version. Gives exactly the documents a
+    /// plain parse gives.
+    func ingestMBOXAsMessagesReusingPieces(at url: URL, coalesce: Bool, context: PieceMaps.Context) async throws -> [KnowledgeObject] {
+        let cache = ContentResults.current
+        let origin = ContentResults.origin
+        var proven: [Int: Int] = [:]
+        var known: [Int: String] = [:]
+        var kept: [Int: MboxDecodeReuse.Decoded] = [:]
+        if let delta = context.delta {
+            proven = PieceMap.provenRecords(delta)
+            for start in proven.keys { if let d = delta.previousRecordDigests[Int64(start)] { known[start] = d } }
+            if let cache, !known.isEmpty {
+                let payloads = await cache.lookupMany(digests: Array(Set(known.values)), kind: .mailMessage,
+                                                      producer: MboxDecodeReuse.producer, origin: origin)
+                for (start, digest) in known {
+                    if let p = payloads[digest], let d = MboxDecodeReuse.decode(p) { kept[start] = d }
+                }
+            }
+        }
+        let reuse = MboxDecodeReuse(proven: proven, kept: kept, knownDigests: known)
+        let objects = try ingestMBOXAsMessages(at: url, coalesce: coalesce, reuse: reuse)
+        context.noteRecordStarts(reuse.starts)
+        context.noteRecordDigests(reuse.digests)
+        context.noteMessages(parsed: reuse.parsed, reused: reuse.reused)
+        if let cache {
+            await cache.storeMany(reuse.fresh, kind: .mailMessage, producer: MboxDecodeReuse.producer, origin: origin)
+        }
+        KalsmritikoshLog.ingestion.info("mbox: \(reuse.reused, privacy: .public) message decode(s) reused from the previous version (unchanged pieces), \(reuse.parsed, privacy: .public) parsed")
+        return objects
+    }
+
+    func ingestMBOXAsMessages(at url: URL, coalesce: Bool = EmailLoader.threadCoalescingEnabled,
+                              reuse: MboxDecodeReuse? = nil) throws -> [KnowledgeObject] {
         // Byte-level scan for "\nFrom " message boundaries. Avoids the
         // String.components(separatedBy:) path that silently flattens
         // very large mbox files (~94MB observed: 525 boundaries seen by
@@ -454,15 +626,43 @@ public struct EmailLoader: StreamingIngestor {
         // per message (the pre-Move-A path that the 435 MB production
         // DB was built with). When ON, fall through to the thread
         // coalescer below.
+        reuse?.noteStarts(Array(boundaries.dropLast()))
         if !coalesce {
+            if let reuse {
+                // Speed PERF-35: the same records as below, each message decoded once or taken from the kept decode.
+                var out: [KnowledgeObject] = []
+                var index = 0
+                for k in 0..<(boundaries.count - 1) {
+                    guard let d = decodeMboxRange(data, start: boundaries[k], end: boundaries[k + 1], url: url,
+                                                  stageAttachments: true, reuse: reuse, counts: true) else { continue }
+                    if let ko = perMessageKO(decoded: d, index: index, url: url) { out.append(ko) }
+                    index += 1
+                }
+                return out
+            }
             var pieces: [String] = []
             for k in 0..<(boundaries.count - 1) {
                 if let piece = Self.mboxPiece(data, from: boundaries[k], to: boundaries[k + 1]) { pieces.append(piece) }
             }
             return emitPerMessageKOs(from: pieces, url: url)
         }
-        let plan = mboxThreadPlan(data: data, boundaries: boundaries, url: url)
-        return plan.threads.compactMap { threadKO($0, plan: plan, data: data, url: url) }
+        let plan = mboxThreadPlan(data: data, boundaries: boundaries, url: url, reuse: reuse)
+        return plan.threads.compactMap { threadKO($0, plan: plan, data: data, url: url, reuse: reuse) }
+    }
+
+    typealias DecodedMboxMessage = (headers: [String: String], cleanedBody: String, quoted: Int, attachments: [URL])
+
+    /// Speed PERF-35 (owner 2026-11-23): one message's decode — the kept decode of the previous version when the message
+    /// is proven unchanged, otherwise decoded from its bytes (and kept, when `counts`, for the next version). nil = blank.
+    private func decodeMboxRange(_ data: Data, start: Int, end: Int, url: URL, stageAttachments: Bool,
+                                 reuse: MboxDecodeReuse?, counts: Bool) -> DecodedMboxMessage? {
+        if let reuse, let hit = reuse.hit(start: start, end: end, counts: counts) {
+            return (hit.h, hit.b, hit.q, [])
+        }
+        guard let piece = Self.mboxPiece(data, from: start, to: end) else { return nil }
+        let d = decodeMboxMessage(piece, url: url, stageAttachments: stageAttachments)
+        if counts, let reuse { reuse.keep(start: start, end: end, data: data, decoded: d) }
+        return d
     }
 
     /// One mbox message decoded for the thread path: envelope line dropped, headers split,
@@ -497,27 +697,37 @@ public struct EmailLoader: StreamingIngestor {
         let threads: [ThreadCoalescer.Thread]
     }
 
-    private func mboxThreadPlan(data: Data, boundaries: [Int], url: URL) -> MboxThreadPlan {
+    private func mboxThreadPlan(data: Data, boundaries: [Int], url: URL, reuse: MboxDecodeReuse? = nil) -> MboxThreadPlan {
         var records: [Int: MboxThreadPlan.Record] = [:]
         var parsedMessages: [ThreadCoalescer.ParsedMessage] = []
         var index = 0
         for k in 0..<(boundaries.count - 1) {
-            guard let piece = Self.mboxPiece(data, from: boundaries[k], to: boundaries[k + 1]) else { continue }
+            // CI fix (ScaleRunTests, run 45056172194): one autorelease pool per message, as in the per-message stream
+            // (W0-1). The plan pass runs as one job, so without it every message's bridged Foundation temporaries piled
+            // up until the whole mailbox was planned (+1.4 GiB on a 93 MiB mbox once thread merge became the default).
+            let start = boundaries[k], end = boundaries[k + 1], i = index
+            let planned: (MboxThreadPlan.Record, ThreadCoalescer.ParsedMessage)?? = autoreleasepool {
+                guard let d = decodeMboxRange(data, start: start, end: end, url: url, stageAttachments: true,
+                                              reuse: reuse, counts: true) else { return .none }
+                if d.cleanedBody.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    && d.headers["subject"] == nil { return .some(nil) }
+                return .some((.init(index: i, start: start, end: end, quoted: d.quoted, attachments: d.attachments),
+                              ThreadCoalescer.ParsedMessage(index: i, headers: d.headers, body: "",
+                                                            date: Self.parseRFC2822Date(d.headers["date"]))))
+            }
+            guard case .some(let kept) = planned else { continue }
             defer { index += 1 }
-            let d = decodeMboxMessage(piece, url: url, stageAttachments: true)
-            if d.cleanedBody.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                && d.headers["subject"] == nil { continue }
-            records[index] = .init(index: index, start: boundaries[k], end: boundaries[k + 1],
-                                   quoted: d.quoted, attachments: d.attachments)
-            parsedMessages.append(ThreadCoalescer.ParsedMessage(
-                index: index, headers: d.headers, body: "", date: Self.parseRFC2822Date(d.headers["date"])))
+            guard let (record, parsed) = kept else { continue }
+            records[i] = record
+            parsedMessages.append(parsed)
         }
         return MboxThreadPlan(records: records, threads: ThreadCoalescer.coalesce(parsedMessages))
     }
 
     /// One thread → its KO. Bodies are re-decoded from the mapped bytes here (text only, nothing
     /// staged), so a thread's bodies are resident only while its KO is built.
-    private func threadKO(_ thread: ThreadCoalescer.Thread, plan: MboxThreadPlan, data: Data, url: URL) -> KnowledgeObject? {
+    private func threadKO(_ thread: ThreadCoalescer.Thread, plan: MboxThreadPlan, data: Data, url: URL,
+                          reuse: MboxDecodeReuse? = nil) -> KnowledgeObject? {
         let isoDate = ISO8601DateFormatter()
         let koID = UUID()
 
@@ -530,8 +740,8 @@ public struct EmailLoader: StreamingIngestor {
         var totalQuotedRemoved = 0
         for (n, m) in thread.messages.enumerated() {
             guard let rec = plan.records[m.index],
-                  let piece = Self.mboxPiece(data, from: rec.start, to: rec.end) else { continue }
-            let body = decodeMboxMessage(piece, url: url, stageAttachments: false).cleanedBody
+                  let body = decodeMboxRange(data, start: rec.start, end: rec.end, url: url, stageAttachments: false,
+                                             reuse: reuse, counts: false)?.cleanedBody else { continue }
             let from = m.headers["from"] ?? ""
             let dateText = m.date.map { isoDate.string(from: $0) }
                 ?? (m.headers["date"] ?? "")
@@ -648,22 +858,18 @@ public struct EmailLoader: StreamingIngestor {
 
     /// One mbox message → its KO (nil when it carries no text). `index` is the message's position
     /// among the archive's non-blank pieces — the `messageIndex` both paths stamp. F01.
-    private func perMessageKO(from message: String, index: Int, url: URL) -> KnowledgeObject? {
-        // Drop the "From <sender> <date>" envelope line — not a
-        // real header, leaks into the parser. `.isNewline` (not
-        // `$0 == "\n"`) catches CRLF-terminated mbox from Gmail
-        // Takeout where Swift treats "\r\n" as ONE grapheme.
-        let messageBody: String
-        if let firstLineEnd = message.firstIndex(where: { $0.isNewline }) {
-            messageBody = String(message[message.index(after: firstLineEnd)...])
-        } else {
-            messageBody = message
-        }
-        let (headers, body) = splitEMLHeaders(messageBody)
+    private func perMessageKO(from message: String, index: Int, url: URL, sourceType: SourceType = .mbox) -> KnowledgeObject? {
+        // Envelope line dropped, headers split, multipart decoded (attachments staged), quoted regions stripped — the
+        // same decode the thread path uses (Speed PERF-35: one decode, so a kept decode builds the same record).
+        perMessageKO(decoded: decodeMboxMessage(message, url: url, stageAttachments: true), index: index, url: url, sourceType: sourceType)
+    }
+
+    private func perMessageKO(decoded: DecodedMboxMessage, index: Int, url: URL, sourceType: SourceType = .mbox) -> KnowledgeObject? {
+        let headers = decoded.headers
 
         var meta: [String: AnyCodable] = [
             "filename": AnyCodable(.string(url.lastPathComponent)),
-            "loader": AnyCodable(.string("mbox-per-message")),
+            "loader": AnyCodable(.string(sourceType == .olm ? "olm-per-message" : sourceType == .nsf ? "nsf-ods-per-message" : "mbox-per-message")),
             "messageIndex": AnyCodable(.int(Int64(index)))
         ]
         for (key, value) in headers { meta[key] = AnyCodable(.string(value)) }
@@ -677,18 +883,10 @@ public struct EmailLoader: StreamingIngestor {
             meta["gmailLabels"] = AnyCodable(.string(labels))
         }
 
-        // T13.7 — decode multipart so chunking sees text only.
-        let (textBody, attachmentURLs) = Self.applyMultipartIfNeeded(
-            headers: headers,
-            body: body,
-            for: url
-        )
-
-        // T7 — strip quoted regions from the per-message body before
-        // anything else sees it.
-        let (cleanedBody, quotedBytesRemoved) = Self.stripQuotedRegions(textBody)
-        meta["quotedBytesRemoved"] = AnyCodable(.int(Int64(quotedBytesRemoved)))
-        if let json = Self.encodeAttachmentURLs(attachmentURLs) {
+        // T13.7 (multipart decoded so chunking sees text only) and T7 (quoted regions stripped) — done by the decode.
+        let cleanedBody = decoded.cleanedBody
+        meta["quotedBytesRemoved"] = AnyCodable(.int(Int64(decoded.quoted)))
+        if let json = Self.encodeAttachmentURLs(decoded.attachments) {
             meta[Self.attachmentURLsMetaKey] = AnyCodable(.string(json))
         }
 
@@ -698,6 +896,8 @@ public struct EmailLoader: StreamingIngestor {
                 headerLines.append("\(key.capitalized): \(value)")
             }
         }
+        headerLines += Self.exportNameLines(headers)
+        headerLines += Self.attachmentNamesLine(decoded.attachments)
         let merged = headerLines.isEmpty
             ? cleanedBody
             : headerLines.joined(separator: "\n") + "\n\n" + cleanedBody
@@ -708,10 +908,11 @@ public struct EmailLoader: StreamingIngestor {
         if let json = Self.encodeStructuredEntities(structuredEntities) {
             meta[Self.structuredEntitiesMetaKey] = AnyCodable(.string(json))
         }
+        if let folder = headers["x-kalsmritikosh-folder"] { meta["folderPath"] = AnyCodable(.string(folder)) }
         return KnowledgeObject(
             id: koID,
             sourceFile: url,
-            sourceType: .mbox,
+            sourceType: sourceType,
             content: merged,
             metadata: meta,
             confidence: .high
@@ -781,35 +982,18 @@ public struct EmailLoader: StreamingIngestor {
     /// attachments onto a single canonical KO with alias file rows).
     nonisolated static let attachmentURLsMetaKey = "t13_attachmentURLs"
 
-    /// Top-level helper called from each ingest path. If the message
-    /// is multipart, replaces the body with the decoded text and returns
-    /// the staged attachment URLs; otherwise passes the body through
-    /// unchanged with no attachments.
+    /// Top-level helper called from each ingest path: the message's decoded text and its staged attachments. E-mail and
+    /// attachments (2026-12-21): one decode for every MIME path (EmailAttachmentExpansion.swift) — multipart as before,
+    /// plus forwarded messages as .eml, winmail.dat expanded, S/MIME signed content read, uuencoded files, and a message
+    /// whose whole body is one file. Single-part text is still transfer-decoded (a QP soft break never splits a token).
     static func applyMultipartIfNeeded(
         headers: [String: String],
         body: String,
         for sourceURL: URL,
         stageAttachments: Bool = true
     ) -> (textBody: String, attachmentURLs: [URL]) {
-        guard let ct = headers["content-type"],
-              ct.lowercased().hasPrefix("multipart/") else {
-            // Single-part: transfer-decode quoted-printable / base64 bodies so a
-            // QP soft break can never leave a split email address (or any split
-            // token) in the stored text. All email paths (eml, emlx, mbox)
-            // funnel through here, so this one branch fixes the whole lane.
-            if let decoded = MIMEParser.decodeSinglePartBody(body, headers: headers) {
-                return (decoded, [])
-            }
-            return (body, [])
-        }
-        let baseDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("kalsmritikosh-email-attachments", isDirectory: true)
-            .appendingPathComponent(sourceURL.lastPathComponent + "-" + UUID().uuidString.prefix(8), isDirectory: true)
-        // F01 — a text-only re-decode (streamed coalescing, pass 2) writes nothing to disk.
-        guard let decoded = decodeMultipart(body: body, contentType: ct, attachmentDir: stageAttachments ? baseDir : nil) else {
-            return (body, [])
-        }
-        return (decoded.text, decoded.attachmentURLs)
+        let decoded = decodeBody(headers: headers, body: body, for: sourceURL, stageAttachments: stageAttachments)
+        return (decoded.text, decoded.attachments)
     }
 
     /// Decode a multipart body into (textBody, attachmentURLs) — the
@@ -832,7 +1016,9 @@ public struct EmailLoader: StreamingIngestor {
         var attachmentURLs: [URL] = []
         var didWriteAttachmentDir = false
         for part in parts {
-            if part.isText {
+            // A text part marked as an attachment is a FILE (staged, ingested as its own source with its name and
+            // its parent link) when attachments are staged — folding it into the body lost the attachment entirely.
+            if part.isText && !(part.isAttachment && attachmentDir != nil) {
                 // Prefer text/plain; fall back to text/html with the
                 // tags stripped (cheap). Multiple text parts get
                 // concatenated so we never lose body content.
@@ -846,42 +1032,90 @@ public struct EmailLoader: StreamingIngestor {
                 }
             } else if let attachmentDir {
                 // Real attachment. Write to disk and record the URL.
-                // 2026-06-30 fix — prepend a short content-hash to the
-                // filename so two messages in the same mbox that
-                // attach files with identical filenames but DIFFERENT
-                // bytes don't overwrite each other's staged file.
-                // Identical bytes across multiple emails still produce
-                // the same on-disk filename (correct — T7's hash-first
-                // dedup folds them into one canonical KO downstream).
-                let raw = part.filename ?? "attachment-\(UUID().uuidString.prefix(8))"
-                var safe = sanitizeFilename(raw)
-                // If the attachment filename carries NO extension, derive one from
-                // the MIME Content-Type. Downstream routing (SourceType.detect) is
-                // extension-based, so an extensionless "image/jpeg" was falling to
-                // TextLoader and getting refused as binary. Giving it ".jpg" here
-                // routes it to the image parser (+ OCR) like any other image.
-                if (safe as NSString).pathExtension.isEmpty,
-                   let mimeExt = Self.fileExtension(forMIME: part.contentType) {
-                    safe += ".\(mimeExt)"
-                }
-                let hashTag = Self.shortContentHash(part.body)
-                let uniqueName: String = {
-                    if let dot = safe.lastIndex(of: ".") {
-                        return safe[safe.startIndex..<dot] + "-" + hashTag + safe[dot...]
-                    }
-                    return safe + "-" + hashTag
-                }()
-                if !didWriteAttachmentDir {
-                    try? FileManager.default.createDirectory(at: attachmentDir, withIntermediateDirectories: true)
-                    didWriteAttachmentDir = true
-                }
-                let url = attachmentDir.appendingPathComponent(uniqueName)
-                if (try? part.body.write(to: url, options: .atomic)) != nil {
+                if let url = stageAttachment(part.body, filename: part.filename, contentType: part.contentType,
+                                             in: attachmentDir, created: &didWriteAttachmentDir) {
                     attachmentURLs.append(url)
                 }
             }
         }
         return (textPieces.joined(separator: "\n\n"), attachmentURLs)
+    }
+
+    /// Write one attachment's bytes into `dir` under a safe, unique name and return its URL (nil when it could not be
+    /// written — logged). Shared by the MIME path and the Outlook .msg path (format coverage D12).
+    static func stageAttachment(_ bytes: Data, filename: String?, contentType: String, in dir: URL, created: inout Bool) -> URL? {
+        // 2026-06-30 fix — prepend a short content-hash to the
+        // filename so two messages in the same mbox that
+        // attach files with identical filenames but DIFFERENT
+        // bytes don't overwrite each other's staged file.
+        // Identical bytes across multiple emails still produce
+        // the same on-disk filename (correct — T7's hash-first
+        // dedup folds them into one canonical KO downstream).
+        let raw = filename ?? "attachment-\(UUID().uuidString.prefix(8))"
+        var safe = sanitizeFilename(raw)
+        // If the attachment filename carries NO extension, derive one from
+        // the MIME Content-Type. Downstream routing (SourceType.detect) is
+        // extension-based, so an extensionless "image/jpeg" was falling to
+        // TextLoader and getting refused as binary. Giving it ".jpg" here
+        // routes it to the image parser (+ OCR) like any other image.
+        if (safe as NSString).pathExtension.isEmpty,
+           let mimeExt = Self.fileExtension(forMIME: contentType) {
+            safe += ".\(mimeExt)"
+        }
+        let hashTag = Self.shortContentHash(bytes)
+        let uniqueName: String = {
+            if let dot = safe.lastIndex(of: ".") {
+                return safe[safe.startIndex..<dot] + "-" + hashTag + safe[dot...]
+            }
+            return safe + "-" + hashTag
+        }()
+        if !created {
+            do { try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) } catch {
+                KalsmritikoshLog.ingestion.error("Attachment folder could not be made: \(error.localizedDescription, privacy: .public)")
+            }
+            created = true
+        }
+        let url = dir.appendingPathComponent(uniqueName)
+        do {
+            try bytes.write(to: url, options: .atomic)
+            return url
+        } catch {
+            KalsmritikoshLog.ingestion.error("Attachment could not be staged (\(bytes.count, privacy: .public) bytes): \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
+    }
+
+    /// Format coverage D12 (2026-12-21) — an Outlook .msg's attached files (`__attach_version1.0_*`, the bytes in
+    /// attachDataBinary 0x3701) are staged like a MIME message's, so each is read as its own document with the message as
+    /// its parent (they used to be listed by name only). An attachment whose bytes are not inside the message (a link) is
+    /// not staged: MSGStructuralParser records it as not read. Deterministic order (directory order).
+    /// E-mail and attachments (2026-12-21): an attached MESSAGE (0x3701 as an embedded message storage) is staged too, as
+    /// "<subject>.eml" rebuilt from its own properties with its own attachments (and the messages attached to it, to
+    /// `RebuiltEmail.maxDepth` levels), so it is read as an e-mail of its own.
+    static func stageMSGAttachments(_ ole2: OLE2Reader, for sourceURL: URL) -> [URL] {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("kalsmritikosh-email-attachments", isDirectory: true)
+            .appendingPathComponent(sourceURL.lastPathComponent + "-" + UUID().uuidString.prefix(8), isDirectory: true)
+        var created = false
+        var urls: [URL] = []
+        for storage in ole2.attachmentStorages() {
+            let props = ole2.readMAPIProperties(inStorageAt: storage.index)
+            if let embedded = ole2.embeddedMessageStorage(inAttachmentAt: storage.index) {
+                let message = rebuiltMSG(ole2, storageIndex: embedded.index, origin: "an Outlook message attached inside \(sourceURL.lastPathComponent)")
+                let name = String((message.subject.isEmpty ? (MSGStructuralParser.attachmentName(from: props) ?? "attached message") : message.subject).prefix(80))
+                if let url = stageAttachment(message.emlData(), filename: name.hasSuffix(".eml") ? name : name + ".eml",
+                                             contentType: "message/rfc822", in: dir, created: &created) {
+                    urls.append(url)
+                }
+                continue
+            }
+            guard let bytes = props.binaryProperty(.attachDataBinary), !bytes.isEmpty else { continue }
+            if let url = stageAttachment(bytes, filename: MSGStructuralParser.attachmentName(from: props),
+                                         contentType: props.stringProperty(.attachMimeTag) ?? "", in: dir, created: &created) {
+                urls.append(url)
+            }
+        }
+        return urls
     }
 
     private static func stripHTML(_ s: String) -> String {
@@ -928,14 +1162,21 @@ public struct EmailLoader: StreamingIngestor {
         case "text/csv":                                                                    return "csv"
         case "text/plain":                                                                  return "txt"
         case "text/html":                                                                   return "html"
+        // E-mail and attachments (2026-12-21): a forwarded message is read as an e-mail, an invitation as text.
+        case "message/rfc822", "message/global":                                            return "eml"
+        case "text/calendar":                                                               return "ics"
+        case "application/vnd.ms-outlook":                                                  return "msg"
+        case "image/gif":                                                                   return "gif"
+        case "image/bmp":                                                                   return "bmp"
         default:                                                                            return nil
         }
     }
 
+    /// IN-10 — one safe path component (no separators, NUL, control or bidi-override characters, no leading
+    /// dot, within the file-name byte limit) so a hostile declared filename can neither escape the staging
+    /// directory nor make the write fail and the attachment silently vanish.
     private static func sanitizeFilename(_ name: String) -> String {
-        let bad = CharacterSet(charactersIn: "/\\?%*|\"<>:")
-        return name.components(separatedBy: bad).joined(separator: "_")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        SafeFilename.sanitize(name)
     }
 
     /// 8-char SHA-256 prefix used to disambiguate two attachments
@@ -1224,11 +1465,16 @@ public struct EmailLoader: StreamingIngestor {
                 headerLines.append("\(key.capitalized): \(value)")
             }
         }
+        headerLines += Self.exportNameLines(headers)
         let merged = headerLines.isEmpty
             ? cleanedBody
             : headerLines.joined(separator: "\n") + "\n\n" + cleanedBody
         if merged.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             throw IngestorError.empty(url)
+        }
+        // Format coverage D12 — the attached files, staged for recursive ingest exactly like a MIME message's.
+        if let json = Self.encodeAttachmentURLs(Self.stageMSGAttachments(ole2, for: url)) {
+            meta[Self.attachmentURLsMetaKey] = AnyCodable(.string(json))
         }
         let koID = UUID()
         let structured = Self.structuredEntities(from: headers, sourceObjectID: koID)
@@ -1252,6 +1498,11 @@ public struct EmailLoader: StreamingIngestor {
     /// inside PSTReader; here we just adapt each surviving PSTMessage
     /// into a KnowledgeObject.
     private func ingestPSTAsMessages(at url: URL) throws -> [KnowledgeObject] {
+        if let spec = specPSTItems(at: url) {
+            return spec.items.enumerated().compactMap { i, item in
+                buildKO(fromPSTMessage: item.message, source: url, index: i, attachments: Self.stagePSTAttachments(spec.reader, item, for: url))
+            }
+        }
         let messages = try loadPSTMessages(at: url)
         var out: [KnowledgeObject] = []
         out.reserveCapacity(messages.count)
@@ -1266,6 +1517,37 @@ public struct EmailLoader: StreamingIngestor {
     /// in chronological-ish order (whatever ordering the NDB walk
     /// produces, which is approximately insertion order). Used only
     /// by callers that don't iterate via ingestMany.
+    /// Outlook for Mac (.olm): one KO per message, in archive order — the same `messageIndex` OLMStructuralParser stamps.
+    private func ingestOLMAsMessages(at url: URL) throws -> [KnowledgeObject] {
+        var out: [KnowledgeObject] = []
+        var index = 0
+        try Self.readOLM(at: url) { message in
+            if let ko = autoreleasepool(invoking: { perMessageKO(from: Self.olmEnvelope + message.rfc822, index: index, url: url, sourceType: .olm) }) {
+                out.append(ko)
+            }
+            index += 1
+        }
+        return out
+    }
+
+    /// The mbox message decode drops its first line (the "From " envelope); a rebuilt OLM message has none, so one is
+    /// put before it — its own From: header is then read.
+    nonisolated static let olmEnvelope = "From olm-record\n"
+
+    /// Every message of an Outlook for Mac archive (mailin's OLM reader). A file that is not an OLM — no message
+    /// records and not a ZIP — is said as unreadable, never an empty success.
+    nonisolated static func readOLM(at url: URL, each: (OLMParser.Rebuilt) throws -> Void) throws {
+        do {
+            let outcome = try OLMParser.read(fileURL: url, each: each)
+            if outcome.failed > 0 || !outcome.categories.isEmpty {
+                KalsmritikoshLog.ingestion.notice("OLM: \(outcome.parsed, privacy: .public) message(s) read, \(outcome.failed, privacy: .public) not; \(outcome.categories.map { "\($0.key)=\($0.value)" }.sorted().joined(separator: ","), privacy: .public)")
+            }
+        } catch {
+            KalsmritikoshLog.ingestion.error("OLM: the archive could not be read: \(String(describing: error), privacy: .public)")
+            throw IngestorError.unreadable(url, underlying: error)
+        }
+    }
+
     private func ingestPSTConcatenated(at url: URL) throws -> KnowledgeObject {
         let messages = try loadPSTMessages(at: url)
         guard !messages.isEmpty else { throw IngestorError.empty(url) }
@@ -1315,10 +1597,54 @@ public struct EmailLoader: StreamingIngestor {
         return reader.messageIterator()
     }
 
+    /// E-mail and attachments (2026-12-21) — the MS-PST reader's messages, when its module is on and it finds mail
+    /// (PSTStructuralParser makes the same choice, so a message's blocks and its object share one `messageIndex`); nil:
+    /// the earlier reader is used, as before.
+    private func specPSTItems(at url: URL) -> (reader: MSPSTSpecReader, items: [MSPSTSpecReader.Item])? {
+        guard ProductModuleFlags.isEnabled(.specPSTReader) else { return nil }
+        do {
+            let data = try Data(contentsOf: url, options: .mappedIfSafe)
+            guard data.count <= 2_000_000_000 else { return nil }
+            let reader = try MSPSTSpecReader(data: data)
+            let items = reader.items()
+            return items.isEmpty ? nil : (reader, items)
+        } catch {
+            KalsmritikoshLog.ingestion.error("PST: the MS-PST reader could not read the file; the earlier reader is used: \(String(describing: error), privacy: .public)")
+            return nil
+        }
+    }
+
+    /// One PST message's attachments staged for reading as its child documents: each attached file's bytes, and each
+    /// attached message rebuilt as "<subject>.eml" with its own attachments.
+    nonisolated static func stagePSTAttachments(_ reader: MSPSTSpecReader, _ item: MSPSTSpecReader.Item, for sourceURL: URL) -> [URL] {
+        guard !item.attachments.isEmpty else { return [] }
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("kalsmritikosh-email-attachments", isDirectory: true)
+            .appendingPathComponent(sourceURL.lastPathComponent + "-" + UUID().uuidString.prefix(8), isDirectory: true)
+        var created = false
+        var urls: [URL] = []
+        var bytes = 0
+        for a in item.attachments.prefix(maxAttachments) {
+            guard let c = reader.content(of: a) else {
+                KalsmritikoshLog.ingestion.notice("PST: an attachment's content could not be read (kept by name)")
+                continue
+            }
+            if let m = c.message {
+                let name = String((m.subject.isEmpty ? "attached message" : m.subject).prefix(80)) + ".eml"
+                if let u = stageAttachment(m.emlData(), filename: name, contentType: "message/rfc822", in: dir, created: &created) { urls.append(u) }
+            } else if let d = c.data, bytes + d.count <= maxStagedBytes {
+                bytes += d.count
+                if let u = stageAttachment(d, filename: a.name, contentType: a.mimeType, in: dir, created: &created) { urls.append(u) }
+            }
+        }
+        return urls
+    }
+
     /// Adapt one PSTMessage into a KnowledgeObject. Returns nil when
     /// the message has no displayable body and no headers worth
     /// keeping (which happens for placeholder NDB rows).
-    private func buildKO(fromPSTMessage msg: PSTReader.PSTMessage, source url: URL) -> KnowledgeObject? {
+    private func buildKO(fromPSTMessage msg: PSTReader.PSTMessage, source url: URL, index: Int? = nil,
+                         attachments: [URL] = []) -> KnowledgeObject? {
         let from: String
         if !msg.senderEmail.isEmpty && !msg.senderName.isEmpty {
             from = "\(msg.senderName) <\(msg.senderEmail)>"
@@ -1368,6 +1694,7 @@ public struct EmailLoader: StreamingIngestor {
                 headerLines.append("\(key.capitalized): \(value)")
             }
         }
+        headerLines += Self.exportNameLines(headers)
         let merged = headerLines.isEmpty
             ? cleanedBody
             : headerLines.joined(separator: "\n") + "\n\n" + cleanedBody
@@ -1380,6 +1707,8 @@ public struct EmailLoader: StreamingIngestor {
         for (k, v) in headers {
             meta[k] = AnyCodable(.string(v))
         }
+        if let index { meta["messageIndex"] = AnyCodable(.int(Int64(index))) }
+        if let json = Self.encodeAttachmentURLs(attachments) { meta[Self.attachmentURLsMetaKey] = AnyCodable(.string(json)) }
 
         let koID = UUID()
         let structured = Self.structuredEntities(from: headers, sourceObjectID: koID)
@@ -1428,8 +1757,29 @@ public struct EmailLoader: StreamingIngestor {
         return lines.joined(separator: "\n")
     }
 
+    /// Release list A2 (2026-12-21) — a Lotus Notes database read by mailin's ODS reader (NSFODSReader /
+    /// NSFODSMessages): one object per mail note, each rebuilt message read like one message of an .mbox, with the
+    /// `messageIndex` NSFStructuralParser stamps. nil when that reader reads no mail note (not an ODS database, or one with
+    /// none) — the earlier reader is then used, as before.
+    private func odsNSFObjects(at url: URL) -> [KnowledgeObject]? {
+        guard let data = try? Data(contentsOf: url, options: .mappedIfSafe) else { return nil }
+        var out: [KnowledgeObject] = []
+        var index = 0
+        do {
+            try NSFODSMessages.read(data: data) { message in
+                if let ko = perMessageKO(from: Self.olmEnvelope + message.rfc822, index: index, url: url, sourceType: .nsf) { out.append(ko) }
+                index += 1
+            }
+        } catch {
+            KalsmritikoshLog.ingestion.notice("NSF: the ODS reader did not read the database; the earlier reader is used: \(String(describing: error), privacy: .public)")
+            return nil
+        }
+        return index > 0 ? out : nil
+    }
+
     /// G4.9 — Lotus Notes NSF database → one KO per mail-shaped note.
     private func ingestNSFAsMessages(at url: URL) throws -> [KnowledgeObject] {
+        if let ods = odsNSFObjects(at: url) { return ods }
         let notes = try loadNSFNotes(at: url)
         var out: [KnowledgeObject] = []
         out.reserveCapacity(notes.count)
@@ -1540,6 +1890,7 @@ public struct EmailLoader: StreamingIngestor {
                 headerLines.append("\(key.capitalized): \(value)")
             }
         }
+        headerLines += Self.exportNameLines(headers)
         let merged = headerLines.isEmpty
             ? cleanedBody
             : headerLines.joined(separator: "\n") + "\n\n" + cleanedBody
@@ -1863,4 +2214,74 @@ public struct EmailLoader: StreamingIngestor {
         }
         return (decoded, body)
     }
+}
+
+/// Speed PERF-35 (owner 2026-11-23): what one mailbox read reuses from the previous version and keeps for the next. A
+/// message is taken from the previous version's kept decode only when its range is proven unchanged by the piece map
+/// (both ends and the next separator inside the unchanged prefix) AND that version kept its fingerprint and decode;
+/// every other message is decoded from its bytes, fingerprinted (SHA-256 of its bytes) and its decode kept. A message
+/// with attachments is never kept (its attachments are staged files of that read): it is decoded every time.
+/// One read runs synchronously on one task; the lock only makes the type Sendable.
+nonisolated final class MboxDecodeReuse: Sendable {
+    /// The decoder's version: a change of how messages are decoded makes every kept decode a miss.
+    static let producer = "mbox.message-decode.v1"
+
+    struct Decoded: Codable, Sendable { let h: [String: String]; let b: String; let q: Int }
+
+    private struct State {
+        var starts: [Int] = []
+        var digests: [Int: String] = [:]
+        var fresh: [(digest: String, payload: String)] = []
+        var parsed = 0
+        var reused = 0
+    }
+    private let proven: [Int: Int]
+    private let kept: [Int: Decoded]
+    private let state: OSAllocatedUnfairLock<State>
+
+    init(proven: [Int: Int], kept: [Int: Decoded], knownDigests: [Int: String]) {
+        self.proven = proven
+        self.kept = kept
+        self.state = OSAllocatedUnfairLock(initialState: State(digests: knownDigests.filter { kept[$0.key] != nil }))
+    }
+
+    /// The kept decode of the message at `start`..<`end`, when it is proven unchanged.
+    func hit(start: Int, end: Int, counts: Bool) -> Decoded? {
+        guard proven[start] == end, let d = kept[start] else { return nil }
+        if counts { state.withLock { $0.reused += 1 } }
+        return d
+    }
+
+    /// A message decoded from its bytes: its fingerprint, and its decode kept when it has no attachments.
+    func keep(start: Int, end: Int, data: Data, decoded: EmailLoader.DecodedMboxMessage) {
+        let digest = ContentFingerprint.bytes(data[(data.startIndex + start)..<(data.startIndex + end)])
+        var payload: String?
+        if decoded.attachments.isEmpty {
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.sortedKeys]
+            do {
+                payload = String(data: try encoder.encode(Decoded(h: decoded.headers, b: decoded.cleanedBody, q: decoded.quoted)), encoding: .utf8)
+            } catch {
+                KalsmritikoshLog.ingestion.error("mbox: a message decode not kept (decoded again next time): \(String(describing: error), privacy: .private)")
+            }
+        }
+        state.withLock { s in
+            s.parsed += 1
+            if let payload { s.digests[start] = digest; s.fresh.append((digest, payload)) }
+        }
+    }
+
+    static func decode(_ payload: String) -> Decoded? {
+        do { return try JSONDecoder().decode(Decoded.self, from: Data(payload.utf8)) } catch {
+            KalsmritikoshLog.ingestion.error("mbox: a kept message decode unreadable (decoded again): \(String(describing: error), privacy: .private)")
+            return nil
+        }
+    }
+
+    func noteStarts(_ s: [Int]) { state.withLock { $0.starts.append(contentsOf: s) } }
+    var starts: [Int] { state.withLock { $0.starts } }
+    var digests: [Int: String] { state.withLock { $0.digests } }
+    var fresh: [(digest: String, payload: String)] { state.withLock { $0.fresh } }
+    var parsed: Int { state.withLock { $0.parsed } }
+    var reused: Int { state.withLock { $0.reused } }
 }

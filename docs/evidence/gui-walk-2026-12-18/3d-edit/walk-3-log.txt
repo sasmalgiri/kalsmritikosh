@@ -1,0 +1,29 @@
+PASS first launch: the profession chooser
+PASS Evidence ▸ Read all folders pressed
+PASS documents read
+PASS Add documents… opens
+PASS documents added to the case
+PASS 3D Orbit chosen
+PASS the 3D surface is on screen
+  records found: Vikram Rao bank-statement-7718-march.md statement-asha-rao.md Task — Interview the person concerned, putting each allegation fairly Task — Recommendations and who acts on them Task — Run the conflict-of-interest check for the investigator Dalvoria Traders Dalvoria
+PASS a secondary click on a record opens its menu ("Vikram Rao")
+PASS the menu offers Focus, Trace, Open source, Pin, Hide, Add note…, Mark disputed…, Link to…
+PASS Add note… opens the note sheet
+PASS note typed and saved
+PASS the note is on the map beside the record ("Note — …")
+PASS dispute reason typed and saved
+PASS the dispute note is on the map ("Disputed — …")
+PASS the record reads "Disputed"
+PASS a long press released in place opens the menu
+PASS a record dropped on another ("bank-statement-7718-march.md" → "Dalvoria Traders") opens the link editor
+  empty spot: 312,548
+PASS a record dropped on empty space opens no editor
+PASS the stage changed after the move
+LIMIT the moved record was not found again at the drop point (its own depth lane can place it off the pointer at this camera)
+PASS Full screen pressed
+PASS the 3D map opens in its own window (the front window is the map alone)
+PASS the full-screen window offers Exit full screen
+PASS Esc leaves full screen (the window closes)
+PASS the case window has its 3D map back
+screenshots: /tmp/w18-3d4
+ALL PASSED (24 passed)

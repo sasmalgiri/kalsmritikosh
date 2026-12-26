@@ -95,8 +95,7 @@ public struct HealthPanelView: View {
                 }
             }
             if report.coverage.isEmpty {
-                Text("No live sample yet — these rows are absent rather than zero, "
-                     + "because “not measured” and “measured zero” are different facts.")
+                Text(String(localized: "No live sample yet — these rows are absent rather than zero, because “not measured” and “measured zero” are different facts.", bundle: L10n.bundle))
                     .font(.caption).foregroundStyle(.secondary)
             }
             ForEach(report.coverage) { row in
@@ -121,11 +120,13 @@ public struct HealthPanelView: View {
     private var statusIcon: String { icon(for: report.worstStatus) }
     private var statusSummary: String {
         switch report.worstStatus {
-        case .pass: return "All \(report.measuredCount) measured check(s) passing."
-        case .warn: return "Working — some checks still settling."
-        case .fail: return "A check failed — see the red items below."
+        case .pass:
+            let measured = report.measuredCount
+            return String(localized: "All \(measured) measured checks passing.", bundle: L10n.bundle, comment: "Health panel summary; a count")
+        case .warn: return String(localized: "Working — some checks still settling.", bundle: L10n.bundle)
+        case .fail: return String(localized: "A check failed — see the red items below.", bundle: L10n.bundle)
         // Never "all passing": nothing has been measured yet.
-        case .notMeasured: return "Nothing to check yet — ingest an archive first."
+        case .notMeasured: return String(localized: "Nothing to check yet — add your documents in Sources first.", bundle: L10n.bundle)
         }
     }
 

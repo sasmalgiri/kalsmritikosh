@@ -38,6 +38,16 @@ public struct QualityStrip: View {
         self.onEvidenceTap = onEvidenceTap
     }
 
+    /// True only when the answer itself records that no model took part: its reasoning trace lists no model
+    /// call, or its composer stamped the no-model receipt. Unknown stays "AI-assisted" (the cautious label).
+    static func usedNoModel(_ answer: VerifiedAnswer) -> Bool {
+        // AI off and Online off: no model can have taken part in any answer (agent UI run on 82127048: rule
+        // answers still read "AI-assisted" because their trace or body carries no no-model marker).
+        if EvidenceOnlyRelease.enforced && !OnlineSettings.cloudAllowed { return true }
+        if let trace = answer.reasoningTrace { return trace.llmPurposes.isEmpty }
+        return answer.body.contains("no model was consulted")
+    }
+
     /// Closed-corpus answer-state chip (Ledger-AI v28). Colour-codes the
     /// verdict so the user sees at a glance whether the archive actually
     /// supports the answer. Hidden when `.unknown` (gate not run yet).
@@ -83,32 +93,11 @@ public struct QualityStrip: View {
                 .font(.caption.monospaced())
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
-                // RC-5 — the receipt reads aloud as one sentence.
-                .accessibilityLabel("Answer receipt. " + QualityStrip.formatLine(answer))
+                // UI run k: no `.accessibilityLabel` here. Selectable text is AppKit-backed, and a SwiftUI label
+                // override on it sent the label resolver into unbounded recursion (main-thread stack overflow)
+                // whenever an assistive client read a fresh answer — the I-1 crash family. The line reads as itself.
             if !answer.contradictions.isEmpty {
-                Button {
-                    conflictsExpanded.toggle()
-                } label: {
-                    Label(
-                        conflictsExpanded ? "Hide conflicts" : "Show \(answer.contradictions.count) conflict\(answer.contradictions.count == 1 ? "" : "s")",
-                        systemImage: conflictsExpanded ? "chevron.up" : "chevron.down"
-                    )
-                    .font(.caption)
-                }
-                .buttonStyle(.borderless)
-                if conflictsExpanded {
-                    ForEach(0..<answer.contradictions.count, id: \.self) { i in
-                        let c = answer.contradictions[i]
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(c.description).font(.caption.bold())
-                            Text("• \(c.claimA)").font(.caption2)
-                            Text("• \(c.claimB)").font(.caption2)
-                        }
-                        .padding(8)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(.orange.opacity(0.08), in: .rect(cornerRadius: 6))
-                    }
-                }
+                conflictsDisclosure
             }
             technicalDetailsDisclosure
             // Legal / accuracy declaration — shown on EVERY answer.
@@ -116,13 +105,53 @@ public struct QualityStrip: View {
                 Image(systemName: "exclamationmark.triangle")
                     .font(.caption2)
                     .foregroundStyle(.orange)
-                Text(LegalNotice.answerFooter)
+                Text(Self.usedNoModel(answer) ? LegalNotice.recordAnswerFooter : LegalNotice.answerFooter)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, 2)
         }
+    }
+
+    // MARK: - AI-49 conflicts: the AI's (counted) and rule hints (labelled, not counted)
+
+    private var conflictsButtonTitle: String {
+        let ai = answer.aiVerifiedConflicts.count, hints = answer.conflictHints.count
+        if conflictsExpanded { return String(localized: "Hide conflicts", bundle: L10n.bundle) }
+        if ai > 0 && hints > 0 {
+            return String(localized: "Show conflicts found by AI (\(ai)) and rule hints (\(hints))", bundle: L10n.bundle)
+        }
+        if ai > 0 { return String(localized: "Show \(ai) conflicts found by AI", bundle: L10n.bundle) }
+        return String(localized: "Show \(hints) rule hints", bundle: L10n.bundle)
+    }
+
+    @ViewBuilder
+    private var conflictsDisclosure: some View {
+        Button { conflictsExpanded.toggle() } label: {
+            Label(conflictsButtonTitle, systemImage: conflictsExpanded ? "chevron.up" : "chevron.down").font(.caption)
+        }
+        .buttonStyle(.borderless)
+        if conflictsExpanded {
+            ForEach(Array(answer.aiVerifiedConflicts.enumerated()), id: \.offset) { _, c in
+                conflictCard(c, label: AIFindingLabels.ai, tint: .orange)
+            }
+            ForEach(Array(answer.conflictHints.enumerated()), id: \.offset) { _, c in
+                conflictCard(c, label: AIFindingLabels.hint, tint: .gray)
+            }
+        }
+    }
+
+    private func conflictCard(_ c: VerifiedAnswer.Contradiction, label: String, tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+            Text(c.description).font(.caption.bold())
+            Text("• \(c.claimA)").font(.caption2)
+            Text("• \(c.claimB)").font(.caption2)
+        }
+        .padding(8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tint.opacity(0.08), in: .rect(cornerRadius: 6))
     }
 
     // MARK: - §1.3 Technical details
@@ -177,7 +206,7 @@ public struct QualityStrip: View {
         lines.append(("Build", BuildIdentity.gitSHA))
         for (i, c) in answer.citations.enumerated() {
             var value = "doc \(c.objectID.uuidString.prefix(8))"
-            if let chunk = c.chunkID { value += " · chunk \(chunk.uuidString.prefix(8))" }
+            if let chunk = c.chunkID { value += " · passage \(chunk.uuidString.prefix(8))" }
             if let event = c.eventID { value += " · event \(event.uuidString.prefix(8))" }
             lines.append(("Source \(i + 1)", value))
         }
@@ -349,7 +378,7 @@ public struct QualityStrip: View {
             Label(
                 walkExpanded
                     ? "Hide reasoning path"
-                    : "Why this answer? (\(steps.count) step\(steps.count == 1 ? "" : "s"))",
+                    : "Why this answer? (\(steps.count) steps)",
                 systemImage: walkExpanded ? "chevron.up" : "chevron.down"
             )
             .font(.caption)
@@ -409,21 +438,29 @@ public struct QualityStrip: View {
                   let firstID = step.evidenceObjectIDs.first else { return }
             cb(firstID)
         }
+        // L8: the step opens its first source from VoiceOver and the keyboard too.
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(tappable ? .isButton : [])
+        .accessibilityAction {
+            guard let cb = onEvidenceTap, let firstID = step.evidenceObjectIDs.first else { return }
+            cb(firstID)
+        }
     }
 
     /// Builds the one-line strip text:
     /// `Confidence: strong · Evidence: N claims, M files [, K dropped] · Agreement: X% · Timeliness: newest <date>, fresh X%, covers Y%, gap <range> · Conflicts: 0`
     public static func formatLine(_ answer: VerifiedAnswer) -> String {
         var parts: [String] = []
-        parts.append("Confidence: \(confidenceWord(answer.confidence))")
+        let word = confidenceWord(answer.confidence)
+        parts.append(String(localized: "Confidence: \(word)", bundle: L10n.bundle))
 
         let claimCount = answer.citations.count
         let fileCount = Set(answer.citations.map(\.objectID)).count
-        var evidence = "Evidence: \(claimCount) passage\(plural(claimCount)), \(fileCount) file\(plural(fileCount))"
         if let dropped = answer.report?.droppedUnverifiable, dropped > 0 {
-            evidence += ", \(dropped) dropped"
+            parts.append(String(localized: "Evidence: passages \(claimCount), files \(fileCount), dropped \(dropped)", bundle: L10n.bundle))
+        } else {
+            parts.append(String(localized: "Evidence: passages \(claimCount), files \(fileCount)", bundle: L10n.bundle))
         }
-        parts.append(evidence)
 
         if let report = answer.report {
             // G2-5 — surface agreement when it's actually informative.
@@ -431,51 +468,59 @@ public struct QualityStrip: View {
             // other. A perfect 1.0 is the boring default; below ~0.9
             // means at least one pairwise conflict slipped through.
             if report.agreementScore < 0.99, claimCount > 1 {
-                parts.append("Agreement: \(Int(report.agreementScore * 100))%")
+                let agreement = Int(report.agreementScore * 100)
+                parts.append(String(localized: "Agreement: \(agreement)%", bundle: L10n.bundle))
             }
 
             var timeliness: [String] = []
             if let newest = report.newestEvidenceDate {
-                timeliness.append("newest \(newest.formatted(date: .abbreviated, time: .omitted))")
+                let date = newest.formatted(date: .abbreviated, time: .omitted)
+                timeliness.append(String(localized: "newest \(date)", bundle: L10n.bundle))
             }
             // G2-5 — freshness is the exponential-decay factor on age.
             // nil for historical intents where staleness is expected.
             if let fresh = report.freshness {
-                timeliness.append("fresh \(Int(fresh * 100))%")
+                let percent = Int(fresh * 100)
+                timeliness.append(String(localized: "fresh \(percent)%", bundle: L10n.bundle))
             }
             // Only surface "covers X%" when there's a real intent-window
             // signal — otherwise `coverage` is nil and the line is misleading.
             if let coverage = report.coverage, coverage > 0 {
-                timeliness.append("covers \(Int(coverage * 100))% of window")
+                let percent = Int(coverage * 100)
+                timeliness.append(String(localized: "covers \(percent)% of window", bundle: L10n.bundle))
             }
             // G2-5 — surface up to three coverage gaps; older code only
             // showed one even when several existed. Beyond three the line
             // becomes noise.
             let gaps = report.coverageGaps.prefix(3)
             for gap in gaps {
-                timeliness.append("gap \(formatInterval(gap))")
+                let interval = formatInterval(gap)
+                timeliness.append(String(localized: "gap \(interval)", bundle: L10n.bundle))
             }
             if report.coverageGaps.count > gaps.count {
-                timeliness.append("+\(report.coverageGaps.count - gaps.count) more gap\(plural(report.coverageGaps.count - gaps.count))")
+                let more = report.coverageGaps.count - gaps.count
+                timeliness.append(String(localized: "\(more) more gaps", bundle: L10n.bundle))
             }
             if !timeliness.isEmpty {
-                parts.append("Timeliness: \(timeliness.joined(separator: ", "))")
+                let list = timeliness.joined(separator: ", ")
+                parts.append(String(localized: "Timeliness: \(list)", bundle: L10n.bundle))
             }
         }
 
-        parts.append("Conflicts: \(answer.contradictions.count)")
+        // AI split AI-49 — only conflicts the AI found and the app quote-checked are counted; rule-made ones are hints.
+        parts.append(String(localized: "Conflicts: \(answer.aiVerifiedConflicts.count)", bundle: L10n.bundle))
+        // ALCOA ALC-09 — a reading stopped before the AI was done says so here too.
+        if let why = CaseReader.stoppedEarlyReasons(answer.body) { parts.append(CaseReader.stoppedEarlyLead + " " + why) }
         return parts.joined(separator: " · ")
     }
 
     static func confidenceWord(_ c: Confidence) -> String {
         switch c.value {
-        case 0.7...: return "strong"
-        case 0.4..<0.7: return "moderate"
-        default: return "weak"
+        case 0.7...: return String(localized: "strong", bundle: L10n.bundle, comment: "Confidence word")
+        case 0.4..<0.7: return String(localized: "moderate", bundle: L10n.bundle, comment: "Confidence word")
+        default: return String(localized: "weak", bundle: L10n.bundle, comment: "Confidence word")
         }
     }
-
-    private static func plural(_ n: Int) -> String { n == 1 ? "" : "s" }
 
     /// G3 Phase 5 polish — map raw bond names (snake_case ontology
     /// keys) to short English phrases for the walk-path UI. Unknown

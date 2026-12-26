@@ -83,3 +83,52 @@ public nonisolated enum InvestigationUpdate: Sendable {
     /// provider available, etc.). The UI surfaces `reason`.
     case failed(reason: String)
 }
+
+/// GUI walk 2026-12-09 (3) — the investigation sheet's state machine, one place for Ask's and Saved's sheets. Without AI
+/// the planner fails at once: the sheet showed the failure and, under it, "Planning sub-questions…" spinning forever,
+/// because the spinner was drawn whenever the plan had no steps. The phase is derived from the updates; only `.planning`,
+/// `.answering` and `.synthesizing` spin.
+public nonisolated enum InvestigationProgress {
+    public enum Phase: Equatable, Sendable {
+        case planning, answering, synthesizing, finished
+        /// The runner reported a failure; nothing is running.
+        case failed
+        /// The stream ended without a result or a failure (cancelled); nothing is running.
+        case stopped
+
+        public var isWorking: Bool { self == .planning || self == .answering || self == .synthesizing }
+    }
+
+    /// The one next step shown under a failure, in plain words. Ask's own search needs no AI and no plan.
+    public static let nextStepAfterFailure =
+        "Next step: ask it in Ask with the Send button instead — Ask searches your documents and needs no AI. (Investigate splits a question into parts with AI, so it needs AI set up in Settings ▸ Online.)"
+
+    public static func phase(of investigation: Investigation, inFlight: Bool, error: String?) -> Phase {
+        if error != nil { return .failed }
+        if let s = investigation.synthesis, !s.isEmpty { return .finished }
+        guard inFlight else { return .stopped }
+        if investigation.steps.isEmpty { return .planning }
+        return investigation.steps.allSatisfy { $0.answer != nil } ? .synthesizing : .answering
+    }
+
+    /// One update applied to the sheet's state.
+    public static func apply(_ update: InvestigationUpdate, investigation: inout Investigation?, inFlight: inout Bool,
+                             error: inout String?) {
+        switch update {
+        case .planReady(let plan):
+            investigation = plan
+        case .stepStarted, .synthesizing:
+            break
+        case .stepCompleted(let stepID, let answer):
+            guard var inv = investigation, let idx = inv.steps.firstIndex(where: { $0.id == stepID }) else { return }
+            inv.steps[idx].answer = answer
+            investigation = inv
+        case .finished(let final):
+            investigation = final
+            inFlight = false
+        case .failed(let reason):
+            error = reason
+            inFlight = false
+        }
+    }
+}

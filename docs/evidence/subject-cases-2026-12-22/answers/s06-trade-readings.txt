@@ -1,0 +1,20 @@
+=== warehouse-exam-bodycam.mp4 · 0:00–5:00
+Why a person checks it:, • A finding cites this reading., • The recording's language was not known.
+[00:00] Officer Brooke, 1052, tied Mark Shed 4. [00:04] Cartoon 17 is open. [00:06] 25 units in the carton, same as the other 16 we've done so far this morning. [00:12] Hannah, fake one hour. [00:13] It's far too light for a 10 inch tablet. [00:15] I'm opening the back of the unit now. [00:18] There's a screen and a casing, but no battery and no main board inside. [00:22] It's an empty shell, same with the 2nd one. [00:26] Noted on camera at 1054. [00:28] We'll seal 3 as samples and send them for technical inspection. [00:31] Carry on with carton 18.
+
+=== bill-of-lading-hlx55102874.pdf · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+HELIX LINE - BILL OF LADING (ORIGINAL) B/L No: HLX-55102874 Shipper: BRIGHTWAVE COMPONENTS FZE, HALVERN FREE ZONE Consignee: CORVANE RETAIL LTD, CALDER BAY Notify: TIDEMARK LOGISTICS LTD Vessel / Voyage: MV CORAL TENACITY V.0447W Port of loading: HALVERN Port of discharge: CALDER BAY Container: TGHU 4471029 (20' DRY) Seal: HX884105 Marks & numbers: CRV/LX200/1-40 No. of packages: 40 (FORTY) CARTONS Description: SAID TO CONTAIN TABLET COMPUTERS Gross weight: 1,150 KG Measurement: 9.8 CBM Freight: COLLECT SHIPPED ON BOARD: 18 SEP 2024 Place and date of issue: HALVERN, 18 SEP 2024 Signed for the carrier: R. Okonjo
+
+=== carton-label-photo.jpg · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+CORVANE RETAIL LTD - CALDER BAY CRV/LX200  CARTON 17 OF 40 LX-200 TABLET 10.1" 64GB QTY: 25 PCS G.W.: 28.5 KG   N.W.: 26.0 KG MFG: JUN 2024 FACTORY CODE: SZ-117 HANDLE WITH CARE - KEEP DRY
+
+=== kael-osei-call.m4a · 0:00–5:00
+Why a person checks it:, • A finding cites this reading., • The recording's language was not known.
+[00:00] All right, Dr. Sandmund. [00:02] Customs have stopped the September container at Cowder Bay. [00:06] They took it into the bonded shed on Wednesday and opened every single curtain in front of my broker. [00:13] Every carton. [00:14] Then they counted them. [00:15] Did you not tell your broker to lodge it quickly? [00:18] Yes, about the way. [00:20] Yes, but that's not the real problem. [00:23] The problem is the price. [00:25] 310 for a tablet like that. [00:28] They will never swallow it. [00:30] Their officer told in my broker, they had a reverence range. [00:35] The factory charged us $92 a unit, Desmond, everyone knows that. [00:40] We agreed the invoice price with your friends, not with me. [00:44] Fine [00:45] What about the rebate for this quarter? [00:48] It's already going back to you. [00:50] The rebate goes the usual way once the money lands. [00:53] But the November load must be watches, and the paperwork must be perfect. [00:57] No more short cartons. [01:00] Understood. [01:01] And far, I don't, don't email me about any of this. [01:05] Not one word. [01:06] Use the other phone and tell your people in the free zone to do the same until this loads over.
+
+=== kael-desk-note.png · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+Tell F. - keep inv at 310  diff back as 'marketing rebate'  70% Marlow Holdings / 30% stays  Nov load: watches not tablets  D.K.
+

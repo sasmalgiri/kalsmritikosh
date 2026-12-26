@@ -14,7 +14,7 @@ extension AppState {
     /// The similarity engine over the active embedding model, or nil before boot / with the module off.
     var documentSimilarity: DocumentSimilarity? {
         guard ProductModuleFlags.isEnabled(.filingSuggestions), let database, let vectorStore else { return nil }
-        return DocumentSimilarity(database: database, modelID: vectorStore.embeddingModelID)
+        return DocumentSimilarity(database: database, modelID: vectorStore.embeddingModelID, dimension: vectorStore.embeddingDimension)
     }
 }
 
@@ -43,9 +43,9 @@ struct SeeAlsoPanel: View {
                 ForEach(suggestions, id: \.self) { s in
                     HStack {
                         Label(s.name, systemImage: s.isGroup ? "folder" : "tag")
-                        Text(String(format: "%.0f%% alike", s.score * 100)).font(.caption).foregroundStyle(.secondary)
+                        Text(String(localized: "\(String(format: "%.0f", s.score * 100))% alike", bundle: L10n.bundle, comment: "How alike a suggested folder or tag is, as a whole percentage")).font(.caption).foregroundStyle(.secondary)
                         Spacer()
-                        Button("File here") { Task { await file(s) } }
+                        Button("File here") { Task { await file(s) } }   // l10n-exempt: not English text — file(s) is a function call
                     }
                 }
                 ForEach(similar, id: \.self) { d in
@@ -78,10 +78,10 @@ struct SeeAlsoPanel: View {
             }) {
             case .results(let r):
                 similar = r
-                status = r.isEmpty ? "No other document is close enough to show." : nil
+                status = r.isEmpty ? String(localized: "No other document is close enough to show.", bundle: L10n.bundle) : nil
             case .notYetEmbedded:
                 similar = []
-                status = "This document has not been read for meaning yet; suggestions appear once it has."
+                status = String(localized: "This document has not been read for meaning yet; suggestions appear once it has.", bundle: L10n.bundle)
             case .noConfidentSuggestion, .notCalibrated:
                 similar = []
             }
@@ -89,13 +89,13 @@ struct SeeAlsoPanel: View {
             case .results(let s): suggestions = s
             case .notCalibrated:
                 suggestions = []
-                filingNote = "Filing suggestions need the language model that ships with the app; this Mac is using Apple's built-in one, which is not reliable enough to suggest where things belong."
+                filingNote = String(localized: "Filing suggestions need the language model that ships with the app; this Mac is using Apple's built-in one, which is not reliable enough to suggest where things belong.", bundle: L10n.bundle)
             default: suggestions = []
             }
             names = (try? await appState.objects?.sourceFilenames(for: Set(similar.map(\.objectID)))) ?? [:]
         } catch {
             KalsmritikoshLog.app.error("See Also failed: \(error.localizedDescription, privacy: .public)")
-            status = "Suggestions could not be worked out: \(error.localizedDescription)"
+            status = String(localized: "Suggestions could not be worked out: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 

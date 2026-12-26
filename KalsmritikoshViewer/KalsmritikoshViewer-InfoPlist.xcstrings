@@ -8,10 +8,11 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Kalsmritikosh Viewer"
+            "value" : "Investigations Made Easy"
           }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "CFBundleName" : {
       "comment" : "Bundle name",
@@ -21,6 +22,295 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "KalsmritikoshViewer"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "NSCameraUsageDescription" : {
+      "comment" : "Privacy - Camera Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dokumente scannen und Fotos oder Videos als Beweismittel aufnehmen, gespeichert auf diesem Gerät."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Scan documents and take photos or videos as evidence, kept on this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escanea documentos y toma fotos o vídeos como pruebas, guardados en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Numérisez des documents et prenez des photos ou vidéos comme preuves, conservées sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दस्तावेज़ स्कैन करें और साक्ष्य के रूप में फ़ोटो या वीडियो लें, इसी डिवाइस पर रखे जाते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Scansiona documenti e scatta foto o video come prove, conservati su questo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "書類をスキャンし、証拠として写真や動画を撮影します。このデバイスに保存されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "문서를 스캔하고 증거로 사진이나 동영상을 촬영합니다. 이 기기에 보관됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Digitalize documentos e tire fotos ou vídeos como provas, mantidos neste dispositivo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "扫描文件并拍摄照片或视频作为证据，保存在此设备上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "掃描文件並拍攝照片或影片作為證據，保存在此裝置上。"
+          }
+        }
+      }
+    },
+    "NSFaceIDUsageDescription" : {
+      "comment" : "Privacy - Face ID Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entsperren Sie Ihr Investigations-Made-Easy-Archiv mit Face ID."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Unlock your Investigations Made Easy archive with Face ID."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desbloquee su archivo de Investigations Made Easy con Face ID."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Déverrouillez votre archive Investigations Made Easy avec Face ID."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Face ID से अपना Investigations Made Easy संग्रह अनलॉक करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sblocchi l'archivio di Investigations Made Easy con Face ID."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Face IDを使ってInvestigations Made Easyのアーカイブのロックを解除します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Face ID로 Investigations Made Easy 보관 자료의 잠금을 해제합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desbloqueie o seu arquivo do Investigations Made Easy com o Face ID."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "使用 Face ID 解锁您的 Investigations Made Easy 档案。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "使用 Face ID 解鎖您的 Investigations Made Easy 檔案庫。"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "comment" : "Privacy - Microphone Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ein Interview aufnehmen, dem die Person zugestimmt hat, gespeichert auf diesem Gerät als Beweismittel."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Record an interview the person has agreed to, kept on this device as evidence."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Graba una entrevista que la persona ha aceptado, guardada en este dispositivo como prueba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enregistrez un entretien accepté par la personne, conservé sur cet appareil comme preuve."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "उस व्यक्ति की सहमति से साक्षात्कार रिकॉर्ड करें, साक्ष्य के रूप में इसी डिवाइस पर रखा जाता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registra un'intervista a cui la persona ha acconsentito, conservata su questo dispositivo come prova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本人が同意したインタビューを録音し、証拠としてこのデバイスに保存します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "당사자가 동의한 인터뷰를 녹음하여 증거로 이 기기에 보관합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Grave uma entrevista com o consentimento da pessoa, mantida neste dispositivo como prova."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "录制当事人同意的访谈，作为证据保存在此设备上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "錄製當事人同意的訪談，作為證據保存在此裝置上。"
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription" : {
+      "comment" : "Privacy - Speech Recognition Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wandelt eine aufgezeichnete Befragung auf diesem Gerät in Text um, damit sie mit ihren Zeitmarken durchsucht und zitiert werden kann. Es wird nichts gesendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Turn a recorded interview into text on this device, so it can be searched and quoted with its times. Nothing is sent anywhere."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Convierte una entrevista grabada en texto en este dispositivo, para que se pueda buscar y citar con sus marcas de tiempo. No se envía nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Convertit un entretien enregistré en texte sur cet appareil, afin qu'il puisse être recherché et cité avec ses horodatages. Rien n'est envoyé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "रिकॉर्ड किए गए साक्षात्कार को इसी डिवाइस पर पाठ में बदलें, ताकि इसे उसके समय के साथ खोजा और उद्धृत किया जा सके। कुछ भी कहीं नहीं भेजा जाता।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trasforma un'intervista registrata in testo su questo dispositivo, così da poterla cercare e citare con i relativi orari. Nulla viene inviato altrove."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "録音したインタビューをこのデバイス上でテキストに変換し、時刻情報付きで検索・引用できるようにします。どこにも送信されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "녹음된 면담을 이 기기에서 텍스트로 변환하여 시간 정보와 함께 검색하고 인용할 수 있도록 합니다. 아무것도 전송되지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Transforma uma entrevista gravada em texto neste dispositivo, para que possa ser pesquisada e citada com seus horários. Nada é enviado a lugar nenhum."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将录制的访谈在此设备上转换为文字，以便进行搜索并标注时间引用。不会发送到任何地方。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "將錄製的訪談在此裝置上轉換為文字，以便進行搜尋並標註時間引用。不會傳送至任何地方。"
           }
         }
       }

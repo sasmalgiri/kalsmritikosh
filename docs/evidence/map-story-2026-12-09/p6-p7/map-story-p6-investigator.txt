@@ -1,0 +1,1 @@
+investigator: layout Story; 18 items; lanes People and organisations (3), Money — who paid, the payment, who received it (left to right) (5), Documents and evidence (4), Work (1), Events, in date order (3); money amounts with room 3 of 3; timeline marks 8

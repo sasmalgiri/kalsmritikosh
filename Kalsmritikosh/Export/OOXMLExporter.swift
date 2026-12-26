@@ -19,24 +19,27 @@ public enum DOCXExporter {
 
     public static func render(_ doc: ExportableDocument) -> Data {
         var body = ""
-        body += para(doc.title, bold: true, size: 36)
+        // Report theme (owner 2026-12-20) — the title white on a blue band, headings blue, the table's header row white on
+        // dark blue (small text on blue) and alternate rows on the light tint.
+        let blue = ReportTheme.primary.hex
+        body += band(para(doc.title, bold: true, size: 36, color: ReportTheme.onPrimary.hex), fill: blue)
         if let s = doc.subtitle { body += para(s, italic: true, size: 24) }
         if let d = doc.disclaimer { body += para(d, italic: true, size: 18) }
         for section in doc.sections {
-            body += para(section.title, bold: true, size: 28)
+            body += para(section.title, bold: true, size: 28, color: blue)
             for p in section.paragraphs { body += para(p) }
         }
         if let table = doc.table {
-            body += para(table.title, bold: true, size: 28)
+            body += para(table.title, bold: true, size: 28, color: blue)
             body += tableXML(columns: table.columns, rows: table.rows)
         }
         if !doc.citations.isEmpty {
-            body += para("Sources", bold: true, size: 28)
+            body += para("Sources", bold: true, size: 28, color: blue)
             for (i, c) in doc.citations.enumerated() {
                 body += para(CitationRenderer.render(c, style: doc.citationStyle, index: i + 1))
             }
         }
-        body += para("Manifest", bold: true, size: 28)
+        body += para("Manifest", bold: true, size: 28, color: blue)
         for line in doc.manifest.toMarkdown().split(separator: "\n", omittingEmptySubsequences: false) {
             body += para(String(line))
         }
@@ -57,28 +60,39 @@ public enum DOCXExporter {
         return zip.build()
     }
 
-    private static func para(_ text: String, bold: Bool = false, italic: Bool = false, size: Int? = nil) -> String {
+    private static func para(_ text: String, bold: Bool = false, italic: Bool = false, size: Int? = nil, color: String? = nil) -> String {
         var rPr = ""
-        if bold || italic || size != nil {
+        if bold || italic || size != nil || color != nil {
             rPr = "<w:rPr>" + (bold ? "<w:b/>" : "") + (italic ? "<w:i/>" : "")
+                + (color.map { "<w:color w:val=\"\($0)\"/>" } ?? "")
                 + (size.map { "<w:sz w:val=\"\($0)\"/>" } ?? "") + "</w:rPr>"
         }
         return "<w:p><w:r>\(rPr)<w:t xml:space=\"preserve\">\(esc(text))</w:t></w:r></w:p>\n"
     }
 
+    /// Report theme (owner 2026-12-20) — a band: `content` in a one-cell, full-width table shaded `fill`, then an empty
+    /// paragraph (a shaded cell shows in every reader; paragraph shading does not show in Quick Look or Pages).
+    private static func band(_ content: String, fill: String) -> String {
+        let none = "w:val=\"nil\""
+        return "<w:tbl><w:tblPr><w:tblW w:w=\"5000\" w:type=\"pct\"/><w:tblBorders><w:top \(none)/><w:left \(none)/><w:bottom \(none)/><w:right \(none)/><w:insideH \(none)/><w:insideV \(none)/></w:tblBorders><w:tblCellMar><w:top w:w=\"100\" w:type=\"dxa\"/><w:left w:w=\"160\" w:type=\"dxa\"/><w:bottom w:w=\"100\" w:type=\"dxa\"/><w:right w:w=\"160\" w:type=\"dxa\"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol/></w:tblGrid>"
+            + "<w:tr><w:tc><w:tcPr><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"\(fill)\"/></w:tcPr>\(content)</w:tc></w:tr></w:tbl>\n<w:p/>\n"
+    }
+
     private static func tableXML(columns: [String], rows: [[String]]) -> String {
-        func cell(_ s: String, bold: Bool) -> String {
-            let rPr = bold ? "<w:rPr><w:b/></w:rPr>" : ""
-            return "<w:tc><w:p><w:r>\(rPr)<w:t xml:space=\"preserve\">\(esc(s))</w:t></w:r></w:p></w:tc>"
+        // Report theme (owner 2026-12-20) — header cells white on dark blue; alternate body rows on the light tint.
+        func cell(_ s: String, bold: Bool, fill: String? = nil) -> String {
+            let rPr = bold ? "<w:rPr><w:b/><w:color w:val=\"\(ReportTheme.onPrimary.hex)\"/></w:rPr>" : ""
+            let tcPr = fill.map { "<w:tcPr><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"\($0)\"/></w:tcPr>" } ?? ""
+            return "<w:tc>\(tcPr)<w:p><w:r>\(rPr)<w:t xml:space=\"preserve\">\(esc(s))</w:t></w:r></w:p></w:tc>"
         }
         var out = "<w:tbl><w:tblPr><w:tblW w:w=\"0\" w:type=\"auto\"/><w:tblBorders>"
         out += ["top", "left", "bottom", "right", "insideH", "insideV"]
             .map { "<w:\($0) w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"auto\"/>" }.joined()
         out += "</w:tblBorders></w:tblPr>"
-        out += "<w:tr>" + columns.map { cell($0, bold: true) }.joined() + "</w:tr>"
-        for row in rows {
+        out += "<w:tr>" + columns.map { cell($0, bold: true, fill: ReportTheme.primaryDark.hex) }.joined() + "</w:tr>"
+        for (r, row) in rows.enumerated() {
             let padded = pad(row, to: columns.count)
-            out += "<w:tr>" + padded.map { cell($0, bold: false) }.joined() + "</w:tr>"
+            out += "<w:tr>" + padded.map { cell($0, bold: false, fill: r % 2 == 1 ? ReportTheme.zebra.hex : nil) }.joined() + "</w:tr>"
         }
         out += "</w:tbl>\n"
         return out

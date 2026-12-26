@@ -39,9 +39,12 @@ public struct CompletenessView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                VStack(alignment: .leading) {
-                    Text("Completeness")
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Reading quality")
                         .font(Theme.display(28, .bold))
+                    Text("How well each of your \(words.items) was read. Choose a filter to see the ones read poorly or not at all.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
                     Text(summary)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -60,7 +63,7 @@ public struct CompletenessView: View {
                 .disabled(loading)
                 .accessibilityLabel("Refresh")
                 .guidance(GuidanceTip("Refresh",
-                                      what: "Recomputes how fully your archive has been processed — parsed, structured, embedded.",
+                                      what: "Checks again how well each document was read.",
                                       enabledWhen: "Wait for the current check to finish."),
                           enabled: !loading)
             }
@@ -93,12 +96,14 @@ public struct CompletenessView: View {
 
     private var summary: String {
         let total = rows.count
-        guard total > 0 else { return "No files ingested yet." }
+        guard total > 0 else { return "Nothing read yet — add a folder in Sources." }
         let stubs = rows.filter(\.isStub).count
         let lowConfidence = rows.filter { $0.confidence.value < 0.4 }.count
         let ocrUsed = rows.filter { ($0.ocrPagesUsed ?? 0) > 0 }.count
-        return "\(total) files · \(stubs) stub\(stubs == 1 ? "" : "s") · \(lowConfidence) low-confidence · \(ocrUsed) used OCR"
+        return "\(words.count(total)) · \(stubs) not read · \(lowConfidence) read poorly · \(ocrUsed) with scanned pages"
     }
+
+    private var words: EvidenceWords { EvidenceWords.current() }
 
     private func count(for filter: Filter) -> Int {
         rows.filter { filter.matches($0) }.count
@@ -109,9 +114,11 @@ public struct CompletenessView: View {
     @ViewBuilder
     private var content: some View {
         if rows.isEmpty && !loading {
-            FirstRunNudge(icon: "tray",
-                          title: "Nothing processed yet",
-                          message: "Add your files and this screen shows how fully each one has been read, structured, and indexed.")
+            LedgerEmptyState {
+                FirstRunNudge(icon: "tray",
+                              title: "Nothing read yet",
+                              message: "Add your \(words.items) in Sources and this screen shows how well each one was read — and which could not be read.")
+            }
         } else {
             List(rows.filter { filter.matches($0) }) { row in
                 rowView(row)
@@ -139,49 +146,40 @@ public struct CompletenessView: View {
                 Text(row.sourceType.rawValue.uppercased())
                     .font(.caption2.monospaced())
                     .foregroundStyle(.secondary)
-                if let loader = row.loader {
-                    Text("loader: \(loader)")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-                Text("\(formatBytes(row.contentBytes)) text")
+                Text("\(formatBytes(row.contentBytes)) of text")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 if let pages = row.pageCount {
-                    Text("\(pages) page\(pages == 1 ? "" : "s")")
+                    Text("\(pages) pages")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
                 if let ocr = row.ocrPagesUsed, ocr > 0 {
                     // RC-2 — the honesty marker: scanned pages were recovered
                     // by OCR, so extraction may be incomplete. Said plainly.
-                    Text("\(ocr) page\(ocr == 1 ? "" : "s") via OCR — extraction may be incomplete")
+                    Text("\(ocr) scanned pages — some words may be missed")
                         .font(.caption2)
                         .foregroundStyle(.orange)
-                        .help("These pages were scanned images; the text was recovered by optical character recognition and may be incomplete or imperfect.")
-                        .accessibilityLabel("\(ocr) pages read via OCR — extraction may be incomplete")
+                        .help("These pages were scanned images; the text was recovered by text recognition (OCR) and may be incomplete or imperfect.")
+                        .accessibilityLabel("\(ocr) scanned pages read by text recognition — some words may be missed")
                 }
                 if let q = row.quotedBytesRemoved, q > 0 {
-                    Text("-\(formatBytes(q)) quoted")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-                if let streams = row.streamsScanned {
-                    Text("\(streams) streams")
+                    Text("\(formatBytes(q)) of quoted earlier messages left out")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
                 if let msgs = row.messageCount {
-                    Text("\(msgs) message\(msgs == 1 ? "" : "s")")
+                    Text("\(msgs) messages")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
                 if row.isStub {
-                    Text("STUB")
+                    Text("Kept, but no text could be read")
                         .font(.caption2.bold())
-                        .foregroundStyle(.red)
+                        .foregroundStyle(.orange)
                 }
             }
+            .help(Self.technicalDetails(row))
             Text(row.sourceFile.path)
                 .font(.caption2.monospaced())
                 .foregroundStyle(.tertiary)
@@ -195,9 +193,9 @@ public struct CompletenessView: View {
         let label: String
         let color: Color
         switch confidence.value {
-        case 0.7...: label = "high"; color = .green
-        case 0.4..<0.7: label = "med"; color = .orange
-        default: label = "low"; color = .red
+        case 0.7...: label = "Read well"; color = .green
+        case 0.4..<0.7: label = "Partly read"; color = .orange
+        default: label = "Read poorly"; color = .red
         }
         return Text(label)
             .font(.caption2.bold())
@@ -233,6 +231,15 @@ public struct CompletenessView: View {
         rows = (try? await objects.completenessRows(limit: 2000)) ?? []
     }
 
+    /// The reader's own terms (loader, streams scanned, confidence score, stub), kept in the row's tooltip.
+    static func technicalDetails(_ row: CompletenessRow) -> String {
+        var parts = ["Technical details", "confidence \(String(format: "%.2f", row.confidence.value))"]
+        if let loader = row.loader { parts.append("loader: \(loader)") }
+        if let streams = row.streamsScanned { parts.append(String(localized: "\(streams) streams", bundle: L10n.bundle)) }
+        if row.isStub { parts.append("stub") }
+        return parts.joined(separator: " · ")
+    }
+
     private func formatBytes(_ n: Int) -> String {
         if n < 1024 { return "\(n) B" }
         if n < 1024 * 1024 { return "\(n / 1024) KB" }
@@ -252,10 +259,10 @@ public struct CompletenessView: View {
         var label: String {
             switch self {
             case .all: return "All"
-            case .stubs: return "Stubs"
-            case .lowConfidence: return "Low confidence"
-            case .ocrUsed: return "OCR used"
-            case .bigQuote: return "Quote-heavy"
+            case .stubs: return "Not read"
+            case .lowConfidence: return "Read poorly"
+            case .ocrUsed: return "Scanned pages"
+            case .bigQuote: return "Mostly quoted replies"
             }
         }
 

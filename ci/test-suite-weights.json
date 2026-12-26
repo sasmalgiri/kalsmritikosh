@@ -1,0 +1,9 @@
+{
+  "_note": "Measured minutes of the heavy KalsmritikoshTests suites on a GitHub-hosted macos-26 runner, used by ci/run-tests-batched.sh --prepare to deal suites into batches by estimated time. Every suite not listed counts defaultMinutes (about the mean of the rest: ~165 runner-minutes over ~1,160 suites). Add a suite here when a batch nears its step limit; docs/ci/CI_MODES.md.",
+  "defaultMinutes": 0.15,
+  "minutes": {
+    "KalsmritikoshTests/PersonaWalkCaseTests": 36,
+    "KalsmritikoshTests/MigrationMatrixTests": 2,
+    "KalsmritikoshTests/SpatialPerformanceTests": 2
+  }
+}

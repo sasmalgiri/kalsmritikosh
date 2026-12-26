@@ -1,0 +1,28 @@
+Name,Kind,Mentions,Documents,Example source
+"₹10,000",money,7,7,invoice-INV-2041.md
+Dalvoria Traders,organization,6,6,report-generator-service-2.md
+INV-2041,invoiceNumber,5,5,report-generator-service-2.md
+Vikram Rao,person,5,5,email-invoice-resend-1.eml
+Asha Rao,person,4,4,invoice-INV-2041.md
+3 March 2026,date,4,4,invoice-INV-2041.md
+Dalvoria,organization,3,3,email-invoice-resend-1.eml
+9 March 2026,date,2,2,bank-statement-7718-march.md
+accounts@merrowfield.example,emailAddress,2,2,email-invoice-resend-1.eml
+2 March 2026,date,2,2,report-generator-service-2.md
+vikram.rao@merrowfield.example,emailAddress,2,2,email-invoice-resend-1.eml
+Dalvoria,location,2,2,statement-asha-rao.md
+"₹2,000",money,2,2,bank-statement-7718-march.md
+Priya Nair,person,2,2,statement-asha-rao.md
+5 March 2026,date,1,1,bank-statement-7718-march.md
+"Wed, 04 Mar 2026 09:12:00 +0530",date,1,1,email-invoice-resend-1.eml
+"₹2,40,000",money,1,1,bank-statement-7718-march.md
+17 March 2026,date,1,1,statement-vikram-rao.md
+"Fri, 06 Mar 2026 16:40:00 +0530",date,1,1,email-invoice-resend-2.eml
+Asha Rao,organization,1,1,statement-asha-rao.md
+16 March 2026,date,1,1,statement-asha-rao.md
+"₹2,42,000",money,1,1,bank-statement-7718-march.md
+Bank transfer,organization,1,1,invoice-INV-2041.md
+21 March 2026,date,1,1,memo-staff-picnic.md
+Bill,person,1,1,invoice-INV-2041.md
+24 March 2026,date,1,1,note-innocent-explanation.md
+Merrowfield,organization,0,0,

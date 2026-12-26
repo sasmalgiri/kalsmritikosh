@@ -1,0 +1,86 @@
+Input,Page or image,Native text or DOCX paragraph,Tesseract OCR control only (not Apple Vision)
+01-Receipt.png,1,,"SYNTHETIC TEST / PAYMENT RECORD
+Receipt R-731
+
+Payment date 12 March 2026
+Amount INR 12450.00
+
+Fictional data for reader testing only"
+02-Same-receipt-scan.pdf,1,,"SYNTHETIC TEST / PAYMENT RECORD
+Receipt R-731
+
+Payment date 12 March 2026
+Amount INR 12450.00
+
+Fictional data for reader testing only"
+03-Header-and-scan.pdf,1,Exhibit A,"Exhibit A
+
+SYNTHETIC TEST / PAYMENT RECORD
+Receipt R-731
+
+Payment date 12 March 2026
+Amount INR 12450.00
+
+Fictional data for reader testing only"
+04-No-text-control.pdf,1,,
+05-Native-then-scan.pdf,1,"SYNTHETIC TEST   /   PAYMENT RECORD
+Receipt R-731
+Payment date   12 March 2026
+Amount   INR 12450.00
+Fictional data for reader testing only","SYNTHETIC TEST / PAYMENT RECORD
+Receipt R-731
+
+Payment date 12 March 2026
+Amount INR 12450.00
+
+Fictional data for reader testing only"
+05-Native-then-scan.pdf,2,,"SYNTHETIC TEST / PAYMENT RECORD
+Receipt R-928
+
+Payment date 13 March 2026
+Amount INR 9876.00
+
+Fictional data for reader testing only"
+06-Password.pdf,1,"SYNTHETIC TEST   /   PAYMENT RECORD
+Receipt R-731
+Payment date   12 March 2026
+Amount   INR 12450.00
+Fictional data for reader testing only","SYNTHETIC TEST / PAYMENT RECORD
+Receipt R-731
+
+Payment date 12 March 2026
+Amount INR 12450.00
+
+Fictional data for reader testing only"
+07-Narrow-strip.png,1,,Dispatch code 873142
+08-Two-pages.tiff,1,,"SYNTHETIC TEST / PAYMENT RECORD
+Receipt R-731
+
+Payment date 12 March 2026
+Amount INR 12450.00
+
+Fictional data for reader testing only"
+08-Two-pages.tiff,2,,"SYNTHETIC TEST / PAYMENT RECORD
+Receipt R-928
+
+Payment date 13 March 2026
+Amount INR 9876.00
+
+Fictional data for reader testing only"
+09-Embedded-image.docx,image 1,Fictional payment review,"SYNTHETIC TEST / PAYMENT RECORD
+Receipt R-928
+
+Payment date 13 March 2026
+Amount INR 9876.00
+
+Fictional data for reader testing only"
+10-Long-scan-61-pages.pdf,1,,"SYNTHETIC ARCHIVE
+Register entry 81001"
+10-Long-scan-61-pages.pdf,40,,"SYNTHETIC ARCHIVE
+Register entry 81040"
+10-Long-scan-61-pages.pdf,41,,"SYNTHETIC ARCHIVE
+Register entry 81041"
+10-Long-scan-61-pages.pdf,60,,"SYNTHETIC ARCHIVE
+Register entry 81060"
+10-Long-scan-61-pages.pdf,61,,"SYNTHETIC ARCHIVE
+Register entry 81061"

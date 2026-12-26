@@ -97,9 +97,14 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
 
     // Presentations
     case pptx, ppt, keynote
+    /// Apple Pages and Numbers (iWork 2013+ single-file documents) — read by IWorkText behind "More file types" (release
+    /// list A2, 2026-12-21); before, a .pages / .numbers file was sniffed as a ZIP and unpacked as an archive.
+    case pages, numbers
 
     // Email
     case mbox, pst, eml, msg, appleMail, nsf
+    /// Outlook for Mac archive (a ZIP of per-message XML records) — mailin's OLM reader, ported 2026-12-21.
+    case olm
 
     // Images
     case png, jpg, heic, tiff, webp
@@ -108,8 +113,10 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
     // AVFoundation decodes natively (aiff, caf, flac, AAC-in-3GP).
     case mp3, wav, m4a, aac, aiff, caf, flac, threegp
 
-    // Video
-    case mp4, mov
+    // Video. Owner 2026-12-12: AVI, Matroska (.mkv) and WebM are recognised and read the same way as MP4/MOV where
+    // macOS can open them (AVFoundation opens AVI; it cannot open Matroska or WebM: those are kept with what the app can
+    // read of the file itself — its kind, length and tracks — and a plain line that their sound was not read on this Mac).
+    case mp4, mov, avi, mkv, webm
 
     // Archives
     case zip, rar, sevenZip
@@ -140,7 +147,8 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
                 || path.contains("/microsoft/edge/") || path.contains("/arc/user data/")) {
             return .chromeHistory
         }
-        if name.hasPrefix("whatsapp chat ") || name.hasPrefix("_chat ")
+        // R2 (2026-12-06): the file inside a WhatsApp export is "_chat.txt"; Android names it "WhatsApp Chat - Name.txt".
+        if name.hasPrefix("whatsapp chat") || name.hasPrefix("_chat ") || name == "_chat.txt"
             || name.contains("signal-") || name.contains("slack-export") {
             return .chatExport
         }
@@ -153,6 +161,10 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         // reading it as one would dump its keys without the schema that makes
         // them mean anything.
         if name == "amcache.hve" { return .amcache }
+        // E-mail and attachments (2026-12-21) — Apple Mail's "Export Mailbox…" writes a FOLDER "Name.mbox" holding a
+        // file called "mbox" (no extension) beside a table_of_contents; the folder walk reaches the file, whose name
+        // alone says nothing. The folder's own name does.
+        if name == "mbox", url.deletingLastPathComponent().pathExtension.lowercased() == "mbox" { return .mbox }
         // HOST-5 — `$MFT` is extensionless, and examiners routinely export it
         // as `$MFT`, `mft` or `C.$MFT`. Also matched: the `.mft` extension some
         // tools add.
@@ -265,9 +277,11 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         case "epub": return .epub
         case "html", "htm", "xhtml": return .html
         case "json", "jsonl", "ndjson": return .json
-        case "xml": return .xml
+        // Release list A7 (2026-12-22): an SVG picture is XML; the XML reader reads only the text it shows (SVG mode).
+        case "xml", "svg": return .xml
         case "plist": return .plist
         case "log": return .log
+        case "journal", "journal~": return .log   // Unified path SRC-12 (owner 2026-11-22, round 2) — not tested yet: binary systemd journal.
         case "sqlite", "sqlite3", "db": return .sqlite
         case "xlsx": return .xlsx
         case "xls": return .xls
@@ -276,12 +290,20 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         case "pptx": return .pptx
         case "ppt": return .ppt
         case "key": return .keynote
+        case "pages": return .pages
+        case "numbers": return .numbers
         case "mbox": return .mbox
-        case "pst": return .pst
+        // E-mail and attachments (2026-12-21): an Outlook offline store (.ost) is the same NDB/LTP format as a .pst —
+        // including Outlook 2013's 4 KiB-page variant, which MSPSTSpecReader reads (ported from mailin).
+        case "pst", "ost": return .pst
         case "eml": return .eml
         case "msg": return .msg
         case "emlx": return .appleMail
         case "nsf": return .nsf
+        case "olm": return .olm
+        // E-mail and attachments (2026-12-21): a calendar invitation (iCalendar, text/calendar) and a contact card
+        // (vCard) are plain text with a vocabulary of their own — read as text, their lines cited by row.
+        case "ics", "vcs", "ifb", "vcf": return .txt
         case "evtx": return .eventLog
         case "lnk": return .shellLink
         case "mft": return .masterFileTable
@@ -292,6 +314,8 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         case "heic": return .heic
         case "tiff", "tif": return .tiff
         case "webp": return .webp
+        // R3 (2026-12-06): Image I/O reads GIF and BMP as it reads PNG; the file keeps its own name and extension.
+        case "gif", "bmp": return .png
         case "mp3": return .mp3
         case "wav": return .wav
         case "m4a": return .m4a
@@ -300,8 +324,11 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         case "caf": return .caf
         case "flac": return .flac
         case "3gp", "3gpp": return .threegp
-        case "mp4": return .mp4
+        case "mp4", "m4v": return .mp4   // R3: .m4v is the MPEG-4 container AVFoundation reads
         case "mov": return .mov
+        case "avi": return .avi
+        case "mkv": return .mkv
+        case "webm": return .webm
         case "zip": return .zip
         // E-6 — a Cellebrite UFDR is a plain ZIP (report.xml + extracted media), so
         // it expands as a container and its report.xml routes to the discussion
@@ -329,6 +356,10 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         if has([0x49, 0x49, 0x2A, 0x00]) || has([0x4D, 0x4D, 0x00, 0x2A]) { return .tiff }
         if has([0x52, 0x49, 0x46, 0x46]), b.count >= 12,
            Array(b[8..<12]) == [0x57, 0x45, 0x42, 0x50] { return .webp }        // RIFF....WEBP
+        if has([0x52, 0x49, 0x46, 0x46]), b.count >= 12,
+           Array(b[8..<12]) == [0x41, 0x56, 0x49, 0x20] { return .avi }         // RIFF....AVI
+        // EBML (Matroska / WebM): the header's DocType says which.
+        if has([0x1A, 0x45, 0xDF, 0xA3]) { return MatroskaInfo.docType(in: data) == "webm" ? .webm : .mkv }
         // USF-M2 — unambiguous archive signatures precede the ZIP check. An extensionless RAR/7z is
         // classified correctly even though USF-M2 cannot yet DECODE its contents (honest unsupported).
         if has([0x52, 0x61, 0x72, 0x21, 0x1A, 0x07]) { return .rar }           // "Rar!\x1A\x07" (RAR4 + RAR5)
@@ -345,6 +376,9 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         if has([0x72, 0x65, 0x67, 0x66]) { return .registryHive }         // "regf"
         // HOST-3 — "ElfFile": a Windows event log, however it was renamed.
         if has([0x45, 0x6C, 0x66, 0x46, 0x69, 0x6C, 0x65]) { return .eventLog }   // "ElfFile"
+        // Unified path SRC-12 (owner 2026-11-22, round 2) — not tested yet. "LPKSHHRH": a binary systemd journal,
+        // read by the log lane (JournaldReader) — formats die at ingestion, so no new source type.
+        if has(Array("LPKSHHRH".utf8)) { return .log }
         // HOST-6a — a Windows shortcut: header size 0x4C followed by the shell
         // link class id. Sixteen bytes of it are already unambiguous, and a
         // renamed `.lnk` is routine in an extraction.
@@ -427,13 +461,19 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         case "odt":  return .odt
         case "ods":  return .ods
         case "epub": return .epub
+        // An Outlook for Mac archive is a ZIP: read as a mailbox, never expanded as an archive.
+        case "olm":  return .olm
+        // iWork documents are ZIPs too: read as the document they are (or kept, with "More file types" off), never unpacked.
+        case "key":  return .keynote
+        case "pages": return .pages
+        case "numbers": return .numbers
         default:     return .zip
         }
     }
 
     public nonisolated var category: Category {
         switch self {
-        case .pdf, .docx, .doc, .txt, .markdown, .rtf, .odt, .epub,
+        case .pdf, .docx, .doc, .txt, .markdown, .rtf, .odt, .epub, .pages,
              .html, .json, .xml, .log, .sqlite, .plist, .custodyManifest: return .document
         case .registryHive, .knowledgeC, .extractionManifest, .eventLog,
              .loginRecord, .shellHistory, .shellLink, .amcache,
@@ -441,12 +481,12 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         // People talking — the same ontological shape as a chat thread, which is
         // what FactTypeClassifier already treats as a conversation between people.
         case .discussionExport: return .chat
-        case .xlsx, .xls, .csv, .ods: return .spreadsheet
+        case .xlsx, .xls, .csv, .ods, .numbers: return .spreadsheet
         case .pptx, .ppt, .keynote: return .presentation
-        case .mbox, .pst, .eml, .msg, .appleMail, .nsf: return .email
+        case .mbox, .pst, .eml, .msg, .appleMail, .nsf, .olm: return .email
         case .png, .jpg, .heic, .tiff, .webp: return .image
         case .mp3, .wav, .m4a, .aac, .aiff, .caf, .flac, .threegp: return .audio
-        case .mp4, .mov: return .video
+        case .mp4, .mov, .avi, .mkv, .webm: return .video
         case .zip, .rar, .sevenZip: return .archive
         case .imessage, .chatExport: return .chat
         case .safariHistory, .chromeHistory: return .browserHistory
@@ -472,28 +512,31 @@ public extension SourceType {
     /// the app extracts content from. Legacy-binary Office (.doc/.xls/.ppt) and
     /// Outlook mail (.msg/.pst) are INCLUDED (owner decision 2026-08-20): their
     /// loaders do extract real content, though the legacy-binary ones can be
-    /// partial. Still excluded are the true no-read stubs — .nsf, .rar, .7z and
-    /// Keynote (decoder pending) — and the path-pattern chat/browser DBs, which
+    /// partial. RAR and 7z are read through the system libarchive (IN-24, round 2).
+    /// Still excluded are the true no-read stubs — .nsf and Keynote (decoder pending) — and the path-pattern chat/browser DBs, which
     /// aren't hand-picked documents.
     nonisolated static let attachableExtensions: [String] = [
         // Documents (incl. legacy .doc — partial OLE2 extraction)
         "pdf", "docx", "doc", "txt", "md", "markdown", "rtf", "odt", "epub",
         "html", "htm", "xhtml", "json", "jsonl", "ndjson", "xml", "plist", "log",
+        "ics", "vcs", "ifb", "vcf",
         "sqlite", "sqlite3", "db",
         // Spreadsheets (incl. legacy .xls — partial OLE2 extraction)
         "xlsx", "xls", "csv", "ods",
         // Presentations (incl. legacy .ppt — partial; Keynote omitted, stub)
         "pptx", "ppt",
         // Email (incl. Outlook .msg / .pst)
-        "mbox", "eml", "emlx", "msg", "pst",
+        "mbox", "eml", "emlx", "msg", "pst", "ost", "olm",
         // Images
-        "png", "jpg", "jpeg", "heic", "tiff", "tif", "webp",
+        "png", "jpg", "jpeg", "heic", "tiff", "tif", "webp", "gif", "bmp",
         // Audio
         "mp3", "wav", "m4a", "aac", "aiff", "aif", "aifc", "caf", "flac", "3gp", "3gpp",
         // Video
-        "mp4", "mov",
+        "mp4", "m4v", "mov", "avi", "mkv", "webm",
         // Archives (incl. a Cellebrite .ufdr report, which is a ZIP)
         "zip", "ufdr",
+        // Unified path IN-24 (owner 2026-11-22, round 2) — not tested yet. RAR and 7z through the system libarchive.
+        "rar", "7z",
     ]
 
     /// The attachable set as `UTType`s for SwiftUI `.fileImporter` /
@@ -504,5 +547,5 @@ public extension SourceType {
 
     /// One-line, human-readable summary of the supported formats for tooltips.
     nonisolated static let attachableSummary =
-        "PDF, Word (.doc/.docx), Excel (.xls/.xlsx), CSV, PowerPoint (.ppt/.pptx), RTF, ODT, EPUB, HTML, JSON, XML, text & logs, SQLite, email (.mbox/.eml/.msg/.pst), images, audio and video, ZIP archives and Cellebrite .ufdr reports."
+        "PDF, Word (.doc/.docx), Excel (.xls/.xlsx), CSV, PowerPoint (.ppt/.pptx), RTF, ODT, EPUB, HTML, JSON, XML, text & logs, SQLite, email (.mbox/.eml/.msg/.pst/.ost/.olm), images, audio and video, ZIP, RAR and 7z archives and Cellebrite .ufdr reports."
 }

@@ -1,0 +1,20 @@
+=== siu-field-notes.png · Page 1
+Why a person checks it:, • An AI's or a typed reading is always checked by a person.
+Corliss CL-25-30871 4/28  BTC addr - OFAC SDN check 4/21: no hit  paid via Coinvault OTC, fee 3.5%  IT mgr Burke left 3/31 - no handover  who created svc_scan? ask CFO  -> get vendor contract -JW
+
+=== decryptor-test-recording.mp4 · 0:00–5:00
+Why a person checks it:, • The recording's language was not known.
+[00:00] This is the Noctrix decryptor on an isolated machine. [00:03] Before we run it anywhere live, sample set of 20 files from 5 servers. [00:08] 18 of 20 decrypted cleanly in the hashes match our pre-incident copies. [00:13] The 2 failures are both large SQL server data files over 64 gigabytes. [00:18] The tool only rebuild the 1st part of the file. [00:22] So we expect the ERP database will not come back from this decryptor, recommend restoring it from the March export.
+
+=== printed-ransom-note.jpg · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+---- NOCTRIX ---- Your network is encrypted. Your ID: CPC-7731-QX We hold 186 GB of your data. Do NOT contact police or rename files. Portal: noctrixpay[.]onion/CPC7731 You have 72 hours to make contact. After that we call your customers: Halvorsen Pumps, Delmar Valve Co. Printed on: PRN-SHIP-03 04/14/2025 02:19
+
+=== cyber-application-2024.pdf · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+SUMMIT RIDGE MUTUAL - CYBER LIABILITY APPLICATION Applicant: Corliss Precision Castings, Inc. Policy period applied for: 01/01/2025 - 01/01/2026  Q7. Is multi-factor authentication enforced for ALL remote access (VPN, RDP, webmail)? [X] YES [ ] NO Q8. Are backups kept offline or immutable? [X] YES [ ] NO Q9. EDR deployed on all servers/endpoints? [ ] YES [X] NO If no, % covered: 85 Q10. Service accounts reviewed in last 12 mo? [X] YES [ ] NO  I declare the above answers are true and complete and that they form the basis of the policy.  Signed: Gregory Paulsen, CFO [signed] Date: 11/30/2024
+
+=== paulsen-recorded-statement.m4a · 0:00–5:00
+Why a person checks it:, • The recording's language was not known.
+[00:00] This is Jonah Whitfield, Special Investigations, Summit Ridge Mutual, recorded statement of Gregory Paulson, 12th of June, 2025. [00:10] Mr. Paulson, you consent to the recording. [00:14] I too. [00:15] The forensic report says the attacker came in through an account called SVC scan. [00:20] What was that account? [00:22] Honestly, I didn't know it existed until the report. [00:26] Our old vendor has the NIT set it up in 2022 to run vulnerability scans from outside. [00:34] Housing contract handed in March 2024 and nobody switched the account off. [00:41] When you answered the application in November, how did you know MFA was on for all remote access? [00:48] I asked, how are I? Team manager, Dennis Burke, and he said, every staff member used the pushout for the VPN. [00:55] I put that to mean everyone. [00:58] I didn't know about service accounts. [01:01] Did anyone outside the company get paid in connection with this incident apart from the vendors on the schedule? [01:08] No. [01:09] Everything is on the schedule.
+

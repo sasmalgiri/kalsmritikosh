@@ -20,6 +20,7 @@ struct SyncSettingsSection: View {
     @State private var message: String?
     @State private var working = false
     @State private var conflicts: [(id: String, what: String, kept: String, other: String, at: Date)] = []
+    @State private var conflictTotal = 0
     @State private var problems: (quarantined: [String], waiting: Int) = ([], 0)
     @State private var configured = SyncSettings.isConfigured
 
@@ -67,12 +68,12 @@ struct SyncSettingsSection: View {
                 }
             }
             if let s = status.lastSummary {
-                Text("Last sync: \(s.changesApplied) change\(s.changesApplied == 1 ? "" : "s") received, \(s.changesSent) sent, \(s.filesReceived) file\(s.filesReceived == 1 ? "" : "s") received, \(s.filesSent) sent.")
+                Text("Last sync — changes: \(s.changesApplied) received, \(s.changesSent) sent · files: \(s.filesReceived) received, \(s.filesSent) sent.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             if let e = status.lastError { Label(e, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange) }
             if problems.waiting > 0 {
-                Text("\(problems.waiting) change\(problems.waiting == 1 ? " is" : "s are") waiting for a document this Mac does not have yet; they apply once it arrives.")
+                Text("\(problems.waiting) changes are waiting for a document this Mac does not have yet; they apply once it arrives.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             if !problems.quarantined.isEmpty {
@@ -81,7 +82,7 @@ struct SyncSettingsSection: View {
                 }.font(.caption)
             }
             if !conflicts.isEmpty {
-                DisclosureGroup("Conflicts (\(conflicts.count))") {
+                DisclosureGroup(conflictTotal > conflicts.count ? "Conflicts (\(conflicts.count) of \(conflictTotal) shown — dismiss some to see older ones)" : "Conflicts (\(conflicts.count))") {
                     ForEach(conflicts, id: \.id) { c in
                         HStack(alignment: .top) {
                             VStack(alignment: .leading, spacing: 1) {
@@ -90,7 +91,7 @@ struct SyncSettingsSection: View {
                                 Text("Other device: \(c.other)").font(.caption2).foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Button("Dismiss") { Task { await appState.dismissSyncConflict(c.id); await refresh() } }
+                            Button(ActionWords.dismissNotice) { Task { await appState.dismissSyncConflict(c.id); await refresh() } }
                                 .buttonStyle(.borderless).font(.caption2)
                         }
                     }
@@ -98,7 +99,7 @@ struct SyncSettingsSection: View {
             }
             Button("Stop syncing on this Mac") {
                 appState.stopSyncing(); configured = false
-                message = "Syncing is off on this Mac. Everything already here stays, and the folder is left as it is."
+                message = String(localized: "Syncing is off on this Mac. Everything already here stays, and the folder is left as it is.", bundle: L10n.bundle)
             }
             .controlSize(.small)
         }
@@ -109,8 +110,8 @@ struct SyncSettingsSection: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
-        panel.prompt = "Use this folder"
-        panel.message = "Choose a folder every device can reach — for example in iCloud Drive or Dropbox."
+        panel.prompt = String(localized: "Use this folder", bundle: L10n.bundle)
+        panel.message = String(localized: "Choose a folder every device can reach — for example in iCloud Drive or Dropbox.", bundle: L10n.bundle)
         if panel.runModal() == .OK { folder = panel.url }
     }
 
@@ -133,6 +134,7 @@ struct SyncSettingsSection: View {
     private func refresh() async {
         configured = SyncSettings.isConfigured
         conflicts = await appState.syncConflicts()
+        conflictTotal = await appState.syncConflictCount()
         problems = await appState.syncProblems()
     }
 }

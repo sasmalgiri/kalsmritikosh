@@ -1,0 +1,1 @@
+diff: 2 added · 2 withdrawn · 1 changed · 2 moved — from version 1 (10 Dec 2026 at 11:41 AM) to version 2 (10 Dec 2026 at 11:41 AM); version trigger: 1 link withdrawn, 2 questions recorded or decided, 2 cards moved, 1 other case log entry; pixels green 363, red 765, amber 320

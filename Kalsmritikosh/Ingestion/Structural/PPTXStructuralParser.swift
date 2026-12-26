@@ -14,10 +14,13 @@
 import Foundation
 import CryptoKit
 
-public struct PPTXStructuralParser: StructuralParser {
+public nonisolated struct PPTXStructuralParser: StructuralParser {
     public nonisolated var supportedTypes: Set<SourceType> { [.pptx] }
     public nonisolated var parserName: String { "pptx-ooxml" }
-    public nonisolated var parserVersion: String { "1" }
+    /// "2" — W3 (2026-12-18): slide pictures inventoried, marked unexamined.
+    /// "3" — format coverage D11 (2026-12-21): slide pictures are read as their own documents (the loader takes them out,
+    /// OfficeEmbeddedImages.plan); only those not read stay unexamined. A .pptx read before is read again once.
+    public nonisolated var parserVersion: String { "3" }
 
     public nonisolated init() {}
 
@@ -29,15 +32,22 @@ public struct PPTXStructuralParser: StructuralParser {
         sourceVersionID: UUID
     ) async throws -> ParsedDocument {
         let documentID = UUID()
-        let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        let hash = StructuralDigest.sha256(data)   // Speed PERF-24 (owner 2026-11-23) — not tested yet: the intake digest when these are its bytes
 
         let tmp = FileManager.default.temporaryDirectory
             .appendingPathComponent("pptx-\(UUID().uuidString).pptx")
+        // S17 (PERF-08); deep dive 2026-11-14 batch 1 — the space is reserved while the copy exists.
+        let scratch = try DiskSpaceCheck.reserveScratch(Int64(data.count), for: "a file being read")
+        defer { scratch.release() }
         try data.write(to: tmp)
         defer { try? FileManager.default.removeItem(at: tmp) }
 
         var blocks: [EvidenceBlock] = []
         var ordinal = 0
+        // W3 (2026-12-18) — pictures on slides, inventoried and marked unexamined (their content is not read).
+        var pictures = 0
+        var placed: Set<String> = []
+        var entryNames: [String] = []
         func add(_ kind: EvidenceBlockKind, _ text: String, _ locator: SourceLocator, _ attrs: [String: AnyCodable] = [:]) {
             blocks.append(EvidenceBlock(
                 documentID: documentID, sourceVersionID: sourceVersionID, ordinal: ordinal,
@@ -46,9 +56,17 @@ public struct PPTXStructuralParser: StructuralParser {
             ordinal += 1
         }
 
+        var picturePlan: [String: OfficeEmbeddedImages.Disposition] = [:]
+
         do {
             let zip = try ZIPReader(url: tmp)
-            let entries = try zip.entries().map(\.name)
+            let zipEntries = try zip.entries()
+            let entries = zipEntries.map(\.name)
+            entryNames = entries
+            // D11 — which pictures are read as their own documents (the same plan the content loader stages).
+            let sizes = Dictionary(zipEntries.map { ($0.name, $0.uncompressedSize) }) { a, _ in a }
+            picturePlan = OfficeEmbeddedImages.plan(pictures: OfficeEmbeddedImages.mediaPictures(entries: entries, mediaPrefix: "ppt/media/"),
+                                                    size: { sizes[$0] }, read: { try zip.read($0) })
             let slidePaths = entries
                 .filter { $0.hasPrefix("ppt/slides/slide") && $0.hasSuffix(".xml") }
                 .sorted { Self.ordinal($0, "ppt/slides/slide") < Self.ordinal($1, "ppt/slides/slide") }
@@ -86,6 +104,22 @@ public struct PPTXStructuralParser: StructuralParser {
                         }
                     }
                 }
+                let pictureIDs = OfficeEmbeddedImages.pictureIDs(in: xml)
+                if !pictureIDs.isEmpty {
+                    let relsPath = OfficeEmbeddedImages.relsPath(for: path)
+                    let rels = entries.contains(relsPath)
+                        ? OfficeEmbeddedImages.relationships(String(decoding: try zip.read(relsPath), as: UTF8.self)) : [:]
+                    for (k, rid) in pictureIDs.enumerated() {
+                        let target = rels[rid].flatMap { $0.external ? nil : OfficeEmbeddedImages.resolve(target: $0.target, from: path) }
+                        if let target { placed.insert(target) }
+                        let disposition = target.flatMap { picturePlan[$0] }
+                        if OfficeEmbeddedImages.countsAsNotRead(disposition) { pictures += 1 }
+                        add(.image, "", SourceLocator(slide: slideNum, shape: "picture\(k + 1)"),
+                            OfficeEmbeddedImages.attributes(target: target ?? "", part: path, relationID: rid,
+                                                            placement: "slide \(slideNum), picture \(k + 1)",
+                                                            disposition: disposition, parent: filename))
+                    }
+                }
                 if let notes = notesBySlide[slideNum], !notes.isEmpty {
                     add(.slideNotes, notes, SourceLocator(slide: slideNum, shape: "notes"))
                 }
@@ -96,12 +130,25 @@ public struct PPTXStructuralParser: StructuralParser {
             ], .corrupt)
         }
 
-        let status: ExtractionStatus = blocks.isEmpty ? .empty : .complete
+        for path in OfficeEmbeddedImages.unplacedMedia(entries: entryNames, mediaPrefix: "ppt/media/", placed: placed)
+            where OfficeEmbeddedImages.mime(path).hasPrefix("image/") {
+            let disposition = picturePlan[path]
+            if OfficeEmbeddedImages.countsAsNotRead(disposition) { pictures += 1 }
+            add(.image, "", SourceLocator(archiveMemberPath: path),
+                OfficeEmbeddedImages.attributes(target: path, part: "", relationID: nil, placement: "not placed on a slide",
+                                                disposition: disposition, parent: filename))
+        }
+        var warnings: [ParserWarning] = []
+        if let w = OfficeEmbeddedImages.warning(prefix: "pptx", bodyCount: pictures, decorativeCount: 0, plan: picturePlan) { warnings.append(w) }
+        let hasText = blocks.contains { $0.kind != .image }
+        let status: ExtractionStatus = blocks.isEmpty ? .empty : ((!hasText || pictures > 0) ? .partial : .complete)
         return ParsedDocument(
             id: documentID, logicalSourceID: logicalSourceID, sourceVersionID: sourceVersionID,
             filename: filename, detectedType: .pptx,
             mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-            contentHash: hash, blocks: blocks, extractionStatus: status
+            contentHash: hash,
+            metadata: pictures > 0 ? ["embeddedImagesUnexamined": AnyCodable(.int(Int64(pictures)))] : [:],
+            blocks: blocks, warnings: warnings, extractionStatus: status
         )
     }
 

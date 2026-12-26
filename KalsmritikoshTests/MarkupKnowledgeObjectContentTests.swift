@@ -54,11 +54,11 @@ struct MarkupKnowledgeObjectContentTests {
             "On May 19, 2003, about 1330 Pacific daylight time, a Cessna 172N was substantially damaged & the pilot was not injured."))
     }
 
-    @Test("Well-formed and malformed XML both become their element texts")
+    @Test("Well-formed and malformed XML both become their element texts (and attribute values, 2026-12-21)")
     @MainActor
     func xmlReadableText() {
         let good = "<?xml version=\"1.0\"?><case id=\"x\"><date>2003-05-19</date><note>a &lt; b</note></case>"
-        #expect(TextLoader.readableMarkupText(decoded: good, data: Data(good.utf8), type: .xml) == "2003-05-19\na < b")
+        #expect(TextLoader.readableMarkupText(decoded: good, data: Data(good.utf8), type: .xml) == "id: x\n2003-05-19\na < b")
         let bad = "<case><date>2003-05-19</date><note>unclosed"
         let text = TextLoader.readableMarkupText(decoded: bad, data: Data(bad.utf8), type: .xml)
         #expect(!text.contains("<"))

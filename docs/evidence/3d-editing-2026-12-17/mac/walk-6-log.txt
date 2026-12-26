@@ -1,0 +1,25 @@
+PASS first launch: the profession chooser
+PASS Evidence ▸ Read all folders pressed
+PASS documents read
+PASS Add documents… opens
+PASS documents added to the case
+PASS 3D Orbit chosen
+PASS the 3D surface is on screen
+  records found: Dalvoria report-generator-service-1.md Dalvoria Traders email-invoice-resend-1.eml scan-receipt-unreadable.pdf Was the supplier paid twice, and who approved it
+PASS a secondary click on a record opens its menu ("Dalvoria")
+PASS the menu offers Focus, Trace, Open source, Pin, Hide, Add note…, Mark disputed…, Link to…
+PASS Add note… opens the note sheet
+PASS note typed and saved
+PASS the note is on the map beside the record ("Note — …")
+PASS dispute reason typed and saved
+PASS the dispute note is on the map ("Disputed — …")
+PASS the record reads "Disputed"
+PASS a long press released in place opens the menu
+PASS a record dropped on another ("Dalvoria Traders" → "Dalvoria") opens the link editor
+PASS Full screen pressed
+PASS the 3D map opens in its own window (the front window is the map alone)
+PASS the full-screen window offers Exit full screen
+PASS Esc leaves full screen (the window closes)
+PASS the case window has its 3D map back
+screenshots: /tmp/edit-walk-6
+ALL PASSED (22 passed)

@@ -1,8 +1,8 @@
-# Invoice 7741 — Meridian Office Supplies Pvt Ltd
+# Invoice 7741 — Merrowfield Office Supplies Pvt Ltd
 
 **Invoice number:** 7741
 **Date:** 12 March 2025
-**Bill to:** Cascade Consulting LLP
+**Bill to:** Calderwick Consulting LLP
 **Amount due:** Rs 48,500
 **Payment terms:** Net 30
 

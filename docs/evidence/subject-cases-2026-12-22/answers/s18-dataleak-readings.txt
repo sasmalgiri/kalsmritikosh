@@ -1,0 +1,20 @@
+=== maddox-interview.m4a · 0:00–5:00
+Why a person checks it:, • The recording's language was not known.
+[00:00] This is a disciplinary investigation meeting with Conor Maddox on the 12th of March 2025. [00:06] Present or myself, Siobhan Carney from HR, and Ruth the Conjo, Connor, why did you run the full policyholder extract 3 times? [00:15] I'd already accepted a job at Ardcastle Direct. [00:19] starting on the 1st of April. [00:20] I wanted my book of customers so I could ring them when I moved over. [00:25] Did you share the files with anyone at Art Castle Direct? [00:29] No, I never got that far. [00:31] They were sitting in my cloud account and I hadn't opened them since. [00:36] Did you know the extract had health information in it? [00:39] Not really. [00:40] I only wanted names and phone numbers. [00:43] The report gave me everything. [00:45] Nobody had ever locked it down.
+
+=== dpc-acknowledgement-letter.pdf · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+AN COIMISIUN UM CHOSAINT SONRAI DATA PROTECTION COMMISSION (fictional copy) 21 Fitzwilliam Square South, Dublin 2  To: Aoife Brennan, Data Protection Officer Larkfield Health Insurance DAC Date: 10 March 2025 Our ref: BN-25-0417  Re: Personal data breach notification We acknowledge your notification received on 8 March 2025 at 16:05. Please send a follow-up report by 21 March 2025 explaining the delay beyond 72 hours and the decision on informing affected individuals. Case officer: Declan Moyles [signed]
+
+=== dpo-note-ceo-call.png · Page 1
+Why a person checks it:, • An AI's or a typed reading is always checked by a person.
+4/3 15:00 call w/ G. Feeney He wants to WAIT for forensics before notifying. Told him the clock is already running. - A.B.
+
+=== incident-room-whiteboard.jpg · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+INC-25-0309 WAR ROOM Records: ~18.4k User: cmaddox (Cork) Acct disabled 4/3 12:10 Laptop: collect Thu 6/3 Cloud deletion req sent Lead: R. Okonjo DPO: A. Brennan Comms: hold all statements Next stand-up 08:30
+
+=== staff-town-hall-2025-03-10.mp4 · 0:00–5:00
+Why a person checks it:, • The recording's language was not known.
+[00:00] Thank you all for joining. [00:01] As many of you have heard. [00:03] A colleague took customer data that he had no business taking. [00:07] He no longer has access to our systems. [00:10] I want to be clear that we told the data protection commission well inside the 72 hours the law gives us. [00:18] Every affected customer will get a letter and an offer of 12 months of free credit monitoring paid by Lockfield. [00:26] Will staff be told which customers are affected, so we can handle calls? [00:31] Yes, the contact centre gets a script and a lookup list before the letters go out.
+

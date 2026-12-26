@@ -1,0 +1,51 @@
+PASS first launch: the profession chooser
+PASS the investigator card can be chosen
+PASS Evidence ▸ Read all folders pressed (sources.readAll)
+PASS documents read: "Ready" shown (9 ready to cite)
+PASS the unreadable scan is named under Needs attention
+PASS case created from the question (title: Was the supplier paid twice, and who approved it)
+PASS the case opens on its map
+PASS Add documents… opens
+PASS documents added to the case: 10 document(s) added to the case
+PASS the case counts them: Read: 9 · Partly read: 0 · Not read: 1
+PASS Ask about this case opens (case.ask.open)
+PASS the answer cites case documents: email-invoice-resend-1.eml email-invoice-resend-2.eml invoice-INV-2041.md memo-staff-picnic.md report-generator-service-1.md report-generator-service-2.md statement-asha-rao.md statement-vikram-rao.md 
+PASS answer mode: answered from the documents by fixed rules, no AI (Online mode off); one next step: Set up AI … in Settings ▸ Online
+NOTE the answer badge says "Unverified — AI reading; evidence check failed" while its footer says "no AI involved"
+PASS Case file report as PDF… opens its preview (the case map's Export menu)
+ROUTE 53 PASS — Case file report as PDF (L1, the case map's Export menu) — Case file - Was the supplier paid twice, and who approved it.pdf (45567 bytes)
+PASS the report file exists and is a PDF: Case file - Was the supplier paid twice, and who approved it.pdf
+PASS L1 path done in 82 s (≤ 15 min)
+ROUTE 54 PASS — Case file report as Word — Case file - Was the supplier paid twice, and who approved it.docx (19025 bytes)
+ROUTE 42 PASS — Case map as PDF with its relationship table — Case map — Was the supplier paid twice, and who approved it.pdf (35494 bytes)
+ROUTE 43 PASS — Case map as PNG, then its table as CSV (second panel) — Case map — Was the supplier paid twice, and who approved it.png (114834 bytes) + Case map — Was the supplier paid twice, and who approved it — relationships.csv (2699 bytes)
+ROUTE 44 PASS — Relationship table CSV — Case map — Was the supplier paid twice, and who approved it — relationships.csv (2699 bytes)
+ROUTE 45 PASS — Copy the relationship table (clipboard) — 2673 characters on the clipboard — Exported Case file - Was the supplier paid twice, and who approved it.docx (SHA-256 2a69c3f92a2e…), recorded. Coverage at export: Read: 9 · Partly read: 0 · Not read: 1 (1 reading failed).
+ROUTE 47 PASS — Case package (read-only HTML, whole case) — Case package — Was the supplier paid twice, and who approved it.html (23784 bytes)
+ROUTE 49 PASS — Money report — Money — Was the supplier paid twice, and who approved it.md (353 bytes)
+ROUTE 50 PASS — Review record — Review record — Was the supplier paid twice, and who approved it.md
+ROUTE 46 PASS — Print the relationship table → print preview → Save as PDF… — Case map — Was the supplier paid twice, and who approved it.pdf (12486 bytes) — Printed. Released and recorded.
+ROUTE 48 SKIP — Selected branch as a package — needs a map item selected on the canvas (no identifier per drawn item) — not driven automatically
+PASS Log & exports tab (case.section)
+ROUTE 1 PASS — Case file report… (Markdown) — Case file - Was the supplier paid twice, and who approved it.md (4881 bytes)
+ROUTE 2 PASS — Case log… (CSV) — Case log - Was the supplier paid twice, and who approved it.csv (6933 bytes)
+ROUTE 3 PASS — Exhibit list… (CSV) — Exhibits - Was the supplier paid twice, and who approved it.csv (113 bytes)
+ROUTE 4 PASS — Custody report… — Custody - Was the supplier paid twice, and who approved it.md (6548 bytes)
+PASS ACCEPT the case report names the unreadable scan as not read
+PASS ACCEPT Auto-fill this case runs: Auto-filled 3 chronology entries, 1 money record, 10 exhibits — each marked “not reviewed” until you accept it. AI is not set up, so only what an earlier 
+LIMIT ACCEPT money without AI: the money report keeps the amount Auto-fill found as "not yet classified: 1" and shows no paid/refunded figure until it is classified (AI or a person) — said plainly, nothing invented
+PASS ACCEPT "How much was paid to Dalmia Traders and was any of it refunded?" cites: bank-statement-7718-march.md email-invoice-resend-1.eml email-invoice-resend-2.eml memo-staff-picnic.md report-generator-service-1.md report-generator-service-2.md statement-asha-rao.md statement-vikram-rao.md 
+PASS ACCEPT "Who approved the payment to Dalmia Traders?" cites: bank-statement-7718-march.md email-invoice-resend-1.eml email-invoice-resend-2.eml invoice-INV-2041.md memo-staff-picnic.md report-generator-service-2.md statement-asha-rao.md statement-vikram-rao.md 
+LIMIT ACCEPT contradictions without AI: the rules found no pair (the witnesses disagree in sentences, which the rules do not compare); the app said: No contradictions found by the checks run. That does not prove the documents agree.
+PASS ACCEPT the later document (Vikram Rao's note) is added to the case
+PASS ACCEPT the case now reads 10, not read 1
+PASS ACCEPT "Was the second copy of invoice INV-2041 a second bill?" cites: email-invoice-resend-1.eml email-invoice-resend-2.eml memo-staff-picnic.md note-innocent-explanation.md report-generator-service-1.md report-generator-service-2.md statement-asha-rao.md statement-vikram-rao.md 
+ROUTE 19 PASS — Outputs ▸ Export Timeline as CSV — Timeline.csv (336 bytes)
+ROUTE 19r FAIL — signed receipt beside Timeline.csv — Export failed: You don’t have permission to save the file “Timeline.csv.receipt.json” in the folder “exports”.
+ROUTE 19 PASS — Outputs ▸ Export Timeline as Word (.docx) — Timeline.docx (3384 bytes)
+ROUTE 19r FAIL — signed receipt beside Timeline.docx — Export failed: You don’t have permission to save the file “Timeline.docx.receipt.json” in the folder “exports”.
+ROUTE 19 PASS — Outputs ▸ Export Timeline as PDF — Timeline.pdf (16609 bytes)
+ROUTE 19r FAIL — signed receipt beside Timeline.pdf — Export failed: You don’t have permission to save the file “Timeline.pdf.receipt.json” in the folder “exports”.
+ROUTE 19 PASS — Outputs ▸ Export People, organisations and other entities as CSV — Entities.csv (1398 bytes)
+ROUTE 19r FAIL — signed receipt beside Entities.csv — Export failed: You don’t have permission to save the file “Entities.csv.receipt.json” in the folder “exports”.
+42 passed, 4 failed, 2 stated limits

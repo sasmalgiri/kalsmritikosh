@@ -1,0 +1,10 @@
+{
+ "_meta": {
+  "state": "needs_review",
+  "source": "machine draft (Claude), CS3 part A, 2026-12-10 — needs native professional review"
+ },
+ "NSCameraUsageDescription": "Scansiona documenti e scatta foto o video come prove, conservati su questo dispositivo.",
+ "NSFaceIDUsageDescription": "Sblocchi l'archivio di Investigations Made Easy con Face ID.",
+ "NSMicrophoneUsageDescription": "Registra un'intervista a cui la persona ha acconsentito, conservata su questo dispositivo come prova.",
+ "NSSpeechRecognitionUsageDescription": "Trasforma un'intervista registrata in testo su questo dispositivo, così da poterla cercare e citare con i relativi orari. Nulla viene inviato altrove."
+}

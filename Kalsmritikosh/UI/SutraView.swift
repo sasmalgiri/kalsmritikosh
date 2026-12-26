@@ -31,7 +31,7 @@ public struct SutraView: View {
         disciplines.first { $0.id == selectedID }?.sutra ?? SutraCompiler.shared()
     }
     private var isDraft: Bool { customDrafts.contains { $0.id == selectedID } }
-    private var aiAvailable: Bool { FeatureFlags.shared.fullPowerMode && appState.capabilities != nil }
+    private var aiAvailable: Bool { appState.capabilities != nil }   // AI-42 (owner 2026-11-23): Full power no longer switches the AI off
 
     public init() {}
 
@@ -122,7 +122,7 @@ public struct SutraView: View {
         customDrafts.removeAll { $0.id == s.id }
         customDrafts.append(s); persistDrafts()
         selectedID = s.id; sopText = ""
-        draftNote = "Drafted “\(s.title)” with \(s.phases.count) phases — review it above, then keep or discard."
+        draftNote = String(localized: "Drafted “\(s.title)” with \(s.phases.count) phases — review it above, then keep or discard.", bundle: L10n.bundle)
     }
 
     private var header: some View {

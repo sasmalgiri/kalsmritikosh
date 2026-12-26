@@ -174,7 +174,8 @@ public enum DocumentExporter {
     public static func docx(_ records: [ExportRecord]) -> Data {
         var body = ""
         for r in records {
-            body += paragraph(r.title, bold: true)
+            // Report theme (owner 2026-12-20) — each file's title in the app's blue.
+            body += paragraph(r.title, bold: true, color: ReportTheme.primary.hex)
             if !r.sourceType.isEmpty { body += paragraph(r.sourceType.uppercased(), bold: false, italic: true) }
             for line in r.text.components(separatedBy: "\n") {
                 body += paragraph(line, bold: false)
@@ -205,9 +206,9 @@ public enum DocumentExporter {
         ])
     }
 
-    private static func paragraph(_ text: String, bold: Bool, italic: Bool = false) -> String {
-        let runProps = (bold || italic)
-            ? "<w:rPr>\(bold ? "<w:b/>" : "")\(italic ? "<w:i/>" : "")</w:rPr>"
+    private static func paragraph(_ text: String, bold: Bool, italic: Bool = false, color: String? = nil) -> String {
+        let runProps = (bold || italic || color != nil)
+            ? "<w:rPr>\(bold ? "<w:b/>" : "")\(italic ? "<w:i/>" : "")\(color.map { "<w:color w:val=\"\($0)\"/>" } ?? "")</w:rPr>"
             : ""
         return "<w:p><w:r>\(runProps)<w:t xml:space=\"preserve\">\(xmlEscape(text))</w:t></w:r></w:p>"
     }
@@ -312,8 +313,11 @@ public enum DocumentExporter {
         let titleFont = NSFont.boldSystemFont(ofSize: 15)
         let metaFont = NSFont.systemFont(ofSize: 10)
         let bodyFont = NSFont.systemFont(ofSize: 12)
+        let blue = ReportTheme.primary
+        let titleColor = NSColor(srgbRed: CGFloat(blue.red) / 255, green: CGFloat(blue.green) / 255, blue: CGFloat(blue.blue) / 255, alpha: 1)
         for r in records {
-            out.append(NSAttributedString(string: r.title + "\n", attributes: [.font: titleFont]))
+            // Report theme (owner 2026-12-20) — each file's title in the app's blue; the text stays black.
+            out.append(NSAttributedString(string: r.title + "\n", attributes: [.font: titleFont, .foregroundColor: titleColor]))
             if !r.sourceType.isEmpty {
                 out.append(NSAttributedString(string: r.sourceType.uppercased() + "\n",
                                               attributes: [.font: metaFont, .foregroundColor: NSColor.secondaryLabelColor]))

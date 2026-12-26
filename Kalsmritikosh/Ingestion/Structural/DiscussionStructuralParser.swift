@@ -21,10 +21,12 @@
 import Foundation
 import CryptoKit
 
-public struct DiscussionStructuralParser: StructuralParser {
+public nonisolated struct DiscussionStructuralParser: StructuralParser {
     public nonisolated var supportedTypes: Set<SourceType> { [.discussionExport, .chatExport] }
     public nonisolated var parserName: String { "discussion-export" }
-    public nonisolated var parserVersion: String { "1" }
+    /// "2" (G3): message blocks may carry recipients / direction / call duration /
+    /// call status, so a ledger read by "1" is stale and can be re-read in place.
+    public nonisolated var parserVersion: String { "2" }
 
     private let registry: DiscussionExportRegistry
 
@@ -37,7 +39,7 @@ public struct DiscussionStructuralParser: StructuralParser {
         logicalSourceID: UUID, sourceVersionID: UUID
     ) async throws -> ParsedDocument {
         let documentID = UUID()
-        let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        let hash = StructuralDigest.sha256(data)   // Speed PERF-24 (owner 2026-11-23) — not tested yet: the intake digest when these are its bytes
         var blocks: [EvidenceBlock] = []
         var warnings: [ParserWarning] = []
 
@@ -52,7 +54,10 @@ public struct DiscussionStructuralParser: StructuralParser {
         func document(_ status: ExtractionStatus) -> ParsedDocument {
             ParsedDocument(
                 id: documentID, logicalSourceID: logicalSourceID, sourceVersionID: sourceVersionID,
-                filename: filename, detectedType: .discussionExport,
+                // Format coverage 2026-12-21: a chat export (WhatsApp "_chat.txt" / "WhatsApp Chat - X.txt") keeps its own
+                // type — the parser executor refuses a document whose type differs from the request's (sourceTypeMismatch),
+                // so every WhatsApp export failed to read.
+                filename: filename, detectedType: type == .chatExport ? .chatExport : .discussionExport,
                 mimeType: "application/vnd.kalsmritikosh.discussion-export",
                 contentHash: hash, blocks: blocks, warnings: warnings, extractionStatus: status)
         }
@@ -62,7 +67,26 @@ public struct DiscussionStructuralParser: StructuralParser {
                                           message: "File is zero bytes."))
             return document(.empty)
         }
+        // Format coverage D10 (2026-12-21): a chat export (typed by its name) whose lines match no known shape is read as
+        // plain text — partial, with the reason — instead of failing as corrupt.
+        func plainTextFallback(_ reason: String) async throws -> ParsedDocument {
+            let plain = try await PlainTextStructuralParser().parse(
+                data: data, filename: filename, type: .txt,
+                logicalSourceID: logicalSourceID, sourceVersionID: sourceVersionID)
+            var fallbackWarnings = plain.warnings
+            fallbackWarnings.append(ParserWarning(severity: .warning, code: "chatexport.read_as_plain_text",
+                message: "\(reason) The file was read as plain text: its words are searchable, but messages, senders and times were not separated."))
+            return ParsedDocument(
+                id: plain.id, logicalSourceID: logicalSourceID, sourceVersionID: sourceVersionID,
+                filename: filename, detectedType: type, mimeType: "text/plain", contentHash: plain.contentHash,
+                metadata: plain.metadata, blocks: plain.blocks, warnings: fallbackWarnings,
+                extractionStatus: plain.blocks.isEmpty ? .empty : .partial)
+        }
+
         guard let mapper = registry.mapper(filename: filename, data: data) else {
+            if type == .chatExport {
+                return try await plainTextFallback("No WhatsApp, Signal or Slack message line was recognised.")
+            }
             // Recognized as a discussion export by name but no mapper claims the
             // content. Named honestly so the gap is visible, never guessed at.
             warnings.append(ParserWarning(severity: .error, code: "discussion.no_mapper",
@@ -72,6 +96,9 @@ public struct DiscussionStructuralParser: StructuralParser {
         }
 
         let export = mapper.map(data: data, filename: filename)
+        if export.records.isEmpty, type == .chatExport {
+            return try await plainTextFallback("No messages were found.")
+        }
         warnings.append(contentsOf: export.warnings)
         guard !export.records.isEmpty else {
             warnings.append(ParserWarning(severity: .warning, code: "discussion.no_records",
@@ -153,6 +180,15 @@ public struct DiscussionStructuralParser: StructuralParser {
                     attributes["timestamp"] = AnyCodable(.string(Self.iso8601.string(from: when)))
                 }
                 if let link = record.permalink { attributes["permalink"] = AnyCodable(.string(link)) }
+                // G3 — call & message facts, written only when the mapper had them.
+                if !record.recipients.isEmpty {
+                    attributes["recipients"] = AnyCodable(.array(record.recipients.map { .string($0) }))
+                }
+                if let direction = record.direction { attributes["direction"] = AnyCodable(.string(direction)) }
+                if let seconds = record.durationSeconds {
+                    attributes["durationSeconds"] = AnyCodable(.int(Int64(seconds)))
+                }
+                if let status = record.callStatus { attributes["callStatus"] = AnyCodable(.string(status)) }
 
                 add(.discussionMessage, line,
                     path: threadPath + [record.recordID], attributes: attributes)

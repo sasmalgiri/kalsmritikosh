@@ -1,0 +1,20 @@
+=== medicine-box.jpg · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+ZELVORAN 40 mg zelvotide film-coated tablets 28 tablets Lot: ZV24-0815 Exp: 11/2026 Aldmere Pharma ST COLUMBA OUTPATIENT PHARMACY Pt: M.K. Dispensed 03/03/2025 Take ONE tablet daily
+
+=== investigator-call.m4a · 0:00–5:00
+Why a person checks it:, • A finding cites this reading., • The recording's language was not known.
+[00:00] This is Enes Halloran, recording a call with Dr. Neil Abernathy of St. Columba Hospital on the 17th of September 2025. [00:08] Dr. Abernathy. [00:09] You reported the pancreatitis in your patient in March? [00:13] Yes, to the company into the agency. [00:15] She'd been on Zilvoran under 3 weeks. [00:18] No alcohol, no doll stones, and she got better when we stopped it. [00:23] I called it probably related. [00:25] Did anyone from Aldmir contact you about the case afterwards? [00:29] Their monitor? [00:30] Gavin Rhodes, came to the site on the 2nd of April. [00:34] He asked me to change the report to Gallstone pancreatitis. [00:38] I told him the ultrasound showed no doll stones, and I refused. [00:42] Did he say why? [00:44] He said head office wanted the case to be consistent with the patient's risk profile. [00:49] I wrote a note of the conversation the same day. [00:52] Are you aware of other cases at your site? [00:55] My coordinator has mentioned some others. [00:58] I'd need to check the records before I give you a number.
+
+=== cioms-case-ap0193.pdf · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+CIOMS I SUSPECT ADVERSE REACTION REPORT Mfr control no: AP-2025-0193 Patient: M.K. 58 F Wt 84 kg Reaction onset: 21/03/2025 Reaction: acute pancreatitis, epigastric pain radiating to back, vomiting Lipase 1,840 U/L (ref < 60) CT: oedematous pancreatitis Ultrasound: NO gallstones Alcohol: none. Triglycerides 1.6 mmol/L Hospitalised 21/03 - 29/03/2025 Suspect drug: Zelvoran 40 mg daily from 03/03/2025, stopped 21/03/2025 Dechallenge: positive (recovered) Reporter: Dr Neil Abernathy, Site 07, St Columba Hospital - 'probably related' Date received by mfr: 28/03/2025
+
+=== safety-review-meeting.mp4 · 0:00–5:00
+Why a person checks it:, • A finding cites this reading., • The recording's language was not known.
+[00:00] We now have 9 pancrititis reports this half year. [00:03] If they all go into the line listing as pancrititis, we cross 5 and the label review kicks in. [00:09] So my proposal is that the 3 newest ones are coded as abdominal pain upper until we get more information, and the Saint Columba case is coded as billory. [00:20] The same cologne, the doctor also sent it to the agency. [00:24] If they compare, we have a problem. [00:27] Then we deal with it when they ask. [00:29] Minute it has pending follow-up, please.
+
+=== reviewer-margin-note.png · Page 1
+Why a person checks it:, • An AI's or a typed reading is always checked by a person.
+Site 07 coordinator (Ruth) says 3 more pancreatitis cases never entered in eCRF ask Dr Abernathy - I.H. 16 Sept
+

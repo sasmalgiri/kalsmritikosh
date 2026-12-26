@@ -1,0 +1,12 @@
+{
+ "_meta": {
+  "state": "needs_review",
+  "source": "machine draft (Claude), CS3 part A, 2026-12-10 — needs native professional review"
+ },
+ "NSDesktopFolderUsageDescription": "Per acquisire nel tuo registro privato delle conoscenze i file che tieni sulla Scrivania.",
+ "NSDocumentsFolderUsageDescription": "Per acquisire e-mail, documenti, PDF e altri file nel tuo registro privato delle conoscenze.",
+ "NSDownloadsFolderUsageDescription": "Per acquisire i file che hai inserito in Download.",
+ "NSHumanReadableCopyright": "© 2026 Shrabani Sasmal. Tutti i diritti riservati.",
+ "NSSpeechRecognitionUsageDescription": "Kalsmritikosh trascrive sul dispositivo l'audio e i video che converti o acquisisci, per renderli ricercabili.",
+ "CFBundleName": "Investigations Made Easy"
+}

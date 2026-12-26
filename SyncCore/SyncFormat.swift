@@ -25,6 +25,7 @@ nonisolated enum SyncFormat {
     static let devicesFolder = "devices"
     static let logFolder = "log"
     static let blobsFolder = "blobs"
+    static let acksFolder = "acks"
     static let batchExtension = "kchg"
     static let blobExtension = "kblob"
 
@@ -74,6 +75,10 @@ nonisolated struct SyncFileOp: Codable, Hashable, Sendable {
     var baseSHA256: String?
     var lamport: Int64
     var device: String
+    /// P0-04 (iOS completion 2026-12-13) — on a conflict resolution, every competing version's hash it resolves. Replay
+    /// closes a conflict only on such an op; an ordinary edit on top of one version never does. Optional: older batches
+    /// have none, and older readers ignore it.
+    var resolves: [String]? = nil
 }
 
 /// One file in `log/<device>/`.
@@ -87,6 +92,19 @@ nonisolated struct SyncBatch: Codable, Hashable, Sendable {
     /// Display names of the documents the ops refer to (reference → file name), so a device
     /// without the document can still show what a mark or tag is on.
     var titles: [String: String]? = nil
+    /// iOS gap C08 — the durable ids of the operations this batch carries (a retry reuses them, so a reader can tell a
+    /// repeated delivery from new work). Optional: earlier batches have none.
+    var operations: [String]? = nil
+}
+
+/// iOS gap C08 — `acks/<deviceID>.json`: a device's signed statement of which batches of every other device it has
+/// applied (`appliedThrough`) and which it refused (`refused`). Sealed with the store key and signed like a batch, so
+/// a phone shows "applied on your Mac" only when that Mac said so.
+nonisolated struct SyncAck: Codable, Hashable, Sendable {
+    var device: String
+    var appliedThrough: [String: Int]
+    var refused: [String: [Int]]
+    var at: Date
 }
 
 /// `store.json` — readable without the passphrase, but carries nothing about content.

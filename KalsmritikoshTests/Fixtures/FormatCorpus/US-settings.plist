@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CaseNumber</key>
+	<string>US-3306</string>
+	<key>Payer</key>
+	<string>Margaret Thornbury</string>
+	<key>Title</key>
+	<string>Remittance advice</string>
+</dict>
+</plist>

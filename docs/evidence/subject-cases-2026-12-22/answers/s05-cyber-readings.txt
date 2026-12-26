@@ -1,0 +1,20 @@
+=== locker-note.png · Page 1
+Why a person checks it:, • An AI's or a typed reading is always checked by a person.
+nightjar - 2nd part AFTER they're in  £12k second instalment, cash or BTC  dont use work phone  acct still live - HR never closed it  O.P.
+
+=== pritchard-bank-statement-scan.pdf · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+NORTHGATE BUILDING SOCIETY Current account statement Mr O. Pritchard, 7 Ferris Close, Harrowmere HM4 2RT Account 40-17-22 31558820 Period 01/01/2025 - 31/01/2025  Date Description Out In Balance 02 Jan Balance brought forward 1,204.33 06 Jan TAMSIN CONTROLS LTD SALARY 2,640.00 3,844.33 09 Jan HARROWMERE COUNCIL TAX 168.00 3,676.33 14 Jan AUTOFIX GARAGE 912.40 2,763.93 21 Jan DD NORTHGATE LOAN 450.00 2,313.93 29 Jan FP CALDERLINE DIGITAL LTD 18,750.00 21,063.93 29 Jan REF: CONSULTANCY JAN 30 Jan TFR TO SAVINGS ACC 8820 15,000.00 6,063.93 31 Jan Balance carried forward 6,063.93  Northgate Building Society is covered by the deposit guarantee.
+
+=== crypto-atm-receipt.jpg · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+COINVAULT BITCOIN ATM Unit #HM-03 Station Rd Newsagents 11/02/2025 19:47 TRANSACTION: SELL BTC BTC SOLD: 0.07812 CASH OUT: GBP 4,900.00 FEE: GBP 245.00 FROM WALLET: bc1q...7rk2 TXN ID: CV-8841-2207 KEEP THIS RECEIPT
+
+=== control-room-bodycam.mp4 · 0:00–5:00
+Why a person checks it:, • The recording's language was not known.
+[00:00] Shift Supervisor Ellie Ward, 612, every screen on the corporate side shows the ransom message. [00:06] The scatter screen still update, but the historian is dead. [00:10] Home station 4 is still, I know, ago. [00:12] Do you want me to take it off? [00:15] Yes, switch pump station 4 to manual now and send Dev out to Kelby Reservoir to read the chlorine residual by hand every hour. [00:23] Log that we went manual at 615. [00:26] Going manual on PS4 at 615. [00:30] Lock.
+
+=== pritchard-interview.m4a · 0:00–5:00
+Why a person checks it:, • The recording's language was not known.
+[00:00] This is DC Alders, Regional Cyber Crime Unit, interviewing Owen Pritchard on the 3rd of March 2025, Owen, you've been cautioned. [00:09] How did the people who attack the Water Authority get your VPN password? [00:14] No comment. [00:15] Well, look, I was approached in December. [00:18] Pablok started chatting to me on a forum for industrial control engineers. [00:23] Then we met in person. [00:25] Where did you meet him? and what did he call himself? [00:29] At the lantern rooms bar near Temple Meads in Bristol. [00:32] He called himself Teague, only ever Teague. [00:35] He said he was a penetration tester doing an authorised test for the authority and needed a real account. [00:42] And you believe an authorised tester would pay you privately. [00:46] I had the car loan, the garage bill. [00:49] He said it was consultancy. [00:51] I gave him the password written on a beer mat. [00:54] I thought HI would shut the account at the end of January anyway, so it wouldn't matter. [01:00] But the account wasn't shut, was it? [01:03] No, I checked on the 30th before I left. [01:07] It still worked. [01:08] I didn't tell anyone. [01:10] I never thought they'd hit the water side. [01:12] I swear I didn't know about the ransomware.
+

@@ -53,8 +53,8 @@ nonisolated struct DevonthinkPackage: Sendable {
 
         var summary: String {
             missing.isEmpty
-                ? "All \(total) stored documents are in the ledger."
-                : "\(inLedger) of \(total) stored documents are in the ledger. Not yet read (\(missing.count)): "
+                ? "All \(total) stored documents are in the library."
+                : "\(inLedger) of \(total) stored documents are in the library. Not yet read (\(missing.count)): "
                     + missing.prefix(5).joined(separator: ", ") + (missing.count > 5 ? "…" : "")
         }
     }
@@ -104,7 +104,7 @@ struct DevonthinkImportView: View {
         let panel = NSOpenPanel()
         panel.canChooseFiles = true; panel.canChooseDirectories = true
         panel.treatsFilePackagesAsDirectories = false
-        panel.message = "Choose a DEVONthink database (.dtBase2)"
+        panel.message = String(localized: "Choose a DEVONthink database (.dtBase2)", bundle: L10n.bundle)
         guard panel.runModal() == .OK, let url = panel.url else { return }
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
@@ -121,12 +121,12 @@ struct DevonthinkImportView: View {
         defer { if scoped { picked.stopAccessingSecurityScopedResource() } }
         do {
             try appState.bookmarks.register(url: pkg.filesRoot)
-            status = "Added as a source. Reading \(pkg.files.count) documents…"
+            status = String(localized: "Added as a source. Reading \(pkg.files.count) documents…", bundle: L10n.bundle)
             let n = await appState.ingestAllRoots()
-            status = "Read \(n) file(s). Use “Check every file is accounted for” when reading finishes."
+            status = String(localized: "Read \(n) files. Use “Check every file is accounted for” when reading finishes.", bundle: L10n.bundle)
         } catch {
             KalsmritikoshLog.app.error("DEVONthink source failed: \(error.localizedDescription, privacy: .public)")
-            status = "Could not add the database as a source: \(error.localizedDescription)"
+            status = String(localized: "Could not add the database as a source: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -159,7 +159,7 @@ struct DevonthinkImportView: View {
                 if let t = try? await tags.tag(named: n) { try? await tags.attach(tagID: t, to: .object, id); applied += 1 }
             }
         }
-        status = "Applied \(applied) tag(s) to \(tagged) document(s)."
+        status = String(localized: "Tags applied: \(applied) · documents tagged: \(tagged).", bundle: L10n.bundle)
     }
 
     private func account() async {

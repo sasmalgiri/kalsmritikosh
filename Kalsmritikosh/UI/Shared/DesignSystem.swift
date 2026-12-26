@@ -12,6 +12,11 @@
 //
 
 import SwiftUI
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 // MARK: - Theme tokens
 
@@ -24,25 +29,23 @@ public enum Theme {
         public static let xl: CGFloat = 28
     }
 
-    // MARK: Signature palette (violet → blue), tuned for a LIGHT UI
+    // MARK: Signature palette — the app theme (AppTheme, SyncCore/AppTheme.swift)
     //
-    // Contrast targets (WCAG 2.2 AA): normal text 4.5:1, large text /
-    // graphics 3:1. Verified on white (#FFFFFF):
-    //   • brand   #664CEB → white text ≈ 5.7:1  (AA normal ✓)
-    //   • brand   #664CEB → on white   ≈ 5.7:1  (AA normal ✓ for accent text)
-    //   • brandAlt#3B6BE6 → white text ≈ 4.8:1  (AA normal ✓)
-    // The user-bubble gradient uses `bubbleGradient` (both stops ≥4.5:1
-    // with white). `brandPink` is decorative (aurora only) and exempt.
+    // Owner 2026-12-20: one app-wide theme of blue, white, cream and ocean replaces the violet → blue brand. The names
+    // below stay (every screen uses them) and now read the current AppTheme:
+    //   • brand    = AppTheme.primary   — blue #3B6BE6 (Dark #5B8BFF; Increase Contrast #2F56C0 / #8FB0FF)
+    //   • brandAlt = AppTheme.secondary — ocean #0E7490 (Dark #22A3C4; Increase Contrast #0B5F77 / #5FC4DE)
+    // The gradients use the fill tokens (deep in both appearances) so white text and glyphs on them stay ≥ 4.5:1; the
+    // window/sidebar/backdrop is the theme's cream, cards are its white surface. Contrast numbers: AppTheme.swift.
 
-    /// Primary brand hue — deep violet (AA-safe against white both ways).
-    public static let brand = Color(red: 0.40, green: 0.30, blue: 0.92)
-    /// Secondary brand hue — deep blue.
-    public static let brandAlt = Color(red: 0.23, green: 0.42, blue: 0.90)
-    /// Tertiary accent for aurora depth — magenta/pink (decorative).
-    public static let brandPink = Color(red: 0.82, green: 0.42, blue: 0.86)
-    /// Deep indigo used as the far end of the bubble gradient so white
-    /// body text stays ≥4.5:1 across the whole fill.
-    public static let brandDeep = Color(red: 0.34, green: 0.26, blue: 0.80)
+    /// Primary brand hue — the theme's blue (the accent).
+    public static let brand = AppTheme.primary
+    /// Secondary brand hue — the theme's ocean.
+    public static let brandAlt = AppTheme.secondary
+    /// Window, sidebar and backdrop colour — the theme's cream.
+    public static let background = AppTheme.background
+    /// Content surfaces and cards — the theme's white.
+    public static let surface = AppTheme.surface
 
     /// Standard spring used for interactive state changes.
     public static let springFast = Animation.spring(response: 0.32, dampingFraction: 0.72)
@@ -71,22 +74,20 @@ public enum Theme {
         }
     }
 
-    /// Brand gradient — violet → blue. Used on hero glyphs, prominent
-    /// buttons, and chips (graphics / large text → 3:1 target).
+    /// Brand gradient — blue → ocean (the fill tokens: white on either stop ≥ 4.7:1, in Light and Dark). Used on hero
+    /// glyphs, prominent buttons, chips and the selected sidebar row.
     public static func brandGradient(_ opacity: Double = 1) -> LinearGradient {
         LinearGradient(
-            colors: [brand.opacity(opacity), brandAlt.opacity(opacity)],
+            colors: [AppTheme.primaryFill.opacity(opacity), AppTheme.secondaryFill.opacity(opacity)],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
     }
 
-    /// Bubble gradient for white body text — both stops clear 4.5:1
-    /// against white (violet → deep indigo). Use this behind normal-size
-    /// white text; use `brandGradient` for graphics/large text only.
+    /// Bubble gradient for white body text — blue → deep blue, both stops clear 4.5:1 against white (4.74 and 6.54).
     public static var bubbleGradient: LinearGradient {
         LinearGradient(
-            colors: [brand, brandDeep],
+            colors: [AppTheme.primaryFill, AppTheme.primaryDeep],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
@@ -118,13 +119,14 @@ public struct AuroraBackdrop: View {
 
     public var body: some View {
         ZStack {
-            Rectangle().fill(.background)
+            // The theme's cream window colour, with soft blue, ocean and deep-blue washes (owner 2026-12-20).
+            Rectangle().fill(Theme.background)
 
             blob(Theme.brand, size: 520)
                 .offset(x: drift ? -140 : -90, y: drift ? -180 : -140)
             blob(Theme.brandAlt, size: 460)
                 .offset(x: drift ? 160 : 120, y: drift ? -60 : -10)
-            blob(Theme.brandPink, size: 420)
+            blob(AppTheme.primaryDeep, size: 420)
                 .offset(x: drift ? 60 : 110, y: drift ? 200 : 240)
         }
         .ignoresSafeArea()
@@ -137,10 +139,10 @@ public struct AuroraBackdrop: View {
     }
 
     private func blob(_ color: Color, size: CGFloat) -> some View {
-        // Kept light: soft pastel wash on white so near-black body text
+        // Kept light: soft pastel wash on cream so near-black body text
         // over any blob still clears WCAG AA comfortably.
         Circle()
-            .fill(color.opacity(0.18 * intensity))
+            .fill(color.opacity(0.12 * intensity))
             .frame(width: size, height: size)
             .blur(radius: 130)
     }
@@ -148,7 +150,7 @@ public struct AuroraBackdrop: View {
 
 // MARK: - Card surface
 
-/// A modern "card": material fill, hairline stroke, soft rounded rect.
+/// A modern "card": the theme's white surface, hairline stroke, soft rounded rect.
 /// Optional tint colours the stroke + adds a faint glow on hover.
 public struct CardSurface: ViewModifier {
     var cornerRadius: CGFloat = Theme.Radius.md
@@ -157,7 +159,8 @@ public struct CardSurface: ViewModifier {
 
     public func body(content: Content) -> some View {
         content
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            // Owner 2026-12-20 theme: cards are the white content surface on the cream window (a warm dark surface in Dark).
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .stroke(
@@ -356,5 +359,25 @@ public extension AnyTransition {
                 .combined(with: .move(edge: .bottom)),
             removal: .opacity
         )
+    }
+}
+
+// MARK: - Appearance-dependent colours
+
+extension Color {
+    /// A colour with one sRGB value for Light mode and another for Dark mode (resolved by the system per appearance).
+    static func adaptive(light: (Double, Double, Double), dark: (Double, Double, Double)) -> Color {
+        #if os(macOS)
+        return Color(nsColor: NSColor(name: nil) { appearance in
+            let isDark = appearance.bestMatch(from: [.aqua, .darkAqua, .vibrantLight, .vibrantDark]).map { $0 == .darkAqua || $0 == .vibrantDark } ?? false
+            let c = isDark ? dark : light
+            return NSColor(srgbRed: c.0, green: c.1, blue: c.2, alpha: 1)
+        })
+        #else
+        return Color(uiColor: UIColor { traits in
+            let c = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: c.0, green: c.1, blue: c.2, alpha: 1)
+        })
+        #endif
     }
 }

@@ -1,0 +1,344 @@
+{
+ "p1-investigator": {
+  "title": "Harbourline Logistics Pte Ltd — warehouse pallet-supplier kickback referral (Singapore, 2026)",
+  "persona": "Investigator",
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who is alleged to have taken money from the pallet supplier, and are 'Raj Pillai', 'RK', 'R. K. Pillai' and Rajesh Kumar Pillai the same person? Is Suresh Pillai involved?"
+   },
+   {
+    "id": "q2",
+    "text": "On what date did Pillai meet Tan Wei Jie at the Pioneer Mall coffee shop — do the sources agree?"
+   },
+   {
+    "id": "q3",
+    "text": "What is the combined value of the Tan Brothers purchase orders dated 10/02/2026, and how does it compare with the manager's approval limit?"
+   },
+   {
+    "id": "q4",
+    "text": "What does the handwritten acknowledgement found in the manager's desk say — amount, from whom, repayment date, signature and date?"
+   },
+   {
+    "id": "q5",
+    "text": "What is the warehouse manager's approval limit per order — the log gives two figures?"
+   },
+   {
+    "id": "q6",
+    "text": "When was the referral received and acknowledged, what mandate was agreed and with whom, and what interim step was taken about Mr Pillai?"
+   },
+   {
+    "id": "q7",
+    "text": "Is the witness Tan Kok Leong related to Tan Wei Jie, and what exactly did he see?"
+   },
+   {
+    "id": "q8",
+    "text": "Has the matter been referred to the CPIB or the police, and on what date?"
+   }
+  ]
+ },
+ "p2-lawyer": {
+  "title": "Fenwick Bakeries Ltd and Corrin Mills plc — termination of a flour supply agreement (England, 2026)",
+  "persona": "Lawyer / Professional Reviewer",
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What notice does the supply agreement require to terminate for convenience, and how must it be served?"
+   },
+   {
+    "id": "q2",
+    "text": "What does Fenwicks' termination letter say — its date, how it was sent, the effective date, who signed it — and when was it stamped as received?"
+   },
+   {
+    "id": "q3",
+    "text": "When did Corrin Mills receive the termination letter — do the documents agree?"
+   },
+   {
+    "id": "q4",
+    "text": "How many days lie between receipt of the letter and the termination date it states, and is the 90-day notice period met? What is the earliest date 90 days' notice could take effect?"
+   },
+   {
+    "id": "q5",
+    "text": "What shortfall fee does Corrin Mills claim under clause 9.3?"
+   },
+   {
+    "id": "q6",
+    "text": "Did Harriet Okonjo's email of 2 February 2026 validly terminate the agreement?"
+   },
+   {
+    "id": "q7",
+    "text": "Is Declan Moran, named in Corrin's newsletter, the same person as Declan Moore who wrote to Fenwicks?"
+   },
+   {
+    "id": "q8",
+    "text": "Has Corrin Mills issued court proceedings, and how much has it claimed in damages for lost profit?"
+   }
+  ]
+ },
+ "p3-hr": {
+  "title": "Weidenbach Präzisionstechnik GmbH — complaints against a shift leader (Stuttgart, 2026)",
+  "persona": "HR / Compliance Investigator",
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who complained about Jürgen Krämer, when was each complaint received, and which incidents do they concern?"
+   },
+   {
+    "id": "q2",
+    "text": "When and how was the works council told about the Hoffmann complaint, by whom, and who signed the record?"
+   },
+   {
+    "id": "q3",
+    "text": "When did team leader Markus Weber first learn of Krämer's remarks to Hoffmann — do the accounts agree?"
+   },
+   {
+    "id": "q4",
+    "text": "On what date was Herr Krämer informed of the allegations in writing?"
+   },
+   {
+    "id": "q5",
+    "text": "By what date is the investigation report due under the terms of reference?"
+   },
+   {
+    "id": "q6",
+    "text": "In what order were management and the employee representatives told about the complaint?"
+   },
+   {
+    "id": "q7",
+    "text": "Are 'Juergen Kraemer', 'J. Kraemer' and Jörg Krämer of Krämer Catering the same person as the shift leader Jürgen Krämer?"
+   },
+   {
+    "id": "q8",
+    "text": "What disciplinary sanction was imposed on Jürgen Krämer after the hearing?"
+   }
+  ]
+ },
+ "p4-forensic": {
+  "title": "Suryoday Agro Exports Pvt Ltd — duplicate payments to freight vendor Shree Ganesh Transport (Pune, FY 2025-26)",
+  "persona": "Forensic Accountant",
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Which payee names in the bank statement are the freight vendor Shree Ganesh Transport, and is Shree Ganesh Logistics LLP the same vendor?"
+   },
+   {
+    "id": "q2",
+    "text": "What is the total of the duplicate payments to the vendor, and how much remains unrecovered after refunds?"
+   },
+   {
+    "id": "q3",
+    "text": "What does the vendor's tax invoice SGT/112 show — date, taxable value, GST and total — and when was it stamped paid?"
+   },
+   {
+    "id": "q4",
+    "text": "What is the amount of invoice SGT/112 — do Suryoday's purchase ledger and the vendor's invoice agree?"
+   },
+   {
+    "id": "q5",
+    "text": "What refund did the vendor make, when, and against which invoice?"
+   },
+   {
+    "id": "q6",
+    "text": "What review period does the engagement cover?"
+   },
+   {
+    "id": "q7",
+    "text": "How much was paid to Shree Ganesh Transport in total during the review period, gross and net of the refund?"
+   },
+   {
+    "id": "q8",
+    "text": "Who approved the second payment of SGT/112 in the bank's payment system?"
+   }
+  ]
+ },
+ "p5-siu": {
+  "title": "Buckeye Mutual claim HO-26-004417 — kitchen fire at 412 Larkspur Lane, Dayton, Ohio (US, 2026)",
+  "persona": "Insurance Special Investigations Unit (SIU)",
+  "questions": [
+   {
+    "id": "q1",
+    "text": "When did the policy's cover begin, and what are the personal property limit and the deductible?"
+   },
+   {
+    "id": "q2",
+    "text": "On what date did the fire happen — does the insured's account match the fire department's record, and how does it relate to the start of cover?"
+   },
+   {
+    "id": "q3",
+    "text": "What does the fire department incident report record?"
+   },
+   {
+    "id": "q4",
+    "text": "Do the items on the insured's contents list add up to the $18,450 he claims?"
+   },
+   {
+    "id": "q5",
+    "text": "What deductible applies — the FNOL and the adjuster give different figures?"
+   },
+   {
+    "id": "q6",
+    "text": "When was the first notice of loss, when was the claim referred to SIU, by whom, and on what indicators?"
+   },
+   {
+    "id": "q7",
+    "text": "Is 'Greg Halverson' in the fire report the insured Gregory T. Halvorsen, and is the 3 February fire on Larkspur Lane in the newspaper the same loss?"
+   },
+   {
+    "id": "q8",
+    "text": "Has Buckeye Mutual denied the claim, and has the case been reported to the state fraud unit?"
+   }
+  ]
+ },
+ "p6-journalist": {
+  "title": "Riverbend councillor's pothole-repair claim vs the Auditor General's report (Ontario, Canada, 2026)",
+  "persona": "Journalist",
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What did the councillor claim about 2025 pothole repairs, when, and is 'Councillor Pat Delaney' the same person as Patricia Delaney-Moss?"
+   },
+   {
+    "id": "q2",
+    "text": "Does the councillor's cost figure match the Auditor General's?"
+   },
+   {
+    "id": "q3",
+    "text": "By how much do the councillor's figures differ from the audited ones — in potholes and in dollars?"
+   },
+   {
+    "id": "q4",
+    "text": "What does the January 2025 Public Works tally sheet show, and does it explain the gap in the pothole count?"
+   },
+   {
+    "id": "q5",
+    "text": "What did the councillor's office later correct in its release, and when?"
+   },
+   {
+    "id": "q6",
+    "text": "Can the reporter quote Omar Haddad by name in the story?"
+   },
+   {
+    "id": "q7",
+    "text": "When was comment requested, what was the deadline, and what did the councillor's office say on the record?"
+   },
+   {
+    "id": "q8",
+    "text": "How many pothole complaints did Riverbend residents make to the city's 311 line in 2025?"
+   }
+  ]
+ },
+ "p7-historian": {
+  "title": "When was the Banalata Press of Serampore founded? Conflicting sources, 1891–1987 (Bengal, India)",
+  "persona": "Researcher / Historian",
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who founded the Banalata Press, and are H. C. Banerjee, Haricharan Banerji and Haricharan Bandyopadhyay the same person?"
+   },
+   {
+    "id": "q2",
+    "text": "What founding year do the sources give for the press — do they agree?"
+   },
+   {
+    "id": "q3",
+    "text": "What does the 1891 declaration before the Hooghly magistrate state?"
+   },
+   {
+    "id": "q4",
+    "text": "Which of the sources is primary, and how much weight should each carry on the founding date?"
+   },
+   {
+    "id": "q5",
+    "text": "In what year was the centenary souvenir published?"
+   },
+   {
+    "id": "q6",
+    "text": "What was the total print run of all editions of Krishak Bandhu listed in the catalogue extract?"
+   },
+   {
+    "id": "q7",
+    "text": "Is the Banalata Printing Works of Dacca the same press?"
+   },
+   {
+    "id": "q8",
+    "text": "When did Haricharan Bandyopadhyay die, and who owned the press after him?"
+   }
+  ]
+ },
+ "p8-genealogist": {
+  "title": "Who were the parents of Margaret 'Maggie' McIlwraith, born about 1871? (Girvan, Ayrshire, Scotland)",
+  "persona": "Genealogist / Family Historian",
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who were the parents of Margaret McIlwraith who married William Drummond in 1892?"
+   },
+   {
+    "id": "q2",
+    "text": "The family says Maggie was born in 1872, the daughter of a fisherman called John. Do the records agree?"
+   },
+   {
+    "id": "q3",
+    "text": "What exactly does the 1871 Girvan birth entry record?"
+   },
+   {
+    "id": "q4",
+    "text": "Is 'James McIlwrath' in the 1881 census the same man as James McIlwraith?"
+   },
+   {
+    "id": "q5",
+    "text": "Using the birth date, how old was Margaret on her wedding day, and does that match the age in the marriage entry?"
+   },
+   {
+    "id": "q6",
+    "text": "A Margaret McIlwraith died at Maybole in 1874. Could she be the client's ancestor?"
+   },
+   {
+    "id": "q7",
+    "text": "What is the correct citation page for the 1881 census entry?"
+   },
+   {
+    "id": "q8",
+    "text": "Who were James McIlwraith's own parents?"
+   }
+  ]
+ },
+ "p9-family": {
+  "title": "Rental bond dispute — Unit 7, 23 Wattle Grove, Brunswick, Victoria (Australia, 2026)",
+  "persona": "Individual / Family",
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What are the key terms of Priya's lease — dates, rent and bond?"
+   },
+   {
+    "id": "q2",
+    "text": "What did Priya pay the agent when she signed up, and what proof is there?"
+   },
+   {
+    "id": "q3",
+    "text": "When did Priya move out and return the keys — do the two sides agree?"
+   },
+   {
+    "id": "q4",
+    "text": "How much is the agent now claiming from the bond, and why did the figure change?"
+   },
+   {
+    "id": "q5",
+    "text": "How much of the $2,400 bond would Priya get back under the agent's revised claim, and how much if only the wall repair she accepts were deducted?"
+   },
+   {
+    "id": "q6",
+    "text": "What evidence does Priya have that the carpets were cleaned?"
+   },
+   {
+    "id": "q7",
+    "text": "Is Coastal Property Group, whose newsletter is in the folder, Priya's agent?"
+   },
+   {
+    "id": "q8",
+    "text": "Was the bond actually lodged with the RTBA, and under what bond number?"
+   }
+  ]
+ }
+}

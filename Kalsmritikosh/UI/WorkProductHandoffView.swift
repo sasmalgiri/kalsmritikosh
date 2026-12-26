@@ -31,11 +31,11 @@ public nonisolated enum ConformanceGateError: Error, CustomStringConvertible {
     public var description: String {
         switch self {
         case .assessmentNotRecorded(let reason):
-            return "Approval withdrawn: \(reason)"
+            return String(localized: "Approval withdrawn: \(reason)", bundle: L10n.bundle, comment: "Approval gate error; the argument is the technical reason")
         case .sealingRefused(let reason):
-            return "Approval refused — the conformance certificate could not be sealed (nothing was recorded): \(reason)"
+            return String(localized: "Approval refused — the conformance certificate could not be sealed (nothing was recorded): \(reason)", bundle: L10n.bundle, comment: "Approval gate error; the argument is the technical reason")
         case .auditChainUnavailable(let reason):
-            return "Approval refused — the tamper-evident audit chain is unavailable or broken (nothing was recorded): \(reason)"
+            return String(localized: "Approval refused — the tamper-evident audit chain is unavailable or broken (nothing was recorded): \(reason)", bundle: L10n.bundle, comment: "Approval gate error; the argument is the technical reason")
         }
     }
 }
@@ -119,7 +119,7 @@ public final class WorkProductHandoffModel {
     /// mid-run; a new choice governs the next build.
     public func selectProtocol(sutraID: String?) {
         guard frozenSutra == nil else {
-            lastError = "This run's constitution is already frozen — the choice applies from the next build."
+            lastError = String(localized: "This run's constitution is already frozen — the choice applies from the next build.", bundle: L10n.bundle)
             return
         }
         selectedProtocolID = sutraID
@@ -258,7 +258,7 @@ public final class WorkProductHandoffModel {
 
     /// A verification bundle left the app — record the export act (v111).
     public func noteBundleExported(revision: Int, at date: Date) async {
-        await recordGovernance(.bundleExported, actor: "me",
+        await recordGovernance(.bundleExported, actor: InvestigatorProfile.name,
                                detail: "revision=\(revision)", at: date)
     }
 
@@ -334,7 +334,7 @@ public final class WorkProductHandoffModel {
 
     /// Build the case's findings work product over the shared assembly engine (does not approve or close).
     public func buildFindings(actor: String, at date: Date) async {
-        guard let snap = snapshot else { lastError = "Load a matter first."; return }
+        guard let snap = snapshot else { lastError = String(localized: "Load a matter first.", bundle: L10n.bundle); return }
         let access = exportAccess(workspaceID: snap.workspaceID)
         // Run-start freeze: the constitution this run will be assessed against is
         // fixed the moment findings are first built — never a live value. The
@@ -346,7 +346,7 @@ public final class WorkProductHandoffModel {
                 let governingID = selectedProtocolID ?? SutraCompiler.shared().id
                 resolved = try? await protocols.activeSutra(id: governingID)
                 if resolved == nil && selectedProtocolID != nil {
-                    lastError = "The selected protocol '\(governingID)' has no active version — the built-in doctrine governs this run."
+                    lastError = String(localized: "The selected protocol '\(governingID)' has no active version — the built-in doctrine governs this run.", bundle: L10n.bundle)
                 }
             }
             let candidate = resolved ?? SutraCompiler.shared()
@@ -357,7 +357,13 @@ public final class WorkProductHandoffModel {
             if let required = candidate.requiredPhaseKinds {
                 let unobservable = Set(required).subtracting(PhaseObservationService.observableKinds)
                 if !unobservable.isEmpty {
-                    lastError = "The governing protocol '\(candidate.citation)' requires phase(s) this app cannot machine-observe yet: \(unobservable.map(\.rawValue).sorted().joined(separator: ", ")). A run under it could never conform — choose a different protocol or amend it."
+                    let citation = candidate.citation
+                    let phaseList = unobservable.map(\.rawValue).sorted().joined(separator: ", ")
+                    if unobservable.count == 1 {
+                        lastError = String(localized: "The governing protocol '\(citation)' requires a phase this app cannot machine-observe yet: \(phaseList). A run under it could never conform — choose a different protocol or amend it.", bundle: L10n.bundle, comment: "Handoff: protocol refused; the protocol's citation and the phase name")
+                    } else {
+                        lastError = String(localized: "The governing protocol '\(citation)' requires phases this app cannot machine-observe yet: \(phaseList). A run under it could never conform — choose a different protocol or amend it.", bundle: L10n.bundle, comment: "Handoff: protocol refused; the protocol's citation and the phase names")
+                    }
                     return
                 }
             }
@@ -366,24 +372,26 @@ public final class WorkProductHandoffModel {
         await perform {
             let f = try await self.findings.buildFindings(caseID: snap.caseID, access: access, actor: actor, at: date)
             self.built = f
-            return "Built findings: \(f.run.findingCount) finding(s), receipt sealed."
+            let findingCount = f.run.findingCount
+            return String(localized: "Built findings: \(findingCount) findings, receipt sealed.", bundle: L10n.bundle, comment: "Handoff outcome; a count")
         }
     }
 
     /// Record the human approval of the built findings run as the matter's findings.
     public func approve(actor: String, at date: Date) async {
-        guard let snap = snapshot, let f = built else { lastError = "Build findings first."; return }
+        do { try PaidUse.require("approve findings") } catch { lastError = error.localizedDescription; return }   // N4
+        guard let snap = snapshot, let f = built else { lastError = String(localized: "Build findings first.", bundle: L10n.bundle); return }
         let why = trimmed(rationale)
-        guard !why.isEmpty else { lastError = "Give a rationale for approval."; return }
+        guard !why.isEmpty else { lastError = String(localized: "Give a rationale for approval.", bundle: L10n.bundle); return }
         guard let std = proofStandard else {
-            lastError = "Choose the standard of proof these findings meet before approving."; return
+            lastError = String(localized: "Choose the standard of proof these findings meet before approving.", bundle: L10n.bundle); return
         }
         if hasOpenItems && !acknowledgedOpenItems {
-            lastError = "\(openContradictionCount) open contradiction(s) and \(openGapCount) open gap(s) are still undecided in scope. Review them, then tick the acknowledgment before approving."
+            lastError = String(localized: "Still undecided in scope — open contradictions: \(openContradictionCount), open gaps: \(openGapCount). Review them, then tick the acknowledgment before approving.", bundle: L10n.bundle)
             return
         }
         let awareness = hasOpenItems
-            ? " Open items at approval: \(openContradictionCount) contradiction(s), \(openGapCount) gap(s) — acknowledged by approver."
+            ? " Open items at approval: \(openContradictionCount) contradiction(s), \(openGapCount) gap(s) — acknowledged by approver." // l10n-exempt: stored in the approval record's rationale
             : " No open contradictions or gaps at approval."
         // CONFORMANCE GATE (audit item 1): in strict mode with persistence wired,
         // approval is REFUSED unless the run — assessed as if this approval were
@@ -397,11 +405,17 @@ public final class WorkProductHandoffModel {
             case .conformant, .conformantWithDeviations:
                 break
             case .indeterminate:
-                lastError = "Approval blocked — \(projected.unevaluated.count) rule(s) await attestation or an authorized deviation. Resolve each in the conformance panel, then approve."
+                let unevaluatedCount = projected.unevaluated.count
+                lastError = String(localized: "Approval blocked — \(unevaluatedCount) rules await attestation or an authorized deviation. Resolve each in the conformance panel, then approve.", bundle: L10n.bundle, comment: "Handoff approval refused; a count")
                 return
             case .notConformant:
                 let failed = projected.evaluations.filter { $0.outcome == .failed }
-                lastError = "Approval blocked — the run is not conformant: \(failed.map(\.rule.text).prefix(2).joined(separator: "; "))\(failed.count > 2 ? " (+\(failed.count - 2) more)" : "")."
+                let rules = failed.map(\.rule.text).prefix(2).joined(separator: "; ")
+                if failed.count > 2 {
+                    lastError = String(localized: "Approval blocked — the run is not conformant: \(rules) (+\(failed.count - 2) more).", bundle: L10n.bundle)
+                } else {
+                    lastError = String(localized: "Approval blocked — the run is not conformant: \(rules).", bundle: L10n.bundle)
+                }
                 return
             }
         }
@@ -414,6 +428,8 @@ public final class WorkProductHandoffModel {
             // collapses into a single transition — compensation no longer
             // exists because no partial state can ever be observed.
             if !FeatureFlags.classicConformanceValue(), let txn = self.approvalTxn, self.assessments != nil {
+                // Same currency checks as the service path: this case's findings, unchanged scope, intact receipt.
+                try await self.findings.requireCurrent(f, caseID: snap.caseID)
                 let projected = self.currentAssessment(at: date, assumingApproval: true)
                 let nextRevision = try await txn.nextRevision(caseID: snap.caseID)
                 var linkage = ConformanceSealLinkage(caseID: snap.caseID,
@@ -427,7 +443,7 @@ public final class WorkProductHandoffModel {
                 // without ledger binding. Fail-open here was the finding.
                 guard let chain = self.auditChain else {
                     throw ConformanceGateError.auditChainUnavailable(
-                        "no audit chain is wired — strict approval refuses to seal without ledger binding")
+                        "the audit record is not open — strict approval does not seal a work product it cannot record")
                 }
                 do {
                     _ = try await chain.seal(now: date)
@@ -465,7 +481,9 @@ public final class WorkProductHandoffModel {
                     at: date)
                 self.storedAssessment = stored
                 await self.refresh()
-                return "Findings approved under \(std.label) — sealed certificate recorded (revision \(stored.runRevision))."
+                let standard = std.label
+                let revision = stored.runRevision
+                return String(localized: "Findings approved under \(standard) — sealed certificate recorded (revision \(revision)).", bundle: L10n.bundle, comment: "Handoff outcome; the standard of proof and a revision number")
             }
             // CLASSIC mode (owner switch), or preview construction without the
             // conformance repositories: the legacy approval path, unchanged.
@@ -475,15 +493,17 @@ public final class WorkProductHandoffModel {
                                         detail: "standard=\(std.label);receipt=\(f.receipt.seal.prefix(16))",
                                         at: date)
             await self.refresh()
-            return "Findings approved under \(std.label)."
+            let standard = std.label
+            return String(localized: "Findings approved under \(standard).", bundle: L10n.bundle, comment: "Handoff outcome; the standard of proof")
         }
     }
 
     /// Withdraw a prior approval (a new recorded decision; the prior approval is preserved).
     public func withdraw(actor: String, at date: Date) async {
-        guard let snap = snapshot, let f = built else { lastError = "Build findings first."; return }
+        do { try PaidUse.require("withdraw findings") } catch { lastError = error.localizedDescription; return }   // N4
+        guard let snap = snapshot, let f = built else { lastError = String(localized: "Build findings first.", bundle: L10n.bundle); return }
         let why = trimmed(rationale)
-        guard !why.isEmpty else { lastError = "Give a rationale for withdrawal."; return }
+        guard !why.isEmpty else { lastError = String(localized: "Give a rationale for withdrawal.", bundle: L10n.bundle); return }
         await perform {
             // PHASE C — the withdrawal decision and its governance event are
             // one atom when the composer is wired; otherwise the legacy path.
@@ -503,36 +523,50 @@ public final class WorkProductHandoffModel {
                                             detail: "receipt=\(f.receipt.seal.prefix(16))", at: date)
             }
             await self.refresh()
-            return "Approval withdrawn."
+            return String(localized: "Approval withdrawn.", bundle: L10n.bundle)
         }
     }
 
     /// Close the matter by a recorded human decision. Accepted unresolved items are retained (honest closure).
     /// Optionally pins the built findings run + its receipt seal.
     public func close(actor: String, at date: Date) async {
-        guard let snap = snapshot else { lastError = "Load a matter first."; return }
+        do { try PaidUse.require("close a matter") } catch { lastError = error.localizedDescription; return }   // N4
+        guard let snap = snapshot else { lastError = String(localized: "Load a matter first.", bundle: L10n.bundle); return }
         let why = trimmed(rationale)
-        guard !why.isEmpty else { lastError = "Give a rationale for closure."; return }
+        guard !why.isEmpty else { lastError = String(localized: "Give a rationale for closure.", bundle: L10n.bundle); return }
         let unresolved = unresolvedText.split(whereSeparator: \.isNewline)
             .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        // Only APPROVED findings are pinned to the closure (brief §6); built-but-unapproved findings are
+        // not, and the outcome says the matter closed without approved findings.
+        let approved = snap.latestApproval.flatMap { $0.decision == .approved ? $0 : nil }
+        let pinned = approved.flatMap { a in self.built.flatMap { $0.run.id == a.workProductRunID ? $0 : nil } }
         await perform {
             _ = try await self.closure.closeCase(
                 caseID: snap.caseID, expectedRevision: snap.revision, rationale: why, unresolvedItems: unresolved,
-                workProductRunID: self.built?.run.id, receiptSeal: self.built?.receipt.seal, actor: actor, at: date)
+                workProductRunID: pinned?.run.id, receiptSeal: pinned?.receipt.seal, actor: actor, at: date)
             await self.refresh()
-            return unresolved.isEmpty ? "Matter closed." : "Matter closed with \(unresolved.count) recorded unresolved item(s)."
+            let unresolvedCount = unresolved.count
+            var sentences: [String] = []
+            if unresolvedCount == 0 {
+                sentences.append(String(localized: "Matter closed.", bundle: L10n.bundle))
+            } else {
+                sentences.append(String(localized: "Matter closed with \(unresolvedCount) recorded unresolved items.", bundle: L10n.bundle, comment: "Handoff outcome; a count"))
+            }
+            if pinned == nil { sentences.append(String(localized: "No approved findings were attached.", bundle: L10n.bundle)) }
+            return sentences.joined(separator: " ")
         }
     }
 
     /// Reopen a closed matter by a recorded human decision; the prior closure is preserved.
     public func reopen(actor: String, at date: Date) async {
-        guard let snap = snapshot else { lastError = "Load a matter first."; return }
+        do { try PaidUse.require("reopen a matter") } catch { lastError = error.localizedDescription; return }   // N4
+        guard let snap = snapshot else { lastError = String(localized: "Load a matter first.", bundle: L10n.bundle); return }
         let why = trimmed(rationale)
-        guard !why.isEmpty else { lastError = "Give a rationale for reopening."; return }
+        guard !why.isEmpty else { lastError = String(localized: "Give a rationale for reopening.", bundle: L10n.bundle); return }
         await perform {
             _ = try await self.closure.reopenCase(caseID: snap.caseID, expectedRevision: snap.revision, rationale: why, actor: actor, at: date)
             await self.refresh()
-            return "Matter reopened."
+            return String(localized: "Matter reopened.", bundle: L10n.bundle)
         }
     }
 
@@ -563,13 +597,45 @@ public final class WorkProductHandoffModel {
         return try exporter.data(for: doc, format: exportFormat, redaction: redactionPolicy)
     }
 
-    /// Render the built findings and write them to a user-chosen file.
-    public func export(to url: URL) {
-        guard let doc = exportableDocument() else { lastError = "Build findings first."; return }
+    /// K5 — the check run immediately before a case report leaves the app (set by the app): the
+    /// findings are still this case's, its scope is unchanged, the receipt is intact, and every source
+    /// they use is still cleared for export. Nil only where no ledger is wired (previews).
+    public var exportCheck: (@Sendable (InvestigationFindings) async throws -> Void)?
+    /// S11 (OUTPUT-01, route 14) — the one output door: the findings file is released through it (protected, re-checked at
+    /// the moment of release, read back and recorded in the case's outputs). Nil only where no ledger is wired (previews).
+    public var outputs: CaseOutputService?
+
+    /// Render the built findings and write them to a user-chosen file — after the export check.
+    public func export(to url: URL) async {
+        guard let f = built, let doc = exportableDocument() else { lastError = String(localized: "Build findings first.", bundle: L10n.bundle); return }
+        if let exportCheck {
+            do { try await exportCheck(f) } catch {
+                lastError = String(localized: "Not exported: \(error.localizedDescription) Rebuild the findings to export the case as it is now.", bundle: L10n.bundle)
+                lastOutcome = nil
+                return
+            }
+        }
+        if let outputs, let snap = snapshot {
+            do {
+                let data = try exporter.data(for: doc, format: exportFormat, redaction: redactionPolicy)
+                let text = String(decoding: try exporter.data(for: doc, format: .markdown, redaction: redactionPolicy), as: UTF8.self)
+                let pkg = try await outputs.prepareData(caseID: snap.caseID, kind: .findingsReport, route: .file, actor: InvestigatorProfile.name,
+                                                        citations: [], texts: [text], data: data)
+                let receipt = await outputs.write(pkg, to: url)
+                if receipt.status == .written || receipt.status == .recordPending { lastOutcome = receipt.summary; lastError = nil }
+                else { lastError = receipt.summary; lastOutcome = nil }
+            } catch {
+                KalsmritikoshLog.ui.error("Findings export refused: \(error.localizedDescription, privacy: .public)")
+                lastError = String(localized: "Not exported: \(error.localizedDescription)", bundle: L10n.bundle); lastOutcome = nil
+            }
+            return
+        }
         do {
             _ = try exporter.write(doc, format: exportFormat, to: url, redaction: redactionPolicy)
-            lastOutcome = "Exported \(exportFormat.displayName) → \(url.lastPathComponent)"; lastError = nil
-        } catch { lastError = "Export failed: \(error)"; lastOutcome = nil }
+            let formatName = exportFormat.displayName
+            let fileName = url.lastPathComponent
+            lastOutcome = String(localized: "Exported \(formatName) → \(fileName)", bundle: L10n.bundle, comment: "Handoff outcome; the export format and the file name"); lastError = nil
+        } catch { lastError = String(localized: "Export failed: \(error)", bundle: L10n.bundle); lastOutcome = nil }
     }
 
     // MARK: - Internals
@@ -610,10 +676,16 @@ public struct WorkProductHandoffView: View {
     @State private var attestRole = ""
     @State private var attestRationale = ""
     @State private var model: WorkProductHandoffModel?
+    /// Unified path MAP-14 (owner 2026-11-22) — not tested yet: the report editor over the built work product.
+    @State private var reviewingWorkProduct: WorkProduct?
+    /// Unified path ARCH-12 (owner 2026-11-22) — not tested yet: the built run's sources re-checked.
+    @State private var custodyLine: String?
     @State private var selectedWorkspace: Workspace.ID?
     @State private var workspaceList: [Workspace] = []
     @State private var caseList: [InvestigationCase] = []
     @State private var selectedCase: UUID?
+    /// CS4 — the matter's procedure (the live gate's line; the certificate prints the English one).
+    @State private var procedure: CaseProcedureState?
 
     public init() {}
 
@@ -626,6 +698,15 @@ public struct WorkProductHandoffView: View {
             }
         }
         .task { await loadWorkspaces() }
+        .task(id: model?.caseID) { await loadProcedure() }
+    }
+
+    private func loadProcedure() async {
+        guard let id = model?.caseID, let procedures = appState.caseProcedures else { procedure = nil; return }
+        do { procedure = try await procedures.state(caseID: id) } catch {
+            KalsmritikoshLog.app.error("Handoff: the matter's procedure was not read: \(error.localizedDescription, privacy: .public)")
+            procedure = nil
+        }
     }
 
     @ViewBuilder
@@ -639,6 +720,13 @@ public struct WorkProductHandoffView: View {
                 Divider()
                 if let model, let snap = model.snapshot {
                     matterSummary(snap)
+                    // CS4 — the procedure this matter is worked under, in the same words as its report and certificate.
+                    if let procedure {
+                        Label(procedure.statement, systemImage: procedure.resolution.isGeneral ? "list.bullet.rectangle" : "building.columns")
+                            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityLabel(CaseContextText.text("procedure.gate.a11y", "Procedure: %@").replacingOccurrences(of: "%@", with: procedure.statement))
+                            .accessibilityIdentifier("handoff.procedure")
+                    }
                     findingsSection(model, snap)
                     if model.built != nil { exportSection(model, snap) }
                     closureSection(model, snap)
@@ -704,7 +792,7 @@ public struct WorkProductHandoffView: View {
             }
             let due = ComplianceBoard.due(now: now, overrides: overrides)
             if !due.isEmpty {
-                Label("\(due.count) SOP edition(s) due for re-verification — open Compliance Board",
+                Label(String(localized: "\(due.count) SOP editions due for re-verification — open Compliance Board", bundle: L10n.bundle, comment: "Handoff; a count"),
                       systemImage: "exclamationmark.triangle.fill")
                     .font(.caption).foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
@@ -737,17 +825,17 @@ public struct WorkProductHandoffView: View {
             // the sealed assessment or certificate.
             sopReviewStatus
             HStack(spacing: 10) {
-                Button { Task { await model.buildFindings(actor: "me", at: Date()) } } label: {
+                Button { Task { await model.buildFindings(actor: InvestigatorProfile.name, at: Date()) } } label: {
                     Label("Build findings", systemImage: "doc.badge.gearshape")
                 }.buttonStyle(.bordered).disabled(model.busy)
-                Button { Task { await model.approve(actor: "me", at: Date()) } } label: {
+                Button { Task { await model.approve(actor: InvestigatorProfile.name, at: Date()) } } label: {
                     Label("Approve", systemImage: "checkmark.seal.fill")
                 }.buttonStyle(.borderedProminent).disabled(model.busy || model.built == nil)
                     .guidance(GuidanceTip("Approve findings",
                                           what: "Records your human approval of the built findings under the chosen standard of proof. Approval authorizes the report — it does not verify the world or close the matter.",
                                           enabledWhen: "Build findings, choose a standard of proof, and enter a rationale (below) first."),
                               enabled: !(model.busy || model.built == nil))
-                Button { Task { await model.withdraw(actor: "me", at: Date()) } } label: {
+                Button { Task { await model.withdraw(actor: InvestigatorProfile.name, at: Date()) } } label: {
                     Label("Withdraw", systemImage: "xmark.seal")
                 }.buttonStyle(.bordered).disabled(model.busy || model.built == nil || !snap.isApproved)
             }
@@ -755,7 +843,7 @@ public struct WorkProductHandoffView: View {
             // unless the approver explicitly acknowledges them.
             if model.hasOpenItems {
                 VStack(alignment: .leading, spacing: 6) {
-                    Label("\(model.openContradictionCount) open contradiction(s) and \(model.openGapCount) open gap(s) are still undecided in this case's scope.",
+                    Label("Still undecided in this case's scope — open contradictions: \(model.openContradictionCount), open gaps: \(model.openGapCount).",
                           systemImage: "exclamationmark.triangle.fill")
                         .font(.caption).foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)
@@ -770,7 +858,7 @@ public struct WorkProductHandoffView: View {
             }
             if !snap.approvalHistory.isEmpty {
                 ForEach(snap.approvalHistory) { a in
-                    Text("• \(a.decision.rawValue) — \(a.rationale) (\(a.actor))").font(.caption).foregroundStyle(.secondary)
+                    Text("• \(a.decision.rawValue) — \(a.rationale) (\(a.actor)) · \(a.reviewLabel)").font(.caption).foregroundStyle(.secondary)
                 }
             }
             conformanceReadout(model, snap)
@@ -849,7 +937,7 @@ public struct WorkProductHandoffView: View {
                     .font(.caption2).foregroundStyle(.secondary)
             }
             if stored == nil && !assessment.unevaluated.isEmpty {
-                Text("\(assessment.unevaluated.count) rule(s) await your individual attestation — each is recorded under your name with a rationale and sealed with the assessment. There is no attest-all shortcut.")
+                Text(String(localized: "\(assessment.unevaluated.count) rules await your individual attestation — each is recorded under your name with a rationale and sealed with the assessment. There is no attest-all shortcut.", bundle: L10n.bundle, comment: "Handoff conformance panel; a count"))
                     .font(.caption2).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 DisclosureGroup("Unevaluated rules (\(assessment.unevaluated.count))") {
@@ -918,7 +1006,7 @@ public struct WorkProductHandoffView: View {
             if assessment.status != .indeterminate {
                 HStack(spacing: 10) {
                     Button {
-                        var text = assessment.certificate
+                        var text = assessment.certificate(procedure: procedure?.englishStatement)
                         // A stored seal is RE-VERIFIED before it is handed out —
                         // a tampered row must not leave the app looking signed.
                         // An unverifiable stored seal is replaced by a fresh one;
@@ -963,7 +1051,40 @@ public struct WorkProductHandoffView: View {
                     presentSavePanel(model: model, title: snap.title)
                 } label: { Label("Export…", systemImage: "square.and.arrow.up") }
                 .buttonStyle(.borderedProminent).disabled(model.busy)
+                // Unified path MAP-14 (owner 2026-11-22) — not tested yet.
+                Button("Review sections…") { reviewingWorkProduct = model.built?.assembled.workProduct }
+                    .disabled(model.built == nil)
+                    .help("Open the built findings section by section; a section without evidence is flagged.")
+                Button("Check sources") { Task { await checkCustody(model.built?.run.id) } }
+                    .disabled(model.built == nil)
+                    .help("Re-checks that every source the findings stand on is still in the library, unchanged.")
             }
+            if let custodyLine { Text(custodyLine).font(.caption).foregroundStyle(.secondary) }
+        }
+        .sheet(item: $reviewingWorkProduct) { wp in
+            VStack(spacing: 0) {
+                HStack { Spacer(); Button("Done") { reviewingWorkProduct = nil }.keyboardShortcut(.cancelAction) }.padding(8)
+                ReportEditorView(workProduct: wp)
+            }
+            .frame(minWidth: 720, minHeight: 520)
+        }
+    }
+
+    private func checkCustody(_ runID: UUID?) async {
+        guard let runID, let db = appState.database else { return }
+        do {
+            let r = try await WorkProductRunRepository(database: db).validate(runID: runID)
+            if r.isValid {
+                let matched = r.hashMatchCount
+                custodyLine = String(localized: "Sources check out: \(matched) recorded fingerprints match; no source is missing.", bundle: L10n.bundle, comment: "Handoff custody check; a count")
+            } else {
+                let mismatched = r.hashMismatchCount
+                let missing = r.missingVersionCount
+                custodyLine = String(localized: "Sources changed: fingerprints that no longer match: \(mismatched), source versions missing: \(missing). Rebuild before relying on these findings.", bundle: L10n.bundle, comment: "Handoff custody check; two counts")
+            }
+        } catch {
+            KalsmritikoshLog.ui.error("Custody check failed: \(error.localizedDescription, privacy: .public)")
+            custodyLine = String(localized: "The sources could not be checked: \(error.localizedDescription)", bundle: L10n.bundle, comment: "Handoff custody check; the system's error text")
         }
     }
 
@@ -993,7 +1114,7 @@ public struct WorkProductHandoffView: View {
         let panel = NSSavePanel()
         panel.nameFieldStringValue = "\(title).\(model.exportFormat.fileExtension)"
         panel.canCreateDirectories = true
-        if panel.runModal() == .OK, let url = panel.url { model.export(to: url) }
+        if panel.runModal() == .OK, let url = panel.url { Task { await model.export(to: url) } }
     }
 
     @ViewBuilder
@@ -1008,11 +1129,11 @@ public struct WorkProductHandoffView: View {
             }
             HStack(spacing: 10) {
                 if snap.isClosed {
-                    Button { Task { await model.reopen(actor: "me", at: Date()) } } label: {
+                    Button { Task { await model.reopen(actor: InvestigatorProfile.name, at: Date()) } } label: {
                         Label("Reopen matter", systemImage: "lock.open")
                     }.buttonStyle(.bordered).disabled(model.busy)
                 } else {
-                    Button { Task { await model.close(actor: "me", at: Date()) } } label: {
+                    Button { Task { await model.close(actor: InvestigatorProfile.name, at: Date()) } } label: {
                         Label("Close matter", systemImage: "lock")
                     }.buttonStyle(.borderedProminent).disabled(model.busy)
                 }
@@ -1038,7 +1159,7 @@ public struct WorkProductHandoffView: View {
                         .accessibilityLabel(entry.contentHash == nil ? "Evidence not yet verified" : "Evidence verified with content hash")
                     Text(entry.sourceVersionID.uuidString).font(.caption.monospaced()).lineLimit(1)
                     Spacer(minLength: 0)
-                    Text("\(entry.custodyEvents.count) custody event(s)").font(.caption2).foregroundStyle(.secondary)
+                    Text(String(localized: "\(entry.custodyEvents.count) custody events", bundle: L10n.bundle, comment: "Handoff evidence row; a count")).font(.caption2).foregroundStyle(.secondary)
                 }
             }
         }
@@ -1069,6 +1190,8 @@ public struct WorkProductHandoffView: View {
                                                  governance: appState.governanceEvents,
                                                  approvalTxn: appState.approvalTransactions,
                                                  phaseObservation: appState.phaseObservation)
+        m.exportCheck = appState.findingsExportCheck()
+        m.outputs = appState.caseOutputs
         await m.load(caseID: id)
         model = m
     }

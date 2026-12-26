@@ -1,0 +1,10 @@
+{
+ "_meta": {
+  "state": "needs_review",
+  "source": "machine draft (Claude), CS3 part A, 2026-12-10 — needs native professional review"
+ },
+ "NSCameraUsageDescription": "掃描文件並拍攝照片或影片作為證據，保存在此裝置上。",
+ "NSFaceIDUsageDescription": "使用 Face ID 解鎖您的 Investigations Made Easy 檔案庫。",
+ "NSMicrophoneUsageDescription": "錄製當事人同意的訪談，作為證據保存在此裝置上。",
+ "NSSpeechRecognitionUsageDescription": "將錄製的訪談在此裝置上轉換為文字，以便進行搜尋並標註時間引用。不會傳送至任何地方。"
+}

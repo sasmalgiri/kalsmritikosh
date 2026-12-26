@@ -1,0 +1,35 @@
+{
+  "title": "Sample: Harbour Lane Supplies (fictional)",
+  "notice": "Every name, number and document in this sample is invented. It is bundled with the app so you can try searching and quoting without a Mac or a sync folder.",
+  "documents": [
+    {
+      "id": "sample-invoice-1",
+      "title": "Invoice HLS-2041 (first copy).txt",
+      "pages": [
+        "Harbour Lane Supplies Ltd\nInvoice HLS-2041\nDate: 3 February 2026\nBill to: Northgate Community Trust\nDescription: 40 folding tables and 160 chairs for the community hall\nAmount due: 4,860.00\nPayment terms: 30 days. Please quote HLS-2041 with your payment."
+      ]
+    },
+    {
+      "id": "sample-invoice-2",
+      "title": "Invoice HLS-2041 (second copy, emailed).txt",
+      "pages": [
+        "Harbour Lane Supplies Ltd\nInvoice HLS-2041\nDate: 3 February 2026\nBill to: Northgate Community Trust\nDescription: 40 folding tables and 160 chairs for the community hall\nAmount due: 4,860.00\nThis copy was emailed on 19 February 2026 as a reminder."
+      ]
+    },
+    {
+      "id": "sample-statement",
+      "title": "Bank statement March 2026 (page 2 missing).txt",
+      "pages": [
+        "Northgate Community Trust — current account statement, March 2026, page 1 of 3\n04 Mar 2026  Payment to Harbour Lane Supplies  ref HLS-2041  4,860.00\n11 Mar 2026  Hall hire income  620.00",
+        "Page 3 of 3\n27 Mar 2026  Payment to Harbour Lane Supplies  ref HLS2041  4,860.00\nClosing balance 12,415.36"
+      ]
+    },
+    {
+      "id": "sample-email",
+      "title": "Email from the treasurer.txt",
+      "pages": [
+        "From: Treasurer, Northgate Community Trust\nTo: Trustees\nSubject: Harbour Lane invoice\nI think we may have paid the Harbour Lane invoice twice — once in early March and again at the end of the month. Page 2 of the March statement is missing from our file, so I cannot yet see whether the supplier refunded the second payment."
+      ]
+    }
+  ]
+}

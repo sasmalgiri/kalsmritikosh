@@ -1,0 +1,47 @@
+674f96d6ced5148cacd71a34e085d99c55ce60dd08ba065d01f73a7bfec8963e  ./.DS_Store
+f2bb1a3e4baef1562678a179a75c36fddbcb6c064067bccc0a7b692a9022e1bc  ./2026-12-18-was-invoice-inv2041-paid-twice-gui.md
+76480d214ddc3c99109208704221c8cd6001b33756088441ef7dc0ee5332bd69  ./Answer — Was invoice INV-2041 paid twice?.txt
+de7320eeca993fb3b31fd5f20520828610588a4b873761243ad74a93dec56be4  ./Asha Rao.md
+4dee8de20bb1ef886b1a035651a517276d450e21588e819ef1d9034319684656  ./Briefing — For the director.md
+96086cd2ba7604019b91ea307f0e25c07ebe2de3d3ffb24348dc78b12217991b  ./Case package — Was the supplier paid twice, and who approved it.html
+b731791891b08c211556777f236c577bd85090fa83f56857670c85fd5020a000  ./Exchange — Was the supplier paid twice, and who approved it.json
+b4ea98e57d47f723eec02b0140d3ee0cb87b6da44a6ec942a5fd99060cf532db  ./Personal data - Asha Rao.md
+beb3636cefd54857e44d568183c3d091f6a1a6dba57970eb426e7053ae452b3c  ./Preservation notice - Dalvoria Traders accounts.txt
+152b27bf3685cd2c3dca596aec6be8a0106dc9bff8fb8dc0927879dacf550423  ./Redactions - Was the supplier paid twice, and who approved it.csv
+bb11a7aa941a856d509bef122dd0573f7536f12d093260479760a2c7f942b1e1  ./Source reliability.md
+2bf8c75774d77dfe863b6c4c256b8ee7f274bc17680c241dbcdc8f62498cd762  ./Statement - Asha Rao.md
+735537ff594384de71cbae47299081a84b314220550b178993383346d44c1ab9  ./Timeline from evidence.csv
+04190f1b64735a03bccc4f1104b3a22421092bfa338da49cfc8babbafa6f5929  ./Timeline from evidence.docx
+bb71ef4523fd65859ffebd6992a425cb713eb9d83a289b4ea5bdaa545aa8191a  ./Timeline from evidence.pdf
+2cbe41207c9bee89574669a4ce63575da61a258b097baea0a105130b73da6fa3  ./Timeline from evidence.xlsx
+1b211f4f9d55924046a9dbc8f6992e78343e9c7f2ccf0a40f06d3aebcc130ba5  ./Verifiable receipt — Was invoice INV-2041 paid twice?.json
+5604e30ff77a4be893bbd8d7f566175b371ebdc5a8cfbf1688298320eb25a91a  ./Was the supplier paid twice, and who approved it.pdf
+08e7fae23b9e290237654dba87dce92cdbdc88f39a931303efe0be55c1e2e1c1  ./Was-the-supplier-paid-twice--and-who-app-generalSummary.md
+5f373d23250667576a38c01e459594dace355777e5daa0da13711799e4787fbe  ./ach-why-is-the-injury-date-inconsistent?.md
+99bc5aed8344f7b83f79a38570afe7578c1370fecb7bc8b5f74ada82226a2785  ./bundle/Proof — Was invoice INV-2041 paid twice?/bundle.json
+0a16ffe83b9a61cc3ec2cbbef90a6466ca9781f18ee0716a5baa885a04b36c76  ./bundle/Proof — Was invoice INV-2041 paid twice?/verify.html
+1f9a7dc04cf7750e04dd4c2c120a1d334fa8875145e8e471029e7d44fc3698cb  ./case-story-Dalvoria Traders.json
+5d19f37dec5f3a366d3dd389cd0c512f5cfb167eb77a687b281580772883872c  ./case-story-Dalvoria Traders.md
+cd9dee95d3a34279d938d8ca561e1b7144226fd07a7a1fbc2ed1e1f9f09066d7  ./clipboard-10-1797533385.txt
+c5c929d52a338c1e2fa9b26464a49d61c20032455f479291bff84e0567266704  ./clipboard-13-1797533761.txt
+a67fbcb838d707fff4fa18e17827dd564134337968c764c3c647c8c581c61141  ./clipboard-15-1797533637.txt
+01f34fd6ee96b3c4806ac01f4de81ba2909d670119b517e95d1997be3d6a6a93  ./clipboard-17-1797533135.txt
+6b13cad433dea6fb93304e5c2fe071db852b2cecbc8b9924a892899b4c68e254  ./clipboard-20-1797532983.txt
+0a6c4bf2d8a2fed07239fac93c0d650d167772814db4b17dee5ae760371f820a  ./clipboard-21-1797533862.txt
+a0197b977bb0e00c7d9dfa38f36fa77a4b436d4594f3a2121177848b041e9778  ./clipboard-23-1797533584.txt
+39047e611b7b56a44d879f4c7e7db1ff1574c31df772a917469e90b8e100e014  ./clipboard-37-1797532961.txt
+caf1666c4cf16c2e69153d9029f1eda2b525137503e998f63ed3453632e0b5f3  ./comparison-brief.md
+aa40e21e92e816c3d801d41e7de5a5deeb8724da779078835ae484c4683d9607  ./deposition-outline.md
+45886b88a33e27b07337a9d20af635f0e1c21d4280e117ce7848be1176a9b6e3  ./documents-query.csv
+cbdc6a374b2016cf914400d7506c10253f1cdb4e5499a6a2ecf466303545f721  ./hr-investigation-complaint-2026-014-—-expense-card-misuse.txt
+b1d66ea9eb8e7d8ce59f94490961dd81b03330f079941af3f8e04267ad800607  ./kalsmritikosh-convert.txt
+4c845716dc64feafb1277956b176be554210b4ccb53ad337c389cb7867c2bd17  ./matrix-invoice payment.md
+ce58a099522a165fa12e1d7aca145bd7a0751b29598fc5790a8af469f9f85a02  ./print-11-1797533387/ACH — Why is the injury date inconsistent?.pdf
+31455ff73a1d45ad55f44b008b38db915cd518a4c184f0f14acbf0a342fd1c84  ./print-13-1797533780/Workplace Investigation — Complaint 2026-014 — expense-card misuse.pdf
+766c4b89a9f11e5740b333c44eb1e443c70f9728e2784b7b8538064b7f412023  ./print-17-1797533136/WF-2026-0001.pdf
+e29eb7eb42c830e78515c63d4e7894e606404a2129c2fa0bd498c7ab6921aa9b  ./receipt-Was-the-supplier-paid-twice--and-who-app-generalSummary.json
+9552ea0b5c8b368959e89c53804921d785f186f7d3ed031874c7b5aa7be96f85  ./receipt-invoice payment.json
+c580c008c4a243ece145fac8ca8009a15e0afeafb93424f47e09d07038e5bfdc  ./report/Case file - Was the supplier paid twice, and who approved it.md
+37d9be850470d2f467d71e157099aa2691bec7cc96c75416224284d5e6c3f59e  ./slice-share.json
+0c4660068587ca19295bbc297d4606ffd49c9dca7f4ff1ac2c4b7cd0d364b296  ./statement-asha-rao-redacted.pdf
+154ad76b43c620b574c4feaa932f1c098b7abd2774be28cdc891a8cbd1eee914  ./statement-of-facts.md

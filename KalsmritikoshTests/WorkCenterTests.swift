@@ -361,7 +361,7 @@ struct WorkCenterRepositoryTests {
         var values: [String: String] = [:]
         for field in op.fields where field.required {
             switch field.kind {
-            case .choice: values[field.key] = field.options.first ?? "X"
+            case .choice: values[field.key] = field.choiceList.first?.id ?? "X"
             case .bool:   values[field.key] = "Yes"
             case .number: values[field.key] = "1"
             case .text, .longText: values[field.key] = "test value"
@@ -840,11 +840,12 @@ struct WorkCenterAssertionTests {
         for (label, want) in expected {
             guard let fields = byLabel[label], !fields.isEmpty else { continue }  // not all jobs launch in every catalog build
             for f in fields where f.kind == .choice {
-                #expect(f.mustEqual == want, "\(label) is not gated on “\(want)”")
+                // CS1: the gate holds the stable choice id; the person reads its label.
+                #expect(f.mustEqual.map(f.displayValue) == want, "\(label) is not gated on “\(want)”")
             }
         }
         // The audit's exact example must exist and be gated somewhere.
-        #expect(byLabel["Privilege log complete?"]?.contains { $0.mustEqual == "Complete" } == true)
+        #expect(byLabel["Privilege log complete?"]?.contains { $0.mustEqual == "complete" && $0.displayValue("complete") == "Complete" } == true)
     }
 
     @Test("Repository — a negative completion answer cannot confirm (fail-closed); the affirmative can")
@@ -864,7 +865,7 @@ struct WorkCenterAssertionTests {
                 if let want = field.mustEqual { values[field.key] = want }
                 else {
                     switch field.kind {
-                    case .choice: values[field.key] = field.options.first ?? "X"
+                    case .choice: values[field.key] = field.choiceList.first?.id ?? "X"
                     case .bool:   values[field.key] = "Yes"
                     case .number: values[field.key] = "1"
                     case .text, .longText: values[field.key] = "test value"

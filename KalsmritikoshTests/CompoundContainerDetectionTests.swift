@@ -90,6 +90,7 @@ struct CompoundContainerDetectionTests {
     @Test("The subtype selector is pure and defaults unknown extensions to zip")
     func subtypeSelectorPurity() {
         #expect(SourceType.zipSubtype(forDeclaredExtension: "DOCX") == .docx)   // case-insensitive
+        #expect(SourceType.zipSubtype(forDeclaredExtension: "olm") == .olm)   // an Outlook for Mac archive is a mailbox, not an archive
         #expect(SourceType.zipSubtype(forDeclaredExtension: "bin") == .zip)
         #expect(SourceType.zipSubtype(forDeclaredExtension: "") == .zip)
     }

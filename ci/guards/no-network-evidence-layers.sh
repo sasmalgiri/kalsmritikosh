@@ -12,4 +12,14 @@ if [ -n "$MATCHES" ]; then
   echo "$MATCHES"
   exit 1
 fi
-echo "No network calls in the evidence/answer layers."
+# 3D kit §7 stage 7: the 3D map (shared core, Metal UI, both adapters) uses no network API at all.
+MAP3D=$(grep -nE "URLSession|URLRequest|\.dataTask|NWConnection|NWPathMonitor|import Network|CFStream|CFSocket|socket\(" \
+  SyncCore/SpatialMapUI/*.swift SyncCore/SpatialMapUI/*.metal SyncCore/CaseDomain/SpatialMap/*.swift \
+  Kalsmritikosh/UI/MacSpatialAdapter.swift KalsmritikoshViewer/ViewerSpatialAdapter.swift 2>/dev/null \
+  | grep -vE ':[0-9]+:[[:space:]]*(//|\*|/\*)' || true)
+if [ -n "$MAP3D" ]; then
+  echo "::error::Network API found in the 3D map code"
+  echo "$MAP3D"
+  exit 1
+fi
+echo "No network calls in the evidence/answer layers or the 3D map."

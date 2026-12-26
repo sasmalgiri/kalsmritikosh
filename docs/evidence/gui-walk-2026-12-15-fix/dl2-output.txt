@@ -1,0 +1,10 @@
+window: 1440,846 (usable screen 0,33,1470,847)
+PASS documents read
+PASS case made and its documents added
+ROUTE 16 PASS — Everything else ▸ Result tables ▸ Build from evidence ▸ Timeline ▸ Export ▸ CSV — spreadsheet interchange — Timeline from evidence.csv (186 bytes) — Exported — document EXP-2026-0001 posted. Quote it anywhere; find it in Work Center ▸ Documents.
+ROUTE 16 PASS — Everything else ▸ Result tables ▸ Build from evidence ▸ Timeline ▸ Export ▸ Excel workbook (.xlsx) — Timeline from evidence.xlsx (3213 bytes) — Exported — document EXP-2026-0002 posted. Quote it anywhere; find it in Work Center ▸ Documents.
+ROUTE 16 PASS — Everything else ▸ Result tables ▸ Build from evidence ▸ Timeline ▸ Export ▸ Word report (.docx) — Timeline from evidence.docx (2932 bytes) — Exported — document EXP-2026-0003 posted. Quote it anywhere; find it in Work Center ▸ Documents.
+ROUTE 16 PASS — Everything else ▸ Result tables ▸ Build from evidence ▸ Timeline ▸ Export ▸ PDF report — Timeline from evidence.pdf (18166 bytes) — Exported — document EXP-2026-0004 posted. Quote it anywhere; find it in Work Center ▸ Documents.
+exports: /tmp/walk-fix/dl2/exports
+screenshots: /tmp/walk-fix/dl2
+6 passed, 0 failed

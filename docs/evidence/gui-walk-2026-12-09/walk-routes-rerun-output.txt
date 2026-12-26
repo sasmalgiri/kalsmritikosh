@@ -1,0 +1,27 @@
+PASS documents read
+PASS case made and its documents added
+PASS NEW Case tools ▸ Money ▸ Record who approved a decision… — recorded and listed (Who approved (1)) with its document and words
+PASS Auto-fill this case found the payment (a money movement on the map)
+  (no field The words that say so, exactly as the document writes them)
+FAIL NEW payment Who approved it…
+FAIL NEW People in the case lists who approved
+FAIL NEW MONEY-13 Open source
+PASS NEW the map's payment item selected (its details show "Approved by …" — see n07-who-approved-map.png)
+ROUTE 48 PASS — Case map ▸ select an item (the payment) ▸ Export ▸ Export the selected branch as a package… — Case package — Was the supplier paid twice, and who approved it.html (10394 bytes) — Exported Case package — Was the supplier paid twice, and who approved it.html (SHA-256 c10e63d60585…), recorded.
+FAIL NEW the branch package carries who approved the payment
+ROUTE 6 PASS — Case sections ▸ People & interviews ▸ Plan interview ▸ Open ▸ Export statement for signature… — Statement - Asha Rao.md (573 bytes) — Exported Statement - Asha Rao.md (SHA-256 cbdd9de5795d…), recorded.
+ROUTE 5 PASS — Case sections ▸ Log & exports ▸ Personal data about someone ▸ Asha Rao ▸ Export… — Personal data - Asha Rao.md (459 bytes) — Exported Personal data - Asha Rao.md (SHA-256 5af1cb0d14eb…), recorded.
+FAIL NEW report Who approved table
+ROUTE 7 PASS — Case sections ▸ Evidence ▸ Preservation (hold) notices ▸ Draft notice ▸ Save notice to send… — Preservation notice - Dalvoria Traders accounts.txt (804 bytes) — Exported Preservation notice - Dalvoria Traders accounts.txt (SHA-256 7cfcd32277d5…), recorded.
+ROUTE 8 PASS — Case sections ▸ Evidence ▸ Redaction log ▸ Log ▸ Export redaction log… — Redactions - Was the supplier paid twice, and who approved it.csv (173 bytes) — Exported Redactions - Was the supplier paid twice, and who approved it.csv (SHA-256 638b17df392f…), recorded.
+ROUTE 37 PASS — Case ▸ Ask about this case ▸ the answer's Copy (ask.answer.copy) — 3215 characters on the clipboard
+ROUTE 20 PASS — Search ▸ Ask ▸ the answer's Copy (ask.answer.copy) — 3203 characters on the clipboard
+ROUTE 39 PASS — Search ▸ Ask ▸ the answer's Save (ask.answer.save) — Answer — Was invoice INV-2041 paid twice?.txt (3325 bytes) — Search results for “Was invoice INV-2041 paid twice?” — the 8 best matching passages. Online mode is off, so the AI is not used, so no answer is written; open a source to read it in full.  1. �
+ROUTE 39 PASS — Search ▸ Ask ▸ right-click the answer ▸ Save answer as text… — Answer — Was invoice INV-2041 paid twice?.txt (3325 bytes) — Search results for “Was invoice INV-2041 paid twice?” — the 8 best matching passages. Online mode is off, so the AI is not used, so no answer is written; open a source to read it in full.  1. �
+ROUTE 26 PASS — Search ▸ Ask ▸ right-click the answer ▸ Export verifiable receipt (for checking later)… — Verifiable receipt — Was invoice INV-2041 paid twice?.json (10166 bytes) — Search results for “Was invoice INV-2041 paid twice?” — the 8 best matching passages. Online mode is off, so the AI is not used, so no answer is written; open a source to read it in full.  1. �
+ROUTE 38 PASS — Search ▸ Ask ▸ right-click the answer ▸ Export proof bundle… (a folder chosen) — Proof — Was invoice INV-2041 paid twice?/bundle.json (9708 bytes) + verify.html
+ROUTE 40 FAIL — Send to DEVONthink — no note written — DEVONthink is not installed; the note was saved and shown in Finder (/Users/shirshendusasmal/Library/Containers/ecosanskritiinnovation.Kalsmritikosh/Data/tmp/kalsmritikosh-devonthink/Was invoice INV-2041 paid twice_.md).
+exports: /tmp/gw4/exports
+screenshots: /tmp/gw4
+16 passed, 6 failed
+EXIT 6

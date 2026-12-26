@@ -50,6 +50,36 @@ extension AppState {
     }
 }
 
+extension AppState {
+    /// Final brief §3.2 — what a studio draft's case can check its references against, under the
+    /// export access policy. nil when the draft has no case (or the case cannot be read).
+    public func studioEvidenceContext(caseID: UUID?, workspaceID: UUID?, includePrivileged: Bool) async -> StudioEvidenceContext? {
+        guard let caseID, let dataLab = investigationDataLab, let objects, let database else { return nil }
+        let ws: UUID
+        if let workspaceID { ws = workspaceID } else if let choice = await studioCaseChoices().first(where: { $0.id == caseID }) { ws = choice.workspaceID } else { return nil }
+        let access = SensitiveAccessContext(scope: SensitiveScope(
+            workspaceID: ws, maximumSensitivity: .restricted, permitsPrivilegedMaterial: includePrivileged, purpose: .export))
+        do {
+            let (included, _) = try await dataLab.eligibleSourceVersions(caseID: caseID, access: access)
+            let versions = Set(included)
+            let objectIDs = try await objects.objectIDs(inSourceVersionIDs: versions)
+            let names = try await objects.sourceFilenames(for: objectIDs)
+            let objectVersions = try await objects.sourceVersionsByObject(inSourceVersionIDs: versions)
+            return StudioEvidenceContext(
+                eligibleSourceVersions: versions, caseObjects: objectIDs, documentNames: names, objectVersions: objectVersions,
+                blockText: { id in
+                    guard let r = try? await database.query("SELECT source_version_id, raw_text FROM evidence_blocks WHERE id = ? LIMIT 1;", [.uuid(id)]).first,
+                          let text = r.string(1) else { return nil }
+                    return (r.uuid(0), text)
+                },
+                objectText: { id in (try? await objects.fetchContent(id: id)) ?? nil })
+        } catch {
+            KalsmritikoshLog.app.error("Studio evidence check failed: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
+    }
+}
+
 // MARK: - D1 — the first case, from onboarding
 
 /// What the person is investigating, as onboarding asks it: the sidebar focus it tailors, and
@@ -87,6 +117,17 @@ public struct InvestigationKindChoice: Identifiable, Hashable, Sendable {
     ]
 }
 
+extension InvestigationKindChoice {
+    /// Owner 2026-12-06 — the first case for the chosen subject, opened under the chosen persona's profession (the subject's
+    /// usual profession when no persona is chosen).
+    public static func choice(subject: String, persona: WorkPersona?) -> InvestigationKindChoice? {
+        guard let base = all.first(where: { $0.id == subject }) else { return nil }
+        guard let persona else { return base }
+        return InvestigationKindChoice(id: base.id, title: base.title, detail: base.detail, guidePersona: persona.sidebarFocus,
+                                       applicationID: persona.applicationID)
+    }
+}
+
 extension AppState {
     /// The key the persona jobs screen reads to open with the persona onboarding chose.
     public static let investigationPersonaKey = "kalsmritikosh.investigationPersona"
@@ -108,14 +149,23 @@ extension AppState {
         guard let ws = list.first,
               let intake = await service.jobs(forPersona: kind.applicationID).first(where: { $0.kind == .caseIntake }) else { return nil }
         do {
+            // CS2 — onboarding's first case is opened with its professional context (the chosen profession, pre-filled from the
+            // person's preferences: their confirmed working country, else "not stated"), written with the case.
             let out = try await service.launch(intake, context: PersonaJobLaunchContext(
-                workspaceID: ws.id, title: trimmed, actor: InvestigatorProfile.name, at: Date()))
+                workspaceID: ws.id, title: trimmed, actor: InvestigatorProfile.name, at: Date(),
+                caseContext: CaseContextProposal.forNewWork(persona: WorkPersona(applicationID: kind.applicationID) ?? WorkProfile.persona(AppDefaults.store))))
             UserDefaults.standard.set(kind.applicationID.rawValue, forKey: Self.investigationPersonaKey)
             // The case file: owner, the investigation-type template (plan, tasks, starter allegations), triage.
+            if let caseID = out.producedID { await MainActor.run { PersonaJobsModel.rememberPersona(kind.applicationID, for: caseID) } }
             if let caseID = out.producedID, let files = caseFiles {
                 let actor = InvestigatorProfile.name
                 if let template = CaseTemplate.template(id: kind.id) {
-                    try await files.applyTemplate(template, caseID: caseID, workspaceID: ws.id, actor: actor, at: Date())
+                    // Case workflow (owner 2026-12-10): through the way-of-working service, so the case records the template it started from.
+                    if let workflow = caseWorkflow {
+                        _ = try await workflow.apply(.builtIn(template.id), caseID: caseID, workspaceID: ws.id, newCase: true, actor: actor, at: Date())
+                    } else {
+                        try await files.applyTemplate(template, caseID: caseID, workspaceID: ws.id, actor: actor, at: Date())
+                    }
                 }
                 try await files.file.recordTriage(caseID: caseID, CaseTriage(), actor: actor, at: Date())
             }

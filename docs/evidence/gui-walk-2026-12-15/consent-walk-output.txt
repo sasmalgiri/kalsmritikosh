@@ -1,0 +1,14 @@
+PASS documents read
+PASS case with documents
+FAIL no Turn on AI… control
+FAIL no permission sheet
+2 passed, 2 failed
+--- run d (consent order fixed, 180 s waits)
+PASS documents read
+PASS case with documents
+PASS Turn on AI… opens the setup sheet
+PASS Allow pressed in the setup sheet
+AXStaticText|||· 1,650 of 2,000 credits left this month · resets 14 Jan 2027|online.creditMeter
+FAIL no permission sheet
+1,650 of 2,000 credits left this month · resets 14 Jan 2027
+4 passed, 1 failed

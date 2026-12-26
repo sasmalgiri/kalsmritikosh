@@ -146,13 +146,21 @@ struct SourceReadinessIngestIntegrationTests {
     @Test("A loader failure records a failed text dimension while custody is intact")
     @MainActor func loaderFailureTextFailed() async throws {
         let rig = try await makeRig()
-        let url = try writeData(rig, "empty.txt", Data())   // text loader rejects empty content
+        // White space only: the text loader rejects it (no content). A zero-byte file is told apart since format coverage D5
+        // (blocked / corrupt, "the file is empty") — see the second half.
+        let url = try writeData(rig, "blank.txt", Data("  \n\n ".utf8))
         let result = try? await rig.coordinator.ingest(fileAt: url)
         let versionID = try #require(try await rig.db.query("SELECT id FROM source_versions;", []).first?.uuid(0))
         let snap = try await rig.readiness.snapshot(sourceVersionID: versionID)
         #expect(snap.dimension(.textExtraction)?.state == .failed)
         #expect(snap.dimension(.preservation)?.state == .ready)   // custody intact
         _ = result
+        let empty = try writeData(rig, "empty.txt", Data())
+        let emptyResult = try await rig.coordinator.ingest(fileAt: empty)
+        let emptySnap = try await rig.readiness.snapshot(sourceVersionID: try #require(emptyResult.sourceVersionID))
+        #expect(emptySnap.dimension(.textExtraction)?.state == .blocked && emptySnap.dimension(.textExtraction)?.condition == .corrupt)
+        #expect(emptySnap.completionState == .corrupt)
+        #expect(emptySnap.dimension(.preservation)?.state == .ready)
     }
 
     @Test("An unknown, unparseable input is bootstrapped but never evidence-ready")

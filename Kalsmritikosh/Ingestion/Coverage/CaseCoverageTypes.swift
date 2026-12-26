@@ -29,11 +29,20 @@ public nonisolated struct CaseCoverageItem: Sendable, Hashable {
     public let blockers: [String]
     public let custodyMode: String
     public let preservationStatus: String
+    /// Format coverage D7 follow-up: the version's picture was not read because a policy skipped it (very small, or text
+    /// recognition off for imports) — "Read anyway" reads it.
+    public let recognitionSkippedByPolicy: Bool
+    /// Case list vs import receipt (2026-12-21): read in full without located blocks ("read, not paged" — a legacy .ppt,
+    /// a .jsonl file, an archive's own listing; SourceReadinessSnapshot.readWithoutStructure).
+    public let readWithoutStructure: Bool
 
     public nonisolated init(logicalSourceID: UUID, sourceVersionID: UUID, sourceType: SourceType,
                             isDirectRoot: Bool, parentPaths: [String], completionState: SourceCompletionState,
                             isSearchReady: Bool, isEvidenceReady: Bool, isAnalyticallyReady: Bool,
-                            limitations: [String], blockers: [String], custodyMode: String, preservationStatus: String) {
+                            limitations: [String], blockers: [String], custodyMode: String, preservationStatus: String,
+                            recognitionSkippedByPolicy: Bool = false, readWithoutStructure: Bool = false) {
+        self.recognitionSkippedByPolicy = recognitionSkippedByPolicy
+        self.readWithoutStructure = readWithoutStructure
         self.logicalSourceID = logicalSourceID
         self.sourceVersionID = sourceVersionID
         self.sourceType = sourceType

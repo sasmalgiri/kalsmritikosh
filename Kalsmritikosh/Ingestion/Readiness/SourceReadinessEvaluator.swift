@@ -44,6 +44,11 @@ public nonisolated enum SourceReadinessEvaluator {
     }
 
     // MARK: - §7.1 search readiness
+    //
+    // Evidence reading W2 (owner 2026-12-18; Human Review brief §2 row 3): these states measure PROCESSING (extraction and
+    // indexing) of a source version, never that a person checked transcribed text. Review and publication are separate
+    // states per case occurrence (v237 transcription_occurrences / transcription_decisions); a searchable or evidence-ready
+    // scanned source still contributes its OCR / AI / speech pages to case reading only through ApprovedTextResolver.
 
     private static func searchReady(dims: [SourceReadinessDimensionRecord],
                                     d: (SourceReadinessDimension) -> SourceReadinessDimensionRecord?) -> Bool {

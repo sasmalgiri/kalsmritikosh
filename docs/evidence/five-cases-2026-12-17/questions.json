@@ -1,0 +1,187 @@
+{
+ "new8-safety": {
+  "title": "DOJ Civil Division — Peanut Corporation of America salmonella outbreak (Parnell, Lightsey, Kilgore, Wilkerson)",
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who was charged in the Peanut Corporation of America case, when, and with what — and do the releases agree on the number of counts and the charging date?"
+   },
+   {
+    "id": "q2",
+    "text": "How large was the outbreak according to the releases, and do they agree?"
+   },
+   {
+    "id": "q3",
+    "text": "How did the defendants defraud PCA's customers, and how was the case proved at trial?"
+   },
+   {
+    "id": "q4",
+    "text": "What were the verdicts of 19 September 2014 for each defendant?"
+   },
+   {
+    "id": "q5",
+    "text": "What sentences did Stewart Parnell, Michael Parnell and Mary Wilkerson receive, and do '336 months' and '28 years' agree?"
+   },
+   {
+    "id": "q6",
+    "text": "When were Lightsey and Kilgore scheduled to be sentenced, when were they actually sentenced, and to what?"
+   },
+   {
+    "id": "q7",
+    "text": "Is 'Steward Parnell' the same person as Stewart Parnell, and are Stewart and Michael Parnell the same person?"
+   },
+   {
+    "id": "q8",
+    "text": "How much restitution were the defendants ordered to pay?"
+   }
+  ]
+ },
+ "real3-jfk": {
+  "title": "NTSB DCA24FA164 — JFK runway 4L incursion",
+  "questions": [
+   {
+    "id": "q1",
+    "text": "When and where did the runway incursion happen, and which aircraft were involved?"
+   },
+   {
+    "id": "q2",
+    "text": "What was the probable cause of the incident?"
+   },
+   {
+    "id": "q3",
+    "text": "How fast was SWR17K when it rejected the takeoff, and how close was the nearest crossing aircraft?"
+   },
+   {
+    "id": "q4",
+    "text": "Do the two local controllers' accounts of the crossing coordination differ?"
+   },
+   {
+    "id": "q5",
+    "text": "Why did the ASDE-X system not alarm?"
+   },
+   {
+    "id": "q6",
+    "text": "What did JFK's procedures require for runway crossings, and how did the controllers' phraseology differ?"
+   },
+   {
+    "id": "q7",
+    "text": "What experience did the two local controllers have, and is anything in the report's description of them inconsistent?"
+   },
+   {
+    "id": "q8",
+    "text": "Was either controller disciplined or decertified after the incident?"
+   }
+  ]
+ },
+ "us7-evridiki": {
+  "title": "DOJ ENRD — oil tanker M/T Evridiki pollution cover-up (Liquimar, Vastardis)",
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who was charged over the M/T Evridiki, when, and with what?"
+   },
+   {
+    "id": "q2",
+    "text": "Under which country's flag was the Evridiki registered, and do the releases agree?"
+   },
+   {
+    "id": "q3",
+    "text": "How did Nikolaos Vastardis trick the oil content meter, and how was it found out?"
+   },
+   {
+    "id": "q4",
+    "text": "When did the Coast Guard inspect the Evridiki, and do the releases agree on the date?"
+   },
+   {
+    "id": "q5",
+    "text": "What sentence did the two companies receive, and do the individual fines add up to the total?"
+   },
+   {
+    "id": "q6",
+    "text": "What did the government show at sentencing about forged certificates?"
+   },
+   {
+    "id": "q7",
+    "text": "Is the ship's management company named the same way in every release, and what happened to Vastardis's conviction on appeal?"
+   },
+   {
+    "id": "q8",
+    "text": "What sentence did Nikolaos Vastardis receive?"
+   }
+  ]
+ },
+ "new9-visa": {
+  "title": "EDCA / NDCA — Abhijit Prasad of Tracy, H-1B visa fraud with forged Cisco documents",
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What was Abhijit Prasad charged with in December 2016, and what exactly was he convicted of?"
+   },
+   {
+    "id": "q2",
+    "text": "On what date did the grand jury return the indictment against Prasad?"
+   },
+   {
+    "id": "q3",
+    "text": "When was Prasad scheduled to be sentenced, when was he actually sentenced, and to what?"
+   },
+   {
+    "id": "q4",
+    "text": "How much was Prasad ordered to forfeit? The two sentencing releases give different figures — do they agree?"
+   },
+   {
+    "id": "q5",
+    "text": "How many false H-1B petitions did Prasad file — 31 or 19?"
+   },
+   {
+    "id": "q6",
+    "text": "The titles say 'over 30 counts', '21 counts of visa fraud' and 'Three Years' / '3 Years', the bodies 31 counts, 19 counts and 36 months; Prasad is 49 in 2016 and 52 in 2019. Are these contradictions?"
+   },
+   {
+    "id": "q7",
+    "text": "How did Prasad's scheme work, and whose identity was he charged with misusing?"
+   },
+   {
+    "id": "q8",
+    "text": "What was the name of Prasad's company, and how much did he charge the H-1B workers?"
+   }
+  ]
+ },
+ "new9-insider": {
+  "title": "SDNY — global insider trading ring: Telemaque Lavidas tips Georgios Nikas with Ariad inside information from his father (with Cohen, El-Khouri, Taylor, Windsor; later Malnik)",
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What exactly was Telemaque Lavidas charged with in October 2019, count by count, and what was he convicted of in January 2020?"
+   },
+   {
+    "id": "q2",
+    "text": "On what dates were Bryan Cohen, Telemaque Lavidas and Joseph El-Khouri arrested, and where?"
+   },
+   {
+    "id": "q3",
+    "text": "When was Lavidas due to be sentenced, when was he actually sentenced, and what was the sentence?"
+   },
+   {
+    "id": "q4",
+    "text": "How much did Nikas make from the three Ariad tips, and does that square with the 'more than $15 million' the releases cite?"
+   },
+   {
+    "id": "q5",
+    "text": "How many times did inside information about Ariad pass from the father to Lavidas — do the October 2019 and the 2020 releases agree?"
+   },
+   {
+    "id": "q6",
+    "text": "One release calls Nikas Lavidas's 'best friend', another his 'close friend', and Lavidas is 38 in October 2019 but 39 in January 2020. Are these contradictions?"
+   },
+   {
+    "id": "q7",
+    "text": "Who is 'Director-1' in the October 2019 release, is 'George Nikas' someone else, and how did the information and the money flow in the Ariad scheme?"
+   },
+   {
+    "id": "q8",
+    "text": "Was Lavidas acquitted on any of the counts listed for him in the October 2019 chart?"
+   }
+  ]
+ }
+}

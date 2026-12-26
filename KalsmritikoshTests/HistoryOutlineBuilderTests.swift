@@ -84,7 +84,7 @@ struct HistoryOutlineBuilderTests {
         #expect(outline.coverage.deferredRelationshipCount == 7)
         #expect(!outline.coverage.isComplete)
         let note = try #require(DossierView.incompleteNote(outline.coverage))
-        #expect(note.contains("1200 event(s)") && note.contains("7 connection(s)") && !note.contains("statement"))
+        #expect(note.contains("1,200 events") && note.contains("7 connections") && !note.contains("statement"))
 
         // A story persisted before F09 has no deferred keys: it decodes, as complete.
         let legacy = #"{"totalItems":1,"datedItems":1,"undatedItems":0,"evidenceObjectCount":1,"assertionCount":0,"genericFactCount":0,"eventCount":1}"#

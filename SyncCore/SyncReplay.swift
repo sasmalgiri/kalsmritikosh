@@ -38,6 +38,9 @@ nonisolated struct SyncReplay {
     private(set) var titles: [String: String] = [:]
     private(set) var maxLamport: Int64 = 0
     private(set) var problems: [String] = []
+    /// iOS gap C08 — every version of each note seen, and the notes with competing edits (both versions kept).
+    private(set) var noteVersions: [String: [SyncFileOp]] = [:]
+    private(set) var noteConflicts: [String: [SyncFileOp]] = [:]
 
     /// Read and apply every batch in the store, oldest clock first.
     static func replay(_ store: SyncStore) -> SyncReplay {
@@ -72,12 +75,47 @@ nonisolated struct SyncReplay {
             let incoming = SyncClock(lamport: f.lamport, device: f.device)
             switch f.kind {
             case .note:
+                if !(noteVersions[f.name] ?? []).contains(where: { $0.sha256 == f.sha256 && $0.lamport == f.lamport && $0.device == f.device }) {
+                    noteVersions[f.name, default: []].append(f)      // a repeated delivery is one version, not two
+                }
+                applyNoteConflict(f)
                 if let current = notes[f.name], SyncClock(lamport: current.lamport, device: current.device) >= incoming { continue }
                 notes[f.name] = f
             case .intake:
                 if intake.values.contains(where: { $0.sha256 == f.sha256 }) { continue }
                 intake[f.name] = f
             }
+        }
+    }
+
+    /// iOS gap C08 + P0-04 (2026-12-13) — competing note versions. An edit made on another device on top of an earlier
+    /// version than the current one competes with it: both are kept (each has its own blob) and listed for review.
+    /// The conflict closes ONLY on a resolution op (`resolves` naming every competing version). An ordinary edit on top
+    /// of one competing version replaces that version in the list (the conflict stays open); an edit on top of none of
+    /// them is a further concurrent version and is kept for review too. Order-independent for repeated deliveries.
+    private mutating func applyNoteConflict(_ f: SyncFileOp) {
+        if var open = noteConflicts[f.name] {
+            if let resolves = f.resolves, Set(open.map(\.sha256)).isSubset(of: Set(resolves)) {
+                noteConflicts[f.name] = nil
+                return
+            }
+            if f.trashed || open.contains(where: { $0.sha256 == f.sha256 }) { return }
+            if let base = f.baseSHA256, let i = open.firstIndex(where: { $0.sha256 == base }) {
+                open[i] = f
+            } else {
+                open.append(f)
+            }
+            noteConflicts[f.name] = open
+            return
+        }
+        guard f.resolves == nil, let current = notes[f.name] else { return }
+        let incoming = SyncClock(lamport: f.lamport, device: f.device)
+        let cur = SyncClock(lamport: current.lamport, device: current.device)
+        // The newer of the two is the one whose base may name the other (a sequential edit is not a conflict).
+        let (older, newer) = cur < incoming ? (current, f) : (f, current)
+        if older.device != newer.device, older.sha256 != newer.sha256, newer.baseSHA256 != older.sha256,
+           !(older.trashed || newer.trashed) {
+            noteConflicts[f.name] = [older, newer]
         }
     }
 
@@ -145,6 +183,16 @@ nonisolated struct SyncReplay {
         rows("annotations").compactMap { _, r in
             guard !r.isRemoved, Self.refers(r.text("object_id"), to: doc) else { return nil }
             return (r.text("quote") ?? "", r.text("note"))
+        }
+    }
+
+    /// iOS gap C06 — the highlights of `doc` with their row ids and, for a citation selected on a phone, its anchor
+    /// (typed text without an anchor is a note, never a quote).
+    func anchoredHighlights(of doc: Document) -> [(id: String, quote: String, note: String?, anchor: QuoteAnchor?)] {
+        rows("annotations").compactMap { key, r in
+            guard !r.isRemoved, Self.refers(r.text("object_id"), to: doc) else { return nil }
+            let quote = r.text("quote") ?? ""
+            return (key, quote, r.text("note"), quote.isEmpty ? nil : QuoteAnchor(quote: quote, fields: r.fields))
         }
     }
 

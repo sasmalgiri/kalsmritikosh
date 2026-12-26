@@ -1,0 +1,364 @@
+{
+ "noun.case": {
+  "term": "affaire",
+  "synonyms": [
+   "affaires",
+   "enquête",
+   "dossier"
+  ]
+ },
+ "noun.matter": {
+  "term": "dossier",
+  "synonyms": [
+   "dossiers",
+   "affaire",
+   "dossier client"
+  ]
+ },
+ "noun.story": {
+  "term": "article",
+  "synonyms": [
+   "articles",
+   "sujet",
+   "reportage",
+   "enquête"
+  ]
+ },
+ "noun.project": {
+  "term": "projet",
+  "synonyms": [
+   "projets",
+   "étude",
+   "études"
+  ]
+ },
+ "noun.claim": {
+  "term": "sinistre",
+  "synonyms": [
+   "sinistres",
+   "déclaration de sinistre",
+   "signalement",
+   "SIU"
+  ]
+ },
+ "noun.engagement": {
+  "term": "mandat",
+  "synonyms": [
+   "mandats",
+   "mission",
+   "expertise"
+  ]
+ },
+ "noun.researchCase": {
+  "term": "enquête généalogique",
+  "synonyms": [
+   "enquêtes généalogiques",
+   "question familiale",
+   "ascendance",
+   "généalogie"
+  ]
+ },
+ "noun.ownFile": {
+  "term": "mon dossier",
+  "synonyms": [
+   "dossier",
+   "mes dossiers",
+   "litige",
+   "remboursement"
+  ]
+ },
+ "persona.investigator": {
+  "term": "Enquêteur",
+  "synonyms": [
+   "enquêteur",
+   "enquêtrice",
+   "enquête"
+  ]
+ },
+ "persona.lawyer": {
+  "term": "Avocat ou soutien au contentieux",
+  "synonyms": [
+   "avocat",
+   "avocate",
+   "juriste",
+   "cabinet",
+   "paralégal"
+  ]
+ },
+ "persona.journalist": {
+  "term": "Journaliste ou vérificateur des faits",
+  "synonyms": [
+   "journaliste",
+   "fact-checking",
+   "vérification des faits",
+   "rédaction"
+  ]
+ },
+ "persona.researcher": {
+  "term": "Chercheur",
+  "synonyms": [
+   "chercheur",
+   "chercheuse",
+   "historien",
+   "historienne"
+  ]
+ },
+ "persona.siu": {
+  "term": "Enquêteur d’assurance (SIU)",
+  "synonyms": [
+   "assurance",
+   "fraude à l’assurance",
+   "enquêteur fraude",
+   "SIU"
+  ]
+ },
+ "persona.forensicAccountant": {
+  "term": "Expert-comptable judiciaire",
+  "synonyms": [
+   "juricomptable",
+   "expert-comptable",
+   "comptabilité judiciaire",
+   "expertise comptable"
+  ]
+ },
+ "persona.compliance": {
+  "term": "Conformité ou RH",
+  "synonyms": [
+   "conformité",
+   "ressources humaines",
+   "RH",
+   "compliance"
+  ]
+ },
+ "persona.genealogist": {
+  "term": "Généalogiste",
+  "synonyms": [
+   "généalogie",
+   "histoire familiale"
+  ]
+ },
+ "persona.individual": {
+  "term": "Particulier réglant sa propre affaire",
+  "synonyms": [
+   "particulier",
+   "personnel",
+   "litige personnel"
+  ]
+ },
+ "persona.contentCreator": {
+  "term": "Auteur ou créateur de contenu",
+  "synonyms": [
+   "auteur",
+   "autrice",
+   "écrivain",
+   "créateur de contenu",
+   "créatrice de contenu"
+  ]
+ },
+ "issue.investigation": {
+  "term": "allégation",
+  "synonyms": [
+   "allégations",
+   "grief",
+   "accusation"
+  ]
+ },
+ "issue.lawyer": {
+  "term": "point litigieux",
+  "synonyms": [
+   "points litigieux",
+   "question litigieuse",
+   "question de droit"
+  ]
+ },
+ "issue.journalist": {
+  "term": "affirmation",
+  "synonyms": [
+   "affirmations",
+   "allégation",
+   "déclaration"
+  ]
+ },
+ "issue.siu": {
+  "term": "signal d’alerte",
+  "synonyms": [
+   "signaux d’alerte",
+   "indicateur de fraude",
+   "alerte"
+  ]
+ },
+ "issue.researcher": {
+  "term": "préoccupation",
+  "synonyms": [
+   "préoccupations",
+   "réserve",
+   "problème"
+  ]
+ },
+ "issue.genealogist": {
+  "term": "question de recherche",
+  "synonyms": [
+   "questions de recherche"
+  ]
+ },
+ "issue.individual": {
+  "term": "point",
+  "synonyms": [
+   "points"
+  ]
+ },
+ "issue.forensicAccountant": {
+  "term": "question",
+  "synonyms": [
+   "questions"
+  ]
+ },
+ "area.cases": {
+  "term": "Affaires",
+  "synonyms": [
+   "affaire",
+   "dossiers"
+  ]
+ },
+ "area.evidence": {
+  "term": "Preuves",
+  "synonyms": [
+   "preuve",
+   "documents",
+   "pièces"
+  ]
+ },
+ "area.search": {
+  "term": "Recherche",
+  "synonyms": [
+   "rechercher",
+   "chercher",
+   "trouver"
+  ]
+ },
+ "area.outputs": {
+  "term": "Résultats",
+  "synonyms": [
+   "exports",
+   "livrables",
+   "travaux produits"
+  ]
+ },
+ "area.moreTools": {
+  "term": "Tout le reste",
+  "synonyms": [
+   "autres outils",
+   "plus d’outils"
+  ]
+ },
+ "dest.work": {
+  "term": "Tâches professionnelles",
+  "synonyms": [
+   "tâches",
+   "métier"
+  ]
+ },
+ "dest.workCenter": {
+  "term": "Centre de travail",
+  "synonyms": [
+   "flux de travail guidés",
+   "procédures guidées"
+  ]
+ },
+ "dest.ask": {
+  "term": "Demander",
+  "synonyms": [
+   "poser une question",
+   "question"
+  ]
+ },
+ "dest.audit": {
+  "term": "Audit",
+  "synonyms": [
+   "journal d’audit",
+   "traçabilité"
+  ]
+ },
+ "concept.map": {
+  "term": "carte de l’affaire",
+  "synonyms": [
+   "carte",
+   "schéma",
+   "graphe"
+  ]
+ },
+ "concept.inspector": {
+  "term": "inspecteur",
+  "synonyms": [
+   "panneau de détails",
+   "détails"
+  ]
+ },
+ "concept.receipt": {
+  "term": "récépissé",
+  "synonyms": [
+   "reçu",
+   "attestation",
+   "preuve d’export"
+  ]
+ },
+ "concept.custody": {
+  "term": "chaîne de traçabilité",
+  "synonyms": [
+   "chaîne de possession",
+   "chaîne de conservation",
+   "traçabilité"
+  ]
+ },
+ "concept.exhibit": {
+  "term": "pièce",
+  "synonyms": [
+   "pièce à conviction",
+   "pièce justificative",
+   "pièces"
+  ]
+ },
+ "concept.privilege": {
+  "term": "secret professionnel",
+  "synonyms": [
+   "confidentialité",
+   "document protégé",
+   "privilège"
+  ]
+ },
+ "concept.workingCountry": {
+  "term": "pays de travail par défaut",
+  "synonyms": [
+   "pays",
+   "pays de travail"
+  ]
+ },
+ "concept.generalWorkflow": {
+  "term": "Flux de travail général",
+  "synonyms": [
+   "procédure générale",
+   "étapes générales"
+  ]
+ },
+ "concept.assignment": {
+  "term": "mission",
+  "synonyms": [
+   "type de mission",
+   "type de travail"
+  ]
+ },
+ "concept.profession": {
+  "term": "profession",
+  "synonyms": [
+   "métier"
+  ]
+ },
+ "concept.stage": {
+  "term": "stade",
+  "synonyms": [
+   "étape",
+   "phase",
+   "statut"
+  ]
+ }
+}

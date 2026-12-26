@@ -1,0 +1,86 @@
+AXStaticText|||Ask about “Weidenbach Prazisionstechnik GmbH — complaints against a shift leader (Stuttgart”|
+AXButton||Open in Search||
+AXButton||Done||case.ask.done
+AXStaticText|||Ask|
+AXButton||Information about How answers work||info
+AXButton||History||
+AXButton||Reference shelf||
+AXButton||New||
+AXStaticText|||Answers are reconstructed from your documents and can contain mistakes — always check them against the cited sources.|
+AXImage||Sparkle||sparkles
+AXStaticText|||8:24 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||AI's conclusion: 'Juergen Kraemer' and 'J. Kraemer' are the shift leader Jürgen Krämer, written without umlauts; the documents tie each to the Schicht B shift-leader role or to the Hoffmann complaint. Jörg Krämer of Krämer Catering is not shown to be him. He has a different first name and is the catering firm's managing director, no document ties him to the shift leader, and whether the two are related is unverified.  Checked statements: Hoffmann's complaint names her shift leader as Jürgen Krämer of Schicht B, Halle 2. The HR case log describes the person under investigation as shift leader Jürgen Krämer, in connection with Lena Hoffmann's complaint. Team leader Weber writes the name as 'Juergen Kraemer' and says he has led Schicht B since 2019, the same role as the shift leader. The works council receipt names 'J. Kraemer' as the shift leader against whom Lena Hoffmann's complaint (case HR-2026-007) is made, the same complaint and role as Jürgen Krämer. Jörg Krämer is named as managing director of the external canteen supplier Krämer Catering GmbH, Esslingen, which is a different first name and role from the shift leader. The purchasing note states that Krämer Catering has no connection to production staff; this is the note's own assertion, and no document shows it was checked.|
+AXStaticText|||AI's conclusion: 'Juergen Kraemer' and 'J. Kraemer' are the shift leader Jürgen Krämer, written without umlauts; the documents tie each to the Schicht B shift-leader role or to the Hoffmann complaint. Jörg Krämer of Krämer Catering is not shown to be him. He has a different first name and is the catering firm's managing director, no document ties him to the shift leader, and whether the two are related is unverified.  Checked statements: Hoffmann's complaint names her shift leader as Jürgen Krämer of Schicht B, Halle 2. The HR case log describes the person under investigation as shift leader Jürgen Krämer, in connection with Lena Hoffmann's complaint. Team leader Weber writes the name as 'Juergen Kraemer' and says he has led Schicht B since 2019, the same role as the shift leader. The works council receipt names 'J. Kraemer' as the shift leader against whom Lena Hoffmann's complaint (case HR-2026-007) is made, the same complaint and role as Jürgen Krämer. Jörg Krämer is named as managing director of the external canteen supplier Krämer Catering GmbH, Esslingen, which is a different first name and role from the shift leader. The purchasing note states that Krämer Catering has no connection to production staff; this is the note's own assertion, and no document shows it was checked.|
+AXStaticText|||Confidence: strong · sources: 5|
+AXStaticText|||Evidence|ask.evidence
+AXStaticText|||• “I want to make a formal complaint about my shift leader, Jürgen Krämer (Schicht B, Halle 2).” — 01_complaint_hoffmann.eml • “investigate the complaint of Lena Hoffmann dated 12.01.2026 and any related allegations about the conduct of shift leader Jürgen Krämer” — 02_hr_case_log.md • “Juergen Kraemer has led Schicht B since 2019.” — 05_email_weber.eml • “of the complaint dated 12.01.2026 against shift leader J. Kraemer” — 04_scan_works_council_receipt.pdf • “Krämer Catering GmbH, Esslingen (managing director Jörg Krämer)” — 06_purchasing_note_canteen.txt • “Note: Krämer Catering is an external supplier and has no connection to our production staff.” — 06_purchasing_note_canteen.txt  (Read by AI from the whole case — all 6 documents — every quote checked against its source.)  ⚠ Contradictions:   - Hoffmann says she told Weber before complaining to HR; Weber says neither Hoffmann nor Demir spoke to him before HR phoned on 14.01.2026. (found by AI, quote checked)   - Demir says she told Weber on 09.01.2026; Weber says he first heard of the problem on 14.01.2026. (found by AI, quote checked)   - Demir places the conversation in the break room; Weber says he was on early shift all week and not in the break room at the late-shift change. (found by AI, quote checked)   - Eyewitness Demir confirms the remark; Krämer denies the remarks of 08.01.2026. (found by AI, quote checked)   - Log entry of 20.01.2026 is corrected (on 03.02.2026) to 21.01.2026 — corrected/superseded date for notifying Krämer. (found by AI, quote checked)|ask.evidence
+AXStaticText|||• “I want to make a formal complaint about my shift leader, Jürgen Krämer (Schicht B, Halle 2).” — 01_complaint_hoffmann.eml • “investigate the complaint of Lena Hoffmann dated 12.01.2026 and any related allegations about the conduct of shift leader Jürgen Krämer” — 02_hr_case_log.md • “Juergen Kraemer has led Schicht B since 2019.” — 05_email_weber.eml • “of the complaint dated 12.01.2026 against shift leader J. Kraemer” — 04_scan_works_council_receipt.pdf • “Krämer Catering GmbH, Esslingen (managing director Jörg Krämer)” — 06_purchasing_note_canteen.txt • “Note: Krämer Catering is an external supplier and has no connection to our production staff.” — 06_purchasing_note_canteen.txt  (Read by AI from the whole case — all 6 documents — every quote checked against its source.)  ⚠ Contradictions:   - Hoffmann says she told Weber before complaining to HR; Weber says neither Hoffmann nor Demir spoke to him before HR phoned on 14.01.2026. (found by AI, quote checked)   - Demir says she told Weber on 09.01.2026; Weber says he first heard of the problem on 14.01.2026. (found by AI, quote checked)   - Demir places the conversation in the break room; Weber says he was on early shift all week and not in the break room at the late-shift change. (found by AI, quote checked)   - Eyewitness Demir confirms the remark; Krämer denies the remarks of 08.01.2026. (found by AI, quote checked)   - Log entry of 20.01.2026 is corrected (on 03.02.2026) to 21.01.2026 — corrected/superseded date for notifying Krämer. (found by AI, quote checked)|
+AXScrollArea||||ask.evidence
+AXButton||Source 1: 01_complaint_hoffmann.eml. Opens at the quoted passage.||
+AXButton||Source 2: 02_hr_case_log.md. Opens at the quoted passage.||
+AXButton||Source 3: 05_email_weber.eml. Opens at the quoted passage.||
+AXButton||Source 4: 04_scan_works_council_receipt.pdf. Opens at the quoted passage.||
+AXButton||Source 5: 06_purchasing_note_canteen.txt. Opens at the quoted passage.||
+AXStaticText|||Confidence: strong · Evidence: passages 6, files 5 · Conflicts: 5|ask.evidence
+AXStaticText|||Confidence: strong · Evidence: passages 6, files 5 · Conflicts: 5|
+AXButton||Show 5 conflicts found by AI||ask.evidence
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||5 documents cited · 5 distinct origins after copies, 5 documents cited., Distinct origins are not proven independent: separate documents can still repeat one original account., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXStaticText|||2 passages may contradict this answer — check them|ask.evidence
+AXStaticText|||“| | 19.01.2026 | Second complaint received, from Aylin Demir: on 15.01.2026 Herr Krämer called her "the complainer's friend" and refused her a shift swap.”|ask.evidence
+AXStaticText|||“| | 19.01.2026 | Second complaint received, from Aylin Demir: on 15.01.2026 Herr Krämer called her "the complainer's friend" and refused her a shift swap.”|
+AXStaticText|||Denies or reverses what the answer states|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||“On 15.01.2026 Herr Krämer called me "the complainer's friend" and refused my request to swap the shift on 17.01.2026.”|ask.evidence
+AXStaticText|||“On 15.01.2026 Herr Krämer called me "the complainer's friend" and refused my request to swap the shift on 17.01.2026.”|
+AXStaticText|||Denies or reverses what the answer states|ask.evidence
+AXButton||Open source||ask.evidence
+AXStaticText|||What may be missing for this answer|ask.evidence
+AXStaticText|||• Reply "Re: HR-2026-007 - your questions" has no ingested original — the parent message of this reply isn't in the archive|ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What else do the documents say about Lena?||ask.followUps
+AXButton||Who at Personalnummer is involved, and how?||ask.followUps
+AXButton||What happened before and after HR-2026-007 - your questions?||ask.followUps
+AXButton||Show the timeline of these events||ask.followUps
+AXStaticText|||What disciplinary sanction was imposed on Jargen Kramer after the hearing?|
+AXStaticText|||What disciplinary sanction was imposed on Jargen Kramer after the hearing?|
+AXStaticText|||8:37 PM|
+AXImage||Sparkle||sparkles
+AXStaticText|||8:37 PM|
+AXButton||Copy||ask.answer.copy
+AXButton||Save||ask.answer.save
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 1|
+AXStaticText|||Investigations Made Easy can't ground an answer to that yet. Reason: No statement in the case's documents answers the question.  Confidence: weak · sources: 1|
+AXImage||Answer status: Not found||questionmark.circle
+AXStaticText|||Answer status: Not found|
+AXStaticText|||Evidence|ask.evidence
+AXScrollArea||||ask.evidence
+AXButton||Source 1: 02_hr_case_log.md. Opens at the quoted passage.||
+AXImage||Question Mark In A Circle||ask.evidence
+AXStaticText|||Not found|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 3, files 1 · Conflicts: 0|ask.evidence
+AXStaticText|||Confidence: weak · Evidence: passages 3, files 1 · Conflicts: 0|
+AXButton||Technical details||ask.evidence
+AXImage||Warning||ask.evidence
+AXStaticText|||AI-assisted answer — it can be incomplete or wrong. Verify every fact against the cited sources before you rely on it. Not legal, financial, or professional advice.|ask.evidence
+AXStaticText|||1 document cited · 1 distinct origin after copies, 1 document cited., Everything here comes from one origin, so nothing repeats it independently. Treat it as a lead., Not assessed by you yet — open each source and judge it before relying on it.|ask.evidence
+AXDisclosureTriangle||How this answer was found|0|ask.evidence
+AXButton||This answer is wrong…||ask.answerWrong
+AXStaticText|||You could ask next|ask.followUps
+AXButton||What disciplinary sanction was imposed on Jargen Kramer afte?||ask.followUps
+AXButton||What else do the documents say about Herr Krämer?||ask.followUps
+AXButton||What else do the documents say about Jürgen Krämer?||ask.followUps
+AXButton||Who at Head of HR is involved, and how?||ask.followUps
+AXScrollBar|||0.9491257755217146|
+AXValueIndicator|||0.9491257755217146|
+AXTextField||||ask.question|Ask about this case — for example: What did the complainant report, and when?
+AXButton||Attach files||
+AXButton||Bookmark||
+AXButton||Investigate question||
+AXButton||Send question||arrow.up

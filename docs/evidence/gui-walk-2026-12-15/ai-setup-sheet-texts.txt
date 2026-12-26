@@ -1,0 +1,14 @@
+||Online mode is off, so the AI is not used. Turn AI on in one step: review the AI's terms and allow it to read the case documents you permit.|aiSetup.prompt.onlineOff
+|Turn on AI…||aiSetup.prompt.action
+||Turn on AI for your AI plan|aiSetup.sheet
+||To answer questions about a case, the AI reads that case's documents. Nothing is sent now. In each case you are asked once, with the list of documents that would go and the ones that never go (privileged material, protected identities); your questions in an allowed case are then sent without a further prompt. You can stop AI for one case in its case file, or switch to Private at any time.|aiSetup.sheet
+||Where it goes: to Anthropic (Claude Opus 5.5) through the publisher's relay, which keeps only counts and credits, never content; recordings are transcribed on this Mac and are not sent. Charged in your plan's credits.|aiSetup.sheet
+|||aiSetup.sheet
+||By allowing, you confirm: I may send this case material to Anthropic's commercial API through AI Included.|aiSetup.attestation
+||Every statement the AI makes is checked against the quote it cites before you see it. This version's accuracy has not been measured — check each answer against its source before relying on it.|aiSetup.sheet
+||AI can be wrong, even when it quotes a document correctly, and more checks lower the chance of a mistake without removing it. You decide every finding and conclusion: check each answer against its source before you rely on it or share it. You are responsible for having the right to send the documents you allow, including what they say about other people.|aiSetup.sheet
+||This turns on Online mode, “Use AI to write answers” and AI reading of case documents (Settings ▸ Modules), and records that you accepted the terms above. It also changes the AI setting from “Fully private — no AI” to “AI · evidence-gated (recommended)” (Settings ▸ Modules ▸ AI), because no AI can answer while Fully private is on. Nothing else changes.|aiSetup.sheet
+|Privacy policy||aiSetup.sheet
+|Terms||aiSetup.sheet
+|Not now||aiSetup.sheet
+|Allow AI to read case documents you permit||aiSetup.sheet

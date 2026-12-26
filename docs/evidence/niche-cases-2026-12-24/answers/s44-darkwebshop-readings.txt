@@ -1,0 +1,20 @@
+=== leht-interview.m4a · 0:00–5:00
+Why a person checks it:, • The recording's language was not known.
+[00:00] This is Thomas Visba, interview with Detective Inspector Kaiser Lett, 9th of July 2025, recorded with consent. [00:08] How did you 1st locate the paper mint server? [00:11] A configuration mistake. [00:13] In November 2024, the admin change, the capture system, and for about 6 days, the capture images were loaded from a normal internet address, 203.0113.209 instead of from inside tour. That address belonged to a hosting company in Helsinki. [00:30] The Finnish police got a copy of the server in December, and from the server we found the admin's billing payments. [00:37] And identifying him personally. [00:39] He had reused the handle R came in on a programming forum in 2019 with an email address in his real name. [00:46] That was the Ling, after that it was ordinary surveillance until the day of the arrest. [00:52] Was he working alone? [00:54] He ran the side alone, as far as we know, he paid one moderator. [00:58] The vendors were independent.
+
+=== seizure-banner.jpg · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+THIS HIDDEN SITE HAS BEEN SEIZED  Operation PAPER LANTERN by the Northern European Cybercrime Taskforce together with the Estonian and Finnish police  Vendors and buyers of PaperMint: we hold your order records. 11.02.2025
+
+=== admin-handwritten-note.png · Page 1
+Why a person checks it:, • An AI's or a typed reading is always checked by a person.
+XMR cold - 3 wallets, seeds in safe  backup VPS 198.51.100.90 Moldova  if seized -> papermint2, same PGP  pay Ola 2k/mo for mod work  rotate onion every 90 days  NO clearnet for anything!
+
+=== search-seizure-record.pdf · Page 1
+Why a person checks it:, • A finding cites this reading., • An AI's or a typed reading is always checked by a person.
+RECORD OF SEARCH AND SEIZURE (court exhibit P-14) Case no. 1-25-00417     Operation PAPER LANTERN Date/time: 11.02.2025  06:12     Place: Tartu, residential apartment (address withheld) Suspect: Raimo K., born 1990, arrested 06:14  Items seized: 1. Laptop, Lenovo ThinkPad X1 (powered on, unlocked) 2. Laptop, Dell Latitude 7440 (powered off) 3. Hardware wallet, Trezor-type, with PIN note 4. Cash EUR 41,300 in a kitchen cabinet 5. Embossing / laminating kit, 2 pcs 6. Handwritten notes, 3 sheets (exhibit P-15)  Laptop 1 live-imaged on site, 06:20-07:05. Officer in charge: Det. Insp. K. Leht
+
+=== archived-checkout-walkthrough.mp4 · 0:00–5:00
+Why a person checks it:, • A finding cites this reading., • The recording's language was not known.
+[00:00] This is the checkout page from our crawl of the 3rd of January 2025. [00:04] The buyer pays in Monero into escrow, and the shop takes a 6% commission on every order. [00:11] If the buyer does nothing, escrow auto finalises up to 14 days, vendors with more than 500 completed sales may ask buyers to finalise early, before delivery, which removes the buyer's protection. [00:25] There is also a paid priority dispute option for $10.
+

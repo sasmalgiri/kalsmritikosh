@@ -6,6 +6,16 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      test_mode:
+        description: "full = every job (release evidence); targeted = guards + only the suites touched by the changes (docs/ci/CI_MODES.md)"
+        type: choice
+        options: [full, targeted]
+        default: full
+      targeted_base:
+        description: "targeted mode only: the git ref the changes are measured against"
+        type: string
+        default: origin/main
 
 concurrency:
   group: kalsmritikosh-${{ github.workflow }}-${{ github.ref }}
@@ -68,6 +78,40 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  # ── CI mode ────────────────────────────────────────────────────────────────
+  # docs/ci/CI_MODES.md. FULL (the default, and always for pushes to main and pull requests from investigations-next —
+  # the release rule: a frozen commit gets a full run): every job below. TARGETED (daily work only): a manual run with
+  # test_mode=targeted, or a pull request from another branch labelled `ci:targeted` — the architecture guards plus only
+  # the test suites that reference the changed files (scripts/ci/targeted-tests.sh). A targeted run is never release
+  # evidence.
+  ci-mode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.mode.outputs.mode }}
+      base: ${{ steps.mode.outputs.base }}
+    steps:
+      - name: Choose full or targeted
+        id: mode
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.test_mode }}
+          INPUT_BASE: ${{ inputs.targeted_base }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          mode=full; base=""
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$INPUT_MODE" = "targeted" ]; then
+            mode=targeted; base="${INPUT_BASE:-origin/main}"
+          elif [ "$EVENT" = "pull_request" ] && [ "$HEAD_REF" != "investigations-next" ] \
+               && printf '%s' "$LABELS" | grep -q '"ci:targeted"'; then
+            mode=targeted; base="origin/$BASE_REF"
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "CI mode: $mode ${base:+(changes against $base)}"
+
   # ── Build + full test target ───────────────────────────────────────────────
   # Runs on macos-26 because the macOS 26 SDK is required to COMPILE the
   # runtime-gated Foundation Models paths (#if canImport(FoundationModels)) and to
@@ -80,11 +124,24 @@ jobs:
   # The full KalsmritikoshTests target MUST execute (it is wired into the shared
   # scheme's Test action); a build-only or zero-test run is a hard failure,
   # proven from the .xcresult by ci/verify-xcresult-tests.sh.
-  build-and-test:
+  #
+  # History of the single job: 41 → 51 → 55+ minutes (2026-10-28/29); 2026-11-25 (run 45438080976) 6,788 tests —
+  # build-for-testing ~15 min + ten batches of 8–12 min; 2026-12-08 (run 47908925090) 7,057 tests, ~140–150 min;
+  # 2026-12-11 (run 48664620737) ~7,600 tests reached the 210-minute job limit inside batch 10 (limit then 270).
+  # 2026-12-14 (owner approval): the ten batches run in parallel. One job builds for testing ONCE and uploads the
+  # built products (a tar, so the app bundle's symlinks and permissions survive) with the ten suite lists; ten matrix
+  # jobs download them and run `test-without-building` against the .xctestrun for their batch; `build-and-test` (the
+  # named check kept) merges the ten bundles, refuses a missing, empty or cancelled batch, and runs the unchanged
+  # verifier and standalone-verifier steps. The iPhone/iPad builds moved to their own job, `ios-app-build`.
+  build-for-testing:
+    needs: ci-mode
+    if: needs.ci-mode.outputs.mode == 'full'
     runs-on: macos-26
-    # 80 so the log/result upload below still runs when the test step hits its own 55-minute
-    # limit (a job-level timeout cancels every remaining step, so a hang left no evidence).
-    timeout-minutes: 80
+    # Build ~15–19 min + build-for-testing + enumeration + packaging; 90 leaves room for a slow runner.
+    timeout-minutes: 90
+    outputs:
+      xcode: ${{ steps.xcode.outputs.path }}
+      xcode_version: ${{ steps.xcode.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -92,13 +149,20 @@ jobs:
           lfs: false
 
       - name: Select Xcode (newest available on the runner)
+        id: xcode
         run: |
           echo "Available Xcodes:"; ls -d /Applications/Xcode*.app 2>/dev/null || true
           NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
-          if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; fi
+          if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; NEWEST=/Applications/Xcode.app; fi
           xcodebuild -version
           xcrun --sdk macosx --show-sdk-version
           swift --version
+          # The test jobs must use the same Xcode as this build (a runner image may move on mid-run).
+          echo "path=$NEWEST" >> "$GITHUB_OUTPUT"
+          echo "version=$(xcodebuild -version | tr '\n' ' ' | sed 's/ *$//')" >> "$GITHUB_OUTPUT"
+
+      - name: Metal toolchain (3D map shaders)
+        run: bash ci/ensure-metal-toolchain.sh
 
       - name: Build (Debug)
         env:
@@ -117,6 +181,77 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build 2>&1 | tee build.log
 
+      - name: Build for testing + split the suites into 10 batches
+        timeout-minutes: 60
+        env:
+          NSUnbufferedIO: YES
+        run: |
+          set -o pipefail
+          # The same deterministic split as before (sorted suite list, round-robin), done once here so every matrix
+          # job runs exactly the list written for it.
+          bash ci/run-tests-batched.sh --prepare build/derived build/batches 10
+          cat build/batches/batches.json
+
+      - name: Package the built products
+        run: |
+          set -o pipefail
+          ls build/derived/Build/Products/*.xctestrun
+          # tar keeps the app bundle's framework symlinks and executable bits (an artifact upload alone does not).
+          # Swift module interfaces are only needed to compile, not to run the tests.
+          tar -C build/derived -cf build/test-products.tar --exclude '*.swiftmodule' Build/Products
+          ls -lh build/test-products.tar
+
+      - name: Upload the built products
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-products
+          path: build/test-products.tar
+          retention-days: 1
+          compression-level: 1
+          if-no-files-found: error
+
+      - name: Upload the batch lists
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-batch-lists
+          path: |
+            build/batches/batch-*.txt
+            build/batches/batches.json
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Upload logs on failure
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-for-testing-logs
+          path: |
+            build.log
+            build/batches/*.log
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # The iPhone/iPad app builds that ran inside the single build-and-test job until 2026-12-14 — unchanged steps.
+  ios-app-build:
+    needs: ci-mode
+    if: needs.ci-mode.outputs.mode == 'full'
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          lfs: false
+
+      - name: Select Xcode (newest available on the runner)
+        run: |
+          NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; fi
+          xcodebuild -version
+
+      - name: Metal toolchain (3D map shaders)
+        run: bash ci/ensure-metal-toolchain.sh
+
       - name: Build the iPhone/iPad app (simulator SDK)
         env:
           NSUnbufferedIO: YES
@@ -132,26 +267,195 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build 2>&1 | tee viewer-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)"
 
-      - name: Test (full KalsmritikoshTests target)
-        timeout-minutes: 55
+      - name: Build the iPhone/iPad app (Release, generic iOS device)
+        # iOS gap analysis 2026-12-13, C12 / §06 A: the configuration that ships, for a real device (unsigned here; the
+        # signed archive and TestFlight install are separate recorded checks). Same derived data as the simulator build.
+        timeout-minutes: 30
         env:
           NSUnbufferedIO: YES
         run: |
           set -o pipefail
-          # No deployment-target override: the uniform 15.6 floor (GOV-004) executes
-          # natively on any macOS 26 runner. The former 26.5 test-target pin (and its
-          # labelled compatibility override) is gone.
+          xcodebuild \
+            -project Kalsmritikosh.xcodeproj \
+            -scheme KalsmritikoshViewer \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/derived-viewer \
+            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee viewer-release-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)"
+          APP=build/derived-viewer/Build/Products/Release-iphoneos/KalsmritikoshViewer.app
+          # iOS completion 2026-12-13 §5 item 4: all 11 languages (viewer and permission strings), the privacy manifest,
+          # the sample, the icon, the kept identifier, version/build, both device families and SQLCipher.
+          bash ci/ios-bundle-check.sh "$APP"
+
+      - name: Upload logs on failure
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-app-build-logs
+          path: |
+            viewer-build.log
+            viewer-release-build.log
+          retention-days: 14
+          if-no-files-found: ignore
+
+  test-batch:
+    name: test-batch (${{ matrix.batch }})
+    needs: [ci-mode, build-for-testing]
+    if: needs.ci-mode.outputs.mode == 'full'
+    runs-on: macos-26
+    # The test step allows 60 and the job 75, so the upload below still runs when the step hits its limit (a job-level
+    # timeout cancels every remaining step and leaves no evidence).
+    timeout-minutes: 75
+    strategy:
+      # Every batch runs to the end even when another fails: the merge job needs every bundle to say what failed.
+      fail-fast: false
+      matrix:
+        batch: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          lfs: false
+
+      - name: Select the Xcode the products were built with
+        env:
+          XCODE: ${{ needs.build-for-testing.outputs.xcode }}
+          XCODE_VERSION: ${{ needs.build-for-testing.outputs.xcode_version }}
+        run: |
+          test -d "$XCODE" || { echo "::error::$XCODE (used to build the products) is not on this runner"; exit 1; }
+          sudo xcode-select -s "$XCODE"
+          have="$(xcodebuild -version | tr '\n' ' ' | sed 's/ *$//')"
+          echo "built with: $XCODE_VERSION"; echo "running:    $have"
+          [ "$have" = "$XCODE_VERSION" ] || { echo "::error::Xcode differs from the build job's ($XCODE_VERSION)"; exit 1; }
+
+      - name: Download the built products
+        uses: actions/download-artifact@v4
+        with:
+          name: test-products
+          path: build
+
+      - name: Download the batch lists
+        uses: actions/download-artifact@v4
+        with:
+          name: test-batch-lists
+          path: build/batches
+
+      - name: Unpack the built products
+        run: |
+          mkdir -p build/derived
+          tar -C build/derived -xf build/test-products.tar
+          rm build/test-products.tar
+          ls build/derived/Build/Products
+
+      - name: Test batch ${{ matrix.batch }}
+        # The test step allows 60 minutes. Batches are dealt by estimated minutes (ci/test-suite-weights.json): the
+        # persona walk (29-36 min on a hosted runner) runs nearly alone; round-robin had put it with a tenth of
+        # everything else, and batch 9 hit the old 50-minute limit (run 49449199973).
+        timeout-minutes: 60
+        env:
+          NSUnbufferedIO: YES
+          # The hosted runner does not service StoreKit test sessions: PurchaseStoreKitTests hung batch 9
+          # until the 75-minute limit on 6fccbd29, 547ff645 and 37baf589. That suite runs on a Mac with
+          # Xcode and the flows are proven again in Sandbox/TestFlight (release gate "storekit").
+          TEST_RUNNER_KALS_HOSTED_CI: "1"
+        run: |
+          set -o pipefail
+          # No deployment-target override: the uniform 15.6 floor (GOV-004) executes natively on any macOS 26 runner.
           echo "Runner macOS: $(sw_vers -productVersion)"
-          rm -rf build/TestResults.xcresult test.log
-          # Watchdog: if the suite is still running after 10, 20 and 30 minutes, record what the
+          rm -f test.log
+          # Watchdog: if the batch is still running after 10, 20 and 30 minutes, record what the
           # test host's threads are doing (uploaded with the logs) — a stall otherwise leaves no trace.
           ( for t in 600 1200 1800; do sleep $(( t - ${prev:-0} )); prev=$t
               pid=$(pgrep -f "Kalsmritikosh.app/Contents/MacOS/Kalsmritikosh" | head -1)
               [ -n "$pid" ] && sample "$pid" 5 -file "host-sample-${t}s.txt" >/dev/null 2>&1
             done ) &
-          # The target runs as batches of suites, each in a fresh test host, merged into one
-          # bundle for the verifier below (why: see the script's header).
-          bash ci/run-tests-batched.sh build/derived build/TestResults.xcresult 10
+          bash ci/run-tests-batched.sh --run-batch build/derived build/batches ${{ matrix.batch }}
+
+      - name: Package the batch result
+        if: always()
+        run: |
+          n=${{ matrix.batch }}
+          mkdir -p out
+          [ -d "build/batches/batch-$n.xcresult" ] && tar -C build/batches -cf "out/batch-$n.xcresult.tar" "batch-$n.xcresult"
+          [ -f "build/batches/batch-$n.log" ] && cp "build/batches/batch-$n.log" out/
+          cp host-sample-*.txt out/ 2>/dev/null || true
+          # ConformanceBundleTests.cliFixture leaves the standalone verifier's fixture in the test host's temp folder;
+          # the batch that ran it hands it on to the merge job.
+          FIXTURE=$(find "$HOME/Library/Containers" /tmp "${TMPDIR:-/tmp}" -maxdepth 6 -type d -name "kalverify-fixture" 2>/dev/null | head -1)
+          if [ -n "$FIXTURE" ]; then
+            echo "kalverify fixture: $FIXTURE"
+            tar -C "$(dirname "$FIXTURE")" -cf out/kalverify-fixture.tar kalverify-fixture
+          fi
+          ls -la out
+
+      - name: Upload the batch result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-batch-${{ matrix.batch }}
+          path: out
+          retention-days: 14
+          if-no-files-found: ignore
+
+  build-and-test:
+    needs: [ci-mode, build-for-testing, test-batch]
+    # Runs whenever the full mode ran, even after a failed or cancelled batch: a missing, empty or cancelled batch
+    # fails this job (ci/run-tests-batched.sh --merge), and so does any failed test (the verifier).
+    if: always() && needs.ci-mode.outputs.mode == 'full'
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          lfs: false
+
+      - name: Select Xcode (the one the products were built with, else the newest)
+        env:
+          XCODE: ${{ needs.build-for-testing.outputs.xcode }}
+        run: |
+          if [ -n "$XCODE" ] && [ -d "$XCODE" ]; then sudo xcode-select -s "$XCODE"
+          else
+            NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+            if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; fi
+          fi
+          xcodebuild -version
+
+      - name: Download the batch lists
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: test-batch-lists
+          path: build/batches
+
+      - name: Download the batch results
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: test-batch-*
+          path: build/dl
+
+      - name: Merge the ten batches (a missing, empty or cancelled batch fails)
+        env:
+          BUILD_RESULT: ${{ needs.build-for-testing.result }}
+          BATCH_RESULT: ${{ needs.test-batch.result }}
+        run: |
+          set -o pipefail
+          echo "build-for-testing: $BUILD_RESULT · test-batch matrix: $BATCH_RESULT"
+          mkdir -p build/batches
+          rm -f test.log
+          for d in build/dl/test-batch-*; do
+            [ -d "$d" ] || continue
+            for t in "$d"/batch-*.xcresult.tar; do [ -f "$t" ] && tar -C build/batches -xf "$t"; done
+            cat "$d"/batch-*.log >> test.log 2>/dev/null || true
+            if [ -f "$d/kalverify-fixture.tar" ]; then
+              mkdir -p "${TMPDIR:-/tmp}/kalverify-ci" && tar -C "${TMPDIR:-/tmp}/kalverify-ci" -xf "$d/kalverify-fixture.tar"
+            fi
+          done
+          ls build/batches
+          bash ci/run-tests-batched.sh --merge build/batches build/TestResults.xcresult
 
       - name: Verify tests actually executed (from .xcresult, not console text)
         run: |
@@ -159,7 +463,6 @@ jobs:
           # pipeline returns tee's 0 and the gate could never fail the job.
           set -o pipefail
           bash ci/verify-xcresult-tests.sh build/TestResults.xcresult ci/test-baseline.json 2>&1 | tee verify.log
-
       - name: Standalone verifier vs production-shaped bundle + attack matrix
         run: |
           set -euo pipefail
@@ -230,13 +533,116 @@ jobs:
         with:
           name: build-and-test-logs
           path: |
-            build.log
             test.log
             verify.log
-            host-sample-*.txt
-            build/batches/*.log
             build/TestResults.xcresult
           retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Every batch job succeeded
+        # Defence in depth: the merge and the verifier above already fail on a missing or failed batch; a batch job
+        # that failed for any other reason (its upload, its Xcode check) must not leave this check green.
+        env:
+          BUILD_RESULT: ${{ needs.build-for-testing.result }}
+          BATCH_RESULT: ${{ needs.test-batch.result }}
+        run: |
+          [ "$BUILD_RESULT" = success ] || { echo "::error::build-for-testing: $BUILD_RESULT"; exit 1; }
+          [ "$BATCH_RESULT" = success ] || { echo "::error::test-batch matrix: $BATCH_RESULT"; exit 1; }
+          echo "build-for-testing and all ten batch jobs succeeded."
+
+  # ── Targeted tests (daily work only; never release evidence) ─────────────
+  # Only in the targeted mode (see ci-mode): one build for testing, then only the KalsmritikoshTests suites that
+  # reference the changed files (scripts/ci/targeted-tests.sh). A project, build-setting or test-runner change, or a
+  # selection of more than 300 suites, fails this job with "needs the full run".
+  targeted-tests:
+    needs: ci-mode
+    if: needs.ci-mode.outputs.mode == 'targeted'
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - name: Checkout (with history, for the diff)
+        uses: actions/checkout@v5
+        with:
+          lfs: false
+          fetch-depth: 0
+
+      - name: Select Xcode (newest available on the runner)
+        run: |
+          NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; fi
+          xcodebuild -version
+
+      - name: Metal toolchain (3D map shaders)
+        run: bash ci/ensure-metal-toolchain.sh
+
+      - name: Suites that reference the changes
+        env:
+          BASE: ${{ needs.ci-mode.outputs.base }}
+        run: bash scripts/ci/targeted-tests.sh --base "$BASE"
+
+      - name: Build for testing + run only those suites
+        timeout-minutes: 100
+        env:
+          NSUnbufferedIO: YES
+          BASE: ${{ needs.ci-mode.outputs.base }}
+          TEST_RUNNER_KALS_HOSTED_CI: "1"
+        run: bash scripts/ci/targeted-tests.sh --base "$BASE" --run
+
+      - name: Upload logs + result bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: targeted-tests
+          path: |
+            build/targeted/*.txt
+            build/targeted/*.log
+            build/targeted/Targeted.xcresult
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # ── iPhone/iPad tests on a simulator ─────────────────────────────────────
+  # iOS completion instructions 2026-12-13, §5: the viewer's unit tests (hosted by the app) and UI tests run on a real
+  # simulator. Pull requests and pushes run the focused set (the four critical fixes, the bundle check, the UI smoke
+  # tests); a manual run (workflow_dispatch) runs both targets whole for a release candidate. No simulator runtime, zero
+  # executed tests, a skipped test or a failure fails the job (ci/ios-viewer-tests.sh). The Mac jobs are unchanged.
+  ios-viewer-tests:
+    needs: ci-mode
+    if: needs.ci-mode.outputs.mode == 'full'
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          lfs: false
+
+      - name: Select Xcode (newest available on the runner)
+        run: |
+          NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; fi
+          xcodebuild -version
+          xcrun simctl list runtimes available
+
+      - name: Metal toolchain (3D map shaders)
+        run: bash ci/ensure-metal-toolchain.sh
+
+      - name: iPhone/iPad tests (simulator)
+        timeout-minutes: 50
+        env:
+          NSUnbufferedIO: YES
+        run: |
+          MODE=focused
+          [ "${{ github.event_name }}" = "workflow_dispatch" ] && MODE=full
+          bash ci/ios-viewer-tests.sh build/derived-ios build/ViewerTests.xcresult "$MODE"
+
+      - name: Upload iOS test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-viewer-tests
+          path: |
+            build/ViewerTests.xcresult
+            ios-tests.log
           if-no-files-found: ignore
 
   # ── Release-configuration build gate ──────────────────────────────────────
@@ -246,8 +652,18 @@ jobs:
   # production UI/Brain/EvalKit paths (OPS-003C debt). This gate keeps every PR
   # honest about the shipping configuration.
   release-build:
+    needs: ci-mode
+    if: needs.ci-mode.outputs.mode == 'full'
     runs-on: macos-26
-    timeout-minutes: 45
+    # A whole-module Release build took 18–41 minutes on hosted runners; 45 cancelled one at 46.
+    # By 2026-11-12 successful builds took 55–59 minutes and 60 cancelled five runs; 90 leaves room.
+    # 2026-11-25 (run 45438080976): successful builds had grown to 72–87 minutes (one whole-module swift-frontend for the
+    # app target, no hang) and 90 cancelled one in its CompileSwift step; 120.
+    # 2026-12-11 (run 48731897063): the whole-module CompileSwift ran past 120 with no output (locally, Xcode 27: 14 min);
+    # 150, and a compile watch samples the compiler from minute 60 so the log shows where it is.
+    # 2026-12-17 (run 49999230092): with the 3D map, successful builds took 117–147 minutes and 150 cancelled one still in
+    # the optimiser (BottomUpFunctionOrder, not a hang); 210.
+    timeout-minutes: 210
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -258,11 +674,29 @@ jobs:
           NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
           if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; fi
           xcodebuild -version
+      - name: Metal toolchain (3D map shaders)
+        run: bash ci/ensure-metal-toolchain.sh
+
       - name: Build (Release)
         env:
           NSUnbufferedIO: YES
         run: |
           set -o pipefail
+          # Compile watch (2026-12-11): a whole-module swift-frontend alive for 60 minutes is sampled every 20 minutes; the
+          # top of its stack is printed as RELEASE-WATCH lines (two samples in the same place = a hang, not a slow build).
+          (
+            while sleep 60; do
+              for pid in $(pgrep -x swift-frontend || true); do
+                secs=$(ps -o etime= -p "$pid" 2>/dev/null | awk -F'[-:]' '{ n=NF; s=$n+($(n-1))*60; if (n>=3) s+=$(n-2)*3600; print s }')
+                [ -n "$secs" ] && [ "$secs" -ge 3600 ] && [ $(( secs % 1200 )) -lt 60 ] || continue
+                echo "RELEASE-WATCH pid $pid running ${secs}s"
+                sample "$pid" 5 -file "/tmp/release-watch-$pid.txt" >/dev/null 2>&1 || true
+                grep -E '^ +[+!:| ]*[0-9]+ ' "/tmp/release-watch-$pid.txt" 2>/dev/null | head -100 | sed 's/^/RELEASE-WATCH /'
+              done
+            done
+          ) &
+          WATCH_PID=$!
+          trap 'kill "$WATCH_PID" 2>/dev/null || true' EXIT
           xcodebuild \
             -project Kalsmritikosh.xcodeproj \
             -scheme Kalsmritikosh \
@@ -290,8 +724,10 @@ jobs:
   # .xcresult (required suites ran, count >= floor, 0 failures) via ci/verify-xcresult-group.sh.
   # These are IN ADDITION to build-and-test (the overall regression gate), not a replacement.
   migration-matrix:
+    needs: ci-mode
+    if: needs.ci-mode.outputs.mode == 'full'
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60   # fair11: the build alone now passes 40 min on hosted runners (run 46449506303)
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -302,6 +738,9 @@ jobs:
           NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
           if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; fi
           xcodebuild -version
+      - name: Metal toolchain (3D map shaders)
+        run: bash ci/ensure-metal-toolchain.sh
+
       - name: Run migration-matrix group
         env:
           NSUnbufferedIO: YES
@@ -320,8 +759,10 @@ jobs:
           if-no-files-found: ignore
 
   parser-fixtures:
+    needs: ci-mode
+    if: needs.ci-mode.outputs.mode == 'full'
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60   # fair11: the build alone now passes 40 min on hosted runners (run 46449506303)
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -332,6 +773,9 @@ jobs:
           NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
           if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; fi
           xcodebuild -version
+      - name: Metal toolchain (3D map shaders)
+        run: bash ci/ensure-metal-toolchain.sh
+
       - name: Run parser-fixtures group
         env:
           NSUnbufferedIO: YES
@@ -348,8 +792,10 @@ jobs:
           if-no-files-found: ignore
 
   report-receipt-integrity:
+    needs: ci-mode
+    if: needs.ci-mode.outputs.mode == 'full'
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60   # fair11: the build alone now passes 40 min on hosted runners (run 46449506303)
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -360,6 +806,9 @@ jobs:
           NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
           if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; fi
           xcodebuild -version
+      - name: Metal toolchain (3D map shaders)
+        run: bash ci/ensure-metal-toolchain.sh
+
       - name: Run report-receipt-integrity group
         env:
           NSUnbufferedIO: YES
@@ -377,8 +826,10 @@ jobs:
   # Requires all OPS-003 suites AND the 10-test E2E cross-surface suite to pass.
   # S2 moves from IMPLEMENTED → PASS after this job turns hosted-green.
   sensitive-export:
+    needs: ci-mode
+    if: needs.ci-mode.outputs.mode == 'full'
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60   # fair11: the build alone now passes 40 min on hosted runners (run 46449506303)
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -389,6 +840,9 @@ jobs:
           NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
           if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; fi
           xcodebuild -version
+      - name: Metal toolchain (3D map shaders)
+        run: bash ci/ensure-metal-toolchain.sh
+
       - name: Run sensitive-export group
         env:
           NSUnbufferedIO: YES

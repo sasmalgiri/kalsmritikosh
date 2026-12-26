@@ -42,7 +42,7 @@ public actor EmailParticipantBackfill {
     /// Returns the count of occurrence rows written.
     @discardableResult
     public func run(pageSize: Int = 500) async -> Int {
-        let emailTypes: [String] = ["eml", "mbox", "appleMail", "msg", "nsf", "pst"]
+        let emailTypes: [String] = ["eml", "mbox", "appleMail", "msg", "nsf", "pst", "olm"]
         let placeholders = emailTypes.map { _ in "?" }.joined(separator: ",")
         let bindings: [SQLValue] = emailTypes.map { .text($0) }
 

@@ -4,7 +4,8 @@
 //
 //  W2-6 — export the timeline, the entity list or a set of sources (from a
 //  search or a tag) in any of eight formats, with a pre-flight count first and
-//  a signed receipt written beside the file.
+//  a signed receipt written beside the file. Core (2026-11-06): CSV, Word and PDF are
+//  offered with the "More export formats" switch off; the switch adds the rest.
 //
 
 import SwiftUI
@@ -117,21 +118,31 @@ struct ExportCenterView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Export").font(.title3.bold())
             Picker("What", selection: $subject) { ForEach(LedgerExportSubject.allCases) { Text($0.label).tag($0) } }
+                .accessibilityIdentifier("exportCenter.subject")
             if subject == .sources {
                 TextField("Search (e.g. type:email org:acme) or #tag", text: $query)
+                    .accessibilityIdentifier("exportCenter.query")
             }
             Picker("Format", selection: $format) {
-                ForEach(LedgerExportFormat.allCases.filter { !$0.needsOriginals || subject == .sources }) { Text($0.label).tag($0) }
+                ForEach(LedgerExportFormat.offered(specialistOn: ProductModuleFlags.isEnabled(.exportFormats))
+                    .filter { !$0.needsOriginals || subject == .sources }) { Text($0.label).tag($0) }
+            }
+            .accessibilityIdentifier("exportCenter.format")
+            if !ProductModuleFlags.isEnabled(.exportFormats) {
+                Text("PDF, Word and CSV are always available. mbox, EML, TIFF, Excel, Markdown, JSON and HTML come with “More export formats” in Settings ▸ Modules. Case reports are exported from the case file.")
+                    .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             HStack {
                 Button("Check") { Task { await check() } }
                     .disabled(working || (subject == .sources && query.trimmingCharacters(in: .whitespaces).isEmpty))
+                    .accessibilityIdentifier("exportCenter.check")
                 Button("Export…") { Task { await export() } }
                     .disabled(working || preflight == nil)
+                    .accessibilityIdentifier("exportCenter.export")
             }
             if let preflight { Text(preflight.summary).font(.callout) }
-            if let status { Text(status).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
-            Text("A signed receipt (.receipt.json) is written beside every export, one entry per row, so anyone can check the file was not changed.")
+            if let status { Text(status).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("exportCenter.status") }
+            Text("A signed receipt (.receipt.json) is kept for every export, one entry per row, so anyone can check the file was not changed — beside the file when macOS allows it, otherwise in the app's Export receipts folder.")
                 .font(.caption2).foregroundStyle(.secondary)
             Spacer()
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
@@ -143,11 +154,40 @@ struct ExportCenterView: View {
         .onChange(of: query) { _, _ in preflight = nil }
     }
 
+    /// The export's receipt beside the file when the sandbox allows it; otherwise in the app's own "Export receipts" folder.
+    /// GUI walk 2026-12-09 (route 19): macOS lets the app write only the file the person chose in the save panel, so the
+    /// receipt beside it was refused and the status said "Export failed" although the export had been written.
+    /// Returns the sentence that says where the receipt is.
+    static func writeReceipt(_ data: Data, besideExport url: URL) -> String {
+        let beside = url.appendingPathExtension("receipt.json")
+        do {
+            try data.write(to: beside, options: .atomic)
+            return String(localized: "Its receipt is beside it (\(beside.lastPathComponent)).", bundle: L10n.bundle)
+        } catch {
+            KalsmritikoshLog.app.info("Export receipt not allowed beside the file: \(error.localizedDescription, privacy: .public)")
+        }
+        do {
+            // The unit-test host is this app in the same container: it keeps its receipts in its own temporary folder (QA-14).
+            let base = TestHost.isActive
+                ? FileManager.default.temporaryDirectory.appendingPathComponent("test-host-export-receipts", isDirectory: true)
+                : try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+            let folder = base.appendingPathComponent("Export receipts", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
+            let kept = folder.appendingPathComponent("\(url.lastPathComponent) \(stamp).receipt.json")
+            try data.write(to: kept, options: .atomic)
+            return String(localized: "macOS lets the app write only the file you chose, so its receipt is kept in the app's Export receipts folder (\(kept.lastPathComponent)).", bundle: L10n.bundle)
+        } catch {
+            KalsmritikoshLog.app.error("Export receipt could not be kept: \(error.localizedDescription, privacy: .public)")
+            return String(localized: "Its receipt could not be written (\(error.localizedDescription)); the export itself is complete.", bundle: L10n.bundle)
+        }
+    }
+
     private func check() async {
         working = true; defer { working = false }
         status = nil
         table = await appState.exportTable(subject, query: query)
-        guard let table else { status = "Could not read the ledger."; preflight = nil; return }
+        guard let table else { status = String(localized: "Could not read the library.", bundle: L10n.bundle); preflight = nil; return }
         preflight = LedgerExportRenderer.preflight(table, format: format)
     }
 
@@ -158,21 +198,30 @@ struct ExportCenterView: View {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         working = true; defer { working = false }
         let fmt = format
-        let (data, missing) = await Task.detached { () -> (Data, [String]) in
+        // Speed PERF-30 (owner 2026-11-23) — not tested yet. Written straight to the file (mbox / .eml ZIP streamed).
+        let result = await Task.detached { () -> Result<(Int, [String]), Error> in
             var missing: [String] = []
-            let d = LedgerExportRenderer.render(table, format: fmt, missing: &missing)
-            return (d, missing)
+            do { return .success((try LedgerExportRenderer.renderToFile(table, format: fmt, url: url, missing: &missing), missing)) } catch {
+                return .failure(error)
+            }
         }.value
-        guard !data.isEmpty || table.rows.isEmpty else { status = "Nothing could be written in this format."; return }
         do {
-            try data.write(to: url, options: .atomic)
+            let (written, missing) = try result.get()
+            guard written > 0 || table.rows.isEmpty else { status = String(localized: "Nothing could be written in this format.", bundle: L10n.bundle); return }
             let sealed = VerifiableReceipt.seal(title: "Export: \(table.title) (\(fmt.label))", drafts: LedgerExportRenderer.receiptDrafts(table).filter { !Set(missing).contains($0.source) })
-            try Data(ReceiptSigner.exportJSON(sealed).utf8).write(to: url.appendingPathExtension("receipt.json"), options: .atomic)
-            status = "Exported \(table.rows.count - missing.count) of \(table.rows.count) rows to \(url.lastPathComponent), with a receipt."
-                + (missing.isEmpty ? "" : " Not exported (no readable original email): \(missing.prefix(5).joined(separator: ", "))\(missing.count > 5 ? " and \(missing.count - 5) more" : "").")
+            let receiptPlace = Self.writeReceipt(Data(ReceiptSigner.exportJSON(sealed).utf8), besideExport: url)
+            TrustedTimestamps.stampReceiptIfEnabled(appState.database, seal: sealed.seal)   // ALCOA ALC-12 (off by default)
+            let exported = table.rows.count - missing.count
+            var text = String(localized: "Exported \(exported) of \(table.rows.count) rows to \(url.lastPathComponent).", bundle: L10n.bundle) + " " + receiptPlace
+            if !missing.isEmpty {
+                var list = missing.prefix(5).joined(separator: ", ")
+                if missing.count > 5 { list += " " + String(localized: "and \(missing.count - 5) more", bundle: L10n.bundle) }
+                text += " " + String(localized: "Not exported (no readable original email): \(list).", bundle: L10n.bundle)
+            }
+            status = text
         } catch {
             KalsmritikoshLog.app.error("Export failed: \(error.localizedDescription, privacy: .public)")
-            status = "Export failed: \(error.localizedDescription)"
+            status = String(localized: "Export failed: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 }

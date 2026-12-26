@@ -1,0 +1,173 @@
+AXWindow|Was the supplier paid twice, and who approved it|||SwiftUI.WindowGroup<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.(unknown context at $1b6cc1cd4).SceneBridgeReader<SwiftUI.SubscriptionView<Combine.PassthroughSubject<Any, Swift.Never>, SwiftUI.ModifiedContent<SwiftUI.(unknown context at $1b6cc1cd4).SceneBridgeReader<SwiftUI.SubscriptionView<Combine.PassthroughSubject<Any, Swift.Never>, SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<Kalsmritikosh.RootView, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<Kalsmritikosh.AppState>>>, Kalsmritikosh.ConsentSheets>, SwiftUI.(unknown context at $1b6cd8030).SheetPresentationModifier<Kalsmritikosh.OnlineProviderKind, SwiftUI.ModifiedContent<Kalsmritikosh.AISetupSheet, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<Kalsmritikosh.AppState>>>, SwiftUI.(unknown context at $1b6cd80d8).NullSheetAnchor<SwiftUI.SheetPreference.Key>>>, SwiftUI._PreferenceWritingModifier<SwiftUI.PreferredColorSchemeKey>>, Kalsmritikosh.PurchaseGate>, Kalsmritikosh.AppLockOverlay>>>, SwiftUI.(unknown context at $1b6d1b8fc).FocusedValueModifier<Swift.Optional<SwiftUI.ServiceItemHandler>>>>>, SwiftUI.(unknown context at $1b6cd8030).SheetPresentationModifier<Kalsmritikosh.CitationOpenTarget, SwiftUI.ModifiedContent<Kalsmritikosh.CitationSourceSheet, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<Kalsmritikosh.AppState>>>, SwiftUI.(unknown context at $1b6cd80d8).NullSheetAnchor<SwiftUI.SheetPreference.Key>>>, SwiftUI.(unknown context at $1b6cd8030).SheetPresentationModifier<Kalsmritikosh.OpenedSource, SwiftUI.ModifiedContent<Kalsmritikosh.CitedPassageSheet, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<Kalsmritikosh.AppState>>>, SwiftUI.(unknown context at $1b6cd80d8).NullSheetAnchor<SwiftUI.SheetPreference.Key>>>, SwiftUI.AlertModifier<SwiftUI.ModifiedContent<SwiftUI.Button<SwiftUI.Text>, SwiftUI.(unknown context at $1b6cecd90).ActionsModifier>, SwiftUI.Text>>, SwiftUI._ValueActionModifier2<Swift.Bool>>, SwiftUI._AppearanceActionModifier>, SwiftUI._TaskModifier2>>-1-AppWindow-1
+AXSplitGroup||||SwiftUI.WindowGroup<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.(unknown context at $1b6cc1cd4).SceneBridgeReader<SwiftUI.SubscriptionView<Combine.PassthroughSubject<Any, Swift.Never>, SwiftUI.ModifiedContent<SwiftUI.(unknown context at $1b6cc1cd4).SceneBridgeReader<SwiftUI.SubscriptionView<Combine.PassthroughSubject<Any, Swift.Never>, SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<Kalsmritikosh.RootView, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<Kalsmritikosh.AppState>>>, Kalsmritikosh.ConsentSheets>, SwiftUI.(unknown context at $1b6cd8030).SheetPresentationModifier<Kalsmritikosh.OnlineProviderKind, SwiftUI.ModifiedContent<Kalsmritikosh.AISetupSheet, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<Kalsmritikosh.AppState>>>, SwiftUI.(unknown context at $1b6cd80d8).NullSheetAnchor<SwiftUI.SheetPreference.Key>>>, SwiftUI._PreferenceWritingModifier<SwiftUI.PreferredColorSchemeKey>>, Kalsmritikosh.PurchaseGate>, Kalsmritikosh.AppLockOverlay>>>, SwiftUI.(unknown context at $1b6d1b8fc).FocusedValueModifier<Swift.Optional<SwiftUI.ServiceItemHandler>>>>>, SwiftUI.(unknown context at $1b6cd8030).SheetPresentationModifier<Kalsmritikosh.CitationOpenTarget, SwiftUI.ModifiedContent<Kalsmritikosh.CitationSourceSheet, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<Kalsmritikosh.AppState>>>, SwiftUI.(unknown context at $1b6cd80d8).NullSheetAnchor<SwiftUI.SheetPreference.Key>>>, SwiftUI.(unknown context at $1b6cd8030).SheetPresentationModifier<Kalsmritikosh.OpenedSource, SwiftUI.ModifiedContent<Kalsmritikosh.CitedPassageSheet, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<Kalsmritikosh.AppState>>>, SwiftUI.(unknown context at $1b6cd80d8).NullSheetAnchor<SwiftUI.SheetPreference.Key>>>, SwiftUI.AlertModifier<SwiftUI.ModifiedContent<SwiftUI.Button<SwiftUI.Text>, SwiftUI.(unknown context at $1b6cecd90).ActionsModifier>, SwiftUI.Text>>, SwiftUI._ValueActionModifier2<Swift.Bool>>, SwiftUI._AppearanceActionModifier>, SwiftUI._TaskModifier2>>-1-AppWindow-1, SidebarNavigationSplitView
+AXImage||Sparkle||sparkles
+AXStaticText|||Investigations Made Easy|
+AXButton||Jump to…, ⌘K||
+AXButton||Add files||
+AXMenuButton|Tools|||wrench.and.screwdriver
+AXStaticText|||YOUR WORK|
+AXButton||Change||
+AXStaticText|||Investigator|
+AXButton||Professional Jobs||
+AXButton||Review||
+AXStaticText|||GO TO|
+AXButton||Cases, ⌘1||
+AXButton||Evidence, ⌘2||
+AXButton||Search, ⌘3||
+AXButton||Outputs, ⌘4||
+AXButton||Everything else, ⌘6||
+AXButton||Settings, ⌘9||
+AXButton||Help||
+AXButton||Ready||
+AXSplitter|||243.5|
+AXImage||Search||magnifyingglass
+AXTextField|||||Search — the open case, or the whole library — type and press return…
+AXButton||⌘K||
+AXButton||Cases||
+AXHeading||Was the supplier paid twice, and who approved it||case.title
+AXStaticText|||Stage: Triage|
+AXStaticText|||Case maps|
+AXCheckBox|||1|case.map.preview
+AXButton||Case sections||case.map.switch
+AXGroup||Professional context: Investigator · Internal investigation · India · General workflow||
+AXStaticText|||Investigator · Internal investigation · India · General workflow|
+AXStaticText|||change 1|
+AXLink||Change…||caseContext.change
+AXLink||History||
+AXGroup||Procedure: General workflow — no country-specific procedure for India / Internal investigation. No procedure pack exists for this combination. The general steps, forms and outputs are used; no other country's rules or deadlines are applied.||
+AXLink||Procedure…||caseProcedure.open
+AXButton||Add documents…||case.addDocuments
+AXButton||Auto-fill this case||case.autoFill
+AXButton||Search case evidence||case.search.open
+AXButton||Ask about this case||case.ask.open
+AXStaticText|||10 document(s) added to the case · 1 not read|case.output.notice
+AXLink||Which files, and why…||case.output.notice.details
+AXHeading||Case map||case.map.heading
+AXButton||Draw the story||case.map.drawStory.button
+AXMenuButton|Case tools|||case.map.tools
+AXButton||Case details||case.map.details
+AXButton||Refresh||
+AXButton||Next action: Rate the complaint and decide whether to investigate, decline or refer it.||case.map.nextAction
+AXButton||Previous view||chevron.left
+AXButton||View: Story|1 of 10, current view|
+AXButton||View: Overview|2 of 10|
+AXButton||View: Questions|3 of 10|
+AXButton||View: People|4 of 10|
+AXButton||View: Evidence|5 of 10|
+AXButton||View: Money|6 of 10|
+AXButton||View: Chronology|7 of 10|
+AXButton||View: Work|8 of 10|
+AXButton||View: Findings|9 of 10|
+AXButton||View: Changes|10 of 10|
+AXButton||Next view||chevron.right
+AXButton||Save view…||
+AXRadioGroup||Show as, Show as map, list, table or timeline||
+AXRadioButton||Map|1|point.3.connected.trianglepath.dotted
+AXRadioButton||List|0|list.bullet
+AXRadioButton||Table|0|tablecells
+AXRadioButton||Timeline|0|calendar.day.timeline.left
+AXButton||Back||
+AXButton||Forward|Unavailable: Nothing to go forward to.|
+AXStaticText|||Location: Story|
+AXTextField||Find on this map||case.map.find|Find on this map
+AXCheckBox||Waiting for me|0|
+AXStaticText|||Layout|
+AXPopUpButton||Story layout|Story|case.map.storyLayout
+AXMenuItem|Story|||book.pages
+AXMenuItem|Money trail|||arrow.right.circle
+AXMenuItem|Issues and proof|||scale.3d
+AXMenuItem|Claims and sources|||text.quote
+AXMenuItem|Timeline|||calendar.day.timeline.left
+AXMenuItem|Why it happened|||arrow.left.and.right.square
+AXMenuItem|Family tree|||person.3
+AXStaticText|||The question on top; people on the left; money in the middle, from who paid to who received it; documents and work on the right; dated events above the timeline at the bottom.|
+AXStaticText|||Processing: 1 item(s) rest on sources that could not be read (damaged, protected or unsupported). Sources ▸ Needs attention says why for each.|
+AXStaticText|||14 new lines your records prove, after documents were added.|
+AXRadioGroup||Map drawing||
+AXRadioButton||2D|1|
+AXRadioButton||3D Orbit|0|
+AXButton||Zoom in||plus.magnifyingglass
+AXButton||Zoom out||minus.magnifyingglass
+AXButton||Fit all||arrow.up.left.and.arrow.down.right
+AXButton||Fit selection||scope
+AXButton||3 notes about this view||case.map.notes
+AXGroup||Replay the story||case.map.replay
+AXButton||Replay the story|Unavailable: Nothing on this map has a date yet. Dates recorded in the chronology, money and events — Auto-fill offers those found in the documents — give the replay its steps.|case.map.replay.start
+AXGroup||Case map: 19 items drawn. The list shows the same items for the keyboard and VoiceOver.||case.map.canvas
+AXButton||Question: A1 — not written yet|Recorded: Not written yet — the template's wording. Not reviewed yet|
+AXButton||Question: Was the supplier paid twice, and who approved it|Recorded: The question this case is to answer. No review needed|
+AXButton||Evidence: invoice-INV-2041.md|Recorded: In the case. No review needed|
+AXButton||Evidence: email-invoice-resend-2.eml|Recorded: In the case. No review needed|
+AXButton||Evidence: memo-staff-picnic.md|Recorded: In the case. No review needed|
+AXButton||Evidence: statement-asha-rao.md|Recorded: In the case. No review needed|
+AXButton||Evidence: email-invoice-resend-1.eml|Recorded: In the case. No review needed|
+AXButton||Evidence: bank-statement-7718-march.md|Recorded: In the case. No review needed|
+AXButton||Evidence: report-generator-service-1.md|Recorded: In the case. No review needed|
+AXButton||Evidence: scan-receipt-unreadable.pdf|Could not be read: In the case, not read — reading failed (no text could be read from it); not searched, quoted or counted as read. No review needed|
+AXButton||Evidence: statement-vikram-rao.md|Recorded: In the case. No review needed|
+AXButton||Evidence: report-generator-service-2.md|Recorded: In the case. No review needed|
+AXButton||Person or organisation: Asha Rao|Not yet assessed: Found in the documents — not a person of this case. Pending review|
+AXButton||Person or organisation: Priya Nair|Not yet assessed: Found in the documents — not a person of this case. Pending review|
+AXButton||Person or organisation: Vikram Rao|Not yet assessed: Found in the documents — not a person of this case. Pending review|
+AXButton||Organisation: Dalvoria Traders|Not yet assessed: Found in the documents — not a person of this case. Pending review|
+AXButton||Organisation: Dalvoria|Not yet assessed: Found in the documents — not a person of this case. Pending review|
+AXButton||Action or request: Task — Interview the person concerned, putting each allegation fairly|Recorded: Open. No review needed|
+AXButton||Action or request: Task — Build the chronology|Recorded: Open. No review needed|
+AXButton||Link: statement-vikram-rao.md mentions Vikram Rao|Not yet assessed: Read from the document — not checked. No review needed. Hint (rule-made, not checked) — names read from the documents|
+AXButton||Link: invoice-INV-2041.md mentions Dalvoria Traders|Not yet assessed: Read from the document — not checked. No review needed. Hint (rule-made, not checked) — names read from the documents|
+AXButton||Link: statement-asha-rao.md mentions Asha Rao|Not yet assessed: Read from the document — not checked. No review needed. Hint (rule-made, not checked) — names read from the documents|
+AXButton||Link: email-invoice-resend-2.eml mentions Vikram Rao|Not yet assessed: Read from the document — not checked. No review needed. Hint (rule-made, not checked) — names read from the documents|
+AXButton||Link: report-generator-service-2.md mentions Dalvoria Traders|Not yet assessed: Read from the document — not checked. No review needed. Hint (rule-made, not checked) — names read from the documents|
+AXButton||Link: email-invoice-resend-1.eml mentions Dalvoria|Not yet assessed: Read from the document — not checked. No review needed. Hint (rule-made, not checked) — names read from the documents|
+AXButton||Link: Was the supplier paid twice, and who approved it belongs to this case Task — Build the chronology|Recorded: Belongs to this case — from the case file. No review needed. Hint (rule-made, not checked) — the case file|
+AXButton||Link: bank-statement-7718-march.md mentions Dalvoria Traders|Not yet assessed: Read from the document — not checked. No review needed. Hint (rule-made, not checked) — names read from the documents|
+AXButton||Link: statement-vikram-rao.md mentions Priya Nair|Not yet assessed: Read from the document — not checked. No review needed. Hint (rule-made, not checked) — names read from the documents|
+AXButton||Link: invoice-INV-2041.md mentions Asha Rao|Not yet assessed: Read from the document — not checked. No review needed. Hint (rule-made, not checked) — names read from the documents|
+AXButton||Link: email-invoice-resend-1.eml mentions Vikram Rao|Not yet assessed: Read from the document — not checked. No review needed. Hint (rule-made, not checked) — names read from the documents|
+AXButton||Link: memo-staff-picnic.md mentions Asha Rao|Not yet assessed: Read from the document — not checked. No review needed. Hint (rule-made, not checked) — names read from the documents|
+AXButton||Link: statement-asha-rao.md mentions Priya Nair|Not yet assessed: Read from the document — not checked. No review needed. Hint (rule-made, not checked) — names read from the documents|
+AXButton||Link: report-generator-service-1.md mentions Dalvoria|Not yet assessed: Read from the document — not checked. No review needed. Hint (rule-made, not checked) — names read from the documents|
+AXButton||Link: email-invoice-resend-2.eml mentions Dalvoria|Not yet assessed: Read from the document — not checked. No review needed. Hint (rule-made, not checked) — names read from the documents|
+AXButton||Link: Was the supplier paid twice, and who approved it belongs to this case Task — Interview the person concerned, putting each allegation fairly|Recorded: Belongs to this case — from the case file. No review needed. Hint (rule-made, not checked) — the case file|
+AXButton||Link: Was the supplier paid twice, and who approved it belongs to this case A1 — not written yet|Recorded: Belongs to this case — from the case file. No review needed. Hint (rule-made, not checked) — the case file|
+AXUnknown||Lane: People and organisations — 5 items||
+AXUnknown||Lane: Documents and evidence — 10 items||
+AXUnknown||Lane: Work — 9 items||
+AXScrollArea||||case.map.inspector
+AXStaticText|||Choose an item or a link on the map or in the list to see its sources, its state and what you can do with it.|
+AXStaticText|||26 shown — 26 on the case map; 154 administrative records (actions, map layout…) are listed under Coverage, not drawn|case.map.counts
+AXButton||Coverage||case.map.coverage
+AXButton||Legend||case.map.legend
+AXCheckBox||Show unsupported suggestions|0|
+AXButton||Reset view||
+AXButton||Undo|Unavailable: Nothing to undo.|
+AXMenuButton|Export|||case.map.export
+AXMenuButton|Arrange|||
+AXButton||Hide Sidebar||
+AXButton||Home||house
+AXButton||Back||chevron.backward
+AXButton||Forward||chevron.forward
+AXButton||Search||magnifyingglass
+AXStaticText|||Was the supplier paid twice, and who approved it|
+AXStaticText|||Ask about “Was the supplier paid twice, and who approved it”|
+AXButton||Open in Search||
+AXButton||Done||case.ask.done
+AXStaticText|||Ask|
+AXStaticText|||Answers come only from your documents — every statement shows its source|
+AXButton||Information about How answers work||info
+AXButton||History||
+AXButton||Reference shelf||
+AXButton||New||
+AXStaticText|||Answers are reconstructed from your documents and can contain mistakes — always check them against the cited sources.|
+AXImage||Sparkle||sparkles
+AXStaticText|||What do you want to know?|
+AXStaticText|||Investigations Made Easy answers only from the documents you added — every statement shows the quote it comes from.|
+AXStaticText|||Online · AI only for cases you allow · every statement checked against its quote|
+AXTextField||||ask.question|Ask about this case — for example: Who approved the change to the delivery date?
+AXButton||Attach files||
+AXButton||Help for Save question||questionmark.circle.fill
+AXButton||Bookmark||
+AXButton||Help for Investigate||questionmark.circle.fill
+AXButton||Investigate question||
+AXButton||Help for Send||questionmark.circle.fill
+AXButton||Send question||arrow.up

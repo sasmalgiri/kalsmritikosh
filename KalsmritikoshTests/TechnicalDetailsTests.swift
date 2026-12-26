@@ -29,7 +29,7 @@ struct TechnicalDetailsTests {
         #expect(byLabel["Answer ID"] == answerID.uuidString)
         #expect(byLabel["Build"] == BuildIdentity.gitSHA)
         #expect(byLabel["Confidence"] == "0.90")
-        #expect(byLabel["Source 1"] == "doc \(doc.uuidString.prefix(8)) · chunk \(chunk.uuidString.prefix(8))")
+        #expect(byLabel["Source 1"] == "doc \(doc.uuidString.prefix(8)) · passage \(chunk.uuidString.prefix(8))")
         #expect(byLabel["Source 2"] == "doc \(doc.uuidString.prefix(8)) · event \(event.uuidString.prefix(8))")
     }
 
