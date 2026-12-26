@@ -122,3 +122,24 @@ Still open from this walk:
 - The plans sheet has no visible Close button on iPhone (swipe down works).
 - Landscape on iPhone: to check on a device.
 
+## P3 — reading documents on iOS (started 2026-12-26)
+
+Fixed:
+- **Folders inside the app's own storage** (the bundled sample, files copied in) were refused as "access denied". iOS
+  answers "no" to scoped access for them, because none is needed. `BookmarkStore.resolve` on iOS now uses a folder
+  that is readable.
+- **The sample archive stayed empty — on the Mac too.** The background first read asked the import rule, and the
+  sample refuses imports ("the sample case holds only its bundled documents"), so the sample's own bundled folder was
+  never read. `SampleReading.mayAutoRead`: in the sample only its bundled folder is read; the person's folders stay
+  refused. Tests: SampleReadingTests 3/3; SampleArchiveMode, Purchase, LovableProgram, SmartMapS18 and HelpRegistry
+  71/71.
+- **Embeddings in the iOS simulator** were all-zero vectors (Float16 output on the emulated GPU path). The simulator
+  runs the model on the CPU; devices and the Mac use every compute unit.
+
+Verified on the iPhone simulator: the bundled ProjectDelta folder is read ("Auto-reingest … kicking off bulk ingest" →
+"pass complete" → 3 topics).
+
+Next in P3:
+- Choose files and folders from Files and iCloud Drive (a document picker for "Add Folder…" and "Add documents…").
+- Camera scan and recordings, borrowed from the iPhone app.
+

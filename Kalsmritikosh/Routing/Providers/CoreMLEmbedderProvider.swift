@@ -168,7 +168,14 @@ public struct CoreMLEmbedderProvider: ModelProvider {
                 let r = results.features(at: i)
                 guard let name = r.featureNames.first(where: { r.featureValue(for: $0)?.multiArrayValue != nil }),
                       let arr = r.featureValue(for: name)?.multiArrayValue else { return [] }
-                out.append(Self.l2normalize(Self.poolIfNeeded(arr, mask: masks[i], seqLength: length)))
+                let pooled = Self.poolIfNeeded(arr, mask: masks[i], seqLength: length)
+                let vector = Self.l2normalize(pooled)
+                if vector.isEmpty, i == 0 {
+                    // iOS port diagnostic: why a vector is unusable (all zero, or not-a-number from the compute unit).
+                    let nans = pooled.reduce(0) { $0 + ($1.isNaN ? 1 : 0) }
+                    KalsmritikoshLog.routing.error("CoreMLEmbedderProvider: unusable vector (\(pooled.count, privacy: .public) values, \(nans, privacy: .public) NaN, output \(name, privacy: .public) \(arr.dataType.rawValue, privacy: .public))")
+                }
+                out.append(vector)
             }
             return out
         } catch {
@@ -304,7 +311,13 @@ actor CoreMLEmbedderRuntime {
             // Unified path PERF-19 (owner 2026-11-22, round 2) — not tested yet: say explicitly that Core ML may use
             // the Neural Engine and the GPU as well as the CPU.
             let configuration = MLModelConfiguration()
+            #if targetEnvironment(simulator)
+            // The iOS simulator's emulated GPU path returns all-zero vectors for this model (iOS port, 2026-12-26):
+            // the simulator runs it on the CPU. Devices and the Mac use every compute unit, as before.
+            configuration.computeUnits = .cpuOnly
+            #else
             configuration.computeUnits = .all
+            #endif
             let model = try MLModel(contentsOf: compiled, configuration: configuration)
             let runtime = Runtime(model: model, tokenizer: tokenizer)
             cache[key] = runtime

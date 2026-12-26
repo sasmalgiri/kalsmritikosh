@@ -184,9 +184,18 @@ public final class BookmarkStore {
             bookmarkDataIsStale: &stale
         )
         #endif
+        #if os(macOS)
         guard url.startAccessingSecurityScopedResource() else {
             throw BookmarkError.accessDenied
         }
+        #else
+        // iOS: a folder inside the app's own storage (the bundled sample, files copied in) needs no scoped access, and
+        // iOS answers "no" for it; it is used when it is readable. A folder picked in Files gets its scoped access here.
+        let scoped = url.startAccessingSecurityScopedResource()
+        guard scoped || FileManager.default.isReadableFile(atPath: url.path) else {
+            throw BookmarkError.accessDenied
+        }
+        #endif
         return url
     }
 
