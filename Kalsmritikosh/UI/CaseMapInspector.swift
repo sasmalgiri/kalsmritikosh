@@ -803,7 +803,7 @@ struct CaseMapInspector: View {
                 .disabled(reason: withdrawReason.trimmingCharacters(in: .whitespaces).isEmpty ? "Say why." : nil)
             }
         }
-        .padding(16).frame(width: 420)
+        .padding(16).platformFrame(width: 420)
     }
 
     private var requestSheet: some View {
@@ -843,7 +843,7 @@ struct CaseMapInspector: View {
                 .disabled(reason: requestForm.problem, remedy: nil)
             }
         }
-        .padding(16).frame(width: 520)
+        .padding(16).platformFrame(width: 520)
     }
 }
 
@@ -895,7 +895,7 @@ struct CaseMapLinkSheet: View {
                           : validity.problem)
             }
         }
-        .padding(16).frame(width: 520)
+        .padding(16).platformFrame(width: 520)
     }
 }
 
@@ -968,7 +968,7 @@ struct CaseMapPlaceSheet: View {
                 .disabled(reason: frame == nil ? "Choose the branch." : nil)
             }
         }
-        .padding(16).frame(width: 520)
+        .padding(16).platformFrame(width: 520)
     }
 }
 
@@ -1001,7 +1001,7 @@ struct CaseMapReviseSheet: View {
                               : why.trimmingCharacters(in: .whitespaces).isEmpty ? "Say why it is revised." : validity.problem)
             }
         }
-        .padding(16).frame(width: 520)
+        .padding(16).platformFrame(width: 520)
         .onAppear {
             type = link.type.drawable ? link.type : .supports
             rationale = link.basis
@@ -1035,6 +1035,6 @@ struct CaseMapReasonSheet: View {
                     .disabled(reason: reason.trimmingCharacters(in: .whitespaces).isEmpty ? "Give the reason." : nil)
             }
         }
-        .padding(16).frame(width: 440)
+        .padding(16).platformFrame(width: 440)
     }
 }

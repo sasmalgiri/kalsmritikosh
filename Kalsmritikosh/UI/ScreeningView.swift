@@ -41,7 +41,7 @@ public struct ScreeningView: View {
             recordsList
         }
         .padding(18)
-        .frame(width: 720, height: 560)
+        .platformFrame(width: 720, height: 560)
         .task { await reload() }
     }
 

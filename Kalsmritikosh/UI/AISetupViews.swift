@@ -66,7 +66,7 @@ struct AISetupSheet: View {
             }
         }
         .padding(16)
-        .frame(width: 600)
+        .platformFrame(width: 600)
         .accessibilityIdentifier("aiSetup.sheet")
     }
 

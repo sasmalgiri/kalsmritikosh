@@ -172,6 +172,6 @@ public struct FreshnessView: View {
 #Preview("Freshness — empty") {
     FreshnessView()
         .environment(AppState())
-        .frame(width: 940, height: 720)
+        .platformFrame(width: 940, height: 720)
 }
 #endif

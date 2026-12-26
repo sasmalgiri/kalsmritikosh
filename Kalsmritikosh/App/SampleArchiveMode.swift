@@ -64,6 +64,15 @@ public nonisolated enum SampleArchiveMode {
             }
             Task { @MainActor in NSApp.terminate(nil) }
         }
+        #else
+        // iPhone and iPad cannot relaunch: the app switches libraries in place (KalsmritikoshApp closes this ledger,
+        // makes a fresh app state for the other one and runs the launch sequence again).
+        NotificationCenter.default.post(name: .kalsmritikoshSwitchLibraryInPlace, object: nil)
         #endif
     }
+}
+
+extension Notification.Name {
+    /// iOS: enter or leave the sample archive without a relaunch.
+    static let kalsmritikoshSwitchLibraryInPlace = Notification.Name("kalsmritikosh.switchLibraryInPlace")
 }

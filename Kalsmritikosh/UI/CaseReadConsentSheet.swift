@@ -98,7 +98,7 @@ struct CaseReadConsentSheet: View {
             }
         }
         .padding(16)
-        .frame(width: 620)
+        .platformFrame(width: 620)
     }
 }
 

@@ -449,7 +449,7 @@ public struct SIUStudioView: View {
 
 #if DEBUG
 #Preview("SIU Studio") {
-    SIUStudioView().frame(width: 1040, height: 760)
+    SIUStudioView().platformFrame(width: 1040, height: 760)
 
 }
 #endif

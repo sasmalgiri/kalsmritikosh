@@ -30,7 +30,7 @@ struct CaseAddNoticeDetailsButton: View {
         .buttonStyle(.platformLink).font(.callout).fixedSize()
         .help(CaseContextText.text("workspace.added.which.help", "Lists each file not read, not taken in or already decided, with its reason."))
         .accessibilityIdentifier("case.output.notice.details")
-        .popover(isPresented: $open, arrowEdge: .bottom) { CaseAddNoticeDetails(receipt: receipt, model: model).padding(14).frame(width: 460) }
+        .popover(isPresented: $open, arrowEdge: .bottom) { CaseAddNoticeDetails(receipt: receipt, model: model).padding(14).platformFrame(width: 460) }
     }
 }
 

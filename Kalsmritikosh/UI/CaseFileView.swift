@@ -2439,7 +2439,7 @@ struct InterviewEditor: View {
                 }.keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
             }.padding(20)
         }
-        .frame(width: 640, height: 760)
+        .platformFrame(width: 640, height: 760)
     }
 
     private func str(_ kp: WritableKeyPath<CaseInterview, String?>) -> Binding<String> {
@@ -3051,7 +3051,7 @@ struct FactAttestationSheet: View {
             }
         }
         .padding(20)
-        .frame(width: 520)
+        .platformFrame(width: 520)
     }
 }
 
@@ -3206,7 +3206,7 @@ struct MarkPrivilegedSheet: View {
             }
         }
         .padding(20)
-        .frame(width: 520)
+        .platformFrame(width: 520)
         .onAppear { name = defaultName }
     }
 }

@@ -179,7 +179,7 @@ struct CaseApprovalSheet: View {
             }
         }
         .padding(16)
-        .frame(width: 520)
+        .platformFrame(width: 520)
         .onAppear {
             if let r = draft.record, subject.isEmpty {
                 subject = [r.kind.label, r.payeeName.map { "to \($0)" }, r.reference].compactMap { $0 }.joined(separator: " ")

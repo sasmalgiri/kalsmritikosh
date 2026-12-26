@@ -9,6 +9,7 @@
 //
 
 import SwiftUI
+import os
 import CoreSpotlight
 #if canImport(TipKit)
 import TipKit
@@ -18,6 +19,12 @@ import TipKit
 struct KalsmritikoshApp: App {
     /// §1.1 — in sample-archive mode the folder store is in-memory only, so
     /// the user's saved folders are neither loaded nor overwritten.
+    #if !os(macOS)
+    /// iPhone and iPad: an app is suspended, not asked to quit — pending studio writes are flushed when it goes to the
+    /// background (the Mac's quit guard, AppTerminationGuard, does this on Quit).
+    @Environment(\.scenePhase) private var scenePhase
+    #endif
+
     @State private var appState = KalsmritikoshApp.ephemeralFolderStoreRequested
         ? AppState(bookmarks: BookmarkStore(ephemeral: true))
         : AppState()
@@ -72,6 +79,15 @@ struct KalsmritikoshApp: App {
             // Owner 2026-12-24: the Terms of Use and Privacy Policy are agreed to before the app is used.
             AgreementGated { RootView() }
                 .environment(appState)
+                #if !os(macOS)
+                // iOS: a library switch (the sample archive) makes a new app state; every screen is rebuilt for it.
+                .id(ObjectIdentifier(appState))
+                .task {
+                    for await _ in NotificationCenter.default.notifications(named: .kalsmritikoshSwitchLibraryInPlace) {
+                        await switchLibraryInPlace()
+                    }
+                }
+                #endif
                 // O-3/O-7 — the Online badge with one-click return to Private, and the failure banner, sit at the top of
                 // the split view's detail column (RootView.main): GUI walk 2026-12-09 — as a window-level safeAreaInset the
                 // split view's columns ignored it and every screen's header was drawn under the bar.
@@ -134,6 +150,16 @@ struct KalsmritikoshApp: App {
                 }
         }
         .defaultSize(width: 1100, height: 720)
+        #if !os(macOS)
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .background else { return }
+            Task { @MainActor in
+                if await !StudioStorage.flushAll() {
+                    KalsmritikoshLog.app.error("Going to the background: a studio change could not be written yet")
+                }
+            }
+        }
+        #endif
         // GUI walk D1 — a launch always presents the main window, even when the restored window state holds none
         // (the walk's first launch showed only the menu bar).
         #if os(macOS)
@@ -199,6 +225,21 @@ struct KalsmritikoshApp: App {
             }
         }
     }
+
+    #if !os(macOS)
+    /// iOS — the Mac relaunches to enter or leave the sample archive; iOS cannot, so the current ledger is shut down, a
+    /// fresh app state is made for the other library (the sample's folder store in memory only, as on the Mac) and the
+    /// launch sequence runs again. The person's own archive is never mixed with the sample.
+    @MainActor
+    private func switchLibraryInPlace() async {
+        await appState.shutdown()
+        let fresh = Self.ephemeralFolderStoreRequested
+            ? AppState(bookmarks: BookmarkStore(ephemeral: true))
+            : AppState()
+        appState = fresh
+        await fresh.startOnce { await Self.launch(fresh) }
+    }
+    #endif
 
     /// The launch sequence: the DEBUG fixtures, or the first-run mode choice and the ledger boot. Called only through
     /// `AppState.startOnce`, so it runs once per process however many windows open (GUI walk D1).

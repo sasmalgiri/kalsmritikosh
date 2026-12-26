@@ -56,7 +56,7 @@ struct CaseChangeFeedPanel: View {
             }
         }
         .padding(16)
-        .frame(width: 760, height: 600)
+        .platformFrame(width: 760, height: 600)
         .task {
             map.adoptViewer(actor)
             if map.feed == nil, let feedService { await map.refreshFeed(feedService) }
@@ -233,7 +233,7 @@ struct CaseHistoryPanel: View {
             }
         }
         .padding(16)
-        .frame(width: 820, height: 680)
+        .platformFrame(width: 820, height: 680)
         .task { await reload() }
     }
 
@@ -483,7 +483,7 @@ struct CaseReadinessPanel: View {
             HStack { Spacer(); Button("Close") { close() }.keyboardShortcut(.cancelAction) }
         }
         .padding(16)
-        .frame(width: 620, height: 560)
+        .platformFrame(width: 620, height: 560)
     }
 }
 

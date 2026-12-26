@@ -408,6 +408,6 @@ public struct QueryView: View {
 #Preview("Query") {
     QueryView()
         .environment(AppState())
-        .frame(width: 980, height: 720)
+        .platformFrame(width: 980, height: 720)
 }
 #endif

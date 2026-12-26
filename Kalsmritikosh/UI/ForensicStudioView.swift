@@ -514,7 +514,7 @@ public struct ForensicStudioView: View {
 
 #if DEBUG
 #Preview("Forensic Studio") {
-    ForensicStudioView().frame(width: 1040, height: 780)
+    ForensicStudioView().platformFrame(width: 1040, height: 780)
 
 }
 #endif

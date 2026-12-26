@@ -748,6 +748,6 @@ public struct ACHMatrixView: View {
 
 #if DEBUG
 #Preview("ACH matrix") {
-    ACHMatrixView().environment(AppState()).frame(width: 1040, height: 780)
+    ACHMatrixView().environment(AppState()).platformFrame(width: 1040, height: 780)
 }
 #endif

@@ -258,7 +258,7 @@ public struct WorkspacesView: View {
             }
         }
         .padding(20)
-        .frame(width: 560)
+        .platformFrame(width: 560)
     }
 
     private func screeningSection(_ ws: Workspace) -> some View {
@@ -633,7 +633,7 @@ public struct WorkspacesView: View {
             }
         }
         .padding(20)
-        .frame(width: 460)
+        .platformFrame(width: 460)
     }
 
     // MARK: - I/O

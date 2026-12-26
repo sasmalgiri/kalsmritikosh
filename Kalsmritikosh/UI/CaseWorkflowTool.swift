@@ -358,7 +358,7 @@ struct CaseWorkflowTaskSheet: View {
             }
         }
         .padding(20)
-        .frame(width: 520)
+        .platformFrame(width: 520)
         .onAppear {
             title = item.task.title; who = item.task.owner ?? ""
             hasDue = item.due != nil; due = item.due?.value.date ?? item.proposedDue?.value.date ?? Date()
@@ -440,7 +440,7 @@ struct CaseWorkflowQuestionSheet: View {
             }
         }
         .padding(20)
-        .frame(width: 520)
+        .platformFrame(width: 520)
         .onAppear { text = question.text }
     }
 
@@ -516,7 +516,7 @@ struct CaseWorkflowSaveSheet: View {
             }
         }
         .padding(20)
-        .frame(width: 580)
+        .platformFrame(width: 580)
         .task {
             guard let svc = appState.caseWorkflow else { return }
             do {
@@ -611,7 +611,7 @@ struct CaseWorkflowUseSheet: View {
             }
         }
         .padding(20)
-        .frame(width: 580)
+        .platformFrame(width: 580)
         .task {
             do { templates = try await appState.caseWorkflow?.library.templates(includeWithdrawn: false) ?? [] } catch {
                 KalsmritikoshLog.ui.error("Templates not read: \(error.localizedDescription, privacy: .public)")

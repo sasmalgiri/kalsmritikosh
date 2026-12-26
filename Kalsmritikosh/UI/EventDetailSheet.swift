@@ -97,7 +97,7 @@ public struct EventDetailSheet: View {
             }
         }
         .padding(20)
-        .frame(width: 640)
+        .platformFrame(width: 640)
         .sheet(item: $openTarget) { target in CitationSourceSheet(target: target) { openTarget = nil } }
         .sheet(item: $openedPassage) { opened in CitedPassageSheet(opened: opened) { openedPassage = nil } }
         .task(id: AuthorizationTaskID(targetID: event.id,

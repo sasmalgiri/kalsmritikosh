@@ -216,5 +216,5 @@ public struct SutraView: View {
 }
 
 #if DEBUG
-#Preview("Constitution") { NavigationStack { SutraView() }.environment(AppState()).frame(width: 980, height: 760) }
+#Preview("Constitution") { NavigationStack { SutraView() }.environment(AppState()).platformFrame(width: 980, height: 760) }
 #endif

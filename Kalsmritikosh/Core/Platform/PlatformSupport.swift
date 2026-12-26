@@ -201,4 +201,14 @@ extension View {
         frame(maxWidth: maxWidth, maxHeight: maxHeight, alignment: alignment)
         #endif
     }
+
+    /// A Mac sheet's fixed size, unchanged on the Mac; on iPhone and iPad the sheet fills what the screen gives it.
+    @ViewBuilder
+    func platformFrame(width: CGFloat?, height: CGFloat? = nil, alignment: Alignment = .center) -> some View {
+        #if os(macOS)
+        frame(width: width, height: height, alignment: alignment)
+        #else
+        frame(maxWidth: .infinity, maxHeight: height == nil ? nil : .infinity, alignment: alignment)
+        #endif
+    }
 }

@@ -99,7 +99,7 @@ struct CaseMapDrawStorySheet: View {
             }
         }
         .padding(16)
-        .frame(width: 520)
+        .platformFrame(width: 520)
         .accessibilityIdentifier("case.map.drawStory")
     }
 }

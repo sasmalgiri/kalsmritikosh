@@ -879,6 +879,6 @@ private struct CounterfactualSheet: View {
             }
         }
         .padding(20)
-        .frame(width: 520)
+        .platformFrame(width: 520)
     }
 }

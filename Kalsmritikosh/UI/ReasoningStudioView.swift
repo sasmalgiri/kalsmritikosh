@@ -951,14 +951,14 @@ struct FishboneDiagram: View {
             RCAFishboneCategory(name: "Information & Evidence", causes: [RCAFishboneCause(text: "Conflicting medical records", likely: true)]),
             RCAFishboneCategory(name: "Environment", causes: [])
         ])
-    .frame(width: 900, height: 360)
+    .platformFrame(width: 900, height: 360)
     .padding()
 }
 
 #Preview("Reasoning Studio") {
     ReasoningStudioView()
         .environment(AppState())
-        .frame(width: 1040, height: 760)
+        .platformFrame(width: 1040, height: 760)
 
 }
 #endif

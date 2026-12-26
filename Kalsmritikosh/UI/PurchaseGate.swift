@@ -67,6 +67,14 @@ struct PurchaseGate: ViewModifier {
     /// nothing paid stands).
     /// Pay as you go (2026-11-15): someone who bought credit packs without a subscription keeps the window (read-only
     /// for everything packs do not cover) instead of the leading screen.
+    #if os(macOS)
+    private let compactStrip = false
+    #else
+    @Environment(\.horizontalSizeClass) private var stripSizeClass
+    /// iPhone: the strip keeps to two short lines (the full sentence is in the plans sheet).
+    private var compactStrip: Bool { stripSizeClass == .compact }
+    #endif
+
     private var gatesWholeWindow: Bool {
         store.entitlement.leadsWithSubscriptionScreen && !SampleArchiveMode.isActive && !store.gateDismissedThisLaunch
             && store.payAsYouGoSignedTransaction == nil
@@ -125,11 +133,11 @@ struct PurchaseGate: ViewModifier {
     private func strip(icon: String, text: String, action: String, _ run: @escaping () -> Void) -> some View {
         HStack(spacing: 10) {
             Image(systemName: icon)
-            Text(text).fixedSize(horizontal: false, vertical: true)
+            Text(text).lineLimit(compactStrip ? 2 : nil).fixedSize(horizontal: false, vertical: !compactStrip)
             Spacer()
             Button(action, action: run).disabled(store.busy)
         }
-        .font(.callout)
+        .font(compactStrip ? .caption : .callout)
         .padding(.horizontal, 12).padding(.vertical, 6)
         .background(.bar)
         .accessibilityIdentifier("purchase.strip")
@@ -302,7 +310,12 @@ struct PurchaseScreen: View {
                             Text(o.eligibleForTrial ? "14-day free trial, then this price" : "No free trial on this account").font(.caption2).foregroundStyle(.secondary)
                         }
                     }
-                    .padding(12).frame(width: 210, alignment: .leading)
+                    .padding(12)
+                    #if os(macOS)
+                    .frame(width: 210, alignment: .leading)
+                    #else
+                    .frame(maxWidth: .infinity, alignment: .leading)   // iPhone/iPad: the two cards share the width
+                    #endif
                     .background(selected == o.plan ? Color.accentColor.opacity(0.12) : Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 12))
                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected == o.plan ? Color.accentColor : .clear, lineWidth: 1.5))
                 }

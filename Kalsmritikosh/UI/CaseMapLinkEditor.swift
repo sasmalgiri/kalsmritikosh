@@ -172,7 +172,7 @@ struct CaseMapLinkEditor: View {
             }
             .padding(16)
         }
-        .frame(width: 520)
+        .platformFrame(width: 520)
         .frame(minHeight: 420, maxHeight: 640)
         .accessibilityIdentifier("case.map.linkEditor")
         .onAppear {

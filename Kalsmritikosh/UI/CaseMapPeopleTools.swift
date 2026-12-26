@@ -256,7 +256,7 @@ struct CasePeopleInCaseTool: View {
                     .disabled(reason: reason.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "A reason is needed.", bundle: L10n.bundle) : nil)
             }
         }
-        .padding(16).frame(width: 520)
+        .padding(16).platformFrame(width: 520)
     }
 
     // MARK: actions

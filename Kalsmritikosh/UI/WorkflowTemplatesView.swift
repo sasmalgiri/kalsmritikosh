@@ -85,7 +85,7 @@ struct WorkflowTemplatesView: View {
                 }
             }
         }
-        .frame(width: 900, height: 620)
+        .platformFrame(width: 900, height: 620)
         .task {
             await load()
             if selected == nil, let initialSelection { selected = initialSelection }
@@ -396,7 +396,7 @@ struct WorkflowTemplateEditor: View {
             }
         }
         .padding(20)
-        .frame(width: 700, height: 620)
+        .platformFrame(width: 700, height: 620)
         .onAppear { name = input.base.name; about = input.base.description ?? ""; body_ = input.base.body }
     }
 

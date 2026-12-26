@@ -498,7 +498,7 @@ struct TeamContributeSheet: View {
             }
         }
         .padding(16)
-        .frame(width: 620, height: 520)
+        .platformFrame(width: 620, height: 520)
         // One picker for the folder and the files (a second file importer on the same view is not shown on macOS).
         .fileImporter(isPresented: Binding(get: { picking || choosingFiles != nil }, set: { if !$0 { picking = false; choosingFiles = nil } }),
                       allowedContentTypes: choosingFiles != nil ? [.item] : [.folder], allowsMultipleSelection: choosingFiles != nil) { result in

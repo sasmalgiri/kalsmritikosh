@@ -111,7 +111,7 @@ struct CaseEvidenceRequestsSection: View {
                 }
             }
             .padding(16)
-            .frame(width: 560, height: 460)
+            .platformFrame(width: 560, height: 460)
         }
     }
 

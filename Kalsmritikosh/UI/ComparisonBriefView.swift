@@ -104,5 +104,5 @@ public struct ComparisonBriefView: View {
             sourceRegister: ["Agreement.pdf", "Amendment.pdf", "Deed.pdf", "Memo.pdf"],
             text: "preview"),
         onExport: {})
-    .frame(width: 640, height: 560)
+    .platformFrame(width: 640, height: 560)
 }

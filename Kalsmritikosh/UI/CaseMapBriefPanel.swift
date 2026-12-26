@@ -215,7 +215,7 @@ struct CaseMapBriefPanel: View {
                 .disabled(reason: asideReason.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Say why.", bundle: L10n.bundle) : nil)
             }
         }
-        .padding(16).frame(width: 440)
+        .padding(16).platformFrame(width: 440)
     }
 
     // MARK: Your brief (BRIEF-02 / BRIEF-06)

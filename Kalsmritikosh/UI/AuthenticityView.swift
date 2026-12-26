@@ -188,6 +188,6 @@ public struct AuthenticityView: View {
 #Preview("Authenticity — empty") {
     AuthenticityView()
         .environment(AppState())
-        .frame(width: 940, height: 720)
+        .platformFrame(width: 940, height: 720)
 }
 #endif

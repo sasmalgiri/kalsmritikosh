@@ -27,7 +27,7 @@ struct ArchiveQuestionConsentSheet: View {
             buttons
         }
         .padding(16)
-        .frame(width: 560)
+        .platformFrame(width: 560)
     }
 
     private var explanation: some View {

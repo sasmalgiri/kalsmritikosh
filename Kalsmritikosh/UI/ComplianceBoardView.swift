@@ -345,5 +345,5 @@ public struct ComplianceBoardView: View {
 }
 
 #if DEBUG
-#Preview("Compliance Board") { ComplianceBoardView().frame(width: 1000, height: 720) }
+#Preview("Compliance Board") { ComplianceBoardView().platformFrame(width: 1000, height: 720) }
 #endif

@@ -1738,6 +1738,6 @@ public struct WorkCenterView: View {
 #Preview("Work Center") {
     WorkCenterView(onNavigate: { _ in })
         .environment(AppState())
-        .frame(width: 1040, height: 720)
+        .platformFrame(width: 1040, height: 720)
 }
 #endif

@@ -98,7 +98,7 @@ struct TagEditorSheet: View {
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(18)
-        .frame(width: 420)
+        .platformFrame(width: 420)
         .task { await reload() }
         .sheet(item: $renaming) { tag in
             VStack(alignment: .leading, spacing: 10) {

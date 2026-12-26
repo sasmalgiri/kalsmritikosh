@@ -1299,6 +1299,14 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				"LD_RUNPATH_SEARCH_PATHS[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=iphonesimulator*]" = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				CODE_SIGN_ENTITLEMENTS = Kalsmritikosh/Kalsmritikosh.entitlements;
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "Kalsmritikosh/Kalsmritikosh-iOS.entitlements";
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "Kalsmritikosh/Kalsmritikosh-iOS.entitlements";
@@ -1362,6 +1370,14 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				"LD_RUNPATH_SEARCH_PATHS[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=iphonesimulator*]" = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				CODE_SIGN_ENTITLEMENTS = Kalsmritikosh/Kalsmritikosh.entitlements;
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "Kalsmritikosh/Kalsmritikosh-iOS.entitlements";
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "Kalsmritikosh/Kalsmritikosh-iOS.entitlements";

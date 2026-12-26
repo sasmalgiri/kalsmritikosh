@@ -1488,7 +1488,7 @@ private struct ConversationHistorySheet: View {
             }
         }
         .padding(20)
-        .frame(width: 480, height: 540)
+        .platformFrame(width: 480, height: 540)
     }
 
     private var retractedList: some View {
@@ -1623,7 +1623,7 @@ private struct InvestigationSheet: View {
             .frame(minHeight: 320, maxHeight: 520)
         }
         .padding(20)
-        .frame(width: 640)
+        .platformFrame(width: 640)
     }
 
     @ViewBuilder
@@ -1711,7 +1711,7 @@ private struct AskAttachment: Identifiable {
 #Preview("Ask — empty state") {
     AskView()
         .environment(AppState())
-        .frame(width: 940, height: 660)
+        .platformFrame(width: 940, height: 660)
 }
 #endif
 
@@ -1781,7 +1781,7 @@ struct AIReviewSheet: View {
                 Button("Done", action: done).keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16).frame(width: 680)
+        .padding(16).platformFrame(width: 680)
     }
 }
 
@@ -1904,7 +1904,7 @@ struct AnswerWrongSheet: View {
             }
         }
         .padding(16)
-        .frame(width: 520)
+        .platformFrame(width: 520)
     }
 
     private func save() {

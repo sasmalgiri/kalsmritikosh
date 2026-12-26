@@ -88,7 +88,7 @@ struct OnlineToolsView: View {
                 .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
         .padding(18)
-        .frame(width: 640, height: 560)
+        .platformFrame(width: 640, height: 560)
         .fileImporter(isPresented: $pickRecording, allowedContentTypes: [.audio, .movie]) { result in
             guard case .success(let url) = result else { return }
             run { await appState.transcribeRecording(url) }

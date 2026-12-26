@@ -82,7 +82,7 @@ struct WhatIsMissingView: View {
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
-        .frame(width: 560)
+        .platformFrame(width: 560)
         .task { await load() }
     }
 

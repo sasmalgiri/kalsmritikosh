@@ -260,7 +260,7 @@ struct CaseMapToolsPanel: View {
                 }
             }
         }
-        .frame(width: 860, height: 600)
+        .platformFrame(width: 860, height: 600)
     }
 
     @ViewBuilder private var section: some View {
@@ -1330,7 +1330,7 @@ struct CaseSuppliedSummaryBlock: View {
                         .disabled(reason: text.trimmingCharacters(in: .whitespaces).isEmpty || suppliedBy.trimmingCharacters(in: .whitespaces).isEmpty ? "The summary and who supplied it are needed." : nil)
                 }
             }
-            .padding(16).frame(width: 460)
+            .padding(16).platformFrame(width: 460)
         }
     }
 
@@ -1493,7 +1493,7 @@ struct CaseFoundAmountsSheet: View {
             }
         }
         .padding(16)
-        .frame(width: 620, height: 520)
+        .platformFrame(width: 620, height: 520)
         .accessibilityIdentifier("case.money.foundSheet")
     }
 }

@@ -841,8 +841,8 @@ struct CaseMapWorkspaceView: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 6)
         // One anchor each for the two popovers, whichever arrangement of the footer is shown.
-        .popover(isPresented: $showCoverage) { CaseMapCoveragePopover(coverage: map.coverage).padding(14).frame(width: 520) }
-        .background { Color.clear.popover(isPresented: $showLegend) { CaseMapLegend().padding(14).frame(width: 420) } }
+        .popover(isPresented: $showCoverage) { CaseMapCoveragePopover(coverage: map.coverage).padding(14).platformFrame(width: 520) }
+        .background { Color.clear.popover(isPresented: $showLegend) { CaseMapLegend().padding(14).platformFrame(width: 420) } }
     }
 
     @ViewBuilder private func countsLine(wraps: Bool) -> some View {
@@ -972,7 +972,7 @@ struct CaseMapWorkspaceView: View {
             }
         }
         .padding(16)
-        .frame(width: 420)
+        .platformFrame(width: 420)
     }
 
     // MARK: Export (M8) — through CaseOutputService only

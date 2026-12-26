@@ -505,7 +505,7 @@ struct CaseSearchPanel: View {
             }
         }
         .padding(16)
-        .frame(width: 480)
+        .platformFrame(width: 480)
     }
 
     private func frozenSheet(_ s: CaseSavedSearch) -> some View {
@@ -527,7 +527,7 @@ struct CaseSearchPanel: View {
             HStack { Spacer(); Button("Close") { model.viewingReceipt = nil }.keyboardShortcut(.cancelAction) }
         }
         .padding(16)
-        .frame(width: 560, height: 460)
+        .platformFrame(width: 560, height: 460)
     }
 }
 

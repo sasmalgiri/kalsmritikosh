@@ -79,7 +79,7 @@ struct CaseStatementImportSheet: View {
             }
         }
         .padding(16)
-        .frame(width: 820, height: 620)
+        .platformFrame(width: 820, height: 620)
         .onAppear(perform: prefill)
     }
 
@@ -261,7 +261,7 @@ struct CaseMoneyReclassifySheet: View {
             }
         }
         .padding(16)
-        .frame(width: 480)
+        .platformFrame(width: 480)
     }
 
     private var blocked: String? {

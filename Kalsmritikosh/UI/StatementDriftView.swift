@@ -84,7 +84,7 @@ struct StatementDriftView: View {
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
-        .frame(width: 640)
+        .platformFrame(width: 640)
     }
 
     private func run() async {

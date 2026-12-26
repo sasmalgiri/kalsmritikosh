@@ -281,6 +281,6 @@ public struct RedactionView: View {
 #Preview("Redaction — empty") {
     RedactionView()
         .environment(AppState())
-        .frame(width: 940, height: 720)
+        .platformFrame(width: 940, height: 720)
 }
 #endif

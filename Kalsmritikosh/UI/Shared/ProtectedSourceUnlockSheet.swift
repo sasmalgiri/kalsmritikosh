@@ -53,7 +53,7 @@ struct ProtectedSourceUnlockSheet: View {
             }
         }
         .padding(20)
-        .frame(width: 420)
+        .platformFrame(width: 420)
         .onDisappear { password = "" }
     }
 

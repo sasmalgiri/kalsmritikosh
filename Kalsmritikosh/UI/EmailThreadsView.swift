@@ -170,6 +170,6 @@ public struct EmailThreadsView: View {
 #Preview("Email threads — empty") {
     EmailThreadsView()
         .environment(AppState())
-        .frame(width: 940, height: 720)
+        .platformFrame(width: 940, height: 720)
 }
 #endif

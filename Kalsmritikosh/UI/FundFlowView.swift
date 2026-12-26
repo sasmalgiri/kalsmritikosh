@@ -574,6 +574,6 @@ public struct FundFlowView: View {
 #Preview("Fund flow — empty") {
     FundFlowView()
         .environment(AppState())
-        .frame(width: 940, height: 720)
+        .platformFrame(width: 940, height: 720)
 }
 #endif

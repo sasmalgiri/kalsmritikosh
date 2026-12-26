@@ -245,7 +245,7 @@ struct CaseProcedurePanel: View {
             }
         }
         .padding(16)
-        .frame(width: 440)
+        .platformFrame(width: 440)
     }
 
     private func ask(_ kind: ReasonAsk.Kind, _ id: UUID) {

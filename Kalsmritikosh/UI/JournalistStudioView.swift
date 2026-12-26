@@ -409,7 +409,7 @@ public struct JournalistStudioView: View {
 
 #if DEBUG
 #Preview("Journalist Studio") {
-    JournalistStudioView().frame(width: 1040, height: 760)
+    JournalistStudioView().platformFrame(width: 1040, height: 760)
 
 }
 #endif

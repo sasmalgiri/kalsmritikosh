@@ -55,7 +55,7 @@ struct CaseSliceView: View {
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
-        .frame(width: 600)
+        .platformFrame(width: 600)
         .task {
             tags = (try? await appState.tagsRepository?.allTags()) ?? []
             tag = tags.first?.name ?? ""

@@ -190,7 +190,7 @@ struct CaseContextStrip: View {
                 }
             }
         }
-        .padding(14).frame(width: 460, alignment: .leading)
+        .padding(14).platformFrame(width: 460, alignment: .leading)
     }
 
     private func refresh() async {
@@ -348,7 +348,7 @@ struct CaseContextChangeSheet: View {
             }
             .padding(20)
         }
-        .frame(width: 600, height: 640)
+        .platformFrame(width: 600, height: 640)
         .task { await load() }
         .onChange(of: proposal) { _, _ in Task { await refreshPreview() } }
     }

@@ -377,7 +377,7 @@ public struct PrivilegeLogStudioView: View {
 
 #if DEBUG
 #Preview("Privilege Log Studio") {
-    PrivilegeLogStudioView().frame(width: 1040, height: 760)
+    PrivilegeLogStudioView().platformFrame(width: 1040, height: 760)
 
 }
 #endif

@@ -396,6 +396,9 @@ public struct RootView: View {
     @AppStorage("kalsmritikosh.onboarding.shown") private var onboardingShown: Bool = false
     @State private var presentingOnboarding = false
     @State private var selection: Destination? = RootView.launchDestination(restored: nil)
+    /// iPhone: the split view collapses to one column — the sidebar until a screen is chosen, then that screen (with
+    /// the system's back button to the sidebar). Ignored where both columns show (iPad, the Mac).
+    @State private var compactColumn: NavigationSplitViewColumn = .sidebar
     /// Game-style quick-swap: the previously-viewed screen, so ⌘\ toggles
     /// straight back to it (like weapon quick-swap in shooters).
     @State private var previousSelection: Destination = .cases
@@ -475,6 +478,7 @@ public struct RootView: View {
         if let current = selection, current != dest { previousSelection = current }
         recordRecent(dest)
         withAnimation(Theme.springFast) { selection = dest }
+        compactColumn = .detail   // iPhone: show the chosen screen (no effect where both columns show)
         navHistory.navigate(to: AppNavigationEntry(
             destination: Self.navBucket(for: dest),
             contextKind: "surface",
@@ -685,7 +689,7 @@ public struct RootView: View {
     // MARK: Main split
 
     private var main: some View {
-        NavigationSplitView(columnVisibility: $columnVisibility) {
+        NavigationSplitView(columnVisibility: $columnVisibility, preferredCompactColumn: $compactColumn) {
             // UI review 2026-12-18 (M5): the wordmark at the sidebar's top was drawn under the title bar (clipped) — the
             // sidebar starts where AppKit's content layout starts, like the detail stack.
             sidebar
@@ -1474,7 +1478,7 @@ public struct RootView: View {
                     shortcutRow("?", "Show this card")
                 }
                 .padding(18)
-                .frame(width: 420)
+                .platformFrame(width: 420)
                 .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
                 .shadow(radius: 24)
             }
@@ -1724,6 +1728,14 @@ private struct SidebarRow: View {
     private var label: String { labelOverride ?? dest.title }
     private var icon: String { iconOverride ?? dest.icon }
 
+    #if os(macOS)
+    private var showsShortcutHint: Bool { true }
+    #else
+    /// ⌘1–⌘9 work with an iPad keyboard; an iPhone has none, so the hints are hidden there.
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    private var showsShortcutHint: Bool { sizeClass != .compact }
+    #endif
+
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 10) {
@@ -1737,7 +1749,7 @@ private struct SidebarRow: View {
                     .font(.callout.weight(isSelected ? .semibold : .regular))
                     .foregroundStyle(isSelected ? .primary : .secondary)
                 Spacer(minLength: 0)
-                if let hint = dest.shortcutHint {
+                if let hint = dest.shortcutHint, showsShortcutHint {
                     Text(hint)
                         .font(.caption2.monospaced())
                         .foregroundStyle(isSelected ? .secondary : .tertiary)
@@ -1848,7 +1860,7 @@ private struct CommandPaletteView: View {
                 }
             }
         }
-        .frame(width: 560)
+        .platformFrame(width: 560)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -1930,11 +1942,21 @@ private struct CommandPaletteView: View {
 
 /// §1.1 — the persistent strip shown while the app runs on the sample ledger.
 struct SampleArchiveBanner: View {
+    #if os(macOS)
+    private let compact = false
+    #else
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    /// iPhone: one short line, so the banner does not take a fifth of the screen.
+    private var compact: Bool { sizeClass == .compact }
+    #endif
+
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "sparkles")
-            Text("Sample archive \u{2014} you\u{2019}re exploring bundled example documents in a separate library. Your own documents and answers are untouched.")
-                .font(.callout)
+            Text(compact
+                 ? "Sample archive \u{2014} your own documents are untouched."
+                 : "Sample archive \u{2014} you\u{2019}re exploring bundled example documents in a separate library. Your own documents and answers are untouched.")
+                .font(compact ? .caption : .callout)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             Button("Back to my archive") { SampleArchiveMode.exit() }

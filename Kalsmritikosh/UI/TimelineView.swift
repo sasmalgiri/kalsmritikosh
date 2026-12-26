@@ -567,7 +567,7 @@ private struct EventVersionDiffSheet: View {
             }
         }
         .padding(20)
-        .frame(width: 620)
+        .platformFrame(width: 620)
         .task { await load() }
     }
 

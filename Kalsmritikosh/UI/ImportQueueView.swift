@@ -52,7 +52,7 @@ struct ImportQueueView: View {
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
-        .frame(width: 480)
+        .platformFrame(width: 480)
     }
 
     private func symbol(_ s: ImportQueue.State) -> String {

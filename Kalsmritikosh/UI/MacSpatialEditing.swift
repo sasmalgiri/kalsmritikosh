@@ -125,7 +125,7 @@ struct MacSpatialEditSheet: View {
             }
         }
         .padding(16)
-        .frame(width: 420)
+        .platformFrame(width: 420)
     }
 }
 

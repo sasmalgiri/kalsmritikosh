@@ -613,7 +613,7 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
             }
         }
         .padding(16)
-        .frame(width: 560)
+        .platformFrame(width: 560)
     }
 
     private func reject(_ o: SliceOutgoing) {

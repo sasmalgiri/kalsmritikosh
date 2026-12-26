@@ -60,7 +60,7 @@ struct OutboundConsentSheet: View {
             }
         }
         .padding(16)
-        .frame(width: 620)
+        .platformFrame(width: 620)
     }
 }
 
@@ -221,7 +221,7 @@ struct OnlineSettingsSection: View {
                 ScrollView { AIRunExchangesView().environment(appState) }.frame(maxHeight: 220)   // ALCOA ALC-14
                 HStack { Spacer(); Button("Done") { showLog = false }.keyboardShortcut(.defaultAction) }
             }
-            .padding(16).frame(width: 620)
+            .padding(16).platformFrame(width: 620)
         }
     }
 

@@ -177,6 +177,6 @@ public struct CaseloadView: View {
 #Preview("Caseload — empty") {
     CaseloadView()
         .environment(AppState())
-        .frame(width: 940, height: 720)
+        .platformFrame(width: 940, height: 720)
 }
 #endif

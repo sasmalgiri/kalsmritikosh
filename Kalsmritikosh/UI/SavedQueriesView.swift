@@ -360,6 +360,6 @@ private struct SavedQueryInvestigationSheet: View {
                 .foregroundStyle(.secondary)
         }
         .padding(20)
-        .frame(width: 620)
+        .platformFrame(width: 620)
     }
 }

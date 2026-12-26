@@ -128,6 +128,6 @@ import UIKit
 #Preview("Citations — book") {
     CitationBuilderView()
         .environment(AppState())
-        .frame(width: 940, height: 720)
+        .platformFrame(width: 940, height: 720)
 }
 #endif

@@ -101,3 +101,24 @@ To fix next:
 - **Mac wording, plural strings.** These 5 strings have plural forms. The String Catalog cannot vary a plural fallback
   by device, so on iOS they still say "Mac" and need a code-side fix: the `%lld … this Mac` strings restored by the
   device-variation pass of 2026-12-26.
+
+## P2 — first run on iPhone (2026-12-26, iPhone 18 Pro simulator), and what was fixed
+
+Fixed (commit after aeca8e41):
+- **Launch crash outside Xcode.** The library search path was the Mac form (`@executable_path/../Frameworks`), so
+  SQLCipher was not found. iOS builds now add `@executable_path/Frameworks`.
+- **Navigation on iPhone.** The collapsed split view showed only the sidebar. Choosing a screen now shows it
+  (`preferredCompactColumn`), with the system's back button.
+- **The sample on iOS.** The Mac relaunches to enter or leave the sample; iOS switches the library in place (shut down,
+  a fresh app state, the launch sequence again).
+- **Phone screen space.** The sample banner is one short line on a phone. The plans strip keeps to two lines in the
+  small font. ⌘1–⌘9 hints are hidden in compact width.
+- **The plans sheet:** the plan cards share the width on iOS. 104 more fixed Mac sheet sizes of 400 pt or more now
+  adapt on iOS (`platformFrame(width:height:)`).
+- **Going to the background** on iOS flushes pending studio writes.
+
+Still open from this walk:
+- The sidebar's floating "Ready" bar covers the rows on a phone.
+- The plans sheet has no visible Close button on iPhone (swipe down works).
+- Landscape on iPhone: to check on a device.
+

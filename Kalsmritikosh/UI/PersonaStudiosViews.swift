@@ -513,5 +513,5 @@ private func studioNext(_ title: String, _ go: @escaping () -> Void) -> some Vie
 }
 
 #if DEBUG
-#Preview("Researcher Studio") { ResearcherStudioView().frame(width: 1040, height: 760) }
+#Preview("Researcher Studio") { ResearcherStudioView().platformFrame(width: 1040, height: 760) }
 #endif

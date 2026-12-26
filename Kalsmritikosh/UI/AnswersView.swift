@@ -340,5 +340,5 @@ private struct AnswerCard: View {
         }
         .padding()
     }
-    .frame(width: 560, height: 520)
+    .platformFrame(width: 560, height: 520)
 }

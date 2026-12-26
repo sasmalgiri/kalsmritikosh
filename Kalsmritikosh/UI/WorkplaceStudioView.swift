@@ -511,7 +511,7 @@ public struct WorkplaceStudioView: View {
 
 #if DEBUG
 #Preview("HR Investigation Studio") {
-    WorkplaceStudioView().frame(width: 1040, height: 760)
+    WorkplaceStudioView().platformFrame(width: 1040, height: 760)
 
 }
 #endif

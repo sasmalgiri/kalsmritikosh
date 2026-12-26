@@ -86,7 +86,7 @@ struct CompanionExportSheet: View {
             }
             .padding(20)
         }
-        .frame(width: 620, height: 640)
+        .platformFrame(width: 620, height: 640)
         .task { await loadCases() }
         .onChange(of: caseID) { _, _ in Task { await loadPreview() } }
         .onChange(of: recipient) { _, _ in Task { await loadPreview() } }

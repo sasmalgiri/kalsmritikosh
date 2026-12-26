@@ -1658,6 +1658,6 @@ struct ScopeReviewSheet: View {
 #Preview("Professional Jobs") {
     PersonaJobsView()
         .environment(AppState())
-        .frame(width: 1040, height: 720)
+        .platformFrame(width: 1040, height: 720)
 }
 #endif

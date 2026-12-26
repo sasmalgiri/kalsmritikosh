@@ -343,7 +343,7 @@ struct CaseMapReportSheet: View {
                     .disabled(reason: d.title.trimmingCharacters(in: .whitespaces).isEmpty ? "Give the report a title." : nil)
             }
         }
-        .padding(16).frame(width: 520)
+        .padding(16).platformFrame(width: 520)
         .onAppear { if amends != nil { d.kind = .amendment } }
     }
 }
@@ -375,7 +375,7 @@ struct CaseMapPointSheet: View {
                     .disabled(reason: statement.trimmingCharacters(in: .whitespaces).isEmpty ? "State the point." : nil)
             }
         }
-        .padding(16).frame(width: 520)
+        .padding(16).platformFrame(width: 520)
     }
 }
 
@@ -401,7 +401,7 @@ struct CaseMapQualificationSheet: View {
                     .disabled(reason: text.trimmingCharacters(in: .whitespaces).isEmpty ? "Write the qualification." : nil)
             }
         }
-        .padding(16).frame(width: 480)
+        .padding(16).platformFrame(width: 480)
     }
 }
 
@@ -425,7 +425,7 @@ struct CaseMapTextSheet: View {
                     .disabled(reason: text.trimmingCharacters(in: .whitespaces).isEmpty ? "Write it first." : nil)
             }
         }
-        .padding(16).frame(width: 480)
+        .padding(16).platformFrame(width: 480)
     }
 }
 
@@ -481,7 +481,7 @@ struct CaseMapActionSheet: View {
                               : a.deliverable.trimmingCharacters(in: .whitespaces).isEmpty ? "Say what result is expected." : nil)
             }
         }
-        .padding(16).frame(width: 560)
+        .padding(16).platformFrame(width: 560)
         .onAppear { if let preselected { serves.insert(preselected) } }
     }
 }
@@ -543,7 +543,7 @@ struct CaseMapResultSheet: View {
                           : (kind != .noResult && examined.isEmpty) ? "Name what was examined (or choose “No result”)." : nil)
             }
         }
-        .padding(16).frame(width: 560)
+        .padding(16).platformFrame(width: 560)
     }
 }
 
@@ -565,7 +565,7 @@ struct CaseMapOutcomeSheet: View {
                 Button("Record outcome") { save(outcome, note.isEmpty ? nil : note); close() }.keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16).frame(width: 440)
+        .padding(16).platformFrame(width: 440)
     }
 }
 

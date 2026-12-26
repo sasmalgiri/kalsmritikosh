@@ -83,7 +83,7 @@ struct JobRunnerView: View {
             Divider()
             footer
         }
-        .frame(width: 640, height: 520)
+        .platformFrame(width: 640, height: 520)
         .onAppear {
             // Resume where the user left off (clamped — the matrix may change).
             if let saved = JobRunnerProgress.savedStep(jobID: doc.jobID) {

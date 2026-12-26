@@ -69,7 +69,7 @@ struct AlertsView: View {
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
-        .frame(width: 620)
+        .platformFrame(width: 620)
         .task { await load() }
     }
 
