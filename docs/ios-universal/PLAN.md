@@ -1,0 +1,48 @@
+# One universal app — Investigations Made Easy on iPhone, iPad and Mac
+
+Owner decisions 2026-12-26 ("make both same"):
+
+1. **The Mac app itself runs on iPhone and iPad.** It is one target, `Kalsmritikosh`, with the bundle
+   `ecosanskritiinnovation.Kalsmritikosh`.
+   - Same code, same features and same subscriptions (universal purchase).
+   - One App Store record, "Investigations Made Easy", with an iOS platform added.
+   - The separate iPhone/iPad app (`KalsmritikoshViewer`, "Investigations Made Easy Field") is not submitted. It stays in
+     the repository as code to borrow from (its capture, scanning and touch 3D map).
+2. **Mac 3.0 (build 2) ships now** from `investigations-next`. The iPhone/iPad version follows as an update of the same app.
+   This work happens on branch `ios-universal` and joins the release only when verified.
+3. **AI on iPhone/iPad goes direct, with the same rules.**
+   - There is no helper extension on iOS, so the app calls the same two hosts (the publisher's relay and
+     `api.anthropic.com`) directly.
+   - The calls stay inside `Routing/Providers`, behind the same PrivacyGate, permission sheet and host allowlist.
+   - The iOS privacy label declares the same AI data as the Mac.
+
+## Starting point (measured 2026-12-26)
+
+- **Build settings already allow iOS.** The target lists `SUPPORTED_PLATFORMS = iphoneos iphonesimulator macosx`, device
+  family iPhone and iPad.
+- **The first iOS simulator build** stopped on the app icon (no iOS size). It is fixed by adding the same 1024 px icon the
+  iPhone app uses.
+- **Mac-only code:**
+  - 36 files `import AppKit` without a platform check.
+  - `NSSavePanel` is used in 29 files, `NSPasteboard` in 24, `NSOpenPanel` in 19, `NSWorkspace` in 18, and
+    `NSViewRepresentable` in 5.
+  - There is one menu-bar extra, and AppleScript commands.
+- **Entry point:** one `@main` (`KalsmritikoshApp.swift`) with an `NSApplicationDelegateAdaptor` and Mac menus. There is no
+  iOS scene.
+- **Network:** only through the Mac helper extension (`NetworkHelperClient`, ExtensionKit, macOS 26).
+- **Platform-neutral:** Brain, Experts, Retrieval, Storage and Knowledge have no platform checks.
+
+## Phases
+
+| # | Phase | Done when |
+|---|---|---|
+| P1 | **Compiles for iOS.** Platform checks around AppKit. Small cross-platform helpers for the four Mac-only services: open a file or folder, save or export a file, copy to the clipboard, open a file or link. They use SwiftUI's `fileImporter`/`fileExporter`/`ShareLink` and UIKit on iOS, unchanged AppKit on the Mac. iOS entitlements per SDK (App Group id `group.…`). | The main target builds for the iOS simulator and for devices, and the Mac build and its tests are unchanged |
+| P2 | **Runs on iPhone and iPad.** iOS scene and app delegate. The same `RootView` with the sidebar on iPad and tabs or a stack on iPhone. Menu commands reachable as toolbar items. The first-launch agreement. | The app launches on the simulator, agreement → sample case → Ask (search results) |
+| P3 | **Reads documents on iOS.** Choose files or folders (Files and iCloud Drive) with saved access. Re-scan instead of folder watching. Camera scan and recordings borrowed from the iPhone app. | The acceptance case's documents are read on the simulator and cited in Ask |
+| P4 | **AI on iOS.** A direct HTTPS path inside `Routing/Providers` to the relay and `api.anthropic.com` only (host allowlist), behind the PrivacyGate and the once-per-case permission sheet. | An AI answer through the relay on the simulator (sandbox plan), every claim checked as on the Mac |
+| P5 | **Purchases on iOS.** The same StoreKit products in one subscription group; universal purchase (same bundle ID); restore on another device. | The plan journeys pass on iOS in StoreKit testing |
+| P6 | **Every screen on iPhone and iPad.** Each Mac screen reachable and usable at phone and tablet sizes. Placeholders for Mac-only parts (AppleScript, Services, menu bar) clearly marked as Mac-only. | A GUI walk on iPhone and iPad simulators over the same steps as the Mac acceptance walk |
+| P7 | **Release.** iOS tests in CI, screenshots, listing (one record, iOS platform), privacy label for iOS, the website's requirements, new candidate. | Release check on the new candidate; owner uploads |
+
+Each phase is committed separately on `ios-universal`. The Mac's behaviour must not change: every Mac test batch and the
+Mac acceptance walk are rerun before the branch joins a release.
