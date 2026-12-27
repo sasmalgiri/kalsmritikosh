@@ -1794,6 +1794,7 @@ private struct SidebarRow: View {
                     .frame(width: 26, height: 26)
                     .background(iconChip)
                     .symbolEffect(.bounce, value: isSelected)
+                    .accessibilityHidden(true)   // decorative: the row's name is read; VoiceOver read "Grid View", "Inbox"
                 Text(label)
                     .font(.callout.weight(isSelected ? .semibold : .regular))
                     .foregroundStyle(isSelected ? .primary : .secondary)
@@ -1877,7 +1878,9 @@ private struct CommandPaletteView: View {
                     .font(.title3)
                     .focused($fieldFocused)
                     .onSubmit(runHighlighted)
-                keycap("esc")
+                #if os(macOS)
+                keycap("esc")   // keyboard hints: the Mac's
+                #endif
             }
             .padding(14)
             Divider()
@@ -1949,7 +1952,9 @@ private struct CommandPaletteView: View {
                     Text(entry.subtitle).font(.caption2).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
+                #if os(macOS)
                 if index == highlighted { keycap("return") }
+                #endif
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 7)

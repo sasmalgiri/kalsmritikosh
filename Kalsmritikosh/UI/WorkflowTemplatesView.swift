@@ -167,7 +167,7 @@ struct WorkflowTemplatesView: View {
             if let left = WorkflowLeftOut.sentence(shown.leftOut) { Text(left).font(.caption).foregroundStyle(.secondary) }
             bodyView(shown.body)
         } else {
-            CaseToolStateView(state: .empty(what: String(localized: "Choose a template on the left.", bundle: L10n.bundle), next: String(localized: "Your templates are first; the built-in ones follow.", bundle: L10n.bundle)))
+            CaseToolStateView(state: .empty(what: (PlatformDevice.isPhone ? String(localized: "Choose a template above.", bundle: L10n.bundle) : String(localized: "Choose a template on the left.", bundle: L10n.bundle)), next: String(localized: "Your templates are first; the built-in ones follow.", bundle: L10n.bundle)))
         }
     }
 

@@ -96,6 +96,7 @@ public struct HomeView: View {
             HStack(spacing: 6) {
                 Image(systemName: "sparkles.rectangle.stack")
                     .font(.caption).foregroundStyle(Theme.brand)
+                    .accessibilityHidden(true)   // decorative
                 Text("Questions from your archive")
                     .font(.subheadline.weight(.semibold))
             }
@@ -109,6 +110,7 @@ public struct HomeView: View {
                     HStack(spacing: 8) {
                         Image(systemName: "arrow.turn.down.right")
                             .font(.caption2).foregroundStyle(Theme.brand)
+                            .accessibilityHidden(true)   // decorative
                         Text(s.text).font(.callout).foregroundStyle(.primary)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
@@ -135,9 +137,11 @@ public struct HomeView: View {
                         .foregroundStyle(.white)
                         .frame(width: 34, height: 34)
                         .background(Theme.brandGradient(), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .accessibilityHidden(true)   // decorative: the card's title is read
                     Spacer(minLength: 0)
                     Image(systemName: "arrow.forward.circle.fill")
                         .foregroundStyle(Theme.brand.opacity(0.5))
+                        .accessibilityHidden(true)
                 }
                 Text(w.title).font(.headline).multilineTextAlignment(.leading)
                 Text(w.subtitle).font(.caption).foregroundStyle(.secondary)
@@ -170,6 +174,7 @@ public struct HomeView: View {
                     .foregroundStyle(.white)
                     .frame(width: 44, height: 44)
                     .background(Theme.brandGradient(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .accessibilityHidden(true)   // decorative
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Investigations Made Easy")
                         .font(Theme.display(26, .bold))
