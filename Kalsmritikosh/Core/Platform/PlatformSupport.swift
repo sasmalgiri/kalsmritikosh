@@ -84,6 +84,25 @@ struct PlatformPanes<Content: View>: View {
     }
 }
 
+/// A row of buttons: exactly `HStack(spacing:)` on the Mac and iPad; on iPhone one under the other — five backup buttons
+/// in one row were squeezed to 60 pt columns, a few letters a line (2026-12-27).
+struct PlatformButtonRow<Content: View>: View {
+    var spacing: CGFloat? = nil
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        #if os(macOS)
+        HStack(spacing: spacing) { content() }
+        #else
+        if PlatformDevice.isPhone {
+            VStack(alignment: .leading, spacing: 10) { content() }
+        } else {
+            HStack(spacing: spacing) { content() }
+        }
+        #endif
+    }
+}
+
 extension View {
     /// A row of small labelled buttons: unchanged on the Mac and iPad; on iPhone icons only (their names stay for
     /// VoiceOver) — with their words a search result's actions wrapped to four lines (2026-12-27).

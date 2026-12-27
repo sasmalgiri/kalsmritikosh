@@ -15,6 +15,13 @@ import SQLCipher
 import os
 
 public nonisolated enum PracticeRestore {
+    /// The note when nothing was backed up yet: "this Mac" on the Mac (as before), "this device" on iPhone/iPad.
+    #if os(macOS)
+    static let noBackupYet = "this Mac has made no backup yet"
+    #else
+    static let noBackupYet = "this device has made no backup yet"
+    #endif
+
 
     public struct Result: Codable, Equatable, Sendable, Identifiable {
         public var id = UUID()
@@ -81,7 +88,7 @@ public nonisolated enum PracticeRestore {
         defer { keep(r, besideLedgerAt: ledgerURL) }
         let entry: BackupLog.Entry
         do {
-            guard let e = try latestBackup(besideLedgerAt: ledgerURL) else { r.problem = "this Mac has made no backup yet"; return r }
+            guard let e = try latestBackup(besideLedgerAt: ledgerURL) else { r.problem = Self.noBackupYet; return r }
             entry = e
         } catch {
             r.problem = "the list of backups could not be read (\(error.localizedDescription))"

@@ -1382,6 +1382,8 @@ public struct SettingsView: View {
             // E-mail and attachments (2026-12-21): the S/MIME keys encrypted e-mail is opened with, and their import.
             SMIMEKeysSection()
             Divider().padding(.vertical, 4)
+            // Mac-only sources: both read a file from the Mac's own Library (Messages, a browser profile).
+            #if os(macOS)
             Toggle("iMessage (chat.db)", isOn: Binding(
                 get: { FeatureFlags.shared.iMessageLoaderEnabled },
                 set: { FeatureFlags.shared.iMessageLoaderEnabled = $0 }
@@ -1398,6 +1400,7 @@ public struct SettingsView: View {
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Divider().padding(.vertical, 4)
+            #endif
             Toggle("Chat exports (WhatsApp, Signal, Slack TXT)", isOn: Binding(
                 get: { FeatureFlags.shared.chatExportLoaderEnabled },
                 set: { FeatureFlags.shared.chatExportLoaderEnabled = $0 }
@@ -1852,7 +1855,7 @@ public struct SettingsView: View {
             Text("Save a copy of everything the app has read and recorded (your library) to a folder you choose — e.g. an external drive. Your original documents stay where they are. A manifest records each file's size and SHA-256, so a restore can be verified and an incomplete backup is refused.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 12) {
+            PlatformButtonRow(spacing: 12) {
                 Button {
                     backUpNow()
                 } label: {
@@ -1882,7 +1885,12 @@ public struct SettingsView: View {
                 }
                 .disabled(backingUp)
                 .help("Replace this library with a verified backup. The app quits and restores it when it opens again; the current library is kept in a “Before restore” folder.")
-                MoveToNewMacButton()
+                #if os(macOS)
+                MoveToNewMacButton()   // a guide to the Mac's own migration
+                #endif
+                // The snapshot for the iPhone/iPad viewer is made on the Mac; the universal app on iPhone/iPad opens the
+                // library itself (in a narrow column its two buttons were squeezed to 32 pt, 2026-12-27).
+                #if os(macOS)
                 // W4-6 — signed read-only snapshot for the iPhone/iPad viewer (shown to everyone since 2026-11-15). iOS gap C03:
                 // the export sheet asks first what travels — one case for a recipient, or the whole library for your own devices.
                 HStack {
@@ -1905,6 +1913,7 @@ public struct SettingsView: View {
                         Label("Check a snapshot…", systemImage: "checkmark.shield")
                     }
                 }
+                #endif
                 if let s = backupStatus {
                     Text(s).font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -2297,7 +2306,9 @@ public struct SettingsView: View {
             backupSubsection
             Divider().padding(.vertical, 4)
             if ProductModuleFlags.isEnabled(.ledgerRelocation) || appState.ledgerLocationNotice != nil {
-                LedgerRelocationSection()
+                #if os(macOS)
+                LedgerRelocationSection()   // another disk: a Mac's
+                #endif
                 Divider().padding(.vertical, 4)
             }
             ledgerCleanupSubsection
