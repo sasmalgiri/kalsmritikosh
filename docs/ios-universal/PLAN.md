@@ -177,15 +177,36 @@ docs/localization/COVERAGE.md is refreshed; the guards pass.
   Files app shows under On My iPhone/iPad ▸ Investigations Made Easy ▸ Exports. A suggested name never overwrites (a
   number is added). The Mac's save panel is unchanged (`NSSavePanel.makeForSaving()`). iOS keys: UIFileSharingEnabled,
   LSSupportsOpeningDocumentsInPlace.
-- **Ask on a phone.** Return sends (a multi-line field turns Return into a new line on iOS), "Done" above the keyboard
-  puts it away, and a swipe down the answers dismisses it.
-- **Area headers** (Evidence, Outputs, Search and the merged screens) stack the title and their choices on an iPhone
-  (`AreaHeaderRow`); one row on the Mac and iPad as before.
+- **Ask on a phone.** Return sends (a multi-line field turns Return into a new line on iOS); a keyboard button in the
+  composer puts the keyboard away (the keyboard bar's floating "Done" covered Send); a swipe down the answers dismisses it.
+  While the keyboard is up on iPhone the sample banner, the header search and the plans strip step aside.
+- **Area headers** (Evidence, Outputs, Search and the merged screens) wrap on iPhone/iPad (`AreaHeaderRow`, no sideways
+  scroll view); section pickers are menus on iPhone (`areaSectionPickerStyle`). One row on the Mac as before.
+- **Freeze in the sample library (2026-12-27).** Search, Evidence, Cases and Outputs froze on iPhone: the sample banner
+  stacked above the collapsed split view made its push re-adjust insets without end. The banner and the plans strip are
+  now insets inside each column (`SampleBannerInColumn`, `PurchaseStripInColumn`), each with one view identity (a branch
+  around the content rebuilt the screen and Ask took the focus back).
+- **Dead taps (2026-12-27).** `AuroraBackdrop`'s blobs spill far past the view they sit behind and took the taps of the
+  header above (Outputs' "Export…", "Open Cases"): the backdrop never takes a tap now (all platforms) and is clipped on
+  iOS; each area's screen is clipped on iOS (`areaContentClipped`: a scroll view's top edge effect drew over the header).
+  The navigation title is inline on iOS.
+- **Smaller fixes.** Cases header and Evidence ▸ Sources header in rows on iPhone; New case sheet fits; Workspaces and
+  workflow templates put the list above the detail on iPhone (`PlatformPanes`); a search with no match says so (all
+  platforms); result actions are 36 pt icons on iPhone (`phoneIconOnlyLabels`); the Sources folder row shows
+  "…/parent/folder" on iOS; one Done in the Export sheet (all platforms: the Outputs wrapper added a second); a refused
+  action in the sample shows its reason in an alert with "Back to my archive" (all platforms: it went only to the plans
+  screen, so the paperclip seemed dead); the export receipt note says "when the system allows it" on iOS.
+- **Verified on the iPhone 18 Pro simulator (2026-12-27):** no freeze; Back on every screen; Ask Return/keyboard button;
+  Export ▸ Timeline CSV saved and listed in Files ▸ On My iPhone ▸ Investigations Made Easy ▸ Exports with its receipt;
+  Open Cases; New case sheet; Tag and chronology sheets; sample refusal alert.
 
 Still open in P6:
 - Open panels other than "Add documents…" and the folder pickers (restore, imports in Settings, key files): an iOS file
   picker each.
 - Mac alerts (the stand-in never confirms): SwiftUI alerts on iOS.
-- Evidence ▸ Sources folder list squeezed; Cases "Projects" button off the edge; Settings title shown twice; the
-  sidebar's "Ready" bar over the rows.
-
+- The Settings title shows twice on iOS (inline in the bar and as the screen's heading — iOS convention, kept).
+- The sidebar's "Ready" card covers the last row until the sidebar is scrolled.
+- Decorative images that VoiceOver reads by symbol name (sidebar, Home, Help, tutorial) — Mac too.
+- Search snippets show raw Markdown (`**…**`) — Mac too. Home's feature grid is cramped on iPhone. The first tap on the
+  header search field sometimes misses.
+- iPad walk of the same steps.

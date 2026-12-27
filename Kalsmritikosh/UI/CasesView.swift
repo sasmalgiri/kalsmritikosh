@@ -102,37 +102,80 @@ public struct CasesView: View {
             .filter { search.isEmpty || $0.title.localizedCaseInsensitiveContains(search) || ($0.owner ?? "").localizedCaseInsensitiveContains(search) }
     }
 
-    private var list: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(words.casesTitle).font(.title2.bold())
-                    Text(words.casesLead)
-                        .font(.callout).foregroundStyle(.secondary)
+    /// The list's header: one row on the Mac and iPad; on iPhone the title, then the filter and New, then the rest
+    /// (in one row it was 512 pt wide on a 402 pt screen and cut at both edges, 2026-12-27).
+    @ViewBuilder
+    private var casesHeader: some View {
+        if PlatformDevice.isPhone {
+            VStack(alignment: .leading, spacing: 10) {
+                casesTitleBlock
+                HStack(spacing: 10) {
+                    TextField("Filter", text: $search).textFieldStyle(.roundedBorder)
+                    newCaseButton
                 }
+                HStack(spacing: 12) {
+                    showClosedToggle
+                    Spacer(minLength: 0)
+                    projectsMenu
+                    contributeButton
+                }
+            }
+        } else {
+            HStack(spacing: 12) {
+                casesTitleBlock
                 Spacer()
                 TextField("Filter", text: $search).textFieldStyle(.roundedBorder).frame(width: 180)
-                Toggle("Show closed", isOn: $showClosed).toggleStyle(.platformCheckbox)
-                // Navigation merge (scope §3): projects that group several cases, and the caseload triage,
-                // stay one step away from the case list — out of the beginner's path, not removed.
-                Menu {
-                    Button("Projects and workspaces") { SurfaceOpener.open(.workspaces) }
-                    Button("Caseload triage") { SurfaceOpener.open(.caseload) }
-                    Button("Start page") { SurfaceOpener.open(.home) }
-                } label: { Label("Projects", systemImage: "folder") }
-                    .menuStyle(.borderlessButton)
-                    .fixedSize()
-                    .help("Projects (workspaces) group several cases; Caseload triages every matter. Neither is needed to start a case.")
-                // GUI walk 2026-11-18: the full label was cut off in the header; the help says what it is.
-                Button("Contribute…") { contributing = true }
-                    .caseMapControlHelp("Contribute to a team folder…")
-                    .sheet(isPresented: $contributing) { TeamContributeSheet(close: { contributing = false }) }
-                    .accessibilityIdentifier("cases.contribute")
-                Button { showNew = true } label: { Label(words.newLabel, systemImage: "plus") }
-                    .buttonStyle(.borderedProminent)
-                    .caseMapControlHelp("New case…")
-                    .accessibilityIdentifier("cases.newCase")
+                showClosedToggle
+                projectsMenu
+                contributeButton
+                newCaseButton
             }
+        }
+    }
+
+    private var casesTitleBlock: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(words.casesTitle).font(.title2.bold())
+            Text(words.casesLead)
+                .font(.callout).foregroundStyle(.secondary)
+        }
+    }
+
+    private var showClosedToggle: some View {
+        Toggle("Show closed", isOn: $showClosed).toggleStyle(.platformCheckbox)
+    }
+
+    /// Navigation merge (scope §3): projects that group several cases, and the caseload triage,
+    /// stay one step away from the case list — out of the beginner's path, not removed.
+    private var projectsMenu: some View {
+        Menu {
+            Button("Projects and workspaces") { SurfaceOpener.open(.workspaces) }
+            Button("Caseload triage") { SurfaceOpener.open(.caseload) }
+            Button("Start page") { SurfaceOpener.open(.home) }
+        } label: { Label("Projects", systemImage: "folder") }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .help("Projects (workspaces) group several cases; Caseload triages every matter. Neither is needed to start a case.")
+    }
+
+    /// GUI walk 2026-11-18: the full label was cut off in the header; the help says what it is.
+    private var contributeButton: some View {
+        Button("Contribute…") { contributing = true }
+            .caseMapControlHelp("Contribute to a team folder…")
+            .sheet(isPresented: $contributing) { TeamContributeSheet(close: { contributing = false }) }
+            .accessibilityIdentifier("cases.contribute")
+    }
+
+    private var newCaseButton: some View {
+        Button { showNew = true } label: { Label(words.newLabel, systemImage: "plus") }
+            .buttonStyle(.borderedProminent)
+            .caseMapControlHelp("New case…")
+            .accessibilityIdentifier("cases.newCase")
+    }
+
+    private var list: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            casesHeader
             .padding(20)
             summary.padding(.horizontal, 20).padding(.bottom, 8)
             Divider()
@@ -439,7 +482,7 @@ struct NewCaseSheet: View {
             }
             .padding(20)
         }
-        .frame(width: 560, height: profession == nil ? 760 : 600)
+        .platformFrame(width: 560, height: profession == nil ? 760 : 600)
         .task {
             workspaces = (try? await appState.workspaces?.all(includeArchived: false)) ?? []
             if profession != nil { workspaceID = workspaces.first?.id }

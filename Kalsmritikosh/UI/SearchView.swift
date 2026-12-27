@@ -30,6 +30,9 @@ public struct SearchView: View {
     @State private var query: String = ""
     @State private var hits: [Chunk] = []
     @State private var searching = false
+    /// The last search found nothing: said on the empty screen, which otherwise looked as if the search never ran
+    /// (an example that names no one in these documents, 2026-12-27).
+    @State private var noMatchQuery: String?
     // W1-1 / W1-2
     @State private var compiledSearch: CompiledSearch?
     @State private var coverage: SearchCoverage?
@@ -67,7 +70,13 @@ public struct SearchView: View {
             if batchMode {
                 batchPanel
             } else if hits.isEmpty {
+                #if os(macOS)
                 emptyState
+                #else
+                // iPhone/iPad: taller than a phone with the no-match line, and the overflow pushed the area's header up
+                // under the header search field (2026-12-27).
+                ScrollView { emptyState.frame(maxWidth: .infinity) }
+                #endif
             } else {
                 resultsList
             }
@@ -222,6 +231,16 @@ public struct SearchView: View {
             }
             Text("Search all your \(EvidenceWords.for(persona).items)")
                 .font(Theme.display(24, .bold))
+            if let q = noMatchQuery?.trimmingCharacters(in: CharacterSet(charactersIn: "\"“”")) {
+                Label(String(localized: "Nothing in your documents matches “\(q)”. Try other words or a shorter search.", bundle: L10n.bundle),
+                      systemImage: "magnifyingglass")
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(.orange)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 460)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("search.noMatch")
+            }
             Text([PersonaEveryday.searchHint(persona), boxHint].joined(separator: " "))
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -308,6 +327,7 @@ public struct SearchView: View {
                 Image(systemName: "doc.text")
                     .imageScale(.small)
                     .foregroundStyle(Theme.brand)
+                    .accessibilityHidden(true)   // decorative: VoiceOver read "Plain Text Document"
                 Text("Document \(chunk.objectID.uuidString.prefix(8)) · passage #\(chunk.ordinal)")
                     .font(.caption2.monospaced())
                     .foregroundStyle(.secondary)
@@ -360,6 +380,7 @@ public struct SearchView: View {
                     .help("Exclude this passage from search and answers (reversible, recorded in the Audit trail)")
                 }
             }
+            .phoneIconOnlyLabels()
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -401,6 +422,7 @@ public struct SearchView: View {
             let coverage = await appState.searchCoverage(for: compiled)
             await MainActor.run {
                 self.hits = filtered
+                self.noMatchQuery = filtered.isEmpty ? q : nil
                 self.compiledSearch = compiled
                 self.coverage = coverage
                 self.searching = false

@@ -49,7 +49,7 @@ struct WorkflowTemplatesView: View {
             }
             .padding(12)
             Divider()
-            HStack(spacing: 0) {
+            PlatformPanes {
                 List(selection: $selected) {
                     Section("Your templates") {
                         if templates.isEmpty {
@@ -71,7 +71,7 @@ struct WorkflowTemplatesView: View {
                         }
                     }
                 }
-                .frame(width: 260)
+                .platformPaneWidth(260)
                 .accessibilityIdentifier("templates.list")
                 Divider()
                 ScrollView {

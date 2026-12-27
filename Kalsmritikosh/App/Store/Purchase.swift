@@ -787,6 +787,10 @@ final class PurchaseCenter {
     var message: String?
     /// Set by a paid action that was refused: the paywall opens over the current screen.
     var paywallRequested: String?
+    /// Set by an action the sample refuses (adding the person's own documents): said on screen at once, with the way
+    /// back to their archive. Before (2026-12-27) the reason went only to `message`, shown on the plans screen, so the
+    /// paperclip and the import buttons seemed to do nothing in the sample.
+    var sampleRefusal: String?
     /// §6.11 — the person chose Help, Backup & recovery or "Look around first" on the leading subscription
     /// screen: for this launch the window is usable read-only (strip + sheet on paid actions) instead of
     /// blurred, so help, recovery, the sample and reading are really reachable before any purchase.
@@ -835,7 +839,7 @@ final class PurchaseCenter {
     /// A refused paid action: the subscription sheet opens over the current screen, or — for an import in
     /// the sample — the reason is shown instead.
     func noteRefusal(_ r: PaidUse.Refused) {
-        if SampleArchiveMode.isActive { message = r.reason } else { paywallRequested = r.what }
+        if SampleArchiveMode.isActive { message = r.reason; sampleRefusal = r.reason } else { paywallRequested = r.what }
     }
 
     func start() {

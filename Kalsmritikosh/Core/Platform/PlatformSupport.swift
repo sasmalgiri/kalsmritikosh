@@ -66,6 +66,87 @@ enum PlatformImageCodec {
     }
 }
 
+/// A list beside its detail: side by side on the Mac (exactly `HStack(spacing: 0)`) and iPad; on iPhone the list above
+/// the detail — beside a 300 pt list a phone's detail had about 100 pt (Workspaces, 2026-12-27).
+struct PlatformPanes<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        #if os(macOS)
+        HStack(spacing: 0) { content() }
+        #else
+        if PlatformDevice.isPhone {
+            VStack(spacing: 0) { content() }
+        } else {
+            HStack(spacing: 0) { content() }
+        }
+        #endif
+    }
+}
+
+extension View {
+    /// A row of small labelled buttons: unchanged on the Mac and iPad; on iPhone icons only (their names stay for
+    /// VoiceOver) — with their words a search result's actions wrapped to four lines (2026-12-27).
+    @ViewBuilder
+    func phoneIconOnlyLabels() -> some View {
+        #if os(macOS)
+        self
+        #else
+        if PlatformDevice.isPhone { labelStyle(PhoneTapIconLabelStyle()) } else { self }
+        #endif
+    }
+
+    /// The list's width in `PlatformPanes`: fixed on the Mac and iPad; on iPhone the full width and at most `phoneHeight`,
+    /// so the detail keeps the rest of the screen.
+    @ViewBuilder
+    func platformPaneWidth(_ width: CGFloat, phoneHeight: CGFloat = 260) -> some View {
+        #if os(macOS)
+        frame(width: width)
+        #else
+        if PlatformDevice.isPhone {
+            frame(maxWidth: .infinity).frame(height: phoneHeight)
+        } else {
+            frame(width: width)
+        }
+        #endif
+    }
+}
+
+#if !os(macOS)
+/// iPhone: a button's icon alone, at body size in a 36 pt square that takes the tap (a caption icon was 14 pt, 2026-12-27).
+struct PhoneTapIconLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        // The system's icon-only label, so VoiceOver still reads the button's name.
+        Label(configuration)
+            .labelStyle(.iconOnly)
+            .font(.body)
+            .frame(minWidth: 36, minHeight: 36)
+            .contentShape(Rectangle())
+    }
+}
+#endif
+
+/// Whether the on-screen keyboard is up (iPhone/iPad; never on the Mac). An iPhone with the keyboard up has about
+/// 480 pt left, so the app's own rows above a screen (sample banner, header search) step aside while it is up — with
+/// them, Ask's question box was squeezed to 4 pt (2026-12-27).
+@MainActor @Observable
+final class PlatformKeyboard {
+    static let shared = PlatformKeyboard()
+    private(set) var isVisible = false
+
+    private init() {
+        #if !os(macOS)
+        let center = NotificationCenter.default
+        center.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { PlatformKeyboard.shared.isVisible = true }
+        }
+        center.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { PlatformKeyboard.shared.isVisible = false }
+        }
+        #endif
+    }
+}
+
 enum PlatformDevice {
     /// True on an iPhone (fixed for the life of the app — unlike a size class, it never changes during a layout).
     @MainActor static var isPhone: Bool {

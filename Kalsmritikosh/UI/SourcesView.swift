@@ -177,65 +177,85 @@ public struct SourcesView: View {
         return String(localized: "Remove folder?", bundle: L10n.bundle)
     }
 
+    /// One row on the Mac and iPad; on iPhone the title above its buttons (beside them the title had 135 pt and read
+    /// "Eviden…", 2026-12-27).
+    @ViewBuilder
     private var header: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(words.sourcesHeading)
-                    .font(Theme.display(28, .bold))
-                Text(words.sourcesLead)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("\(words.count(fileCount)) added")
+        if PlatformDevice.isPhone {
+            VStack(alignment: .leading, spacing: 10) {
+                headerTitle
+                HStack { headerControls }
+            }
+            .padding()
+        } else {
+            HStack {
+                headerTitle
+                headerControls
+            }
+            .padding()
+        }
+    }
+
+    private var headerTitle: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(words.sourcesHeading)
+                .font(Theme.display(28, .bold))
+            Text(words.sourcesLead)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("\(words.count(fileCount)) added")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            // P3.2 — a background refresh is bringing older records up to
+            // the current rules; say so, and say when it is done.
+            if let pending = appState.ledgerRefreshPending {
+                Label("Refreshing \(pending) records with newer rules…",
+                      systemImage: "arrow.triangle.2.circlepath")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
-                // P3.2 — a background refresh is bringing older records up to
-                // the current rules; say so, and say when it is done.
-                if let pending = appState.ledgerRefreshPending {
-                    Label("Refreshing \(pending) records with newer rules…",
-                          systemImage: "arrow.triangle.2.circlepath")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
-                        .accessibilityLabel("Refreshing \(pending) records with newer rules in the background")
-                }
-            }
-            InfoPopoverButton(
-                title: "Sources — where your documents come from",
-                message: "Add folders here. Investigations Made Easy watches them and reads every supported file where it is, so you can search it and ask about it.",
-                systemImage: "folder.badge.plus",
-                bullets: [
-                    "New files dropped into a watched folder are read automatically",
-                    "“Read all folders” re-scans every folder now",
-                    "This is different from Convert, which is one-shot and saves nothing"
-                ]
-            )
-            Spacer()
-            if ConnectivityMode.current == .online {
-                Button { showOnlineTools = true } label: { Label("Online tools…", systemImage: "globe") }
-                    .help("Exchange rate at a date, sanctions lists, company registry, court records, web capture and recording transcription.")
-                    .accessibilityIdentifier("sources.onlineTools")
-            }
-            Button {
-                Task { await runIngestion() }
-            } label: {
-                if ingesting {
-                    ProgressView().controlSize(.small)
-                } else {
-                    Label("Read all folders", systemImage: "arrow.triangle.2.circlepath")
-                }
-            }
-            .disabled(ingesting || appState.bookmarks.roots.isEmpty)
-            .accessibilityIdentifier("sources.readAll")
-            Button(action: pickFolder) {
-                Label("Add Folder…", systemImage: "plus")
-            }
-            .fileImporter(isPresented: $showFolderPicker,
-                          allowedContentTypes: [.folder],
-                          allowsMultipleSelection: false) { result in
-                if case .success(let urls) = result, let url = urls.first { registerFolder(url) }
+                    .foregroundStyle(.orange)
+                    .accessibilityLabel("Refreshing \(pending) records with newer rules in the background")
             }
         }
-        .padding()
+    }
+
+    @ViewBuilder
+    private var headerControls: some View {
+        InfoPopoverButton(
+            title: "Sources — where your documents come from",
+            message: "Add folders here. Investigations Made Easy watches them and reads every supported file where it is, so you can search it and ask about it.",
+            systemImage: "folder.badge.plus",
+            bullets: [
+                "New files dropped into a watched folder are read automatically",
+                "“Read all folders” re-scans every folder now",
+                "This is different from Convert, which is one-shot and saves nothing"
+            ]
+        )
+        Spacer()
+        if ConnectivityMode.current == .online {
+            Button { showOnlineTools = true } label: { Label("Online tools…", systemImage: "globe") }
+                .help("Exchange rate at a date, sanctions lists, company registry, court records, web capture and recording transcription.")
+                .accessibilityIdentifier("sources.onlineTools")
+        }
+        Button {
+            Task { await runIngestion() }
+        } label: {
+            if ingesting {
+                ProgressView().controlSize(.small)
+            } else {
+                Label("Read all folders", systemImage: "arrow.triangle.2.circlepath")
+            }
+        }
+        .disabled(ingesting || appState.bookmarks.roots.isEmpty)
+        .accessibilityIdentifier("sources.readAll")
+        Button(action: pickFolder) {
+            Label("Add Folder…", systemImage: "plus")
+        }
+        .fileImporter(isPresented: $showFolderPicker,
+                      allowedContentTypes: [.folder],
+                      allowsMultipleSelection: false) { result in
+            if case .success(let urls) = result, let url = urls.first { registerFolder(url) }
+        }
     }
 
     private var rootsSection: some View {
@@ -698,7 +718,13 @@ public struct SourcesView: View {
         do {
             let url = try appState.bookmarks.resolve(root)
             defer { appState.bookmarks.stopAccessing(url) }
+            #if os(macOS)
             return url.path
+            #else
+            // iPhone/iPad: the folder and its parent — the full path is the app's container (a long system path that
+            // says nothing to the person, 2026-12-27).
+            return "…/" + url.deletingLastPathComponent().lastPathComponent + "/" + url.lastPathComponent
+            #endif
         } catch {
             return "<unavailable>"
         }

@@ -395,6 +395,18 @@ public struct AskView: View {
     /// secondary glyph actions, and a filled circular send. Enter sends; Shift+Enter inserts a newline.
     private var input: some View {
         HStack(alignment: .bottom, spacing: 6) {
+            #if !os(macOS)
+            // iPhone/iPad: puts the keyboard away. In the composer — the keyboard bar's floating "Done" covered Send.
+            if inputFocused {
+                Button { inputFocused = false } label: {
+                    Image(systemName: "keyboard.chevron.compact.down").font(.title3)
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(.secondary)
+                .padding(.leading, 10).padding(.bottom, 10)
+                .accessibilityLabel("Hide keyboard")
+            }
+            #endif
             // Persona walk 2026-12-07: the hint is one of the profession's own questions. Still no suggestion grid (P8.3):
             // nothing is asked until the person types.
             TextField(composerHint, text: $question, axis: .vertical)
@@ -408,18 +420,12 @@ public struct AskView: View {
                 .onSubmit(submit)
                 #if !os(macOS)
                 // iPhone and iPad: a multi-line field turns Return into a new line — Return sends instead (as Enter on
-                // the Mac), and "Done" above the keyboard puts it away.
+                // the Mac), and the keyboard button beside the field puts it away.
                 .submitLabel(.send)
                 .onChange(of: question) { _, new in
                     if new.hasSuffix("\n") {
                         question = String(new.dropLast())
                         submit()
-                    }
-                }
-                .toolbar {
-                    ToolbarItemGroup(placement: .keyboard) {
-                        Spacer()
-                        Button("Done") { inputFocused = false }
                     }
                 }
                 #endif

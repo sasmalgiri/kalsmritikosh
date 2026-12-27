@@ -76312,6 +76312,24 @@
             "value" : "Für jeden Export wird ein signierter Beleg (.receipt.json) aufbewahrt, ein Eintrag pro Zeile, damit jeder prüfen kann, dass die Datei nicht verändert wurde – neben der Datei, wenn macOS das zulässt, sonst im Ordner „Exportbelege“ der App."
           }
         },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A signed receipt (.receipt.json) is kept for every export, one entry per row, so anyone can check the file was not changed — beside the file when macOS allows it, otherwise in the app's Export receipts folder."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A signed receipt (.receipt.json) is kept for every export, one entry per row, so anyone can check the file was not changed — beside the file when the system allows it, otherwise in the app's Export receipts folder."
+                }
+              }
+            }
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",

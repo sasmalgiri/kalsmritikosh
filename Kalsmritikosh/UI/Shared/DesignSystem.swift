@@ -129,7 +129,15 @@ public struct AuroraBackdrop: View {
             blob(AppTheme.primaryDeep, size: 420)
                 .offset(x: drift ? 60 : 110, y: drift ? 200 : 240)
         }
+        #if !os(macOS)
+        // iPhone/iPad: the blobs reach far past this view (520 pt, offset 180 pt) and were drawn over the header above
+        // the screen it sits behind (2026-12-27).
+        .clipped()
+        #endif
         .ignoresSafeArea()
+        // A backdrop: never takes a tap. Its blobs took the taps of the controls they spilled over (Outputs' "Export…"
+        // and "Open Cases" did nothing on iPhone, 2026-12-27).
+        .allowsHitTesting(false)
         .onAppear {
             guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 14).repeatForever(autoreverses: true)) {

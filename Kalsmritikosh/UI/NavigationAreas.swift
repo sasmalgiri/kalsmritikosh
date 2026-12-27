@@ -127,6 +127,11 @@ struct CaseContextBar: View {
             }
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
+        #if !os(macOS)
+        // iPhone/iPad: the whole height its wrapped lines need — the screen below was laid from a shorter bar and cut
+        // its last line (2026-12-27).
+        .fixedSize(horizontal: false, vertical: true)
+        #endif
         .background(Theme.brand.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("nav.context")
@@ -164,9 +169,8 @@ struct EvidenceAreaView: View {
                     Picker("Section", selection: Binding(get: { current }, set: { new in guard new != current else { return }; pick(new) })) {   // only a real change (iOS writes back)
                         ForEach(EvidenceSection.allCases) { Text($0.title).tag($0) }
                     }
-                    .pickerStyle(.segmented)
+                    .areaSectionPickerStyle()
                     .labelsHidden()
-                    .fixedSize()
                     .accessibilityIdentifier("nav.evidence.section")
                 }
                 CaseContextBar(area: .evidence, model: context, onNavigate: onNavigate,
@@ -183,6 +187,7 @@ struct EvidenceAreaView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .areaContentClipped()
         }
         .task(id: activeRaw) { await context.load(appState, raw: activeRaw) }
         .onAppear { if let section { lastSection = section.rawValue } }
@@ -219,9 +224,8 @@ struct OutputsAreaView: View {
                     Picker("Section", selection: Binding(get: { current }, set: { new in guard new != current else { return }; pick(new) })) {   // only a real change (iOS writes back)
                         ForEach(OutputsSection.allCases) { Text($0.title).tag($0) }
                     }
-                    .pickerStyle(.segmented)
+                    .areaSectionPickerStyle()
                     .labelsHidden()
-                    .fixedSize()
                     .accessibilityIdentifier("nav.outputs.section")
                 }
                 // GUI walk 2026-12-08: on its own row — beside the title and the four tabs it was cut to "…or docu…".
@@ -242,15 +246,14 @@ struct OutputsAreaView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .areaContentClipped()
         }
         .task(id: activeRaw) { await context.load(appState, raw: activeRaw) }
         .onAppear { if let section { lastSection = section.rawValue } }
         .sheet(isPresented: $showExports) {
-            VStack(spacing: 0) {
-                ExportCenterView()
-                HStack { Spacer(); Button("Done") { showExports = false }.keyboardShortcut(.cancelAction) }.padding(10)
-            }
-            .environment(appState)
+            // The Export Center has its own Done (a second one here showed two, 2026-12-27).
+            ExportCenterView()
+                .environment(appState)
         }
     }
 
@@ -312,6 +315,7 @@ struct SearchAreaView: View {
             .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 10)
             Divider()
             content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .areaContentClipped()
         }
         .task(id: activeRaw) {
             let id = ActiveCaseContext.caseID(raw: activeRaw)
@@ -533,9 +537,8 @@ struct MergedScreenView: View {
                     Picker("Part", selection: Binding(get: { part }, set: { new in guard new != part else { return }; onNavigate(new) })) {   // only a real change (iOS writes back)
                         ForEach(screen.parts) { Text(MergedScreen.partTitle($0)).tag($0) }
                     }
-                    .pickerStyle(.segmented)
+                    .areaSectionPickerStyle()
                     .labelsHidden()
-                    .fixedSize()
                     .accessibilityLabel("Part of \(title)")
                     .accessibilityIdentifier("nav.merged.\(screen.rawValue).part")
                 }
@@ -545,6 +548,7 @@ struct MergedScreenView: View {
             .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 10)
             Divider()
             content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .areaContentClipped()
         }
         // GUI walk 2026-12-09: `.contain` keeps the parts' own identifiers (the picker's nav.merged.<screen>.part was
         // overwritten by this container's identifier, so a walk could not find it).
@@ -765,8 +769,41 @@ struct AreaHeaderRow<Content: View>: View {
         #if os(macOS)
         HStack(spacing: 12) { content() }
         #else
-        ScrollView(.horizontal, showsIndicators: false) {
+        // iPhone/iPad: the row when it fits, else its parts one under the other (2026-12-27). Not a sideways scroll view:
+        // it took more height than its row and the taps below it (Outputs' "Export…" never answered), and it hid
+        // picker choices off screen.
+        ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) { content() }
+            VStack(alignment: .leading, spacing: 8) { content() }
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        #endif
+    }
+}
+
+extension View {
+    /// An area's screen below its header: on iPhone/iPad clipped to its own frame — a scroll view's top edge effect
+    /// (iOS 26) drew a frosted band over the header's last line and took its taps (2026-12-27). Unchanged on the Mac.
+    @ViewBuilder
+    func areaContentClipped() -> some View {
+        #if os(macOS)
+        self
+        #else
+        clipped()
+        #endif
+    }
+
+    /// An area's section picker: segmented on the Mac and iPad; on iPhone a menu, since four or five segments are wider
+    /// than the screen (Evidence 508 pt, Outputs 484 pt on a 402 pt iPhone).
+    @ViewBuilder
+    func areaSectionPickerStyle() -> some View {
+        #if os(macOS)
+        pickerStyle(.segmented).fixedSize()
+        #else
+        if PlatformDevice.isPhone {
+            pickerStyle(.menu).fixedSize()
+        } else {
+            pickerStyle(.segmented).fixedSize()
         }
         #endif
     }

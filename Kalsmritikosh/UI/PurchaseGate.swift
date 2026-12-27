@@ -34,9 +34,13 @@ struct PurchaseGate: ViewModifier {
         ZStack {
             // UI run i, I-3: as a safe-area inset the strip covered the Ask composer on surfaces pinned to
             // the viewport; as a layout row below the content it takes its own space.
+            // iPhone/iPad: the strip is inside each split-view column (PurchaseStripInColumn) — a row stacked below the
+            // collapsed split view was drawn over the sidebar's last rows (2026-12-27).
             VStack(spacing: 0) {
                 content
-                statusStrip
+                #if os(macOS)
+                PurchaseStatusStrip()
+                #endif
             }
                 .blur(radius: gatesWholeWindow ? 20 : 0)
                 .allowsHitTesting(!gatesWholeWindow)
@@ -59,6 +63,12 @@ struct PurchaseGate: ViewModifier {
             PurchaseScreen(store: store, presentedAsSheet: true)
                 .platformFrame(minWidth: 560, minHeight: 520)
         }
+        .alert("Sample archive", isPresented: Binding(get: { store.sampleRefusal != nil }, set: { if !$0 { store.sampleRefusal = nil } })) {
+            Button("Back to my archive") { SampleArchiveMode.exit() }
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(store.sampleRefusal ?? "")
+        }
         .task { store.start() }
     }
 
@@ -67,48 +77,9 @@ struct PurchaseGate: ViewModifier {
     /// nothing paid stands).
     /// Pay as you go (2026-11-15): someone who bought credit packs without a subscription keeps the window (read-only
     /// for everything packs do not cover) instead of the leading screen.
-    #if os(macOS)
-    private let compactStrip = false
-    #else
-    /// iPhone: the strip keeps to two short lines (the full sentence is in the plans sheet). By device, never by size
-    /// class (see SampleArchiveBanner).
-    private var compactStrip: Bool { PlatformDevice.isPhone }
-    #endif
-
     private var gatesWholeWindow: Bool {
         store.entitlement.leadsWithSubscriptionScreen && !SampleArchiveMode.isActive && !store.gateDismissedThisLaunch
             && store.payAsYouGoSignedTransaction == nil
-    }
-
-    @ViewBuilder private var statusStrip: some View {
-        if SampleArchiveMode.isActive && !store.entitlement.allowsPaidUse {
-            // §6.3 — the sample is free to work on; subscribing is for the person's own documents.
-            strip(icon: "graduationcap", text: String(localized: "Sample case: everything here can be tried without a subscription. Subscribe to work on your own documents.", bundle: L10n.bundle),
-                  action: String(localized: "See plans", bundle: L10n.bundle)) { store.paywallRequested = "work on your own documents" }
-        } else {
-            entitlementStrip
-        }
-    }
-
-    @ViewBuilder private var entitlementStrip: some View {
-        switch store.entitlement {
-        case .introductoryTrial(_, _, let willRenew):
-            strip(icon: "clock", text: Self.trialLine(days: store.entitlement.daysLeft() ?? 1, willRenew: willRenew),
-                  action: String(localized: "Manage subscription", bundle: L10n.bundle)) { NSWorkspace.shared.open(PurchaseProducts.manageSubscriptionsURL) }
-        case .grace:
-            strip(icon: "exclamationmark.triangle", text: store.statusText, action: String(localized: "Update payment", bundle: L10n.bundle)) { NSWorkspace.shared.open(PurchaseProducts.manageSubscriptionsURL) }
-        case .billingRetry, .lapsed:
-            strip(icon: "lock.open", text: Self.readOnlyLine(store.statusText), action: String(localized: "Subscribe", bundle: L10n.bundle)) { store.paywallRequested = "edit and analyse again" }
-        case .notStarted where store.payAsYouGoSignedTransaction != nil, .unknown where store.payAsYouGoSignedTransaction != nil:
-            strip(icon: "creditcard", text: String(localized: "Pay as you go: AI questions use your credit packs when Online AI is set to AI credits. Adding documents, editing and jobs need Workbench (14-day free trial for new subscribers).", bundle: L10n.bundle),
-                  action: String(localized: "See plans", bundle: L10n.bundle)) { store.paywallRequested = "add documents, edit and run jobs" }
-        case .notStarted, .unknown:
-            // Love programme L1: the gentle strip, never a blocked window; "See plans" opens the plans as a sheet.
-            strip(icon: "sparkles", text: Self.notStartedLine(storeAnswered: store.entitlement != .unknown),
-                  action: String(localized: "See plans", bundle: L10n.bundle)) { store.paywallRequested = "work on your own documents" }
-        default:
-            EmptyView()
-        }
     }
 
     // CS3c: the strip's sentences, complete and from the catalogue (the trial's days with plural forms).
@@ -130,9 +101,56 @@ struct PurchaseGate: ViewModifier {
         return String(localized: "The App Store has not answered yet. You can try the sample case, read Help and look around; adding your own documents and asking wait for a plan.", bundle: L10n.bundle)
     }
 
+}
+
+/// The plans strip below the app: the sample's note, the trial's days, read-only, or "See plans".
+struct PurchaseStatusStrip: View {
+    @State private var store = PurchaseCenter.shared
+
+    var body: some View { statusStrip }
+
+    #if os(macOS)
+    private let compactStrip = false
+    #else
+    /// iPhone: the strip keeps to two short lines (the full sentence is in the plans sheet). By device, never by size
+    /// class (see SampleArchiveBanner).
+    private var compactStrip: Bool { PlatformDevice.isPhone }
+    #endif
+
+    @ViewBuilder private var statusStrip: some View {
+        if SampleArchiveMode.isActive && !store.entitlement.allowsPaidUse {
+            // §6.3 — the sample is free to work on; subscribing is for the person's own documents.
+            strip(icon: "graduationcap", text: String(localized: "Sample case: everything here can be tried without a subscription. Subscribe to work on your own documents.", bundle: L10n.bundle),
+                  action: String(localized: "See plans", bundle: L10n.bundle)) { store.paywallRequested = "work on your own documents" }
+        } else {
+            entitlementStrip
+        }
+    }
+
+    @ViewBuilder private var entitlementStrip: some View {
+        switch store.entitlement {
+        case .introductoryTrial(_, _, let willRenew):
+            strip(icon: "clock", text: PurchaseGate.trialLine(days: store.entitlement.daysLeft() ?? 1, willRenew: willRenew),
+                  action: String(localized: "Manage subscription", bundle: L10n.bundle)) { NSWorkspace.shared.open(PurchaseProducts.manageSubscriptionsURL) }
+        case .grace:
+            strip(icon: "exclamationmark.triangle", text: store.statusText, action: String(localized: "Update payment", bundle: L10n.bundle)) { NSWorkspace.shared.open(PurchaseProducts.manageSubscriptionsURL) }
+        case .billingRetry, .lapsed:
+            strip(icon: "lock.open", text: PurchaseGate.readOnlyLine(store.statusText), action: String(localized: "Subscribe", bundle: L10n.bundle)) { store.paywallRequested = "edit and analyse again" }
+        case .notStarted where store.payAsYouGoSignedTransaction != nil, .unknown where store.payAsYouGoSignedTransaction != nil:
+            strip(icon: "creditcard", text: String(localized: "Pay as you go: AI questions use your credit packs when Online AI is set to AI credits. Adding documents, editing and jobs need Workbench (14-day free trial for new subscribers).", bundle: L10n.bundle),
+                  action: String(localized: "See plans", bundle: L10n.bundle)) { store.paywallRequested = "add documents, edit and run jobs" }
+        case .notStarted, .unknown:
+            // Love programme L1: the gentle strip, never a blocked window; "See plans" opens the plans as a sheet.
+            strip(icon: "sparkles", text: PurchaseGate.notStartedLine(storeAnswered: store.entitlement != .unknown),
+                  action: String(localized: "See plans", bundle: L10n.bundle)) { store.paywallRequested = "work on your own documents" }
+        default:
+            EmptyView()
+        }
+    }
+
     private func strip(icon: String, text: String, action: String, _ run: @escaping () -> Void) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: icon)
+            Image(systemName: icon).accessibilityHidden(true)   // decorative: VoiceOver read the symbol's name
             Text(text).lineLimit(compactStrip ? 2 : nil).fixedSize(horizontal: false, vertical: !compactStrip)
             Spacer()
             Button(action, action: run).disabled(store.busy)
@@ -141,6 +159,22 @@ struct PurchaseGate: ViewModifier {
         .padding(.horizontal, 12).padding(.vertical, 6)
         .background(.bar)
         .accessibilityIdentifier("purchase.strip")
+    }
+}
+
+/// iPhone/iPad: the plans strip at the bottom of a split-view column, so the column's own content makes room for it.
+/// On the Mac it sits below the split view (PurchaseGate) and this does nothing.
+struct PurchaseStripInColumn: ViewModifier {
+    func body(content: Content) -> some View {
+        #if os(macOS)
+        content
+        #else
+        // iPhone: it steps aside while the keyboard is up (it would sit on the keyboard, over the field being typed in);
+        // inside the inset, so the column keeps one identity (see SampleBannerInColumn).
+        content.safeAreaInset(edge: .bottom, spacing: 0) {
+            if !(PlatformDevice.isPhone && PlatformKeyboard.shared.isVisible) { PurchaseStatusStrip() }
+        }
+        #endif
     }
 }
 

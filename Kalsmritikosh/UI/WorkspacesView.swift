@@ -63,9 +63,9 @@ public struct WorkspacesView: View {
     public init() {}
 
     public var body: some View {
-        HStack(spacing: 0) {
+        PlatformPanes {
             listColumn
-                .frame(width: 300)
+                .platformPaneWidth(300)
             Divider()
             detailColumn
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

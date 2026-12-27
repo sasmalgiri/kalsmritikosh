@@ -707,6 +707,7 @@ public struct RootView: View {
             sidebar
                 .modifier(BelowWindowToolbar())
                 .modifier(SampleBannerInColumn())
+                .modifier(PurchaseStripInColumn())
         } detail: {
             // FLOATING-SIDEBAR FIX — below ~1040pt the split view FLOATS the
             // sidebar as an overlay whose invisible scrim swallows clicks on the
@@ -731,6 +732,7 @@ public struct RootView: View {
                 #endif
                 .background(Theme.background)   // app theme (owner 2026-12-20): the window is the theme's cream
                 .modifier(SampleBannerInColumn())
+                .modifier(PurchaseStripInColumn())
         }
         .navigationSplitViewStyle(.balanced)
         .tint(Theme.brand)
@@ -810,15 +812,30 @@ public struct RootView: View {
     }
 
     private var detailStack: some View {
-            NavigationStack {
+        NavigationStack { detailStackContent }
+    }
+
+    /// The header search above every screen; on iPhone it steps aside while the keyboard is up for another field (with
+    /// it, Ask's box had 4 pt left above the keyboard, 2026-12-27).
+    private var showsAppHeader: Bool {
+        #if os(macOS)
+        true
+        #else
+        !(PlatformDevice.isPhone && PlatformKeyboard.shared.isVisible && !headerSearchFocused)
+        #endif
+    }
+
+    private var detailStackContent: some View {
                 VStack(spacing: 0) {
                     // O-3/O-7 — the Online bar (AI setup prompt, Online badge, failure banner) above every screen, as the
                     // first row of the detail's own stack. GUI walk 2026-12-09: as a safe-area inset (on the window, then
                     // on the detail column) the split view's column and this NavigationStack took only the toolbar's safe
                     // area from AppKit, so every header was drawn over or under the bar. In the stack, it pushes them down.
                     OnlineStatusBar().environment(appState)
-                    appHeader
-                    Divider()
+                    if showsAppHeader {
+                        appHeader
+                        Divider()
+                    }
                     detail
                 }
                 // GUI walk 2026-12-09 (1), measured on screen: this stack's top sat at the WINDOW's top, under the
@@ -826,6 +843,11 @@ public struct RootView: View {
                 // where AppKit's content layout rect starts.
                 .modifier(BelowWindowToolbar())
                 .navigationTitle(selection?.personaTitle(shellWords) ?? "Investigations Made Easy")
+                #if !os(macOS)
+                // iPhone/iPad: the screen's name in the bar, small — every screen shows its own title below, and the large
+                // title's collapsing area shifted the screens under it (Outputs' first rows lost their taps, 2026-12-27).
+                .navigationBarTitleDisplayMode(.inline)
+                #endif
                 .toolbar {
                     // SHELL-001 — browser-style location Back/Forward, deliberately
                     // distinct from any workflow's Prev/Next stepping.
@@ -854,7 +876,6 @@ public struct RootView: View {
                         .help("Go to any screen or run a command  (⌘K)")
                     }
                 }
-            }
     }
 
     /// Engine picker binding. If background work is in flight, a change is held
@@ -1974,10 +1995,13 @@ struct SampleBannerInColumn: ViewModifier {
         #if os(macOS)
         content
         #else
-        if SampleArchiveMode.isActive {
-            content.safeAreaInset(edge: .top, spacing: 0) { SampleArchiveBanner() }
-        } else {
-            content
+        // iPhone: the banner steps aside while the keyboard is up (no room for it and the field being typed in). Inside
+        // the inset, so the column keeps one identity — a branch around the content rebuilt the screen and Ask took
+        // the focus back at once (Done did not put the keyboard away, 2026-12-27).
+        content.safeAreaInset(edge: .top, spacing: 0) {
+            if SampleArchiveMode.isActive, !(PlatformDevice.isPhone && PlatformKeyboard.shared.isVisible) {
+                SampleArchiveBanner()
+            }
         }
         #endif
     }
@@ -1995,7 +2019,7 @@ struct SampleArchiveBanner: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: "sparkles")
+            Image(systemName: "sparkles").accessibilityHidden(true)   // decorative
             Text(compact
                  ? "Sample archive \u{2014} your own documents are untouched."
                  : "Sample archive \u{2014} you\u{2019}re exploring bundled example documents in a separate library. Your own documents and answers are untouched.")
