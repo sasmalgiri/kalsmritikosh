@@ -165,6 +165,8 @@ struct PurchaseStatusStrip: View {
 /// iPhone/iPad: the plans strip at the bottom of a split-view column, so the column's own content makes room for it.
 /// On the Mac it sits below the split view (PurchaseGate) and this does nothing.
 struct PurchaseStripInColumn: ViewModifier {
+    var enabled = true
+
     func body(content: Content) -> some View {
         #if os(macOS)
         content
@@ -172,7 +174,7 @@ struct PurchaseStripInColumn: ViewModifier {
         // iPhone: it steps aside while the keyboard is up (it would sit on the keyboard, over the field being typed in);
         // inside the inset, so the column keeps one identity (see SampleBannerInColumn).
         content.safeAreaInset(edge: .bottom, spacing: 0) {
-            if !(PlatformDevice.isPhone && PlatformKeyboard.shared.isVisible) { PurchaseStatusStrip() }
+            if enabled, !(PlatformDevice.isPhone && PlatformKeyboard.shared.isVisible) { PurchaseStatusStrip() }
         }
         #endif
     }

@@ -200,13 +200,20 @@ docs/localization/COVERAGE.md is refreshed; the guards pass.
   Export ▸ Timeline CSV saved and listed in Files ▸ On My iPhone ▸ Investigations Made Easy ▸ Exports with its receipt;
   Open Cases; New case sheet; Tag and chronology sheets; sample refusal alert.
 
+- **Mac panels and alerts on iOS (2026-12-27).** `NSOpenPanel.runModal()` shows the system document picker and
+  `NSAlert.runModal()` the system alert, each waited for on the main run loop, so the 11 call sites compiled for iOS keep
+  their Mac form. Verified: Templates ▸ Import… and Settings ▸ Import key (.p12)… (Files opens; Cancel and a wrong file
+  handled).
+- **Settings on iPhone.** Mac-only items hidden on iOS (iMessage and browser-history sources, the signed snapshot for
+  the retired viewer, copying the library to another disk, the move-to-a-new-Mac guide); backup buttons stacked.
+- **iPad walk (Walk iPad simulator, landscape and portrait, 2026-12-27):** every screen opens, no freeze; Search,
+  Ask (Return, keyboard button), Export ▸ Files, New case, Workspaces side by side, Templates ▸ Import. The sample banner
+  and plans strip are in the detail column only on iPad (in the 244 pt sidebar they took most of its height); Search's
+  Find/Ask at its own width; Home's promises say "this device" (`PlatformWording`) and stack on iPhone.
+
 Still open in P6:
-- Open panels other than "Add documents…" and the folder pickers (restore, imports in Settings, key files): an iOS file
-  picker each.
-- Mac alerts (the stand-in never confirms): SwiftUI alerts on iOS.
 - The Settings title shows twice on iOS (inline in the bar and as the screen's heading — iOS convention, kept).
-- The sidebar's "Ready" card covers the last row until the sidebar is scrolled.
+- The sidebar's "Ready" card covers the last row until the sidebar is scrolled (iPhone; iPad landscape).
 - Decorative images that VoiceOver reads by symbol name (sidebar, Home, Help, tutorial) — Mac too.
-- Search snippets show raw Markdown (`**…**`) — Mac too. Home's feature grid is cramped on iPhone. The first tap on the
-  header search field sometimes misses.
-- iPad walk of the same steps.
+- Search snippets show raw Markdown (`**…**`) — Mac too. The first tap on the header search field sometimes misses.
+- Workflow templates say "Choose a template on the left" (the list is above on iPhone); Go to shows Mac key hints.

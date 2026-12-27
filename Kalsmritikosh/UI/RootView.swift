@@ -706,8 +706,10 @@ public struct RootView: View {
             // sidebar starts where AppKit's content layout starts, like the detail stack.
             sidebar
                 .modifier(BelowWindowToolbar())
-                .modifier(SampleBannerInColumn())
-                .modifier(PurchaseStripInColumn())
+                // iPhone only: there the sidebar is a screen of its own; on iPad it sits beside the detail column,
+                // which carries them (in the 244 pt sidebar they took most of its height, 2026-12-27).
+                .modifier(SampleBannerInColumn(enabled: PlatformDevice.isPhone))
+                .modifier(PurchaseStripInColumn(enabled: PlatformDevice.isPhone))
         } detail: {
             // FLOATING-SIDEBAR FIX — below ~1040pt the split view FLOATS the
             // sidebar as an overlay whose invisible scrim swallows clicks on the
@@ -1991,6 +1993,8 @@ private struct CommandPaletteView: View {
 /// iPhone/iPad: the sample banner at the top of a split-view column, below its navigation bar, so the column's own
 /// content makes room for it. On the Mac it sits above the split view (RootView.bannerAndMain) and this does nothing.
 struct SampleBannerInColumn: ViewModifier {
+    var enabled = true
+
     func body(content: Content) -> some View {
         #if os(macOS)
         content
@@ -1999,7 +2003,7 @@ struct SampleBannerInColumn: ViewModifier {
         // the inset, so the column keeps one identity — a branch around the content rebuilt the screen and Ask took
         // the focus back at once (Done did not put the keyboard away, 2026-12-27).
         content.safeAreaInset(edge: .top, spacing: 0) {
-            if SampleArchiveMode.isActive, !(PlatformDevice.isPhone && PlatformKeyboard.shared.isVisible) {
+            if enabled, SampleArchiveMode.isActive, !(PlatformDevice.isPhone && PlatformKeyboard.shared.isVisible) {
                 SampleArchiveBanner()
             }
         }

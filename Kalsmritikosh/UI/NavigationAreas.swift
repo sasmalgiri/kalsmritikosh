@@ -300,7 +300,7 @@ struct SearchAreaView: View {
                 HStack(spacing: 12) {
                     Text("Search").font(.title2.bold())
                     Spacer(minLength: 8)
-                    modePicker
+                    modePicker.fixedSize()   // iPad: it stretched to 988 pt
                 }
                 if context.facts != nil, state.activeCase != nil {
                     scopePicker

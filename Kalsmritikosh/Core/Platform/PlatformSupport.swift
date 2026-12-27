@@ -87,18 +87,36 @@ struct PlatformPanes<Content: View>: View {
 /// A row of buttons: exactly `HStack(spacing:)` on the Mac and iPad; on iPhone one under the other — five backup buttons
 /// in one row were squeezed to 60 pt columns, a few letters a line (2026-12-27).
 struct PlatformButtonRow<Content: View>: View {
+    var alignment: VerticalAlignment = .center
     var spacing: CGFloat? = nil
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         #if os(macOS)
-        HStack(spacing: spacing) { content() }
+        HStack(alignment: alignment, spacing: spacing) { content() }
         #else
         if PlatformDevice.isPhone {
             VStack(alignment: .leading, spacing: 10) { content() }
         } else {
-            HStack(spacing: spacing) { content() }
+            HStack(alignment: alignment, spacing: spacing) { content() }
         }
+        #endif
+    }
+}
+
+/// Words that name the Mac, for text that is not in a string catalogue (whose "mac"/"other" variations do the same, see
+/// scripts/l10n/l10n.py DEVICE_RULES): unchanged on the Mac; "this device" and so on on iPhone/iPad.
+enum PlatformWording {
+    static func device(_ text: String) -> String {
+        #if os(macOS)
+        text
+        #else
+        var out = text
+        for (mac, other) in [("this Mac", "this device"), ("This Mac", "This device"), ("your Mac", "your device"),
+                             ("Your Mac", "Your device")] {
+            out = out.replacingOccurrences(of: mac, with: other)
+        }
+        return out
         #endif
     }
 }

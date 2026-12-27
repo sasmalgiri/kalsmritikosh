@@ -194,7 +194,7 @@ public struct HomeView: View {
             // The four promises — each one answers the loudest complaint
             // users voice about the incumbent tools (subscription shock,
             // cloud exposure, export lock-in, weeks-long learning curves).
-            HStack(alignment: .top, spacing: 16) {
+            PlatformButtonRow(alignment: .top, spacing: 16) {   // iPhone: one under the other (four columns were 80 pt)
                 promise("lock.shield", "Private by default",
                         "In Private mode your documents are read on this Mac and the app opens no connection for them. Online AI is optional — an AI plan or your own Anthropic key — and asks once per case before that case's documents go.")
                 promise("creditcard", "Four plans",
@@ -260,7 +260,7 @@ public struct HomeView: View {
         VStack(alignment: .leading, spacing: 4) {
             Label(title, systemImage: icon)
                 .font(.caption.weight(.semibold))
-            Text(detail)
+            Text(PlatformWording.device(detail))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
