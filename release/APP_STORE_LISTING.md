@@ -80,15 +80,14 @@ _Plain text (App Store Connect does not render Markdown). Keep each paragraph on
 >
 > Terms of Use: https://sasmalgiri.github.io/kalsmritikosh/terms.html · Privacy: https://sasmalgiri.github.io/kalsmritikosh/privacy.html
 
-## What's New (version 3.0)
+## What's New (version 3.1)
 
-_Version 3.0 for both apps (owner decision 2026-12-26, "3.0 both"; replaces 2.0 of 2026-12-25). App Store Connect already holds
-an approved Mac version 1.0 (upload of 2026-12-25 refused: "must contain a higher version"); the iPhone and iPad app is a new
-record whose first version is also 3.0._
+_Version 3.1 (build 4), one universal app (owner decision 2026-12-26, "make both same"): the same record gains the iOS
+platform; Mac 3.0 (3) was the previous upload. Earlier: 3.0 "both" (2026-12-26), 2.0 (2026-12-25)._
 
-> Cases from intake to findings, cited answers, chronology, contradictions and gaps; optional AI with your permission once
-> per case, every AI statement checked against its source line; Workbench, AI Included and AI Pro plans. New: you agree to
-> the Terms once at first launch, and the iPhone and iPad app, Investigations Made Easy Field.
+> Now on iPhone and iPad too: the same app, the same cases and the same plans (one purchase covers both). On the Mac: the
+> sample case reads its documents at once, a search that finds nothing says so, and the sample says why a document cannot be
+> added to it.
 
 ## Subscription disclosure (App Review 3.1.2) — what the in-app paywall and the description must both state
 
@@ -209,7 +208,92 @@ do NOT attach the AI plans or packs to the submission and delete steps 3–5 (Gu
 - [x] States each plan's price, period, content, credits, that packs never expire (3.1.1), that only Workbench has a trial, and
       auto-renew/cancel terms (3.1.2); no free AI anywhere.
 
-# The iPhone and iPad app — App Store listing (separate record, `ecosanskritiinnovation.KalsmritikoshViewer`)
+# The iPhone and iPad platform of the same record (`ecosanskritiinnovation.Kalsmritikosh`, version 3.1)
+
+_Added 2026-12-28 by the agent (owner decision 2026-12-26, "make both same"): the Mac app itself now runs on iPhone and iPad.
+In App Store Connect: the app's record ▸ add the iOS platform ▸ version 3.1; universal purchase (the same subscriptions and
+packs). Each platform has its own description, promotional text, keywords, What's New, screenshots and review notes — the
+Mac text above stays the macOS platform's. Written from the app's own screens on the iPhone and iPad simulators.
+Agent-prepared, not counsel-reviewed._
+
+## Metadata (iOS platform)
+
+| Field | Value |
+|---|---|
+| Name | **Investigations Made Easy** — the record's name (one app on all devices) |
+| Subtitle (≤30) | `Private case files, cited` (25) — as the Mac |
+| Category / age rating / seller / support / price | As the Mac app (18+; free download; the same subscription group and packs) |
+| Devices / requirement | iPhone and iPad; iOS and iPadOS 18.0 or later; Online AI needs iOS/iPadOS 26 or later |
+| Export compliance | `ITSAppUsesNonExemptEncryption = NO` (Apple OS crypto only) |
+| App Privacy | The record's one label — the same answers as the Mac (`release/APP_PRIVACY_LABEL.md`): the AI sends of a case the person allows, the relay's counts |
+| Availability | As the Mac app, with the same 13 storefronts where only Workbench is sold |
+
+**Keywords (≤100 chars):** `investigation,case,evidence,scan,interview,exhibit,chronology,custody,hr,fraud,compliance,report` (96)
+
+## Promotional text (≤170 chars, iOS)
+
+> Run an investigation from intake to findings on your iPhone or iPad — the same app as on the Mac. Ask AI about a case and every statement is checked against its source.
+
+## Description (iOS)
+
+> Investigation documentation made easy — on iPhone, iPad and Mac.
+>
+> Investigations Made Easy is a private, on-device case file for investigators in HR, compliance, fraud, insurance, law, journalism and research. It is the same app on iPhone, iPad and Mac; one subscription covers all of them.
+>
+> Run the whole case — intake, plan, evidence and exhibits, interviews, evidence for and against each allegation, your finding and closure — in one case log.
+>
+> Add documents from Files or scan them with the camera. The app builds a structured record — people, dates, events, facts — and answers your questions citing the exact source passages; when no passage supports an answer, it says so.
+>
+> Ask AI about a case — with your permission, once per case. With an AI plan or your own Anthropic key, Claude reads a whole case; first the app lists which documents would go to Anthropic (privileged material never does) and the cost. Every AI statement is checked against the exact source line it cites; what cannot be matched is left out.
+>
+> Private by design. The knowledge base is encrypted on the device. No account, no sign-in, no analytics. With AI, only the documents of a case you allow go to Anthropic; without AI, nothing leaves the device. Exports (PDF, Word, CSV, each with a signed receipt) are saved where the Files app shows them.
+>
+> • Built for AI. Without AI it still takes documents in, searches them and makes cited reports, but does not read what they mean.
+> • Documents, email, chat exports, scans and recordings
+> • Search and ask across everything — answers come with citations
+> • Timelines, contradictions and gaps between documents
+>
+> Plans: the same as on the Mac — Workbench, AI Included, AI Pro and Highest Precision, monthly or yearly, and credit packs; your storefront's price is shown in the app. Payment is charged to your Apple Account. Subscriptions renew automatically unless cancelled at least 24 hours before the period ends; manage or cancel in your Apple Account settings.
+>
+> On the Mac only: AppleScript and Services, the Share and Safari extensions, reading Messages and browser history from the Mac's Library.
+>
+> English only in this version.
+>
+> An investigation aid for adults (18+). It organises and cites your evidence; it does not decide findings, guilt or outcomes — you do. AI output can be incomplete or wrong; verify against the cited originals. Not legal, financial or professional advice.
+>
+> Terms of Use: https://sasmalgiri.github.io/kalsmritikosh/terms.html · Privacy: https://sasmalgiri.github.io/kalsmritikosh/privacy.html
+
+## What's New (iOS, version 3.1)
+
+> Investigations Made Easy now runs on iPhone and iPad — the same cases, the same plans as on the Mac.
+
+## Screenshots (iOS)
+
+iPhone 6.9" 1320 × 2868 and iPad 13" 2752 × 2064, from the simulators with the built-in fictional sample only (never the
+person's saved preferences). Delivered outside the repository in `~/Downloads/InvestigationsMadeEasy-AppStore/` (the folders
+named `universal-…`); the 2026-12-25 iPhone and iPad shots show the retired Field app and are not used.
+
+## App Review notes (iOS)
+
+> Investigations Made Easy is investigation documentation software for adults (18+), the same app as the approved Mac app,
+> now on iPhone and iPad. No account or sign-in; the knowledge base is encrypted on the device.
+>
+> 0. FIRST LAUNCH: "Before you start" — tick "I have read and agree to the Terms of Use and the Privacy Policy" and choose
+>    "Agree and continue".
+> 1. SAMPLE (no purchase needed): on the plans screen choose "Try a sample case" (or Help ▸ tutorial). Search for
+>    "Amendment 7", or Ask a question: with AI off the answer is "Search results for …" with the matching passages.
+> 2. EXPORT: Outputs ▸ "Export timeline, people or documents…" ▸ Check ▸ Export…: the file and its receipt appear in the
+>    Files app under On My iPhone (or iPad) ▸ Investigations Made Easy ▸ Exports.
+> 3. SUBSCRIBE (Sandbox account): the same subscription group and packs as the Mac app (universal purchase); steps 2–6 of
+>    the Mac notes apply unchanged.
+> 4. NETWORK: on iPhone and iPad the app itself makes the approved requests (no helper extension): HTTPS only, to
+>    api.anthropic.com (own key) and the publisher's relay (AI plans), the five public-record sources, and — only if
+>    the user turns them on — the time-stamping server the user names; every send is shown and recorded first, as on the Mac.
+>    Online AI needs iOS/iPadOS 26 or later.
+>
+> Contact: Shrabani Sasmal, sasmalgiri@gmail.com.
+
+# NOT SUBMITTED (owner 2026-12-26): the separate iPhone and iPad app — kept for reference (`ecosanskritiinnovation.KalsmritikoshViewer`)
 
 _Added 2026-12-25 by the agent from the app's own words (Start screen, Capture, the case screen), its permission texts
 (`project.pbxproj`) and `release/APP_PRIVACY_LABEL.md` (iPhone and iPad section). Owner decisions 2026-12-25: the App Store name
