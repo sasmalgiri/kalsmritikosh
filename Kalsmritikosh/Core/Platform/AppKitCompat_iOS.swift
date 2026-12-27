@@ -192,16 +192,65 @@ final class IOSExportSavePanel: NSSavePanel {
     }
 }
 
-/// The Mac's open panel; see `NSSavePanel`.
+/// The Mac's open panel: on iPhone and iPad the system's document picker (Files, iCloud Drive, other providers), waited
+/// for as the Mac's modal panel is, so every call site keeps its Mac form. A picked folder is read in place under its
+/// access, which stays open for the rest of the run (the Mac's panel grants the same); picked files are copies.
 public final class NSOpenPanel: NSSavePanel {
     public var urls: [URL] = []
     public var canChooseDirectories = false
     public var canChooseFiles = true
     public var allowsMultipleSelection = false
+
+    @MainActor override public func runModal() -> NSModalResponse {
+        guard let top = PlatformAlert.topViewController() else { return .cancel }
+        let foldersOnly = canChooseDirectories && !canChooseFiles
+        var types: [UTType] = foldersOnly ? [.folder] : (allowedContentTypes.isEmpty ? [.item] : allowedContentTypes)
+        if canChooseDirectories && !foldersOnly { types.append(.folder) }
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: !canChooseDirectories)
+        picker.allowsMultipleSelection = allowsMultipleSelection
+        if let directoryURL { picker.directoryURL = directoryURL }
+        let outcome = ModalOutcome<[URL]>()
+        let delegate = PickerDelegate(outcome: outcome)
+        picker.delegate = delegate
+        top.present(picker, animated: true)
+        ModalWait.run { outcome.value != nil }
+        withExtendedLifetime(delegate) {}
+        let picked = outcome.value ?? []
+        guard !picked.isEmpty else { return .cancel }
+        if canChooseDirectories { for url in picked { _ = url.startAccessingSecurityScopedResource() } }
+        urls = picked
+        url = picked.first
+        return .OK
+    }
+
+    private final class PickerDelegate: NSObject, UIDocumentPickerDelegate {
+        let outcome: ModalOutcome<[URL]>
+        init(outcome: ModalOutcome<[URL]>) { self.outcome = outcome }
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) { outcome.value = urls }
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { outcome.value = [] }
+    }
 }
 
-/// The Mac's alert. iOS cannot block on an alert: `runModal()` reports that no button was pressed, so nothing is
-/// confirmed on the person's behalf (iOS-PORT — each becomes a SwiftUI alert in P6).
+/// The answer a modal screen gives, set from its button or delegate.
+@MainActor
+final class ModalOutcome<Value> {
+    var value: Value?
+}
+
+/// iPhone and iPad have no modal session: the main run loop runs until the screen is answered, so the Mac's synchronous
+/// `runModal()` call sites keep their form (touches, drawing and main-actor work go on meanwhile).
+@MainActor
+enum ModalWait {
+    static func run(until done: () -> Bool) {
+        while !done() {
+            _ = RunLoop.main.run(mode: .default, before: Date(timeIntervalSinceNow: 0.05))
+        }
+    }
+}
+
+/// The Mac's alert: on iPhone and iPad the system's alert with the same buttons, waited for as the Mac's modal alert is.
+/// A "Cancel" button is the alert's cancel action. An accessory view (Mac-only) cannot be shown, so such an alert reports
+/// that no button was pressed — nothing is confirmed on the person's behalf.
 public final class NSAlert {
     public enum Style: Sendable { case warning, informational, critical }
     public var messageText = ""
@@ -218,8 +267,22 @@ public final class NSAlert {
     }
 
     @MainActor public func runModal() -> NSModalResponse {
-        compatLog.notice("iOS-PORT: alert \"\(self.messageText, privacy: .public)\" has no iOS screen yet — nothing confirmed")
-        return .abort
+        guard accessoryView == nil, let top = PlatformAlert.topViewController() else {
+            compatLog.notice("iOS-PORT: alert \"\(self.messageText, privacy: .public)\" cannot be shown here — nothing confirmed")
+            return .abort
+        }
+        let controller = UIAlertController(title: messageText, message: informativeText.isEmpty ? nil : informativeText,
+                                           preferredStyle: .alert)
+        let outcome = ModalOutcome<NSModalResponse>()
+        for (index, title) in (buttons.isEmpty ? ["OK"] : buttons).enumerated() {
+            let isCancel = title == "Cancel" || title == String(localized: "Cancel", bundle: L10n.bundle)
+            controller.addAction(UIAlertAction(title: title, style: isCancel ? .cancel : (alertStyle == .critical && index == 0 ? .destructive : .default)) { _ in
+                outcome.value = NSModalResponse(raw: 1000 + index)
+            })
+        }
+        top.present(controller, animated: true)
+        ModalWait.run { outcome.value != nil }
+        return outcome.value ?? .abort
     }
 }
 
