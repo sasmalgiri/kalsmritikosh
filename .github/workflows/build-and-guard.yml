@@ -300,6 +300,72 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  # One universal app (owner 2026-12-26): the Mac app's own target built for iPhone and iPad — the simulator build the
+  # walks run on, and the Release build for a real device (unsigned here; the signed archive is the owner's upload).
+  ios-universal-build:
+    needs: ci-mode
+    if: needs.ci-mode.outputs.mode == 'full'
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          lfs: false
+
+      - name: Select Xcode (newest available on the runner)
+        run: |
+          NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else sudo xcode-select -s /Applications/Xcode.app; fi
+          xcodebuild -version
+
+      - name: Metal toolchain (3D map shaders)
+        run: bash ci/ensure-metal-toolchain.sh
+
+      - name: Build the universal app for iPhone/iPad (simulator SDK)
+        timeout-minutes: 40
+        env:
+          NSUnbufferedIO: YES
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Kalsmritikosh.xcodeproj \
+            -scheme Kalsmritikosh \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/derived-universal-ios \
+            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee universal-ios-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)"
+
+      - name: Build the universal app for iPhone/iPad (Release, generic iOS device)
+        timeout-minutes: 40
+        env:
+          NSUnbufferedIO: YES
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Kalsmritikosh.xcodeproj \
+            -scheme Kalsmritikosh \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/derived-universal-ios \
+            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee universal-ios-release-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)"
+          bash ci/ios-universal-bundle-check.sh build/derived-universal-ios/Build/Products/Release-iphoneos/Kalsmritikosh.app
+
+      - name: Upload logs on failure
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-universal-build-logs
+          path: |
+            universal-ios-build.log
+            universal-ios-release-build.log
+          retention-days: 14
+          if-no-files-found: ignore
+
   test-batch:
     name: test-batch (${{ matrix.batch }})
     needs: [ci-mode, build-for-testing]

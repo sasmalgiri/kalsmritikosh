@@ -46,7 +46,7 @@
     },
     {
       "id": "ci",
-      "title": "Hosted CI: all seven jobs green on the candidate commit",
+      "title": "Hosted CI: every job green on the candidate commit (incl. the universal app built for iPhone/iPad)",
       "kind": "evidence",
       "evidence": "release/approvals/ci.md",
       "required": true
