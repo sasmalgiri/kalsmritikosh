@@ -5,6 +5,20 @@ Unsigned digests identify compiled code and are supporting evidence only; the su
 build, whose identifiers the *owner* records in `release/approvals/distribution-archive.md`. Release status is the output of
 `bash scripts/release-check.sh` — currently **BLOCKED**.
 
+## Upload builds after the candidate (2026-12-25/26) — what App Store Connect receives
+
+The upload is candidate 82c40e33 plus these changes, each made for the upload:
+
+| Build | Change | Why |
+|---|---|---|
+| Mac 1.1 → 2.0 → 3.0 (026ef95e, acb90ad6, 64b5b7cd) | The version (owner's choice: 3.0 for both apps); the Safari clipper manifest description cut to 109 characters | App Store Connect refused 1.0 (an approved Mac 1.0 already exists) and the 207-character description (limit 112) |
+| 3.0 (2) (64b5b7cd) | Build number 2 | App Store Connect refused build 1 (already uploaded) |
+| **3.0 (3)** (this commit) | **The sample archive reads its bundled documents** (`SampleReading.mayAutoRead`, used by `autoReingestEmptyRoots`), build number 3 | Found while porting to iPhone/iPad (2026-12-26): in the sample the background first read was refused like an import, so the bundled ProjectDelta folder was never read and "Try a sample case" — App Review's first step — showed an empty sample. Owner: fix before submitting ("yes to all", 2026-12-26) |
+
+Verified for 3.0 (3): SampleReadingTests 3/3; SampleArchiveMode, Purchase, LovableProgram, SmartMapS18, HelpRegistry 71/71;
+the Mac app builds; guards and check-claims pass. The same fix was verified live on the iPhone simulator (the 8 sample
+documents read, topics built).
+
 ## Current candidate (2026-12-24; combined macOS + iOS, the release on the recorded evidence, schema v241) — agent-frozen; unit, full CI (run 51621227329, every job green) and agent GUI-walk tested
 
 Candidate: 82c40e33b5412fa6f5efe89f0d273a090e3e96d1
