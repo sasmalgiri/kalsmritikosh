@@ -914,6 +914,11 @@ final class DeadlineResume<T: Sendable>: @unchecked Sendable {
     private var pending: Result<T, Error>?
     private var done = false
 
+    /// Not optimised: Xcode 26.6's Swift 6.3.3 crashed inlining into this class's implicit deinit in the optimised
+    /// iOS build (EarlyPerfInliner, CI run 52311979650). Nothing to release by hand; the stored properties go as before.
+    @_optimize(none)
+    deinit {}
+
     func attach(_ c: CheckedContinuation<T, Error>) {
         lock.lock()
         if let pending { done = true; lock.unlock(); c.resume(with: pending); return }
