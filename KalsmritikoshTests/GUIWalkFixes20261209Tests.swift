@@ -28,7 +28,8 @@ struct GUIWalkFixes20261209Tests {
         let rootView = try Self.source("Kalsmritikosh/UI/RootView.swift")
         #expect(!app.contains("OnlineStatusBar()"), "a window-level inset: NavigationSplitView laid every header under the bar")
         #expect(!rootView.contains("{ OnlineStatusBar()"), "no inset carries the bar")
-        let bar = try #require(rootView.range(of: "OnlineStatusBar().environment(appState)\n                    appHeader\n                    Divider()\n                    detail"))
+        // iOS port 2026-12-28: the header search steps aside on iPhone while the keyboard is up (showsAppHeader; always on the Mac).
+        let bar = try #require(rootView.range(of: "OnlineStatusBar().environment(appState)\n                    if showsAppHeader {\n                        appHeader\n                        Divider()\n                    }\n                    detail"))
         let stack = try #require(rootView.range(of: "private var detailStack: some View {"))
         #expect(stack.upperBound < bar.lowerBound, "inside detailStack, every screen's header below it")
         #expect(rootView.contains(".modifier(BelowWindowToolbar())"), "the stack starts below the window's toolbar")

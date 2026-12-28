@@ -122,7 +122,8 @@ struct NavigationMergeTests {
         }
         #expect(!root.contains("case .history:      HistoryView()"), "History is no longer a screen of its own")
         let areas = Self.source("Kalsmritikosh/UI/NavigationAreas.swift")
-        #expect(areas.contains("Picker(\"Part\", selection: Binding(get: { part }, set: { onNavigate($0) }))"), "choosing a part navigates (history records it)")
+        #expect(areas.contains("Picker(\"Part\", selection: Binding(get: { part }, set: { new in guard new != part else { return }; onNavigate(new) }))"),
+                "choosing a part navigates (history records it); only a real change (iOS writes the current value back)")
     }
 
     @Test("The rendered router has a case for every surface kind (source check: the four hosts are wired)")

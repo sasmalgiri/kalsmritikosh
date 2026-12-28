@@ -468,6 +468,8 @@ struct SmartMapS18Tests {
             // Documents users (developer evaluation harnesses, run on purpose against a chosen ledger, gated in tests).
             "EvalKit/Gate1Baseline.swift": "developer baseline (takes its own databaseURL)", "EvalKit/RealDataProbe.swift": "developer probe (owner's archive, gated)",
             "EvalKit/ReleaseReadiness.swift": "developer release report",
+            // iOS port 2026-12-27: compiled for iPhone/iPad only (never in the Mac test host) — exports go to Documents/Exports.
+            "Core/Platform/AppKitCompat_iOS.swift": "iOS only: the export save panel writes into the app's Documents/Exports (Files app)",
         ]
         let root = SmartMapS9Tests.repoRoot.appendingPathComponent("Kalsmritikosh")
         var unreviewed: [String] = []

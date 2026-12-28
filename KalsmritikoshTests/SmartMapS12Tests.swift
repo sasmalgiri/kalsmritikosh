@@ -219,7 +219,8 @@ struct SmartMapS12Tests {
         let header = file.components(separatedBy: "private var toolsMenu: some View").last?.components(separatedBy: "@ToolbarContentBuilder").first ?? ""
         #expect(header.contains("ForEach(CaseMapTool.everyday(for: persona))") && header.contains("ForEach(CaseMapTool.more(for: persona))"),
                 "the tools are in the always-visible header (everyday first, the rest under More tools)")
-        #expect(file.contains("if model.showsMap(previewOn: mapPreview) { toolsMenu }"))
+        // iOS port 2026-12-28: the map (and its Tools menu) is shown where the device allows it — the Mac and iPad.
+        #expect(file.contains("if showsMapHere { toolsMenu }") && file.contains("private var showsMapHere: Bool { !PlatformDevice.isPhone && model.showsMap(previewOn: mapPreview) }"))
         #expect(HelpRegistry.search("case tools").contains { $0.id == "task-case-tools" })
     }
 

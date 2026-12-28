@@ -56,6 +56,10 @@ nonisolated enum L10nTestSupport {
         if let s = loc["stringSet"] as? [String: Any], let v = s["values"] as? [String] {
             return Dictionary(uniqueKeysWithValues: v.enumerated().map { ("set\($0.offset)", $0.element) })
         }
+        // One universal app (2026-12-27): a value worded per device ("this Mac" / "this device") is checked by its Mac form.
+        if let d = (loc["variations"] as? [String: Any])?["device"] as? [String: Any] {
+            return values((d["mac"] ?? d["other"]) as? [String: Any])
+        }
         var out: [String: String] = [:]
         if let p = (loc["variations"] as? [String: Any])?["plural"] as? [String: [String: Any]] {
             for (form, unit) in p { if let v = (unit["stringUnit"] as? [String: Any])?["value"] as? String { out[form] = v } }
