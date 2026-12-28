@@ -79,7 +79,7 @@ public struct AnswersView: View {
     }
 
     private var supportBars: [EvidenceBarChartView.Bar] {
-        Dictionary(grouping: answers, by: { $0.answerState.rawValue })
+        Dictionary(grouping: answers, by: { AnswerCard.label(of: $0.answerState) })   // the card's words, not the stored value ("not_found")
             .map { EvidenceBarChartView.Bar(label: $0.key, value: Double($0.value.count)) }
             .sorted { $0.value > $1.value }
     }
@@ -283,8 +283,11 @@ private struct AnswerCard: View {
             .foregroundStyle(stateColor)
     }
 
-    private var stateLabel: String {
-        switch answer.answerState {
+    private var stateLabel: String { Self.label(of: answer.answerState) }
+
+    /// A support state in the words the card shows (also the chart's bar labels).
+    static func label(of state: AnswerState) -> String {
+        switch state {
         case .supported:             return "Supported"
         case .partiallySupported:    return "Partial"
         case .contradicted:          return "Contradicted"

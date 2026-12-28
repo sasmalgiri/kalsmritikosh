@@ -126,7 +126,7 @@ struct CaseContextStrip: View {
         HStack(spacing: 8) {
             Image(systemName: "briefcase").foregroundStyle(.secondary).accessibilityHidden(true)
             if let r = resolution {
-                Text(r.summary).font(.caption).lineLimit(1).truncationMode(.middle)
+                Text(r.summary).font(.caption).lineLimit(PlatformDevice.isPhone ? 3 : 1).truncationMode(.middle)   // iPhone: wrapped, not cut mid-word
                     .help(r.summary)
                 if let c = r.context {
                     Text("change \(c.revision)").font(.caption2).foregroundStyle(.secondary)

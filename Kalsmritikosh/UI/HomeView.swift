@@ -178,6 +178,7 @@ public struct HomeView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Investigations Made Easy")
                         .font(Theme.display(26, .bold))
+                        .minimumScaleFactor(0.6)   // a phone's width cut it to "Investigations Ma…" (2026-12-28)
                         .foregroundStyle(Theme.brandGradient())
                     Text("Ask your documents, see who paid whom and when, and export a report where every statement shows its source.")
                         .font(.callout)

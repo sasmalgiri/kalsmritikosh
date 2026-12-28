@@ -748,62 +748,35 @@ public struct CaseFileView: View {
     /// The words of this case's persona (the list's name, the stage, the case's own buttons).
     private var caseWords: ShellWords { ShellWords.for(WorkProfile.persona(forCase: model.caseID, AppDefaults.store)) }
 
+    /// The case map here: the person's choice on the Mac and iPad; never on iPhone, whose screen is too small for the map
+    /// and its toolbar — the case opens in its sections there (on iPhone the map's header, tabs and toolbar were cut at
+    /// both edges, 2026-12-28).
+    private var showsMapHere: Bool { !PlatformDevice.isPhone && model.showsMap(previewOn: mapPreview) }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) {
-                // Persona walk 2026-12-07 — back to the list under the name the sidebar gives it ("Matters", "My files").
-                Button(action: onBack) { Label(ShellWords.for(WorkProfile.persona(forCase: model.caseID, AppDefaults.store)).casesTitle, systemImage: "chevron.left") }
-                    .buttonStyle(.borderless)
-                    // Deep dive batch 5 — ⌘[ is the window's Back through visited places (it was bound twice); the case
-                    // list is ⌥⌘[ (⌘↑ would take "go to the start" from the case's text fields).
-                    .keyboardShortcut("[", modifiers: [.command, .option])
-                    .help("Back to the list of cases (⌥⌘[)")
-                    // The Case maps switch is a person's preference: when it changes, the log says so (no case content).
-                    .onChange(of: mapPreview, initial: true) { _, on in
-                        KalsmritikoshLog.app.notice("Case maps: \(on ? "on" : "off", privacy: .public)")
-                    }
-                if let s = model.snapshot {
-                    // CS6 (Deep Engineering §8.1) — the one case title and status of the case workspace (the map no longer repeats them).
-                    Text(s.caseHeader.title).font(.title3.bold()).lineLimit(1)
-                        .help(s.caseHeader.title)
-                        .accessibilityAddTraits(.isHeader)
-                        .accessibilityIdentifier("case.title")
-                    StageChip(stage: s.caseHeader.status == .closed ? .closed : s.profile.stage, words: caseWords)
-                        .fixedSize()
-                }
-                Spacer(minLength: 8)
-                if model.busy { ProgressView().controlSize(.small) }
-                // Case toolbar 2026-12-20 (owner: group the case's actions the way Apple apps do) — the three everyday
-                // actions stay visible as one compact group beside the case's name; the rest are in the Case and Tools
-                // menus. How the case is shown (Case map / Case sections, 2D / 3D Orbit / List / Table / Timeline), search,
-                // saved views and the inspector switch are in the window toolbar (`caseToolbar`).
-                ViewThatFits(in: .horizontal) {
-                    primaryActions(iconOnly: false)
-                    primaryActions(iconOnly: true)
-                }
-                // The actions keep their words first; the title (also the window's title) is shortened before them.
-                .layoutPriority(1)
-                caseMenu
-                if model.showsMap(previewOn: mapPreview) { toolsMenu }
-            }
-            .padding(.horizontal, 20).padding(.top, 12)
+            #if os(macOS)
+            wideHeader
+            #else
+            if PlatformDevice.isPhone { phoneHeader } else { wideHeader }
+            #endif
             // CS2 (owner 2026-12-10) — the case's own professional context, from the ledger, compactly.
             // CS4 (owner 2026-12-10) — the case's procedure: the pilot pack it follows, or the general workflow and why.
             // CS6 (Deep Engineering §8.1) — one line: the context names the procedure. Case toolbar 2026-12-20: Change…,
             // History and Procedure… are items of the Case menu; the line keeps the context, the procedure's icon and any
             // "Decision needed".
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+            PlatformButtonRow(alignment: .firstTextBaseline, spacing: 12) {   // iPhone: one under the other
                 CaseContextStrip(caseID: model.caseID, showsActions: false)
                 CaseProcedureLine(caseID: model.caseID, compact: true, showsOpenButton: false)
                     .layoutPriority(1)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 10)
-            if !model.showsMap(previewOn: mapPreview) {
+            if !showsMapHere {
                 Picker("Section", selection: Binding(get: { model.tab }, set: { model.tab = $0 })) {
                     ForEach(CaseFileTab.allCases) { Label($0.title(PersonaLanguage.for(WorkProfile.persona(forCase: model.caseID))), systemImage: $0.icon).tag($0) }
                 }
-                .pickerStyle(.segmented)
+                .modifier(CaseSectionPickerStyle())
                 .labelsHidden()
                 .padding(.horizontal, 20)
                 .accessibilityIdentifier("case.section")
@@ -821,8 +794,8 @@ public struct CaseFileView: View {
                 .padding(.horizontal, 20).padding(.top, 8)
             }
             Divider().padding(.top, 10)
-            if !model.showsMap(previewOn: mapPreview) { CaseNextActionBar(model: model) }
-            if model.showsMap(previewOn: mapPreview), let s = model.snapshot {
+            if !showsMapHere { CaseNextActionBar(model: model) }
+            if showsMapHere, let s = model.snapshot {
                 // GUI walk 2026-11-13 D2 — pinned to the space it is given. Unpinned, the map workspace (no scroll view
                 // of its own) reported the height its wrapping text needs at the split view's narrow sizing probe —
                 // about 2,800 pt — and the window drew the header, strip and inspector outside itself.
@@ -957,6 +930,73 @@ public struct CaseFileView: View {
         }
     }
 
+    /// The case's header on the Mac and iPad: one row (unchanged).
+    private var wideHeader: some View {
+        HStack(spacing: 12) {
+            // Persona walk 2026-12-07 — back to the list under the name the sidebar gives it ("Matters", "My files").
+            Button(action: onBack) { Label(ShellWords.for(WorkProfile.persona(forCase: model.caseID, AppDefaults.store)).casesTitle, systemImage: "chevron.left") }
+                .buttonStyle(.borderless)
+                // Deep dive batch 5 — ⌘[ is the window's Back through visited places (it was bound twice); the case
+                // list is ⌥⌘[ (⌘↑ would take "go to the start" from the case's text fields).
+                .keyboardShortcut("[", modifiers: [.command, .option])
+                .help("Back to the list of cases (⌥⌘[)")
+                // The Case maps switch is a person's preference: when it changes, the log says so (no case content).
+                .onChange(of: mapPreview, initial: true) { _, on in
+                    KalsmritikoshLog.app.notice("Case maps: \(on ? "on" : "off", privacy: .public)")
+                }
+            if let s = model.snapshot {
+                // CS6 (Deep Engineering §8.1) — the one case title and status of the case workspace (the map no longer repeats them).
+                Text(s.caseHeader.title).font(.title3.bold()).lineLimit(1)
+                    .help(s.caseHeader.title)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("case.title")
+                StageChip(stage: s.caseHeader.status == .closed ? .closed : s.profile.stage, words: caseWords)
+                    .fixedSize()
+            }
+            Spacer(minLength: 8)
+            if model.busy { ProgressView().controlSize(.small) }
+            // Case toolbar 2026-12-20 (owner: group the case's actions the way Apple apps do) — the three everyday
+            // actions stay visible as one compact group beside the case's name; the rest are in the Case and Tools
+            // menus. How the case is shown (Case map / Case sections, 2D / 3D Orbit / List / Table / Timeline), search,
+            // saved views and the inspector switch are in the window toolbar (`caseToolbar`).
+            ViewThatFits(in: .horizontal) {
+                primaryActions(iconOnly: false)
+                primaryActions(iconOnly: true)
+            }
+            // The actions keep their words first; the title (also the window's title) is shortened before them.
+            .layoutPriority(1)
+            caseMenu
+            if showsMapHere { toolsMenu }
+        }
+        .padding(.horizontal, 20).padding(.top, 12)
+    }
+
+    #if !os(macOS)
+    /// iPhone: the back button and the Case menu on one row, the case's name and stage below, its everyday actions as icons.
+    private var phoneHeader: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 12) {
+                Button(action: onBack) { Label(caseWords.casesTitle, systemImage: "chevron.left") }
+                    .buttonStyle(.borderless)
+                Spacer(minLength: 8)
+                if model.busy { ProgressView().controlSize(.small) }
+                caseMenu
+            }
+            if let s = model.snapshot {
+                HStack(spacing: 8) {
+                    Text(s.caseHeader.title).font(.title3.bold()).lineLimit(2)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier("case.title")
+                    StageChip(stage: s.caseHeader.status == .closed ? .closed : s.profile.stage, words: caseWords)
+                        .fixedSize()
+                }
+            }
+            primaryActions(iconOnly: true)
+        }
+        .padding(.horizontal, 20).padding(.top, 12)
+    }
+    #endif
+
     // MARK: Case toolbar 2026-12-20 — the window toolbar, the primary group and the menus
 
     /// Add documents…, Auto-fill this case and Ask about this case: the case's everyday actions, always visible. In a narrow
@@ -1038,7 +1078,7 @@ public struct CaseFileView: View {
             // A10 walk (2026-12-22): in a window narrower than about 1,400 points the toolbar drops its "Case map | Case
             // sections" switch, and after Add documents the case shows its sections with no visible way back to the map.
             // The same choice lives here, reachable at every width.
-            if mapPreview {
+            if mapPreview, !PlatformDevice.isPhone {   // iPhone: the case is shown in its sections only
                 Button { showSections(false) } label: { Label("Show the case map", systemImage: "point.3.connected.trianglepath.dotted") }
                     .disabled(model.showsMap(previewOn: true))
                     .help("Shows this case as its map of questions, evidence and decisions. Nothing in the case changes.")
@@ -1049,9 +1089,11 @@ public struct CaseFileView: View {
                     .accessibilityIdentifier("case.menu.showSections")
             }
             // Living case map — the reversible "Case maps" switch for every case (on by default since 2026-11-15).
+            if !PlatformDevice.isPhone {
             Toggle("Case maps", isOn: $mapPreview)
                 .help("Shows each case as a map of its questions, evidence and decisions, with a list beside it. On by default; turning it off returns every case to its sections and changes nothing in any case.")
                 .accessibilityIdentifier("case.map.preview")
+            }
         } label: {
             Label(String(localized: "Case", bundle: L10n.bundle, comment: "Mac case window: the menu holding the case's context, history, procedure and the Case maps switch."),
                   systemImage: "folder")
@@ -1098,7 +1140,7 @@ public struct CaseFileView: View {
         if model.snapshot != nil {
             ToolbarItem(placement: .principal) {
                 HStack(spacing: 10) {
-                    if mapPreview {
+                    if mapPreview, !PlatformDevice.isPhone {
                         Picker(String(localized: "Show the case as", bundle: L10n.bundle, comment: "Mac case window toolbar: label of the Case map / Case sections switch."),
                                selection: Binding(get: { model.showsMap(previewOn: true) }, set: { showMap in
                                    var m = model.workspace.state.map ?? CaseMapWorkspaceMemory()
@@ -1114,7 +1156,7 @@ public struct CaseFileView: View {
                         .help("The same case as a map of its questions, evidence and decisions, or as its sections. Nothing in the case changes.")
                         .accessibilityIdentifier("case.map.switch")
                     }
-                    if model.showsMap(previewOn: mapPreview) {
+                    if showsMapHere {
                         Picker("Show as", selection: displayChoice) {
                             ForEach(CaseDisplayChoice.offered(spatial: SpatialMapFeature.isEnabled())) { c in
                                 Text(c.title(spatial: SpatialMapFeature.isEnabled())).tag(c)
@@ -1133,7 +1175,7 @@ public struct CaseFileView: View {
                     // CS6 (Deep Engineering §8.2) — not "Find on this map": VoiceOver says which one this is.
                     .accessibilityHint(CaseContextText.text("workspace.search.a11y.hint", "Searches inside this case's documents. Find on this map only finds items drawn on the map."))
                     .accessibilityIdentifier("case.search.open")
-                if model.showsMap(previewOn: mapPreview) {
+                if showsMapHere {
                     savedViewsMenu
                     Button { model.map.toggleInspector() } label: {
                         Label(model.map.inspectorShown && model.map.selection != nil ? "Hide details" : "Show details", systemImage: "sidebar.trailing")
@@ -3603,5 +3645,17 @@ struct CaseToolbarLabelStyle: LabelStyle {
         } else {
             Label(configuration).labelStyle(.titleAndIcon)
         }
+    }
+}
+
+/// The case's section picker: segmented on the Mac (as before) and iPad; on iPhone a menu (seven sections were wider
+/// than the screen, 2026-12-28).
+struct CaseSectionPickerStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        #if os(macOS)
+        content.pickerStyle(.segmented)
+        #else
+        if PlatformDevice.isPhone { content.pickerStyle(.menu) } else { content.pickerStyle(.segmented) }
+        #endif
     }
 }

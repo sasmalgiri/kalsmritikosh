@@ -544,7 +544,8 @@ def localization_for(value, state):
 # regenerated catalogue never loses it. A plural string cannot be varied (a fallback cannot be varied further): left as is.
 DEVICE_RULES = [(r"\bthis Mac\b", "this device"), (r"\bThis Mac\b", "This device"), (r"\byour Mac\b", "your device"),
                 (r"\bYour Mac\b", "Your device"), (r"\bFinder tags\b", "tags"), (r"\bFinder\b", "Files"),
-                (r"\bwhen macOS allows it\b", "when the system allows it")]
+                (r"\bwhen macOS allows it\b", "when the system allows it"),
+                (r"\bthe Macs signed in\b", "the devices signed in")]
 
 
 # Only the universal app's own catalogues: in the iPhone companion (Viewer) "your Mac" means the Mac.

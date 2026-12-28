@@ -501,7 +501,7 @@ public struct OnboardingView: View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(.tint)
-            Text(text).font(.callout)
+            Text(PlatformWording.device(text)).font(.callout)
         }
     }
 

@@ -193,6 +193,7 @@ struct PurchaseScreen: View {
             Image(systemName: store.entitlement.hadAccessBefore ? "lock.open" : "sparkles")
                 .scaledFont(36, relativeTo: .largeTitle).foregroundStyle(.secondary)
             Text(title).font(.title2.bold()).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)   // wraps whole (cut on iPhone, 2026-12-28)
             if let reason = requestReason {
                 Text(reason).font(.callout.weight(.semibold)).multilineTextAlignment(.center).frame(maxWidth: 480)
                     .fixedSize(horizontal: false, vertical: true)

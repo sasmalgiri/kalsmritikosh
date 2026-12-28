@@ -297135,6 +297135,24 @@
             "value" : "Zahlung, Verlängerung, Erstattungen und Wiederherstellung werden von Apple über den App Store abgewickelt; Investigations Made Easy selbst baut dafür keine Verbindung auf und sieht Ihre Zahlungsdaten nie. Ein Abonnement schaltet den Online-Modus nicht ein und sendet nichts irgendwohin (bei der Wahl eines AI-Tarifs wird der Dienst des Anbieters nur gefragt, ob er neue Abonnenten annimmt). Das Abonnement gilt auf den Macs, die mit Ihrem Apple Account angemeldet sind; Ihr Archiv wird nicht zwischen ihnen kopiert."
           }
         },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Payment, renewal, refunds and restore are handled by Apple through the App Store; Investigations Made Easy itself opens no connection for them and never sees your payment details. Subscribing does not turn on Online mode or send anything anywhere (choosing an AI plan asks the publisher's service only whether it is open to new subscribers). The subscription works on the Macs signed in with your Apple account; your archive is not copied between them."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Payment, renewal, refunds and restore are handled by Apple through the App Store; Investigations Made Easy itself opens no connection for them and never sees your payment details. Subscribing does not turn on Online mode or send anything anywhere (choosing an AI plan asks the publisher's service only whether it is open to new subscribers). The subscription works on the devices signed in with your Apple account; your archive is not copied between them."
+                }
+              }
+            }
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -297199,6 +297217,24 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Zahlung, Verlängerung, Erstattungen und Wiederherstellung werden von Apple abgewickelt; die App sieht nie Zahlungsdaten, und ein Abonnement schaltet nichts anderes ein (auch nicht den Online-Modus). Das Abonnement gilt auf den Macs, die mit Ihrem Apple Account angemeldet sind; Ihr Archiv wird nicht zwischen ihnen kopiert."
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Payment, renewal, refunds and restore are handled by Apple; the app never sees payment details and subscribing turns nothing else on (not Online mode). The subscription applies on the Macs signed in with your Apple account; your archive is not copied between them."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Payment, renewal, refunds and restore are handled by Apple; the app never sees payment details and subscribing turns nothing else on (not Online mode). The subscription applies on the devices signed in with your Apple account; your archive is not copied between them."
+                }
+              }
+            }
           }
         },
         "es" : {
