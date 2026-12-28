@@ -23,7 +23,7 @@ public typealias PlatformImage = UIImage
 
 extension PlatformFont {
     /// Whether the font is bold (AppKit's font manager on the Mac, the symbolic traits on iOS).
-    var isBoldTrait: Bool {
+    nonisolated var isBoldTrait: Bool {
         #if os(macOS)
         NSFontManager.shared.traits(of: self).contains(.boldFontMask)
         #else
@@ -32,7 +32,7 @@ extension PlatformFont {
     }
 
     /// Whether the font is italic.
-    var isItalicTrait: Bool {
+    nonisolated var isItalicTrait: Bool {
         #if os(macOS)
         NSFontManager.shared.traits(of: self).contains(.italicFontMask)
         #else
@@ -43,7 +43,7 @@ extension PlatformFont {
 
 extension PlatformImage {
     /// The image's bitmap, on either platform.
-    var platformCGImage: CGImage? {
+    nonisolated var platformCGImage: CGImage? {
         #if os(macOS)
         cgImage(forProposedRect: nil, context: nil, hints: nil)
         #else
@@ -54,7 +54,7 @@ extension PlatformImage {
 
 enum PlatformImageCodec {
     /// JPEG bytes of a bitmap: AppKit's encoder on the Mac (as before), ImageIO on iOS.
-    static func jpeg(_ cg: CGImage, quality: Double) -> Data? {
+    nonisolated static func jpeg(_ cg: CGImage, quality: Double) -> Data? {
         #if os(macOS)
         NSBitmapImageRep(cgImage: cg).representation(using: .jpeg, properties: [.compressionFactor: quality])
         #else
@@ -96,7 +96,9 @@ struct PlatformButtonRow<Content: View>: View {
         HStack(alignment: alignment, spacing: spacing) { content() }
         #else
         if PlatformDevice.isPhone {
+            // Its own height: a Spacer in the row stretched the column (170 pt empty on the case screen, 2026-12-28).
             VStack(alignment: .leading, spacing: 10) { content() }
+                .fixedSize(horizontal: false, vertical: true)
         } else {
             HStack(alignment: alignment, spacing: spacing) { content() }
         }
@@ -107,7 +109,7 @@ struct PlatformButtonRow<Content: View>: View {
 /// Words that name the Mac, for text that is not in a string catalogue (whose "mac"/"other" variations do the same, see
 /// scripts/l10n/l10n.py DEVICE_RULES): unchanged on the Mac; "this device" and so on on iPhone/iPad.
 enum PlatformWording {
-    static func device(_ text: String) -> String {
+    nonisolated static func device(_ text: String) -> String {
         #if os(macOS)
         text
         #else
@@ -237,7 +239,7 @@ enum PlatformAlert {
 
 extension URL.BookmarkCreationOptions {
     /// The Mac's security-scoped bookmark; on iOS a plain bookmark (a URL picked in Files keeps its access implicitly).
-    static var securityScoped: Self {
+    nonisolated static var securityScoped: Self {
         #if os(macOS)
         .withSecurityScope
         #else
@@ -246,7 +248,7 @@ extension URL.BookmarkCreationOptions {
     }
 
     /// Read-only security scope on the Mac; nothing extra on iOS.
-    static var securityScopedReadOnlyAccess: Self {
+    nonisolated static var securityScopedReadOnlyAccess: Self {
         #if os(macOS)
         .securityScopeAllowOnlyReadAccess
         #else
@@ -257,7 +259,7 @@ extension URL.BookmarkCreationOptions {
 
 extension URL.BookmarkResolutionOptions {
     /// Resolve with the Mac's security scope; on iOS a plain resolution.
-    static var securityScoped: Self {
+    nonisolated static var securityScoped: Self {
         #if os(macOS)
         .withSecurityScope
         #else
@@ -270,7 +272,7 @@ extension URL.BookmarkResolutionOptions {
 
 enum PlatformLifecycle {
     /// Posted when the app comes to the front (NSApplication on the Mac, UIApplication on iOS).
-    static var didBecomeActive: Notification.Name {
+    nonisolated static var didBecomeActive: Notification.Name {
         #if os(macOS)
         NSApplication.didBecomeActiveNotification
         #else
@@ -279,7 +281,7 @@ enum PlatformLifecycle {
     }
 
     /// Posted when the app stops being the front app (losing focus on the Mac; resigning active on iOS).
-    static var willLoseFocus: Notification.Name {
+    nonisolated static var willLoseFocus: Notification.Name {
         #if os(macOS)
         NSApplication.didResignActiveNotification
         #else
@@ -289,7 +291,7 @@ enum PlatformLifecycle {
 
     /// The moments when pending work must be written: losing focus or quitting on the Mac; resigning active, going to
     /// the background or being terminated on iOS (an iOS app is suspended, not asked to quit).
-    static var saveMoments: [Notification.Name] {
+    nonisolated static var saveMoments: [Notification.Name] {
         #if os(macOS)
         [NSApplication.didResignActiveNotification, NSApplication.willTerminateNotification]
         #else
