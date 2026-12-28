@@ -335,6 +335,7 @@ public struct AskView: View {
             .buttonStyle(.pressable)
             .controlSize(.small)
         }
+        .phoneIconOnlyLabels()   // iPhone: History, Reference shelf and New as icons (their words squeezed the note, 2026-12-28)
         .padding(.horizontal, 20)
         .padding(.vertical, 14)
         .background(.ultraThinMaterial)
