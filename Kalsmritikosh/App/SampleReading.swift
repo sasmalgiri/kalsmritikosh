@@ -19,4 +19,24 @@ enum SampleReading {
         }
         return !paidRefusal
     }
+
+    /// The sample's bundled documents in a workspace, so a case made in the sample can bring them in (2026-12-28: a
+    /// workspace holds only documents added to it, so in a fresh sample library every new case — Cases ▸ New case or
+    /// Professional Jobs — had 0 sources in scope, and the tutorial's "8 sources in scope" never came; on the Mac too).
+    /// Done once: nothing happens when the sample folder has no files read yet, or a workspace already holds documents.
+    /// Returns the workspace made, or nil.
+    static let sampleWorkspaceTitle = "Project Delta (sample)"
+
+    @discardableResult
+    static func seedWorkspace(files: FilesRepository, workspaces: WorkspaceRepository, demo: URL) async throws -> UUID? {
+        let ids = try await files.idsUnderRoot(demo).compactMap(UUID.init(uuidString:))
+        guard !ids.isEmpty else { return nil }
+        for ws in try await workspaces.all(includeArchived: false) where try await workspaces.sourceCount(in: ws.id) > 0 {
+            return nil
+        }
+        let ws = Workspace(title: sampleWorkspaceTitle, template: .investigation)
+        try await workspaces.upsert(ws)
+        try await workspaces.addSources(ids, to: ws.id)
+        return ws.id
+    }
 }

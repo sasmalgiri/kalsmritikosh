@@ -5723,6 +5723,16 @@ public final class AppState {
         // is answer-ready without a manual button. No-op if the run was stopped.
         if !(await ingestControl.isStopped) { await autoBuildTopicsAfterIngest() }
         if !(await ingestControl.isStopped) { await runPostIngestChecksSinceLast() }   // W3-4 / N-11
+        // The sample's documents in a workspace a new case can take them from (SampleReading.seedWorkspace).
+        if sampleActive, let demo, let workspaces {
+            do {
+                if try await SampleReading.seedWorkspace(files: files, workspaces: workspaces, demo: demo) != nil {
+                    KalsmritikoshLog.app.info("Sample: its documents are in the workspace \(SampleReading.sampleWorkspaceTitle, privacy: .public)")
+                }
+            } catch {
+                KalsmritikoshLog.app.error("Sample: the sample workspace could not be made: \(error.localizedDescription, privacy: .public)")
+            }
+        }
     }
 
     @discardableResult

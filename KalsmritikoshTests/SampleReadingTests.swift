@@ -33,4 +33,35 @@ struct SampleReadingTests {
         #expect(SampleReading.mayAutoRead(mine, sampleActive: false, demo: nil, paidRefusal: false))
         #expect(!SampleReading.mayAutoRead(mine, sampleActive: false, demo: nil, paidRefusal: true))
     }
+
+    private func rig() async throws -> (FilesRepository, WorkspaceRepository) {
+        let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("sample-ws-\(UUID().uuidString).sqlite")
+        let db = try Database(url: url)
+        try await SchemaMigrations.migrate(db)
+        return (FilesRepository(database: db), WorkspaceRepository(database: db))
+    }
+
+    @Test("The sample's read documents go into one sample workspace, once")
+    func seedsTheSampleWorkspace() async throws {
+        let (files, workspaces) = try await rig()
+        let ids = [UUID(), UUID(), UUID()]
+        for id in ids {
+            try await files.upsert(FileRecord(id: id, url: demo.appendingPathComponent("\(id).md"), sourceType: .txt))
+        }
+        try await files.upsert(FileRecord(url: URL(fileURLWithPath: "/Users/someone/Documents/mine.md"), sourceType: .txt))
+        let made = try await SampleReading.seedWorkspace(files: files, workspaces: workspaces, demo: demo)
+        let ws = try #require(made)
+        #expect(Set(try await workspaces.sourceIDs(in: ws)) == Set(ids))
+        #expect(try await workspaces.all(includeArchived: false).first?.title == SampleReading.sampleWorkspaceTitle)
+        // Again: a workspace already holds documents, so nothing more is made.
+        #expect(try await SampleReading.seedWorkspace(files: files, workspaces: workspaces, demo: demo) == nil)
+        #expect(try await workspaces.count() == 1)
+    }
+
+    @Test("Nothing is made before the sample folder has been read")
+    func noWorkspaceBeforeReading() async throws {
+        let (files, workspaces) = try await rig()
+        #expect(try await SampleReading.seedWorkspace(files: files, workspaces: workspaces, demo: demo) == nil)
+        #expect(try await workspaces.count() == 0)
+    }
 }
