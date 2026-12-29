@@ -20,6 +20,17 @@ enum SampleReading {
         return !paidRefusal
     }
 
+    /// The regular files bundled in the sample folder (hidden files skipped, as the reader skips them).
+    static func bundledFileCount(at folder: URL) -> Int {
+        guard let walker = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: [.isRegularFileKey],
+                                                          options: [.skipsHiddenFiles]) else { return 0 }
+        var n = 0
+        for case let url as URL in walker where (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true {
+            n += 1
+        }
+        return n
+    }
+
     /// The sample's bundled documents in a workspace, so a case made in the sample can bring them in (2026-12-28: a
     /// workspace holds only documents added to it, so in a fresh sample library every new case — Cases ▸ New case or
     /// Professional Jobs — had 0 sources in scope, and the tutorial's "8 sources in scope" never came; on the Mac too).

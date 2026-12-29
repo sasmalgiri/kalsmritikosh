@@ -50,6 +50,7 @@ public nonisolated enum SampleArchiveMode {
     /// Return to the user's own archive (relaunches the app).
     @MainActor public static func exit() {
         AppDefaults.store.removeObject(forKey: defaultsKey)
+        HelpTutorial.progress.stop()   // the tutorial belongs to the sample: entering again starts it afresh
         relaunch()
     }
 

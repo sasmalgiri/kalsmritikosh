@@ -5667,14 +5667,17 @@ public final class AppState {
         // its security-scoped access live until the detached worker
         // releases it below.
         var rootsToIngest: [(displayName: String, url: URL)] = []
+        var sampleRoots: [URL] = []   // the sample folder as its bookmark resolves (the address its files were stored under)
         for root in bookmarks.roots {
             guard let url = try? bookmarks.resolve(root) else { continue }
             guard SampleReading.mayAutoRead(url, sampleActive: sampleActive, demo: demo, paidRefusal: paidRefused) else {
                 bookmarks.stopAccessing(url)
                 continue
             }
+            if sampleActive { sampleRoots.append(url) }
             let existing = (try? await files.countUnderRoot(url)) ?? 0
-            if existing > 0 {
+            // The sample is re-read until all its bundled files are in (a read stopped part-way left it half-filled).
+            if existing > 0, !sampleActive || existing >= SampleReading.bundledFileCount(at: url) {
                 bookmarks.stopAccessing(url)
                 continue
             }
@@ -5718,21 +5721,25 @@ public final class AppState {
         for (_, url) in rootsToIngest { bookmarks.stopAccessing(url) }
         setIngestPlannedTotal(0)
         KalsmritikoshLog.app.info("Auto-reingest pass complete")
+        // The sample's documents in a workspace a new case can take them from (SampleReading.seedWorkspace) — right after
+        // reading, before the slower topic build, so a case made meanwhile finds them; not after a stopped read.
+        if sampleActive, let workspaces, !(await ingestControl.isStopped) {
+            for url in sampleRoots + (demo.map { [$0] } ?? []) {
+                do {
+                    if try await SampleReading.seedWorkspace(files: files, workspaces: workspaces, demo: url) != nil {
+                        KalsmritikoshLog.app.info("Sample: its documents are in the workspace \(SampleReading.sampleWorkspaceTitle, privacy: .public)")
+                        break
+                    }
+                } catch {
+                    KalsmritikoshLog.app.error("Sample: the sample workspace could not be made: \(error.localizedDescription, privacy: .public)")
+                }
+            }
+        }
         // Whole corpus is in — build the topic layer now on the FULL ledger
         // (dedup + AI subject resolution + minimization + prose), so the archive
         // is answer-ready without a manual button. No-op if the run was stopped.
         if !(await ingestControl.isStopped) { await autoBuildTopicsAfterIngest() }
         if !(await ingestControl.isStopped) { await runPostIngestChecksSinceLast() }   // W3-4 / N-11
-        // The sample's documents in a workspace a new case can take them from (SampleReading.seedWorkspace).
-        if sampleActive, let demo, let workspaces {
-            do {
-                if try await SampleReading.seedWorkspace(files: files, workspaces: workspaces, demo: demo) != nil {
-                    KalsmritikoshLog.app.info("Sample: its documents are in the workspace \(SampleReading.sampleWorkspaceTitle, privacy: .public)")
-                }
-            } catch {
-                KalsmritikoshLog.app.error("Sample: the sample workspace could not be made: \(error.localizedDescription, privacy: .public)")
-            }
-        }
     }
 
     @discardableResult

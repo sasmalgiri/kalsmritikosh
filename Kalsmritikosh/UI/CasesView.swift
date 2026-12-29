@@ -486,6 +486,11 @@ struct NewCaseSheet: View {
         .task {
             workspaces = (try? await appState.workspaces?.all(includeArchived: false)) ?? []
             if profession != nil { workspaceID = workspaces.first?.id }
+            // In the sample a new case starts in the sample's workspace, so it brings the sample's documents in (a new,
+            // empty workspace gave it 0 sources and the sample refuses adding any).
+            if SampleArchiveMode.isActive, let sample = workspaces.first(where: { $0.title == SampleReading.sampleWorkspaceTitle }) {
+                workspaceID = sample.id
+            }
             // Professional Jobs opens the case for its selected profession.
             if let p = profession?.persona, draft.context.personaID != p.rawValue {
                 let fresh = CaseContextProposal.forNewWork(persona: p)

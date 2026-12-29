@@ -64,4 +64,22 @@ struct SampleReadingTests {
         #expect(try await SampleReading.seedWorkspace(files: files, workspaces: workspaces, demo: demo) == nil)
         #expect(try await workspaces.count() == 0)
     }
+
+    @Test("The bundled folder's files are counted as the reader sees them (hidden files skipped), so a half-read sample is read again")
+    func countsBundledFiles() throws {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("sample-count-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent("sub"), withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        for name in ["a.md", "b.eml", "sub/c.md", ".DS_Store"] {
+            try Data("x".utf8).write(to: dir.appendingPathComponent(name))
+        }
+        #expect(SampleReading.bundledFileCount(at: dir) == 3)
+        #expect(SampleReading.bundledFileCount(at: dir.appendingPathComponent("missing")) == 0)
+    }
+
+    @Test("The bundled Project Delta sample holds its eight documents")
+    func bundledSampleHasEight() throws {
+        let demo = try #require(DemoArchive.url())
+        #expect(SampleReading.bundledFileCount(at: demo) == 8)
+    }
 }

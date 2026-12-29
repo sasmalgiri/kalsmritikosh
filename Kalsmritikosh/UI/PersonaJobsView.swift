@@ -565,6 +565,14 @@ public final class PersonaJobsModel {
     /// than dead-ending a brand-new user on a disabled button.
     public func ensureWorkspace() async {
         guard selectedWorkspace == nil else { return }
+        // In the sample the sample's own workspace (its documents), never a new empty "General".
+        if SampleArchiveMode.isActive {
+            workspaceList = (try? await workspaces.all(includeArchived: false)) ?? workspaceList
+            if let sample = workspaceList.first(where: { $0.title == SampleReading.sampleWorkspaceTitle }) {
+                selectedWorkspace = sample.id
+                return
+            }
+        }
         if workspaceList.isEmpty {
             let ws = Workspace(title: "General")
             try? await workspaces.upsert(ws)
