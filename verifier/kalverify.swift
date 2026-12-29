@@ -49,7 +49,13 @@ public nonisolated enum LegalNotice {
     /// the model version). Receipt-only; deterministic text never carries it.
     public static func modelStamp(providerID: String = "Apple on-device AI") -> String {
         let v = ProcessInfo.processInfo.operatingSystemVersion
-        let build = "macOS \(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
+        // The system's own name, written here (not PlatformOS): this file is also compiled into the standalone kalverify.
+        #if os(macOS)
+        let system = "macOS"
+        #else
+        let system = "iOS"
+        #endif
+        let build = "\(system) \(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
         return "AI text by \(providerID) (FoundationModels, \(build), build \(BuildIdentity.gitSHA))"
     }
 
