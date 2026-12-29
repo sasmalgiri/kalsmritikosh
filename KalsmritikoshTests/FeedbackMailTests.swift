@@ -38,10 +38,10 @@ struct FeedbackMailTests {
         #expect(!decoded.lowercased().contains("username"))
     }
 
-    @Test("currentVersions reports plausible app + macOS strings")
+    @Test("currentVersions reports plausible app + system strings (macOS on the Mac, iOS on iPhone and iPad)")
     func versions() {
         let v = FeedbackMail.currentVersions()
-        #expect(v.os.hasPrefix("macOS "))
+        #expect(v.os.hasPrefix(PlatformOS.name + " "))
         #expect(!v.app.isEmpty)
     }
 }

@@ -838,6 +838,19 @@ final class PurchaseCenter {
 
     /// A refused paid action: the subscription sheet opens over the current screen, or — for an import in
     /// the sample — the reason is shown instead.
+    /// A purchase, confirmed on iPhone and iPad in the app's active window (StoreKit's sheet needs a window scene to
+    /// show in — without one it logged "Could not find a UI anchor" and the purchase could wait, 2026-12-29); on the Mac
+    /// as before.
+    private static func buy(_ product: Product, options: Set<Product.PurchaseOption> = []) async throws -> Product.PurchaseResult {
+        #if os(iOS)
+        let scenes = UIApplication.shared.connectedScenes
+        if let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first {
+            return try await product.purchase(confirmIn: scene, options: options)
+        }
+        #endif
+        return try await product.purchase(options: options)
+    }
+
     func noteRefusal(_ r: PaidUse.Refused) {
         if SampleArchiveMode.isActive { message = r.reason; sampleRefusal = r.reason } else { paywallRequested = r.what }
     }
@@ -1078,7 +1091,7 @@ final class PurchaseCenter {
         busy = true
         defer { busy = false }
         do {
-            switch try await product.purchase(options: [.appAccountToken(token)]) {
+            switch try await Self.buy(product, options: [.appAccountToken(token)]) {
             case .success(let verification):
                 guard case .verified(let t) = verification else {
                     message = Self.message(for: .unverified, what: String(localized: "the credit pack", bundle: L10n.bundle, comment: "Used inside \"The App Store could not confirm %@.\""))
@@ -1176,7 +1189,7 @@ final class PurchaseCenter {
         busy = true
         defer { busy = false }
         do {
-            switch try await product.purchase() {
+            switch try await Self.buy(product) {
             case .success(let verification):
                 guard case .verified(let t) = verification else {
                     message = Self.message(for: .unverified, what: what)

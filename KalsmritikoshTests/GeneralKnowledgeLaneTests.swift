@@ -40,7 +40,7 @@ struct GeneralKnowledgeLaneTests {
         // RS-U6 — the block closes with the model stamp: author named, always.
         #expect(rendered.contains("AI text by"), "the AI-authored block names its author")
         #expect(LegalNotice.modelStamp().contains("FoundationModels"))
-        #expect(LegalNotice.modelStamp().contains("macOS"))
+        #expect(LegalNotice.modelStamp().contains(PlatformOS.name))
         #expect(GeneralKnowledgeLane.banner.contains("Not from your documents"))
         #expect(GeneralKnowledgeLane.banner.contains("may be wrong") ||
                 GeneralKnowledgeLane.banner.contains("It may be wrong"))
