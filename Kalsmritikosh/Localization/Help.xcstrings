@@ -4488,9 +4488,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restoring on a new Mac: choose the backup in Settings, quit, and enter the old library's recovery key if asked. A wrong key restores nothing and your library opens unchanged. The library being replaced is kept in a 'Before restore' folder."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Restoring on a new Mac: choose the backup in Settings, quit, and enter the old library's recovery key if asked. A wrong key restores nothing and your library opens unchanged. The library being replaced is kept in a 'Before restore' folder."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Restoring on a new device: choose the backup in Settings, quit, and enter the old library's recovery key if asked. A wrong key restores nothing and your library opens unchanged. The library being replaced is kept in a 'Before restore' folder."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -4632,9 +4644,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Queued automation and prepared hand-overs from the backup are paused after a restore, because they may already have happened on the old Mac. Check each in its case, then resume, cancel or confirm whether it was sent."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Queued automation and prepared hand-overs from the backup are paused after a restore, because they may already have happened on the old Mac. Check each in its case, then resume, cancel or confirm whether it was sent."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Queued automation and prepared hand-overs from the backup are paused after a restore, because they may already have happened on the old device. Check each in its case, then resume, cancel or confirm whether it was sent."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -58788,9 +58812,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Make a complete backup and keep the recovery key. Settings ▸ Your data: “Complete backup” writes the library and every original with its SHA-256; the recovery key shown there unlocks the backup on another Mac. Without the key an encrypted backup cannot be opened by anyone, including us."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Make a complete backup and keep the recovery key. Settings ▸ Your data: “Complete backup” writes the library and every original with its SHA-256; the recovery key shown there unlocks the backup on another Mac. Without the key an encrypted backup cannot be opened by anyone, including us."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Make a complete backup and keep the recovery key. Settings ▸ Your data: “Complete backup” writes the library and every original with its SHA-256; the recovery key shown there unlocks the backup on another device. Without the key an encrypted backup cannot be opened by anyone, including us."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -88452,9 +88488,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On a new Mac, or after reinstalling, press “Restore purchases” (subscription screen or Settings ▸ Subscription). The App Store confirms what your account holds."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "On a new Mac, or after reinstalling, press “Restore purchases” (subscription screen or Settings ▸ Subscription). The App Store confirms what your account holds."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "On a new device, or after reinstalling, press “Restore purchases” (subscription screen or Settings ▸ Subscription). The App Store confirms what your account holds."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -88596,9 +88644,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI credit packs are kept by the AI service, not on the Mac: those bought with an AI plan stay with that plan; pay-as-you-go packs stay with the random AI account number the app set on them. After reinstalling or on another Mac, Restore purchases reads that number back from your App Store purchases and the balance appears again; if none can be found the app says so."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "AI credit packs are kept by the AI service, not on the Mac: those bought with an AI plan stay with that plan; pay-as-you-go packs stay with the random AI account number the app set on them. After reinstalling or on another Mac, Restore purchases reads that number back from your App Store purchases and the balance appears again; if none can be found the app says so."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "AI credit packs are kept by the AI service, not on the Mac: those bought with an AI plan stay with that plan; pay-as-you-go packs stay with the random AI account number the app set on them. After reinstalling or on another device, Restore purchases reads that number back from your App Store purchases and the balance appears again; if none can be found the app says so."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -88824,9 +88884,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restore purchases, another Mac, and being offline"
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Restore purchases, another Mac, and being offline"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Restore purchases, another device, and being offline"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -103896,9 +103968,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Save view…” keeps the current view's kinds, filters, hidden items and collapsed groups under a name in the case's encrypted records; it appears at the end of the strip. Right-click a saved view to remove it. A view keeps references and settings only; it never copies the case."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "“Save view…” keeps the current view's kinds, filters, hidden items and collapsed groups under a name in the case's encrypted records; it appears at the end of the strip. Right-click a saved view to remove it. A view keeps references and settings only; it never copies the case."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "“Save view…” keeps the current view's kinds, filters, hidden items and collapsed groups under a name in the case's encrypted records; it appears at the end of the strip. Touch and hold a saved view to remove it. A view keeps references and settings only; it never copies the case."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -107244,9 +107328,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Each case keeps its own professional context: the profession it is worked as, the assignment (for example litigation, a complaint investigation or fact-checking), the country, a court, state, regulator or institution when the assignment needs one, and the procedure it follows — “General workflow” until a verified procedure for that country and assignment exists. The case keeps it wherever it is opened: in another window, from a link, after a restart, after a restore on another Mac, or after you change your own preferences. Your preferences only fill in new cases."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Each case keeps its own professional context: the profession it is worked as, the assignment (for example litigation, a complaint investigation or fact-checking), the country, a court, state, regulator or institution when the assignment needs one, and the procedure it follows — “General workflow” until a verified procedure for that country and assignment exists. The case keeps it wherever it is opened: in another window, from a link, after a restart, after a restore on another Mac, or after you change your own preferences. Your preferences only fill in new cases."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Each case keeps its own professional context: the profession it is worked as, the assignment (for example litigation, a complaint investigation or fact-checking), the country, a court, state, regulator or institution when the assignment needs one, and the procedure it follows — “General workflow” until a verified procedure for that country and assignment exists. The case keeps it wherever it is opened: in another window, from a link, after a restart, after a restore on another device, or after you change your own preferences. Your preferences only fill in new cases."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -118200,9 +118296,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Right-click an answer: “Challenge this answer with AI…” lists weaknesses, other explanations and missing evidence from the answer's own passages; “Draft a report paragraph with AI…” writes a cited paragraph to edit."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Right-click an answer: “Challenge this answer with AI…” lists weaknesses, other explanations and missing evidence from the answer's own passages; “Draft a report paragraph with AI…” writes a cited paragraph to edit."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Touch and hold an answer: “Challenge this answer with AI…” lists weaknesses, other explanations and missing evidence from the answer's own passages; “Draft a report paragraph with AI…” writes a cited paragraph to edit."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -130020,9 +130128,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The app relaunches on your own archive. Nothing from the sample was written to it; the tutorial can be replayed any time from Help ▸ Replay the Tutorial."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The app relaunches on your own archive. Nothing from the sample was written to it; the tutorial can be replayed any time from Help ▸ Replay the Tutorial."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The app switches to it on your own archive. Nothing from the sample was written to it; the tutorial can be replayed any time from Help ▸ Replay the Tutorial."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -130452,9 +130572,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The app relaunches on your own archive. Nothing from the sample was written to it; Help ▸ Replay the Case Map Tutorial plays this again."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The app relaunches on your own archive. Nothing from the sample was written to it; Help ▸ Replay the Case Map Tutorial plays this again."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The app switches to it on your own archive. Nothing from the sample was written to it; Help ▸ Replay the Case Map Tutorial plays this again."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -134124,9 +134256,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The app relaunches on your own archive. Nothing from the sample was written to it."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The app relaunches on your own archive. Nothing from the sample was written to it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The app switches to it on your own archive. Nothing from the sample was written to it."
+                }
+              }
+            }
           }
         },
         "es" : {

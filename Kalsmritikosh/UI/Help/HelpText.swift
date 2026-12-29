@@ -35,7 +35,8 @@ public nonisolated enum HelpText {
 
     /// One Help string by key, with its English default.
     public static func text(_ key: String, _ english: String) -> String {
-        if speaksEnglish { return english }
+        // iPhone and iPad: the registry's Mac words in their device form (the catalogue's own variations are skipped here).
+        if speaksEnglish { return PlatformWording.device(english) }
         return L10n.table(table, key, english)
     }
 
@@ -149,7 +150,6 @@ extension HelpTopic {
     /// The topic in the interface language: title, summary, steps and notes from the Help table (id, kind, controls,
     /// destination, keywords and profession unchanged).
     public var localized: HelpTopic {
-        if HelpText.speaksEnglish { return self }
         let id = self.id
         var steps: [String] = []
         for (i, s) in self.steps.enumerated() { steps.append(HelpText.text(HelpText.stepKey(id, i), s)) }

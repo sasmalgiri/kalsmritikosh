@@ -27,8 +27,8 @@ public struct GuidanceTip: Sendable, Equatable {
 
     public init(_ title: String, what: String, enabledWhen: String? = nil) {
         self.title = title
-        self.what = what
-        self.enabledWhen = enabledWhen
+        self.what = PlatformWording.device(what)   // iPhone and iPad: in the device's words
+        self.enabledWhen = enabledWhen.map(PlatformWording.device)
     }
 
     /// One-line text for the native `.help()` tooltip. Includes the unlock

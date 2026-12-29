@@ -170,7 +170,9 @@ struct CaseMapSuggestionReviewBar: View {
                 }
                 Text(CaseMapSpoken.linkLabel(l, in: projection)).font(.caption).lineLimit(2)
                 CaseMapSuggestionActions(map: map, link: l, actor: actor, reload: reload, withKeys: true)
-                Text("⌘↩ Accept · ⌘E Correct · ⌫ Reject · Space Later").font(.caption2).foregroundStyle(.secondary)
+                if !PlatformDevice.isPhone {   // keys to press: none on iPhone (the buttons above say the same)
+                    Text("⌘↩ Accept · ⌘E Correct · ⌫ Reject · Space Later").font(.caption2).foregroundStyle(.secondary)
+                }
             }
             .padding(10)
             .frame(width: 380)

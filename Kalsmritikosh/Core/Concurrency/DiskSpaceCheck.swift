@@ -49,7 +49,7 @@ public nonisolated enum DiskSpaceCheck {
         public let available: Int64
         /// The safe ways on from here, in order (shown with the refusal; the item is recorded as not processed, never dropped).
         public static let recoveryChoices = [
-            "Free space on the Mac's start-up disk, then process the item again (it is kept as not processed, not dropped).",
+            PlatformWording.device("Free space on the Mac's start-up disk, then process the item again (it is kept as not processed, not dropped)."),
             "Add the large item on its own later, after the rest of the archive is processed.",
             "Leave it unprocessed: its original and its custody record are kept and it stays listed as not read."
         ]

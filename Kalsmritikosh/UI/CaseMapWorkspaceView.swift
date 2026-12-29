@@ -242,7 +242,7 @@ struct CaseMapWorkspaceView: View {
         drawBefore = Set(map.liveProjection?.links.map(\.id) ?? [])
         drawPhase = .running("Drawing the lines your records prove…")
         await reload()
-        guard let ai = appState.caseAIAssist else { await finishSummary(.off("the AI assistant is not available on this Mac now")); return }
+        guard let ai = appState.caseAIAssist else { await finishSummary(.off(PlatformWording.device("the AI assistant is not available on this Mac now"))); return }
         do {
             let mode = try await ai.policy(caseID: model.caseID).policy.mode
             guard mode != .off else { await finishSummary(.off("the AI assistant is off in this case")); return }
@@ -250,7 +250,7 @@ struct CaseMapWorkspaceView: View {
             KalsmritikoshLog.ui.error("Draw the story: the case's AI policy could not be read: \(error.localizedDescription, privacy: .public)")
             await finishSummary(.off("the case's AI settings could not be read")); return
         }
-        guard OneAI.isSetUp else { await finishSummary(.off("AI is not set up on this Mac (Settings ▸ Online)")); return }
+        guard OneAI.isSetUp else { await finishSummary(.off(PlatformWording.device("AI is not set up on this Mac (Settings ▸ Online)"))); return }
         do {
             let lines = try await ai.outsideDocumentsPreview(caseID: model.caseID)
             drawPhase = .preview(lines.isEmpty ? ["Nothing besides the documents you allowed."] : lines)

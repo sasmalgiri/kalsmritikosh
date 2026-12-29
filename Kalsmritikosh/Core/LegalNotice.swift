@@ -30,7 +30,7 @@ public nonisolated enum LegalNotice {
     /// the model version). Receipt-only; deterministic text never carries it.
     public static func modelStamp(providerID: String = "Apple on-device AI") -> String {
         let v = ProcessInfo.processInfo.operatingSystemVersion
-        let build = "macOS \(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
+        let build = "\(PlatformOS.name) \(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
         return "AI text by \(providerID) (FoundationModels, \(build), build \(BuildIdentity.gitSHA))"
     }
 

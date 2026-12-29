@@ -151,7 +151,7 @@ public enum MaintenanceMode: String, CaseIterable, Identifiable, Sendable {
     public var detail: String {
         switch self {
         case .off:       return "Never run background maintenance."
-        case .ask:       return "Prompt me before each pass when my Mac goes idle."
+        case .ask:       return PlatformWording.device("Prompt me before each pass when my Mac goes idle.")
         case .notify:    return "Run while idle and show a small banner when it starts and stops."
         case .automatic: return "Run while idle, silently — don't show me anything."
         }

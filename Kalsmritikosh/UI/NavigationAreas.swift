@@ -688,7 +688,10 @@ struct MoreToolsView: View {
     private var everyday: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Your everyday tools").font(.headline)
-            Text("The screens your work uses most, named the way you would name them. The full list below holds the rest; every screen is also in the ⌘K palette.")
+            // iPhone has no ⌘K palette to point to.
+            Text(PlatformDevice.isPhone
+                 ? "The screens your work uses most, named the way you would name them. The full list below holds the rest."
+                 : "The screens your work uses most, named the way you would name them. The full list below holds the rest; every screen is also in the ⌘K palette.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 8, alignment: .top)], alignment: .leading, spacing: 8) {
                 ForEach(PersonaEveryday.dailyTools(persona), id: \.self) { tool in

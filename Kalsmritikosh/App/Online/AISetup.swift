@@ -43,7 +43,7 @@ public nonisolated enum AISetupCause: String, Sendable, Equatable, CaseIterable 
         case .onlineOff:         return "Online mode is off, so the AI is not used"
         case .aiSwitchOff:       return "AI answers are switched off (Settings ▸ Modules ▸ Use AI to write answers)"
         case .termsNotAccepted:  return "The AI's document terms have not been accepted, so no document may be read"
-        case .relayUnavailable:  return "The AI service could not be reached or the AI plan is not confirmed yet (Online AI needs macOS 26 or later)"
+        case .relayUnavailable:  return "The AI service could not be reached or the AI plan is not confirmed yet (Online AI needs \(PlatformOS.name) 26 or later)"
         case .creditsUsed:       return "This month's AI credits are used up"
         }
     }

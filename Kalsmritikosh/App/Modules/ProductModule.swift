@@ -410,7 +410,21 @@ nonisolated public enum ProductModule: String, CaseIterable, Sendable, Identifia
 
     // Convenience accessors used by the UI and the flags.
     public var title: String { spec.title }
-    public var detail: String { spec.detail }
+    /// In the device's words (iPhone and iPad: PlatformWording.device).
+    public var detail: String { PlatformWording.device(spec.detail) }
+
+    /// Shown in Settings ▸ Modules on this device: on iPhone and iPad the features that exist only on the Mac (the
+    /// menu-bar panel, the Mac's Spotlight index, Import from iPhone or iPad, moving the ledger to an external disk,
+    /// DEVONthink, AppleScript and the command line) are left out, and on iPhone the ⌘K palette (no keyboard).
+    @MainActor public var offeredOnThisDevice: Bool {
+        #if os(macOS)
+        true
+        #else
+        if self == .commandPalette { return !PlatformDevice.isPhone }
+        return ![.menuBarAsk, .spotlightIndex, .captureExtensions, .ledgerRelocation, .devonthinkImport, .sendToDevonthink,
+                 .shortcutsActions].contains(self)
+        #endif
+    }
     public var group: String { spec.group }
     public var planID: String { spec.planID }
     public var implemented: Bool { spec.implemented }

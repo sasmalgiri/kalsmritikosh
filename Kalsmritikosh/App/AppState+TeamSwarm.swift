@@ -84,9 +84,9 @@ extension AppState {
         guard let ctx else { return why ?? "Saved." }
         let announced = await Task.detached(priority: .utility) { await Self.announceOptInIfNeeded(ctx) }.value
         if !announced { return enabled ? "Sharing is on for this case. The team folder can't be reached now; the team sees it once it is back." : "Sharing is off for this case." }
-        return enabled
+        return PlatformWording.device(enabled
             ? "Sharing is on: big imports of files in the team folder are split among the team's Macs that have it on too. Every member sees that this case shares."
-            : "Sharing is off: this Mac no longer takes pieces of shared imports for this case."
+            : "Sharing is off: this Mac no longer takes pieces of shared imports for this case.")
     }
 
     /// Open the link's folder as this Mac's member (security scope held until `release`).
@@ -166,7 +166,7 @@ extension AppState {
                 KalsmritikoshLog.app.error("Team swarm: shared import not recorded: \(error.localizedDescription, privacy: .public)")
             }
             Task { [weak self] in _ = await self?.runTeamSwarmPass(caseID: caseID, linkID: linkID, actor: actor) }
-            return "Shared import “\(note.title)” started: \(note.files) file(s) in \(note.pieces) piece(s). Each Mac of the team that shares takes pieces; progress shows here."
+            return PlatformWording.device("Shared import “\(note.title)” started: \(note.files) file(s) in \(note.pieces) piece(s). Each Mac of the team that shares takes pieces; progress shows here.")
         }
     }
 

@@ -542,10 +542,40 @@ def localization_for(value, state):
 # One universal app (owner 2026-12-26): English text that names the Mac gets an iPhone/iPad wording through the catalogue's
 # "vary by device" — the Mac keeps its exact text ("mac"), every other device reads "other". Applied on every merge, so a
 # regenerated catalogue never loses it. A plural string cannot be varied (a fallback cannot be varied further): left as is.
-DEVICE_RULES = [(r"\bthis Mac\b", "this device"), (r"\bThis Mac\b", "This device"), (r"\byour Mac\b", "your device"),
-                (r"\bYour Mac\b", "Your device"), (r"\bFinder tags\b", "tags"), (r"\bFinder\b", "Files"),
-                (r"\bwhen macOS allows it\b", "when the system allows it"),
-                (r"\bthe Macs signed in\b", "the devices signed in")]
+# Most specific first: a longer phrase is replaced before a shorter one inside it (PlatformWording.rules: the same list).
+DEVICE_RULES = [
+    (r"\bTouch ID or your Mac password\b", "Face ID, Touch ID or the device passcode"),
+    (r"\bwhen the Mac sleeps or the screen locks\b", "when the screen locks"),
+    (r"\bthe Mac's start-up disk\b", "the device's storage"),
+    (r"\bwhen macOS allows it\b", "when the system allows it"),
+    (r"\bmacOS hands\b", "The system hands"),
+    (r"\bthe Macs signed in\b", "the devices signed in"),
+    (r"\bthe team's Macs\b", "the team's devices"),
+    (r"\bseveral Macs\b", "several devices"),
+    (r"\bThe app relaunches\b", "The app switches to it"),
+    (r"\bFinder tags\b", "tags"),
+    (r"\bthe Finder\b", "the Files app"),
+    (r"\bFinder\b", "Files"),
+    (r"\bRight-click\b", "Touch and hold"),
+    (r"\bright-click\b", "touch and hold"),
+    (r"\bControl-click\b", "Touch and hold"),
+    (r"\bcontrol-click\b", "touch and hold"),
+    (r"\bthis Mac\b", "this device"),
+    (r"\bThis Mac\b", "This device"),
+    (r"\byour Mac\b", "your device"),
+    (r"\bYour Mac\b", "Your device"),
+    (r"\bmy Mac\b", "my device"),
+    (r"\bEach Mac\b", "Each device"),
+    (r"\ba Mac that\b", "a device that"),
+    (r"\bthe Mac's\b", "the device's"),
+    (r"\bThe Mac's\b", "The device's"),
+    (r"\banother Mac\b", "another device"),
+    (r"\bAnother Mac\b", "Another device"),
+    (r"\ba new Mac\b", "a new device"),
+    (r"\bthe new Mac\b", "the new device"),
+    (r"\bthe old Mac\b", "the old device"),
+    (r"\bThe old Mac\b", "The old device"),
+]
 
 
 # Only the universal app's own catalogues: in the iPhone companion (Viewer) "your Mac" means the Mac.

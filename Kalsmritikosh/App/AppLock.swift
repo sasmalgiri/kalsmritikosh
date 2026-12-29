@@ -50,6 +50,8 @@ public final class AppLock {
         observers.append(ws.addObserver(forName: NSWorkspace.screensDidSleepNotification, object: nil, queue: .main) { _ in
             Task { @MainActor in AppLock.shared.lockIfEnabled() }
         })
+        #endif
+        // Away and back (iPhone and iPad too): locked on return after more than the idle minutes.
         let nc = NotificationCenter.default
         observers.append(nc.addObserver(forName: PlatformLifecycle.willLoseFocus, object: nil, queue: .main) { _ in
             Task { @MainActor in AppLock.shared.resignedAt = Date() }
@@ -63,7 +65,6 @@ public final class AppLock {
                 lock.resignedAt = nil
             }
         })
-        #endif
         // Locked at launch when the module is on.
         lockIfEnabled()
     }

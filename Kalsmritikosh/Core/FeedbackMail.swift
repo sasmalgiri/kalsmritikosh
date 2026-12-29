@@ -60,6 +60,6 @@ public enum FeedbackMail {
         let short = info?["CFBundleShortVersionString"] as? String ?? "?"
         let build = info?["CFBundleVersion"] as? String ?? "?"
         let os = ProcessInfo.processInfo.operatingSystemVersion
-        return ("\(short) (\(build))", "macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion)")
+        return ("\(short) (\(build))", "\(PlatformOS.name) \(os.majorVersion).\(os.minorVersion).\(os.patchVersion)")
     }
 }

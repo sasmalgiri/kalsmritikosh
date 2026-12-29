@@ -480,9 +480,9 @@ nonisolated struct PlanOffer: Equatable, Sendable, Identifiable {
         var renew = "Renews automatically at \(displayPrice) per \(plan.periodNoun) unless cancelled at least a day before the period ends. Manage or cancel through your Apple Account."
         if plan.includesAI { renew += " " + Self.aiTerms(plan) }
         if eligibleForTrial, let d = trialDays {
-            return "\(d) days free, then \(displayPrice) per \(plan.periodNoun). \(renew)"
+            return PlatformWording.device("\(d) days free, then \(displayPrice) per \(plan.periodNoun). \(renew)")
         }
-        return "\(displayPrice) per \(plan.periodNoun), charged now. \(renew)"
+        return PlatformWording.device("\(displayPrice) per \(plan.periodNoun), charged now. \(renew)")
     }
 
     /// What an AI plan is and is not, shown with every AI plan price.

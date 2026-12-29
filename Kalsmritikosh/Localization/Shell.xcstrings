@@ -66381,9 +66381,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Right-click or hold a record for its menu · hold and drag to move it · drop it on another to link"
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Right-click or hold a record for its menu · hold and drag to move it · drop it on another to link"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Touch and hold or hold a record for its menu · hold and drag to move it · drop it on another to link"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -72655,9 +72667,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "When you work with other apps or several Macs: DEVONthink, notes apps, Shortcuts, the menu bar, Spotlight, rules, watched questions and folder sync. DEVONthink, Spotlight, watched questions and folder sync stay off until you turn them on; the rest are on."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "When you work with other apps or several Macs: DEVONthink, notes apps, Shortcuts, the menu bar, Spotlight, rules, watched questions and folder sync. DEVONthink, Spotlight, watched questions and folder sync stay off until you turn them on; the rest are on."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "When you work with other apps or several devices: DEVONthink, notes apps, Shortcuts, the menu bar, Spotlight, rules, watched questions and folder sync. DEVONthink, Spotlight, watched questions and folder sync stay off until you turn them on; the rest are on."
+                }
+              }
+            }
           }
         },
         "es" : {

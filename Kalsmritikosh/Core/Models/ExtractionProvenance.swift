@@ -97,9 +97,9 @@ public nonisolated enum ExtractionEngineIdentity {
         let system = osVersion
         switch method {
         case .native: return nil
-        case .ocr: return "Apple Vision text recognition, revision \(textRecognitionRevision), macOS \(system)"
-        case .vision: return "Apple Vision layout recognition, revision \(textRecognitionRevision), macOS \(system)"
-        case .asr: return "Apple Speech recognition, macOS \(system)"
+        case .ocr: return "Apple Vision text recognition, revision \(textRecognitionRevision), \(PlatformOS.name) \(system)"
+        case .vision: return "Apple Vision layout recognition, revision \(textRecognitionRevision), \(PlatformOS.name) \(system)"
+        case .asr: return "Apple Speech recognition, \(PlatformOS.name) \(system)"
         case .manual: return "Typed in by a person"
         case .api: return "External service (its name and version were not reported to the app)"
         }

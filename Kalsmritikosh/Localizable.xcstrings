@@ -4169,9 +4169,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ — %2$@%%\nRight-click to change or reject."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%1$@ — %2$@%%\nRight-click to change or reject."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%1$@ — %2$@%%\nTouch and hold to change or reject."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -4240,9 +4252,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ — %2$@%% (your assertion)\nRight-click to change or reject."
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%1$@ — %2$@%% (your assertion)\nRight-click to change or reject."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%1$@ — %2$@%% (your assertion)\nTouch and hold to change or reject."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -73310,6 +73334,24 @@
             "value" : "Ein Ordner, den alle erreichen können – eine Dateifreigabe, ein externes Laufwerk oder ein synchronisierter Ordner. Jeder Mac signiert, was er dort schreibt. Wer den Ordner öffnen kann, kann ihn lesen; ein Beitragsordner enthält nur Anfragen und die Antworten darauf, nie den Fall."
           }
         },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A folder everyone can reach — a file share, an external disk or a synced folder. Each Mac signs what it writes there. Whoever can open the folder can read it; a contribution folder holds only requests and what comes back, never the case."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A folder everyone can reach — a file share, an external disk or a synced folder. Each device signs what it writes there. Whoever can open the folder can read it; a contribution folder holds only requests and what comes back, never the case."
+                }
+              }
+            }
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -74548,6 +74590,24 @@
             "value" : "Ein einmaliger Kauf im App Store ohne Abonnement (Bezahlung nach Bedarf). Die Guthaben verfallen nie und bleiben bei Ihrem Apple Account: Auf einem anderen Mac stellt „Käufe wiederherstellen“ sie wieder her."
           }
         },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A one-time App Store purchase with no subscription (pay as you go). The credits never expire and stay with your Apple account: on another Mac, Restore purchases brings them back."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A one-time App Store purchase with no subscription (pay as you go). The credits never expire and stay with your Apple account: on another device, Restore purchases brings them back."
+                }
+              }
+            }
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -74612,6 +74672,24 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ein einmaliger Kauf im App Store, kein Abonnement. Die Guthaben verfallen nie und bleiben bei Ihrem Apple Account: Auf einem anderen Mac stellt „Käufe wiederherstellen“ sie wieder her."
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A one-time App Store purchase, no subscription. The credits never expire and stay with your Apple account: on another Mac, Restore purchases brings them back."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A one-time App Store purchase, no subscription. The credits never expire and stay with your Apple account: on another device, Restore purchases brings them back."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -76394,6 +76472,24 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Eine Schritt-für-Schritt-Anleitung: eine überprüfte Sicherung, Ihr Wiederherstellungsschlüssel und was auf dem neuen Mac zu tun ist."
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A step-by-step guide: a verified backup, your recovery key, and what to do on the new Mac."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A step-by-step guide: a verified backup, your recovery key, and what to do on the new device."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -114296,6 +114392,24 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Gesichert und geprüft: „%@“. Bewahren Sie diesen Ordner auf; Sie brauchen ihn auf dem neuen Mac."
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Backed up and verified: “%@”. Keep this folder; you will need it on the new Mac."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Backed up and verified: “%@”. Keep this folder; you will need it on the new device."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -175942,6 +176056,24 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Falls Ihre ursprünglichen Ordner auf dem neuen Mac an einem anderen Ort liegen, fügen Sie sie in jedem Fall unter „Quellen“ erneut hinzu, damit Zitate die Originaldateien öffnen können."
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Either way, if your original folders are in a different place on the new Mac, add them again in Sources so citations can open the original files."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Either way, if your original folders are in a different place on the new device, add them again in Sources so citations can open the original files."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -241034,6 +241166,24 @@
             "value" : "Auf einen neuen Mac umziehen"
           }
         },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move to a new Mac"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move to a new device"
+                }
+              }
+            }
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -241098,6 +241248,24 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Auf einen neuen Mac umziehen…"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move to a new Mac…"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move to a new device…"
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -252514,6 +252682,24 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Es wurden noch keine Diagnosedaten gespeichert. macOS übergibt sie der App nach einem Absturz oder Hänger (meist beim nächsten Start der App) und etwa einmal täglich eine Zeitübersicht."
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No diagnostics have been saved yet. macOS hands them to the app after a crash or a hang (usually the next time the app starts), and a timing summary about once a day."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No diagnostics have been saved yet. The system hands them to the app after a crash or a hang (usually the next time the app starts), and a timing summary about once a day."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -277324,7 +277510,27 @@
     },
     "On Highest Precision every answer is read a second time in a separate AI reading (and, where the two differ, an AI decides), and every page of these documents that are PDFs or pictures is also sent as a page image so the AI can read it directly and say whether it is printed or handwritten and whether the Mac's reading of it (sent with it) is right. These run in the background; their status is shown under the answer and in the activity list." : {
       "comment" : "The text of the note that appears when the user taps the \"Read\" button on the case.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "On Highest Precision every answer is read a second time in a separate AI reading (and, where the two differ, an AI decides), and every page of these documents that are PDFs or pictures is also sent as a page image so the AI can read it directly and say whether it is printed or handwritten and whether the Mac's reading of it (sent with it) is right. These run in the background; their status is shown under the answer and in the activity list."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "On Highest Precision every answer is read a second time in a separate AI reading (and, where the two differ, an AI decides), and every page of these documents that are PDFs or pictures is also sent as a page image so the AI can read it directly and say whether it is printed or handwritten and whether the device's reading of it (sent with it) is right. These run in the background; their status is shown under the answer and in the activity list."
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "On Highest Precision every answer is read a second time in a separate AI reading (and, where the two differ, an AI decides), and every page of these documents that are PDFs or pictures is also sent as a page image so the AI can read it directly and say whether it is printed or handwritten. These run in the background; their status is shown under the answer and in the activity list." : {
       "comment" : "The text of the note that appears when the user taps the \"Read\" button in the CaseReadConsentSheet.",
@@ -277599,6 +277805,24 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Öffnen Sie auf dem neuen Mac diese Anleitung erneut und führen Sie die Prüfung dort aus: Ein Backup, das sich auf beiden Macs verifizieren lässt, ist unversehrt angekommen."
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "On the new Mac, open this guide again and run the check there: a backup that verifies on both Macs arrived intact."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "On the new device, open this guide again and run the check there: a backup that verifies on both Macs arrived intact."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -288780,6 +289004,24 @@
             "value" : "Öffnet das mitgelieferte Beispiel „Project Delta“ (acht E-Mails und Verträge) in einer eigenen, separaten Bibliothek mit Schritt-für-Schritt-Tutorial, damit Sie den Weg von den Dokumenten bis zum exportierten Bericht sehen, ohne eigene Daten hinzuzufügen – nichts wird mit Ihren Dokumenten vermischt. Die App startet neu; „Zurück zu meinem Archiv“ bringt Sie zurück."
           }
         },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Opens the bundled Project Delta sample (eight emails and contracts) in its own separate library with the step-by-step tutorial, so you can see the path from documents to an exported report without adding your data — nothing is mixed with your own documents. The app relaunches; “Back to my archive” returns you."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Opens the bundled Project Delta sample (eight emails and contracts) in its own separate library with the step-by-step tutorial, so you can see the path from documents to an exported report without adding your data — nothing is mixed with your own documents. The app switches to it; “Back to my archive” returns you."
+                }
+              }
+            }
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -288844,6 +289086,24 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Öffnet das mitgelieferte Beispiel in einer eigenen, separaten Bibliothek mit Schritt-für-Schritt-Tutorial. Nichts wird mit Ihren Dokumenten vermischt; kein Kauf erforderlich. Die App startet neu."
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Opens the bundled sample in its own separate library with a step-by-step tutorial. Nothing is mixed with your documents; no purchase is needed. The app relaunches."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Opens the bundled sample in its own separate library with a step-by-step tutorial. Nothing is mixed with your documents; no purchase is needed. The app switches to it."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -348276,6 +348536,24 @@
             "value" : "Klicken Sie mit der rechten Maustaste auf ein Dokument, um es zusätzlich in eine andere Gruppe aufzunehmen (es wird nicht kopiert), es zu verschieben oder herauszunehmen."
           }
         },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Right-click a document to also put it in another group (it is not copied), move it, or take it out."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Touch and hold a document to also put it in another group (it is not copied), move it, or take it out."
+                }
+              }
+            }
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -353137,6 +353415,24 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Speichern Sie eine Kopie Ihrer Bibliothek auf einem externen Laufwerk oder in einem Ordner, den Sie vom neuen Mac aus erreichen. Die Kopie ist ein konsistenter Schnappschuss, und jede Datei wird direkt nach dem Schreiben mit ihrer erfassten Größe und ihrem SHA-256 abgeglichen."
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Save a copy of your library to an external drive or a folder you can reach from the new Mac. The copy is a consistent snapshot, and every file is checked against its recorded size and SHA-256 right after it is written."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Save a copy of your library to an external drive or a folder you can reach from the new device. The copy is a consistent snapshot, and every file is checked against its recorded size and SHA-256 right after it is written."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -378136,7 +378432,27 @@
     },
     "Some answers (for example where figures are compared or the first reading found nothing) are read a second time in a separate AI reading; pages the Mac could not read well are sent as page images so the AI can read them directly; and every page the Mac read from a scan or photo is sent as a page image, with the Mac's reading of it, so the AI can say whether it is printed or handwritten and whether that reading is right (only a printed page read well is used without a person's check). These run in the background; their status is shown under the answer and in the activity list." : {
       "comment" : "A description of the AI checks that are done when the user reads a case.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Some answers (for example where figures are compared or the first reading found nothing) are read a second time in a separate AI reading; pages the Mac could not read well are sent as page images so the AI can read them directly; and every page the Mac read from a scan or photo is sent as a page image, with the Mac's reading of it, so the AI can say whether it is printed or handwritten and whether that reading is right (only a printed page read well is used without a person's check). These run in the background; their status is shown under the answer and in the activity list."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Some answers (for example where figures are compared or the first reading found nothing) are read a second time in a separate AI reading; pages the Mac could not read well are sent as page images so the AI can read them directly; and every page the Mac read from a scan or photo is sent as a page image, with the device's reading of it, so the AI can say whether it is printed or handwritten and whether that reading is right (only a printed page read well is used without a person's check). These run in the background; their status is shown under the answer and in the activity list."
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Some entries have no source" : {
       "comment" : "A warning that some filled fields have no source.",
@@ -399664,7 +399980,27 @@
     },
     "The AI could not tell whether the Mac's reading is right." : {
       "comment" : "The reason why the AI could not tell whether the Mac's reading is right.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The AI could not tell whether the Mac's reading is right."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The AI could not tell whether the device's reading is right."
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "The AI could not tell whether the page is printed or handwritten." : {
       "comment" : "Text for a reason why a machine reading is marked as uncertain.",
@@ -399798,11 +400134,51 @@
     },
     "The AI found the Mac's reading garbled." : {
       "comment" : "The AI found the Mac's reading garbled.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The AI found the Mac's reading garbled."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The AI found the device's reading garbled."
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "The AI found the Mac's reading in the wrong language." : {
       "comment" : "The reason why the AI found the Mac's reading in the wrong language.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The AI found the Mac's reading in the wrong language."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The AI found the device's reading in the wrong language."
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "The AI is not available on this Mac now; the offline review above is complete without it." : {
       "comment" : "A message that appears when the AI is not available on the device.",
@@ -410664,6 +411040,24 @@
             "value" : "Die Bibliothek und eine Kopie jeder lesbaren Originaldatei, damit das gesamte Archiv auf einem anderen Mac wiederhergestellt werden kann."
           }
         },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The library and a copy of every original file it can read, so the whole archive can be restored on another Mac."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The library and a copy of every original file it can read, so the whole archive can be restored on another device."
+                }
+              }
+            }
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -412815,7 +413209,27 @@
     },
     "The Mac's reading has not been checked against the page yet (this needs Online with your own key or plan)." : {
       "comment" : "Reason why a reading is not checked against the page.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The Mac's reading has not been checked against the page yet (this needs Online with your own key or plan)."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The device's reading has not been checked against the page yet (this needs Online with your own key or plan)."
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "The mandate authorises recommendations" : {
       "localizations" : {
@@ -425485,6 +425899,24 @@
             "value" : "Dieser Fall ist nicht in dieser Bibliothek. Er wurde möglicherweise gelöscht, oder der Link stammt von einem anderen Mac."
           }
         },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This case is not in this library. It may have been erased, or the link came from another Mac."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This case is not in this library. It may have been erased, or the link came from another device."
+                }
+              }
+            }
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -426458,6 +426890,24 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Dieses Dokument ist nicht in diesem Archiv. Es wurde möglicherweise entfernt, oder der Link stammt von einem anderen Mac."
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This document is not in this archive. It may have been removed, or the link came from another Mac."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This document is not in this archive. It may have been removed, or the link came from another device."
+                }
+              }
+            }
           }
         },
         "es" : {
@@ -470615,6 +471065,24 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ihre Originaldokumente und der Beweismitteltresor sind nicht in diesem Backup. Kopieren Sie die Ordner mit Ihren Originaldateien ebenfalls auf den neuen Mac (oder lassen Sie sie auf einem Laufwerk, das Sie dort anschließen)."
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your original documents and the evidence vault are not in this backup. Copy the folders that hold your original files to the new Mac too (or keep them on a drive you will connect there)."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your original documents and the evidence vault are not in this backup. Copy the folders that hold your original files to the new device too (or keep them on a drive you will connect there)."
+                }
+              }
+            }
           }
         },
         "es" : {

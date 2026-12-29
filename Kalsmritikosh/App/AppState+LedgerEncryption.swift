@@ -51,9 +51,9 @@ nonisolated enum LedgerOpener {
                 if stored != key { try LedgerKeychain.store(key) }
                 return .opened(db)
             } catch LedgerEncryptionError.wrongKey {
-                return .needsRecoveryKey(recoveryKey == nil
+                return .needsRecoveryKey(PlatformWording.device(recoveryKey == nil
                     ? "This ledger is encrypted with a different key from the one on this Mac (for example, it was restored from another Mac). Enter that ledger's recovery key."
-                    : "That recovery key does not open this ledger. Check it and try again.")
+                    : "That recovery key does not open this ledger. Check it and try again."))
             }
         }
     }

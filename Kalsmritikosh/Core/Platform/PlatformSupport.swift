@@ -108,15 +108,66 @@ struct PlatformButtonRow<Content: View>: View {
 
 /// Words that name the Mac, for text that is not in a string catalogue (whose "mac"/"other" variations do the same, see
 /// scripts/l10n/l10n.py DEVICE_RULES): unchanged on the Mac; "this device" and so on on iPhone/iPad.
+/// The system's name in receipts, reports and messages: "macOS" on the Mac, "iOS" on iPhone and iPad.
+enum PlatformOS {
+    nonisolated static var name: String {
+        #if os(macOS)
+        "macOS"
+        #else
+        "iOS"
+        #endif
+    }
+}
+
 enum PlatformWording {
+    /// The Mac's words for the device, its file browser and its gestures, and what iPhone and iPad say instead. The same
+    /// rules as DEVICE_RULES in scripts/l10n/l10n.py (which gives the catalogue's strings their `other` device form);
+    /// keep the two lists alike. Most specific first.
+    nonisolated static let rules: [(pattern: String, replacement: String)] = [
+        (#"\bTouch ID or your Mac password\b"#, "Face ID, Touch ID or the device passcode"),
+        (#"\bwhen the Mac sleeps or the screen locks\b"#, "when the screen locks"),
+        (#"\bthe Mac's start-up disk\b"#, "the device's storage"),
+        (#"\bwhen macOS allows it\b"#, "when the system allows it"),
+        (#"\bmacOS hands\b"#, "The system hands"),
+        (#"\bthe Macs signed in\b"#, "the devices signed in"),
+        (#"\bthe team's Macs\b"#, "the team's devices"),
+        (#"\bseveral Macs\b"#, "several devices"),
+        (#"\bThe app relaunches\b"#, "The app switches to it"),
+        (#"\bFinder tags\b"#, "tags"),
+        (#"\bthe Finder\b"#, "the Files app"),
+        (#"\bFinder\b"#, "Files"),
+        (#"\bRight-click\b"#, "Touch and hold"),
+        (#"\bright-click\b"#, "touch and hold"),
+        (#"\bControl-click\b"#, "Touch and hold"),
+        (#"\bcontrol-click\b"#, "touch and hold"),
+        (#"\bthis Mac\b"#, "this device"),
+        (#"\bThis Mac\b"#, "This device"),
+        (#"\byour Mac\b"#, "your device"),
+        (#"\bYour Mac\b"#, "Your device"),
+        (#"\bmy Mac\b"#, "my device"),
+        (#"\bEach Mac\b"#, "Each device"),
+        (#"\ba Mac that\b"#, "a device that"),
+        (#"\bthe Mac's\b"#, "the device's"),
+        (#"\bThe Mac's\b"#, "The device's"),
+        (#"\banother Mac\b"#, "another device"),
+        (#"\bAnother Mac\b"#, "Another device"),
+        (#"\ba new Mac\b"#, "a new device"),
+        (#"\bthe new Mac\b"#, "the new device"),
+        (#"\bthe old Mac\b"#, "the old device"),
+        (#"\bThe old Mac\b"#, "The old device"),
+    ]
+
     nonisolated static func device(_ text: String) -> String {
         #if os(macOS)
         text
         #else
         var out = text
-        for (mac, other) in [("this Mac", "this device"), ("This Mac", "This device"), ("your Mac", "your device"),
-                             ("Your Mac", "Your device")] {
-            out = out.replacingOccurrences(of: mac, with: other)
+        for rule in rules {
+            out = out.replacingOccurrences(of: rule.pattern, with: rule.replacement, options: .regularExpression)
+        }
+        // iPhone has no keyboard shortcuts to offer: a shortcut in brackets ("(⌘?)", "(⌃⌘R)") is left out there.
+        if Thread.isMainThread, MainActor.assumeIsolated({ PlatformDevice.isPhone }) {
+            out = out.replacingOccurrences(of: #" ?\([⌃⌥⇧⌘]+[^()\s]{1,3}\)"#, with: "", options: .regularExpression)
         }
         return out
         #endif
@@ -356,6 +407,18 @@ extension View {
 }
 
 // MARK: - Saving a file the person exports
+
+enum PlatformExportPlace {
+    /// Where an export went, said after it (iPhone and iPad: no save panel is shown, so the person is told); empty on the Mac,
+    /// where the person chose the place in the save panel.
+    @MainActor static var sentence: String {
+        #if os(macOS)
+        ""
+        #else
+        " In the Files app: On My \(PlatformDevice.isPhone ? "iPhone" : "iPad") ▸ Investigations Made Easy ▸ Exports."
+        #endif
+    }
+}
 
 extension NSSavePanel {
     /// The panel an export asks for: the Mac's own save panel (unchanged); on iPhone and iPad one that saves into the

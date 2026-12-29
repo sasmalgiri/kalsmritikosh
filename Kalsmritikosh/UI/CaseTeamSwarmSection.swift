@@ -30,7 +30,7 @@ struct CaseTeamSwarmSection: View {
         VStack(alignment: .leading, spacing: 6) {
             Divider()
             Text("Share the work of a big import").font(.headline)
-            Text(Self.explainer).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(PlatformWording.device(Self.explainer)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             toggle
             if !members.isEmpty { memberLine }
             if enabled { actions }
