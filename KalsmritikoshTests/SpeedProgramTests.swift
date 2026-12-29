@@ -488,6 +488,7 @@ struct SpeedCasePartTests {
         #expect(try await CaseErasureTests.count(f.db, "SELECT COUNT(*) FROM case_ai_part_replies WHERE case_id = ?;", [.uuid(f.caseB)]) == 2)
     }
 
+    #if os(macOS)   // the helper door is the Mac's; on iPhone and iPad the transport is the app's own (a real request)
     @Test("A 6-part case read through the helper door makes ONE helper launch and ONE connection (scripted helper, nothing sent)")
     @MainActor func oneHelperLink() async throws {
         let db = try await MigrationFixtureBuilder.database(atVersion: SchemaMigrations.latestVersion)
@@ -499,6 +500,7 @@ struct SpeedCasePartTests {
         #expect(phase.metrics["requests at the helper door"] == phase.metrics["requests the scripted helper answered"])
         #expect((phase.metrics["max requests in flight"] ?? 0) >= 2, "the parts run concurrently")
     }
+    #endif
 }
 
 // MARK: - PERF-26 · mbox single pass + parallel build

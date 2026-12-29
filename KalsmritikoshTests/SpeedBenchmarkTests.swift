@@ -600,8 +600,10 @@ struct SpeedBenchmarkTests {
         // 8. Data Lab.
         phases.append(await Self.dataLabPhase())
 
-        // 9. The AI case read.
+        // 9. The AI case read (through the Mac's helper door; iPhone and iPad have none, their transport sends for real).
+        #if os(macOS)
         phases.append(try await Self.aiCaseReadPhase(db: db))
+        #endif
 
         // Report.
         var env: [String: String] = [

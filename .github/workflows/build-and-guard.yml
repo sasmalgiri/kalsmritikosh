@@ -306,7 +306,9 @@ jobs:
     needs: ci-mode
     if: needs.ci-mode.outputs.mode == 'full'
     runs-on: macos-26
-    timeout-minutes: 90
+    # The Release build optimises the whole module: on the hosted runner the Mac's takes about 2 h 20 min, so the
+    # iPhone/iPad one cannot fit 40 minutes (run 52535731500 was stopped mid-compile there, no error).
+    timeout-minutes: 240
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -339,7 +341,7 @@ jobs:
             build 2>&1 | tee universal-ios-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)"
 
       - name: Build the universal app for iPhone/iPad (Release, generic iOS device)
-        timeout-minutes: 40
+        timeout-minutes: 170
         env:
           NSUnbufferedIO: YES
         run: |

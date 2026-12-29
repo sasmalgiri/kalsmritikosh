@@ -284,9 +284,14 @@ import Testing
         for t in HelpRegistry.all {
             #expect(entries.contains { $0.key == HelpText.titleKey(t.id) }, "\(t.id)")
         }
-        // In English the registry's own words are shown, never a catalogue copy.
+        // In English the registry's own words are shown, never a catalogue copy (on iPhone and iPad in the device's words).
         let get = try #require(HelpRegistry.topic("get-started"))
-        #expect(L10n.withLanguage(.en) { get.localized } == get)
+        let shown = L10n.withLanguage(.en) { get.localized }
+        #expect(shown.title == PlatformWording.device(get.title) && shown.summary == PlatformWording.device(get.summary))
+        #expect(shown.steps == get.steps.map(PlatformWording.device) && shown.notes == get.notes.map(PlatformWording.device))
+        #if os(macOS)
+        #expect(shown == get)
+        #endif
     }
 
     /// The translation of a control's label in one language: its Localizable key, or a Shell phrase whose English is it.
