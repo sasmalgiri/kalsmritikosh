@@ -153,6 +153,9 @@ struct ExportCenterView: View {
         }
         .padding(16)
         .platformFrame(minWidth: 560, minHeight: 380)
+        #if os(macOS)
+        .onExitCommand { dismiss() }   // Esc closes it, as the sheet's former second Done did
+        #endif
         .onChange(of: subject) { _, _ in preflight = nil; table = nil; if subject != .sources && format.needsOriginals { format = .csv } }
         .onChange(of: format) { _, _ in preflight = nil }
         .onChange(of: query) { _, _ in preflight = nil }
@@ -217,6 +220,7 @@ struct ExportCenterView: View {
             TrustedTimestamps.stampReceiptIfEnabled(appState.database, seal: sealed.seal)   // ALCOA ALC-12 (off by default)
             let exported = table.rows.count - missing.count
             var text = String(localized: "Exported \(exported) of \(table.rows.count) rows to \(url.lastPathComponent).", bundle: L10n.bundle) + " " + receiptPlace
+                + PlatformExportPlace.sentence
             if !missing.isEmpty {
                 var list = missing.prefix(5).joined(separator: ", ")
                 if missing.count > 5 { list += " " + String(localized: "and \(missing.count - 5) more", bundle: L10n.bundle) }

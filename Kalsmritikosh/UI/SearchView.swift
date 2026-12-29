@@ -231,7 +231,9 @@ public struct SearchView: View {
             }
             Text("Search all your \(EvidenceWords.for(persona).items)")
                 .font(Theme.display(24, .bold))
-            if let q = noMatchQuery?.trimmingCharacters(in: CharacterSet(charactersIn: "\"“”")) {
+            // Only while the field still holds the search that found nothing (cleared or changed: the line goes).
+            if let raw = noMatchQuery, raw == query.trimmingCharacters(in: .whitespacesAndNewlines),
+               case let q = raw.trimmingCharacters(in: CharacterSet(charactersIn: "\"“”")) {
                 Label(String(localized: "Nothing in your documents matches “\(q)”. Try other words or a shorter search.", bundle: L10n.bundle),
                       systemImage: "magnifyingglass")
                     .font(.callout.weight(.semibold))
@@ -422,7 +424,8 @@ public struct SearchView: View {
             let coverage = await appState.searchCoverage(for: compiled)
             await MainActor.run {
                 self.hits = filtered
-                self.noMatchQuery = filtered.isEmpty ? q : nil
+                // "Nothing matches" only when nothing was found — not when the screen check was not ready to show hits.
+                self.noMatchQuery = filtered.isEmpty && (results.isEmpty || appState.screenAuthorizer != nil) ? q : nil
                 self.compiledSearch = compiled
                 self.coverage = coverage
                 self.searching = false

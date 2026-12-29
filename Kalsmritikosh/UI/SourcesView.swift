@@ -86,6 +86,7 @@ public struct SourcesView: View {
             .scrollContentBackground(.hidden)
         }
         .background(AuroraBackdrop(intensity: 0.5))
+        .contentShape(Rectangle())   // the whole screen takes a dropped folder (the backdrop no longer takes hits)
         .onDrop(of: [.fileURL], isTargeted: $dropTargeted) { providers in
             handleFolderDrop(providers)
         }
@@ -646,21 +647,34 @@ public struct SourcesView: View {
                     Spacer()
                 }
             }
-            HStack(spacing: 16) {
-                if let d, d.total > 0 {
-                    durableCount("Searchable", d.searchable, "magnifyingglass", .blue)
-                    durableCount("Ready to cite", d.evidenceReady, "checkmark.seal", .green)
-                    durableCount("Analysed", d.analyticallyReady, "chart.bar.doc.horizontal", .purple)
+            if PlatformDevice.isPhone {
+                // iPhone: two columns (four in a row broke the words mid-word, 2026-12-29).
+                LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)],
+                          alignment: .leading, spacing: 8) {
+                    readinessCounts(d, r)
                 }
-                if let r, r.embedTotal > 0 {
-                    readinessDimension(
-                        title: "Ready for questions", done: r.embedDone, total: r.embedTotal,
-                        busy: r.embedding, symbol: "sparkles")
+            } else {
+                HStack(spacing: 16) {
+                    readinessCounts(d, r)
+                    Spacer()
                 }
-                Spacer()
             }
         }
         .padding(.horizontal).padding(.top, 8)
+    }
+
+    @ViewBuilder
+    private func readinessCounts(_ d: SourceReadinessSummary?, _ r: AppState.IngestProgress?) -> some View {
+        if let d, d.total > 0 {
+            durableCount("Searchable", d.searchable, "magnifyingglass", .blue)
+            durableCount("Ready to cite", d.evidenceReady, "checkmark.seal", .green)
+            durableCount("Analysed", d.analyticallyReady, "chart.bar.doc.horizontal", .purple)
+        }
+        if let r, r.embedTotal > 0 {
+            readinessDimension(
+                title: "Ready for questions", done: r.embedDone, total: r.embedTotal,
+                busy: r.embedding, symbol: "sparkles")
+        }
     }
 
     @ViewBuilder

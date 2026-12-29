@@ -151,7 +151,7 @@ struct PurchaseStatusStrip: View {
     private func strip(icon: String, text: String, action: String, _ run: @escaping () -> Void) -> some View {
         HStack(spacing: 10) {
             Image(systemName: icon).accessibilityHidden(true)   // decorative: VoiceOver read the symbol's name
-            Text(text).lineLimit(compactStrip ? 2 : nil).fixedSize(horizontal: false, vertical: !compactStrip)
+            Text(text).lineLimit(compactStrip ? 3 : nil).fixedSize(horizontal: false, vertical: true)   // iPhone: three lines hold the sample sentence whole
             Spacer()
             Button(action, action: run).disabled(store.busy)
         }
@@ -237,8 +237,10 @@ struct PurchaseScreen: View {
             Divider().frame(maxWidth: 480)
             // What never waits for a purchase.
             HStack(spacing: 16) {
-                Button { SampleArchiveMode.enter() } label: { Label("Try a sample case", systemImage: "sparkles") }
-                    .help("Opens the bundled sample in its own separate library. Nothing is mixed with your documents; no purchase is needed.")
+                if !SampleArchiveMode.isActive {   // already in the sample: entering again only reopened it
+                    Button { SampleArchiveMode.enter() } label: { Label("Try a sample case", systemImage: "sparkles") }
+                        .help("Opens the bundled sample in its own separate library. Nothing is mixed with your documents; no purchase is needed.")
+                }
                 Button { leave(); SurfaceOpener.open(.guide) } label: { Label("Help", systemImage: "questionmark.circle") }
                     .help("Searchable offline help, the Get started guide and the tutorial — no subscription needed.")
                     .accessibilityIdentifier("purchase.help")
