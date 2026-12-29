@@ -122,7 +122,6 @@ struct StudioOutputsView: View {
     /// App Store completion §4 — through `CaseOutputService`: protected identities scrubbed,
     /// written atomically, read back; a name that would survive stops the export.
     private func export() {
-        #if canImport(AppKit)
         guard let outputs = appState.caseOutputs else { return }
         let panel = NSSavePanel.makeForSaving()
         panel.nameFieldStringValue = ["briefing.md", "faq.md", "mind-map.md"][tab]
@@ -139,6 +138,5 @@ struct StudioOutputsView: View {
                 NSAlert(error: error).runModal()
             }
         }
-        #endif
     }
 }

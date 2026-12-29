@@ -330,17 +330,13 @@ public struct ComplianceBoardView: View {
         .platformFrame(minWidth: 720, minHeight: 560)
     }
     private func copyHandbook() {
-        #if os(macOS)
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(SOPHandbook.markdown(now: Date()), forType: .string)
-        #endif
     }
 
     private func copyBoard() {
-        #if os(macOS)
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(ComplianceBoard.markdown(now: Date(), overrides: overrides), forType: .string)
-        #endif
     }
 }
 

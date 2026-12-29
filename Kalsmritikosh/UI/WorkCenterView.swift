@@ -1396,7 +1396,6 @@ public struct WorkCenterView: View {
     /// App Store completion §4 — a run report leaves the app through `CaseOutputService`: the
     /// same protected text is copied or printed; a protected identity that would survive stops it.
     private func copyToClipboard(_ text: String) {
-        #if os(macOS)
         guard let outputs = appState.caseOutputs else { return }
         let who = actorName
         Task { @MainActor in
@@ -1414,7 +1413,6 @@ public struct WorkCenterView: View {
                 NSAlert(error: error).runModal()
             }
         }
-        #endif
     }
 
     #if os(macOS)

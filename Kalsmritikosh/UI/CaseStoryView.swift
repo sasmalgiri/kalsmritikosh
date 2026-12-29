@@ -117,7 +117,6 @@ public struct CaseStoryView: View {
     }
 
     private func save(_ raw: String, ext: String, type: String) {
-        #if canImport(AppKit)
         Task { @MainActor in
         // Practitioner review 2026-11-02 — protected source identities never leave in a case story.
         let text: String
@@ -138,7 +137,6 @@ public struct CaseStoryView: View {
             refusal.present()
         }
         }
-        #endif
     }
 
     /// Seal the story as a single-entry tamper-evident receipt (the whole file

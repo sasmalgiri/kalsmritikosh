@@ -121,10 +121,8 @@ extension AppState {
     public func copyLink(objectID: UUID, quote: String?) {
         guard ProductModuleFlags.isEnabled(.deepLinks),
               let url = DeepLink.document(id: objectID, quote: quote).url else { return }
-        #if canImport(AppKit)
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(url.absoluteString, forType: .string)
-        #endif
     }
 }
 

@@ -433,7 +433,6 @@ public struct TimelineView: View {
 
     /// Export the events on screen (text formats only, so the protected-identity gate can replace names).
     private func export(_ format: LedgerExportFormat) async {
-        #if canImport(AppKit)
         let shown = events
         var names: [UUID: String] = [:]
         let ids = Array(Set(shown.map(\.sourceObjectID)))
@@ -472,7 +471,6 @@ public struct TimelineView: View {
             exportStatus = refusal.reason
             refusal.present()
         }
-        #endif
     }
 
     private func currentView() -> TimelineEngine.View {

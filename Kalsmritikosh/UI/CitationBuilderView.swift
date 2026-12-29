@@ -84,10 +84,8 @@ public struct CitationBuilderView: View {
                     Text(title).font(.headline)
                     Spacer()
                     Button {
-                        #if canImport(AppKit)
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(text, forType: .string)
-                        #endif
                     } label: { Label("Copy", systemImage: "doc.on.doc") }
                     .buttonStyle(.borderless)
                     .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines) == ".")

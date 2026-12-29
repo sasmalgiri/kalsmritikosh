@@ -107,9 +107,7 @@ struct DiagnosticsPreviewSheet: View {
     }
 
     private func showInFinder() {
-        #if canImport(AppKit)
         NSWorkspace.shared.activateFileViewerSelecting(entries.map(\.url))
-        #endif
     }
 
     /// Hand the files to the system "Email" sharing service — the person's own Mail app.
@@ -126,6 +124,16 @@ struct DiagnosticsPreviewSheet: View {
         service.subject = "Investigations Made Easy — diagnostics (\(v.app), \(v.os))"
         service.perform(withItems: urls)
         close()
+        #else
+        // iOS has no Mac sharing service: the system share sheet (Mail among its choices) over this preview, which stays open.
+        guard let top = PlatformAlert.topViewController() else { return }
+        let sheet = UIActivityViewController(activityItems: entries.map(\.url), applicationActivities: nil)
+        if let popover = sheet.popoverPresentationController {   // iPad: anchored mid-screen
+            popover.sourceView = top.view
+            popover.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)
+            popover.permittedArrowDirections = []
+        }
+        top.present(sheet, animated: true)
         #endif
     }
 }

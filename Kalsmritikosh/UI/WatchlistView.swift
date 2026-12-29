@@ -259,7 +259,6 @@ struct WatchlistView: View {
     }
 
     private func export(_ report: ScreeningReport) {
-        #if canImport(AppKit)
         let text: String
         switch ProtectedExport.prepare(report.csv()) {
         case .success(let safe): text = safe
@@ -281,7 +280,6 @@ struct WatchlistView: View {
                 problem = refusal.reason
             }
         }
-        #endif
     }
 }
 

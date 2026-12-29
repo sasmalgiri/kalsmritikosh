@@ -537,7 +537,6 @@ public struct ConvertView: View {
     }
 
     private func saveOutput() {
-        #if canImport(AppKit)
         let panel = NSSavePanel.makeForSaving()
         let contentType: UTType = {
             switch outputFormat {
@@ -559,13 +558,10 @@ public struct ConvertView: View {
             let data = outputData ?? output.data(using: .utf8) ?? Data()
             try? data.write(to: url, options: .atomic)
         }
-        #endif
     }
 
     private func copyOutput() {
-        #if canImport(AppKit)
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(output, forType: .string)
-        #endif
     }
 }

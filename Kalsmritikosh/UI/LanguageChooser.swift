@@ -46,6 +46,7 @@ struct LanguageChooser: View {
                 HStack(spacing: 8) {
                     Text("The new language is used when the app starts again. Your cases and documents stay exactly as they are.", tableName: "Shell", comment: "Shown after choosing another display language.")
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    #if os(macOS)   // an iOS app cannot reopen itself; the person closes and opens it
                     Button {
                         AppRelaunch.relaunch(reason: "interface language")
                     } label: {
@@ -53,6 +54,7 @@ struct LanguageChooser: View {
                     }
                     .help(Text("Quits and reopens the app in the chosen language. Nothing you are working on is lost: every change is already saved.", tableName: "Shell", comment: "Tooltip of the Relaunch now button."))
                     .accessibilityIdentifier("language.relaunch")
+                    #endif
                 }
             }
             if choice != AppLanguage.en.rawValue && !(choice == InterfaceLanguage.systemChoice && InterfaceLanguage.atNextLaunch() == .en) {

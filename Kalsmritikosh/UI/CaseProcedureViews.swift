@@ -285,7 +285,6 @@ struct CaseProcedurePanel: View {
     }
 
     private func issue(_ templateID: String, _ choice: CaseIssuanceChoice) {
-        #if os(macOS)
         guard let out = appState.procedureOutputs, let t = offered.first(where: { $0.id == templateID }) else { return }
         let format = issueFormat
         let panel = NSSavePanel.makeForSaving()
@@ -303,7 +302,6 @@ struct CaseProcedurePanel: View {
                 message = error.localizedDescription
             }
         }
-        #endif
     }
 
     // MARK: Sections

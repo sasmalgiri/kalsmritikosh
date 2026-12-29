@@ -111,7 +111,6 @@ struct ReferenceShelfView: View {
     }
 
     private func addFolder() {
-        #if canImport(AppKit)
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
@@ -125,7 +124,6 @@ struct ReferenceShelfView: View {
             await reload()
             working = false
         }
-        #endif
     }
 
     private func reread() {

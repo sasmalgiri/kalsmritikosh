@@ -175,7 +175,6 @@ public struct CrossDocumentMatrixView: View {
     }
 
     private func exportMarkdown() {
-        #if canImport(AppKit)
         let md: String
         switch ProtectedExport.prepare(CrossDocumentMatrix.markdown(query: query, rows: rows)) {
         case .success(let safe): md = safe
@@ -195,13 +194,11 @@ public struct CrossDocumentMatrixView: View {
                 refusal.present()
             }
         }
-        #endif
     }
 
     /// Export a tamper-evident receipt: each source row becomes a claim pinned to
     /// its verbatim passage + SHA-256, linked in a hash chain anyone can re-check.
     private func exportReceipt() {
-        #if canImport(AppKit)
         let capturedRows = rows
         let q = query
         Task {
@@ -233,6 +230,5 @@ public struct CrossDocumentMatrixView: View {
                 await MainActor.run { refusal.present() }
             }
         }
-        #endif
     }
 }

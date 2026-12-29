@@ -242,11 +242,9 @@ public struct SavedQueriesView: View {
     /// into AskView in v1; a future commit can wire MasterBrain
     /// re-run directly so the round-trip disappears.
     private func copyToClipboard(_ item: SavedQuery) {
-        #if canImport(AppKit)
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(item.question, forType: .string)
-        #endif
         copiedID = item.id
         Task {
             try? await Task.sleep(nanoseconds: 1_400_000_000)

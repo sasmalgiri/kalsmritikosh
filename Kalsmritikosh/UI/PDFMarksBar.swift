@@ -91,7 +91,9 @@ struct PDFMarksBar: View {
             controller.message = r.originalUnchanged
                 ? String(localized: "Saved “\(name)” — marks: \(r.marks); the original is unchanged.", bundle: L10n.bundle)
                 : String(localized: "Saved “\(name)” — marks: \(r.marks). Warning: the original's bytes differ from before the export.", bundle: L10n.bundle)
-            NSWorkspace.shared.activateFileViewerSelecting([r.pdf])
+            #if os(macOS)
+            NSWorkspace.shared.activateFileViewerSelecting([r.pdf])   // iPhone and iPad stay in the app; the message says where
+            #endif
         } catch {
             KalsmritikoshLog.app.error("Annotated export failed: \(error.localizedDescription, privacy: .public)")
             controller.message = error.localizedDescription

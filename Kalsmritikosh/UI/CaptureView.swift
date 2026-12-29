@@ -123,7 +123,10 @@ struct CaptureView: View {
             HStack {
                 Button("Save text") { captureText() }.disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 Button("Read intake now") { Task { await readIntake() } }
+                #if os(macOS)
+                // The intake folder is in the app's private Library, which the Files app cannot show on iPhone and iPad.
                 Button("Show intake folder") { if let f = CaptureIntake.folder { NSWorkspace.shared.activateFileViewerSelecting([f]) } }
+                #endif
             }
             List(log, id: \.self) { Text($0).font(.caption2) }.frame(minHeight: 90)
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }

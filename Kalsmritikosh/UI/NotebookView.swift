@@ -405,7 +405,6 @@ public struct NotebookView: View {
             investigation: inv,
             objects: appState.objects
         )
-        #if canImport(AppKit)
         let chosen: (markdown: String, url: URL)? = await MainActor.run {
             let markdown: String
             switch ProtectedExport.prepare(rendered) {
@@ -429,7 +428,6 @@ public struct NotebookView: View {
             KalsmritikoshLog.ui.error("Investigation report export refused at write")
             await MainActor.run { self.error = refusal.reason }
         }
-        #endif
     }
 
     private static func suggestedFilename(for inv: Investigation) -> String {

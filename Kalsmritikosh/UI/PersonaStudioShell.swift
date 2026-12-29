@@ -504,10 +504,8 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
             guard let pkg = await storage.package(v, app: appState, authorise: authorise, render: { sealedReport(v, approved: $0) }) else { return }
             switch action {
             case "copy":
-                #if os(macOS)
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(pkg.text, forType: .string)
-                #endif
                 storage.exported(pkg, format: "clipboard", writtenTo: nil, app: appState)
             case "export":
                 exportPackage = pkg

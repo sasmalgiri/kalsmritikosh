@@ -660,7 +660,6 @@ public struct AskView: View {
                             .foregroundStyle(.secondary)
                         if !turn.body.isEmpty {
                             Button {
-                                #if canImport(AppKit)
                                 // User evaluation 2026-11-02, M2: the copy kept markdown ("**Effective Date:**") and
                                 // named no source file. It is now plain text ending with the sources by name.
                                 let ids = Array(Set((verifiedAnswers[turn.id]?.citations ?? []).map(\.objectID)))
@@ -674,7 +673,6 @@ public struct AskView: View {
                                     case .failure(let refusal): refusal.present()
                                     }
                                 }
-                                #endif
                             } label: { Label("Copy", systemImage: "doc.on.doc").labelStyle(.iconOnly)
                                     .imageScale(.small) }
                             .buttonStyle(.borderless)
@@ -917,7 +915,9 @@ public struct AskView: View {
                             Label("Export verifiable receipt (for checking later)…", systemImage: "checkmark.seal")
                         }
                         .accessibilityIdentifier("ask.answer.menu.receipt")
-                        // W3-2 — hand the answer to DEVONthink with links back to each passage.
+                        // W3-2 — hand the answer to DEVONthink with links back to each passage (the Mac app; iOS has no
+                        // way to hand a file to it here).
+                        #if os(macOS)
                         if ProductModuleFlags.isEnabled(.sendToDevonthink), let verified = verifiedAnswers[turn.id] {
                             Button {
                                 let idx = turns.firstIndex(where: { $0.id == turn.id })
@@ -931,6 +931,7 @@ public struct AskView: View {
                             }
                             .accessibilityIdentifier("ask.answer.menu.devonthink")
                         }
+                        #endif
                         // A6 / A7 — Online AI reviews of this answer from its own passages.
                         if let verified = verifiedAnswers[turn.id], OnlineSettings.cloudAllowed {
                             let idx = turns.firstIndex(where: { $0.id == turn.id })
@@ -980,7 +981,6 @@ public struct AskView: View {
                 KalsmritikoshLog.ui.error("Proof bundle: no signing key available")
                 return
             }
-            #if canImport(AppKit)
             // Re-review 2026-11-02: a signed proof bundle holding a protected identity is refused, never altered.
             let content = ([question, answer.answerText ?? answer.body] + answer.citations.map(\.snippet) + Array(names.values)).joined(separator: "\n")
             if case .failure(let refusal) = ProtectedExport.prepare(content, refuseIfPresent: true) { refusal.present(); return }
@@ -1004,18 +1004,18 @@ public struct AskView: View {
                     await CustodyRepository.recordForVersions(db, objects: Array(ids), kind: .exported, actor: InvestigatorProfile.name,
                                                               detail: "proof bundle exported; sha256 \(ProofBundle.sha256Hex(signed.answer).prefix(16))")
                 }
-                NSWorkspace.shared.activateFileViewerSelecting([dir])
+                #if os(macOS)
+                NSWorkspace.shared.activateFileViewerSelecting([dir])   // iPhone and iPad stay in the app (no jump to Files)
+                #endif
             } catch {
                 KalsmritikoshLog.ui.error("Proof bundle write failed: \(error.localizedDescription, privacy: .public)")
             }
-            #endif
         }
     }
 
     /// Save the answer as plain text with its question and its sources by file name (user evaluation
     /// 2026-11-02, M2), through the same protected-export gate as Copy.
     private func saveAnswerText(for turn: ConversationTurn) {
-        #if canImport(AppKit)
         let idx = turns.firstIndex(where: { $0.id == turn.id })
         let question = (idx.flatMap { $0 > 0 ? turns[$0 - 1].body : nil }) ?? ""
         let ids = Array(Set((verifiedAnswers[turn.id]?.citations ?? []).map(\.objectID)))
@@ -1043,7 +1043,6 @@ public struct AskView: View {
                 refusal.present()
             }
         }
-        #endif
     }
 
     /// Export a tamper-evident receipt for this answer: the answer text plus each
@@ -1082,7 +1081,6 @@ public struct AskView: View {
 
     @MainActor
     private func saveReceipt(_ raw: String, suggestedName: String) {
-        #if canImport(AppKit)
         Task { @MainActor in
         // Re-review 2026-11-02: a sealed receipt is never altered after sealing (that breaks verification and
         // its passage hashes would confirm a guessed name) — one holding a protected identity is refused.
@@ -1104,7 +1102,6 @@ public struct AskView: View {
             refusal.present()
         }
         }
-        #endif
     }
 
     /// HISTORY follow-on — render an assistant body as markdown when

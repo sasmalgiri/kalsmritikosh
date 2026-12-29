@@ -422,12 +422,10 @@ public struct FundFlowView: View {
     }
 
     private func copyCitation(factIDs: [String], documentIDs: [String]) {
-        #if canImport(AppKit)
         let docs = documentIDs.map { "\(documentNames[$0] ?? "document") [\($0)]" }.joined(separator: "; ")
         let text = "Documents: \(docs)\nFacts: \(factIDs.joined(separator: ", "))"
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
-        #endif
     }
 
     private func currencyLabel(_ c: String) -> String { c == FundsMoney.unstated ? String(localized: "Currency not stated", bundle: L10n.bundle) : c }

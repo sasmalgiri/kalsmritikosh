@@ -378,7 +378,6 @@ public struct TranscriptsView: View {
         case .success(let safe): text = safe
         case .failure(let refusal): await MainActor.run { refusal.present() }; return
         }
-        #if canImport(AppKit)
         let panel = NSSavePanel.makeForSaving()
         panel.nameFieldStringValue = "quotes-\(file.url.deletingPathExtension().lastPathComponent).md"
         guard panel.runModal() == .OK, let url = panel.url else {
@@ -393,6 +392,5 @@ public struct TranscriptsView: View {
             KalsmritikoshLog.ui.error("Quote export refused at write")
             await MainActor.run { status = refusal.reason }
         }
-        #endif
     }
 }

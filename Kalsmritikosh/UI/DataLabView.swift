@@ -1500,11 +1500,7 @@ public struct DataLabView: View {
         errorMessage = nil
         let fields = rec.fields.sorted { $0.ordinal < $1.ordinal }
         guard !fields.isEmpty else { errorMessage = String(localized: "Add columns before pasting.", bundle: L10n.bundle); return }
-        #if os(macOS)
         let raw = NSPasteboard.general.string(forType: .string) ?? ""
-        #else
-        let raw = ""
-        #endif
         guard !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             errorMessage = String(localized: "Clipboard is empty — copy a block of cells from Excel/Numbers first.", bundle: L10n.bundle)
             return
@@ -1771,7 +1767,6 @@ public struct DataLabView: View {
     /// the bytes are written atomically, read back and recorded; the EXP document is posted only for
     /// a file that was actually written.
     private func export(_ rec: WorkbenchDatasetRecord, format: ExportFormat) {
-        #if os(macOS)
         errorMessage = nil
         guard let outputs = appState.caseOutputs else { errorMessage = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return }
         let projection = activeProjection()
@@ -1854,7 +1849,6 @@ public struct DataLabView: View {
                 errorMessage = error.localizedDescription
             }
         }
-        #endif
     }
 
     private func reportRecord(_ rec: WorkbenchDatasetRecord,

@@ -558,7 +558,6 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
     private func issue(_ choice: CaseIssuanceChoice) {
         guard let pending = pendingOutput, let w = work, let store, let outputs = appState.caseOutputs else { return }
         pendingOutput = nil
-        #if os(macOS)
         let panel = NSSavePanel.makeForSaving()
         let base = (w.title.isEmpty ? slice.title : w.title).replacingOccurrences(of: "/", with: "-")
         panel.nameFieldStringValue = "\(pending.output.label) - \(base).\(pending.format.rawValue)"
@@ -587,7 +586,6 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
                 show(error)
             }
         }
-        #endif
     }
 
     /// Form standards §C — the preview: who receives it, the file name, properties, headers and footers, hidden text,
@@ -657,7 +655,6 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
     /// receipt), then where to save the copy; the copy is recorded as a copy of that issue.
     private func saveVerifiedCopy(_ outputID: UUID) {
         guard let store else { return }
-        #if os(macOS)
         let open = NSOpenPanel()
         open.message = CaseContextText.text("slice.ui.verifiedCopy.pick", "Choose the file that was issued.")
         open.canChooseDirectories = false; open.allowsMultipleSelection = false
@@ -681,7 +678,6 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
                 show(error)
             }
         }
-        #endif
     }
 }
 

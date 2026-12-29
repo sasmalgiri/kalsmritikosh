@@ -62,9 +62,7 @@ extension AppState {
         if let version = item.sourceVersionID, let unlock = protectedSourceUnlock {
             do {
                 let url = try await unlock.inspectOriginal(sourceVersionID: version)
-                #if canImport(AppKit)
-                NSWorkspace.shared.open(url)
-                #endif
+                guard NSWorkspace.shared.open(url) else { return String(localized: "The original cannot be opened now.", bundle: L10n.bundle) }
                 return nil
             } catch {
                 KalsmritikoshLog.app.error("Import receipt: original not opened: \(error.localizedDescription, privacy: .public)")
@@ -73,6 +71,9 @@ extension AppState {
         }
         #if canImport(AppKit)
         NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.path)])
+        #else
+        // No Finder on iPhone and iPad: the file itself is shown when it can be, else the person is told.
+        guard NSWorkspace.shared.open(URL(fileURLWithPath: item.path)) else { return String(localized: "The original cannot be opened now.", bundle: L10n.bundle) }
         #endif
         return nil
     }

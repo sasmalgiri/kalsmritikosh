@@ -439,7 +439,6 @@ private struct KnowledgeListView: View {
 
     @MainActor
     private func saveDossier(_ raw: String, suggestedName: String) {
-        #if canImport(AppKit)
         let body: String
         switch ProtectedExport.prepare(raw) {
         case .success(let safe): body = safe
@@ -463,7 +462,6 @@ private struct KnowledgeListView: View {
                 refusal.present()
             }
         }
-        #endif
     }
 }
 

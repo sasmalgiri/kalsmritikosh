@@ -238,14 +238,10 @@ public struct SourceViewer: View {
     }
 
     private func reveal() {
-        #if canImport(AppKit)
         NSWorkspace.shared.activateFileViewerSelecting([url])
-        #endif
     }
     private func open() {
-        #if canImport(AppKit)
         NSWorkspace.shared.open(url)
-        #endif
     }
 }
 

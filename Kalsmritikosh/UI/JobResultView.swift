@@ -659,7 +659,6 @@ struct JobResultView: View {
 
     /// B3 — validate an actual produced file and add its check as a row.
     private func checkProducedFile() async {
-        #if canImport(AppKit)
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = false; panel.canChooseDirectories = false
         guard panel.runModal() == .OK, let url = panel.url else { return }
@@ -669,7 +668,6 @@ struct JobResultView: View {
             let fileName = url.lastPathComponent
             model.setMessage(String(localized: "Checked \(fileName). Save your review to keep the check.", bundle: L10n.bundle, comment: "Job result screen. Argument: the file checked."))
         } catch { model.setProblem(error.localizedDescription) }
-        #endif
     }
 
     /// Complete — a method job first saves each accepted method as a run in the case's method engine.
@@ -690,7 +688,6 @@ struct JobResultView: View {
     /// chosen first; then the app re-checks the revision and every cited source immediately before
     /// writing, renders once, reads the file back and records the export.
     private func export(_ record: JobResultRecord) async {
-        #if canImport(AppKit)
         guard !model.dirty else { model.setProblem(JobResultExportError.unsavedEdits.localizedDescription); return }
         let panel = NSSavePanel.makeForSaving()
         if let md = UTType(filenameExtension: "md") { panel.allowedContentTypes = [md] }
@@ -705,7 +702,6 @@ struct JobResultView: View {
             let reason = error.localizedDescription
             model.setProblem(String(localized: "Not exported: \(reason)", bundle: L10n.bundle, comment: "Job result screen error. Argument: the error."))
         }
-        #endif
     }
 }
 

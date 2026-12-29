@@ -108,7 +108,6 @@ struct IssueChronologyView: View {
     }
 
     private func save(_ raw: String, name: String) {
-        #if canImport(AppKit)
         Task { @MainActor in
         // Practitioner review 2026-11-02 — protected source identities never leave in a chronology.
         let text: String
@@ -127,6 +126,5 @@ struct IssueChronologyView: View {
             refusal.present()
         }
         }
-        #endif
     }
 }

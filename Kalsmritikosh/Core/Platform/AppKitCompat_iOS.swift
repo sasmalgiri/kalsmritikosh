@@ -5,15 +5,15 @@
 //  One universal app (owner 2026-12-26): on iPhone and iPad only, iOS stand-ins for the few AppKit names the shared
 //  code uses, so the Mac code stays exactly as it is. Nothing here is compiled on the Mac.
 //
-//  Where iOS has no equivalent (reveal in Finder, a blocking open/save panel, launching another app) the stand-in
-//  logs "iOS-PORT" and does nothing; each such place is listed in docs/ios-universal/PLAN.md and gets its iOS screen
-//  (document picker, share sheet) in phases P3/P6.
+//  Where iOS has no equivalent (launching another app, a folder outside the app's Documents) the stand-in logs
+//  "iOS-PORT" and does nothing; each such place is listed in docs/ios-universal/PLAN.md.
 //
 
 #if !os(macOS)
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
+import QuickLook
 import os
 
 // MARK: - Geometry and drawing types
@@ -103,23 +103,72 @@ extension UIImage {
 
 // MARK: - Opening links and files
 
-/// The Mac's workspace, reduced to what iOS can do: open a web or app link. Revealing a file in Finder or opening it
-/// with another app has no iOS counterpart here (a share sheet replaces it in P6).
+/// The Mac's workspace on iPhone and iPad: a web or app link opens in its app; a file opens in Quick Look over the
+/// current screen (iOS has no "open with the default app"); a folder, or "reveal", opens the Files app there when it
+/// lies in the app's own Documents (the part Files shows), else the file is previewed.
 public final class NSWorkspace: @unchecked Sendable {
     public static let shared = NSWorkspace()
 
-    @discardableResult public func open(_ url: URL) -> Bool {
-        guard !url.isFileURL else {
-            compatLog.notice("iOS-PORT: open(file) has no iOS counterpart yet")
+    @MainActor @discardableResult public func open(_ url: URL) -> Bool {
+        guard url.isFileURL else {
+            Task { @MainActor in await UIApplication.shared.open(url) }
+            return true
+        }
+        if (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
+            return openInFiles(folder: url)
+        }
+        return FilePreview.present(url)
+    }
+
+    @MainActor public func activateFileViewerSelecting(_ urls: [URL]) {
+        guard let first = urls.first else { return }
+        let isFolder = (try? first.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
+        if openInFiles(folder: isFolder ? first : first.deletingLastPathComponent()) { return }
+        if !isFolder { _ = FilePreview.present(first) }
+    }
+
+    /// Files opens at a folder of this app's Documents through its "shareddocuments" link; any other folder is not
+    /// reachable from Files by path, so false.
+    @MainActor private func openInFiles(folder: URL) -> Bool {
+        guard let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return false }
+        // /var and /private/var name the same place; compare resolved paths.
+        let root = docs.resolvingSymlinksInPath().standardizedFileURL.path
+        let path = folder.resolvingSymlinksInPath().standardizedFileURL.path
+        guard path == root || path.hasPrefix(root + "/"),
+              let encoded = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+              let link = URL(string: "shareddocuments://" + encoded) else {
+            compatLog.notice("iOS-PORT: a folder outside the app's Documents cannot be shown in Files")
             return false
         }
-        Task { @MainActor in await UIApplication.shared.open(url) }
+        UIApplication.shared.open(link)
+        return true
+    }
+}
+
+/// Quick Look over the top-most screen. The controller holds its data source weakly, so the one being shown is kept here
+/// until the next preview replaces it.
+@MainActor
+private final class FilePreview: NSObject, QLPreviewControllerDataSource {
+    private static var showing: FilePreview?
+    private let url: URL
+
+    private init(url: URL) { self.url = url }
+
+    static func present(_ url: URL) -> Bool {
+        guard QLPreviewController.canPreview(url as NSURL), let top = PlatformAlert.topViewController() else {
+            compatLog.notice("iOS-PORT: this file cannot be previewed here")
+            return false
+        }
+        let source = FilePreview(url: url)
+        let controller = QLPreviewController()
+        controller.dataSource = source
+        showing = source
+        top.present(controller, animated: true)
         return true
     }
 
-    public func activateFileViewerSelecting(_ urls: [URL]) {
-        compatLog.notice("iOS-PORT: reveal in Finder has no iOS counterpart (\(urls.count) item(s))")
-    }
+    nonisolated func numberOfPreviewItems(in controller: QLPreviewController) -> Int { 1 }
+    nonisolated func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> any QLPreviewItem { url as NSURL }
 }
 
 // MARK: - Open and save panels, alerts (no blocking modal on iOS)
@@ -265,12 +314,18 @@ public final class NSAlert {
     private var buttons: [String] = []
     public init() {}
 
+    /// The Mac's alert for an error: its description, one OK button.
+    public convenience init(error: any Error) {
+        self.init()
+        messageText = error.localizedDescription
+    }
+
     @discardableResult public func addButton(withTitle title: String) -> UIButton {
         buttons.append(title)
         return UIButton(type: .system)
     }
 
-    @MainActor public func runModal() -> NSModalResponse {
+    @MainActor @discardableResult public func runModal() -> NSModalResponse {
         // The test host never waits for a person: no button pressed (nothing confirmed).
         guard !TestHost.isActive, accessoryView == nil, let top = PlatformAlert.topViewController() else {
             compatLog.notice("iOS-PORT: alert \"\(self.messageText, privacy: .public)\" cannot be shown here — nothing confirmed")

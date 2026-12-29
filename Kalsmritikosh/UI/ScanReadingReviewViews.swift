@@ -150,8 +150,9 @@ struct CaseScanReadingsSection: View {
         }
         do {
             let url = try await unlock.inspectOriginal(sourceVersionID: version)
+            // ALCOA ALC-11 — the access log records an original only once it was actually opened.
+            guard NSWorkspace.shared.open(url) else { return String(localized: "The original cannot be opened now.", bundle: L10n.bundle) }
             await CaseAccessLog.note(appState.database, caseID: caseID, kind: .originalOpened, subject: version, actor: InvestigatorProfile.name)
-            NSWorkspace.shared.open(url)
             return nil
         } catch {
             KalsmritikoshLog.ui.error("Scan review: original not opened: \(error.localizedDescription, privacy: .public)")

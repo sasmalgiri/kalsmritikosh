@@ -360,9 +360,7 @@ public struct SettingsView: View {
                 .disabled(allDiagnosticsRunning)
                 if let url = allDiagnosticsURL {
                     Button {
-                        #if canImport(AppKit)
                         NSWorkspace.shared.activateFileViewerSelecting([url])
-                        #endif
                     } label: {
                         Label("Reveal summary", systemImage: "doc.text")
                     }
@@ -392,9 +390,7 @@ public struct SettingsView: View {
                 .disabled(baselineRunning)
                 if let url = baselineReportURL {
                     Button {
-                        #if canImport(AppKit)
                         NSWorkspace.shared.activateFileViewerSelecting([url])
-                        #endif
                     } label: {
                         Label("Reveal in Finder", systemImage: "folder")
                     }
@@ -424,9 +420,7 @@ public struct SettingsView: View {
                 .disabled(fastEvalRunning)
                 if let url = fastEvalReportURL {
                     Button {
-                        #if canImport(AppKit)
                         NSWorkspace.shared.activateFileViewerSelecting([url])
-                        #endif
                     } label: {
                         Label("Reveal in Finder", systemImage: "folder")
                     }
@@ -457,9 +451,7 @@ public struct SettingsView: View {
                 .disabled(inventoryRunning)
                 if let url = inventoryURL {
                     Button {
-                        #if canImport(AppKit)
                         NSWorkspace.shared.activateFileViewerSelecting([url])
-                        #endif
                     } label: {
                         Label("Open inventory", systemImage: "doc.text")
                     }
@@ -489,9 +481,7 @@ public struct SettingsView: View {
                 .disabled(healthCheckRunning)
                 if let url = healthCheckURL {
                     Button {
-                        #if canImport(AppKit)
                         NSWorkspace.shared.activateFileViewerSelecting([url])
-                        #endif
                     } label: {
                         Label("Open report", systemImage: "doc.text")
                     }
@@ -529,9 +519,7 @@ public struct SettingsView: View {
                 .disabled(goldenThreadRunning)
                 if let url = goldenThreadURL {
                     Button {
-                        #if canImport(AppKit)
                         NSWorkspace.shared.activateFileViewerSelecting([url])
-                        #endif
                     } label: {
                         Label("Open trace", systemImage: "doc.text")
                     }
@@ -563,9 +551,7 @@ public struct SettingsView: View {
                 .disabled(answerHarnessRunning)
                 if let url = answerHarnessURL {
                     Button {
-                        #if canImport(AppKit)
                         NSWorkspace.shared.activateFileViewerSelecting([url])
-                        #endif
                     } label: {
                         Label("Open results", systemImage: "doc.text")
                     }
@@ -639,9 +625,7 @@ public struct SettingsView: View {
                 .disabled(fixedPointRunning)
                 if let url = fixedPointURL {
                     Button {
-                        #if canImport(AppKit)
                         NSWorkspace.shared.activateFileViewerSelecting([url])
-                        #endif
                     } label: {
                         Label("Open result", systemImage: "doc.text")
                     }
@@ -722,9 +706,7 @@ public struct SettingsView: View {
                 .disabled(gate3Running)
                 if let url = gate3ReportURL {
                     Button {
-                        #if canImport(AppKit)
                         NSWorkspace.shared.activateFileViewerSelecting([url])
-                        #endif
                     } label: {
                         Label("Reveal in Finder", systemImage: "folder")
                     }
@@ -861,16 +843,12 @@ public struct SettingsView: View {
                 if wipeReingestRunning { ProgressView().controlSize(.mini) }
                 if let url = realDataProbeURL {
                     Button("Reveal probe") {
-                        #if canImport(AppKit)
                         NSWorkspace.shared.activateFileViewerSelecting([url])
-                        #endif
                     }
                 }
                 if let report = releaseReadinessReport {
                     Button("Reveal report") {
-                        #if canImport(AppKit)
                         NSWorkspace.shared.activateFileViewerSelecting([report.reportURL])
-                        #endif
                     }
                 }
                 Spacer(minLength: 0)
@@ -1679,7 +1657,7 @@ public struct SettingsView: View {
     @ViewBuilder
     private var productModulesSection: some View {
         let _ = moduleFlagsVersion
-        let built = ProductModule.allCases.filter(\.implemented)
+        let built = ProductModule.allCases.filter { $0.implemented && $0.offeredOnThisDevice }
         let families: [CapabilityFamily] = [.core, .professional, .analysis, .media, .connections, .ai, .presentation]
         VStack(alignment: .leading, spacing: 10) {
             Text("Features").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
@@ -1758,14 +1736,14 @@ public struct SettingsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(module.title)
                 if !ProductModuleFlags.isEnabled(module), let off = ProductModule.offByDefault[module] {
-                    Text("Off until you turn it on. \(off.why)")
+                    Text("Off until you turn it on. \(PlatformWording.device(off.why))")
                         .font(.caption2).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Text(module.detail)
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Off: \(module.spec.whenOff)")
+                Text("Off: \(PlatformWording.device(module.spec.whenOff))")
                     .font(.caption2).foregroundStyle(.tertiary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let reason {
@@ -1949,7 +1927,6 @@ public struct SettingsView: View {
     /// Brief §11 — choose a backup, verify it, confirm, and quit; the next launch restores it before
     /// the ledger opens (a live ledger is never replaced).
     private func restoreFromBackup() {
-        #if canImport(AppKit)
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true; panel.canChooseFiles = false
         panel.prompt = "Restore This Backup"
@@ -1958,6 +1935,7 @@ public struct SettingsView: View {
         let scoped = dir.startAccessingSecurityScopedResource()
         defer { if scoped { dir.stopAccessingSecurityScopedResource() } }
         if let problem = PendingRestore.schedule(backupFolder: dir) { backupStatus = problem; return }
+        #if canImport(AppKit)
         let alert = NSAlert()
         alert.messageText = "Restore “\(dir.lastPathComponent)”?"
         alert.informativeText = "Investigations Made Easy will quit. When you open it again, it replaces this library with the backup (checked file by file), and keeps the current library in a “Before restore” folder beside it. If anything fails, the current library is left as it is."
@@ -1965,6 +1943,15 @@ public struct SettingsView: View {
         alert.addButton(withTitle: "Cancel")
         guard alert.runModal() == .alertFirstButtonReturn else { PendingRestore.cancel(); return }
         NSApp.terminate(nil)
+        #else
+        // iOS: an app may not quit itself, so the person closes it; the scheduled restore runs at the next launch as on the Mac.
+        let alert = NSAlert()
+        alert.messageText = "Restore “\(dir.lastPathComponent)”?"
+        alert.informativeText = "Close Investigations Made Easy (swipe it away in the app switcher) and open it again. It then replaces this library with the backup (checked file by file), and keeps the current library in a “Before restore” folder beside it. If anything fails, the current library is left as it is."
+        alert.addButton(withTitle: "Restore When Reopened")
+        alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { PendingRestore.cancel(); return }
+        backupStatus = String(localized: "Restore scheduled: close the app and open it again to restore “\(dir.lastPathComponent)”.", bundle: L10n.bundle)
         #endif
     }
 
@@ -1974,7 +1961,6 @@ public struct SettingsView: View {
     /// Brief §11 — a complete backup: the ledger snapshot plus every readable original, with the map
     /// that relinks them on restore. Originals that cannot be read are listed in the backup, not hidden.
     private func backUpEverything() {
-        #if canImport(AppKit)
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true; panel.canChooseFiles = false; panel.canCreateDirectories = true
         panel.prompt = "Back Up Here"
@@ -2047,11 +2033,9 @@ public struct SettingsView: View {
                 await MainActor.run { backingUp = false; backupStatus = String(localized: "Complete backup failed: \(error.localizedDescription)", bundle: L10n.bundle) }
             }
         }
-        #endif
     }
 
     private func backUpNow() {
-        #if canImport(AppKit)
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
@@ -2106,7 +2090,6 @@ public struct SettingsView: View {
                 }
             }
         }
-        #endif
     }
 
     /// W4-6 — write a signed snapshot folder (ledger + optional originals). iOS gap C03: `scope` was chosen in the export
@@ -2185,7 +2168,6 @@ public struct SettingsView: View {
     /// Validate a chosen backup folder against its manifest WITHOUT copying — the
     /// honest pre-restore check (present/missing files, schema version).
     private func inspectBackup() {
-        #if canImport(AppKit)
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
@@ -2216,7 +2198,6 @@ public struct SettingsView: View {
                 }
             }
         }
-        #endif
     }
 
     /// Clean up the ledger — collapse duplicate facts to one canonical row each

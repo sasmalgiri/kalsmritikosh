@@ -222,12 +222,10 @@ public struct SourceProvenanceChainView: View {
         defer { working = false }
         do {
             let url = try await unlock.inspectOriginal(sourceVersionID: sourceVersionID)
-            if let caseID = appState.accessCaseID {   // ALCOA ALC-11
+            // ALCOA ALC-11 — logged only when the original was actually opened.
+            if NSWorkspace.shared.open(url), let caseID = appState.accessCaseID {
                 await CaseAccessLog.note(appState.database, caseID: caseID, kind: .originalOpened, subject: sourceVersionID, actor: InvestigatorProfile.name)
             }
-            #if canImport(AppKit)
-            NSWorkspace.shared.open(url)
-            #endif
         } catch {
             KalsmritikoshLog.ui.error("Open original failed for \(sourceVersionID.uuidString, privacy: .public): \(error.localizedDescription, privacy: .public)")
             status = String(localized: "The exact original could not be opened (\(error.localizedDescription)). Nothing else was opened in its place.", bundle: L10n.bundle)

@@ -690,7 +690,6 @@ public struct ACHMatrixView: View {
     /// protected identities scrubbed, and the SAME bytes are copied, printed or written; the release
     /// is recorded in the case (a cancelled panel or print dialog records nothing).
     private func release(_ a: ACHAnalysis, route: CaseOutputRoute) {
-        #if os(macOS)
         flushSave()
         guard let outputs = appState.caseOutputs else { notice = String(localized: "The library isn't open yet; nothing was released.", bundle: L10n.bundle); return }
         var destination: URL?
@@ -742,7 +741,6 @@ public struct ACHMatrixView: View {
                 notice = error.localizedDescription
             }
         }
-        #endif
     }
 }
 

@@ -480,10 +480,8 @@ public struct ForensicStudioView: View {
     private func copyNow(_ v: ForensicEngagement) {
         Task {
             guard let pkg = await storage.package(v, app: appState, authorise: .init(provenance: v.provenance, values: v.gateValues, privileged: ForensicEngagement.needsPrivilegedSources), render: { sealed(v, approved: $0) }) else { return }
-            #if os(macOS)
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(pkg.text, forType: .string)
-            #endif
             storage.exported(pkg, format: "clipboard", writtenTo: nil, app: appState)
         }
     }

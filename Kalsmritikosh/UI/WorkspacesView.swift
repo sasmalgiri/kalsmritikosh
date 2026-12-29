@@ -874,7 +874,6 @@ public struct WorkspacesView: View {
         // and the chronology is ONE finding, not two.
         let findingCount = assembled.manifest.selectedFindingCount
 
-        #if canImport(AppKit)
         let panel = NSSavePanel.makeForSaving()
         panel.nameFieldStringValue = "\(sanitized(ws.title))-\(reportTemplate.rawValue).\(reportFormat.fileExtension)"
         panel.canCreateDirectories = true
@@ -894,9 +893,6 @@ public struct WorkspacesView: View {
             KalsmritikoshLog.ui.error("Report export refused at write")
             await MainActor.run { reportStatus = refusal.reason }
         }
-        #else
-        await MainActor.run { reportStatus = String(localized: "Export is available on macOS.", bundle: L10n.bundle) }
-        #endif
     }
 
     /// F4 + wedge — export a tamper-evident receipt for the composed work
@@ -954,7 +950,6 @@ public struct WorkspacesView: View {
             await MainActor.run { reportStatus = refusal.reason }; return
         }
 
-        #if canImport(AppKit)
         let panel = NSSavePanel.makeForSaving()
         if let jsonType = UTType(filenameExtension: "json") { panel.allowedContentTypes = [jsonType] }
         panel.nameFieldStringValue = "receipt-\(sanitized(ws.title))-\(reportTemplate.rawValue).json"
@@ -973,9 +968,6 @@ public struct WorkspacesView: View {
             KalsmritikoshLog.ui.error("Receipt export refused at write")
             await MainActor.run { reportStatus = refusal.reason }
         }
-        #else
-        await MainActor.run { reportStatus = String(localized: "Export is available on macOS.", bundle: L10n.bundle) }
-        #endif
     }
 
     private func sanitized(_ s: String) -> String {

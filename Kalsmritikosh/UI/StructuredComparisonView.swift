@@ -150,7 +150,6 @@ public struct StructuredComparisonView: View {
     }
 
     private func exportMarkdown(_ brief: ComparisonBrief) {
-        #if canImport(AppKit)
         let md: String
         switch ProtectedExport.prepare("# Comparison brief\n\n" + brief.text + "\n") {
         case .success(let safe): md = safe
@@ -169,6 +168,5 @@ public struct StructuredComparisonView: View {
                 refusal.present()
             }
         }
-        #endif
     }
 }

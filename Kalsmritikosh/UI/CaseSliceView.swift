@@ -78,7 +78,6 @@ struct CaseSliceView: View {
             status = String(localized: "Could not build the slice (no tagged documents, or no signing key).", bundle: L10n.bundle)
             return
         }
-        #if canImport(AppKit)
         // Re-review 2026-11-02: a signed slice is not altered; one holding a protected identity is refused.
         let check = JSONEncoder(); check.outputFormatting = [.prettyPrinted, .sortedKeys]
         if case .failure(let refusal) = ProtectedExport.prepare(String(decoding: (try? check.encode(slice)) ?? Data(), as: UTF8.self), refuseIfPresent: true) {
@@ -103,6 +102,5 @@ struct CaseSliceView: View {
             status = error.localizedDescription
             KalsmritikoshLog.ui.error("Slice save failed: \(error.localizedDescription, privacy: .public)")
         }
-        #endif
     }
 }

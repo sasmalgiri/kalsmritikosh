@@ -138,7 +138,6 @@ struct CaseAIPictureSection: View {
 /// ALCOA ALC-02 — the AI findings report (final or draft) to the clipboard, through the protected-names check.
 enum AIFindingsCopy {
     @MainActor static func copy(_ text: String) -> Bool {
-        #if canImport(AppKit)
         switch ProtectedExport.prepare(text) {
         case .success(let safe):
             NSPasteboard.general.clearContents()
@@ -148,8 +147,5 @@ enum AIFindingsCopy {
             refusal.present()
             return false
         }
-        #else
-        return false
-        #endif
     }
 }
