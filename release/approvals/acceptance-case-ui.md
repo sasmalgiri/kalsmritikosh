@@ -1,6 +1,7 @@
 # Evidence — the acceptance case walked through the UI (gate `acceptance-case-ui`) — AGENT walk
 
-Candidate: 8bada503e432705e61c409afe29f065b44949a46 (branch `ios-universal`, version 3.1 (4), one universal app)
+Candidate: 8bada503e432705e61c409afe29f065b44949a46
+Branch and version: `ios-universal`, 3.1 (4), one universal app
 Walked by: AGENT (Claude), not a person, 2026-12-29 — the Mac walk on a signed Debug build (Apple Development, team 6TPTCJD42Q, sandboxed) made from the tree at 969145d2 on this Mac (macOS 27.3.1); the candidate's Mac app code differs from it only in how the AI stamp's receipt line spells "macOS" (written in LegalNotice.swift instead of a helper, same text on the Mac) — the rest of the difference is tests, CI and documents. The iPhone walk on the iOS simulator (iPhone 6.9-inch, iOS 27) with a Debug simulator build of the same tree. Throwaway ledger on the Mac (`--ui-test --acceptance-case`), the built-in fictional sample on iPhone, simulated or no AI plan, nothing sent or bought.
 Platform: both
 Script: `scripts/gui-walk-l1.sh` (Mac). Evidence: `docs/evidence/gui-walk-2026-12-29/l1/l1-output.txt`.
