@@ -21,7 +21,7 @@ Related: privacy answers → `release/APP_PRIVACY_LABEL.md`; products → `relea
 | Age rating | **18+** (owner decision 2026-11-02). Questionnaire: answer honestly; "Unrestricted Web Access: **Yes**" (web capture); then set the age to 18+. Reasons: Anthropic restricts minors (Claude is the only AI offered since 2026-11-04), and the Terms and the first-launch agreement (2026-12-24) describe an aid for adults. |
 | Seller / copyright | `© 2026 Shrabani Sasmal` — exactly the individual Apple Developer account name, everywhere (site, terms, policy, app). |
 | Support email | sasmalgiri@gmail.com |
-| Price | Free download; one auto-renewable subscription group (Workbench, AI Included, AI Pro) + two credit packs, also sold without a subscription (pay as you go, 2026-11-15) — `release/IAP_SETUP.md` |
+| Price | Free download; one auto-renewable subscription group (Workbench, AI Included, AI Pro, Highest Precision) + two credit packs, also sold without a subscription (pay as you go, 2026-11-15) — `release/IAP_SETUP.md` |
 | Export compliance | `ITSAppUsesNonExemptEncryption = NO` in the build (Apple OS crypto only; SHIP_DECISIONS 2026-10-17) |
 | Availability | The app: all storefronts. Online AI is switched off inside the app (and refused by the relay) for App Store accounts in CHN, HKG, MAC, RUS, BLR, VEN, AFG, MMR, YEM, IRN, PRK, SYR, CUB; the app itself still works there without AI. **In those 13 storefronts only Workbench is sold**: the four AI subscriptions and both credit packs are removed from their availability in App Store Connect (`release/IAP_SETUP.md` §2–§3), and the app hides the AI plans, the packs and the own-key option there (release decisions 2026-11-04). |
 
@@ -86,25 +86,30 @@ _Version 3.1 (build 4), one universal app (owner decision 2026-12-26, "make both
 platform; Mac 3.0 (3) was the previous upload. Earlier: 3.0 "both" (2026-12-26), 2.0 (2026-12-25)._
 
 > Now on iPhone and iPad too: the same app, the same cases and the same plans (one purchase covers both). On the Mac: the
-> sample case reads its documents at once, a search that finds nothing says so, and the sample says why a document cannot be
-> added to it.
+> sample case reads its documents at once and a new case in the sample brings them in, a search that finds nothing says so,
+> the sample says why a document cannot be added to it, and the export window closes with Esc and shows one Done.
 
 ## Subscription disclosure (App Review 3.1.2) — what the in-app paywall and the description must both state
 
 The paywall (`Kalsmritikosh/UI/PurchaseGate.swift`) shows StoreKit's own localized prices; the copy below is the reference text.
 
-- **Title and period of each plan:** Workbench monthly / yearly; AI Included monthly / yearly; AI Pro monthly / yearly.
+- **Title and period of each plan:** Workbench monthly / yearly; AI Included monthly / yearly; AI Pro monthly / yearly; Highest
+  Precision monthly / yearly.
 - **Price per period (US):** Workbench $4.99 / month, $39.99 / year; AI Included $39 / month, $389.99 / year; AI Pro $99 / month,
-  $989.99 / year; packs $9.99 / $34.99. **India** (set in App Store Connect; Apple's storefront prices include GST): Workbench
-  ₹249 / ₹1,999; AI Included ₹3,499 / ₹34,999; AI Pro ₹8,999 / ₹89,999; packs ₹899 (500) / ₹2,999 (2,000). The monthly AI
+  $989.99 / year; Highest Precision $249 / month, $2,489.99 / year; packs $9.99 / $34.99. **India** (set in App Store Connect;
+  Apple's storefront prices include GST): Workbench ₹249 / ₹1,999; AI Included ₹3,499 / ₹34,999; AI Pro ₹8,999 / ₹89,999;
+  Highest Precision ₹22,999 / ₹2,29,999; packs ₹899 (500) / ₹2,999 (2,000). The monthly AI
   prices assume Apple's rounded US points $39.00 / $99.00 exist (owner check, `release/IAP_SETUP.md` §6).
 - **What each includes:** Workbench — the whole investigation workflow, every optional tool and all personas, no AI of ours, Online AI with your own Anthropic key (billed by
   Anthropic). AI Included — Workbench + 2,000 AI credits a month. AI Pro — Workbench + 6,000 AI credits a month (AI Pro yearly: 5,400 a month) + larger
   whole-case reads (up to 3,000 credits per confirmed read vs 600). AI Included yearly gets the same 2,000 credits every month.
+  Highest Precision — AI Pro's tools + 15,000 AI credits a month (yearly: 13,500 a month), every answer read a second time
+  independently with an AI decision where the two readings differ, every page also read as an image; whole-case reads up to
+  6,000 credits; more checks, not certainty.
 - **Free trial:** Workbench only, 14 days, for eligible new subscribers; then the chosen Workbench price. The AI plans have none.
 - **Credits:** 1 credit = US$0.01 of Claude cost at Anthropic's published rates; each request is charged its actual cost rounded
   up (at least 1), a failed request costs nothing; the estimate is shown before a whole-case read; one request ≤ 400 credits; a
-  daily limit applies (1,500 AI Included / 4,000 AI Pro). Monthly credits reset on the purchase day and do not carry over.
+  daily limit applies (1,500 AI Included / 4,000 AI Pro / 10,000 Highest Precision). Monthly credits reset on the purchase day and do not carry over.
 - **Credit packs:** 500 credits $9.99, 2,000 credits $34.99, consumable, **never expire**; with an AI plan used after the month's
   credits; **without a subscription (pay as you go, 2026-11-15)** they pay for Online AI only (no monthly allowance; 400 credits a
   request, 600 a confirmed whole-case read, a daily limit); a refunded pack's remaining credits are removed.
@@ -147,12 +152,16 @@ Optional: Settings ▸ Online with the credit meter; "What was sent" log.
 >    the Privacy Policy. Tick "I have read and agree to the Terms of Use and the Privacy Policy" and choose "Agree and
 >    continue" ("Quit" closes the app). It is asked again only when the Terms change.
 >
-> 1. QUICK LOOK WITHOUT AI (no purchase needed for the sample): on the subscription screen choose "Try a sample case" (or
->    Help ▸ tutorial). Open the sample case, then Ask a question (e.g. "Who was charged and with what?"). With AI off the
->    answer is "Search results for …": matching passages, words in bold, "Open source" opens the cited document.
+>    After the agreement the welcome screen opens.
 >
-> 2. SUBSCRIBE (Sandbox account): the paywall shows Workbench (14-day free trial), AI Included and AI Pro, monthly and
->    yearly, at storefront prices, with Restore purchases, Manage subscription, Terms and Privacy links.
+> 1. QUICK LOOK WITHOUT AI (no purchase needed for the sample): on the welcome screen choose "Try a sample case" (later:
+>    Help ▸ Replay the Tutorial, or the plans screen's "Try a sample case"). The sample library opens with its tutorial and
+>    eight fictional documents (a contract, Amendment 7, invoices and supplier emails). Ask a question (e.g. "When was
+>    Amendment 7 approved?" or "Was invoice 432 paid?"). With AI off the answer is "Search results for …": matching
+>    passages, words in bold, "Open source" opens the cited document. "Back to my archive" leaves the sample.
+>
+> 2. SUBSCRIBE (Sandbox account): the paywall shows Workbench (14-day free trial), AI Included, AI Pro and Highest
+>    Precision, monthly and yearly, the two credit packs, at storefront prices, with Restore purchases, Manage subscription, Terms and Privacy links.
 >
 > 3. AI INCLUDED (the publisher pays): buy AI Included monthly with the Sandbox account. Right after the purchase the app
 >    shows "Turn on AI for your AI plan" with the AI's terms and where documents go (Anthropic, through the publisher's
@@ -280,8 +289,10 @@ named `universal-…`); the 2026-12-25 iPhone and iPad shots show the retired Fi
 >
 > 0. FIRST LAUNCH: "Before you start" — tick "I have read and agree to the Terms of Use and the Privacy Policy" and choose
 >    "Agree and continue".
-> 1. SAMPLE (no purchase needed): on the plans screen choose "Try a sample case" (or Help ▸ tutorial). Search for
->    "Amendment 7", or Ask a question: with AI off the answer is "Search results for …" with the matching passages.
+> 1. SAMPLE (no purchase needed): after the agreement, on the welcome screen choose "Try a sample case" (later: Guide ▸
+>    "Replay the tutorial (sample case)", or the plans screen's "Try a sample case"). Search for "Amendment 7", or Ask a question (e.g.
+>    "Was invoice 432 paid?"): with AI off the answer is "Search results for …" with the matching passages. "Back to my
+>    archive" leaves the sample.
 > 2. EXPORT: Outputs ▸ "Export timeline, people or documents…" ▸ Check ▸ Export…: the file and its receipt appear in the
 >    Files app under On My iPhone (or iPad) ▸ Investigations Made Easy ▸ Exports.
 > 3. SUBSCRIBE (Sandbox account): the same subscription group and packs as the Mac app (universal purchase); steps 2–6 of
