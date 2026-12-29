@@ -1,12 +1,33 @@
 # Evidence — hosted CI on the candidate (gate `ci`)
 
-Candidate: 82c40e33b5412fa6f5efe89f0d273a090e3e96d1
-Recorded by: agent (Claude), 2026-12-24, from `gh run view 51621227329` (read from GitHub through `gh api`), run at the owner's word ("do all with ci as well", 2026-12-24).
+Candidate: 8bada503e432705e61c409afe29f065b44949a46
+Recorded by: agent (Claude), 2026-12-30, from `gh run view 52583697783` (read from GitHub through `gh api`), run for the owner's new candidate for both platforms (2026-12-29, "new release candidate for both").
 Platform: both
-Counts: 21/21
+Counts: 22/22
 Result: 0 failed
 
-**Status: PASS** — every job of the full run (manual dispatch, `test_mode=full`) concluded success: architecture-guards,
+**Status: PASS** — every job of the full run (manual dispatch, `test_mode=full`, head 8bada503 = the candidate itself) concluded
+success, 2026-12-29 18:16–20:40 UTC: architecture-guards, ci-mode, build-for-testing, all ten Mac test batches and build-and-test
+(8,029 tests executed, 0 failed, 79 skipped; the kalverify attack matrix), migration-matrix, parser-fixtures,
+report-receipt-integrity, sensitive-export, **release-build** (the Mac, Release), ios-app-build, **ios-viewer-tests** (181/181)
+and **ios-universal-build** — the universal app built for the iOS Simulator and for a device in Release (generic iOS device),
+then `ci/ios-universal-bundle-check.sh` (`targeted-tests` is skipped by design in full mode). Hosted Xcode 26.6.
+
+Run: https://github.com/sasmalgiri/kalsmritikosh/actions/runs/52583697783. The run before it on c70e4d1c (52550574915) had two
+non-green jobs, both fixed or external before this run: build-and-test's kalverify step ("cannot find 'PlatformOS'", fixed in
+8bada503; its tests had passed, 8,029, 0 failed) and parser-fixtures (the runner could not download the SQLCipher package);
+its iOS and Mac Release builds succeeded. The run before that (52535731500, on 969145d2) stopped the iOS Release build at its
+40-minute limit; the limit is 170 minutes since c70e4d1c.
+
+## Record on 82c40e33 (previous candidate, kept)
+
+Earlier candidate line: 82c40e33b5412fa6f5efe89f0d273a090e3e96d1
+Recorded by: agent (Claude), 2026-12-24, from `gh run view 51621227329` (read from GitHub through `gh api`), run at the owner's word ("do all with ci as well", 2026-12-24).
+Earlier platform: both
+Earlier counts: 21/21
+Earlier result: 0 failed
+
+**Earlier status: PASS** — every job of the full run (manual dispatch, `test_mode=full`) concluded success: architecture-guards,
 build-for-testing, all ten Mac test batches and build-and-test, migration-matrix, parser-fixtures, report-receipt-integrity,
 sensitive-export, **release-build**, ios-app-build and **ios-viewer-tests: 181/181 passed, 0 failed, 0 skipped** on an iOS 26.5
 simulator, `ViewerUITests.testAgreementIsAskedFirst` among them (`targeted-tests` is skipped by design in full mode).
