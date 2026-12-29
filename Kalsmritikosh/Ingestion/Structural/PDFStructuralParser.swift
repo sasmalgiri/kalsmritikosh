@@ -133,7 +133,7 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
             }
 
             // Native layer missing or garbled → render + OCR this page.
-            #if canImport(AppKit)
+            #if canImport(PDFKit)   // the Mac and iPhone/iPad (2026-12-29: Mac-only before)
             let ocrText = read.ocrText
             let ocrGrid = read.ocrGrid
             // D2 (2026-12-21) — the languages the page was read in (and a wrong-language suspicion) on its OCR blocks.
@@ -286,7 +286,7 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
         // broken layer is read from the page picture (whose reading goes to review) and the native text is kept beside it.
         var layer = PDFPageInspector.NativeLayer.trusted
         if !native.isEmpty { layer = PDFPageInspector.nativeLayer(native, supported: Self.readerLanguages) }
-        #if canImport(AppKit)
+        #if canImport(PDFKit)   // the Mac and iPhone/iPad (2026-12-29: Mac-only before)
         if case .crossCheck(let language) = layer {
             let checked = await recognizeWholePage(page, native: native, ocr: ocr, language: language)
             if PDFPageInspector.indicLayersAgree(native: native, recognized: checked.ocrText) {
@@ -319,12 +319,12 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
                 out.append(NativeParagraph(text: para, box: paragraphBox(para, in: pageString, from: &searchStart, page: page)))
             }
             var read = PageRead(native: native, nativeParagraphs: out)
-            #if canImport(AppKit)
+            #if canImport(PDFKit)   // the Mac and iPhone/iPad (2026-12-29: Mac-only before)
             await readUncoveredRegions(page, native: native, ocr: ocr, into: &read)
             #endif
             return read
         }
-        #if canImport(AppKit)
+        #if canImport(PDFKit)   // the Mac and iPhone/iPad (2026-12-29: Mac-only before)
         return await recognizeWholePage(page, native: native, ocr: ocr, language: nil)
         #else
         var read = PageRead(native: native, nativeParagraphs: nil, methods: [])
@@ -352,7 +352,7 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
         return read
     }
 
-    #if canImport(AppKit)
+    #if canImport(PDFKit)   // the Mac and iPhone/iPad (2026-12-29: Mac-only before)
     /// The page rendered and recognised as a whole (no usable native layer). `language`: read in this language first (D3:
     /// the script of the page's own text layer), then the case's and this Mac's languages.
     static func recognizeWholePage(_ page: PDFPage, native: String, ocr: any OCREngine, language: String?) async -> PageRead {
@@ -502,7 +502,7 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
         return parts.isEmpty ? [] : parts
     }
 
-    #if canImport(AppKit) && canImport(PDFKit)
+    #if canImport(PDFKit)
     /// Render a page upright (PDFKit's own rasterizer honors /Rotate) and OCR it.
     /// Mirrors the legacy PDFLoader render path; a tabular grid is appended when
     /// the page is genuinely a table.
@@ -512,13 +512,16 @@ public nonisolated struct PDFStructuralParser: StructuralParser {
     private static func renderAndOCR(page: PDFPage, ocr: any OCREngine) async -> PageRecognition {
         let bounds = page.bounds(for: .mediaBox)
         let scale: CGFloat = ProductModuleFlags.isEnabled(.ocrUpgrade) ? 300.0 / 72.0 : 2.0
-        let size = NSSize(width: bounds.width * scale, height: bounds.height * scale)
+        let size = CGSize(width: bounds.width * scale, height: bounds.height * scale)
         guard size.width > 1, size.height > 1 else { return ("", [], false) }
         let image = page.thumbnail(of: size, for: .mediaBox)
 
-        guard let tiff = image.tiffRepresentation,
-              let rep = NSBitmapImageRep(data: tiff),
-              let png = rep.representation(using: .png, properties: [:]) else {
+        #if canImport(AppKit)
+        let pngData: Data? = image.tiffRepresentation.flatMap { NSBitmapImageRep(data: $0) }?.representation(using: .png, properties: [:])
+        #else
+        let pngData: Data? = image.pngData()   // iPhone/iPad: the same page picture (scanned PDFs were not read there, 2026-12-29)
+        #endif
+        guard let png = pngData else {
             KalsmritikoshLog.ingestion.error("PDF page not rendered for recognition")
             return ("", [], false)
         }

@@ -230,7 +230,7 @@ public nonisolated struct PDFLoader: Ingestor {
         // scanned body under a typed heading, a stamp) are recognised, and only lines the native text does not already
         // hold in the same place are added — never a duplicate amount; a different reading of the same place is kept,
         // labelled, beside the native text for review.
-        #if canImport(AppKit) && canImport(Vision)
+        #if canImport(PDFKit) && canImport(Vision)
         // D3 (2026-12-21) — a broken Hindi or Arabic text layer (or an Indic layer the page's reading in its script does
         // not confirm) is replaced by the page's reading; the native text follows it, labelled, never dropped.
         if !nativeText.isEmpty, let replaced = await brokenLayerReading(page, index: index, native: nativeText, ocr: ocr) {
@@ -239,7 +239,7 @@ public nonisolated struct PDFLoader: Ingestor {
         }
         #endif
         if !nativeText.isEmpty && !PDFPageInspector.looksImplausible(nativeText) {
-            #if canImport(AppKit)
+            #if canImport(PDFKit)   // the Mac and iPhone/iPad (2026-12-29: Mac-only before)
             var probe = PDFStructuralParser.PageRead(native: nativeText, nativeParagraphs: [])
             await PDFStructuralParser.readUncoveredRegions(page, native: nativeText, ocr: ocr, into: &probe)
             let failed = probe.recognitionFailed ? 1 : 0
@@ -259,7 +259,7 @@ public nonisolated struct PDFLoader: Ingestor {
             return PageRead(text: nativeText, ocrUsed: false, failedRecognitions: 0)
             #endif
         }
-        #if canImport(AppKit)
+        #if canImport(PDFKit)   // the Mac and iPhone/iPad (2026-12-29: Mac-only before)
         // OCR output with no letter or digit (a table pass that returned separators only, a
         // recogniser that returned nothing readable) is no text (held-out chronology 10,
         // 2026-10-29: two PDFs came back as empty knowledge objects with no error).
@@ -283,7 +283,7 @@ public nonisolated struct PDFLoader: Ingestor {
     }
     #endif
 
-    #if canImport(AppKit) && canImport(PDFKit) && canImport(Vision)
+    #if canImport(PDFKit) && canImport(Vision)
     /// D3 — the page's reading in the script of its text layer when that layer is broken, or (an Indic layer) when the
     /// reading does not confirm it; nil when the native layer stands (trusted, confirmed, no reader for its script, or the
     /// reading found no text).
@@ -311,7 +311,7 @@ public nonisolated struct PDFLoader: Ingestor {
     }
     #endif
 
-    #if canImport(AppKit) && canImport(PDFKit)
+    #if canImport(PDFKit)
     private static func renderAndOCR(page: PDFPage, index: Int, ocr: any OCREngine) async -> String {
         // Render UPRIGHT via PDFKit's own rasterizer. The previous manual
         // NSImage.lockFocus() path applied an extra vertical flip on top of
@@ -322,13 +322,16 @@ public nonisolated struct PDFLoader: Ingestor {
         // renders correctly and honors the page's /Rotate.
         let bounds = page.bounds(for: .mediaBox)
         let scale: CGFloat = 2.0
-        let size = NSSize(width: bounds.width * scale, height: bounds.height * scale)
+        let size = CGSize(width: bounds.width * scale, height: bounds.height * scale)
         guard size.width > 1, size.height > 1 else { return "" }
         let image = page.thumbnail(of: size, for: .mediaBox)
 
-        guard let tiff = image.tiffRepresentation,
-              let rep = NSBitmapImageRep(data: tiff),
-              let png = rep.representation(using: .png, properties: [:]) else {
+        #if canImport(AppKit)
+        let pngData: Data? = image.tiffRepresentation.flatMap { NSBitmapImageRep(data: $0) }?.representation(using: .png, properties: [:])
+        #else
+        let pngData: Data? = image.pngData()   // iPhone/iPad: the same page picture (2026-12-29)
+        #endif
+        guard let png = pngData else {
             return ""
         }
         // ALCOA ALC-15 — the page image is staged owner-only in the vault staging area and removed securely after OCR.

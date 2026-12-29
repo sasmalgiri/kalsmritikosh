@@ -412,6 +412,9 @@ public actor SpeechTranscriber: AudioTranscribing {
         private let continuation: CheckedContinuation<T, Error>
         private var resumed = false
         private let lock = NSLock()
+        // Not optimised: Xcode 26.6's Swift 6.3.3 crashes inlining into a generic class's implicit deinit in the optimised iOS build (CI runs 52311979650, 52334705451).
+        @_optimize(none)
+        deinit {}
         init(_ continuation: CheckedContinuation<T, Error>) {
             self.continuation = continuation
         }

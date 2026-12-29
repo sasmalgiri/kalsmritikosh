@@ -39,6 +39,11 @@ private final class DeadlineGate<T: Sendable>: @unchecked Sendable {
 
     init(_ c: CheckedContinuation<T?, Never>) { continuation = c }
 
+    /// Not optimised: Xcode 26.6's Swift 6.3.3 crashed inlining into this class's implicit deinit in the optimised iOS
+    /// build (EarlyPerfInliner, CI run 52334705451), as it did for DeadlineResume. Nothing to release by hand.
+    @_optimize(none)
+    deinit {}
+
     func resume(with value: T?) {
         lock.lock()
         let c = continuation

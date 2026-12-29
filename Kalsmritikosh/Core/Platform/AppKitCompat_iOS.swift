@@ -202,7 +202,8 @@ public final class NSOpenPanel: NSSavePanel {
     public var allowsMultipleSelection = false
 
     @MainActor override public func runModal() -> NSModalResponse {
-        guard let top = PlatformAlert.topViewController() else { return .cancel }
+        // The test host never waits for a person: cancelled, as the Mac's test host never shows a panel.
+        guard !TestHost.isActive, let top = PlatformAlert.topViewController() else { return .cancel }
         let foldersOnly = canChooseDirectories && !canChooseFiles
         var types: [UTType] = foldersOnly ? [.folder] : (allowedContentTypes.isEmpty ? [.item] : allowedContentTypes)
         if canChooseDirectories && !foldersOnly { types.append(.folder) }
@@ -235,6 +236,9 @@ public final class NSOpenPanel: NSSavePanel {
 @MainActor
 final class ModalOutcome<Value> {
     var value: Value?
+    // Not optimised: Xcode 26.6's Swift 6.3.3 crashes inlining into a generic class's implicit deinit in the optimised iOS build (CI runs 52311979650, 52334705451).
+    @_optimize(none)
+    deinit {}
 }
 
 /// iPhone and iPad have no modal session: the main run loop runs until the screen is answered, so the Mac's synchronous
@@ -267,7 +271,8 @@ public final class NSAlert {
     }
 
     @MainActor public func runModal() -> NSModalResponse {
-        guard accessoryView == nil, let top = PlatformAlert.topViewController() else {
+        // The test host never waits for a person: no button pressed (nothing confirmed).
+        guard !TestHost.isActive, accessoryView == nil, let top = PlatformAlert.topViewController() else {
             compatLog.notice("iOS-PORT: alert \"\(self.messageText, privacy: .public)\" cannot be shown here — nothing confirmed")
             return .abort
         }

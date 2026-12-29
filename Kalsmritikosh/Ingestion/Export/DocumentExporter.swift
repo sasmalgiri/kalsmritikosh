@@ -94,19 +94,21 @@ public enum DocumentExporter {
     // MARK: - RTF (opens editable in Word/Pages)
 
     public static func rtf(_ records: [ExportRecord]) -> Data? {
-        #if canImport(AppKit)
         let attr = attributedBody(records)
+        #if canImport(AppKit)
         return attr.rtf(from: NSRange(location: 0, length: attr.length),
                         documentAttributes: [.documentType: NSAttributedString.DocumentType.rtf])
         #else
-        return nil
+        // iPhone/iPad: the same RTF through the system's document writer (it returned nothing here, 2026-12-29).
+        return try? attr.data(from: NSRange(location: 0, length: attr.length),
+                              documentAttributes: [.documentType: NSAttributedString.DocumentType.rtf])
         #endif
     }
 
     // MARK: - PDF (CoreText paginated)
 
     public static func pdf(_ records: [ExportRecord]) -> Data? {
-        #if canImport(AppKit)
+        // CoreText and a PDF context on the Mac and on iPhone/iPad (on iOS it returned nothing until 2026-12-29).
         let full = attributedBody(records)
         guard full.length > 0 else { return nil }
         let pageSize = CGSize(width: 612, height: 792)   // US Letter
@@ -136,9 +138,6 @@ public enum DocumentExporter {
         }
         ctx.closePDF()
         return outData as Data
-        #else
-        return nil
-        #endif
     }
 
     // MARK: - PNG (text rendered to an image)
@@ -167,7 +166,23 @@ public enum DocumentExporter {
               let png = rep.representation(using: .png, properties: [:]) else { return nil }
         return png
         #else
-        return nil
+        // iPhone/iPad: the same page drawn with UIKit (it returned nothing here, 2026-12-29).
+        let full = attributedBody(records)
+        guard full.length > 0 else { return nil }
+        let width: CGFloat = 800
+        let inset: CGFloat = 24
+        let bounds = full.boundingRect(with: CGSize(width: width - 2 * inset, height: .greatestFiniteMagnitude),
+                                       options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
+        let height = min(max(ceil(bounds.height) + 2 * inset, 200), 20_000)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format)
+        return renderer.pngData { ctx in
+            UIColor.white.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: width, height: height))
+            full.draw(with: CGRect(x: inset, y: inset, width: width - 2 * inset, height: height - 2 * inset),
+                      options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
+        }
         #endif
     }
 
@@ -309,26 +324,38 @@ public enum DocumentExporter {
 
     // MARK: - Shared
 
-    #if canImport(AppKit)
     private static func attributedBody(_ records: [ExportRecord]) -> NSAttributedString {
         let out = NSMutableAttributedString()
+        let blue = ReportTheme.primary
+        #if canImport(AppKit)
         let titleFont = NSFont.boldSystemFont(ofSize: 15)
         let metaFont = NSFont.systemFont(ofSize: 10)
         let bodyFont = NSFont.systemFont(ofSize: 12)
-        let blue = ReportTheme.primary
         let titleColor = NSColor(srgbRed: CGFloat(blue.red) / 255, green: CGFloat(blue.green) / 255, blue: CGFloat(blue.blue) / 255, alpha: 1)
+        let titleAttrs: [NSAttributedString.Key: Any] = [.font: titleFont, .foregroundColor: titleColor]
+        let metaAttrs: [NSAttributedString.Key: Any] = [.font: metaFont, .foregroundColor: NSColor.secondaryLabelColor]
+        let bodyAttrs: [NSAttributedString.Key: Any] = [.font: bodyFont]
+        #else
+        // iPhone/iPad: UIKit fonts, and each colour also as CoreText's own attribute (the PDF is drawn with CoreText,
+        // which reads that one); a fixed grey for the type line — a page is white whatever the screen's mode.
+        let ctColor = NSAttributedString.Key(kCTForegroundColorAttributeName as String)
+        let titleColor = UIColor(red: CGFloat(blue.red) / 255, green: CGFloat(blue.green) / 255, blue: CGFloat(blue.blue) / 255, alpha: 1)
+        let grey = UIColor(white: 0.45, alpha: 1)
+        let titleAttrs: [NSAttributedString.Key: Any] = [.font: UIFont.boldSystemFont(ofSize: 15), .foregroundColor: titleColor, ctColor: titleColor.cgColor]
+        let metaAttrs: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 10), .foregroundColor: grey, ctColor: grey.cgColor]
+        let bodyAttrs: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 12), .foregroundColor: UIColor.black,
+                                                        ctColor: UIColor.black.cgColor]
+        #endif
         for r in records {
             // Report theme (owner 2026-12-20) — each file's title in the app's blue; the text stays black.
-            out.append(NSAttributedString(string: r.title + "\n", attributes: [.font: titleFont, .foregroundColor: titleColor]))
+            out.append(NSAttributedString(string: r.title + "\n", attributes: titleAttrs))
             if !r.sourceType.isEmpty {
-                out.append(NSAttributedString(string: r.sourceType.uppercased() + "\n",
-                                              attributes: [.font: metaFont, .foregroundColor: NSColor.secondaryLabelColor]))
+                out.append(NSAttributedString(string: r.sourceType.uppercased() + "\n", attributes: metaAttrs))
             }
-            out.append(NSAttributedString(string: r.text + "\n\n", attributes: [.font: bodyFont]))
+            out.append(NSAttributedString(string: r.text + "\n\n", attributes: bodyAttrs))
         }
         return out
     }
-    #endif
 
     private static func xmlEscape(_ s: String) -> String {
         s.replacingOccurrences(of: "&", with: "&amp;")

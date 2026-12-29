@@ -67,7 +67,7 @@ public nonisolated struct RTFStructuralParser: StructuralParser {
     // MARK: - Decoding + paragraph segmentation (pure)
 
     static func decodeToPlainText(_ data: Data) -> String {
-        #if canImport(AppKit)
+        #if canImport(AppKit) || canImport(UIKit)   // RTF is read on iPhone/iPad too (2026-12-29: Mac-only before)
         if let attr = try? NSAttributedString(
             data: data,
             options: [.documentType: NSAttributedString.DocumentType.rtf],

@@ -126,7 +126,7 @@ public struct PrivilegeLogStudioView: View {
 
     private func newLog() {
         var l = PrivilegeLog(title: "New privilege log", now: Date())
-        l.preparedBy = NSFullUserName()
+        l.preparedBy = PlatformAccount.fullName
         StudioAudit.record(&l.history, "Created")
         logs.append(l); persist(); activeID = l.id; stage = .matter
     }

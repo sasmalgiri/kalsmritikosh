@@ -489,7 +489,7 @@ final class CaseContradictionReviewModel {
             parts.append(String(localized: "The case's money records could not be read, so they were not compared.", bundle: L10n.bundle))
         }
         parts.append(String(localized: "Decisions already made are kept unless a document changed.", bundle: L10n.bundle))
-        return parts.joined(separator: " ")
+        return PlatformWording.device(parts.joined(separator: " "))   // iPhone/iPad: "this device" (plural strings are not varied per device in the catalogue)
     }
 
     /// Read what "Look for conflicts with AI…" would do now (nothing is sent).

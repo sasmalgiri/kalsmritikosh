@@ -371,7 +371,7 @@ struct RegisterRecordEditor: View {
 
     private var actorName: String {
         #if os(macOS)
-        let name = NSFullUserName()
+        let name = PlatformAccount.fullName
         return name.isEmpty ? "Owner" : name
         #else
         return "Owner"

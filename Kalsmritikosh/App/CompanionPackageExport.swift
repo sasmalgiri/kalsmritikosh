@@ -160,7 +160,7 @@ extension AppState {
         }
         let omissions = preview.excluded.map { CompanionDisclosureReview.Omission(title: $0.title, reason: $0.reason.rawValue) }
         return CompanionDisclosureReview(caseID: caseID, recipient: recipient, purpose: purpose.trimmingCharacters(in: .whitespacesAndNewlines),
-                                         actor: NSFullUserName(), includeOriginals: includeOriginals,
+                                         actor: PlatformAccount.fullName, includeOriginals: includeOriginals,
                                          items: items, omissions: omissions)
     }
 
@@ -389,7 +389,7 @@ extension AppState {
             KalsmritikoshLog.storage.error("Case package not written: \(error.localizedDescription, privacy: .private)")
             throw error
         }
-        let actor = NSFullUserName().isEmpty ? review.actor : NSFullUserName()
+        let actor = PlatformAccount.fullName.isEmpty ? review.actor : PlatformAccount.fullName
         let issue = CompanionDisclosureIssue(issueID: issueID, caseID: caseID, review: review, packageName: dest.lastPathComponent,
                                              manifestSHA256: manifestSHA, actor: actor)
         #if os(macOS)
@@ -456,7 +456,7 @@ extension AppState {
     func recordCompanionDisclosure(_ state: CompanionDisclosureState, issueID: UUID, caseID: UUID, note: String) async throws {
         guard let database, state == .sent || state == .received else { throw CompanionDisclosureError.notApproved }
         let what = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        try await CompanionDisclosureLog(database: database).record(state, issueID: issueID, caseID: caseID, actor: NSFullUserName(),
+        try await CompanionDisclosureLog(database: database).record(state, issueID: issueID, caseID: caseID, actor: PlatformAccount.fullName,
                                                                      outcome: what.isEmpty ? "recorded by a person" : what)
     }
 

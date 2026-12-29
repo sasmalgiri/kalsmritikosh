@@ -35,7 +35,7 @@ public nonisolated struct TextLoader: Ingestor {
         var encodingGuessed = false
         switch type {
         case .rtf:
-            #if canImport(AppKit)
+            #if canImport(AppKit) || canImport(UIKit)   // RTF is read on iPhone/iPad too (2026-12-29: Mac-only before)
             if let attr = try? NSAttributedString(
                 data: data,
                 options: [.documentType: NSAttributedString.DocumentType.rtf],

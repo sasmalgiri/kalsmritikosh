@@ -184,7 +184,7 @@ public struct ReasoningStudioView: View {
 
     private func newAnalysis() {
         var rca = RootCauseAnalysis(title: "New investigation", now: Date())
-        rca.approval.preparedBy = NSFullUserName()
+        rca.approval.preparedBy = PlatformAccount.fullName
         StudioAudit.record(&rca.history, "Created")
         analyses.append(rca); persist()
         activeID = rca.id; stage = .frame
@@ -659,7 +659,7 @@ public struct ReasoningStudioView: View {
                     rca.wrappedValue.approval.decidedAt = Date()
                 } label: { Label(String(localized: "rca.approval.return", defaultValue: "Return", bundle: L10n.bundle, comment: "Button: the approver sends the root-cause report back to its author undecided, for more work. Not \"go back\"."), systemImage: "arrow.uturn.left") }
                 Button {
-                    if rca.wrappedValue.approval.approver.trimmed.isEmpty { rca.wrappedValue.approval.approver = NSFullUserName() }
+                    if rca.wrappedValue.approval.approver.trimmed.isEmpty { rca.wrappedValue.approval.approver = PlatformAccount.fullName }
                     rca.wrappedValue.approval.status = .approved
                     rca.wrappedValue.approval.decidedAt = Date()
                 } label: { Label("Approve & sign", systemImage: "checkmark.seal.fill") }

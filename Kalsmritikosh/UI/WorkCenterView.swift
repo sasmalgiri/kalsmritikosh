@@ -1478,7 +1478,7 @@ public struct WorkCenterView: View {
     }
 
     private var actorName: String {
-        let name = NSFullUserName()
+        let name = PlatformAccount.fullName
         return name.isEmpty ? "Owner" : name
     }
 

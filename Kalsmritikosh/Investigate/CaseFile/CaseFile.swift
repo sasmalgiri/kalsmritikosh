@@ -704,8 +704,14 @@ public nonisolated enum InvestigatorProfile {
     public static var name: String {
         let stored = UserDefaults.standard.string(forKey: nameKey)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if !stored.isEmpty { return stored }
+        #if os(macOS)
         let full = NSFullUserName().trimmingCharacters(in: .whitespacesAndNewlines)
         return full.isEmpty ? NSUserName() : full
+        #else
+        // iPhone/iPad have no account name (the system's user is "mobile", or nothing in the simulator, so a studio record
+        // could not say who made it and was not saved, 2026-12-29): the person's own device until they set their name.
+        return "Owner of this iPhone or iPad"
+        #endif
     }
     /// N3 — the name the person set themselves, without the system-account fallback (nil when not set).
     /// A person's verification is prefilled only from this; it never defaults to the Mac account name.

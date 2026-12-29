@@ -186,6 +186,19 @@ final class PlatformKeyboard {
     }
 }
 
+/// Who is acting, for records and prefilled "prepared by" fields: the Mac account's full name (as before, exactly
+/// `NSFullUserName()`); iPhone and iPad have no account name, so the person's own name from Settings, else
+/// "Owner of this iPhone or iPad" (2026-12-29: records that need a name were refused there).
+enum PlatformAccount {
+    nonisolated static var fullName: String {
+        #if os(macOS)
+        NSFullUserName()
+        #else
+        InvestigatorProfile.name
+        #endif
+    }
+}
+
 enum PlatformDevice {
     /// True on an iPhone (fixed for the life of the app — unlike a size class, it never changes during a layout).
     @MainActor static var isPhone: Bool {

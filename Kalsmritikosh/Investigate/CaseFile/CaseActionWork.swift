@@ -398,7 +398,13 @@ public nonisolated enum CaseActionWorkError: Error, Equatable, LocalizedError {
     }
 }
 
-nonisolated private final class Box<T>: @unchecked Sendable { var value: T; init(_ v: T) { value = v } }
+nonisolated private final class Box<T>: @unchecked Sendable {
+    var value: T
+    init(_ v: T) { value = v }
+    // Not optimised: Xcode 26.6's Swift 6.3.3 crashes inlining into a generic class's implicit deinit in the optimised iOS build (CI runs 52311979650, 52334705451).
+    @_optimize(none)
+    deinit {}
+}
 
 // MARK: - Persistence (the case file repository's one savepoint)
 
