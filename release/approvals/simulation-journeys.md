@@ -1,10 +1,20 @@
 # Evidence — simulated end-to-end journeys per plan (gate `simulation-journeys`)
 
-Candidate: 82c40e33b5412fa6f5efe89f0d273a090e3e96d1
+Candidate: 8bada503e432705e61c409afe29f065b44949a46
+Re-run on the candidate: agent (Claude), 2026-12-29, test hosts built from the tree at 969145d2 (no billing, metering or relay code differs between it and 8bada503 — the difference is tests, CI, documents and the AI stamp's receipt line), xcodebuild in Terminal, no network, StoreKit through the local SKTestSession: on the **iPhone simulator** (iPhone 6.9-inch, iOS 27; the whole suite, `/tmp` run 4) `PurchaseStoreKitTests` (with the nested `PlanJourneySimulationTests`), `CaseReadBudgetTests` and `AIPriceReconciliationTests`; on the **Mac** `PurchaseStoreKitTests` (with the journeys).
+Platform: both
+Counts: 28/28
+Accepted failures: 0 on iPhone. On the Mac 14 of 17 PurchaseStoreKitTests pass, the six plan journeys among them; the 3 that fail — billingRetryWithGraceKeepsAccessUntilGraceEnds (seen on every candidate but 67bf9f87), trialRenewsThenIsCancelledThenExpires and refundRevokesAndRestoreReportsIt ("expected paid, got .introductoryTrial" after a forced renewal) — fail the same way on the shipped Mac tree f762372a run the same evening on this Mac, so they are this Mac's StoreKit test environment, not the candidate; the real renewal, refund and grace are sandbox steps (gate storekit).
+
+**All six plan journeys pass on both platforms; on iPhone all 28 tests pass** (17 PurchaseStoreKitTests with the 6 journeys, 9 CaseReadBudgetTests, 2 AIPriceReconciliationTests). iOS purchases are now confirmed in the app's window scene (969145d2): before it the simulated journeys waited for good on the simulator ("Could not find a UI anchor").
+
+## Record on 82c40e33 (previous candidate, kept)
+
+Earlier candidate line: 82c40e33b5412fa6f5efe89f0d273a090e3e96d1
 Re-run on the candidate: agent (Claude), 2026-12-24 10:02 IST, Debug test host built from the tree at 6c576cb4 (no billing, metering or relay code changed between it and 82c40e33), Xcode MCP `RunSomeTests`, no network, StoreKit through the local SKTestSession: `PurchaseStoreKitTests` (with `PlanJourneySimulationTests`), `CaseReadBudgetTests` and `AIPriceReconciliationTests` (the own-key meter at the answering model's prices, the bill reconciled).
-Platform: macOS
-Counts: 27/28
-Accepted failures: 1 — billingRetryWithGraceKeepsAccessUntilGraceEnds, the StoreKit test-environment failure ("expected grace, got .subscribed") seen on every candidate but 67bf9f87; the real grace period is a sandbox step (gate storekit)
+Earlier platform: macOS
+Earlier counts: 27/28
+Earlier accepted failures: 1 — billingRetryWithGraceKeepsAccessUntilGraceEnds, the StoreKit test-environment failure ("expected grace, got .subscribed") seen on every candidate but 67bf9f87; the real grace period is a sandbox step (gate storekit)
 
 **All six plan journeys pass**; 27 of 28 tests pass.
 

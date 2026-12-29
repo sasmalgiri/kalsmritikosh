@@ -1,10 +1,32 @@
 # Evidence — the acceptance case walked through the UI (gate `acceptance-case-ui`) — AGENT walk
 
-Candidate: 82c40e33b5412fa6f5efe89f0d273a090e3e96d1
-Walked by: AGENT (Claude), not a person, 2026-12-24, Debug build made by Xcode from the tree at c9da04f1. The candidate's Mac app code differs from it only in the EvidenceStore re-read check (a ledger it cannot read fails closed); the rest of the difference is the phone app, tests and website. Throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.
-Platform: macOS
-Script: `scripts/gui-walk-l1.sh`; the first-launch agreement: `scripts/gui-walk-agreement.sh` (8/8). Evidence: `docs/evidence/gui-walk-2026-12-24/l1/l1-output.txt`, `docs/evidence/gui-walk-2026-12-24/agreement/`.
+Candidate: 8bada503e432705e61c409afe29f065b44949a46 (branch `ios-universal`, version 3.1 (4), one universal app)
+Walked by: AGENT (Claude), not a person, 2026-12-29 — the Mac walk on a signed Debug build (Apple Development, team 6TPTCJD42Q, sandboxed) made from the tree at 969145d2 on this Mac (macOS 27.3.1); the candidate's Mac app code differs from it only in how the AI stamp's receipt line spells "macOS" (written in LegalNotice.swift instead of a helper, same text on the Mac) — the rest of the difference is tests, CI and documents. The iPhone walk on the iOS simulator (iPhone 6.9-inch, iOS 27) with a Debug simulator build of the same tree. Throwaway ledger on the Mac (`--ui-test --acceptance-case`), the built-in fictional sample on iPhone, simulated or no AI plan, nothing sent or bought.
+Platform: both
+Script: `scripts/gui-walk-l1.sh` (Mac). Evidence: `docs/evidence/gui-walk-2026-12-29/l1/l1-output.txt`.
 Counts: 47/47
+
+**Result (Mac): 47 passed, 0 failed, 2 stated limits** (money without AI keeps the found amount "not yet classified";
+contradictions without AI: "No automatic comparison ran"). The blank-scan check that failed on this Mac on 2026-12-28 (in the
+candidate and the shipped build alike) passes today. The walk's file routes each produced a non-empty file (ROUTE 1–4, 19
+with signed receipts, 42–47, 49, 50, 53, 54; ROUTE 48 not driven: it needs a drawn map item selected).
+
+**iPhone (agent walk on the simulator, 2026-12-29, fresh install):** "Before you start" → Agree and continue → welcome →
+"Try a sample case" → Evidence ▸ Sources "8 files · 8 read · Ready" → the tutorial (13 steps) → Cases ▸ New case: the workspace
+"Project Delta (sample)" preselected with "Bring the workspace's documents into the case" on → the case's Evidence "8 documents
+in scope" → Search "Amendment 7" (passages) and a search with no match ("No match among the 8 documents searched") → Settings ▸
+Modules without the Mac-only modules → Help → Outputs ▸ Export: "Exported 17 of 17 rows to Timeline.csv", its receipt beside it.
+Findings of that walk fixed before the candidate: where the export went is now said; reading counts in two columns; the
+purchase strip's sentence whole; module notes in the device's words. The 2026-12-27/28 iPhone and iPad walks of every area
+stand (no freeze; store screenshots from them).
+
+## Record on 82c40e33 (previous candidate, kept)
+
+Earlier candidate line: 82c40e33b5412fa6f5efe89f0d273a090e3e96d1
+Walked by: AGENT (Claude), not a person, 2026-12-24, Debug build made by Xcode from the tree at c9da04f1. The candidate's Mac app code differs from it only in the EvidenceStore re-read check (a ledger it cannot read fails closed); the rest of the difference is the phone app, tests and website. Throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.
+Earlier platform: macOS
+Script: `scripts/gui-walk-l1.sh`; the first-launch agreement: `scripts/gui-walk-agreement.sh` (8/8). Evidence: `docs/evidence/gui-walk-2026-12-24/l1/l1-output.txt`, `docs/evidence/gui-walk-2026-12-24/agreement/`.
+Earlier counts: 47/47
 
 **Result on 82c40e33: 47 passed, 0 failed, 2 stated limits** (money without AI keeps the found amount "not yet classified"; contradictions without AI: "No automatic comparison ran"). The walks skip the agreement (`--ui-test`); the agreement walk shows it first, refuses Agree until the box is ticked, then opens the app.
 

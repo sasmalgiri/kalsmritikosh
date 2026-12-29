@@ -5,6 +5,59 @@ Unsigned digests identify compiled code and are supporting evidence only; the su
 build, whose identifiers the *owner* records in `release/approvals/distribution-archive.md`. Release status is the output of
 `bash scripts/release-check.sh` — currently **BLOCKED**.
 
+## Current candidate (2026-12-29; one universal app — Mac, iPhone and iPad — version 3.1 (4), schema v241) — agent-prepared; unit, full CI and agent GUI-walk tested
+
+Candidate: 8bada503e432705e61c409afe29f065b44949a46
+Platform: both
+
+Owner 2026-12-26, "make both same": the Mac app itself runs on iPhone and iPad (one App Store record, universal purchase);
+the separate iPhone/iPad Field app is not submitted. Owner 2026-12-29: "new release candidate for both — find more problems
+if they exist, fix all". Supersedes 82c40e33 and the Mac 3.0 (3) upload build (f762372a, merged into this branch).
+
+| Field | Value |
+|---|---|
+| Commit | `8bada503` on `ios-universal` (pushed), 39 commits after `investigations-next` f762372a |
+| Version | **3.1 (4)** for every target (Mac 3.0 (3) is uploaded); the Safari clipper manifest 3.1 |
+| Schema | **v241**, unchanged |
+| Apps | One app on Mac, iPhone and iPad (`ecosanskritiinnovation.Kalsmritikosh`); the Mac's network helper, Share and clipper extensions stay Mac-only; relay unchanged |
+| CI | full run 52583697783 on 8bada503 — `release/approvals/ci.md` |
+| Tests on this Mac | iPhone simulator, the whole suite on 969145d2: 7,563 tests, 7,561 passed (both failures test-side, fixed in c70e4d1c; the 212 suites touching the day's changes then 1,574/1,574); Mac, the 271 suites touching the changes: 1,806 tests, 1,802 passed (3 StoreKit renewal tests fail the same way on the shipped f762372a tree on this Mac — `simulation-journeys.md`) |
+| Release builds | Local, Xcode 27.0: iPhone/iPad Release (generic iOS device) succeeds and passes `ci/ios-universal-bundle-check.sh` (3.1 (4), iOS 18.0, Face ID and camera purposes, Files sharing); Mac Release succeeds (arm64 + x86_64, 3.1 (4), macOS 15.6). Hosted Xcode 26.6: both in run 52550574915 |
+| Acceptance walk | Mac 47/47 with 2 stated limits; iPhone sample path walked — `release/approvals/acceptance-case-ui.md` |
+| Store assets | 10 iPhone 6.9" and 10 iPad 13" captioned screenshots plus plain copies in `~/Downloads/InvestigationsMadeEasy-AppStore/universal-*`; the listing's iOS platform section in `release/APP_STORE_LISTING.md` |
+
+### What 8bada503 adds since f762372a
+
+- **iPhone and iPad** (the port's phases P1–P6, `docs/ios-universal/PLAN.md`): the whole app builds and runs on iOS 18+
+  (Online AI on iOS 26+, the approved requests carried by the app itself in Routing/Providers, same allowlist and permission
+  sheet); every screen walked on the iPhone and iPad simulators; exports to the Files app; the document camera; the Mac's open
+  panels and alerts shown as the system's document picker and alert; phone layouts; no freeze.
+- **Found and fixed on 2026-12-29 (audit of the Mac diff, iOS wording and dead controls, and App Review's path; an iPhone walk):**
+  - the sample: every new case brings in the sample's eight documents (workspace made right after reading, by the address its
+    files were stored under, not after a stopped read; a half-read sample read again; New case and Professional Jobs start in the
+    sample's workspace) — walked: "8 documents in scope";
+  - iPhone and iPad: about forty export, save, copy, backup, open-original and reveal buttons that were compiled out did their
+    work (or are hidden where iOS cannot: Print, intake folder, DEVONthink, Relaunch); "Open original" logs only an actual open;
+  - iPhone and iPad words: one rule list for the runtime and the catalogue (this Mac → this device, Finder → Files, Right-click
+    → Touch and hold, Touch ID or your Mac password → Face ID, Touch ID or the device passcode …), Help and the tutorial included;
+    Mac-only modules left out of Settings ▸ Modules; the app lock on return; the Face ID purpose string; receipts name iOS;
+  - purchases on iOS confirmed in the active window scene (the simulated plan journeys had waited for good);
+  - Mac and both: Esc closes the Export Center again; Search's "nothing matches" only for the search in the field; the Sources
+    drop target; "Try a sample case" not offered inside the sample; the tutorial starts afresh after leaving the sample;
+  - review notes match the app (welcome screen, sample questions, Highest Precision in the 3.1.2 disclosure); the website and
+    the Privacy Policy describe the universal app (published when merged to main).
+- **CI:** the universal app built for the iOS Simulator and a device (Release, 170 minutes) and the bundle checked; a Swift 6.3.3
+  optimiser crash worked around; the standalone kalverify keeps compiling.
+
+### Open on this candidate
+
+- The owner-side gates as before (distribution archive, TestFlight, StoreKit, legal-privacy, publisher decision, persona
+  journeys on the distribution build). New for iOS: add the iOS platform to the app's record in App Store Connect, its
+  privacy label (the same answers as the Mac) and the iOS listing text; a sandbox purchase on iPhone; Online AI live on a
+  device (not run: the eval key's limit resets 2027-01-01); merge to main so the site's new policy is published before the
+  iOS submission.
+- Agent GUI walks of the permission sheet and the full output-route list on 8bada503 (they need the screen unlocked).
+
 ## Upload builds after the candidate (2026-12-25/26) — what App Store Connect receives
 
 The upload is candidate 82c40e33 plus these changes, each made for the upload:
@@ -19,7 +72,7 @@ Verified for 3.0 (3): SampleReadingTests 3/3; SampleArchiveMode, Purchase, Lovab
 the Mac app builds; guards and check-claims pass. The same fix was verified live on the iPhone simulator (the 8 sample
 documents read, topics built).
 
-## Current candidate (2026-12-24; combined macOS + iOS, the release on the recorded evidence, schema v241) — agent-frozen; unit, full CI (run 51621227329, every job green) and agent GUI-walk tested
+## Previous candidate (2026-12-24; combined macOS + iOS, the release on the recorded evidence, schema v241) — agent-frozen; unit, full CI (run 51621227329, every job green) and agent GUI-walk tested
 
 Candidate: 82c40e33b5412fa6f5efe89f0d273a090e3e96d1
 Platform: both
