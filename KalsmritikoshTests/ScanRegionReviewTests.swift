@@ -11,6 +11,7 @@
 //  review screen renders with regions.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import SwiftUI
@@ -332,3 +333,5 @@ struct ScanRegionReviewTests {
         return data
     }
 }
+
+#endif

@@ -9,6 +9,7 @@
 //  not to whichever document happened to be reading at the same time.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import Foundation
 import Testing
 import AppKit
@@ -98,3 +99,5 @@ struct VisionCancellationTests {
         #expect(await task.value == false && tally.cancelled == 1 && tally.failed == 0)
     }
 }
+
+#endif

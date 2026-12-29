@@ -11,6 +11,7 @@
 //  the email lane produced the truncated-address defect.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import Testing
 import Foundation
 import AppKit
@@ -173,3 +174,5 @@ struct DomainSentinelFidelityTests {
         assertSentinel(in: doc, "pdf")
     }
 }
+
+#endif

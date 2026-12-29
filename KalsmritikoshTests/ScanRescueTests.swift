@@ -6,6 +6,7 @@
 //  listed in the outbound record, and the transcription is a separate document that says what it is.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import Testing
 import Foundation
 import AppKit
@@ -128,3 +129,5 @@ struct ScanRescueTests {
         #expect(box.previews.count == shown && box.requests.count == 1)
     }
 }
+
+#endif

@@ -165,7 +165,9 @@ struct StudioRecordRepositoryTests {
         #expect(storage.hasUnsavedChanges && storage.pendingCount == 1)
         #expect(try await repo.record(id: m.id) == nil)
         #expect(await StudioStorage.flushAll() == false)          // a backup now would miss it
+        #if os(macOS)   // the Mac's quit guard
         #expect(await AppTerminationGuard.flushWithin(seconds: 2) == false)   // K7: Quit asks instead of losing it
+        #endif
         // The fault clears; Retry sends the same unchanged content.
         storage.writeFault = nil
         storage.retry(app: nil)
@@ -186,7 +188,9 @@ struct StudioRecordRepositoryTests {
         await storage.flush()
         #expect(try await repo.records(studio: "siu").isEmpty)
         #expect(await StudioStorage.flushAll())
+        #if os(macOS)   // the Mac's quit guard
         #expect(await AppTerminationGuard.flushWithin(seconds: 2))
+        #endif
     }
 
     @Test("Review R3: the parent case must exist, be in the stated workspace and be open to edit; missing drafts fail; approval is bound to the approved content")

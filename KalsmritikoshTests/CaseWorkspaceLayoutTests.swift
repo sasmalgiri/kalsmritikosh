@@ -15,6 +15,7 @@
 //  Synthetic temporary ledgers only; the pictures act as "Ada".
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import SwiftUI
@@ -432,3 +433,5 @@ struct CaseToolbarGroupingTests {
         #expect(map.drawerOpen && map.inspectorShown && !map.inspectorHidden)
     }
 }
+
+#endif

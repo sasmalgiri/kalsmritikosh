@@ -9,6 +9,7 @@
 //  (AppDefaults.store), never the person's preferences, and removed again at the end.
 //
 
+#if os(macOS)   // Mac-only in the test bundle: it uses Mac-only tests or APIs (the iOS simulator run skips it)
 import Foundation
 import SwiftUI
 import Testing
@@ -164,3 +165,4 @@ struct PersonaWalkEvidenceTests {
         await state.shutdown()
     }
 }
+#endif

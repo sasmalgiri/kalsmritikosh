@@ -10,6 +10,7 @@
 //  the receipt says "needs review — n pictures inside were not read"; tiny decorative ones are skipped for their size.
 //
 
+#if os(macOS)   // Mac-only in the test bundle: it uses Mac-only tests or APIs (the iOS simulator run skips it)
 import Foundation
 import Testing
 import CoreGraphics
@@ -192,3 +193,4 @@ private nonisolated struct NoTextOCR: OCREngine {
     func recognizeHandwritten(at url: URL) async -> [String] { [] }
     func recognizeTable(at url: URL) async -> [[String]] { [] }
 }
+#endif

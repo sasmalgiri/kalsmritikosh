@@ -9,6 +9,7 @@
 //  Stubbed OCR: the block-structuring logic is what's under test, not Vision.
 //
 
+#if os(macOS)   // Mac-only in the test bundle: it uses Mac-only tests or APIs (the iOS simulator run skips it)
 import Testing
 import Foundation
 import PDFKit
@@ -74,3 +75,4 @@ struct PDFScannedTableTests {
         #expect(doc.blocks.contains { $0.kind == .paragraph })
     }
 }
+#endif

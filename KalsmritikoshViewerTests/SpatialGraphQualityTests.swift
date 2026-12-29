@@ -9,10 +9,11 @@
 //  pick table) and the reading order. Synthetic graphs only.
 //
 
+#if !(os(iOS) && KALS_APP_TESTS)   // the Viewer's own tests; not run in the app's iOS test bundle
 import Foundation
 import simd
 import Testing
-#if os(iOS)
+#if canImport(KalsmritikoshViewer)   // the Viewer's own tests; in KalsmritikoshTests (Mac and iOS) the app module
 @testable import KalsmritikoshViewer
 #else
 @testable import Kalsmritikosh
@@ -128,3 +129,4 @@ struct SpatialGraphQualityTests {
         #expect(m.snapshot.nodes.first?.kind == .unknown && m.snapshot.nodes.first?.title == long)
     }
 }
+#endif

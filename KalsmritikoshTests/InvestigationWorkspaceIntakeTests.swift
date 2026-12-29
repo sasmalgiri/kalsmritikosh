@@ -7,6 +7,7 @@
 //  in the workspace's documents and their attachments, each inclusion recorded.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import Testing
@@ -197,3 +198,5 @@ struct InvestigationWorkspaceIntakeTests {
         #expect(try #require(try await cases.fetch(caseID: c.id)).sources.first { $0.sourceRef == newVersion.uuidString }?.inScope == false)
     }
 }
+
+#endif

@@ -22,6 +22,7 @@
 //  ungated tests are small. Synthetic data only; no network, no model. Dates carry explicit time zones.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import os
@@ -897,3 +898,5 @@ enum S17Zip {
         return out
     }
 }
+
+#endif

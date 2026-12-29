@@ -9,6 +9,7 @@
 //  cloud boundary), the lineage chart, the person's saved analysis query, and the merge path.
 //
 
+#if os(macOS)   // Mac-only in the test bundle: it uses Mac-only tests or APIs (the iOS simulator run skips it)
 import Foundation
 import Testing
 @testable import Kalsmritikosh
@@ -362,3 +363,4 @@ struct JobDeliverableTests {
         #expect(!JobFields.completionProblems(job: "jrn.source-map", rows: [decided]).contains { $0.contains("needs its rationale") })
     }
 }
+#endif

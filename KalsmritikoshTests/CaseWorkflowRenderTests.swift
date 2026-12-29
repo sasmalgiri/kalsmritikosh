@@ -9,6 +9,7 @@
 //  and compared with the first.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import SwiftUI
@@ -97,3 +98,5 @@ struct CaseWorkflowRenderTests {
         await rig.state.shutdown()
     }
 }
+
+#endif

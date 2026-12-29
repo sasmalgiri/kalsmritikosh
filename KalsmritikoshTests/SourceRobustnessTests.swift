@@ -10,6 +10,7 @@
 //  Synthetic fixtures written to a temp directory in each test.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import CryptoKit
 import Foundation
@@ -569,3 +570,5 @@ struct SourceRobustnessTests {
         return n
     }
 }
+
+#endif

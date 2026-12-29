@@ -9,7 +9,7 @@
 //  sharing and checked against its receipt there. Nothing is sent by the app.
 //
 
-#if os(iOS)
+#if os(iOS) && !KALS_APP_TESTS   // the Viewer's screens; not built into the app's test bundle
 import SwiftUI
 
 struct ReportsTab: View {

@@ -13,6 +13,7 @@
 //  confirming on screen.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import SwiftUI
@@ -372,3 +373,5 @@ struct GUIWalkNewFilesBadgeTests {
         #expect(state.newFilesSinceLaunch == 2)
     }
 }
+
+#endif

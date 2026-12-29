@@ -20,6 +20,7 @@
 //  Synthetic graphs only.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Darwin
 import Foundation
@@ -283,3 +284,5 @@ struct SpatialPerformanceTests {
         #expect(growth < 64, "footprint grew \(growth) MB over 15 cycles after warm-up")
     }
 }
+
+#endif

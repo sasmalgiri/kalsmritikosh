@@ -10,10 +10,11 @@
 //  crash at every step. Synthetic fixtures only; no network; no AI.
 //
 
+#if !(os(iOS) && KALS_APP_TESTS)   // the Field app's case store: run by the Field app's own tests, not in the app's iOS test bundle
 import CryptoKit
 import Foundation
 import Testing
-#if os(iOS)
+#if canImport(KalsmritikoshViewer)   // the Viewer's own tests; in KalsmritikoshTests (Mac and iOS) the app module
 @testable import KalsmritikoshViewer
 #else
 @testable import Kalsmritikosh
@@ -257,7 +258,7 @@ struct StandaloneContinuityTests {
             await pad.receive(folder, passphrase: ContinuityFixture.pass, as: asha)
         }.value)
         #expect(locked.refusal == .deviceLocked && locked.receipt == nil && locked.applied == 0)
-        #if os(iOS)
+        #if os(iOS) && !KALS_APP_TESTS
         let lockedWords: String = ContinuityWords.refusal(locked.refusal.map(\.rawValue))
         #expect(lockedWords.contains("locked"))
         #endif
@@ -380,3 +381,4 @@ struct StandaloneContinuityTests {
         #expect(throws: CaseTransferError.badSignature) { _ = try CaseTransferPackage.open(folder, passphrase: ContinuityFixture.pass) }
     }
 }
+#endif

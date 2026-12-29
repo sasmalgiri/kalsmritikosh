@@ -11,6 +11,7 @@
 //  and the investigator's case with a hover card shown (P3, the hover set on the model — no launch argument).
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import SwiftUI
@@ -331,13 +332,5 @@ struct CaseMapStoryRenderTests {
     }
 }
 
-extension CaseMapWorkspaceModel {
-    /// Tests that exercise the hand layout open the case on the Overview (the Story is the default since map story P6),
-    /// without a Back step.
-    func startOnOverview() {
-        var m = memory
-        m.view = CaseMapViewKind.overview.rawValue
-        memory = m
-        syncStory()
-    }
-}
+
+#endif

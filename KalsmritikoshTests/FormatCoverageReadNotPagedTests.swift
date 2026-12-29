@@ -8,6 +8,7 @@
 //  "read, not paged"; an archive is judged by the files inside it (n read / n not read / n password-protected).
 //
 
+#if os(macOS)   // Mac-only in the test bundle: it uses Mac-only tests or APIs (the iOS simulator run skips it)
 import Foundation
 import Testing
 @testable import Kalsmritikosh
@@ -68,3 +69,4 @@ struct FormatCoverageReadNotPagedTests {
         #expect(ContainerReadingSummary(protected: ["a", "b"]).line == "2 files inside are password-protected: a, b")
     }
 }
+#endif

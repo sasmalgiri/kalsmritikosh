@@ -6,6 +6,7 @@
 //  inbox, and the Markdown copy.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import Foundation
 import AppKit
 import PDFKit
@@ -217,3 +218,5 @@ struct ClipperTests {
         #expect(HTMLMarkdown.readablePart(of: "<img src=\"http://x/y.png\">").contains("http") == false)
     }
 }
+
+#endif

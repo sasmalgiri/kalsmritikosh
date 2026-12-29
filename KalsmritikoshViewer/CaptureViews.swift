@@ -9,7 +9,7 @@
 //  inbox, with the time and zone it was acquired and the person who collected it. Location is not recorded.
 //
 
-#if os(iOS)
+#if os(iOS) && !KALS_APP_TESTS   // the Viewer's screens; not built into the app's test bundle
 import SwiftUI
 import UIKit
 import AVFoundation

@@ -10,7 +10,7 @@
 //  side (NavigationSplitView); on iPhone they stack. Reports (S6) are not built yet, so there is no Reports tab.
 //
 
-#if os(iOS)
+#if os(iOS) && !KALS_APP_TESTS   // the Viewer's screens; not built into the app's test bundle
 import SwiftUI
 import UIKit
 import AVFoundation

@@ -11,6 +11,7 @@
 //       a sparkle, the "What was drawn" sheet, and the same map after one suggestion is accepted (solid, its kind's colour).
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import SwiftUI
@@ -207,3 +208,5 @@ struct CaseMapStoryRenderP45Tests {
         await rig.state.shutdown()
     }
 }
+
+#endif

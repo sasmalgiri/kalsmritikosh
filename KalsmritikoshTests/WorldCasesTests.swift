@@ -27,6 +27,7 @@
 //  persona re-run. A row per case is printed on a line starting "WORLDCASE " and written to /tmp/kals-world-cases/results.
 //
 
+#if os(macOS)   // Mac-only in the test bundle: it uses Mac-only tests or APIs (the iOS simulator run skips it)
 import Foundation
 import Testing
 @testable import Kalsmritikosh
@@ -211,3 +212,4 @@ struct WorldCasesTests {
         try? data.write(to: dir.appendingPathComponent("\(row.id).json"))
     }
 }
+#endif

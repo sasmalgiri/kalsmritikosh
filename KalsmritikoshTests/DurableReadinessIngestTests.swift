@@ -8,6 +8,7 @@
 //  proof-backed snapshot reconstructs after relaunch. Synthetic sources only.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import Foundation
 import Testing
 import PDFKit
@@ -219,3 +220,5 @@ struct DurableReadinessIngestTests {
         #expect(again.processingStatus == .failed)
     }
 }
+
+#endif

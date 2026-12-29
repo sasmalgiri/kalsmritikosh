@@ -17,6 +17,7 @@
 //  A lawyer's matter on a synthetic temporary ledger; nothing of the person's.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import SwiftUI
@@ -123,3 +124,5 @@ struct LocalizationLayoutRenderTests {
         }
     }
 }
+
+#endif

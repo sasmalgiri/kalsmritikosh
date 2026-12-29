@@ -600,7 +600,7 @@ nonisolated enum ViewerSpatialWords {
 
 // MARK: - The screen (iPhone and iPad)
 
-#if os(iOS)
+#if os(iOS) && !KALS_APP_TESTS   // the Viewer's screens; not built into the app's test bundle
 import SwiftUI
 
 /// "Open 3D map" under the small one-hop (iPhone) / two-hop (iPad) summary, with the local flag on; the summary, its list

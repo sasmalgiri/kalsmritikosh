@@ -411,7 +411,7 @@ struct CS5FollowUpTests {
         #expect(CaseProcedurePanel.defaultResponsible(caseOwner: nil, profileName: nil) == "")
         let account = NSFullUserName(), short = NSUserName()
         let empty = CaseProcedurePanel.defaultResponsible(caseOwner: nil, profileName: nil)
-        #expect(empty != account && empty != short)
+        #expect(empty.isEmpty || (empty != account && empty != short))   // iPhone/iPad have no account name: "" is the empty default
         // The panel no longer starts from InvestigatorProfile.name (which falls back to the account name).
         let src = try String(contentsOf: SmartMapS9Tests.repoRoot.appendingPathComponent("Kalsmritikosh/UI/CaseProcedureViews.swift"), encoding: .utf8)
         #expect(!src.contains("@State private var responsible = InvestigatorProfile.name"))

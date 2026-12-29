@@ -9,6 +9,7 @@
 //  copy request — instead of reading again.
 //
 
+#if os(macOS)   // Mac-only in the test bundle: it uses Mac-only tests or APIs (the iOS simulator run skips it)
 import Foundation
 import Testing
 @testable import Kalsmritikosh
@@ -156,3 +157,4 @@ struct FormatCoverageFailureKindTests {
         #expect(events.contains { $0.action == .invalidate && $0.fromState == .failed && $0.toState == .running }, "\(events.map { "\($0.action) \(String(describing: $0.fromState))→\($0.toState)" })")
     }
 }
+#endif

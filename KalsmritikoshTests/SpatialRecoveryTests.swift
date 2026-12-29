@@ -12,6 +12,7 @@
 //  Synthetic fixture only.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import Metal
@@ -134,3 +135,5 @@ struct SpatialRecoveryTests {
         }
     }
 }
+
+#endif

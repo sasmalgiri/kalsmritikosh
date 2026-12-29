@@ -13,9 +13,10 @@
 //  Synthetic data only.
 //
 
+#if !(os(iOS) && KALS_APP_TESTS)   // the Viewer's own tests; not run in the app's iOS test bundle
 import Foundation
 import Testing
-#if os(iOS)
+#if canImport(KalsmritikoshViewer)   // the Viewer's own tests; in KalsmritikoshTests (Mac and iOS) the app module
 @testable import KalsmritikoshViewer
 #else
 @testable import Kalsmritikosh
@@ -127,3 +128,4 @@ struct SpatialRecoveryModelTests {
         #expect(Set(l.snapshot.nodes.map(\.id)) == Set((0..<5).map(Self.id)) && l.snapshot.links.isEmpty)
     }
 }
+#endif

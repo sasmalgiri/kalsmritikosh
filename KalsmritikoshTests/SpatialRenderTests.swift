@@ -11,6 +11,7 @@
 //  scripts/3d/pngs-from-console.py can write them to docs/3d/evidence/ — the sandboxed test host cannot write there.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import SwiftUI
@@ -202,3 +203,5 @@ struct SpatialRenderTests {
         #expect(!V.showsInspectorBeside(fullWindow: true, width: 1600, chrome: .touch))
     }
 }
+
+#endif

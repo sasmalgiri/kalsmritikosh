@@ -8,7 +8,7 @@
 //  `afterBlobWrite` hook — none of them is reachable from a launch argument. Also checks the built bundle (§5 item 4).
 //
 
-#if os(iOS)
+#if canImport(KalsmritikoshViewer)   // the Viewer's own tests only
 import CryptoKit
 import Foundation
 import PDFKit

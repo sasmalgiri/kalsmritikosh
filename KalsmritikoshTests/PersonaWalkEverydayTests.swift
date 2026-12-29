@@ -13,6 +13,7 @@
 //  cannot write into the repository), so docs/ is regenerated from the result.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import Foundation
 import SwiftUI
 import AppKit
@@ -253,3 +254,5 @@ struct PersonaWalkEverydayTests {
         }
     }
 }
+
+#endif

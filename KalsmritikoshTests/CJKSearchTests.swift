@@ -10,6 +10,7 @@
 //  keeps the index; and on the corpus every Chinese and Japanese born-digital file's keys are found by search.
 //
 
+#if os(macOS)   // Mac-only in the test bundle: it uses Mac-only tests or APIs (the iOS simulator run skips it)
 import Foundation
 import Testing
 @testable import Kalsmritikosh
@@ -150,3 +151,4 @@ struct CJKSearchCorpusTests {
         }
     }
 }
+#endif

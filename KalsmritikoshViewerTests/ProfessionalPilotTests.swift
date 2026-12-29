@@ -10,10 +10,11 @@
 //  as a scoped no-result record, closing and reopening — plus the profession's representative scenario from §8.
 //
 
+#if !(os(iOS) && KALS_APP_TESTS)   // the Field app's case store: run by the Field app's own tests, not in the app's iOS test bundle
 import Foundation
 import PDFKit
 import Testing
-#if os(iOS)
+#if canImport(KalsmritikoshViewer)   // the Viewer's own tests; in KalsmritikoshTests (Mac and iOS) the app module
 @testable import KalsmritikoshViewer
 #else
 @testable import Kalsmritikosh
@@ -1026,3 +1027,4 @@ struct ProfessionalPilotTests {
         _ = unrelated
     }
 }
+#endif

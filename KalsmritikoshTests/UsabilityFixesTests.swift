@@ -6,6 +6,7 @@
 //  that can be checked without driving the UI.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import Testing
 import Foundation
 import PDFKit
@@ -122,3 +123,5 @@ struct UsabilityFixesTests {
         #expect(CitedPassageLocator.bestSharedLine("Zebra quartz", in: mail) == nil)
     }
 }
+
+#endif

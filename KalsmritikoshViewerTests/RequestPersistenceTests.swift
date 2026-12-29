@@ -8,9 +8,10 @@
 //  and says why — which is what a sheet left open after Save shows.
 //
 
+#if !(os(iOS) && KALS_APP_TESTS)   // the Viewer's own tests; not run in the app's iOS test bundle
 import Foundation
 import Testing
-#if os(iOS)
+#if canImport(KalsmritikoshViewer)   // the Viewer's own tests; in KalsmritikoshTests (Mac and iOS) the app module
 @testable import KalsmritikoshViewer
 #else
 @testable import Kalsmritikosh
@@ -73,3 +74,4 @@ struct RequestPersistenceTests {
     }
     #endif
 }
+#endif

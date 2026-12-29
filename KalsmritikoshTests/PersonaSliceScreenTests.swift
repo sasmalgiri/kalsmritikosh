@@ -10,6 +10,7 @@
 //  Reviewed); and the entry points the screens are reached from.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import SwiftUI
@@ -264,3 +265,5 @@ struct PersonaSliceScreenTests {
         #expect(ew.spec?.outputs.map(\.id) == ["gb-ew.register", "gb-ew.decisionLog"])
     }
 }
+
+#endif

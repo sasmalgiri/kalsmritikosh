@@ -10,6 +10,7 @@
 //  screens render with real records, not that a person can operate them.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import Foundation
 import SwiftUI
 import AppKit
@@ -154,3 +155,5 @@ struct CaseScreensRenderTests {
         await state.shutdown()
     }
 }
+
+#endif

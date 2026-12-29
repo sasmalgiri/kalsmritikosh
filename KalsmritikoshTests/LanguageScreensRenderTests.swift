@@ -16,6 +16,7 @@
 //  the output dialog (Issue); the map's history ("Changes over time"); the map's hover card.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import SwiftUI
@@ -223,3 +224,5 @@ struct LanguageScreensRenderTests {
         await rig.state.shutdown()
     }
 }
+
+#endif

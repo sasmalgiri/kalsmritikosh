@@ -9,6 +9,7 @@
 //  operation and revision; hold and withdraw need a reason; the review screen renders.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import PDFKit
@@ -193,3 +194,5 @@ struct ScanReadingReviewTests {
         return doc.dataRepresentation() ?? Data()
     }
 }
+
+#endif

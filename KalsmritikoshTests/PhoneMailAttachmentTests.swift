@@ -10,6 +10,7 @@
 //  are decoded; a retry reads only the attachments still unread.
 //
 
+#if os(macOS)   // Mac-only in the test bundle: it uses Mac-only tests or APIs (the iOS simulator run skips it)
 import Foundation
 import Testing
 @testable import Kalsmritikosh
@@ -166,3 +167,4 @@ struct PhoneMailAttachmentTests {
         #expect(await f.store.findPassages("MSG-3301", in: c.id, as: f.owner).value?.hits.isEmpty == false)
     }
 }
+#endif

@@ -19,6 +19,7 @@
 //  Synthetic files only; no network, no AI reader (contradictions come from the rules path).
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import PDFKit
@@ -663,3 +664,5 @@ struct BaseCaseLapsedBoundaryTests {
         }
     }
 }
+
+#endif

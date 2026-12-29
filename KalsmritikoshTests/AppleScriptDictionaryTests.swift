@@ -6,6 +6,7 @@
 //  to its command class.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import Testing
@@ -46,3 +47,5 @@ struct AppleScriptDictionaryTests {
         #expect(ScriptCommandError.message(for: ScriptCommandError.missing("a question")) == "Give a question.")
     }
 }
+
+#endif

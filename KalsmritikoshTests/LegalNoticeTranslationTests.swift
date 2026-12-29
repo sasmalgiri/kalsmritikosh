@@ -31,7 +31,7 @@ struct LegalNoticeTranslationTests {
         let sections = L10n.withLanguage(.en) { LegalNoticeText.sections() }
         #expect(sections.count == Self.english.count)
         for s in sections {
-            #expect(s.body == Self.english[s.id], Comment(rawValue: s.id))
+            #expect(s.body == Self.english[s.id].map(PlatformWording.device), Comment(rawValue: s.id))   // iPhone/iPad: "this device"
         }
         #expect(L10n.withLanguage(.en) { LegalNoticeText.headline() } == LegalNotice.disclaimerHeadline)
         #expect(L10n.withLanguage(.en) { LegalNoticeText.isTranslated } == false)

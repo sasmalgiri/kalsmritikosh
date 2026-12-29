@@ -160,7 +160,7 @@ struct VideoContainersTests {
         #expect(FileIndexStatus.classify(sourceType: .mp4, chunkCount: 1) == .transcribed)
         #expect(FileIndexStatus.classify(sourceType: .mkv, chunkCount: 1, soundNotRead: true) == .soundNotRead)
         #expect(SourceLifecycle.derive(.init(index: .soundNotRead)) == .partial)
-        #expect(SourcesView.plainLabel(.soundNotRead) == "Sound not read on this Mac")
+        #expect(SourcesView.plainLabel(.soundNotRead) == PlatformWording.device("Sound not read on this Mac"))
         for lang in AppLanguage.allCases where lang != .en {
             let label = L10n.withLanguage(lang) { SourcesView.plainLabel(.soundNotRead) }
             #expect(label != "Sound not read on this Mac", Comment(rawValue: lang.rawValue))

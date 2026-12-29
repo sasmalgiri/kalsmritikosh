@@ -11,6 +11,7 @@
 //  • map-story-p8-outline-bundles — the investigator's Story zoomed right out: one line between lanes, with how many (×n).
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import SwiftUI
@@ -146,3 +147,5 @@ struct CaseMapStoryRenderP8Tests {
         await rig.state.shutdown()
     }
 }
+
+#endif

@@ -11,6 +11,7 @@
 //  docs/JOB_OUTCOME_MATRIX.md is this test's output; it fails when the committed file is stale.
 //
 
+#if os(macOS)   // Mac-only in the test bundle: it uses Mac-only tests or APIs (the iOS simulator run skips it)
 import Foundation
 import Testing
 @testable import Kalsmritikosh
@@ -261,3 +262,4 @@ struct JobOutcomeMatrixTests {
         }
     }
 }
+#endif

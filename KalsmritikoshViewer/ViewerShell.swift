@@ -10,7 +10,7 @@
 //    C12 the privacy policy and support links in the app.
 //
 
-#if os(iOS)
+#if os(iOS) && !KALS_APP_TESTS   // the Viewer's screens; not built into the app's test bundle
 import SwiftUI
 import UIKit
 import LocalAuthentication

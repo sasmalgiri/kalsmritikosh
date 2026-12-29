@@ -18,6 +18,7 @@
 //  `.complete` with zero blocks, and must NEVER crash or throw on junk bytes.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import Testing
 import Foundation
 import AppKit
@@ -533,3 +534,5 @@ struct AllDomainSyntheticMatrixTests {
         }
     }
 }
+
+#endif

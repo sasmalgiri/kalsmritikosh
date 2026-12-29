@@ -8,6 +8,7 @@
 //  standalone case store (compiled into this target); the Mac side is a real ledger at the latest schema.
 //
 
+#if os(macOS)   // Mac-only in the test bundle: it uses Mac-only tests or APIs (the iOS simulator run skips it)
 import Foundation
 import Testing
 @testable import Kalsmritikosh
@@ -104,3 +105,4 @@ struct PhoneCaseImportTests {
         if SpeedVectorTests.completeProtectionWritable() { #expect(!CompanionPackage.completeProtectionRefusedNow()) }
     }
 }
+#endif

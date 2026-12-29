@@ -7,6 +7,7 @@
 //  a page scanned upside down must still be read the right way up.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import Testing
@@ -55,3 +56,5 @@ struct OCROrientationTests {
         #expect(!VisionOCR.readsUpright(lines: 30, confidence: 0.5))
     }
 }
+
+#endif

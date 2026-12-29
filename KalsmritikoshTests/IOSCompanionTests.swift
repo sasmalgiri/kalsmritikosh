@@ -8,6 +8,7 @@
 //  build (CI: simulator Debug and generic-device Release).
 //
 
+#if !(os(iOS) && KALS_APP_TESTS)   // the Field app's case store: run by the Field app's own tests, not in the app's iOS test bundle
 import CryptoKit
 import Foundation
 import Testing
@@ -577,3 +578,4 @@ struct IOSCompanionTests {
         }
     }
 }
+#endif

@@ -16,6 +16,7 @@
 //  /tmp/kals-handwriting by the A5 script; each test is SKIPPED, not passed, without its file.
 //
 
+#if os(macOS)   // Mac-only in the test bundle: it uses Mac-only tests or APIs (the iOS simulator run skips it)
 import Foundation
 import Testing
 @testable import Kalsmritikosh
@@ -128,3 +129,4 @@ struct HandwritingScanTests {
         try await Self.heldForAPerson(m, name)
     }
 }
+#endif

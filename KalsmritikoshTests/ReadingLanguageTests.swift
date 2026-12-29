@@ -10,6 +10,7 @@
 //  again in the other scripts Vision reads, and the languages kept are recorded; Latin pages are left alone.
 //
 
+#if os(macOS)   // Mac-only in the test bundle: it uses Mac-only tests or APIs (the iOS simulator run skips it)
 import Foundation
 import Testing
 import CoreGraphics
@@ -285,3 +286,4 @@ nonisolated final class LockedCount: @unchecked Sendable {
     func add() { lock.lock(); n += 1; lock.unlock() }
     var value: Int { lock.lock(); defer { lock.unlock() }; return n }
 }
+#endif

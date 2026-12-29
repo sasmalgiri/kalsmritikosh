@@ -9,6 +9,7 @@
 //  copy" (an evidence request in the case holding the archive); a RAR / 7z is opened with "Enter password…".
 //
 
+#if os(macOS)   // Mac-only in the test bundle: it uses Mac-only tests or APIs (the iOS simulator run skips it)
 import Foundation
 import Testing
 @testable import Kalsmritikosh
@@ -69,3 +70,4 @@ struct FormatCoverageProtectedMemberTests {
         #expect(ContainerReadingSummary.ProtectedMember(containerVersionID: v, containerName: "a.7z", containerType: .sevenZip, memberPath: "x/y.txt").memberName == "y.txt")
     }
 }
+#endif

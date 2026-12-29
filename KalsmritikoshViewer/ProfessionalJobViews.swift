@@ -10,7 +10,7 @@
 //  by side; on iPhone one above the other. The procedure line says pilot or general workflow honestly.
 //
 
-#if os(iOS)
+#if os(iOS) && !KALS_APP_TESTS   // the Viewer's screens; not built into the app's test bundle
 import SwiftUI
 
 /// The profession's pilot jobs, in the §8 order (the investigator's own screens stay where they are).

@@ -10,6 +10,7 @@
 //  Also measured: how big a version is (its recorded JSON), on this case and on a case with 300 more items.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import SwiftUI
@@ -118,3 +119,5 @@ struct CaseMapVersionRenderTests {
         #expect(big.nodeCount >= small.nodeCount + 300)
     }
 }
+
+#endif

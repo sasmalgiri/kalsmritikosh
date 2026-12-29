@@ -8,6 +8,7 @@
 //  printed base64 ("THEME-SHOT-B64 name n data") so a script can rebuild it into docs/evidence/app-theme-2026-12-20/.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import ImageIO
@@ -113,3 +114,5 @@ struct AppThemeScreensTests {
         }
     }
 }
+
+#endif

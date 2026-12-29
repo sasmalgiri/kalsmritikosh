@@ -16,6 +16,7 @@
 //  hosted CI runners, so these skip there).
 //
 
+#if os(macOS)   // Mac-only in the test bundle: it uses Mac-only tests or APIs (the iOS simulator run skips it)
 import Foundation
 import CryptoKit
 import ImageIO
@@ -776,3 +777,4 @@ struct OCRAcceptancePackLoaderFixTests {
         #expect(ko.metadata["frameCount"] == nil)
     }
 }
+#endif

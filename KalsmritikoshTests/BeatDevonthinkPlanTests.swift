@@ -6,6 +6,7 @@
 //  "Done means" at the level that can be verified without owner hardware.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import Foundation
 import AppKit
 import CryptoKit
@@ -700,3 +701,5 @@ struct CompanionViewerRoundTripTests {
         #expect(SnapshotLedger.ftsQuery("   ").isEmpty)
     }
 }
+
+#endif

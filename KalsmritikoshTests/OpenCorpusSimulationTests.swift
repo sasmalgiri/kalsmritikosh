@@ -9,6 +9,7 @@
 //  expects the app to produce, and checks it.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import Foundation
 import AppKit
 import PDFKit
@@ -318,3 +319,5 @@ struct OpenCorpusSimulationTests {
         #expect(ra.quarantined == 1 && rb.quarantined == 1)
     }
 }
+
+#endif

@@ -7,6 +7,7 @@
 //  reading beside the document's own text, the v224 record (newest per page), the page renderer, and person erasure.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import Foundation
 import PDFKit
@@ -109,3 +110,5 @@ struct AIPageReadingTests {
         await f.state.shutdown()
     }
 }
+
+#endif

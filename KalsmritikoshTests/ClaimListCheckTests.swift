@@ -24,6 +24,7 @@
 //  ~/Downloads/mailin-pst-v9/mailin-outlook-test-v9.pst there; each such test is SKIPPED, not passed, without its file.
 //
 
+#if os(macOS)   // Mac-only in the test bundle: it uses Mac-only tests or APIs (the iOS simulator run skips it)
 import Foundation
 import AVFoundation
 import Testing
@@ -178,3 +179,4 @@ struct ClaimListCheckTests {
         #expect(buffer.frameLength == 4096)
     }
 }
+#endif

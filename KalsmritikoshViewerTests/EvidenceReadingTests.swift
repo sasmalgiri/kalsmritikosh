@@ -16,12 +16,13 @@
 //  Page recognition is scripted (Vision stalls CI runners); the page picture it receives is the real rendered page.
 //
 
+#if !(os(iOS) && KALS_APP_TESTS)   // the Field app's case store: run by the Field app's own tests, not in the app's iOS test bundle
 import CoreGraphics
 import CoreText
 import Foundation
 import ImageIO
 import Testing
-#if os(iOS)
+#if canImport(KalsmritikoshViewer)   // the Viewer's own tests; in KalsmritikoshTests (Mac and iOS) the app module
 @testable import KalsmritikoshViewer
 #else
 @testable import Kalsmritikosh
@@ -350,3 +351,4 @@ struct EvidenceReadingTests {
         await store.close()
     }
 }
+#endif

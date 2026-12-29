@@ -9,7 +9,7 @@
 //  exact record (deep link by case, record, revision) and comes back to where the person was.
 //
 
-#if os(iOS)
+#if os(iOS) && !KALS_APP_TESTS   // the Viewer's screens; not built into the app's test bundle
 import SwiftUI
 import Speech
 import UniformTypeIdentifiers

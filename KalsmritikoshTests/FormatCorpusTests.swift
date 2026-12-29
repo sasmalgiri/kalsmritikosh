@@ -31,6 +31,7 @@
 //  hold, so a regression fails the group, while every row is still recorded first.
 //
 
+#if os(macOS)   // Mac-only in the test bundle: it uses Mac-only tests or APIs (the iOS simulator run skips it)
 import Foundation
 import Testing
 #if canImport(Speech)
@@ -699,3 +700,4 @@ enum FormatCorpusExpectations {
         }
     }
 }
+#endif

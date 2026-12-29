@@ -69,7 +69,7 @@ struct CaseMapStoryModelTests {
         let rig = try await CaseMapRig.make()
         let f = rig.f
         PersonaJobsModel.rememberPersona(WorkPersona.lawyer.applicationID, for: f.caseID)
-        defer { PersonaWalkCaseTests.forget(f.caseID) }
+        defer { TestCaseMemory.forget(f.caseID) }
         let service = CaseMapService(sources: caseMapSources(f))
         let defaults = try #require(UserDefaults(suiteName: "story-model-\(UUID().uuidString)"))
         let model = fresh(f, defaults)

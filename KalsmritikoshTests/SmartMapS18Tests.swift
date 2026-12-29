@@ -13,6 +13,7 @@
 //  Synthetic data only; no network, no model. No calendar dates are computed (time-zone free).
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import CoreGraphics
 import CoreText
@@ -494,3 +495,5 @@ struct SmartMapS18Tests {
         #expect(group.contains("o.get(\"result\") != \"Skipped\"") && group.contains("- int(summary.get(\"skippedTests\", 0))"))
     }
 }
+
+#endif

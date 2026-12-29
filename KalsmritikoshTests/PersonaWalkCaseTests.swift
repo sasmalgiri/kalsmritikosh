@@ -13,6 +13,7 @@
 //  afterwards; the person's own preferences, ledger and Keychain are never touched.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import Foundation
 import SwiftUI
 import AppKit
@@ -117,12 +118,7 @@ struct PersonaWalkCaseTests {
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.timeZone = TimeZone(identifier: "UTC"); return f.date(from: s)
     }
 
-    static func forget(_ caseID: UUID) {
-        var map = AppDefaults.store.dictionary(forKey: "kalsmritikosh.matterPersona") as? [String: String] ?? [:]
-        map[caseID.uuidString] = nil
-        AppDefaults.store.set(map, forKey: "kalsmritikosh.matterPersona")
-        CaseWorkspaceStore.forget(caseID: caseID, defaults: AppDefaults.store)
-    }
+    static func forget(_ caseID: UUID) { TestCaseMemory.forget(caseID) }
 
     /// Opens the case on a section (or the map) the next time a CaseFileView is made for it.
     static func preset(_ rig: Rig, tab: CaseFileTab?) {
@@ -232,3 +228,5 @@ struct PersonaWalkCaseTests {
         #expect(CaseLogTab.plainAction("already words", lang: .investigation) == "already words")
     }
 }
+
+#endif

@@ -11,6 +11,7 @@
 //  (`xcrun xcresulttool export attachments`); they are kept in docs/evidence/persona-walk-2026-12-07/shell/.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import Foundation
 import SwiftUI
 import AppKit
@@ -226,3 +227,5 @@ struct PersonaWalkShellTests {
         await state.shutdown()
     }
 }
+
+#endif

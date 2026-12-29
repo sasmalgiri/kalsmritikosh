@@ -12,6 +12,7 @@
 //  rows out of the result. A job without a scenario here fails the suite — it cannot be counted.
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import Foundation
 import AppKit
 import CoreText
@@ -503,3 +504,5 @@ struct JobAcceptanceScenarioTests {
         #expect(done.state == .completed && done.content.rows.last?.fields?["sha256"] == clean.sha256)
     }
 }
+
+#endif

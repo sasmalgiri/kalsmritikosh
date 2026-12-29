@@ -12,6 +12,7 @@
 //  (no network).
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import AppKit
 import CoreGraphics
 import CoreText
@@ -495,3 +496,5 @@ struct OCRCoverageW3Tests {
         #expect(AIPageReadingPlan.pages(report: r, level: .full, alreadyRead: []) == first.pages, "the existing entry point is unchanged")
     }
 }
+
+#endif

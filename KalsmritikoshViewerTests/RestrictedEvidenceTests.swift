@@ -11,11 +11,12 @@
 //  record's evidence (a privileged document, an HR witness note) and for a protected journalist source's material.
 //
 
+#if !(os(iOS) && KALS_APP_TESTS)   // the Viewer's own tests; not run in the app's iOS test bundle
 import Foundation
 import CoreGraphics
 import ImageIO
 import Testing
-#if os(iOS)
+#if canImport(KalsmritikoshViewer)   // the Viewer's own tests; in KalsmritikoshTests (Mac and iOS) the app module
 @testable import KalsmritikoshViewer
 #else
 @testable import Kalsmritikosh
@@ -219,3 +220,4 @@ struct RestrictedEvidenceTests {
         #expect(all(await reaches(again, witness, hr.id, as: f.worker, words: "Witness W1", finding: nil, dir: f.dir)))
     }
 }
+#endif

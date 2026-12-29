@@ -442,7 +442,7 @@ struct ALCOAGroup3Tests {
         let ledger = await f.db.url
         // No backup yet: the result says so and is kept.
         let none = PracticeRestore.run(besideLedgerAt: ledger, ledgerKey: LedgerKeychain.load(), trigger: "test")
-        #expect(!none.ok && none.problem == "this Mac has made no backup yet")
+        #expect(!none.ok && none.problem == PracticeRestore.noBackupYet)
         #expect(DataIntegrityChecks.practiceLine(PracticeRestore.last(besideLedgerAt: ledger)).issue)
         // A backup, recorded in this Mac's list.
         let snapDir = f.temp.appendingPathComponent("snap", isDirectory: true)

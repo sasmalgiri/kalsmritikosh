@@ -11,6 +11,7 @@
 //    D10. a found amount keeps its currency (S$, ₹) and one amount found by the AI and the rules is offered once.
 //
 
+#if os(macOS)   // Mac-only in the test bundle: it uses Mac-only tests or APIs (the iOS simulator run skips it)
 import Foundation
 import ImageIO
 import Testing
@@ -262,3 +263,4 @@ struct FoundAmountsCurrencyTests {
         #expect(offered.contains { $0.finder == .rules }, "a bare $ is not taken for rupees")
     }
 }
+#endif

@@ -7,6 +7,7 @@
 //  OCR'd at all (the text layer already covers them).
 //
 
+#if os(macOS)   // Mac-only tests (AppKit): the iOS simulator run skips this file
 import Foundation
 import AppKit
 import PDFKit
@@ -94,3 +95,5 @@ struct RedactionOCRTests {
         #expect(out.page(at: 1)?.string?.contains("Plain selectable text only.") == true)   // clean page kept as text
     }
 }
+
+#endif
