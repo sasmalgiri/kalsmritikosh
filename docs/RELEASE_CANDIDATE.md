@@ -5,10 +5,47 @@ Unsigned digests identify compiled code and are supporting evidence only; the su
 build, whose identifiers the *owner* records in `release/approvals/distribution-archive.md`. Release status is the output of
 `bash scripts/release-check.sh` — currently **BLOCKED**.
 
-## Current candidate (2026-12-29; one universal app — Mac, iPhone and iPad — version 3.1 (4), schema v241) — agent-prepared; unit, full CI and agent GUI-walk tested
+## Current candidates (2026-12-30; one universal app — version 3.1 (4), schema v241): the Mac release candidate and the iPhone/iPad release candidate, both commit 887765f2 — agent-prepared; unit, local Release builds and agent GUI-walk tested; no hosted CI on this commit (owner: "dont run ci")
 
-Candidate: 8bada503e432705e61c409afe29f065b44949a46
+Candidate: 887765f2b0a8fc6f9ca4bbeae3f2a3838a2de683
 Platform: both
+Counts: 2/2
+
+Owner 2026-12-30: "fix all" (the nine-persona audit, re-checked on the code) and "in the end ready two release candidate". The two
+candidates are one commit of the one universal app: archive it once for "Any Mac" and once for "Any iOS Device" and upload both to
+the same App Store record (universal purchase).
+
+| Candidate | Built from 887765f2, Release, Xcode 27.0, this Mac | Walked / tested |
+|---|---|---|
+| **Mac 3.1 (4)** | succeeds — arm64 + x86_64, macOS 15.6+, with its network helper, Share and clipper extensions | acceptance walk 47/47 (2 stated limits); permission sheet 8/8; export routes 82/83 (the one failure the known synthetic-pointer drag); the suites touching the day's changes 215/215 and 41/41 |
+| **iPhone/iPad 3.1 (4)** | succeeds — generic iOS device, iOS 18.0+, `ci/ios-universal-bundle-check.sh` OK (identity, version, families, icon, privacy manifest, SQLCipher, Files keys, 11 languages, no Mac extensions) | the suites touching the day's changes 78/78 on the iPhone simulator (the nine-persona simulation among them); the whole suite on 969145d2, 7,561/7,563 (both failures test-side, fixed); the 2026-12-27/29 iPhone and iPad walks |
+
+### What 887765f2 adds since 8bada503 (the nine-persona audit, 2026-12-30)
+
+- **Studios' "Fill from case"** (bb03e4fd): documents matched by the document a row came from, not its file name (privilege log,
+  HR evidence, forensic materials, researcher studies, genealogist searches — a same-named document and every unnamed "Document"
+  after the first were skipped); journalist claims and the SIU chronology matched by their document and passage; the 40/20/60
+  batches say what they left and the next fill adds it, with the case reader's limits; the SIU claimed amount only from the claim;
+  field labels looked up without spaces or punctuation ("Claimed amount", "Date of loss" now match).
+- **Persona simulation** (3c1325a9): what reaches the deliverable itself is measured and held at today's levels.
+- **Professional Jobs** (887765f2): the 20 jobs whose work product is made in a studio show "Open <studio>" (reply log, screening,
+  tracing schedule, privilege log, proof argument …); the Lawyer's production set opens Legal production.
+
+The audit's money findings ("$0.00" for rupee rows, `$` printed, unreadable amounts dropped, equal amounts skipped) and five of its
+eight "generic job" examples described `main` at aea1addb (8 December), not this branch; they were already fixed here.
+
+### Open on these candidates
+
+- Hosted CI on 887765f2 — not run at the owner's word (the last full run, on 8bada503, was green 22/22) — `release/approvals/ci.md`.
+- The owner-side gates: distribution archive, TestFlight, StoreKit sandbox, legal-privacy, the publisher decision, persona
+  journeys on the distribution build; for iOS also the platform added in App Store Connect with its listing and privacy label, a
+  sandbox purchase on iPhone and Online AI on a device; merge to main so the site's updated Privacy Policy is live first.
+- Not code: a timed practitioner benchmark of the 168 jobs (the pilot and practitioner review were waived 2026-12-12).
+
+## Candidate 8bada503 (2026-12-29, superseded) — kept
+
+Earlier candidate line: 8bada503e432705e61c409afe29f065b44949a46
+Earlier platform: both
 
 Owner 2026-12-26, "make both same": the Mac app itself runs on iPhone and iPad (one App Store record, universal purchase);
 the separate iPhone/iPad Field app is not submitted. Owner 2026-12-29: "new release candidate for both — find more problems

@@ -1,11 +1,26 @@
 # Evidence — the acceptance case walked through the UI (gate `acceptance-case-ui`) — AGENT walk
 
-Candidate: 8bada503e432705e61c409afe29f065b44949a46
+Candidate: 887765f2b0a8fc6f9ca4bbeae3f2a3838a2de683
+Branch and version: `ios-universal`, 3.1 (4), one universal app — the Mac and the iPhone/iPad release candidates are this one commit, archived twice
+Walked by: AGENT (Claude), not a person, 2026-12-30 — the Mac walk on a signed Debug build (Apple Development, team 6TPTCJD42Q, sandboxed) made by xcodebuild from the tree at 887765f2 (the candidate itself) on this Mac (macOS 27.3.1); throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.
+Platform: both
+Script: `scripts/gui-walk-l1.sh`. Evidence: `docs/evidence/gui-walk-2026-12-30/l1/l1-output.txt`.
+Counts: 47/47
+
+**Result (Mac): 47 passed, 0 failed, 2 stated limits** (money without AI keeps the found amount "not yet classified";
+contradictions without AI: "No automatic comparison ran"); its file routes each produced a non-empty file. iPhone and iPad: the
+candidate's changes since the 2026-12-29 iPhone walk (below) are the studios' "Fill from case" and the jobs' studio links, run on
+the iPhone simulator in their suites (78/78, the nine-persona simulation among them) — not walked on the screen again.
+
+
+## Record on 8bada503 (previous candidate, kept)
+
+Earlier candidate line: 8bada503e432705e61c409afe29f065b44949a46
 Branch and version: `ios-universal`, 3.1 (4), one universal app
 Walked by: AGENT (Claude), not a person, 2026-12-29 — the Mac walk on a signed Debug build (Apple Development, team 6TPTCJD42Q, sandboxed) made from the tree at 969145d2 on this Mac (macOS 27.3.1); the candidate's Mac app code differs from it only in how the AI stamp's receipt line spells "macOS" (written in LegalNotice.swift instead of a helper, same text on the Mac) — the rest of the difference is tests, CI and documents. The iPhone walk on the iOS simulator (iPhone 6.9-inch, iOS 27) with a Debug simulator build of the same tree. Throwaway ledger on the Mac (`--ui-test --acceptance-case`), the built-in fictional sample on iPhone, simulated or no AI plan, nothing sent or bought.
-Platform: both
+Earlier platform: both
 Script: `scripts/gui-walk-l1.sh` (Mac). Evidence: `docs/evidence/gui-walk-2026-12-29/l1/l1-output.txt`.
-Counts: 47/47
+Earlier counts: 47/47
 
 **Result (Mac): 47 passed, 0 failed, 2 stated limits** (money without AI keeps the found amount "not yet classified";
 contradictions without AI: "No automatic comparison ran"). The blank-scan check that failed on this Mac on 2026-12-28 (in the

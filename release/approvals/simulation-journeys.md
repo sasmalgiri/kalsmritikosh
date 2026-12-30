@@ -1,9 +1,21 @@
 # Evidence — simulated end-to-end journeys per plan (gate `simulation-journeys`)
 
-Candidate: 8bada503e432705e61c409afe29f065b44949a46
-Re-run on the candidate: agent (Claude), 2026-12-29, test hosts built from the tree at 969145d2 (no billing, metering or relay code differs between it and 8bada503 — the difference is tests, CI, documents and the AI stamp's receipt line), xcodebuild in Terminal, no network, StoreKit through the local SKTestSession: on the **iPhone simulator** (iPhone 6.9-inch, iOS 27; the whole suite, `/tmp` run 4) `PurchaseStoreKitTests` (with the nested `PlanJourneySimulationTests`), `CaseReadBudgetTests` and `AIPriceReconciliationTests`; on the **Mac** `PurchaseStoreKitTests` (with the journeys).
+Candidate: 887765f2b0a8fc6f9ca4bbeae3f2a3838a2de683
+Carried from 8bada503 by: agent (Claude), 2026-12-30. No billing, metering, StoreKit or relay code differs between 8bada503 and this candidate (the difference: the studios' "Fill from case", the jobs' studio links, tests and documents), so the 2026-12-29 runs below stand for it.
 Platform: both
 Counts: 28/28
+
+**All six plan journeys pass on both platforms; on iPhone all 28 tests pass** (17 PurchaseStoreKitTests with the 6 journeys,
+9 CaseReadBudgetTests, 2 AIPriceReconciliationTests), run on test hosts built from 969145d2. On the Mac 14 of 17
+PurchaseStoreKitTests pass — the same 3 StoreKit renewal tests fail identically on the shipped tree f762372a on this Mac (record below).
+
+
+## Record on 8bada503 (previous candidate, kept)
+
+Earlier candidate line: 8bada503e432705e61c409afe29f065b44949a46
+Re-run on the candidate: agent (Claude), 2026-12-29, test hosts built from the tree at 969145d2 (no billing, metering or relay code differs between it and 8bada503 — the difference is tests, CI, documents and the AI stamp's receipt line), xcodebuild in Terminal, no network, StoreKit through the local SKTestSession: on the **iPhone simulator** (iPhone 6.9-inch, iOS 27; the whole suite, `/tmp` run 4) `PurchaseStoreKitTests` (with the nested `PlanJourneySimulationTests`), `CaseReadBudgetTests` and `AIPriceReconciliationTests`; on the **Mac** `PurchaseStoreKitTests` (with the journeys).
+Earlier platform: both
+Earlier counts: 28/28
 Mac StoreKit environment: On the Mac 14 of 17 PurchaseStoreKitTests pass, the six plan journeys among them; the 3 that fail — billingRetryWithGraceKeepsAccessUntilGraceEnds (seen on every candidate but 67bf9f87), trialRenewsThenIsCancelledThenExpires and refundRevokesAndRestoreReportsIt ("expected paid, got .introductoryTrial" after a forced renewal) — fail the same way on the shipped Mac tree f762372a run the same evening on this Mac, so they are this Mac's StoreKit test environment, not the candidate; the real renewal, refund and grace are sandbox steps (gate storekit).
 
 **All six plan journeys pass on both platforms; on iPhone all 28 tests pass** (17 PurchaseStoreKitTests with the 6 journeys, 9 CaseReadBudgetTests, 2 AIPriceReconciliationTests). iOS purchases are now confirmed in the app's window scene (969145d2): before it the simulated journeys waited for good on the simulator ("Could not find a UI anchor").

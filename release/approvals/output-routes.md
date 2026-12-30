@@ -1,14 +1,38 @@
 # Evidence — output routes retested in the GUI (gate `output-routes`) — AGENT walk, partial
 
-Candidate: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
+Candidate: 887765f2b0a8fc6f9ca4bbeae3f2a3838a2de683
+Walked by: AGENT (Claude), not a person, 2026-12-30, on a signed Debug build (Apple Development, team 6TPTCJD42Q, sandboxed) made by xcodebuild from the tree at 887765f2 (the candidate itself) on this Mac (macOS 27.3.1); throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.
+Platform: macOS
+Scripts: `scripts/gui-walk-l1.sh` and `scripts/gui-walk-routes.sh`. Evidence: `docs/evidence/gui-walk-2026-12-30/routes/routes-output.txt`,
+`docs/evidence/gui-walk-2026-12-30/l1/l1-output.txt`, SHA-256 of every exported file in `routes/exports-sha256.txt` (66 files).
+Counts: 82/83
+
+**Status on 887765f2: INCOMPLETE — routes walk 82 passed, 1 failed; route 40 switched off; four routes not walked.**
+
+| # | Result on 887765f2 |
+|---|---|
+| 1–4, 19 (with its signed receipts), 42–47, 49, 50, 53, 54 | PASS (L1 walk) |
+| 5–17, 20–23, 26–39, 48, 51, 52 | PASS (routes walk) |
+| 40 | not offered — Send to DEVONthink switched off for this release (owner 2026-12-18); the walk checks it is not offered |
+| 18, 24, 25, 41 | not walked (as before) |
+
+The one failure is the 2D map's synthetic-pointer drag-to-link ("no link editor"), the check that has passed and failed from run
+to run since 2026-12-10 with the same map code (it was the only failure on 54b5e207, 82/1); a person's check with a mouse or
+trackpad decides. The walk script's curly-quoted `“$A”` stopped bash 3.2 before its first check ("A…: unbound variable"); it
+now reads `${A}` (scripts only).
+
+
+## Record on 2dd810d8 (previous candidate, kept)
+
+Earlier candidate line: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
 Walked by: AGENT (Claude), not a person, 2026-12-19, Debug build made by Xcode from the tree at 2dd810d8 (the candidate
 itself), throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.
-Platform: macOS
+Earlier platform: macOS
 Scripts: `scripts/gui-walk-l1.sh` and `scripts/gui-walk-routes.sh`. Evidence: `docs/evidence/gui-walk-2026-12-19/routes/routes-output.txt`,
 SHA-256 of every exported file in `routes-exports-sha256.txt` (40 files).
-Counts: 80/83
+Earlier counts: 80/83
 
-**Status on 2dd810d8: INCOMPLETE — routes walk 80 passed, 3 failed; route 40 switched off; four routes not walked.**
+**Earlier status on 2dd810d8: INCOMPLETE — routes walk 80 passed, 3 failed; route 40 switched off; four routes not walked.**
 
 | # | Result on 2dd810d8 |
 |---|---|

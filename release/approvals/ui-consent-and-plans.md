@@ -1,15 +1,30 @@
 # Evidence — permission sheet, plan picker, credit meter, offline search results walked in the GUI (gate `ui-consent-and-plans`)
 
-Candidate: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
+Candidate: 887765f2b0a8fc6f9ca4bbeae3f2a3838a2de683
+Walked by: AGENT (Claude), not a person, 2026-12-30, on a signed Debug build (Apple Development, team 6TPTCJD42Q, sandboxed) made by xcodebuild from the tree at 887765f2 (the candidate itself) on this Mac (macOS 27.3.1); throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.
+Platform: macOS
+Script: `docs/evidence/gui-walk-2026-12-15/walk-consent.sh` (`SKIP_PLANS=1`). Evidence: `docs/evidence/gui-walk-2026-12-30/consent/walk-output.txt`.
+Counts: 8/8
+
+**Agent part on 887765f2: 8 passed, 0 failed** — documents read; a case with its documents; "Turn on AI…" opens the setup sheet;
+Allow in it; the once-per-case permission sheet appears; "Not now" gives search results with nothing sent; the sheet asks again
+after "Not now"; Allow lets the send go ahead (stopped by the walk's simulation).
+
+**Status: INCOMPLETE** until the owner step SHIP-13 (the credit meter on a real AI plan in TestFlight).
+
+
+## Record on 2dd810d8 (previous candidate, kept)
+
+Earlier candidate line: 2dd810d8ada23f1d7713ea63cbf19892f03d3fb3
 Walked by: AGENT (Claude), not a person, 2026-12-19, Debug build made by Xcode from the tree at 2dd810d8 (the candidate
 itself), throwaway ledger (`--ui-test --acceptance-case`), simulated AI Included plan, nothing sent or bought.
-Platform: macOS
+Earlier platform: macOS
 Script: `docs/evidence/gui-walk-2026-12-15/walk-consent.sh` (`SKIP_PLANS=1`). Evidence: `docs/evidence/gui-walk-2026-12-19/consent/walk-output.txt`.
-Counts: 8/8
+Earlier counts: 8/8
 
 **Agent part on 2dd810d8: 8 passed, 0 failed.**
 
-**Status: INCOMPLETE** until the owner step SHIP-13 (the credit meter on a real AI plan in TestFlight).
+**Earlier status: INCOMPLETE** until the owner step SHIP-13 (the credit meter on a real AI plan in TestFlight).
 
 ## Record on 67bf9f87 (previous candidate, kept)
 

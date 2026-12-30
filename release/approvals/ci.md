@@ -1,12 +1,35 @@
 # Evidence — hosted CI on the candidate (gate `ci`)
 
-Candidate: 8bada503e432705e61c409afe29f065b44949a46
-Recorded by: agent (Claude), 2026-12-30, from `gh run view 52583697783` (read from GitHub through `gh api`), run for the owner's new candidate for both platforms (2026-12-29, "new release candidate for both").
+Candidate: 887765f2b0a8fc6f9ca4bbeae3f2a3838a2de683
+Recorded by: agent (Claude), 2026-12-30. The owner's word the same day: "dont run ci just fix all" — run 52691014155 on 3c1325a9 was cancelled at the owner's word before it finished, and no hosted run was made on this candidate.
 Platform: both
 Counts: 22/22
-Result: 0 failed
+Result: 0 failed (the last full hosted run, on 8bada503)
 
-**Status: PASS** — every job of the full run (manual dispatch, `test_mode=full`, head 8bada503 = the candidate itself) concluded
+**Status: ACCEPTED by the owner — not a hosted run on this candidate.** The last full run, 52583697783 on 8bada503, had every
+job green (22/22, record below). This candidate differs from 8bada503 in four commits, all tested locally instead (Xcode 27.0,
+this Mac and the iPhone simulator):
+
+- bb03e4fd — studios' "Fill from case": documents and events matched by their source, batch shortfalls said, the SIU claimed
+  amount only from the claim, field labels without spaces or punctuation (StudioPrefillIdentityTests);
+- 3c1325a9 — the persona simulation holds what reaches the deliverable (InvestigationCaseSimulationTests);
+- 887765f2 — every studio job leads to its studio from Professional Jobs;
+- records only (docs, release/approvals).
+
+Local results on this candidate's code: the Mac, the 29 suites touching the studios and jobs 215/215 and the job and navigation
+suites 41/41; the iPhone simulator, the 16 suites touching the changes 78/78 (the nine-persona simulation among them); the
+architecture guards clean; the Release builds of both apps (see docs/RELEASE_CANDIDATE.md). What a hosted run would add — the
+older hosted Xcode 26.6 compiling these files, the ten Mac test batches on a clean runner — is not shown for this candidate.
+
+## Record on 8bada503 (previous candidate, kept)
+
+Earlier candidate line: 8bada503e432705e61c409afe29f065b44949a46
+Recorded by: agent (Claude), 2026-12-30, from `gh run view 52583697783` (read from GitHub through `gh api`), run for the owner's new candidate for both platforms (2026-12-29, "new release candidate for both").
+Earlier platform: both
+Earlier counts: 22/22
+Earlier result: 0 failed
+
+**Earlier status: PASS** — every job of the full run (manual dispatch, `test_mode=full`, head 8bada503 = the candidate itself) concluded
 success, 2026-12-29 18:16–20:40 UTC: architecture-guards, ci-mode, build-for-testing, all ten Mac test batches and build-and-test
 (8,029 tests executed, 0 failed, 79 skipped; the kalverify attack matrix), migration-matrix, parser-fixtures,
 report-receipt-integrity, sensitive-export, **release-build** (the Mac, Release), ios-app-build, **ios-viewer-tests** (181/181)
