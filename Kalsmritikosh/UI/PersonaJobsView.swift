@@ -687,6 +687,8 @@ public struct PersonaJobsView: View {
     /// CS5b — a job whose product is a persona slice's record: its working screen for the open matter.
     @State private var sliceJob: PersonaJob?
     @State private var naJob: PersonaJob?           // I2: job being marked not applicable (reason prompt)
+    /// Nine-persona audit 2026-12-30 — the Lawyer's production set is made in Legal production (a tool sheet, not a screen).
+    @State private var showProduction = false
     @State private var naReason = ""
     /// SURFACE STYLE switch (Settings): classic fixed Analyze launchers vs the
     /// newer catalog-driven ones. Reactive via the shared FeatureFlags key.
@@ -709,6 +711,13 @@ public struct PersonaJobsView: View {
         Group {
             if let model {
                 content(model)
+                    .sheet(isPresented: $showProduction) {
+                        NavigationStack {
+                            LegalProductionView()
+                                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showProduction = false } } }
+                        }
+                        .platformFrame(minWidth: 760, minHeight: 560)
+                    }
                     .sheet(item: $docJob) { job in
                         JobDocumentationDetail(
                             job: job,
@@ -1413,6 +1422,20 @@ public struct PersonaJobsView: View {
                                         .help(CaseContextText.text("slice.ui.jobs.open.help", "The working record this job produces, saved with the case; its state is the line above."))
                                         .accessibilityIdentifier("jobs.slice.\(job.id)")
                                 }
+                                // Nine-persona audit 2026-12-30 — a job whose work product is made in a studio (reply log,
+                                // screening, tracing schedule, privilege log, proof argument …): running it gives the case's
+                                // shared rows; the product itself is made there, so the job leads to it.
+                                if let studio = JobStudioLink.destination(for: job.id) {
+                                    Button("Open \(studio.title)") { SurfaceOpener.open(studio) }
+                                        .controlSize(.small)
+                                        .help("This job's work product is made in \(studio.title), filled from the case.")
+                                        .accessibilityIdentifier("jobs.studio.\(job.id)")
+                                } else if job.id == "law.production" {
+                                    Button("Open Legal production") { showProduction = true }
+                                        .controlSize(.small)
+                                        .help("This job's production set (Bates numbers, load files, slip sheets) is made in Legal production.")
+                                        .accessibilityIdentifier("jobs.studio.\(job.id)")
+                                }
                                 if model.results[job.id] != nil {
                                     Button("Open result") { resultJob = job }
                                         .controlSize(.small)
@@ -1669,3 +1692,25 @@ struct ScopeReviewSheet: View {
         .platformFrame(width: 1040, height: 720)
 }
 #endif
+
+/// Nine-persona audit 2026-12-30 — the screen where a studio job's work product is made (its contract status is `.studio`).
+enum JobStudioLink {
+    static func destination(for jobID: String) -> Destination? {
+        guard JobContracts.contract(for: jobID)?.status == .studio else { return nil }
+        switch jobID {
+        case "inv.analysis", "inv.causal-analysis", "hr.root-cause", "fa.root-cause": return .reasoning
+        case "law.privilege": return .privilegeStudio
+        case "hr.findings-memo": return .hrStudio
+        case "siu.referral-report": return .siuStudio
+        default: break
+        }
+        switch jobID.split(separator: ".").first {
+        case "fa": return .faStudio
+        case "jrn": return .jnStudio
+        case "res": return .rsStudio
+        case "gen": return .gnStudio
+        case "ind": return .inStudio
+        default: return nil
+        }
+    }
+}

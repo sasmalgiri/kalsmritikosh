@@ -111,4 +111,17 @@ struct StudioPrefillIdentityTests {
         siu.prefill(from: facts(allFacts: [estimate, claim]))
         #expect(siu.claimedAmount == "$6,900")
     }
+
+    @MainActor @Test("Every job whose work product is made in a studio leads to that studio from Professional Jobs")
+    func studioJobsLeadToTheirStudio() {
+        let studioJobs = JobContracts.all.filter { $0.status == .studio }.map(\.job)
+        #expect(studioJobs.count == 20)
+        for job in studioJobs where job != "law.production" {
+            #expect(JobStudioLink.destination(for: job) != nil, "\(job) has no studio to open")
+        }
+        #expect(JobStudioLink.destination(for: "jrn.right-of-reply") == .jnStudio)
+        #expect(JobStudioLink.destination(for: "res.screening") == .rsStudio)
+        #expect(JobStudioLink.destination(for: "fa.tracing-schedule") == .faStudio)
+        #expect(JobStudioLink.destination(for: "jrn.chronology") == nil, "a job with its own result opens that, not a studio")
+    }
 }
