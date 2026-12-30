@@ -136,6 +136,11 @@ enum PersonaStudioDraft {
 
 @Suite("Investigation cases — each persona start to end on a real public case", .serialized)
 struct InvestigationCaseSimulationTests {
+    /// The least share of a pack's expected facts that must reach the deliverable itself, by persona — the levels measured
+    /// on 2026-12-30 (every fact found anywhere was also in the deliverable), so any fall fails the run.
+    static let deliverableFloor: [String: Double] = [
+        "investigator": 3.0 / 4, "lawyer": 5.0 / 6, "compliance": 1, "forensic": 1, "siu": 1, "journalist": 1.0 / 2,
+        "researcher": 1, "genealogist": 1, "individual": 1]
 
     static let personas = ["investigator", "lawyer", "compliance", "forensic", "siu", "journalist",
                            "researcher", "genealogist", "individual"]
@@ -230,6 +235,12 @@ struct InvestigationCaseSimulationTests {
         let checks = InvestigationCasePacks.checks(pack)
         let found = checks.filter { check in check.alternatives.contains { !$0.isEmpty && produced.contains($0.lowercased()) } }
         let recall = checks.isEmpty ? 1 : Double(found.count) / Double(checks.count)
+        // Nine-persona audit 2026-12-30: recall above also counts facts found only in intermediate records (the ledger's
+        // facts, events, subjects). What the professional takes away is the deliverable alone — the findings report and the
+        // persona's studio report (or, without a studio, the case file's digest) — measured and held on its own here.
+        let deliverable = [findingsText, studio?.report ?? "", caseFileDigest].joined(separator: "\n").lowercased()
+        let inDeliverable = checks.filter { check in check.alternatives.contains { !$0.isEmpty && deliverable.contains($0.lowercased()) } }
+        let deliverableRecall = checks.isEmpty ? 1 : Double(inDeliverable.count) / Double(checks.count)
 
         // Wrong facts: a studio value the app says came from the case, which the case's documents do not state.
         let corpus = documentText.lowercased().replacingOccurrences(of: "\n", with: " ")
@@ -251,9 +262,10 @@ struct InvestigationCaseSimulationTests {
         let unsupported = studio.map { StudioExportGate.unsupportedFields($0.gate, provenance: $0.provenance) } ?? []
 
         // A record for the verification report (written next to the test's temp dir output).
-        let line = String(format: "%@ | recall %.0f%% (%d/%d) | wrong facts %d | subjects %d | contradictions %d | gaps %d | findings citations %d (out of case %d) | studio fields %d",
-                          persona, recall * 100, found.count, checks.count, wrong.count, subjects.count,
+        let line = String(format: "%@ | recall %.0f%% (%d/%d) | in the deliverable %.0f%% (%d) | wrong facts %d | subjects %d | contradictions %d | gaps %d | findings citations %d (out of case %d) | studio fields %d",
+                          persona, recall * 100, found.count, checks.count, deliverableRecall * 100, inDeliverable.count, wrong.count, subjects.count,
                           contradictions.count, gaps.count, citations.count, outOfCase.count, studio?.gate.count ?? 0)
+        print("SIMULATION " + line)
         let log = FileManager.default.temporaryDirectory.appendingPathComponent("investigation-case-simulation.txt")
         if let h = try? FileHandle(forWritingTo: log) { h.seekToEndOfFile(); h.write(Data((line + "\n").utf8)); try? h.close() }
         else { try? (line + "\n").write(to: log, atomically: true, encoding: .utf8) }
@@ -262,6 +274,8 @@ struct InvestigationCaseSimulationTests {
         #expect(outOfCase.isEmpty, "every findings citation is inside the case")
         #expect(unsupported.isEmpty, "every pre-filled studio field carries its source: \(unsupported.prefix(5))")
         #expect(!product.sections.isEmpty, "a findings report is produced")
+        #expect(deliverableRecall >= Self.deliverableFloor[persona] ?? 0.5,
+                "in the deliverable \(inDeliverable.count)/\(checks.count): missing \(checks.filter { c in !inDeliverable.contains { $0.name == c.name } }.map(\.name).prefix(6))")
         #expect(recall >= 0.5, "recall of the published record \(found.count)/\(checks.count): missing \(checks.filter { c in !found.contains { $0.name == c.name } }.map(\.name).prefix(6))")
     }
 }
