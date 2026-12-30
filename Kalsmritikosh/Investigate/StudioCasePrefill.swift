@@ -42,8 +42,8 @@ extension PrivilegeLog: CaseBackedStudio {
         StudioPrefill.set(&requestingParty, path: "requestingParty", from: plaintiff, into: &p)
         // One entry per case document not yet on the log: its type from the file, the document
         // as the source. Date, author, recipients, basis and description stay the lawyer's.
-        let listed = Set(entries.map(\.bates))
-        for d in c.documents where !listed.contains(d.name) {
+        let listed = StudioPrefill.ListedDocuments(rows: entries.map { ($0.id, $0.bates) }, list: "entries", field: "bates", provenance: p)
+        for d in c.documents where !listed.contains(d) {
             var e = PLEntry()
             let ref = StudioEvidenceRef(sourceVersionID: d.sourceVersionID, objectID: d.objectID, quote: d.name)
             let k = "entries.\(e.id.uuidString)"
@@ -99,8 +99,8 @@ extension WorkplaceInvestigation: CaseBackedStudio {
                 parties.append(party)
             }
         }
-        let considered = Set(evidence.map(\.source))
-        for d in c.documents where !considered.contains(d.name) {
+        let considered = StudioPrefill.ListedDocuments(rows: evidence.map { ($0.id, $0.source) }, list: "evidence", field: "source", provenance: p)
+        for d in c.documents where !considered.contains(d) {
             let e = WIEvidence(descriptionText: d.name, source: d.name, date: d.date.map(StudioPrefill.isoDay) ?? "")
             let ref = StudioEvidenceRef(sourceVersionID: d.sourceVersionID, objectID: d.objectID, quote: d.name)
             p["evidence.\(e.id.uuidString).description"] = .fromCase(e.descriptionText, [ref])
@@ -136,13 +136,14 @@ extension SIUReferral: CaseBackedStudio {
         StudioPrefill.set(&policyNumber, path: "policyNumber", from: c.first(["policynumber", "policyno"]), into: &p)
         StudioPrefill.set(&lossDate, path: "lossDate", from: c.first(["lossdate", "dateofloss", "incidentdate", "accidentdate", "eventdate"]), into: &p)
         StudioPrefill.set(&lossType, path: "lossType", from: c.first(["losstype", "claimtype", "coverage"]), into: &p)
-        StudioPrefill.set(&claimedAmount, path: "claimedAmount", from: c.first(["claimedamount", "claimamount", "amount"]), into: &p)
-        // The chronology, from the case's dated events, each tied to its document.
-        let have = Set(chronology.map { "\($0.date)|\($0.event)" })
-        for ev in c.events.prefix(60) {
+        // Only an amount the case names as the claim: a repair estimate, cover limit or settlement offer is not the claimed
+        // amount (nine-persona audit 2026-12-30), so a bare "amount" stays the investigator's to enter.
+        StudioPrefill.set(&claimedAmount, path: "claimedAmount", from: c.first(["claimedamount", "claimamount", "amountclaimed"]), into: &p)
+        // The chronology, from the case's dated events, each tied to its document — at most `chronologyBatch` a fill; the
+        // rest are said (prefillShortfall) and the next fill adds them.
+        for ev in pendingChronology(c).prefix(Self.chronologyBatch) {
             var row = SIUChronologyEvent()
             row.date = StudioPrefill.isoDay(ev.date); row.event = ev.title
-            guard !have.contains("\(row.date)|\(row.event)") else { continue }
             row.source = ev.refs.first?.quote.map { String($0.prefix(80)) } ?? "Case document"
             let k = "chronology.\(row.id.uuidString)"
             p["\(k).date"] = .fromCase(row.date, ev.refs); p["\(k).event"] = .fromCase(row.event, ev.refs)
@@ -150,6 +151,30 @@ extension SIUReferral: CaseBackedStudio {
             chronology.append(row)
         }
         provenance = p
+    }
+
+    static let chronologyBatch = 60
+
+    /// The case's dated events not yet on the chronology, in date order. Two events with the same day and title from
+    /// different documents are two rows (each is matched by its document, not by its words).
+    func pendingChronology(_ c: StudioCaseFacts) -> [StudioCaseEvent] {
+        var have = StudioPrefill.RowTally(chronology.map { row in
+            let doc = provenance?["chronology.\(row.id.uuidString).event"]?.evidence.first?.objectID?.uuidString ?? ""
+            return "\(row.date)|\(row.event)|\(doc)"
+        })
+        // A row typed by hand (no source document) still stands for its day and title.
+        var typed = StudioPrefill.RowTally(chronology.filter { provenance?["chronology.\($0.id.uuidString).event"] == nil }
+            .map { "\($0.date)|\($0.event)" })
+        return c.events.filter { ev in
+            let day = StudioPrefill.isoDay(ev.date)
+            if have.take("\(day)|\(ev.title)|\(ev.refs.first?.objectID?.uuidString ?? "")") { return false }
+            return !typed.take("\(day)|\(ev.title)")
+        }
+    }
+
+    public func prefillShortfall(from c: StudioCaseFacts) -> [String] {
+        let n = pendingChronology(c).count
+        return n == 0 ? [] : ["\(n) more dated event(s) of the case are not on the chronology yet (at most \(Self.chronologyBatch) are added at a time) — Fill from case again adds the next ones."]
     }
 }
 
@@ -174,8 +199,8 @@ extension ForensicEngagement: CaseBackedStudio {
         var p = provenance ?? [:]
         StudioPrefill.recordSourceDigest(from: c, into: &p)
         // Materials relied on: the case's documents.
-        let listed = Set(materials.map(\.source))
-        for d in c.documents where !listed.contains(d.name) {
+        let listed = StudioPrefill.ListedDocuments(rows: materials.map { ($0.id, $0.source) }, list: "materials", field: "source", provenance: p)
+        for d in c.documents where !listed.contains(d) {
             var m = FAMaterial(); m.descriptionText = d.name; m.source = d.name
             let ref = StudioEvidenceRef(sourceVersionID: d.sourceVersionID, objectID: d.objectID, quote: d.name)
             p["materials.\(m.id.uuidString).description"] = .fromCase(m.descriptionText, [ref])
@@ -212,6 +237,8 @@ extension ForensicEngagement: CaseBackedStudio {
             : nil
         provenance = p
     }
+
+    public func prefillShortfall(from facts: StudioCaseFacts) -> [String] { prefillNote.map { [$0] } ?? [] }
 }
 
 // MARK: - Journalist — fact-check memo
@@ -235,8 +262,7 @@ extension FactCheckMemo: CaseBackedStudio {
         StudioPrefill.recordSourceDigest(from: c, into: &p)
         // Claims to check: the case's dated events, each with the document it rests on. Whether a
         // claim is verified stays the journalist's call.
-        let have = Set(claims.map(\.text))
-        for ev in c.events.prefix(40) where !have.contains(ev.title) {
+        for ev in pendingClaims(c).prefix(Self.claimBatch) {
             var claim = JClaim(text: ev.title)
             claim.sources = ev.refs.first?.quote.map { String($0.prefix(100)) } ?? "Case document"
             p["claims.\(claim.id.uuidString).text"] = .fromCase(claim.text, ev.refs)
@@ -244,13 +270,50 @@ extension FactCheckMemo: CaseBackedStudio {
             claims.append(claim)
         }
         // Right of reply: each named party the story is about.
-        let asked = Set(replies.map { $0.subject.lowercased() })
-        for party in c.parties.prefix(20) where !asked.contains(party.value.lowercased()) {
+        for party in pendingReplies(c).prefix(Self.replyBatch) {
             var r = ReplyEntry(); r.subject = party.value
             p["replies.\(r.id.uuidString).subject"] = .fromCase(r.subject, party.refs)
             replies.append(r)
         }
         provenance = p
+    }
+
+    static let claimBatch = 40
+    static let replyBatch = 20
+
+    /// The case's dated events not yet on the claim list. Two events with the same title (two "Payment made" on different
+    /// days, or in different documents) are two claims: a filled claim is matched by its document and passage, a typed one
+    /// by its words.
+    func pendingClaims(_ c: StudioCaseFacts) -> [StudioCaseEvent] {
+        func key(_ ref: StudioEvidenceRef?, _ title: String) -> String {
+            "\(ref?.objectID?.uuidString ?? "")|\(ref?.quote ?? "")|\(title)"
+        }
+        var filled = StudioPrefill.RowTally(claims.compactMap { claim in
+            provenance?["claims.\(claim.id.uuidString).text"].map { key($0.evidence.first, $0.prefilledValue ?? claim.text) }
+        })
+        var typed = StudioPrefill.RowTally(claims.filter { provenance?["claims.\($0.id.uuidString).text"] == nil }.map(\.text))
+        return c.events.filter { ev in
+            if filled.take(key(ev.refs.first, ev.title)) { return false }
+            return !typed.take(ev.title)
+        }
+    }
+
+    /// The case's named parties not yet asked for a reply (one entry per person, whatever the letter case).
+    func pendingReplies(_ c: StudioCaseFacts) -> [StudioCaseValue] {
+        let asked = Set(replies.map { $0.subject.lowercased() })
+        return c.parties.filter { !asked.contains($0.value.lowercased()) }
+    }
+
+    public func prefillShortfall(from c: StudioCaseFacts) -> [String] {
+        var out: [String] = []
+        let claimsLeft = pendingClaims(c).count, repliesLeft = pendingReplies(c).count
+        if claimsLeft > 0 {
+            out.append("\(claimsLeft) more dated event(s) of the case are not on the claim list yet (at most \(Self.claimBatch) are added at a time) — Fill from case again adds the next ones.")
+        }
+        if repliesLeft > 0 {
+            out.append("\(repliesLeft) more named part(ies) are not on the right-of-reply list yet (at most \(Self.replyBatch) are added at a time) — Fill from case again adds the next ones.")
+        }
+        return out
     }
 }
 
@@ -270,8 +333,8 @@ extension ResearchReview: CaseBackedStudio {
     public mutating func prefill(from c: StudioCaseFacts) {
         var p = provenance ?? [:]
         StudioPrefill.recordSourceDigest(from: c, into: &p)
-        let have = Set(studies.map(\.source))
-        for d in c.documents where !have.contains(d.name) {
+        let have = StudioPrefill.ListedDocuments(rows: studies.map { ($0.id, $0.source) }, list: "studies", field: "source", provenance: p)
+        for d in c.documents where !have.contains(d) {
             var s = RSStudy(); s.study = d.name; s.source = d.name
             let ref = StudioEvidenceRef(sourceVersionID: d.sourceVersionID, objectID: d.objectID, quote: d.name)
             p["studies.\(s.id.uuidString).study"] = .fromCase(s.study, [ref])
@@ -301,8 +364,8 @@ extension ProofArgument: CaseBackedStudio {
         // GPS 1 — the record searches: each case document is a source consulted. Where it was found
         // (the repository) and the result of each search (including a nil) are the researcher's to
         // state — the case doesn't say, so the field stays empty rather than carrying a made-up label.
-        let have = Set(searches.map(\.source))
-        for d in c.documents where !have.contains(d.name) {
+        let have = StudioPrefill.ListedDocuments(rows: searches.map { ($0.id, $0.source) }, list: "searches", field: "source", provenance: p)
+        for d in c.documents where !have.contains(d) {
             var s = GNSearch(); s.source = d.name
             let ref = StudioEvidenceRef(sourceVersionID: d.sourceVersionID, objectID: d.objectID, quote: d.name)
             p["searches.\(s.id.uuidString).source"] = .fromCase(s.source, [ref])

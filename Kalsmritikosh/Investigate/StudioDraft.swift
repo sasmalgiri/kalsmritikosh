@@ -303,16 +303,23 @@ public nonisolated struct StudioCaseFacts: Sendable {
 
     /// The first value whose field label is one of `fields` (normalized names), with its refs.
     public func first(_ fields: [String]) -> StudioCaseValue? {
-        let wanted = fields.map(FactSchemaRegistry.normalizeField)
-        for f in wanted { if let v = allFacts.first(where: { FactSchemaRegistry.normalizeField($0.label) == f }) { return v } }
+        let wanted = fields.map(Self.fieldKey)
+        for f in wanted { if let v = allFacts.first(where: { Self.fieldKey($0.label) == f }) { return v } }
         return nil
     }
 
     /// Every value for one of `fields`, de-duplicated by value.
     public func all(_ fields: [String]) -> [StudioCaseValue] {
-        let wanted = Set(fields.map(FactSchemaRegistry.normalizeField))
+        let wanted = Set(fields.map(Self.fieldKey))
         var seen = Set<String>()
-        return allFacts.filter { wanted.contains(FactSchemaRegistry.normalizeField($0.label)) && seen.insert($0.value.lowercased()).inserted }
+        return allFacts.filter { wanted.contains(Self.fieldKey($0.label)) && seen.insert($0.value.lowercased()).inserted }
+    }
+
+    /// A field label as the studios look it up: its schema name with spaces, hyphens and other punctuation left out, so
+    /// "Claimed amount", "claimed_amount" and "claimedamount" are one field (nine-persona audit 2026-12-30: the studios
+    /// asked for "claimedamount" and "dateofloss" while the case's labels keep their spaces, so those never matched).
+    nonisolated static func fieldKey(_ label: String) -> String {
+        String(FactSchemaRegistry.normalizeField(label).unicodeScalars.filter(CharacterSet.alphanumerics.contains).map(Character.init))
     }
 }
 
@@ -524,6 +531,45 @@ public nonisolated enum StudioPrefill {
         guard !value.isEmpty, field.trimmingCharacters(in: .whitespaces).isEmpty else { return }
         field = value
         provenance[path] = .fromCase(value, refs)
+    }
+
+    /// The documents already on a list (nine-persona audit 2026-12-30: lists were matched by file name, so a second
+    /// document with the same name — and every unnamed "Document" after the first — was never added). A row filled from
+    /// the case is the document its provenance names; only a row typed by hand is matched by the name in it.
+    public struct ListedDocuments {
+        var objects = Set<UUID>()
+        var typedNames = Set<String>()
+
+        /// `rows`: each row's id and the field holding the document's name; `list`/`field` give the provenance path
+        /// ("evidence.<id>.source").
+        public init(rows: [(id: UUID, name: String)], list: String, field: String, provenance: StudioProvenance) {
+            for row in rows {
+                let refs = provenance["\(list).\(row.id.uuidString).\(field)"]?.evidence ?? []
+                let ids = refs.compactMap(\.objectID)
+                if ids.isEmpty {
+                    let name = row.name.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !name.isEmpty { typedNames.insert(name) }
+                } else {
+                    objects.formUnion(ids)
+                }
+            }
+        }
+
+        public func contains(_ d: StudioCaseDocument) -> Bool {
+            objects.contains(d.objectID) || typedNames.contains(d.name)
+        }
+    }
+
+    /// Rows already on a list, counted by key: each existing row stands for ONE case item with that key, so a case
+    /// holding two items alike gets the second as a new row (`take` uses up one row per call).
+    public struct RowTally {
+        private var counts: [String: Int] = [:]
+        public init(_ keys: [String]) { for k in keys { counts[k, default: 0] += 1 } }
+        public mutating func take(_ key: String) -> Bool {
+            guard let n = counts[key], n > 0 else { return false }
+            counts[key] = n - 1
+            return true
+        }
     }
 
     public static func isoDay(_ d: Date) -> String {

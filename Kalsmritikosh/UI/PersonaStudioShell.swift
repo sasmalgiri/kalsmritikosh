@@ -45,11 +45,15 @@ public protocol CaseBackedStudio {
     /// product can be approved; `*` matches one path segment ("schedule.*.amount"). A filled field
     /// here that is the investigator's own entry blocks approval.
     static var mandatoryEvidence: [String] { get }
+    /// After a fill: what the case holds that a fill's batch limit left off the lists (said with the fill's message, never
+    /// silent — nine-persona audit 2026-12-30). Empty when nothing was left.
+    func prefillShortfall(from facts: StudioCaseFacts) -> [String]
 }
 
 extension CaseBackedStudio {
     public static var needsPrivilegedSources: Bool { false }
     public static var mandatoryEvidence: [String] { [] }
+    public func prefillShortfall(from facts: StudioCaseFacts) -> [String] { [] }
 }
 
 public nonisolated enum StudioMandatoryEvidence {
@@ -429,6 +433,9 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
                 fillMessage = String(localized: "Nothing new to fill from \u{201C}\(caseTitle)\u{201D} — the case states none of the empty fields.", bundle: L10n.bundle,
                                      comment: "Report studio. Argument: the case's title.")
             }
+            // What a batch left off the lists and what the case reader could not read: said, never silent.
+            let left = cb.prefillShortfall(from: facts) + JobText.withheldLimitation(0, facts: facts)
+            if !left.isEmpty, let shown = fillMessage { fillMessage = ([shown] + left).joined(separator: " ") }
         }
     }
 

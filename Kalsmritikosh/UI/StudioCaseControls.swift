@@ -103,6 +103,9 @@ struct StudioFillFromCaseMenu<M: CaseBackedStudio>: View {
             } else {
                 message = String(localized: "Nothing new to fill from “\(caseTitle)” — the case states none of the empty fields.", bundle: L10n.bundle, comment: "Studio: Fill from case; the case title")
             }
+            // What a batch left off the lists and what the case reader could not read: said, never silent.
+            let left = m.prefillShortfall(from: facts) + JobText.withheldLimitation(0, facts: facts)
+            if !left.isEmpty, let shown = message { message = ([shown] + left).joined(separator: " ") }
         }
     }
 }
