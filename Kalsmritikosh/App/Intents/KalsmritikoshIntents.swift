@@ -144,7 +144,12 @@ extension SearchKalsmritikoshIntent { static var openAppWhenRun: Bool { true } }
 
 struct AddFilesIntent: AppIntent {
     static let title: LocalizedStringResource = "Add files to Investigations Made Easy"
+    #if os(macOS)
     static let description = IntentDescription("Add files to your archive. They are read on this Mac and an import receipt is written when receipts are on.")
+    #else
+    // App Store Connect refuses an iOS build whose App Intent text names the Mac (ITMS-90626, build 3.1 (4), 2026-12-30).
+    static let description = IntentDescription("Add files to your archive. They are read on this device and an import receipt is written when receipts are on.")
+    #endif
 
     @Parameter(title: "Files", supportedContentTypes: [.item])
     var files: [IntentFile]
