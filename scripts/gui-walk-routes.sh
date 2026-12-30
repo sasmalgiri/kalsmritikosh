@@ -100,7 +100,7 @@ f=""; [ -n "$A" ] && f=$(ms_frame "$A")
 if [ -n "$f" ]; then
   IFS=, read -r x y w h <<<"$f"
   "$AXQ" moveto $((x + w / 2)) $((y + h / 2)) >/dev/null; sleep 1
-  wait_text "\|case.map.hoverCard$" 6 && pass "MAP-STORY hover: the pointer on “$A” shows its card (kind, sources, state)" || fail "MAP-STORY hover card for “$A”"
+  wait_text "\|case.map.hoverCard$" 6 && pass "MAP-STORY hover: the pointer on “${A}” shows its card (kind, sources, state)" || fail "MAP-STORY hover card for “${A}”"
   shot ms01-hover-card
   "$AXQ" moveto $((x + w / 2)) $((y - 200)) >/dev/null; sleep 1
   mouse "$A"; sleep 1; keycode 49 1.5   # select it, then Space: the same card for the keyboard (Quick look)
@@ -122,7 +122,7 @@ if [ -n "$fa" ] && [ -n "$fb" ]; then
   IFS=, read -r ax ay aw ah <<<"$fa"; IFS=, read -r bx by bw bh <<<"$fb"
   "$AXQ" drag $((ax + aw - 3)) $((ay + ah / 2)) $((bx + bw / 2)) $((by + bh / 2)) >/dev/null; sleep 2
   if wait_text "\|case.map.linkEditor$" 6; then
-    pass "MAP-STORY drag from “$A”'s link handle to “$B” opens the link editor"
+    pass "MAP-STORY drag from “${A}”'s link handle to “${B}” opens the link editor"
     press "None — my own judgement"; sleep 0.5
     fill "Why are they linked? (your reason is kept with the link)" "GUI walk: the document bears on the question"; sleep 0.5
     shot ms03-link-editor
@@ -132,7 +132,7 @@ if [ -n "$fa" ] && [ -n "$fb" ]; then
     shot ms04-line-drawn
     if press "Undo"; then sleep 2; pass "MAP-STORY Undo withdrew the drawn line (reason “Undone”)"; else fail "MAP-STORY Undo after drawing"; fi
   else fail "MAP-STORY drag-to-link: no link editor"; shot ms03-no-editor; fi
-else fail "MAP-STORY drag-to-link: cards not found (“$A”, “$B”)"; fi
+else fail "MAP-STORY drag-to-link: cards not found (“${A}”, “${B}”)"; fi
 fi
 if want mapstory-draw; then
 close_sheets
@@ -153,7 +153,7 @@ if click_id case.map.replay.start; then
   click_id case.map.replay.next; sleep 2; click_id case.map.replay.next; sleep 2
   c2=$(texts | grep "|case.map.replay.caption$" | cut -d'|' -f2-4)
   shot ms06-replay
-  if [ -n "$c2" ] && [ "$c1" != "$c2" ]; then pass "MAP-STORY Replay the story: Next moves the step ($c2)"; else fail "MAP-STORY Replay: the step did not move (“$c1” / “$c2”)"; fi
+  if [ -n "$c2" ] && [ "$c1" != "$c2" ]; then pass "MAP-STORY Replay the story: Next moves the step ($c2)"; else fail "MAP-STORY Replay: the step did not move (“${c1}” / “${c2}”)"; fi
   click_id case.map.replay.stop; sleep 2
   texts | grep -q "|case.map.replay.start$" && pass "MAP-STORY Stop replay shows the whole map again" || fail "MAP-STORY Stop replay"
 else fail "MAP-STORY Replay: no “Replay the story” button (is the Story open?)"; fi
