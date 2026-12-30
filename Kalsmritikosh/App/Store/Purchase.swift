@@ -502,7 +502,9 @@ nonisolated struct PlanOffer: Equatable, Sendable, Identifiable {
     /// The annual plan's saving against twelve monthly charges, from the two matching storefront
     /// prices; nil when the prices are not comparable numbers. Secondary information only.
     static func annualSaving(monthly: Decimal, annual: Decimal) -> Int? {
-        guard monthly > 0, annual > 0 else { return nil }
+        // A yearly price below one month's is not a real yearly price (the simulator's StoreKit test session read
+        // "2489.99" as 2, and the plans said "about 100% less", 2026-12-30): no saving is stated then.
+        guard monthly > 0, annual >= monthly else { return nil }
         let twelve = monthly * 12
         guard twelve > annual else { return nil }
         let fraction = NSDecimalNumber(decimal: (twelve - annual) / twelve).doubleValue

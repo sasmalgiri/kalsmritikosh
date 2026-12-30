@@ -224,32 +224,24 @@ struct PurchaseScreen: View {
                 }
             }
 
-            HStack(spacing: 18) {
-                Button("Restore purchases") { Task { await store.restore(); if store.entitlement.allowsPaidUse, presentedAsSheet { dismiss() } } }
-                    .buttonStyle(.platformLink).disabled(store.busy)
-                Button("Manage subscription") { NSWorkspace.shared.open(PurchaseProducts.manageSubscriptionsURL) }.buttonStyle(.platformLink)
-                Link("Terms", destination: PurchaseLinks.terms).font(.callout)
-                Link("Privacy", destination: PurchaseLinks.privacy).font(.callout)
+            // Restore purchases and Manage subscription whole on iPhone (in one row they were cut to "Restore p…",
+            // 2026-12-30): a row where it fits (the Mac, iPad), else one under the other.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 18) { purchaseLinks }
+                VStack(spacing: 10) { purchaseLinks }
             }
             if store.busy { ProgressView().controlSize(.small) }
             if let m = store.message { Text(m).font(.caption).foregroundStyle(.secondary).frame(maxWidth: 440).multilineTextAlignment(.center) }
 
             Divider().frame(maxWidth: 480)
             // What never waits for a purchase.
-            HStack(spacing: 16) {
-                if !SampleArchiveMode.isActive {   // already in the sample: entering again only reopened it
-                    Button { SampleArchiveMode.enter() } label: { Label("Try a sample case", systemImage: "sparkles") }
-                        .help("Opens the bundled sample in its own separate library. Nothing is mixed with your documents; no purchase is needed.")
-                }
-                Button { leave(); SurfaceOpener.open(.guide) } label: { Label("Help", systemImage: "questionmark.circle") }
-                    .help("Searchable offline help, the Get started guide and the tutorial — no subscription needed.")
-                    .accessibilityIdentifier("purchase.help")
-                Button { leave(); SurfaceOpener.open(.settings) } label: { Label("Backup & recovery", systemImage: "externaldrive") }
-                    .help("Settings ▸ Your data: complete backup, recovery key, export and erasure never need a subscription.")
-                    .accessibilityIdentifier("purchase.backup")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) { freeActions }
+                VStack(spacing: 8) { freeActions }
             }
             .buttonStyle(.bordered).controlSize(.small)
             Text(footer).font(.caption2).foregroundStyle(.tertiary).multilineTextAlignment(.center).frame(maxWidth: 460)
+                .fixedSize(horizontal: false, vertical: true)
             if presentedAsSheet {
                 Button("Not now") { dismiss() }.buttonStyle(.platformLink).font(.caption)
             } else {
@@ -263,6 +255,29 @@ struct PurchaseScreen: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("purchase.screen")
         .onAppear { if let first = store.offers.first(where: { $0.plan == .annual }) ?? store.offers.first { selected = first.plan } }
+    }
+
+    /// Restore, manage, terms and privacy — one row on the Mac and iPad, one under the other on iPhone.
+    @ViewBuilder private var purchaseLinks: some View {
+        Button("Restore purchases") { Task { await store.restore(); if store.entitlement.allowsPaidUse, presentedAsSheet { dismiss() } } }
+            .buttonStyle(.platformLink).disabled(store.busy)
+        Button("Manage subscription") { NSWorkspace.shared.open(PurchaseProducts.manageSubscriptionsURL) }.buttonStyle(.platformLink)
+        Link("Terms", destination: PurchaseLinks.terms).font(.callout)
+        Link("Privacy", destination: PurchaseLinks.privacy).font(.callout)
+    }
+
+    /// What never waits for a purchase.
+    @ViewBuilder private var freeActions: some View {
+        if !SampleArchiveMode.isActive {   // already in the sample: entering again only reopened it
+            Button { SampleArchiveMode.enter() } label: { Label("Try a sample case", systemImage: "sparkles") }
+                .help("Opens the bundled sample in its own separate library. Nothing is mixed with your documents; no purchase is needed.")
+        }
+        Button { leave(); SurfaceOpener.open(.guide) } label: { Label("Help", systemImage: "questionmark.circle") }
+            .help("Searchable offline help, the Get started guide and the tutorial — no subscription needed.")
+            .accessibilityIdentifier("purchase.help")
+        Button { leave(); SurfaceOpener.open(.settings) } label: { Label("Backup & recovery", systemImage: "externaldrive") }
+            .help("Settings ▸ Your data: complete backup, recovery key, export and erasure never need a subscription.")
+            .accessibilityIdentifier("purchase.backup")
     }
 
     /// Leave the screen: a sheet is dismissed; the leading whole-window screen gives way to the
@@ -284,7 +299,7 @@ struct PurchaseScreen: View {
             let aiTiers = PlanTier.allCases.filter { tier in tier != .workbench && visibleOffers.contains { o in o.plan.tier == tier } }
             let numbered = PayAsYouGo.offered() || !aiTiers.isEmpty
             if !workbench.isEmpty {
-                Text("\(numbered ? "1. " : "")Workbench — \(PlanTier.workbench.includes)")
+                Text("\(numbered ? "1. " : "")Workbench — \(PlatformWording.device(PlanTier.workbench.includes))")
                     .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 700, alignment: .leading)
                 planRow(workbench)
@@ -294,7 +309,7 @@ struct PurchaseScreen: View {
                 Text("3. AI plans — monthly AI credits with a subscription. Credit packs bought with an AI plan are spent after the month's credits.")
                     .font(.caption.weight(.semibold)).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 700, alignment: .leading)
                 ForEach(aiTiers, id: \.self) { tier in
-                    Text("\(tier.name) — \(tier.includes)")
+                    Text("\(tier.name) — \(PlatformWording.device(tier.includes))")
                         .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 700, alignment: .leading)
                     planRow(visibleOffers.filter { $0.plan.tier == tier })
@@ -310,7 +325,7 @@ struct PurchaseScreen: View {
                 .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 700, alignment: .leading)
                 .accessibilityIdentifier("purchase.payAsYouGo")
-            HStack(spacing: 12) {
+            PlatformButtonRow(spacing: 12) {   // iPhone: stacked, each pack's price in full
                 ForEach(PurchaseProducts.creditPacks, id: \.self) { id in
                     let credits = PurchaseProducts.credits(inPack: id) ?? 0
                     Button("Buy \(credits.formatted()) credits" + (store.packPrices[id].map { " (\($0))" } ?? "")) {
@@ -327,26 +342,31 @@ struct PurchaseScreen: View {
     private func saving(_ o: PlanOffer) -> Int? { store.annualSavings[o.plan.tier] }
 
     private func planRow(_ offers: [PlanOffer]) -> some View {
-        HStack(spacing: 12) {
+        // iPhone: one card per row — two side by side cut the prices ("$39.99 per y…", 2026-12-30), and App Review asks for
+        // each plan's price in full (3.1.2). The Mac and iPad keep the pair.
+        PlatformButtonRow(spacing: 12) {
             ForEach(offers) { o in
                 Button { selected = o.plan } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
-                            Text(o.plan.label).font(.headline)
+                            Text(o.plan.label).font(.headline).fixedSize(horizontal: false, vertical: true)
                             Spacer()
                             if selected == o.plan { Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint) }
                         }
                         Text("\(o.displayPrice) per \(o.plan.periodNoun)").font(.title3.weight(.semibold))
+                            .fixedSize(horizontal: false, vertical: true)
                         if o.plan.isAnnual {
                             Text("Charged once a year" + (saving(o).map { " · about \($0)% less than twelve monthly charges" } ?? ""))
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         } else {
                             Text("Charged every month").font(.caption).foregroundStyle(.secondary)
                         }
                         if o.plan.includesAI {
                             Text("\(o.plan.monthlyCredits.formatted()) AI credits every month · no free trial").font(.caption2).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         } else {
                             Text(o.eligibleForTrial ? "14-day free trial, then this price" : "No free trial on this account").font(.caption2).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     .padding(12)
